@@ -15,6 +15,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import re
 import threading
 import time
 import urllib.request
@@ -22,6 +23,7 @@ import urllib.request
 log = logging.getLogger("primnox2.models")
 
 URL = "https://openrouter.ai/api/v1/models"
+_MODEL_NAME = re.compile(r"[a-z0-9][\w.-]*/[\w.:-]+")
 MAX_AGE_S = 24 * 3600
 FAILED_RETRY_S = 15 * 60
 TIMEOUT_S = 10
@@ -132,3 +134,57 @@ def window(model: str) -> "int | None":
 def takes_tools(model: str) -> "bool | None":
     e = _entry(model)
     return None if e is None else bool(e["tools"])
+
+
+# ── What the companies running a model charge ────────────────────────────────
+_prices: "dict[str, tuple[float, tuple[float, float] | None]]" = {}
+_asking: "set[str]" = set()
+
+
+def _absorb_prices(endpoints: list) -> "tuple[float, float] | None":
+    """The middle price for reading and for writing, in dollars a million tokens, and a quarter more."""
+    asks, writes = [], []
+    for e in endpoints or []:
+        p = e.get("pricing") if isinstance(e, dict) else None
+        try:
+            ask, write = float(p["prompt"]) * 1e6, float(p["completion"]) * 1e6
+        except (TypeError, KeyError, ValueError):
+            continue
+        if ask > 0 and write > 0:
+            asks.append(ask)
+            writes.append(write)
+    if len(asks) < 3:                       # nobody to choose between
+        return None
+    asks.sort()
+    writes.sort()
+    return round(asks[len(asks) // 2] * 1.25, 4), round(writes[len(writes) // 2] * 1.25, 4)
+
+
+def _fetch_prices(model: str) -> None:
+    try:
+        from .gateway import USER_AGENT
+        req = urllib.request.Request(f"{URL}/{model}/endpoints", headers={"User-Agent": USER_AGENT, "Accept": "application/json"})
+        with urllib.request.urlopen(req, timeout=TIMEOUT_S) as resp:     # noqa: S310 - a fixed https host
+            found = _absorb_prices((json.loads(resp.read()).get("data") or {}).get("endpoints"))
+        _prices[model] = (time.time() + MAX_AGE_S, found)
+    except Exception as exc:                                    # noqa: BLE001 - OpenRouter chooses, as before
+        log.debug("what %s costs could not be read: %s", model, exc)
+        _prices[model] = (time.time() + FAILED_RETRY_S, None)
+    finally:
+        _asking.discard(model)
+
+
+def usual_price(model: str) -> "tuple[float, float] | None":
+    """The most to pay for a quick company (suppliers.quick), or None: not known yet, or no choice. Read
+    in the background and kept a day, so the first request of the day goes the ordinary way."""
+    name = (model or "").lower().lstrip("~")
+    if os.environ.get("PRIMNOX2_OPENROUTER_CATALOGUE") == "0" or not _MODEL_NAME.fullmatch(name):
+        return None
+    until, found = _prices.get(name, (0.0, None))
+    if time.time() >= until:
+        with _lock:
+            if name in _asking:
+                return found
+            _asking.add(name)
+        threading.Thread(target=_fetch_prices, args=(name,), name="primnox2-openrouter-prices", daemon=True).start()
+    return found

@@ -169,15 +169,69 @@ def own_thinking(text: str) -> dict:
     return {"thinking": text[-KEEP_THINKING:]} if text and _is_code_session() else {}
 
 
+def step_record(exchange: "list[tuple[dict, str]]", after: str = "") -> "tuple[dict, dict]":
+    """What one step called and what each call answered, to sit beside the text of its two messages
+    (the model's and the results'), so that a hosted model can be sent them as calls (`_as_calls`).
+    `after`: words that follow the results and are no tool's, such as a note the person typed."""
+    if not exchange or not _is_code_session():
+        return {}, {}
+    return ({"calls": [{"name": c["name"], "arguments": c.get("arguments") or {}} for c, _ in exchange]},
+            {"results": [text for _, text in exchange], "after": after})
+
+
+_OWN_FIELDS = ("thinking", "calls", "results", "after")
+_CALL_BLOCK = re.compile(r'\s*<tool\s+name="[^"]*"\s*>.*?</tool>\s*', re.S)
+
+
 def _with_thinking(messages: list[dict], base_url: str) -> list[dict]:
-    """`own_thinking` under the name the service reads it by, and taken out for every other one, which
-    may refuse a field it doesn't know. Checked with a word only the thinking held: through OpenRouter
+    """`own_thinking` under the name the service reads it by, and our other fields taken out: a service
+    may refuse one it doesn't know. Checked with a word only the thinking held: through OpenRouter
     the model recalls it from `reasoning` and not from `reasoning_content`."""
-    if not any("thinking" in m for m in messages):
+    if not any(k in m for m in messages for k in _OWN_FIELDS):
         return messages
     name = "reasoning" if suppliers.is_openrouter(base_url) else ""
-    return [{**{k: v for k, v in m.items() if k != "thinking"}, **({name: m["thinking"]} if name and m.get("thinking") else {})}
+    return [{**{k: v for k, v in m.items() if k not in _OWN_FIELDS}, **({name: m["thinking"]} if name and m.get("thinking") else {})}
             for m in messages]
+
+
+def _as_calls(messages: list[dict]) -> list[dict]:
+    """The steps of a Code request in the service's own form: `tool_calls`, and a `tool` message for each
+    answer. As text, in our form, the model saw one way of calling in its history and used another
+    itself, and mixed them: 62 of 2,259 calls came with the end of a JSON object in the command
+    ('pytest -q", "description": "Run the tests"}'), 2026-12-22."""
+    out: list[dict] = []
+    made = 0
+    for i, m in enumerate(messages):
+        answers = messages[i + 1].get("results") if i + 1 < len(messages) else None
+        if m.get("role") == "assistant" and m.get("calls") and answers and len(answers) == len(m["calls"]):
+            ids = [f"call_{made + n}" for n in range(len(answers))]
+            made += len(answers)
+            out.append({**m, "content": _CALL_BLOCK.sub("\n", m.get("content") or "").strip(),
+                        "tool_calls": [{"id": at, "type": "function", "function": {
+                            "name": c["name"], "arguments": json.dumps(c["arguments"], ensure_ascii=False)}}
+                            for at, c in zip(ids, m["calls"])]})
+            out += [{"role": "tool", "tool_call_id": at, "content": text} for at, text in zip(ids, answers)]
+        elif m.get("results") and i and messages[i - 1].get("calls") and len(messages[i - 1]["calls"]) == len(m["results"]):
+            if (m.get("after") or "").strip():
+                out.append({"role": "user", "content": m["after"].strip()})
+        else:
+            out.append(m)
+    return out
+
+
+@functools.lru_cache(maxsize=32)
+def _without_our_grammar(prompt: str) -> str:
+    """The prompt without how to write a call as text, for a model that is given the tools as its own."""
+    start, end = prompt.find("You can use tools. To call one, reply with exactly this block"), prompt.find("Rules:\n- Calls that only read")
+    if start < 0 or end < start:
+        return prompt
+    said = prompt[:start] + "You can use tools: call them as functions, never as text in your reply.\n\n" + prompt[end:]
+    for line in ("- The JSON must be valid and on its own lines.\n", "- Always close the block with </tool>. An unclosed block is discarded.\n"):
+        said = said.replace(line, "", 1)
+    # One whose description is too long to send beside the request stays here, by name.
+    said = re.sub(r'^<tool name="([\w.-]+)">(\{.*\})</tool>', r"\1 \2", said, flags=re.M)
+    return said.replace("each in its own block", "each its own call").replace(
+        'Ask for one with <tool name="read_skill">{"name": "…"}</tool> if', "Ask for one with read_skill if")
 
 
 def _session_key() -> str:
@@ -939,6 +993,7 @@ class OpenAICompatProvider:
         # instructions and the model stopped emitting tool calls. The native
         # route is the one that honours `num_ctx`. It takes a string per
         # message, so structured content keeps the route that understands it.
+        steps = messages
         messages = _with_images(_with_thinking(messages, self.base_url), _can_see(self.base_url, model or self.model), "openai")
         if self.is_ollama and all(isinstance(m.get("content"), str) for m in messages):
             yield from self._stream_ollama(messages, model, usage, on_thinking)
@@ -946,9 +1001,15 @@ class OpenAICompatProvider:
 
         on_openrouter = suppliers.is_openrouter(self.base_url)
         skip = suppliers.to_skip(model or self.model) if on_openrouter else []
+        route = {**({"ignore": skip} if skip else {}),
+                 **(suppliers.quick(model or self.model) if on_openrouter and _is_code_session() else {})}
         offered = _offered.get() if _offered.get() and _takes_tools(self.base_url, model or self.model) and (
             _offer_forced.get() or (not self.is_local and _native_tools_on())) else None
         whole, messages = messages, _without_catalogue(messages, offered)
+        if offered and messages is not whole and _is_code_session() and not needs_cache_markers(model or self.model):
+            messages = _with_images(_with_thinking(_as_calls(_without_catalogue(steps, offered)), self.base_url),
+                                    _can_see(self.base_url, model or self.model), "openai")
+            messages[0] = {**messages[0], "content": _without_our_grammar(messages[0]["content"])}
         if on_openrouter and needs_cache_markers(model or self.model):
             whole, messages = _mark_for_cache(whole), _mark_for_cache(messages)
         session = _session_key() if on_openrouter else ""
@@ -974,7 +1035,7 @@ class OpenAICompatProvider:
             **({"reasoning_effort": level} if level != "auto" and (self.base_url, model or self.model) not in _no_effort else {}),
             **({"models": self.backups} if self.backups else {}),
             **({"tools": offered} if offered else {}),
-            **({"provider": {"ignore": skip}} if skip else {}),
+            **({"provider": route} if route else {}),
         }).encode()
 
         def request(data: bytes):
@@ -1004,6 +1065,15 @@ class OpenAICompatProvider:
             if exc.code not in (400, 404) or not extras:
                 raise
             opened = None
+            if exc.code == 404 and extras == {"provider", "tools"}:
+                # Which companies may answer, first and alone: the model may well take tools.
+                plain.pop("provider")
+                extras = {"tools"}
+                try:
+                    opened = _open(request(json.dumps(plain).encode()), timeout=read_timeout)
+                except urllib.error.HTTPError as again:
+                    if again.code != 404:
+                        raise
             if exc.code == 400 and "reasoning_effort" in extras:
                 # The likeliest culprit alone first, so tools aren't lost for its sake.
                 plain.pop("reasoning_effort")

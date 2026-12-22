@@ -37,6 +37,7 @@ class Hard:
     check: str                                  # a script; run in the project, exit 0 is a pass
     plant: list = field(default_factory=list)   # (file, exact text, what it becomes)
     solution: list = field(default_factory=list)   # one right answer, where nothing was planted to undo
+    fresh: bool = False                         # not among those Primnox was changed for
     tests: str = ""                             # what must still pass afterwards
 
 
@@ -443,6 +444,182 @@ s, h, body = get("bytes=" + ",".join(f"{i}-{i}" for i in range(0, 102, 2)), [dat
 try: get("bytes=500-600,700-800", [data]); raise SystemExit("no 416")
 except RequestedRangeNotSatisfiable: pass
 ''', tests="tests/test_wrappers.py tests/test_wsgi.py tests/test_http.py tests/test_send_file.py"),
+
+    # ── Written after Primnox had been changed to do better on the ten above, and run once by each. ──
+    "false_cycle": Hard(
+        "networkx",
+        "Our build planner puts steps in order with networkx. For some projects it says there is a cycle, or leaves steps out, and there is no "
+        "cycle: we drew them. It seems to be the projects where one step needs another for two different reasons. Find the cause, fix it and add a test.",
+        '''
+import networkx as nx
+G = nx.MultiDiGraph([("a", "b"), ("a", "b"), ("b", "c"), ("a", "c"), ("c", "d"), ("c", "d"), ("c", "d")])
+assert list(nx.topological_sort(G)) == ["a", "b", "c", "d"] and nx.is_directed_acyclic_graph(G)
+assert [sorted(g) for g in nx.topological_generations(G)] == [["a"], ["b"], ["c"], ["d"]]
+assert list(nx.lexicographical_topological_sort(G)) == ["a", "b", "c", "d"]
+G.add_edge("d", "a"); assert not nx.is_directed_acyclic_graph(G)
+assert list(nx.topological_sort(nx.DiGraph([(1, 2), (2, 3), (1, 3)]))) == [1, 2, 3]
+''',
+        [("networkx/algorithms/dag.py", "                    indegree_map[child] -= len(G[node][child]) if multigraph else 1\n                except KeyError as err:\n"
+          "                    raise RuntimeError(\"Graph changed during iteration\") from err\n                if indegree_map[child] == 0:\n                    zero_indegree.append(child)\n",
+          "                    indegree_map[child] -= 1\n                except KeyError as err:\n"
+          "                    raise RuntimeError(\"Graph changed during iteration\") from err\n                if indegree_map[child] == 0:\n                    zero_indegree.append(child)\n"),
+         ("networkx/algorithms/dag.py", "    multigraph = G.is_multigraph()\n    indegree_map = {v: d for v, d in G.in_degree() if d > 0}\n    zero_indegree = [v for v, d in G.in_degree() if d == 0]\n\n    while zero_indegree:\n        this_generation",
+          "    indegree_map = {v: d for v, d in G.in_degree() if d > 0}\n    zero_indegree = [v for v, d in G.in_degree() if d == 0]\n\n    while zero_indegree:\n        this_generation")],
+        tests="networkx/algorithms/tests/test_dag.py", fresh=True),
+
+    "resumed_download": Hard(
+        "werkzeug",
+        "People who resume a download from our werkzeug app (source in src/) sometimes end up with a broken file. It depends on where they had "
+        "stopped: most places are fine. Files served from disk are never affected, only the ones we generate as we send them. Find the cause, fix it "
+        "and add a test.",
+        '''
+import sys; sys.path.insert(0, "src")
+from werkzeug.wrappers import Response
+from werkzeug.test import EnvironBuilder, run_wsgi_app
+data = bytes(range(97, 123)) * 3
+for size in (1, 5, 13, 100):
+    for start in range(len(data)):
+        for end in {start, start + 4, start + size - 1, start + size, len(data) - 1}:
+            env = EnvironBuilder(headers={"Range": f"bytes={start}-{end}"}).get_environ()
+            r = Response((data[i:i + size] for i in range(0, len(data), size)), mimetype="text/plain")
+            r.make_conditional(env, accept_ranges=True, complete_length=len(data))
+            it, status, headers = run_wsgi_app(r, env)
+            got = b"".join(it); assert got == data[start:end + 1], (size, start, end, got)
+''',
+        [("src/werkzeug/wsgi.py", "            while self.read_length <= self.start_byte:\n", "            while self.read_length < self.start_byte:\n")],
+        tests="tests/test_wsgi.py tests/test_wrappers.py tests/test_send_file.py", fresh=True),
+
+    "matched_nothing": Hard(
+        "sqlglot",
+        "In our tests we run queries with sqlglot's own executor and compare with the real database. When both sides of a join have rows where the "
+        "column joined on is empty, sqlglot returns them joined to each other, and the database doesn't. Find the cause, fix it for every kind of "
+        "join, and add a test.",
+        '''
+import itertools, sqlite3
+from sqlglot.executor import execute
+a = [{"id": 1, "k": 1}, {"id": 2, "k": None}, {"id": 3, "k": 2}, {"id": 4, "k": None}]
+b = [{"no": 1, "k": 1}, {"no": 2, "k": None}, {"no": 3, "k": 3}]
+db = sqlite3.connect(":memory:"); db.execute("create table a (id, k)"); db.execute("create table b (no, k)")
+db.executemany("insert into a values (:id, :k)", a); db.executemany("insert into b values (:no, :k)", b)
+for side, extra in itertools.product(("", "LEFT", "RIGHT", "FULL"), ("", " AND a.id < 3")):
+    q = f"SELECT a.id, b.no FROM a {side} JOIN b ON a.k = b.k{extra}"
+    got = sorted(map(repr, execute(q, tables={"a": a, "b": b}).rows)); want = sorted(map(repr, db.execute(q).fetchall()))
+    assert got == want, (q, got, want)
+''',
+        [("sqlglot/executor/python.py", "            key = ctx.eval_tuple(source_key)\n            if all(value is not None for value in key):\n                results[key][0].append((index, reader.row))\n",
+          "            results[ctx.eval_tuple(source_key)][0].append((index, reader.row))\n"),
+         ("sqlglot/executor/python.py", "            key = ctx.eval_tuple(join_key)\n            if all(value is not None for value in key):\n                results[key][1].append((index, reader.row))\n",
+          "            results[ctx.eval_tuple(join_key)][1].append((index, reader.row))\n")],
+        tests="tests/test_executor.py", fresh=True),
+
+    "many_groups": Hard(
+        "networkx",
+        "We find the groups of friends in a graph of 200,000 people with networkx. It took under a second and now takes many minutes. A graph of the "
+        "same size that is one big group is still quick; ours is mostly pairs and people alone. Find what became slow and fix it.",
+        '''
+import time, networkx as nx
+G = nx.Graph(); G.add_nodes_from(range(200_000)); G.add_edges_from((i, i + 1) for i in range(0, 150_000, 2))
+t = time.time(); found = list(nx.connected_components(G)); took = time.time() - t
+assert len(found) == 125_000 and sum(map(len, found)) == 200_000 and took < 4, took
+t = time.time(); assert nx.number_connected_components(G) == 125_000 and time.time() - t < 4
+assert sorted(map(sorted, nx.connected_components(nx.Graph([(1, 2), (2, 3), (5, 6)])))) == [[1, 2, 3], [5, 6]]
+''',
+        [("networkx/algorithms/components/connected.py", "            c = _plain_bfs(G, n - len(seen), v)\n            seen.update(c)\n            yield c\n",
+          "            c = _plain_bfs(G, n - len(seen), v)\n            seen = seen | c\n            yield c\n")],
+        tests="networkx/algorithms/components", fresh=True),
+
+    "squeezed_bodies": Hard(
+        "werkzeug",
+        """Let werkzeug (source in src/) read compressed request bodies. Add a class attribute `Request.decompress_body`, False by default. When a subclass
+sets it to True, a request with a Content-Encoding of gzip or deflate is read decompressed everywhere: stream, data, get_data(), json, form and files.
+- Upper or lower case doesn't matter, and x-gzip is gzip. deflate is read with and without its zlib header.
+- Several, such as `Content-Encoding: deflate, gzip`, are undone in the right order (the last was applied last). identity does nothing.
+- max_content_length also limits the decompressed size: past it, RequestEntityTooLarge is raised, without decompressing much more than the limit.
+- A body that is damaged or cut short raises BadRequest. An encoding that isn't known raises UnsupportedMediaType.
+- With False nothing changes. Add tests.""",
+        '''
+import sys; sys.path.insert(0, "src")
+import gzip, io, json, zlib
+from werkzeug.exceptions import BadRequest, RequestEntityTooLarge, UnsupportedMediaType
+from werkzeug.test import EnvironBuilder
+from werkzeug.wrappers import Request
+class R(Request): decompress_body = True
+raw = lambda b: (lambda c: c.compress(b) + c.flush())(zlib.compressobj(wbits=-15))
+def req(body, enc, cls=R, ctype="application/octet-stream", **k):
+    env = EnvironBuilder(method="POST", input_stream=io.BytesIO(body), content_length=len(body), content_type=ctype, headers={"Content-Encoding": enc} if enc else {}).get_environ()
+    r = cls(env)
+    for a, v in k.items(): setattr(r, a, v)
+    return r
+def fails(kind, f):
+    try: f()
+    except kind: return
+    raise AssertionError(kind)
+b = b"hello world " * 50
+for enc, body in (("gzip", gzip.compress(b)), ("GZIP", gzip.compress(b)), ("x-gzip", gzip.compress(b)), ("deflate", zlib.compress(b)), ("deflate", raw(b)),
+                  ("deflate, gzip", gzip.compress(zlib.compress(b))), ("gzip, deflate", zlib.compress(gzip.compress(b))), ("identity", b), ("identity, gzip", gzip.compress(b)), ("", b)):
+    assert req(body, enc).data == b, enc
+    assert req(body, enc).get_data() == b and req(body, enc).stream.read() == b, enc
+    s = req(body, enc).stream; assert s.read(5) + s.read(7) + s.read() == b, enc
+assert req(gzip.compress(b""), "gzip").data == b""
+assert req(gzip.compress(json.dumps({"a": 1}).encode()), "gzip", ctype="application/json").json == {"a": 1}
+assert req(gzip.compress(b"a=1&b=2"), "gzip", ctype="application/x-www-form-urlencoded").form["b"] == "2"
+m = b'--x\\r\\nContent-Disposition: form-data; name="f"; filename="t"\\r\\n\\r\\n' + b + b'\\r\\n--x--\\r\\n'
+assert req(gzip.compress(m), "gzip", ctype="multipart/form-data; boundary=x").files["f"].read() == b
+assert req(gzip.compress(b), "gzip", Request).data == gzip.compress(b) and Request.decompress_body is False
+fails(UnsupportedMediaType, lambda: req(b, "br").data)
+for bad in (gzip.compress(b)[:-9], gzip.compress(b)[:20], b"not gzip at all"): fails(BadRequest, lambda: req(bad, "gzip").data)
+fails(BadRequest, lambda: req(zlib.compress(b)[:-6], "deflate").data)
+bomb = gzip.compress(bytes(200_000_000))
+import tracemalloc; tracemalloc.start()
+fails(RequestEntityTooLarge, lambda: req(bomb, "gzip", max_content_length=1_000_000).data)
+assert tracemalloc.get_traced_memory()[1] < 30_000_000
+assert req(gzip.compress(b), "gzip", max_content_length=len(b)).data == b
+''', tests="tests/test_wrappers.py tests/test_wsgi.py tests/test_formparser.py tests/test_http.py", fresh=True),
+
+    "earliest_arrival": Hard(
+        "networkx",
+        """Add `nx.earliest_arrival_path(G, source, target, start=0, time="time", duration="duration")` to networkx, for timetables. It returns
+`(arrival, path)`: the earliest time you can be at target having been at source at `start`, and the nodes on the way.
+- An edge is taken at its `time`, by someone who is at its beginning by then (waiting is allowed), and arrives `duration` later, 1 if it has none.
+- `time` may be a number or a list of numbers (it leaves at each). An edge without it can be taken at any moment.
+- It works on directed and undirected graphs and multigraphs. If source is target the answer is `(start, [source])`.
+- No way there raises NetworkXNoPath, a node that isn't in G raises NodeNotFound, and a negative duration it meets raises ValueError.
+Put it where the other shortest-path functions are, and add tests.""",
+        '''
+import itertools, random
+import networkx as nx
+f = nx.earliest_arrival_path
+G = nx.MultiDiGraph(); G.add_edge("a", "b", time=5); G.add_edge("a", "b", time=[1, 9], duration=2); G.add_edge("b", "c", time=[2, 4]); G.add_edge("b", "c", time=3, duration=9)
+assert f(G, "a", "c") == (5, ["a", "b", "c"]) and f(G, "a", "b", start=6) == (11, ["a", "b"]) and f(G, "a", "a", start=7) == (7, ["a"])
+def fails(kind, *a, **k):
+    try: f(*a, **k)
+    except kind: return
+    raise AssertionError((kind, a[1:], k))
+fails(nx.NetworkXNoPath, G, "a", "c", start=6); fails(nx.NetworkXNoPath, G, "c", "a"); fails(nx.NodeNotFound, G, "a", "zz"); fails(nx.NodeNotFound, G, "zz", "a"); fails(nx.NodeNotFound, G, "zz", "zz")
+B = nx.Graph(); B.add_edge(1, 2, time=1, duration=-1); fails(ValueError, B, 1, 2)
+H = nx.DiGraph(); H.add_edge(1, 2, leaves=3, takes=4); H.add_edge(2, 3); assert f(H, 1, 3, time="leaves", duration="takes") == (8, [1, 2, 3])
+H.add_edge(1, 3, time=[]); assert f(H, 1, 3) == (2, [1, 2, 3])
+def legs(G, u, v):
+    d = G.get_edge_data(u, v) or {}
+    return list(d.values()) if G.is_multigraph() else [d] if G.has_edge(u, v) else []
+def go(G, path, now):
+    for u, v in zip(path, path[1:]):
+        ends = [t + e.get("duration", 1) for e in legs(G, u, v) for t in ([now] if "time" not in e else [x for x in (e["time"] if isinstance(e["time"], list) else [e["time"]]) if x >= now])]
+        if not ends: return None
+        now = min(ends)
+    return now
+for seed in range(120):
+    r = random.Random(seed); G = r.choice((nx.Graph, nx.DiGraph, nx.MultiGraph, nx.MultiDiGraph))(); G.add_nodes_from(range(5))
+    for _ in range(8):
+        u, v = r.sample(range(5), 2); d = {}
+        if r.random() < .8: d["time"] = r.randint(0, 9) if r.random() < .5 else [r.randint(0, 9) for _ in range(3)]
+        if r.random() < .6: d["duration"] = r.randint(0, 4)
+        G.add_edge(u, v, **d)
+    start = r.randint(0, 3); best = min((x for n in range(2, 6) for p in itertools.permutations(range(5), n) if p[0] == 0 and p[-1] == 4 for x in [go(G, p, start)] if x is not None), default=None)
+    if best is None: fails(nx.NetworkXNoPath, G, 0, 4, start=start)
+    else:
+        arrival, path = f(G, 0, 4, start=start); assert arrival == best == go(G, path, start) and path[0] == 0 and path[-1] == 4, (seed, arrival, best, path)
+''', tests="networkx/algorithms/shortest_paths", fresh=True),
 }
 
 

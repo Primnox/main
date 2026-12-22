@@ -330,6 +330,12 @@ REGISTRY: dict[str, Tunable] = {t.key: t for t in [
        "The rules are in models/auto_effort.py: a rename or a typo gets low, a plan, a refactor or a long "
        "brief gets medium, and so does the rest of a Code request whose check has failed. Everything else "
        "is left to the model. 0 leaves everything to it."),
+    _t("models.speed", 1, int, 0, 2,
+       "How a Code session picks among the companies that run a model on OpenRouter: 0 leaves it to "
+       "OpenRouter, 1 the quickest at about the usual price, 2 the quickest at any price.",
+       "One model ran at 108 to 356 tokens a second from one conversation to the next when it was left to "
+       "OpenRouter, and 160 to 370 at 1. At 2 it was 455 to 750, for about ten times the money, so watch "
+       "today's limit."),
     _t("models.ollama_context", 32_768, int, 2_048, 262_144,
        "Context window, in tokens, Ollama loads a model with.",
        "Ollama's default is 4,096, and the desktop system prompt alone is "

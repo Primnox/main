@@ -54,7 +54,7 @@ class Primnox:
     name = "Primnox"
 
     def __init__(self, model: str) -> None:
-        self.e = Engine("https://openrouter.ai/api/v1", port=int(os.getenv("AGENT_BENCH_PORT") or 4188), PRIMNOX_MODEL=model, PRIMNOX_API_KEY=KEY, PRIMNOX_PROVIDER_KIND="gateway",
+        self.e = Engine("https://openrouter.ai/api/v1", port=int(os.getenv("AGENT_BENCH_PORT") or 4188), PRIMNOX_MODEL=model, PRIMNOX_API_KEY=KEY, PRIMNOX_PROVIDER_KIND="gateway", PIP_NO_INDEX="1",
                         **{k: v for k, v in os.environ.items() if k.startswith("PRIMNOX2_")})
         self.e.start()
         # Its own daily limit ($0.25) stopped it in the sixth large task; --most is the limit here.
@@ -105,7 +105,7 @@ class ClaudeCode:
     def run(self, folder: Path, ask: str) -> dict:
         keep = ("PATH", "LANG", "HTTPS_PROXY", "https_proxy", "SSL_CERT_FILE", "NODE_EXTRA_CA_CERTS", "TERM", "SYSTEMROOT", "TEMP", "TMP")
         env = {k: v for k, v in os.environ.items() if k in keep} | {
-            "HOME": self.home, "CLAUDE_CONFIG_DIR": self.home, "ANTHROPIC_BASE_URL": "https://openrouter.ai/api", "ANTHROPIC_AUTH_TOKEN": KEY, "ANTHROPIC_API_KEY": "",
+            "PIP_NO_INDEX": "1", "HOME": self.home, "CLAUDE_CONFIG_DIR": self.home, "ANTHROPIC_BASE_URL": "https://openrouter.ai/api", "ANTHROPIC_AUTH_TOKEN": KEY, "ANTHROPIC_API_KEY": "",
             "ANTHROPIC_MODEL": self.model, "ANTHROPIC_SMALL_FAST_MODEL": self.model, "ANTHROPIC_DEFAULT_HAIKU_MODEL": self.model,
             "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1"}
         t = time.time()
@@ -134,6 +134,7 @@ def main() -> int:
     ap.add_argument("tasks", nargs="*", help=", ".join([*TASKS, *hard.TASKS]))
     ap.add_argument("--yes", action="store_true", help="yes, spend the money")
     ap.add_argument("--hard", action="store_true", help="the tasks in large projects (hard.py)")
+    ap.add_argument("--fresh", action="store_true", help="those of them Primnox wasn't changed for")
     ap.add_argument("--only", choices=list(AGENTS))
     ap.add_argument("--runs", type=int, default=1)
     ap.add_argument("--model", default=MODEL)
@@ -148,7 +149,7 @@ def main() -> int:
             continue
         a = agent(args.model)
         try:
-            for name in args.tasks or (hard.TASKS if args.hard else TASKS):
+            for name in args.tasks or ([n for n, t in hard.TASKS.items() if t.fresh] if args.fresh else hard.TASKS if args.hard else TASKS):
                 big = hard.TASKS.get(name)
                 make, ask, check = (hard.make(name), big.ask, big) if big else TASKS[name]
                 for run in range(args.runs):
@@ -168,12 +169,12 @@ def main() -> int:
                     r |= {"agent": a.name, "task": name, "run": run, "passed": ok, "why_not": why, "dollars": round(
                         ((r.get("input") or 0) - (r.get("cached") or 0)) * costs["input"] + (r.get("cached") or 0) * costs["cached"] + (r.get("output") or 0) * costs["output"], 6)}
                     if big and (found := looked_up(r.get("commands") or [], big.project)):
-                        r["looked_up"] = found
+                        r["looked_up"] = found        # to be read: finding the untouched project is not solving the task
                     rows.append(r)
                     if args.out:                               # as it goes: a stopped run keeps what it paid for
                         Path(args.out).write_text(json.dumps(rows, indent=1), encoding="utf-8")
                     shutil.rmtree(folder, ignore_errors=True)
-                    print(f"{a.name:12} {name:12} {'done  ' if ok else 'FAILED'} {r['seconds']:6.1f}s  {r.get('calls')} calls  {len(r['tools'])} tools  in {r.get('input')} (cached {r.get('cached')})  out {r.get('output')}  ${r['dollars']:.5f}  {'' if ok else (why or r['how'])[:160]!r}", flush=True)
+                    print(f"{a.name:12} {name:12} {'done  ' if ok else 'FAILED'} {r['seconds']:6.1f}s  {r.get('calls')} calls  {len(r['tools'])} tools  in {r.get('input')} (cached {r.get('cached')})  out {r.get('output')}  ${r['dollars']:.5f}  {'' if ok else (why or r['how'])[:160]!r}{'  LOOKED UP' if r.get('looked_up') else ''}", flush=True)
         finally:
             a.close()
     for name in {r["agent"]: 0 for r in rows}:

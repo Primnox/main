@@ -476,6 +476,44 @@ def _script(command: str) -> str:
             "[Console]::OutputEncoding=[System.Text.Encoding]::UTF8; " + command)
 
 
+IDLE_S = 90
+
+
+class _Idle:
+    """Whether a command has stopped doing anything: no output and no processor time, its children's
+    included. Measured 2026-12-22: a test suite that waited for a server for ever took the whole 300 s,
+    nearly half of that request. A silent build is busy, and is left alone."""
+
+    def __init__(self, pid: int) -> None:
+        self.pid, self.next, self.since, self.last = pid, time.monotonic() + 5, time.monotonic(), (0, 0.0)
+
+    def _used(self) -> float:
+        import psutil
+        total = 0.0
+        try:
+            top = psutil.Process(self.pid)
+            for p in [top, *top.children(recursive=True)]:
+                try:
+                    t = p.cpu_times()
+                    total += t.user + t.system
+                except psutil.Error:
+                    pass
+        except psutil.Error:
+            pass
+        return total
+
+    def too_long(self, printed: int) -> bool:
+        now = time.monotonic()
+        if now < self.next:
+            return False
+        self.next = now + 5
+        used = self._used()
+        # A child that ended takes its time out of the sum, which is doing something too.
+        if printed != self.last[0] or abs(used - self.last[1]) > 0.05:
+            self.last, self.since = (printed, used), now
+        return now - self.since >= IDLE_S
+
+
 @_guard
 def _run(args: dict, ctx: ToolContext) -> dict:
     root = _root(ctx)
@@ -511,9 +549,13 @@ def _run(args: dict, ctx: ToolContext) -> dict:
     reader = threading.Thread(target=pump, name="code-run-output", daemon=True)
     reader.start()
     stopped = ""
+    idle = _Idle(proc.pid)
     while proc.poll() is None:
         if ctx.should_cancel():
             stopped = "cancelled"
+        elif idle.too_long(len(tail) + streamed[0]):
+            stopped = (f"stopped after {time.monotonic() - started:.0f}s: for {IDLE_S}s it printed nothing and used no "
+                       "processor, so it was waiting for something (input, a server, a network it can't reach)")
         elif time.monotonic() - started > RUN_TIMEOUT_S:
             stopped = f"stopped after {RUN_TIMEOUT_S}s"
         if stopped:

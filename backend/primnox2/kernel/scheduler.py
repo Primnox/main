@@ -518,6 +518,7 @@ class Scheduler:
         no_change_streak = 0
         blocked_repeats = 0
         circling_told = False
+        quiet_calls, next_think = 0, _THINK_AGAIN_AT
         # Whether a tool actually acted on a window this turn, and whether an
         # unbacked "it has been done" has already been challenged once.
         acted_on_screen = False
@@ -904,17 +905,32 @@ class Scheduler:
                     call = {**call, "arguments": {**args, "start_line": resume}}
             key = _call_key(call)
             earlier = seen_calls.get(key)
+            answered: list[tuple[dict, str]] = []           # calls of this reply that need no running
+            if in_code and earlier is not None and _repeat_is_pointless(call["name"], earlier):
+                # An edit sent again together with the command that checks it: the edit is passed over and
+                # the command runs. Measured 2026-12-22: both were refused, twice, and the request ended
+                # with the work half done.
+                fresh = [c for c in calls if c is not call and not c.get("malformed") and not (
+                    _call_key(c) in seen_calls and _repeat_is_pointless(c["name"], seen_calls[_call_key(c)]))]
+                if fresh:
+                    answered = [(c, _repeat_note(c["name"], seen_calls[_call_key(c)])) for c in calls
+                                if not c.get("malformed") and c not in fresh and _call_key(c) in seen_calls]
+                    call = fresh[0]
+                    batch, not_run = _batch(call, fresh, edits=len(fresh) > 1 and _edits_go_together(conversation_id))
+                    key = _call_key(call)
+                    earlier = seen_calls.get(key)
             if earlier is not None and _repeat_is_pointless(call["name"], earlier):
                 # Not run again: it would fail the same way, or do the same
                 # thing twice. The model is told so, with the result it
                 # already has, instead of a second identical side effect.
                 blocked_repeats += 1
-                if blocked_repeats > 1:
+                if blocked_repeats > (3 if in_code else 1):
                     ended_early = "repeating"
                     break
-                messages.append({"role": "assistant", "content": reply})
-                messages.append({"role": "user", "content": _repeat_note(call["name"], earlier)
-                                 + f'\n\nThe request is still: {payload["text"]}'})
+                note = _repeat_note(call["name"], earlier) + f'\n\nThe request is still: {payload["text"]}'
+                as_call, as_answer = gateway.step_record([(call, note)])
+                messages.append({"role": "assistant", "content": reply, **gateway.own_thinking("".join(step_thinking)), **as_call})
+                messages.append({"role": "user", "content": note, **as_answer})
                 continue
 
             turns.set_status(turn_id, "tool_running")
@@ -1077,6 +1093,7 @@ class Scheduler:
                               "times in a row. Trying more variations will not help: answer "
                               "the user with what failed and why, or use a different tool.")
             extra_texts: list[str] = []
+            exchange = [(call, "")]
             in_this_reply = {key}
             why_not = ("Only calls that just read run together; one that changes something runs alone. "
                        "Send it again on its own.")
@@ -1114,6 +1131,7 @@ class Scheduler:
                     tools.format_result(extra_result, reading=extra["name"] in READING_TOOLS,
                                         request=payload["text"]),
                     extra_result, whole=_sent_whole(extra["name"])))
+                exchange.append((extra, extra_texts[-1]))
                 if extra["name"] in _EDITS and extra_result.get("status", "success") != "success" and batch[n + 1:]:
                     not_run = [c["name"] for c in batch[n + 1:]] + not_run
                     why_not = "The edit before them failed. Put that right first, then send them again."
@@ -1127,7 +1145,15 @@ class Scheduler:
                 bus.emit("turn.note", {"note_id": note["id"], "text": note["text"],
                                        "status": "delivered"},
                          conversation_id=conversation_id, turn_id=turn_id)
-            messages.append({"role": "assistant", "content": reply, **gateway.own_thinking("".join(step_thinking))})
+            if in_code:
+                if any(c["name"] in _EDITS and (seen_calls.get(_call_key(c)) or {}).get("status") == "success"
+                       for c, _ in exchange):
+                    quiet_calls, next_think = 0, _THINK_AGAIN_AT
+                else:
+                    quiet_calls += len(exchange)
+                if quiet_calls >= next_think:
+                    next_think = quiet_calls + _THINK_AGAIN_AT
+                    circling += _THINK_AGAIN.format(n=quiet_calls)
             # The ledger decides ONCE, here, whether this result is sent whole
             # or as a compact observation, and the decision is never revisited.
             #
@@ -1144,11 +1170,20 @@ class Scheduler:
             # that growing.
             # A note goes after the ledger's decision, never into it: a result
             # compacted to a stub would have taken the user's words with it.
+            first = ledger.record(sent_text, sent, whole=_sent_whole(call["name"]))
+            typed = steering.wrap(notes) if notes else ""
+            exchange[0] = (call, first)
+            ran = [c for c, _ in exchange]
+            exchange = answered + exchange + [(c, f"Not run. {why_not}") for c in calls
+                                              if not c.get("malformed") and c not in ran and c not in [a for a, _ in answered]]
+            as_call, as_answer = gateway.step_record(
+                [*exchange[:-1], (exchange[-1][0], exchange[-1][1] + circling)], typed)
+            messages.append({"role": "assistant", "content": reply, **gateway.own_thinking("".join(step_thinking)), **as_call})
             messages.append({
                 "role": "user",
-                "content": ledger.record(sent_text, sent, whole=_sent_whole(call["name"]))
-                           + "".join("\n\n" + t for t in extra_texts) + circling
-                           + (steering.wrap(notes) if notes else ""),
+                "content": "".join(note + "\n\n" for _, note in answered) + first
+                           + "".join("\n\n" + t for t in extra_texts) + circling + typed,
+                **as_answer,
             })
 
         if ended_early in ("step_limit", "repeating") and not cancelled():
@@ -1875,6 +1910,17 @@ def _final_reply(step_prose: list[str]) -> str:
         if text:
             return scrub_orphan_tags(text).strip()
     return ""
+
+
+# Calls in a Code request, since a file last changed, before the model is asked to look at the request
+# again. Measured 2026-12-22: a one-line bug took 16 calls in one run and 185 in another, which had read
+# "swapped for new ones" as a clause of SQL and went looking for that clause for ten minutes.
+_THINK_AGAIN_AT = 30
+_THINK_AGAIN = (
+    "\n\n[check] That is {n} tool calls since a file last changed. Stop and read the request again, word for word: it "
+    "may mean something plainer than what you have been looking for. Say in one or two lines what you have shown to be "
+    "true and what you only assumed. Then try the most literal reading in the shortest script that could show it, or, "
+    "if you know enough, make the change or answer now.")
 
 
 def _circling_note(name: str, arguments: object, times: int) -> str:

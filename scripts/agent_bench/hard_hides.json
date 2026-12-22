@@ -55,5 +55,19 @@
   "tests/test_optimizer.py::TestOptimizer::test_simplify_outer_join",
   "tests/test_optimizer.py::TestOptimizer::test_table_argument_sources"
  ],
- "hidden_edges": []
+ "hidden_edges": [],
+ "false_cycle": [
+  "networkx/algorithms/tests/test_dag.py::TestDAG::test_antichain_width_multidigraph",
+  "networkx/algorithms/tests/test_dag.py::TestDagLongestPath::test_multigraph_unweighted",
+  "networkx/algorithms/tests/test_dag.py::TestDagLongestPath::test_multigraph_weighted",
+  "networkx/algorithms/tests/test_dag.py::TestDagLongestPath::test_multigraph_weighted_default_weight",
+  "networkx/algorithms/tests/test_dag.py::TestDagLongestPathLength::test_multigraph_unweighted",
+  "networkx/algorithms/tests/test_dag.py::TestDagLongestPathLength::test_multigraph_weighted",
+  "networkx/algorithms/tests/test_dag.py::test_topological_generations"
+ ],
+ "resumed_download": [
+  "tests/test_wsgi.py::test_range_wrapper"
+ ],
+ "matched_nothing": [],
+ "many_groups": []
 }
