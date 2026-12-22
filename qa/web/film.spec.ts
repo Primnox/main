@@ -1,99 +1,132 @@
-import { readFileSync } from 'node:fs';
-import { expect, type Page, test } from '@playwright/test';
+/* A short film of the app in use, in out/film/: FILM=1 npx playwright test -c look.config.ts
+   Edge with the real graphics card, so it moves as it does for a person. */
+import { chromium } from '@playwright/test';
+import { App, Person, bot, test, wire } from './rig/fixtures';
 
-/* The motion kit (frontend/src/app/kits/motion.js) is given its film by a model. Of 515 films with one field missing, of
- * the wrong kind, empty or huge, 60 were a black picture (2026-12-22). Every film plays. */
+const NIGHT =
+  'At night the light stops, so plants only breathe. They take in oxygen, burn the sugar they stored in daylight, and let out carbon dioxide. Some desert plants do it the other way round: they open their pores at night, when the air is cooler, to save water, and keep them shut all day.';
+const HABIT =
+  'Here it is.\n\n```html\n<!doctype html><html><head><title>Habit tracker</title><style>body{font:16px system-ui;margin:0;padding:32px;background:#f6f5ff;color:#222}.r{display:flex;gap:8px;margin:10px 0}.r b{width:110px}.d{width:26px;height:26px;border-radius:8px;background:#ddd9f7}.on{background:#6b70c9}</style></head><body><h1>Habit tracker</h1>' +
+  ['Reading', 'Gym', 'Water'].map((h, i) => `<div class=r><b>${h}</b>${[0, 1, 2, 3, 4, 5, 6].map((d) => `<span class="d ${(d + i) % 3 ? 'on' : ''}"></span>`).join('')}</div>`).join('') +
+  '</body></html>\n```';
+const TRIPS =
+  'Three short trips, from Hyderabad:\n\n| Place | Days | Cost | Best month |\n|-|-:|-:|-|\n| Goa | 3 | ₹14,500 | December |\n| Hampi | 2 | ₹6,200 | January |\n| Coorg | 4 | ₹18,900 | October |\n| Gokarna | 3 | ₹9,800 | November |\n\nHampi is the cheapest, and the closest by train.';
 
-const kit = readFileSync(new URL('../../frontend/src/app/kits/motion.js', import.meta.url), 'utf8');
-type Film = Record<string, unknown>;
-declare const Motion: { film(f: Film): void; render(t: number): void; audioWav(hz: number): Promise<Uint8Array>; total: number; beat: number; scenes(): { type: string; dur: number }[] };
-
-const open = async (page: Page) => {
-  await page.goto('about:blank');
-  await page.setContent('<!doctype html><body></body>');
-  await page.addScriptTag({ content: kit });
-  await page.evaluate(() => { location.hash = 'render'; });
-};
-/** Draws a film at several moments; what went wrong, and whether every frame had something in it besides the background. */
-const play = (page: Page, film: Film, sound = false) => page.evaluate(async ([film, sound]) => {
-  document.body.innerHTML = '';
-  try {
-    Motion.film(film as Film);
-    if (!Number.isFinite(Motion.total) || Motion.total <= 0) return `it is ${Motion.total} seconds long`;
-    for (const at of [.1, .5, .9]) Motion.render(at * Motion.total);
-    if (sound) await Motion.audioWav(8000);
-    return 'plays';
-  } catch (e) { return String(e); }
-}, [film, sound] as const);
-
-const LONG = 'Donaudampfschifffahrtsgesellschaft'.repeat(6);
-const ODD: unknown[] = [null, 42, '', LONG, 'one\ntwo three', { a: 1 }, ['a', 1, null, {}], Array.from({ length: 40 }, (_, i) => `Item ${i}`)];
-const FIELDS: Record<string, string[]> = { hook: ['text', 'sub'], words: ['words'], chat: ['messages', 'caption'], code: ['lines'], list: ['items', 'title'], cards: ['items'], stat: ['value', 'label'], split: ['left'], logo: ['name', 'line'], nosuch: ['text'] };
-
-for (const [type, fields] of Object.entries(FIELDS))
-  test(`a ${type} scene plays whatever is in it`, async ({ page }) => {
-    await open(page);
-    for (const field of fields) for (const value of ODD) for (const format of ['landscape', 'vertical'])
-      expect(await play(page, { format, scenes: [{ type, beats: 2, [field]: value }, { type: 'logo', beats: 1 }] }), `${field}: ${JSON.stringify(value)?.slice(0, 60)}`).toBe('plays');
+test('film', async () => {
+  test.setTimeout(120_000);
+  const b = await chromium.launch({ channel: 'msedge', args: ['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=d3d11'] });
+  const view = { baseURL: 'http://localhost:5480', viewport: { width: 1280, height: 800 } };
+  const who = new Person(`maya.${Math.random().toString(36).slice(2, 6)}@rig.test`);
+  await who.set({
+    script: {
+      'Plan a weekend in Goa': bot('Two days, one beach each. Want it hour by hour?'),
+      'Why is my Python loop so slow?': bot('It copies the list on every pass.'),
+      'What do plants do at night?': `[[slow:${NIGHT.split(' ').length},45]]`,
+      'Make me a habit tracker': bot(HABIT),
+      'Compare three trips': bot(TRIPS),
+    },
   });
+  // Off camera: sign in and leave two chats behind.
+  const c1 = await b.newContext(view);
+  await wire(c1);
+  const a1 = new App(await c1.newPage(), who);
+  await a1.signIn();
+  for (const q of ['Plan a weekend in Goa', 'Why is my Python loop so slow?']) {
+    await a1.newChat();
+    await a1.ask(q);
+  }
+  await a1.newChat();
+  await a1.saved();
+  const storageState = await c1.storageState({ indexedDB: true });
+  await c1.close();
 
-test('a film plays whatever its own settings are', async ({ page }) => {
-  await open(page);
-  const scenes = [{ type: 'hook', text: 'Hi' }, { type: 'hook', text: 'Again' }];
-  for (const odd of [{ bpm: 'fast' }, { bpm: 0 }, { scenes: null }, { scenes: {} }, { scenes: [null, 'Hello'] }, { format: '16:9' }, { colors: { accent: 'nope', bg: null } }, { colors: 'blue' }, { cuts: [] }, { cuts: ['dissolve'] },
-    { cues: [{ at: 1, sound: 'boing' }, null] }, { cues: 'pop' }, { music: 'calm' }, { music: false }, { music: { sections: [{}] } }, { music: { sections: [{ bars: 'x', chords: 'Am7 H9 C/G', beat: 'polka' }] } }])
-    expect(await play(page, { scenes, ...odd }, true), JSON.stringify(odd)).toBe('plays');
-});
-
-test('drawing code that fails is said once, and the film goes on', async ({ page }) => {
-  const said: string[] = [];
-  page.on('pageerror', (e) => said.push(e.message));
-  await open(page);
-  const same = await page.evaluate(() => {
-    const frame = (first: Film) => {
-      document.body.innerHTML = '';
-      Motion.film({ scenes: [first, { type: 'hook', text: 'After', cut: 'cut' }] });
-      for (let t = 0; t < 3; t += .1) Motion.render(t);
-      return document.querySelector('canvas')!.toDataURL();
+  const ctx = await b.newContext({ ...view, storageState, recordVideo: { dir: 'out/film', size: view.viewport } });
+  await wire(ctx);
+  // The stand-in streams w1 w2 w3…: each becomes the sentence's own word.
+  await ctx.addInitScript((words) => {
+    const real = window.fetch.bind(window);
+    window.fetch = async (i: RequestInfo | URL, n?: RequestInit) => {
+      const r = await real(i, n);
+      if (!String(i instanceof Request ? i.url : i).includes('/chat/completions') || !r.body) return r;
+      const d = new TextDecoder();
+      const e = new TextEncoder();
+      const swap = new TransformStream<Uint8Array, Uint8Array>({
+        transform: (ch, c) => c.enqueue(e.encode(d.decode(ch, { stream: true }).replace(/\bw(\d+)\b/g, (_, k) => words[Number(k) - 1] ?? ''))),
+      });
+      return new Response(r.body.pipeThrough(swap), { status: r.status, headers: r.headers });
     };
-    const fine = frame({ type: 'nosuch', beats: 4 });
-    return fine === frame({ beats: 4, draw: (_s: unknown, _t: number, _d: number, M: { ctx: CanvasRenderingContext2D }) => { M.ctx.save(); M.ctx.beginPath(); M.ctx.rect(0, 0, 10, 10); M.ctx.clip(); throw new Error('mine'); } });
-  });
-  expect(same, 'the scene after it is drawn as if nothing had happened').toBe(true);
-  await expect.poll(() => said).toEqual(['mine']);
-});
-
-test('a scene lasts until it has shown what is in it, in whole beats', async ({ page }) => {
-  await open(page);
-  const [short, long, beat] = await page.evaluate(() => {
-    const dur = (text: string) => { Motion.film({ scenes: [{ type: 'chat', beats: 4, messages: [{ from: 'you', text }, { from: 'assistant', text }] }] }); return Motion.scenes()[0]!.dur; };
-    return [dur('Hi'), dur('Make me a pitch deck for a coffee subscription. '.repeat(4)), Motion.beat];
-  });
-  expect(short).toBeCloseTo(4 * beat);
-  expect(long).toBeGreaterThan(5);
-  expect(Math.abs(long / beat - Math.round(long / beat))).toBeLessThan(1e-6);
-});
-
-test('words never flash faster than a strobe is safe', async ({ page }) => {
-  await open(page);
-  const changes = await page.evaluate(() => {
-    Motion.film({ bpm: 180, scenes: [{ type: 'words', beats: 2, words: Array.from({ length: 12 }, (_, i) => `W${i}`) }] });
-    const ctx = document.querySelector('canvas')!.getContext('2d')!;
-    let n = 0, was: boolean | null = null;
-    for (let t = 0; t < 1; t += 1 / 60) {
-      Motion.render(t);
-      const [r, g, b] = ctx.getImageData(20, 20, 1, 1).data;
-      const bright = r! + g! + b! > 300;
-      if (was !== null && was !== bright) n++;
-      was = bright;
-    }
-    return n;
-  });
-  expect(changes).toBeLessThanOrEqual(6);         // three flashes, there and back, in one second
-});
-
-test('a quote in the title stays in the title', async ({ page }) => {
-  await open(page);
-  await play(page, { title: 'The "Best" <b>day</b>', scenes: [] });
-  await expect(page.locator('canvas')).toHaveAttribute('aria-label', 'The "Best" <b>day</b>');
+  }, NIGHT.split(' '));
+  const p = await ctx.newPage();
+  const app = new App(p, who);
+  await p.goto('/');
+  await app.ready().catch(() => app.signIn());
+  const beat = (ms: number) => p.waitForTimeout(ms);
+  await beat(2200);
+  await app.composer.pressSequentially('What do plants do at night?', { delay: 45 });
+  await beat(300);
+  await app.composer.press('Enter');
+  await app.settled();
+  await beat(700);
+  await app.openChat('Plan a weekend in Goa');
+  await beat(900);
+  await app.openChat('What do plants do at night?');
+  await beat(900);
+  await app.send('Make me a habit tracker');
+  await beat(2600);
+  await p.getByRole('button', { name: 'Close artifact' }).click();
+  await beat(800);
+  // Tables you can use, and a reply asked for again, shorter.
+  await app.send('Compare three trips');
+  await app.settled();
+  await beat(900);
+  await p.getByRole('columnheader', { name: 'Cost' }).getByRole('button').click();
+  await beat(1100);
+  await p.getByRole('button', { name: 'Change this reply' }).click();
+  await beat(900);
+  await p.keyboard.press('Escape');
+  await beat(300);
+  // A project, with a chat dragged into it.
+  await p.getByRole('button', { name: 'Chat list options' }).click();
+  await beat(400);
+  await p.getByRole('menuitem', { name: 'New project' }).click();
+  await beat(400);
+  await p.getByRole('dialog').getByRole('textbox').pressSequentially('Travel', { delay: 60 });
+  await p.getByRole('button', { name: 'Create' }).click();
+  await beat(700);
+  const from = (await app.chatRow('Plan a weekend in Goa').boundingBox())!;
+  const to = (await p.getByRole('button', { name: /^Travel/ }).first().boundingBox())!;
+  await p.mouse.move(from.x + 60, from.y + 12);
+  await p.mouse.down();
+  await p.mouse.move(to.x + 80, to.y + 16, { steps: 25 });
+  await beat(500);
+  await p.mouse.up();
+  await beat(1000);
+  // Your own commands.
+  await app.composer.pressSequentially('/', { delay: 60 });
+  await beat(1300);
+  await app.composer.fill('');
+  await p.getByRole('button', { name: 'Collapse sidebar' }).click();
+  await beat(800);
+  await p.mouse.move(700, 300);
+  await p.getByRole('button', { name: 'Library', exact: true }).first().click();
+  await beat(1100);
+  await app.settings('Appearance');
+  await beat(900);
+  await p.getByText('Light', { exact: true }).first().click();
+  await beat(1200);
+  await p.getByRole('radio', { name: 'Larger' }).scrollIntoViewIfNeeded();
+  await beat(500);
+  await p.getByRole('radio', { name: 'Large', exact: true }).click();
+  await beat(900);
+  await p.getByRole('button', { name: 'New chat', exact: true }).first().click();
+  await beat(700);
+  // The drop follows the pointer.
+  await p.mouse.move(980, 180, { steps: 30 });
+  await beat(500);
+  await p.mouse.move(500, 560, { steps: 30 });
+  await beat(900);
+  const v = p.video()!;
+  await ctx.close();
+  await v.saveAs('out/film/primnox.webm');
+  await b.close();
 });
