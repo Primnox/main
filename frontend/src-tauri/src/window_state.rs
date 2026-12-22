@@ -125,7 +125,7 @@ fn screens(window: &WebviewWindow) -> Vec<Rect> {
 
 /// At start: put the window where it was. Shows it either way.
 pub fn restore(window: &WebviewWindow) {
-    if let Some(stored) = read(&window.app_handle()) {
+    if let Some(stored) = read(window.app_handle()) {
         if let Some(r) = place(stored.rect, &screens(window)) {
             let _ = window.set_size(PhysicalSize::new(r.w, r.h));
             let _ = window.set_position(PhysicalPosition::new(r.x, r.y));
@@ -178,7 +178,7 @@ pub fn remember(window: &WebviewWindow, panel: Option<(Rect, bool)>) {
             maximized: window.is_maximized().unwrap_or(false),
         }
     };
-    write(&window.app_handle(), &stored);
+    write(window.app_handle(), &stored);
 }
 
 #[cfg(test)]
