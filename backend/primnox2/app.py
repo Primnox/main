@@ -770,9 +770,10 @@ async def allow_more_spend() -> dict:
 
 @app.get("/search")
 def search(q: str = "") -> dict:
-    """Chats and documents by what they SAY, not only by their titles."""
+    """Chats, documents and files by what they SAY, not only by their titles."""
     return {"conversations": turns.search_conversations(q),
-            "documents": workspaces.search(q)}
+            "documents": workspaces.search(q),
+            "files": assets.find(q)}
 
 
 @app.post("/conversations")

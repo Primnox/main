@@ -16,7 +16,7 @@ from ..ids import CONV, MSG, TURN, new_id
 from ..kernel.events import bus
 from ..knowledge import live
 from ..storage import db
-from . import ephemeral
+from . import ephemeral, words
 
 TERMINAL = ("completed", "failed", "cancelled")
 
@@ -246,37 +246,46 @@ def snippet(text: str, needle: str, width: int = _SNIPPET) -> str:
     return ("…" if start else "") + flat[start:end] + ("…" if end < len(flat) else "")
 
 
-def _like(q: str) -> str:
-    return "%" + q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
-
-
 def search_conversations(q: str, limit: int = 20) -> list[dict]:
-    """Conversations whose title or any message contains `q`, newest first.
+    """Conversations that have every word of `q` (words.py) in their title or messages. Those
+    with the words together, as typed, first; then newest first.
 
     Global search only matched titles, and a title is the first sixty
     characters of the first message — so a word later in that message, in any
     reply, or in any later question could not be found at all. Archived
     conversations are included and marked; incognito ones are never stored.
     """
-    q = (q or "").strip()
-    if not q:
+    wanted, whole = words.terms(q), words.phrase(q)
+    if not wanted:
         return []
-    like = _like(q)
-    rows = db.connect().execute(
-        "SELECT c.id, c.title, c.archived_at, c.updated_at, c.folder_id,"
-        "       (SELECT m.text FROM messages m JOIN turns t ON t.id = m.turn_id"
-        "         WHERE t.conversation_id = c.id AND m.text LIKE ? ESCAPE '\\'"
-        "         ORDER BY t.seq_in_conversation LIMIT 1) AS hit"
-        "  FROM conversations c"
-        " WHERE c.title LIKE ? ESCAPE '\\'"
-        "    OR EXISTS (SELECT 1 FROM messages m JOIN turns t ON t.id = m.turn_id"
-        "                WHERE t.conversation_id = c.id AND m.text LIKE ? ESCAPE '\\')"
-        " ORDER BY c.updated_at DESC, c.id DESC LIMIT ?",
-        (like, like, like, limit),
-    ).fetchall()
+    looked = [*wanted, whole]
+    likes = [words.like(t) for t in looked]
+    # One look through the messages, however many words: which chat has which of them.
+    # Only a phrase that must be there is worth finding over a line's end: on 40,000 messages it
+    # took a third of the time, and the line as typed only decides what comes first.
+    has = ", ".join(f"MAX({words.says('m.text', t, over_lines=n < len(wanted))})" for n, t in enumerate(looked))
+    said = {r[0]: r[1:] for r in map(tuple, db.connect().execute(
+        f"SELECT t.conversation_id, {has} FROM messages m JOIN turns t ON t.id = m.turn_id"
+        "  GROUP BY t.conversation_id", likes))}
+    found = []
+    for r in db.connect().execute("SELECT id, title, archived_at, folder_id FROM conversations"
+                                  " ORDER BY updated_at DESC, id DESC"):
+        inside, title = said.get(r["id"], (0,) * len(likes)), (r["title"] or "").lower()
+        if all(inside[n] or t in title for n, t in enumerate(wanted)):
+            found.append((not (inside[-1] or whole in title), any(inside), r))
+    found.sort(key=lambda f: f[0])                              # stable: newest first within each
     return [{"id": r["id"], "title": r["title"], "archived": r["archived_at"] is not None,
-             "folder_id": r["folder_id"],
-             "snippet": snippet(r["hit"], q) if r["hit"] else ""} for r in rows]
+             "folder_id": r["folder_id"], "snippet": _said_in(r["id"], q, looked) if spoken else ""}
+            for _apart, spoken, r in found[:limit]]
+
+
+def _said_in(conversation_id: str, q: str, looked: list[str]) -> str:
+    rows = db.connect().execute(
+        "SELECT m.text FROM messages m JOIN turns t ON t.id = m.turn_id WHERE t.conversation_id = ?"
+        f" AND ({' OR '.join(words.says('m.text', t) for t in looked)})"
+        " ORDER BY t.seq_in_conversation", (conversation_id, *map(words.like, looked))).fetchall()
+    return snippet(*words.best_line([r["text"] for r in rows], q)) if rows else ""
+
 
 def model_profile_of(conversation_id: str | None) -> str | None:
     """The model profile the conversation's latest reply was asked of, or None

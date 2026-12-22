@@ -17,6 +17,7 @@ Two lifetimes, from the architecture spec:
 """
 from __future__ import annotations
 
+import os
 import shutil
 from pathlib import Path
 
@@ -153,6 +154,47 @@ def write_siblings(directory: Path, files: dict[str, str]) -> list[str]:
         target.write_text(text, encoding="utf-8", newline="")
         written.append(rel)
     return written
+
+
+def carry_over(directory: Path, earlier: list[tuple[Path, dict]], budget: int) -> tuple[list[str], list[str]]:
+    """Put what this answer's earlier runs made where this one can open it: (brought, left behind).
+
+    Every run starts in a folder of its own. On 2026-12-21 a video's six parts were rendered in six
+    runs, and the seventh, which was to join them, found none. `_bring_files` only copies a file
+    whose whole name is in the code, and that code said `f"part_{i}.mp4"`.
+
+    `earlier` is oldest first: (folder, the changes its run made). The newest version of a file is
+    the one brought, and one a later run deleted is not. Copies, so no run can change another's
+    files. Newest first until `budget` bytes, because what is brought counts towards this run's disk
+    limit; the rest is named rather than quietly missing."""
+    from .snapshots import really_inside
+
+    newest: dict[str, Path] = {}
+    for folder, changes in earlier:
+        for rel in changes.get("deleted") or []:
+            newest.pop(rel, None)
+        for rel in (changes.get("created") or []) + (changes.get("modified") or []):
+            if rel.split("/")[0] != "logs":
+                newest.pop(rel, None)               # to the end: the order is that of the last change
+                newest[rel] = folder
+    brought: list[str] = []
+    left: list[str] = []
+    for rel, folder in reversed(newest.items()):
+        source, target = folder / rel, directory / rel
+        try:
+            if not source.is_file() or target.exists() or not really_inside(source, os.path.realpath(folder)):
+                continue
+            size = source.stat().st_size
+            if size > budget:
+                left.append(rel)
+                continue
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(source, target)
+            budget -= size
+            brought.append(rel)
+        except (OSError, ValueError):
+            left.append(rel)
+    return sorted(brought), sorted(left)
 
 
 def destroy(directory: Path) -> bool:

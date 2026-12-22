@@ -1070,6 +1070,8 @@ export type ToolSpec = {
 export type SearchResults = {
   conversations: { id: string; title: string; archived: boolean; snippet: string }[];
   documents: { id: string; title: string; kind: string; snippet: string }[];
+  /** Library files, by name and by what is in them. */
+  files: { id: string; name: string; kind: string; created_at: number; snippet: string }[];
 };
 
 /** A connectable service from GET /integrations. Credentials never come back. */

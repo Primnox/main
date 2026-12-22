@@ -44,6 +44,7 @@ import { CARDS_PROMPT } from './cardsPrompt';
 import { skillPrompt } from './skills';
 import * as spend from './spend';
 import { sameHost } from '../lib/sameHost';
+import { matcher, searchPhrase, searchTerms } from '../lib/searchWords';
 import { isOpenRouter, webSearchPrompt, withWebSearch } from '../../../web/client/src/model/webSearch';
 export { toModelProfile };
 import { WebStore, type ChatStore, type ConversationRow, type FolderRow, type KV, type ProfileRow, type RemoteChange, type TurnRow } from './store';
@@ -799,8 +800,10 @@ export class WebBackend {
     });
 
     this.on('GET', '/search', async ({ query }) => {
-      const q = (query.get('q') ?? '').trim().toLowerCase();
-      if (!q) return { conversations: [], documents: [] };
+      const typed = query.get('q') ?? '';
+      const terms = searchTerms(typed);
+      if (!terms.length) return { conversations: [], documents: [], files: [] };
+      const has = matcher(typed);
       const all = [...this.listConversations(false), ...this.listConversations(true)].filter((c) => !c.incognito);
       const conversations: { id: string; title: string; archived: boolean; snippet: string }[] = [];
       // Opened a few at a time: the words are decrypted here, in this browser, the first time they're searched.
@@ -808,16 +811,18 @@ export class WebBackend {
         const found = await Promise.all(
           all.slice(i, i + 16).map(async (c) => {
             const text = (await this.store.textOf?.(c.id)) ?? '';
-            const at = text.toLowerCase().indexOf(q);
-            if (at < 0 && !c.title.toLowerCase().includes(q)) return null;
+            if (!has(`${c.title} ${text}`)) return null;
+            const low = text.toLowerCase();
+            const needle = [searchPhrase(typed), ...terms].find((n) => low.includes(n)) ?? '';
+            const at = needle ? low.indexOf(needle) : -1;
             const from = Math.max(0, at - 40);
-            const snippet = at < 0 ? '' : `${from ? '…' : ''}${text.slice(from, at + q.length + 80).replace(/\s+/g, ' ').trim()}…`;
+            const snippet = at < 0 ? '' : `${from ? '…' : ''}${text.slice(from, at + needle.length + 80).replace(/\s+/g, ' ').trim()}…`;
             return { id: c.id, title: c.title, archived: !!c.archived_at, snippet };
           }),
         );
         conversations.push(...found.filter((f): f is NonNullable<typeof f> => !!f));
       }
-      return { conversations, documents: [] };
+      return { conversations, documents: [], files: [] };
     });
 
     // Models: the person's own provider profiles. Phase 1 keeps the key in this

@@ -666,6 +666,26 @@ def search(query: str, limit: int = 8) -> list[dict]:
     return found[:limit]
 
 
+def find(q: str, limit: int = 20) -> list[dict]:
+    """Library files whose name and text have every word of `q` (chat/words.py), for the search box.
+    `search` above is the model's, by passage. A changed file is found once, in its newest version."""
+    from ..chat import words
+    from ..chat.turns import snippet
+
+    wanted, whole = words.terms(q), words.phrase(q)
+    if not wanted:
+        return []
+    said = " AND ".join(words.says("(a.original_name || ' ' || COALESCE(a.extracted_text, ''))", t) for t in wanted)
+    rows = db.connect().execute(
+        "SELECT a.id, a.original_name, a.kind, a.created_at, a.extracted_text FROM assets a"
+        f" WHERE {said} AND NOT EXISTS (SELECT 1 FROM asset_versions v JOIN asset_versions n"
+        "   ON n.lineage_id = v.lineage_id AND n.version > v.version WHERE v.asset_id = a.id)"
+        " ORDER BY a.created_at DESC", [words.like(t) for t in wanted]).fetchall()
+    rows.sort(key=lambda r: not words.has_all(f"{r['original_name']} {r['extracted_text'] or ''}", [whole]))
+    return [{"id": r["id"], "name": r["original_name"], "kind": r["kind"], "created_at": r["created_at"],
+             "snippet": snippet(*words.best_line([r["extracted_text"] or ""], q))} for r in rows[:limit]]
+
+
 # Same vocabulary knowledge/graph.py's own _STOPWORDS uses, replicated here
 # rather than imported — that name is a private helper of a different
 # module's fallback path, and cognition/conflict.py's own docstring already

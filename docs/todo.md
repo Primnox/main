@@ -6,16 +6,11 @@ the CHANGELOG when it ships.
 
 ## Next
 
-0. **Files carry over between Python runs in one turn.** Each `run_python` gets a fresh sandbox
-   folder: on 2026-12-21 a video's six rendered parts were in six folders and the final join, in a
-   seventh, found none of them. The model then spent its last steps on a workspace instead.
 1. **Real-model test set.** The checks run on 2026-12-21 (deck, CSV, 84-slide deck, picture, PDF, data, app,
    memory, web, Code fix, `!` command) as a repeatable script with expected outcomes. Paid: run only with a yes.
 2. **Escalation.** A Code turn whose project check fails twice offers the same turn on a stronger model.
 3. **Automatic effort.** Low for short edits and questions, higher for plans and many-file changes, from mode,
    files touched and message length.
-4. **Connection pooling.** One kept-alive HTTPS connection per provider instead of one per step.
-5. **Full-text search.** SQLite FTS5 over chats and documents.
 
 ## Then
 

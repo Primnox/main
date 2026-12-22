@@ -8,6 +8,8 @@ The model is treated as someone who means well and can be fooled. A web page or 
 
 Code the model writes in a chat runs shut in by the operating system: an **AppContainer** on Windows, **bubblewrap** on Linux. It has no network, sees none of your folders, and has limits on time, memory and disk.
 
+What a run leaves in its folder is all that comes back from it; a link to a file somewhere else isn't followed.
+
 Where neither exists, the code isn't run. `PRIMNOX2_ALLOW_UNSANDBOXED=1` overrides that, and you shouldn't need it.
 
 ## Asking

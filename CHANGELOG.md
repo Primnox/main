@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **Long jobs in parts.** Each run of code starts with the files the answer's earlier runs made. A video rendered in six
+  parts was in six folders, and the step that joins them found none.
+- **Search finds every word, in any order**, and `"a quoted phrase"` exactly; what you typed word for word comes first. It
+  looks inside Library files too. Before, "invoice zebra" missed the chat about the zebra invoice.
+- **One connection per model service**, kept between steps instead of opened again for each one. A request that may
+  have been heard is never sent twice.
+- **Code can't bring back a file from outside the sandbox.** A script could leave a link to one of your files and have
+  Primnox collect it as its own output. Code run without a sandbox (`PRIMNOX2_ALLOW_UNSANDBOXED`) isn't given your model key.
 - **Nine security holes closed** (a full audit on 2026-12-22; each was shown working first where it could be, and has a test).
   - *Primnox Web:* connecting GitHub accepts only an installation the signed-in GitHub account can use; another person's
     number was accepted before, and gave access to their backup repository. The database's three sequence tables are

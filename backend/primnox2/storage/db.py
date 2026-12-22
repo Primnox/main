@@ -179,6 +179,7 @@ def open(path: str | Path, key: bytes | None = None, *, timeout: float = 10):
     if key is None:
         conn = sqlite3.connect(str(path), timeout=timeout, isolation_level=None)
         conn.row_factory = sqlite3.Row
+        conn.create_function("primnox_lower", 1, _lower, deterministic=True)
         return conn
     if sqlcipher is None:
         raise RuntimeError("primnox.db is encrypted, but sqlcipher3 is not installed "
@@ -191,10 +192,16 @@ def open(path: str | Path, key: bytes | None = None, *, timeout: float = 10):
         conn.execute(f"PRAGMA key = \"x'{key.hex()}'\"")
         conn.execute(f"PRAGMA cache_size = -{CIPHER_CACHE_KIB}")
         conn.execute("SELECT count(*) FROM sqlite_master").fetchone()
+        conn.create_function("primnox_lower", 1, _lower, deterministic=True)
     except Exception:
         conn.close()
         raise
     return conn
+
+
+def _lower(text):
+    """SQLite's own LOWER leaves every letter outside English as it is (chat/words.py)."""
+    return text.lower() if isinstance(text, str) else text
 
 
 class tx:

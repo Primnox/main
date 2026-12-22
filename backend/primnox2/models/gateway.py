@@ -30,7 +30,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable, Iterator, Literal
 
-from . import failures, health, local_slots, memory_probe, routing, spend, suppliers
+from . import failures, health, keep_alive, local_slots, memory_probe, routing, spend, suppliers
 
 log = logging.getLogger("primnox2.routing.gateway")
 
@@ -63,7 +63,7 @@ class _KeySafeRedirect(urllib.request.HTTPRedirectHandler):
         return new
 
 
-urllib.request.install_opener(urllib.request.build_opener(_KeySafeRedirect))
+urllib.request.install_opener(urllib.request.build_opener(_KeySafeRedirect, keep_alive.Https, keep_alive.Http))
 
 
 # ── Effort (tracker 9.16) ────────────────────────────────────────────────────
@@ -463,6 +463,7 @@ def _open(req, timeout: float):
     send nothing, not even headers, until the model's first word (the CLI
     bridge does), and the read cannot be interrupted before there is one. So it
     waits on another thread, which closes whatever arrives too late."""
+    keep_alive.keep(req)
     asked = _stop_asked.get()
     if asked is None:
         return urllib.request.urlopen(req, timeout=timeout)

@@ -17,10 +17,11 @@ carries across the turn instead of interrupting the user again for each step.
 
 ## Where the command actually runs
 
-In a fresh, empty directory created for that one execution. Not your repo, not
-their repo, not their Documents, not their desktop. Nothing from the user's
-machine is in it, and nothing you write there persists unless it becomes a file
-the app registers.
+In a directory created for that one execution. Not your repo, not their repo,
+not their Documents, not their desktop. Nothing from the user's machine is in
+it. Files your earlier runs in this same answer made are copied in, so a long
+job can be done in parts and joined at the end; in the next answer, name a file
+from the chat in your code and it is there.
 
 It has no network. Downloads fail, `pip install` fails, `npm install` fails,
 `git clone` fails. A `git status` runs in an empty folder and tells you about

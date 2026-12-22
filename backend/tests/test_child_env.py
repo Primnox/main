@@ -55,7 +55,6 @@ FINE = {
     "benchmark/service.py": "this backend again, which needs the key to call the model",
     "skills/pptx/scripts/office/soffice.py": "runs inside the sandbox, which starts from an empty environment",
     "skills/pptx/scripts/thumbnail.py": "the same",
-    "sandbox/supervisor.py": "the sandbox's own: bubblewrap clears the environment, and its caller passes one",
     "sandbox/bubblewrap.py": "its own cleared environment",
 }
 SYSTEM = re.compile(r"""\(\s*\[\s*(?:"(?:taskkill|icacls)"|sys\.executable, "-I"|(?:exe|candidate), "-c")""")

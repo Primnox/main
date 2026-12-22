@@ -98,9 +98,9 @@ object, or the `theme`), and run it again. Never retype the whole deck.
   scripts run from the deck script, after `writeFile`:
   `require('child_process').execFileSync('python', ['pptx_skill/scripts/office/validate.py', 'deck.pptx'], {stdio: 'inherit'})`.
   `slide_text.py` runs the same way. Print what they report.
-- **Each run starts in a fresh directory.** A file written by one run is gone
-  in the next, so write, apply the theme, validate and read back the deck all
-  inside `deck.js`, in one run.
+- **Each run gets a folder of its own**, with copies of the files your earlier runs in
+  this answer made. Still write, apply the theme, validate and read back the deck all
+  inside `deck.js`, in one run: it is one step instead of four.
 - **Primnox looks over the finished file** and its answer lists what is wrong: text
   past its box, type too small or too faint, the same layout over and over. Fix those
   in `deck.js` and run it once more before you reply.

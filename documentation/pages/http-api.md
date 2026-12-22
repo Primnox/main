@@ -390,7 +390,7 @@ Errors come back as `{"detail": "a sentence for a person"}`. Replies stream over
 
 | Route | What it does |
 |---|---|
-| `GET` `/search` | Chats and documents by what they SAY, not only by their titles. |
+| `GET` `/search` | Chats, documents and files by what they SAY, not only by their titles. |
 
 ## settings
 
