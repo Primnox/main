@@ -55,6 +55,15 @@
     if (!calm.matches) setHeld(false);   // asking for it is asking to see it
     show(i);
   }));
+  /* The box is a film of one, not one to type in. A press on it asks for the next thing, as a press on that
+     thing's own button does; the button takes the focus, or the space bar would scroll the page away. */
+  ask.dataset.live = '';
+  ask.addEventListener('click', (e) => {
+    if (e.target.closest('button') || String(getSelection())) return;
+    const next = picks[(at + 1) % picks.length];
+    next.focus({ preventScroll: true });
+    next.click();
+  });
   shots.forEach((s) => s.querySelector('video').addEventListener('ended', async () => {
     const mine = run;
     await wait(1500);

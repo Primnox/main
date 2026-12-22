@@ -73,7 +73,10 @@
       <h1 id="title">Everything you’re working on, on one desk.</h1>
       <p>Primnox is a personal AI that lives on your own computer. Ask for something, and it makes it.</p>
       <div class="hello-foot">
-      <p class="stage-note">Still in testing.</p>
+      <div class="hello-go">
+        <a class="button ink" href="/download/">Try the test build</a>
+        <p class="stage-note">Free in testing, on Windows.</p>
+      </div>
       <svg class="art" viewBox="0 0 200 200" fill="none" stroke="currentColor" aria-hidden="true">
         <g stroke-width="1.6" opacity=".24"><circle cx="100" cy="100" r="36"/><circle cx="100" cy="100" r="90"/></g>
         <circle class="draws" cx="100" cy="100" r="64" pathLength="1" stroke-width="7" stroke-linecap="round"/>
@@ -93,7 +96,8 @@
     <div class="ask">
       <p class="ask-words" aria-hidden="true"><span class="typed">Make slides about why bees dance</span><i class="caret"></i></p>
       <div class="ask-foot">
-        <div class="picks" role="group" aria-label="Pick something to ask for">
+        <p class="picks-say" id="picks-say">Watch it make</p>
+        <div class="picks" role="group" aria-labelledby="picks-say">
           <button type="button" data-c="amber" data-show="slides" data-say="Make slides about why bees dance" aria-pressed="true">Slides</button>
           <button type="button" data-c="bone" data-show="app" data-say="Build me a habit tracker" aria-pressed="false">An app</button>
           <button type="button" data-c="teal" data-show="lesson" data-say="Teach me how a search tree stays balanced" aria-pressed="false">A lesson</button>
@@ -179,7 +183,7 @@
     <a class="button ink" href="/download/">Try the test build</a>
     <dl class="facts">
       <div><dt>Still in testing</dt><dd>Things will break, and things will change. Keep copies of what matters.</dd></div>
-      <div><dt>Runs on</dt><dd>Windows 10 or 11. The download is about 650&nbsp;MB.</dd></div>
+      <div><dt>Runs on</dt><dd>Windows 10 or 11. The download is about 560&nbsp;MB.</dd></div>
       <div><dt>You’ll need</dt><dd>A model, and the internet once, to sign in. Primnox itself is <a href="/pricing/">free while it’s in testing</a>.</dd></div>
     </dl>
   </section>

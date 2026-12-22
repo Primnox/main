@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **The website agrees with itself.** Home gave the download 650 MB where the download page said 560, Pricing promised
+  a daily limit "in the next build" that had already shipped, and What's new promised news of a next build it didn't
+  have. Pages that disagree about the download now stop the site from being put together. The big box on the first
+  screen looked like one to type in and did nothing: a press on it now plays the next film, its buttons say "Watch it
+  make", and the first tile has a download button. On the smallest phones Download was cut off at the edge.
 - **What Primnox is doing, on one line.** While a reply is on its way, chat said "Running a tool…" for
   everything. It now says the step itself ("Searching the web for “goa trains”…", "Reading example.com…"),
   how long that step has taken, and › opens the steps so far. Four small drops beside it take a shape for

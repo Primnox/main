@@ -26,7 +26,7 @@ node scripts/serve-site.mjs
 
 Then open `http://127.0.0.1:5295/` for the site and `http://127.0.0.1:5295/project-p/` for Project P. Here, a right guess in Project P goes to this copy of the site instead of the live one.
 
-`build-site.mjs` stops if a page links to a page or a file that isn't there. It also writes `sitemap.xml` and `robots.txt` from the pages it finds.
+`build-site.mjs` stops if a page links to a page or a file that isn't there, if two pages give the download a different size, or if the version on the download page isn't the newest on the what's new page. It also writes `sitemap.xml` and `robots.txt` from the pages it finds.
 
 The tab icon, the phone home-screen icon and the manifest's icons are drawn from the mark by `python scripts/make-site-icons.py` (needs Pillow). Run it again if the mark changes.
 
@@ -58,6 +58,6 @@ Both take a minute or two to show.
 
 ## Keep it true
 
-- The download page and the what's new page say which build can be downloaded and what is only in the next one. Change them when a release goes out.
+- The download page and the what's new page say which build can be downloaded. Change them when a release goes out, and look for "next build" on the others: what it promised has shipped.
 - Pricing says Primnox is free while it is in testing, and that no later price is set. Nothing else may be promised there.
 - The films are cut from the tour video. A new look means new films.

@@ -103,7 +103,8 @@ main { padding: 0 var(--edge); }
 .hello { display: flex; flex-direction: column; gap: 18px; min-height: 420px; }
 .hello h1 { font-size: clamp(42px, 4.9vw, 92px); }
 .hello p { max-width: 25em; font-size: clamp(17px, 1.35vw, 21px); line-height: 1.35; font-weight: 600; }
-.hello .stage-note { margin-bottom: 10px; white-space: nowrap; padding: 9px 16px; border-radius: 99px; background: var(--ink); color: #fff; font-size: 16px; font-weight: 700; }
+.hello-go { display: grid; gap: 12px; justify-items: start; margin-bottom: 10px; }
+.hello .stage-note { font-size: 15px; font-weight: 600; white-space: nowrap; }
 .moon { transform-origin: 100px 100px; animation: round 26s linear infinite; }
 @keyframes round { to { transform: rotate(360deg); } }
 
@@ -120,8 +121,10 @@ main { padding: 0 var(--edge); }
 .caret { display: inline-block; width: 3px; height: 0.86em; margin-left: 4px; vertical-align: -0.1em; background: #8e95e1; animation: blink 1.1s steps(1) infinite; }
 [data-busy] .caret { animation: none; }
 @keyframes blink { 50% { opacity: 0; } }
+.ask[data-live] { cursor: pointer; }
+.picks-say { color: var(--soft); font-weight: 600; margin-right: 4px; }
 .ask-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
-.picks { display: flex; flex-wrap: wrap; gap: 8px; }
+.picks { display: flex; flex-wrap: wrap; gap: 8px; margin-right: auto; }
 .picks button { min-height: 46px; padding: 0 20px; border-radius: 99px; background: var(--upper); font-weight: 700; transition: background-color 260ms, color 260ms, transform 420ms var(--spring); }
 @media (hover: hover) { .picks button:hover { transform: scale(1.04); } }
 .picks button:active { transform: scale(0.95); transition-duration: 90ms; }
@@ -247,8 +250,13 @@ footer a { padding: 6px 0; }
 ::view-transition-old(head), ::view-transition-new(head) { animation-duration: 240ms; height: 100%; object-fit: cover; object-position: left top; }
 ::view-transition-group(bar) { z-index: 5; }
 
+/* A small laptop: the tile is taller than a film of its width, so the film takes the tile's height,
+   whole: its black meets the frame's, where filling the frame cut the app's own name to "mnox". */
+@media (min-width: 1001px) and (max-width: 1300px) { .stage { aspect-ratio: auto; } .film video { object-fit: contain; } }
+
 /* ── Smaller ────────────────────────────────────────────────────────────── */
 @media (max-width: 1000px) {
+  .drop { right: 18px; top: 8px; scale: 0.76; } /* or it lies on Pause */
   .desk { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; min-height: 0; }
   .hello { min-height: 0; padding-bottom: 28px; }
   .made { grid-template-columns: minmax(0, 1fr); }
@@ -256,6 +264,12 @@ footer a { padding: 6px 0; }
   .made img { width: min(94%, 560px); }
   .pair { grid-template-columns: minmax(0, 1fr); }
   .consent { min-height: 400px; }
+}
+/* The smallest phones: the bar's three things in 320 pixels. Download was cut off at the edge. */
+@media (max-width: 370px) {
+  .bar .button.button { padding: 0 13px; font-size: 15px; }
+  .bar .menu.menu summary { padding: 0 9px; font-size: 15px; }
+  .bar.bar { gap: 2px; }
 }
 @media (max-width: 640px) {
   body { font-size: 17px; }
@@ -288,7 +302,7 @@ footer a { padding: 6px 0; }
   .tile { padding: 22px; }
   .hello .art { display: none; }
   .hello-foot { flex: none; min-height: 0; margin: 0; }
-  .hello .stage-note { margin: 0; }
+  .hello-go { margin: 6px 0 0; }
   .shot { padding: 10px; }
   .stage { aspect-ratio: 4 / 3; }
   /* The part of the window where it happens, close enough to read. */
@@ -300,6 +314,7 @@ footer a { padding: 6px 0; }
   .ask-words { padding-right: 0; min-height: 2.16em; }
   .drop { display: none; }
   .picks button { padding: 0 16px; }
+  .picks-say { flex-basis: 100%; margin: 0 0 -4px; }
   .hold { padding: 0 12px; }
   .cols { grid-template-columns: minmax(0, 1fr); gap: 56px; }
   .facts { grid-template-columns: minmax(0, 1fr); }
