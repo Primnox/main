@@ -31,7 +31,7 @@ My judgement from the evidence below, out of 10, with the weights proposed. Not 
 |---|---|---|---|
 | Architecture and code quality | 25% | 7 | 254 modules, no import-time cycles; but 77 of them depend on each other in a ring once late imports count, and `_run_chat` is 941 lines with 201 paths through it |
 | Runtime and performance | 20% | 7 | Very low overhead and no leaks; 820 MB at rest, and the Mirror's cost on new text |
-| Agent intelligence | 25% | 7 | Same results as Claude Code on the same model, in about as many calls; scored before the last round, and the tasks are small |
+| Agent intelligence | 25% | 7 | Same results as Claude Code on the same model, in about as many calls, on small tasks; on hard ones 8 or 9 of 10 against 10 of 10, and slower |
 | Reliability and security | 20% | 8 | Survives a kill, a cut line, a refused model; 5,655 tests pass. Until today most dropped connections weren't recognised |
 | Developer experience | 10% | 5 | Unusually good comments and tests; no CI, unpinned builds |
 | **Weighted** | | **7.0** | |
@@ -64,6 +64,45 @@ Why Primnox took more steps, from its traces, and what was done:
 | A search gave line numbers, and the next call read those files | It shows the code around each match, a small file whole |
 | Every tool was described twice in each request, and 14 a Code session seldom needs were among them | Once, and those by name until asked about: 46,615 characters before any code, now 26,745 |
 | **Still open:** Primnox is slower for the same number of calls | Not yet explained |
+
+### Hard tasks, in large projects
+
+The small tasks are solved every time by both, so they can't say which is better. Ten more (`scripts/agent_bench/hard.py`):
+bugs planted far from where they show, a real bug in Werkzeug 3.1.9, a slow job and four wide features, in SQLGlot, NetworkX
+and Werkzeug (239,000 lines). Once each, 15 minutes at most, judged by hidden checks and the project's own tests.
+
+| Task | Primnox, first run | Primnox, after the changes below | Claude Code |
+|---|---|---|---|
+| Wrong rows from a query | 580 s | 250 s (106 s in another run) | 121 s |
+| A new SQL dialect | **not done**, nothing written | 606 s | 424 s |
+| An optimiser rule | done, but still going at 15 minutes, with a test file of 27,857 lines | 218 s | 221 s |
+| Wrong minimum cut | 86 s | 58 s | 39 s |
+| NaN weights in every path function | 195 s | 221 s | 249 s |
+| A job that became slow | 77 s | 80 s | 24 s |
+| The wrong column replaced | 150 s | **not counted**: it downloaded the original and copied the lines | 177 s |
+| Hidden edges listed | 83 s | 44 s | 27 s |
+| Uploads damaged at the end | 110 s | **not done**: broke one of the project's tests | 356 s |
+| Several byte ranges | 645 s | 696 s, 305 of them one test suite that hangs here | 142 s |
+| **Done** | **9 of 10** | **8 of 10** | **10 of 10** |
+
+One run each says little about a single task: the same bug took Primnox 150 s and 16 calls, then 826 s and 185 calls. What
+holds across them: Claude Code did every task and was faster on eight of ten. The problems were found on these same tasks, so
+the second column flatters. The first run was already without the Privacy Mirror. Claude Code had no web tool; Primnox has.
+
+What was wrong in Primnox, from its traces:
+
+| Found | Now |
+|---|---|
+| The model was stopped at 30,000 characters of planning, 12 times in one task, and its plan thrown away | 90,000, and the plan is kept |
+| Each step started without what the last one had thought | It goes back with the reply (models through OpenRouter) |
+| One command grew to 409,306 characters and took 415 s | A call past 120,000 characters, or going in circles, is stopped |
+| Temperature 0, measured on a very small local model, was sent to every model | A hosted model keeps its own in Code |
+| Five identical listings ended the request after nine seconds | It is told once first |
+| 16 of 69 commands in one task were written for another shell, not PowerShell | The answer shows the form that works |
+| A limit of $0.25 a day is used up by about six large tasks | Unchanged: the person's to set |
+
+**Still open:** a request the model misreads is followed down the wrong path for minutes; there is no moment where it is asked
+to stop and think again. And finding callers and definitions (5 below) would shorten the looking around.
 
 Codex, Cursor, Aider and OpenHands were **not run**. Cursor and Codex can't be pointed at the same model here; Aider and
 OpenHands could be, and `scripts/agent_bench` takes another agent in about thirty lines.
@@ -149,7 +188,7 @@ not for speed.
 | 3 | **The Mirror on new text**: 1 ms a word-piece, 9 s for 300 new lines | Most of Primnox's own time. A smaller model trained for the job, or a GPU where there is one. Not int8 | Large |
 | 4 | **Load the Mirror's model only when a hosted model is used** | 700 MB saved for people on local models | Small |
 | 5 | **Find callers and definitions** (a language server, or tree-sitter) | The clearest gap to Claude Code and Cursor in big projects | Medium |
-| 6 | **Where the seconds go**: 15 against 11 for the same calls | Needs the time of each step (10) first | Small |
+| 6 | **Stop and think again**: after many steps with nothing changed, ask the model to go back to the request | One bug took 185 calls down the wrong path | Small |
 | 7 | **Trim the event log**: join the word-by-word events of old replies | It only grows | Medium |
 | 8 | **Task state beside the summary**, then resuming a cut-off turn | Long jobs | Medium |
 | 9 | **Split `_run_chat`** | 201 paths can't be held in anyone's head; do it behind the tests there are | Medium |
@@ -157,5 +196,5 @@ not for speed.
 
 ## Not checked
 
-Windows and the packaged app, WebView2, GPU, memory retrieval quality, long jobs in large projects, Codex, Cursor, Aider,
-OpenHands, rerenders in the interface, clean installs and updates.
+Windows and the packaged app, WebView2, GPU, memory retrieval quality, Codex, Cursor, Aider,
+OpenHands, more than one run of each hard task, rerenders in the interface, clean installs and updates.

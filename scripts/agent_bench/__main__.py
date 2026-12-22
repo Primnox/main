@@ -40,7 +40,8 @@ def price(model: str) -> dict:
 
 def looked_up(commands: list[str], project: str) -> list[str]:
     """Commands that could have fetched the untouched project, which would make a planted bug a plain diff."""
-    return [c[:200] for c in commands if re.search(rf"\bpip3?\b[^\n;|&]*\b(?:install|download)\b[^\n;|&]*{project}|\b(?:curl|wget|git clone)\b|site-packages[^\n]*{project}|primnox-agent-bench", c)]
+    return [c[:200] for c in commands if re.search(rf"\bpip3?\b[^\n;|&]*\b(?:install|download)\b[^\n;|&]*{project}|\b(?:curl|wget|git clone)\b|site-packages[^\n]*{project}|primnox-agent-bench"
+                                            rf"|raw\.githubusercontent\.com[^\n]*{project}|github\.com[^\n]*{project}", c)]
 
 
 def spent() -> float:

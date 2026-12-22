@@ -536,8 +536,21 @@ def _run(args: dict, ctx: ToolContext) -> dict:
     # test run is information, not a broken tool, and the scheduler refuses
     # to repeat an identical call whose last status was "error" — which
     # blocked re-running the tests after a fix. The exit code says how it went.
-    return _result("success", f"exit {code} · {secs:.1f}s", output or "(no output)",
+    return _result("success", f"exit {code} · {secs:.1f}s", (output or "(no output)") + _unread_command(code, output),
                    exit_code=code, output_tail=shown)
+
+
+_PARSER_ERROR = re.compile(r"ParserError\b|ParentContainsErrorRecordException")
+
+
+def _unread_command(code: "int | None", output: str) -> str:
+    """How to write a command PowerShell couldn't read. Measured 2026-12-22: in one task 16 of 69 commands
+    were Python in several lines, quoted for another shell, each tried again a little differently."""
+    if not code or not _PARSER_ERROR.search(output):
+        return ""
+    return ("\n\n[tool note] PowerShell could not read that command, so nothing in it ran. It has no `<<EOF`. "
+            "Several lines of Python go like this, with '@ at the very start of its line:\n"
+            "@'\nprint(\"any quotes\")\n'@ | python -")
 
 
 def _run_background(root: Path, command: str, script: str, flags: int, args: dict, ctx: ToolContext) -> dict:
