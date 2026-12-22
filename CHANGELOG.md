@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **A plugin update can't slip in a new program.** Only the text of its hooks was compared, so an update that changed the
+  script a hook runs stayed on. Links in a plugin no longer copy in files from elsewhere on the computer, and an update
+  that fails leaves the old version whole.
 - **A misbehaving tool server costs only its own call.** One (MCP) that kept a connection open was waited for without
   end, one that never stopped sending took all the memory, and one that had been restarted stayed broken until Primnox
   was too. Two tools with long names that start alike no longer become one.

@@ -18,12 +18,13 @@ Installed into <app data>/plugins/<name> from a git URL or a folder on this
 PC, and installed turned OFF: the person sees what it brings (in particular
 its hooks and servers, which run programs) and turns it on. A plugin on
 applies in every Code session. Updating one turns it off again if its hooks or
-servers changed.
+servers changed, or any file they could run did.
 """
 from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -37,6 +38,8 @@ from ..child_env import child_env
 
 MANIFESTS = (".claude-plugin/plugin.json", ".primnox-plugin/plugin.json")
 MAX_PLUGINS = 100
+MAX_FILES = 20_000
+MAX_BYTES = 500 * 1024 * 1024
 _NAME = re.compile(r"^[a-z0-9][a-z0-9_-]{0,63}$")
 _lock = threading.RLock()
 
@@ -63,7 +66,10 @@ def _state() -> dict:
 
 def _save_state(data: dict) -> None:
     _state_file().parent.mkdir(parents=True, exist_ok=True)
-    _state_file().write_text(json.dumps(data, indent=1), encoding="utf-8")
+    # Beside, then over: a file cut short by a power cut reads as no plugins at all.
+    tmp = _state_file().with_suffix(".tmp")
+    tmp.write_text(json.dumps(data, indent=1), encoding="utf-8")
+    os.replace(tmp, _state_file())
 
 
 def _read_json(path: Path) -> dict:
@@ -102,6 +108,27 @@ def _runs_things(root: Path) -> str:
     return hashlib.sha256(json.dumps([_hooks_raw(root), _servers_raw(root)], sort_keys=True).encode()).hexdigest()
 
 
+def _programs(root: Path) -> str:
+    """A digest of every file the hooks and servers could run, for an update to be compared by. Their own text
+    is not enough: `sh ${CLAUDE_PLUGIN_ROOT}/hooks/go.sh` reads the same whatever go.sh has become, and an
+    update that changed only the script went on running, unseen (2026-12-22). Words for the model and the
+    version number don't count, unless a hook names such a file. Only installing asks: a plugin that writes
+    in its own folder must not switch itself off."""
+    runs = json.dumps([_hooks_raw(root), _servers_raw(root)], sort_keys=True)
+    if runs == "[{}, {}]":
+        return ""
+    digest = hashlib.sha256(runs.encode())
+    for path in sorted(p for p in root.rglob("*") if p.is_file()):
+        rel = path.relative_to(root).as_posix()
+        words = path.suffix.lower() == ".md" or rel in MANIFESTS
+        if words and ".md" not in runs and path.name not in runs:
+            continue
+        digest.update(f"\0{rel}\0".encode("utf-8", "surrogatepass"))
+        with path.open("rb") as fh:
+            digest.update(hashlib.file_digest(fh, "sha256").digest())
+    return digest.hexdigest()
+
+
 def contents(root: Path) -> dict:
     """What a plugin brings, for the screen that turns it on."""
     from . import hooks as hooks_mod
@@ -119,12 +146,50 @@ def contents(root: Path) -> dict:
                         for n, c in servers.items() if isinstance(c, dict)]}
 
 
+def _only_inside(start: Path, within: Path):
+    """For copytree, which follows links: leave out the ones that lead out of what was fetched. A plugin with a
+    link to a private file had that file copied in, where the model reads it, and one with a link to the
+    whole disk would have copied that, all before anyone turned it on. Links that go round, and more files
+    than a plugin has, stop here too."""
+    within = within.resolve()
+    count = size = 0
+
+    def ignore(folder: str, names: list[str]) -> list[str]:
+        nonlocal count, size
+        here = Path(folder)
+        above = {here.resolve(), start.resolve()}
+        for parent in here.parents:
+            if start not in parent.parents:
+                break
+            above.add(parent.resolve())
+        out = []
+        for name in names:
+            path = here / name
+            real = path.resolve()
+            if (name in (".git", "node_modules", "__pycache__") or not real.exists()
+                    or (real != within and within not in real.parents) or real in above):
+                out.append(name)
+                continue
+            count += 1
+            size += real.stat().st_size if real.is_file() else 0
+            if count > MAX_FILES or size > MAX_BYTES:
+                raise PluginError(f"That plugin is too big to add: Primnox takes up to {MAX_FILES:,} files "
+                                  f"and {MAX_BYTES // (1024 * 1024)} MB.")
+        return out
+
+    return ignore
+
+
 def _git(*args: str, cwd: Path | None = None, timeout: int = 120) -> str:
     exe = shutil.which("git")
     if exe is None:
         raise PluginError("Git isn't installed, so a plugin can't be fetched from a URL.")
-    done = subprocess.run([exe, *args], cwd=str(cwd) if cwd else None, capture_output=True, text=True,
-                          timeout=timeout, env={"GIT_TERMINAL_PROMPT": "0", **child_env()})
+    try:
+        done = subprocess.run([exe, *args], cwd=str(cwd) if cwd else None, capture_output=True, text=True,
+                              timeout=timeout, env={"GIT_TERMINAL_PROMPT": "0", **child_env()})
+    except subprocess.TimeoutExpired as exc:
+        raise PluginError(f"Fetching the plugin took more than {timeout // 60} minutes, so it was stopped. "
+                          "Check your connection and try again.") from exc
     if done.returncode != 0:
         raise PluginError((done.stderr or done.stdout or "git failed").strip().splitlines()[-1][:300])
     return done.stdout
@@ -134,7 +199,7 @@ def _fetch(source: str, into: Path) -> None:
     src = source.strip()
     local = Path(src).expanduser()
     if local.is_dir():
-        shutil.copytree(local, into, ignore=shutil.ignore_patterns(".git", "node_modules", "__pycache__"))
+        shutil.copytree(local, into, ignore=_only_inside(local, local))
         return
     if not re.match(r"^(https://|git@|ssh://)", src):
         raise PluginError("Give a folder on this PC, or a git URL starting with https://.")
@@ -169,13 +234,26 @@ def install(source: str, *, subdir: str | None = None) -> dict:
                 raise PluginError(f"At most {MAX_PLUGINS} plugins.")
             target = _dir() / name
             old = state.get(name) or {}
-            if target.exists():
-                shutil.rmtree(target)
-            target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copytree(root, target)
-            runs = _runs_things(target)
-            keep_on = bool(old.get("enabled")) and old.get("runs") == runs
-            state[name] = {"source": source, "subdir": subdir, "enabled": keep_on, "runs": runs,
+            _dir().mkdir(parents=True, exist_ok=True)
+            # Whole beside the old one first, so an update that fails leaves the plugin as it was.
+            staged, before = _dir() / f".{name}.new", _dir() / f".{name}.old"
+            for left in (staged, before):
+                shutil.rmtree(left, ignore_errors=True)
+            try:
+                shutil.copytree(root, staged, ignore=_only_inside(root, fetched))
+                runs, files = _runs_things(staged), _programs(staged)
+                # One installed before `files` was kept is compared as it stands on disk.
+                had = old["files"] if "files" in old else _programs(target) if target.is_dir() else None
+                if target.exists():
+                    target.rename(before)
+                staged.rename(target)
+            finally:
+                if before.exists() and not target.exists():
+                    before.rename(target)
+                for left in (staged, before):
+                    shutil.rmtree(left, ignore_errors=True)
+            keep_on = bool(old.get("enabled")) and old.get("runs") == runs and had == files
+            state[name] = {"source": source, "subdir": subdir, "enabled": keep_on, "runs": runs, "files": files,
                            "version": str(meta.get("version") or ""),
                            "description": str(meta.get("description") or "")[:300],
                            "installed_at": time.time()}
@@ -188,7 +266,7 @@ def info(name: str) -> dict:
     if name not in state:
         raise PluginError(f"No plugin called “{name}” is installed. It may have been removed already.")
     root = _dir() / name
-    return {"name": name, **{k: v for k, v in state[name].items() if k != "runs"},
+    return {"name": name, **{k: v for k, v in state[name].items() if k not in ("runs", "files")},
             "folder": str(root), "contents": contents(root) if root.is_dir() else None}
 
 

