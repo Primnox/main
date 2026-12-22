@@ -1,11 +1,10 @@
 # The Proper Steps
 
-Primnox's film about where it is heading. About 78 seconds, 16:9. One quiet, honest voice, like someone telling
+Primnox's film about where it is heading. About 70 seconds, 16:9. One quiet, honest voice, like someone telling
 you the truth.
 **The point:** Primnox does not protect your data completely. That is what we are working towards. Never let a
 line sound finished.
-**The path, in order:** 1. The Privacy Mirror on your computer (today). 2. A second Privacy Mirror on our server
-(planned). 3. Our own servers running open models (planned). Only step 1 may be spoken of as existing.
+**Never explain what comes next.** The film shows that there are more steps, and says nothing about what they are.
 **The image:** a person with a small lamp, walking down huge stone river steps in the dark before dawn. One step
 is lit. The next two are only outlines. The river is the goal, and they don't reach it.
 
@@ -16,19 +15,18 @@ is lit. The next two are only outlines. The river is the goal, and they don't re
 | 1 | 0:00 | Black. Breathing. A match strikes and a lamp is lit. | We can't promise you we'll change the world. |
 | 2 | 0:06 | The lamp shows one stone step. Beyond it, total darkness. | Everyone building this says they will. / We don't know that. Nobody does. |
 | 3 | 0:13 | Wide. The steps are enormous, the person tiny. | What we know is that this thing is powerful. / And that it's coming into your home. / So we're being careful how we walk. |
-| 4 | 0:23 | A foot comes down. The step lights up. | One. Today, before your words go online, Primnox hides names and addresses, right there on your computer. |
-| 5 | 0:31 | The foot slips. The lamp swings, almost goes out. Silence. It steadies. | It doesn't catch everything. / In our hardest tests, some details still get through. / We'd rather tell you. |
-| 6 | 0:41 | They lift the lamp. The next step shows as an outline, not yet lit. | So the next step is a second check, on our server, to catch what the first one missed. |
-| 7 | 0:49 | The lamp is raised higher. A third step, fainter still. | And the one after that: our own servers, running open models. So your words don't have to go to anyone else's. |
-| 8 | 0:58 | They keep walking. Behind them, a second lamp. Then a third. | We're not there yet. |
-| 9 | 1:02 | First light. Hundreds of lamps, all the way up the steps. The river is still below. | We can't promise you the future. / But we can take the proper steps. And show you every one. |
-| 10 | 1:12 | They set the lamp down on a step, with more steps ahead. It becomes the light of the real Primnox desk. | *(no voice)* On screen: Primnox. One proper step at a time. |
+| 4 | 0:23 | A foot comes down. The step lights up. | Today, Primnox hides names and addresses before your words go online. |
+| 5 | 0:30 | The foot slips. The lamp swings, almost goes out. Silence. It steadies. | It doesn't catch everything. / In our hardest tests, some details still get through. / We'd rather tell you. |
+| 6 | 0:40 | They lift the lamp. The next step shows as an outline, not yet lit. | So we take another step. |
+| 7 | 0:45 | The lamp is raised higher. A third step, fainter still. | *(no voice, only footsteps)* |
+| 8 | 0:50 | They keep walking. Behind them, a second lamp. Then a third. | We're not there yet. |
+| 9 | 0:55 | First light. Hundreds of lamps, all the way up the steps. The river is still below. | We can't promise you the future. / But what's yours should stay yours. / And we'll keep walking until it does. |
+| 10 | 1:06 | They set the lamp down on a step, with more steps ahead. It becomes the light of the real Primnox desk. | *(no voice)* On screen: Primnox. One proper step at a time. |
 
 **Sound:** breath, wind, bare feet on stone, water far off. One low string note from shot 3. Nothing under shot 5.
 A choir, no words, only at dawn.
 
-**What stands behind it:** the Privacy Mirror misses about one detail in five in our own hard cases (4, 5). Steps 6
-and 7 are plans: before release, check they are still the plan, and move a line to "today" only once it ships.
+**What stands behind it:** the Privacy Mirror misses about one detail in five in our own hard cases (4, 5).
 
 ## Making it
 
@@ -40,7 +38,7 @@ Words, voice, music and the real desk are added in the edit.
 | 10 shots x 3 stills at 2 | 60 |
 | 10 shots x 2 takes, Kling 3.0, 5 s, 1080p, at 8 | 160 |
 | Shots 1, 5 and 9 again on Seedance 2.5, 1080p, at 80 | 240 |
-| Kept for retakes and for lines longer than one clip (3, 4, 5, 7, 9) | 140 |
+| Kept for retakes and for lines longer than one clip (3, 4, 5, 9) | 140 |
 | **Total** | **600** |
 
 **Add to every still:**
