@@ -517,6 +517,7 @@ class Scheduler:
         # guard, yet does nothing each time (RV-032, 2026-11-24: seven in a row).
         no_change_streak = 0
         blocked_repeats = 0
+        circling_told = False
         # Whether a tool actually acted on a window this turn, and whether an
         # unbacked "it has been done" has already been challenged once.
         acted_on_screen = False
@@ -699,7 +700,8 @@ class Scheduler:
                 del visible_total[shown_before:]
                 step_prose.pop()
                 thought = "".join(step_thinking).strip()[-(4000 if overthought else 400):]
-                messages.append({"role": "assistant", "content": reply.strip() or "(no reply)"})
+                messages.append({"role": "assistant", "content": reply.strip() or "(no reply)",
+                                 **(gateway.own_thinking("".join(step_thinking)) if overthought else {})})
                 if overthought:
                     messages.append({"role": "user", "content":
                                      "[check] You were stopped: you planned for a long time and nothing was saved, "
@@ -958,11 +960,19 @@ class Scheduler:
                     read_next[path_arg] = int(unread.group(1))
                 else:
                     read_next.pop(path_arg, None)
+            circling = ""
             if call["name"] in _OBSERVING and streak >= _REPEAT_END_AT:
                 # The same read, with the same answer, five times over: the
                 # model is circling, not looking.
-                ended_early = "repeating"
-                break
+                if not in_code or circling_told:
+                    ended_early = "repeating"
+                    break
+                # In Code it is told first, once. Measured 2026-12-22: the model listed the
+                # project five times with no path, thinking "I need to pass path", and a large
+                # task ended after nine seconds.
+                circling_told = True
+                seen_calls[key]["streak"] = 1
+                circling = _circling_note(call["name"], call.get("arguments"), streak)
             # The same tool failing again and again with DIFFERENT arguments
             # slips past the identical-call guard above. Measured 2026-11-21:
             # list_folder refused 19 times in a row ("outside the folders I can
@@ -1108,7 +1118,7 @@ class Scheduler:
                 bus.emit("turn.note", {"note_id": note["id"], "text": note["text"],
                                        "status": "delivered"},
                          conversation_id=conversation_id, turn_id=turn_id)
-            messages.append({"role": "assistant", "content": reply})
+            messages.append({"role": "assistant", "content": reply, **gateway.own_thinking("".join(step_thinking))})
             # The ledger decides ONCE, here, whether this result is sent whole
             # or as a compact observation, and the decision is never revisited.
             #
@@ -1128,7 +1138,7 @@ class Scheduler:
             messages.append({
                 "role": "user",
                 "content": ledger.record(sent_text, sent, whole=_sent_whole(call["name"]))
-                           + "".join("\n\n" + t for t in extra_texts)
+                           + "".join("\n\n" + t for t in extra_texts) + circling
                            + (steering.wrap(notes) if notes else ""),
             })
 
@@ -1856,6 +1866,15 @@ def _final_reply(step_prose: list[str]) -> str:
     return ""
 
 
+def _circling_note(name: str, arguments: object, times: int) -> str:
+    from ..tools.registry import get
+    spec = get(name)
+    takes = ", ".join(spec.parameters) if spec is not None and spec.parameters else ""
+    return (f"\n\n[tool note] That is {times} times {name} with exactly {json.dumps(arguments or {})}, and the same answer. "
+            + (f"It takes: {takes}. " if takes else "")
+            + "Send different arguments, use another tool, or start on the work. Once more the same way ends this request.")
+
+
 def _repeat_note(name: str, earlier: dict) -> str:
     outcome = "failed" if earlier["status"] == "error" else "already ran"
     return (f"[tool note] You already called {name} with exactly these arguments "
@@ -2031,8 +2050,12 @@ _LOOP_WINDOW, _LOOP_PROBE, _LOOP_TIMES = 6000, 120, 5
 # In a Code session, how many characters a step may think before it does anything.
 # Recorded 2026-12-17, DeepSeek Flash told to go on building an app: 138,000
 # characters of it written out in its thoughts, not one file saved, and the reply cut
-# off. About 8,000 tokens, or 40 seconds; three times that when the effort is high.
-_PLANNING_ROOM = 30_000
+# off. It was 30,000 until 2026-12-22, when the same model was stopped 12 times in one
+# large task (a new SQL dialect), its plan thrown away each time, with nothing written in
+# 15 minutes; another agent, letting it think, finished in 7. About 25,000 tokens, and
+# what it thought goes back to it (gateway.own_thinking).
+_PLANNING_ROOM = 90_000
+_PLANNING_ROOM_HIGH = 150_000
 
 
 def _planning_room(conversation_id: "str | None") -> int:
@@ -2041,7 +2064,7 @@ def _planning_room(conversation_id: "str | None") -> int:
     try:
         if code_sessions.folder_for(conversation_id) is None:
             return 0
-        return _PLANNING_ROOM * (3 if code_sessions.effort_for(conversation_id) == "high" else 1)
+        return _PLANNING_ROOM_HIGH if code_sessions.effort_for(conversation_id) == "high" else _PLANNING_ROOM
     except Exception:                                         # noqa: BLE001
         return 0
 

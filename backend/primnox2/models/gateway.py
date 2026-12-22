@@ -154,6 +154,32 @@ def _is_code_session() -> bool:
         return False
 
 
+# The end of one step's thinking, where its conclusions are: about 8,000 tokens.
+KEEP_THINKING = 32_000
+
+
+def own_thinking(text: str) -> dict:
+    """What a step thought, to sit beside its reply in the messages ({"thinking": …}), or nothing.
+
+    Without it the model started every step of a request not knowing what it had worked out in the one
+    before. Measured 2026-12-22 on DeepSeek V4.1 Flash, adding a dialect to a large project: up to 91,000
+    characters of planning in a step, again and again, and no file written in 15 minutes. Code sessions
+    only: elsewhere it would be more text for the Privacy Mirror to read."""
+    text = (text or "").strip()
+    return {"thinking": text[-KEEP_THINKING:]} if text and _is_code_session() else {}
+
+
+def _with_thinking(messages: list[dict], base_url: str) -> list[dict]:
+    """`own_thinking` under the name the service reads it by, and taken out for every other one, which
+    may refuse a field it doesn't know. Checked with a word only the thinking held: through OpenRouter
+    the model recalls it from `reasoning` and not from `reasoning_content`."""
+    if not any("thinking" in m for m in messages):
+        return messages
+    name = "reasoning" if suppliers.is_openrouter(base_url) else ""
+    return [{**{k: v for k, v in m.items() if k != "thinking"}, **({name: m["thinking"]} if name and m.get("thinking") else {})}
+            for m in messages]
+
+
 def _session_key() -> str:
     """The conversation as OpenRouter's session id: a hash, so no Primnox id leaves the PC."""
     cid = _conversation.get()
@@ -881,7 +907,7 @@ class OpenAICompatProvider:
         # instructions and the model stopped emitting tool calls. The native
         # route is the one that honours `num_ctx`. It takes a string per
         # message, so structured content keeps the route that understands it.
-        messages = _with_images(messages, _can_see(self.base_url, model or self.model), "openai")
+        messages = _with_images(_with_thinking(messages, self.base_url), _can_see(self.base_url, model or self.model), "openai")
         if self.is_ollama and all(isinstance(m.get("content"), str) for m in messages):
             yield from self._stream_ollama(messages, model, usage, on_thinking)
             return
@@ -1361,7 +1387,7 @@ class AnthropicProvider:
         import urllib.request
 
         # Anthropic takes the system prompt as a top-level field, not a message.
-        messages = _with_images(messages, _can_see(self.base_url, model or self.model), "anthropic")
+        messages = _with_images(_with_thinking(messages, ""), _can_see(self.base_url, model or self.model), "anthropic")
         system = [m["content"] for m in messages if m["role"] == "system"]
         convo = [m for m in messages if m["role"] != "system"]
 
@@ -2141,7 +2167,7 @@ def _scrub_outbound(messages: list[dict]) -> tuple["ScrubSession | None", list[d
     # Pictures stay on this PC while the Mirror is on: it scrubs personal details
     # out of text, and a picture can't be scrubbed. The OCR text in the message
     # goes, scrubbed like the rest (context/images.py).
-    messages = _without_images(messages)
+    messages = _with_thinking(_without_images(messages), "")
 
     try:
         from ..privacy.mirror import ScrubSession, ensure_model_ready

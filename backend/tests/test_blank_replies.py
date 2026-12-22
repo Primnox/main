@@ -272,7 +272,7 @@ def _planning(chars):
 
 def test_a_code_session_that_only_plans_is_told_to_act(monkeypatch, tmp_path):
     write = [{"index": 0, "function": {"name": "code_write", "arguments": json.dumps({"path": "a.txt", "content": "hello"})}}]
-    sent, turn = _code_turn(monkeypatch, tmp_path, _planning(60_000), _reply(calls=write), _reply("Wrote it."))
+    sent, turn = _code_turn(monkeypatch, tmp_path, _planning(120_000), _reply(calls=write), _reply("Wrote it."))
     assert (tmp_path / "a.txt").read_text() == "hello"
     assert turn["status"] == "completed" and turn["assistant_message"]["text"] == "Wrote it."
     told = sent[1]["messages"][-1]["content"]
