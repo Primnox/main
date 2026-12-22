@@ -925,6 +925,54 @@ _found_by: object = None
 _found_lock = threading.Lock()
 
 
+# One scan at a time. torch already spreads one over every core, and two at once do not
+# share them, they fight over them. Measured 2026-12-22 on 4 cores: the lines of two web
+# pages took 7.5 s taking turns, and were not done after 75 s side by side; two chats each
+# changing a page waited five and a half minutes for this. Held for one batch, so a short
+# message waits for a batch of someone else's page and never for the page.
+_model_turn = threading.Lock()
+
+# What the model said about one window or one sentence, by its exact words. A page read back
+# after a change is the same page but for a few lines, and markup repeats itself: 36 of a
+# page's 320 lines were said twice. Offsets are the piece's own. In memory only, like `_found`.
+_READ_MOST = 20_000
+_read: "OrderedDict[bytes, list[dict]]" = OrderedDict()
+_read_by: object = None
+
+
+def _entities_of(pieces: list[str], batch_size: int) -> list[list[dict]]:
+    """The model's entities for each of `pieces`, in order; only new ones are run.
+
+    Shortest first: a batch is padded to its longest, so a `}` beside a paragraph cost as much
+    as the paragraph. 9.9 s became 6.2 for one page, with the same findings on all 284 lines."""
+    global _read_by
+    pipeline = _pipeline
+    key = {p: hashlib.sha256(p.encode("utf-8", "surrogatepass")).digest() for p in pieces}
+    known: dict[str, list[dict]] = {}
+    with _found_lock:
+        if _read_by is not pipeline:
+            _read.clear()
+            _read_by = pipeline
+        for p, k in key.items():
+            if k in _read:
+                _read.move_to_end(k)
+                known[p] = _read[k]
+    new = sorted((p for p in key if p not in known), key=len)
+    for i in range(0, len(new), batch_size):
+        batch = new[i:i + batch_size]
+        with _model_turn:
+            # A lone text as itself: handed a list, the pipeline answers with a list of lists.
+            said = [pipeline(batch[0])] if len(batch) == 1 else pipeline(batch, batch_size=batch_size)  # type: ignore[operator]
+        with _found_lock:
+            for p, entities in zip(batch, said):
+                known[p] = entities
+                if _read_by is pipeline:
+                    _read[key[p]] = entities
+            while len(_read) > _READ_MOST:
+                _read.popitem(last=False)
+    return [known[p] for p in pieces]
+
+
 def _spans_of(text: str) -> list[dict]:
     global _found_by
     pipeline, key = _pipeline, hashlib.sha256(text.encode("utf-8", "surrogatepass")).digest()
@@ -957,7 +1005,7 @@ def _detect_spans(text: str, trouble: "list[str] | None" = None) -> list[dict]:
     if _pipeline is not None:
         for i, chunk in _token_windows(text):
             try:
-                entities = _pipeline(chunk)  # type: ignore[misc]
+                [entities] = _entities_of([chunk], 1)
             except Exception as exc:
                 # Still swallowed — a redactor that raises would cost the user
                 # their turn — but no longer silent. This branch means the
@@ -1056,8 +1104,7 @@ def _isolation_spans(text: str, trouble: "list[str] | None" = None) -> list[dict
     if not windows:
         return []
     try:
-        results = _pipeline([chunk for _, chunk in windows],  # type: ignore[misc]
-                            batch_size=_ISOLATION_BATCH_SIZE)
+        results = _entities_of([chunk for _, chunk in windows], _ISOLATION_BATCH_SIZE)
     except Exception as exc:
         # The full pass has already run, so this leaves exactly the
         # pre-isolation behaviour — which leaks repeated values. Loud for the

@@ -45,12 +45,21 @@ def _parse_files(files) -> dict | None:
     return files if isinstance(files, dict) and files else None
 
 
-def _files_saved_not_run(files: dict) -> str:
-    """Verbatim the note `create_workspace` always carried — moved here so
-    `update_workspace` can carry the same one instead of none at all."""
+def _files_saved_not_run(files: dict, workspace_id: str = "") -> str:
+    """The note `create_workspace` always carried — moved here so
+    `update_workspace` can carry the same one instead of none at all.
+
+    A script is run where it is, and the call is written out with its id. It said
+    "run it with run_python" for every file until 2026-12-22, which a deck.js cannot
+    be, and models then called run_workspace_script without the id."""
+    scripts = [p for p in files if p.lower().endswith((".py", ".js"))]
+    how = "run it with run_python."
+    if workspace_id and scripts:
+        which = f'"{scripts[0]}"' if len(scripts) == 1 else f"<the one to start: {', '.join(scripts)}>"
+        how = (f'run it: <tool name="run_workspace_script">{{"workspace_id": "{workspace_id}", '
+               f'"file": {which}}}</tool>')
     note = ("The files are stored. NOTHING WAS EXECUTED — a workspace holds "
-            "text. If this code was meant to produce something, run it with "
-            "run_python.")
+            f"text. If this code was meant to produce something, {how}")
     binaries = [p for p in files if p.lower().endswith(_DELIVERABLE_EXTENSIONS)]
     if binaries:
         note += (f" Note that {', '.join(binaries)} cannot be produced this way "
@@ -65,7 +74,7 @@ def _check_workspace_write(arguments: dict, result: dict) -> list[str]:
     files = _parse_files(arguments.get("files"))
     if not files:
         return []
-    return [_files_saved_not_run(files)]
+    return [_files_saved_not_run(files, str(result.get("workspace_id") or ""))]
 
 
 # One entry per tool that needs a check beyond its own status/summary/output.

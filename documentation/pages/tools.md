@@ -54,7 +54,7 @@ In a [Code session](code-permissions.html) the session's mode and the project's 
 | `create_workspace` | Makes a project of files, with versions | `kind`, `title`, `files` | no |
 | `read_workspace` | Reads a project's files | `workspace_id`, `path`?, `find`?, `start_line`? | no |
 | `update_workspace` | Changes a project's files | `workspace_id`, `edits`?, `files`?, `summary`? | no |
-| `run_workspace_script` | Runs a script kept in a project, in the sandbox | `workspace_id`, `file`? | when set to |
+| `run_workspace_script` | Runs a script kept in a project, in the sandbox | `workspace_id`?, `file`? | when set to |
 | `render_slide_json` | Turns a slide layout into a PowerPoint file | `spec`, `filename`?, `theme`? | no |
 | `open_study` | Opens a lesson with steps and questions | `topic` | no |
 

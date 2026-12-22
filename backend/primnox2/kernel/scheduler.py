@@ -969,6 +969,15 @@ class Scheduler:
                 # was ended as "repeating" twice, each time after one stray repeat
                 # early on and one late, with the MP4 not yet made.
                 blocked_repeats = 0
+            if (call["name"] in _WRITE_TOOLS and result.get("status", "success") == "success"
+                    and result.get("summary") != "no changes"):
+                # The script changed, so running it again is not a repeat: it is the only way
+                # the change gets into the file. Measured 2026-12-22 on 10 decks: every one
+                # was edited, told "run it again now", and then refused with "it would come
+                # out the same". Three were handed over without their last change; the others
+                # only got round it, one by saving the script again under a new name.
+                for seen in [k for k in seen_calls if k.startswith("run_workspace_script:")]:
+                    del seen_calls[seen]
             if call["name"] in _WRITE_TOOLS and result.get("summary") == "no changes":
                 no_change_streak += 1
             elif call["name"] in _WRITE_TOOLS:

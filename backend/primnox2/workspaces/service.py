@@ -244,6 +244,19 @@ def search(q: str, limit: int = 20) -> list[dict]:
              "snippet": snippet(r["hit"], q) if r["hit"] else ""} for r in rows]
 
 
+def in_chat(conversation_id: str) -> list[dict]:
+    """The workspaces a chat's turns made or changed, the last changed first: id, title, paths, and
+    `turn_id`, the turn that wrote the current version."""
+    rows = db.connect().execute(
+        "SELECT DISTINCT w.id, w.title, w.updated_at, v.created_by_turn_id AS turn_id, w.current_version"
+        "  FROM workspaces w JOIN turn_workspaces tw ON tw.workspace_id = w.id"
+        "  JOIN turns t ON t.id = tw.turn_id"
+        "  JOIN workspace_versions v ON v.workspace_id = w.id AND v.version = w.current_version"
+        " WHERE t.conversation_id = ? ORDER BY w.updated_at DESC, w.rowid DESC", (conversation_id,)).fetchall()
+    return [{"id": r["id"], "title": r["title"], "turn_id": r["turn_id"],
+             "paths": sorted(read_files(r["id"], r["current_version"]))} for r in rows]
+
+
 def for_turn(turn_id: str) -> list[dict]:
     """The documents a turn touched, each at the version THAT turn left it.
 

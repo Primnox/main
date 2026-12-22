@@ -7,6 +7,13 @@
   how long that step has taken, and › opens the steps so far. Four small drops beside it take a shape for
   each kind of work. When the reply is done, three steps or more become one sentence that opens
   ("Searched the web twice, read 3 pages"). Code uses the same line.
+- **Decks get finished.** A deck that was changed after it was built was refused its second build as "the same call",
+  so the file kept the old slides; some models' calls were thrown away for a stray closing tag, and the deck was never
+  built at all. A script now runs again once it has changed, and a run that doesn't say which one uses the chat's only one.
+- **Changing a page no longer takes minutes.** The Privacy Mirror reads a page before a cloud model may see it, and two
+  chats doing that at once fought over the processor: five and a half minutes for two pages. They now take turns, and a
+  line that was read before isn't read again, so a second change to a page is almost immediate. It still reads
+  everything, and finds the same.
 - **Replies stream as plain words again.** Each word of a reply arrived in a grey pill, because the Skills page's
   trigger words shared its name in the stylesheet.
 - **See what Primnox remembers, as it happens.** When a reply saves something to memory, a line under it says what

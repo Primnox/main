@@ -968,6 +968,17 @@ def _balance_brackets(body: str) -> str:
     return "".join(out)
 
 
+# DeepSeek closes our block in its own markup before it closes it in ours, sometimes with the
+# slash escaped. Measured 2026-12-22 on DeepSeek Flash through OpenRouter:
+#   <tool name="run_workspace_script">
+#   {"file": "deck.js", "workspace_id": "ws_…"}
+#   <\/｜DSML｜ parameter>
+#   </tool>
+# The arguments were whole and were thrown away for the tag, and the model was told it had
+# left out the workspace id. The same tag on the end of Python was run as Python.
+_DSML_TAIL = re.compile(r"(?:\s*<\\?/[｜|]+\s*DSML\s*[｜|]+[^<>]*>)+\s*$")
+
+
 def _parse_body(name: str, body: str) -> dict:
     """Turn a tool block's contents into arguments.
 
@@ -982,7 +993,7 @@ def _parse_body(name: str, body: str) -> dict:
     — succeeded 19 times out of 20. The grammar was not the problem; the
     escaping was.
     """
-    body = body.strip()
+    body = (_DSML_TAIL.sub("", body) if "DSML" in body[-400:] else body).strip()
     # An empty body means "no arguments", which is a correct call for every
     # tool whose parameters are all optional — and it is what models actually
     # write. Measured: qwen2.5:7b opens a desktop task with

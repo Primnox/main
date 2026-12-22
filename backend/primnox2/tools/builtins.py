@@ -151,14 +151,39 @@ register(ToolSpec(
     handler=lambda args, ctx: _execute_code("python", args["code"], ctx, sandbox_permissions.SAFE),
 ))
 
+def _script_workspace(args: dict, ctx: ToolContext) -> "tuple[str, str]":
+    """(workspace id, problem) for a run: the id given, or the one that can only be meant.
+
+    Left out, it is the chat's one workspace with a script in it, or the one this very turn wrote
+    last. Measured 2026-12-22 (DeepSeek Flash): `{}` twice in a row for a deck written a moment
+    before, and the turn ended with no deck, in a chat that had a single workspace."""
+    given = str(args.get("workspace_id") or "").strip()
+    if given and workspaces.get(given) is not None:
+        return given, ""
+    here = [w for w in (workspaces.in_chat(ctx.conversation_id) if ctx.conversation_id else [])
+            if any(p.endswith((".py", ".js")) for p in w["paths"])]
+    if not given:
+        if len(here) == 1:
+            return here[0]["id"], ""
+        # Listed last changed first.
+        if here and ctx.turn_id and here[0]["turn_id"] == ctx.turn_id:
+            return here[0]["id"], ""
+    if not here:
+        return "", "There is no workspace with a script in this chat yet. Make one with create_workspace first."
+    # Never a guess when an id was given: running another script than the one named is worse than asking.
+    return "", ((f"There is no workspace {given}. " if given else "Say which workspace with workspace_id. ")
+                + "This chat has: " + "; ".join(f'{w["id"]} "{w["title"]}" ({", ".join(w["paths"])})' for w in here[:6]) + ".")
+
+
 def _run_workspace_script(args: dict, ctx: ToolContext) -> dict:
     """Run a Python or Node file kept in a workspace. A deck or chart script
     lives in a workspace so it can be edited and run again, instead of rebuilt
     from memory (measured 2026-11-22: a "change slide 3" turn rewrote two other
     slides). Node because the pptx skill builds decks with pptxgenjs."""
-    ws = workspaces.get(args.get("workspace_id") or "")
-    if ws is None:
-        return {"status": "error", "summary": "no such workspace", "output": ""}
+    wid, problem = _script_workspace(args, ctx)
+    if problem:
+        return {"status": "error", "summary": "which workspace?", "output": problem}
+    ws = workspaces.get(wid)
     files = ws.get("files") or {}
     scripts = [p for p in files if p.endswith((".py", ".js"))]
     path = args.get("file") or (scripts[0] if len(scripts) == 1 else "")
@@ -179,13 +204,16 @@ register(ToolSpec(
                  "Use it for a deck or chart you may change later: keep the script in a workspace, "
                  "run it with this, and after update_workspace edits run it again."),
     parameters={
-        "workspace_id": {"type": "string", "required": True, "description": "The workspace holding the script."},
+        "workspace_id": {"type": "string", "required": False,
+                         "description": "The workspace holding the script; can be left out when the chat has only one."},
         "file": {"type": "string", "required": False,
                  "description": "Which .py or .js file; can be left out when there is only one."},
     },
     danger=MEDIUM,
     manifest=sandbox_permissions.manifest_for("python", sandbox_permissions.SAFE),
     persistent=True,
+    # Before the person is asked to allow a run: there must be something to run.
+    precheck=lambda args, ctx: _script_workspace(args, ctx)[1] or None,
     handler=_run_workspace_script,
 ))
 
