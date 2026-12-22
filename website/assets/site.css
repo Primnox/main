@@ -131,6 +131,7 @@ main { padding: 0 var(--edge); }
 .picks button[aria-pressed='true'] { background: var(--c); color: var(--ink); }
 /* On a light page the bone one would hardly show that it's chosen. */
 @media (prefers-color-scheme: light) { .picks button[aria-pressed='true'] { box-shadow: inset 0 0 0 3px var(--ink); } }
+.sped { color: var(--soft); font-size: 15px; }
 .hold { min-height: 46px; padding: 0 16px; border-radius: 99px; color: var(--soft); }
 .hold:hover { background: var(--upper); color: var(--text); }
 
@@ -304,11 +305,8 @@ footer a { padding: 6px 0; }
   .hello-foot { flex: none; min-height: 0; margin: 0; }
   .hello-go { margin: 6px 0 0; }
   .shot { padding: 10px; }
-  .stage { aspect-ratio: 4 / 3; }
-  /* The part of the window where it happens, close enough to read. */
+  /* The films fill the screen with what was made; the code one needs a closer look to be read. */
   .film video { object-position: 0 50%; }
-  [data-shot='app'] video { object-position: 100% 50%; transform: scale(1.75); transform-origin: 100% 12%; }
-  [data-shot='lesson'] video { object-position: 45% 50%; transform: scale(1.7); transform-origin: 48% 12%; }
   [data-shot='code'] video { object-position: 62% 50%; transform: scale(1.45); transform-origin: 52% 20%; }
   .ask { padding: 20px 20px 16px; }
   .ask-words { padding-right: 0; min-height: 2.16em; }

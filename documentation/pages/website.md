@@ -60,4 +60,4 @@ Both take a minute or two to show.
 
 - The download page and the what's new page say which build can be downloaded. Change them when a release goes out, and look for "next build" on the others: what it promised has shipped.
 - Pricing says Primnox is free while it is in testing, and that no later price is set. Nothing else may be promised there.
-- The films are cut from the tour video. A new look means new films.
+- The slides, app and lesson films were recorded on 22 December 2026 in the released 2.0.0-alpha.4, answering with replies written beforehand, and shortened: the page says "Sped up". The code film is cut from the tour video. A new look means new films, of the version people can download.
