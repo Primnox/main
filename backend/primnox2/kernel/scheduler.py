@@ -22,6 +22,7 @@ from contextlib import nullcontext
 from ..chat import ephemeral, titles, turns
 from ..ids import JOB, new_id
 from ..models import gateway, local_slots, spend
+from ..privacy.mirror import OwnWords
 from ..skills import loader as skills
 from ..tools import native_calls, observations
 from ..tools.registry import READING_TOOLS, SIGHT_TOOLS, get as get_tool
@@ -533,6 +534,8 @@ class Scheduler:
         # would otherwise move the ceiling under a loop that is already running.
         in_code = _planning_room(conversation_id) > 0
         max_steps = tools.max_tool_steps(in_code, _model_for(payload.get("model_profile")))
+        # What the model writes in this reply, and in no other (privacy/mirror.py).
+        own_words = OwnWords()
 
         # One ledger per turn. It holds counters and the decisions already
         # taken, never the message list — so it cannot edit what has been
@@ -581,7 +584,7 @@ class Scheduler:
             shown_before = len(visible_total)
             # The first step sends the message itself; later ones send it again.
             hears = gateway.telling_hidden(payload["text"], say_hidden) if step == 0 else nullcontext()
-            with hears, gateway.offering(tools.schemas_in(preamble), forced=offer_next):
+            with hears, gateway.same_reply(own_words), gateway.offering(tools.schemas_in(preamble), forced=offer_next):
                 reply, stopped = self._stream_once(job, turn_id, conversation_id,
                                                    messages, visible_total, totals,
                                                    scrub_map_out=step_scrub_map,
@@ -1127,9 +1130,10 @@ class Scheduler:
                 bus.emit("token", {"text": "\n\n"},
                          conversation_id=conversation_id, turn_id=turn_id)
             shown_before_wrap = len(visible_total)
-            reply, stopped = self._stream_once(job, turn_id, conversation_id,
-                                               messages, visible_total, totals,
-                                               model_profile=payload.get("model_profile"))
+            with gateway.same_reply(own_words):
+                reply, stopped = self._stream_once(job, turn_id, conversation_id,
+                                                   messages, visible_total, totals,
+                                                   model_profile=payload.get("model_profile"))
             if stopped:
                 return
             raw_total.append(reply)

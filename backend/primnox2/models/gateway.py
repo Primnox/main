@@ -657,6 +657,21 @@ def telling_hidden(words: str, tell: "Callable[[list[dict]], None]"):
         _own_words.reset(token)
 
 
+# What the model has written in the reply it is working on (privacy.mirror.OwnWords).
+_this_reply: "ContextVar[object | None]" = ContextVar("primnox_this_reply", default=None)
+
+
+@contextmanager
+def same_reply(own):
+    """While requests are made for one reply, `own` keeps what the model writes in it, so that its own
+    words are handed back to it as it wrote them rather than read for private details."""
+    token = _this_reply.set(own)
+    try:
+        yield
+    finally:
+        _this_reply.reset(token)
+
+
 def _native_tools_on() -> bool:
     from ..settings import tunables
     try:
@@ -1986,16 +2001,26 @@ def _emit(first: str, rest: Iterator[str], sess) -> Iterator[str]:
 
     from ..privacy.mirror import StreamRehydrator
     rehy = StreamRehydrator(sess)
+    own = _this_reply.get()
+    written: list[str] = []
+    shown: list[str] = []
     # itertools.chain, not `(first, *rest)` — unpacking would drain the entire
     # reply into a tuple before the first token was yielded, turning a
     # streaming gate into a buffering one.
     for tok in itertools.chain((first,), rest):
         out = rehy.feed(tok)
+        written.append(tok)
         if out:
+            shown.append(out)
             yield out
     tail = rehy.flush()
     if tail:
+        shown.append(tail)
         yield tail
+    # Only here: `sess` is there when the request went through the Mirror, so what was written was
+    # written by a model that saw stand-ins. A reply that was stopped never gets this far.
+    if own is not None:
+        own.keep("".join(shown), "".join(written), sess)
 
 
 # Told to the model only when something was actually replaced. Without it the
@@ -2065,11 +2090,18 @@ def _scrub_outbound(messages: list[dict]) -> tuple["ScrubSession | None", list[d
         ensure_model_ready(timeout=45)
         sess = ScrubSession()
         scrubbed = []
+        own, back = _this_reply.get(), []
         for i, m in enumerate(messages):
             content = m.get("content")
-            if isinstance(content, str) and not (i == 0 and m.get("role") == "system"):
+            wrote = own.find(content) if own is not None and m.get("role") == "assistant" and isinstance(content, str) else None
+            if wrote is not None:
+                back.append((i, wrote))
+            elif isinstance(content, str) and not (i == 0 and m.get("role") == "system"):
                 m = {**m, "content": sess.scrub(content)}
             scrubbed.append(m)
+        # Last, when every detail in the rest of the request is known.
+        for i, wrote in back:
+            scrubbed[i] = {**scrubbed[i], "content": sess.hand_back(*wrote)}
         if sess.to_original:
             scrubbed = _with_placeholder_note(scrubbed)
         return sess, scrubbed

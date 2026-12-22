@@ -7,6 +7,10 @@
   how long that step has taken, and › opens the steps so far. Four small drops beside it take a shape for
   each kind of work. When the reply is done, three steps or more become one sentence that opens
   ("Searched the web twice, read 3 pages"). Code uses the same line.
+- **New pages finish in seconds.** With the Privacy Mirror on, a page the model had just written was searched for private
+  details before the same model could go on: 26 of the 28 seconds it took. The model only ever saw stand-ins, so its own
+  words now go back to it exactly as it wrote them, for that one reply. Everything else is checked as before. It also
+  stops mistaking a page's code and "Assam" for somebody's name.
 - **Settings can be reached.** With the sidebar closed, it slid out over the Settings list on the way there, and a press
   on "Models" landed on "New chat". It stays put in Settings now.
 - **Home fits a small window.** The message box was below the edge of one, with nowhere to type. It stays in view while the

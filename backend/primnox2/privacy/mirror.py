@@ -1703,6 +1703,32 @@ class ScrubSession:
             chars[sp["start"]:sp["end"]] = list(self._to_placeholder[sp["text"]])
         return "".join(chars)
 
+    def hand_back(self, written: str, stood_for: "dict[str, tuple[str, str]]") -> str:
+        """The model's own words (OwnWords) for this request: its stand-ins under the names they go by now,
+        and none it made up. Call it once the rest of the request is scrubbed: a detail hidden anywhere
+        in the request is hidden here too, should the model have written the same word by itself."""
+        def now(m: "re.Match") -> str:
+            detail = stood_for.get(m.group(0))
+            return self._placeholder_for(*detail) if detail else "[redacted]"
+        text = _DANGLING_PLACEHOLDER_RE.sub("", _LEFTOVER_PLACEHOLDER_RE.sub(now, written))
+        taken = [{"start": m.start(), "end": m.end()} for m in _LEFTOVER_PLACEHOLDER_RE.finditer(text)]
+        out = []
+        for value, stand_in in sorted(self._to_placeholder.items(), key=lambda kv: len(kv[0]), reverse=True):
+            # As for a value repeated in one text (_propagate_to_repeats): "30" says nothing of every other
+            # 30. A number as long as a telephone's does.
+            if value not in text or not (any(c.isalpha() for c in value) or sum(c.isdigit() for c in value) >= 5):
+                continue
+            label = stand_in.strip("§").rsplit("_", 1)[0]
+            for m in _whole_occurrences(text, value):
+                here = {"start": m.start(), "end": m.end(), "stand_in": stand_in}
+                if any(_overlaps(here, t) for t in taken) or _rejected_in_context(text, m.start(), m.end(), label):
+                    continue
+                taken.append(here)
+                out.append(here)
+        for here in sorted(out, key=lambda x: x["start"], reverse=True):
+            text = text[:here["start"]] + here["stand_in"] + text[here["end"]:]
+        return text
+
     def hidden_in(self, words: str) -> list[dict]:
         """Where in `words`, the person's own message, something was replaced:
         [{start, end, label, placeholder}], left to right.
@@ -1744,6 +1770,43 @@ class ScrubSession:
         """Ordered, unique [{original, placeholder, label}] — for the UI reveal.
         Stays on-device; it's the user's own data shown back to them."""
         return list(self.events)
+
+
+class OwnWords:
+    """What the model has written so far in the reply it is still working on, as it wrote it.
+
+    Each step of a reply sends the whole of it again, the model's own last message included, and that
+    message was read for private details like anyone's. Measured 2026-12-22: a page of 15,600 characters
+    a cloud model had just written took 26 s to read before the same model could go on, and what was
+    found in it was `--accent`, `1.2fr` and "Assam".
+
+    There is nothing in it to find. The model only ever saw stand-ins, so what it wrote holds stand-ins
+    where a detail belongs, and it is handed back exactly so: no detail is looked for, because none was
+    taken out of sight. Three things keep that true:
+      - only a message whose request went through the Mirror is kept (gateway._emit),
+      - it is known by its whole text: one that was changed in any way is read like any other,
+      - it lives as long as the one reply. An older reply may be a local model's, which sees the
+        person's words as they are, and is read in full.
+    """
+
+    def __init__(self) -> None:
+        self._said: dict[bytes, tuple[str, dict[str, tuple[str, str]]]] = {}
+
+    @staticmethod
+    def _key(text: str) -> bytes:
+        return hashlib.sha256(text.encode("utf-8", "surrogatepass")).digest()
+
+    def keep(self, shown: str, written: str, session: ScrubSession) -> None:
+        """`written` is the model's text with its stand-ins, `shown` the same with the details back in it."""
+        # The same thing said twice, or it is not kept: a text put together some other way
+        # (a stand-in cut in two, say) is not known to be the model's.
+        if shown and _DANGLING_PLACEHOLDER_RE.sub("", session.rehydrate(written)) == shown:
+            stood_for = {e["placeholder"]: (e["original"], e["label"]) for e in session.mapping
+                         if e["placeholder"] in written}
+            self._said[self._key(shown)] = (written, stood_for)
+
+    def find(self, text: str) -> "tuple[str, dict[str, tuple[str, str]]] | None":
+        return self._said.get(self._key(text))
 
 
 class StreamRehydrator:
