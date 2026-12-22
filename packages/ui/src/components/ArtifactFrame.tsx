@@ -27,7 +27,9 @@ import { stripArtifactLibTags, useArtifactLibScripts } from './artifactLibs';
  *   - It doesn't govern the frame going somewhere itself (location.href, a meta
  *     refresh). Only the page that holds the frame can say where a frame may go:
  *     frame-src in frontend/index.html.
+ *     The browser may still open a connection to the host before it is refused, sending nothing.
  *   - It doesn't govern WebRTC. NO_WAY_OUT below takes that away.
+ *   - It doesn't govern <link rel="prerender">, which fetched the address whole. NO_LINKS below.
  */
 export const ARTIFACT_CSP = [
   "default-src 'none'",
@@ -41,6 +43,9 @@ export const ARTIFACT_CSP = [
   "object-src 'none'",
   "form-action 'none'",
   "base-uri 'none'",
+  // Every string that becomes markup goes past NO_LINKS below first.
+  "require-trusted-types-for 'script'",
+  'trusted-types default',
 ].join('; ');
 
 const META = `<meta http-equiv="Content-Security-Policy" content="${ARTIFACT_CSP}">`;
@@ -110,10 +115,45 @@ apply(observe,new MO(sweep),[root,{childList:true,subtree:true}]);sweep()}
 watch(document,inDoc);
 Element.prototype.attachShadow=function(o){var r=apply(shadow,this,[o]);watch(r,inTree);return r};
 [[Element.prototype,'setHTMLUnsafe'],[ShadowRoot.prototype,'setHTMLUnsafe'],[Document,'parseHTMLUnsafe']].forEach(function(p){try{delete p[0][p[1]]}catch(e){}})})();</script>`;
+/* <link rel="prerender" href="https://…?secret"> is fetched whatever the policy says (Chromium,
+ * 2026-12-22), the moment it is in the page, so taking it out afterwards is too late. No link can
+ * load anything here in any case, so none is made. Markup has its <link> tags turned into
+ * <bgsound>, the one empty, dead element that may stand in a head: the page's own source by
+ * withArtifactCsp, and what its scripts write by the Trusted Types policy, which the browser asks
+ * about every such string. document.write takes a tag in pieces, so a piece that may be one is held
+ * until the rest comes. The calls that make an element by name make the dead one too, and it
+ * reports the error a refused link does. Of XML only links in the HTML namespace are touched, as
+ * those could be moved into the page: a feed's own <link> is just a word.
+ *
+ * The page's scripts share these built-ins and may swap any of them (a RegExp whose exec finds
+ * nothing, a setter on Array.prototype), so the natives are kept first, letters are compared by hand,
+ * and nothing is put in a list or read past the end of a string. Each was tried in Chromium. */
+const LINK_TAG = /<(\/?)link(?=[\s\/>])/gi;
+const NO_LINKS = `<script>(function(){var apply=Reflect.apply,XH='http://www.w3.org/1999/xhtml',xml=false,held='',D=Document.prototype,S=String.prototype,
+slice=S.slice,find=S.indexOf,last=S.lastIndexOf,make=D.createElement,makeNS=D.createElementNS,write=D.write,byNS=D.getElementsByTagNameNS,all=DocumentFragment.prototype.querySelectorAll,swap=Element.prototype.replaceWith,
+content=Object.getOwnPropertyDescriptor(HTMLTemplateElement.prototype,'content').get,send=EventTarget.prototype.dispatchEvent,Str=String,Ev=Event,later=setTimeout,win=window,low='link',up='LINK',ends=' \\t\\n\\f\\r/>';
+function word(s,at){for(var i=0;i<4;i++)if(s[at+i]!==low[i]&&s[at+i]!==up[i])return false;return true}
+function named(n){return n.length===4&&word(n,0)}
+function dead(){var e=apply(make,document,['bgsound']);apply(later,win,[function(){apply(send,e,[new Ev('error')])},0]);return e}
+function clean(s){var out='',at=0,i=-1,j;while((i=apply(find,s,['<',i+1]))>=0){j=s[i+1]==='/'?i+2:i+1;
+if(word(s,j)&&(s[j+4]===undefined||apply(find,ends,[s[j+4]])>=0)){out+=apply(slice,s,[at,j])+'bgsound';at=j+4}}return at?out+apply(slice,s,[at]):s}
+function part(s){var i=apply(last,s,['<']),j,k;if(i<0)return s.length;j=i+1<s.length&&s[i+1]==='/'?i+2:i+1;for(k=0;k<4&&j+k<s.length;k++)if(s[j+k]!==low[k]&&s[j+k]!==up[k])return s.length;return j+k===s.length?i:s.length}
+function put(doc,a,end){var s=held,i,n;for(i=0;i<a.length;i++)s+=Str(a[i]);s+=end;n=part(s);held=apply(slice,s,[n]);apply(write,doc,[clean(apply(slice,s,[0,n]))])}
+D.write=function(){put(this,arguments,'')};D.writeln=function(){put(this,arguments,'\\n')};
+D.createElement=function(n,o){n=Str(n);return named(n)?dead():apply(make,this,arguments.length>1?[n,o]:[n])};
+D.createElementNS=function(ns,n,o){n=Str(n);if(ns!==null)ns=Str(ns);return ns===XH&&named(apply(slice,n,[apply(find,n,[':'])+1]))?dead():apply(makeNS,this,arguments.length>2?[ns,n,o]:[ns,n])};
+function clear(links,holders,live){var i=0,e,f;while(e=links[i]){apply(swap,e,[dead()]);if(!live)i++}for(i=0;e=holders[i];i++){f=apply(content,e,[]);clear(apply(all,f,['link']),apply(all,f,['template']))}}
+var parse=DOMParser.prototype.parseFromString;DOMParser.prototype.parseFromString=function(s,type){s=Str(s);type=Str(type);xml=type!=='text/html';
+try{var d=apply(parse,this,[s,type])}finally{xml=false}clear(apply(byNS,d,[XH,'link']),apply(byNS,d,[XH,'template']),true);return d};
+var define=CustomElementRegistry.prototype.define;CustomElementRegistry.prototype.define=function(n,c,o){var x=o&&o.extends;if(x===undefined||x===null)return apply(define,this,[n,c]);
+x=Str(x);if(named(x))throw new TypeError('A link cannot be extended here.');return apply(define,this,[n,c,{extends:x}])};
+try{delete window.XSLTProcessor}catch(e){}
+if(window.trustedTypes){trustedTypes.createPolicy('default',{createHTML:function(s){return xml?s:clean(s)},createScript:function(s){return s},createScriptURL:function(s){return s}});
+/* A library that finds trustedTypes makes a policy of its own, which the page's rules refuse. */try{delete window.trustedTypes}catch(e){}}})();</script>`;
 const MAX_DOWNLOAD_BYTES = 50 * 1024 * 1024;
 /* Looking a name up is a message too, and no CSP directive covers it. Once off, a page can't turn it on. */
 const NO_LOOKUPS = '<meta http-equiv="x-dns-prefetch-control" content="off">';
-const SHIMS = NO_LOOKUPS + STORAGE_SHIM + DOWNLOAD_SHIM + ESCAPE_SHIM + NO_WAY_OUT;
+const SHIMS = NO_LOOKUPS + STORAGE_SHIM + DOWNLOAD_SHIM + ESCAPE_SHIM + NO_WAY_OUT + NO_LINKS;
 
 /* `allow-forms` on top of the preview sandbox. Without it the browser never
  * fires `submit`, so every "type and press Add" page was dead. Nothing can be
@@ -137,7 +177,7 @@ export const ARTIFACT_SANDBOX = `${PREVIEW_SANDBOX} allow-forms`;
  *  CDN tags it replaces are removed from the page. */
 export function withArtifactCsp(html: string, libs = '', stored?: Record<string, string> | null): string {
   const source = stripArtifactLibTags(
-    html.replace(/^\uFEFF/, '').replace(/<base\b[^>]*>/gi, '').replace(/\bshadowrootmode\b/gi, 'pnxshadowmode'),
+    html.replace(/^\uFEFF/, '').replace(/<base\b[^>]*>/gi, '').replace(/\bshadowrootmode\b/gi, 'pnxshadowmode').replace(LINK_TAG, '<$1bgsound'),
   );
   const doctype = /^\s*(?:<!--[\s\S]*?-->\s*)*(<!doctype[^>]*>)/i.exec(source)?.[1] ?? '';
   return `${doctype}<head>${META}${stored ? persistentShim(stored) : ''}${SHIMS}${libs}${source}`;

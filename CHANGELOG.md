@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **An artifact can no longer reach the internet through a prerender link.** The browser fetched one whatever the page's
+  policy said, so a page could carry what it held out in the address. A page made to go elsewhere is still stopped before it
+  sends anything, though the browser may already have looked up the host's name.
 - **A booby-trapped Word, Excel or PowerPoint file stays closed.** A 2 MB one could unpack to gigabytes and take all the
   computer's memory. Primnox measures a file before opening it, and says why it left one closed.
 - **Code in the Linux sandbox can no longer write outside its folder.** It could leave a link where Primnox writes a

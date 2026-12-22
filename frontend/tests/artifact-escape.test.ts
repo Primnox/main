@@ -92,6 +92,34 @@ describe('WebRTC, which no policy blocks', () => {
   });
 });
 
+describe('links, which the browser may fetch whatever the policy says', () => {
+  /* The real thing, in Chromium with a listener: qa/web/leaks.spec.ts. */
+  it('are dead in the page’s own source, however they are written', () => {
+    const d = parse(withArtifactCsp('<head><link rel="prerender" href="https://a.test/1"><LINK\nrel="pre&#114;ender" href="x"/><title>t</title></head><p>see &lt;link&gt;, <b>links</b></p>'));
+    expect(d.querySelectorAll('link')).toHaveLength(0);
+    expect(d.head.querySelector('title')!.textContent).toBe('t');
+    expect(d.body.textContent).toContain('see <link>, links');
+  });
+
+  it('and can’t be made by its scripts', () => {
+    const w = run('<body><p>x</p></body>');
+    const made = w.eval(`var out=[document.createElement('link'),document.createElementNS('http://www.w3.org/1999/xhtml','x:LINK'),
+      new DOMParser().parseFromString('<a xmlns="http://www.w3.org/1999/xhtml"><link/></a>','text/xml').documentElement.firstChild];
+      document.write('<l');document.write('ink id="w">');out.concat([...document.querySelectorAll('link')]).map(function(e){return e.localName})`);
+    expect(made).toEqual(['bgsound', 'bgsound', 'bgsound']);
+    // An ordinary element, SVG and a feed's own link are as they were.
+    expect(w.eval(`[document.createElement('p').localName,document.createElementNS('http://www.w3.org/2000/svg','g').localName,
+      new DOMParser().parseFromString('<rss><link>u</link></rss>','text/xml').querySelector('link').textContent]`)).toEqual(['p', 'g', 'u']);
+  });
+
+  it('and what a page waits for from one still comes', async () => {
+    const w = run('<body></body>');
+    w.eval(`var l=document.createElement('link');l.onerror=function(){window.told=1};document.head.append(l)`);
+    await new Promise((r) => setTimeout(r, 20));
+    expect((w as unknown as { told?: number }).told).toBe(1);
+  });
+});
+
 describe('where a frame may go', () => {
   /* `location.href = 'https://…?' + data` is stopped by the page that holds the frame, or by nothing. */
   it('is this computer, and never a page made from a blob: or data:', () => {
