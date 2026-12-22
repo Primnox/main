@@ -380,8 +380,8 @@ def test_deepseek_has_no_step_limit_unless_the_person_set_one(monkeypatch):
     for code in (False, True):
         assert runtime.max_tool_steps(code, "deepseek/deepseek-v4.1-flash-1214") == runtime.NO_LIMIT
         assert runtime.max_tool_steps(code, "deepseek-chat") == runtime.NO_LIMIT
-    assert runtime.max_tool_steps(True, "openai/gpt-6-luna") == 150 and runtime.max_tool_steps(False, "") == 30
-    assert runtime.max_tool_steps(True, "someone/not-deepseek") == 150
+    assert runtime.max_tool_steps(True, "openai/gpt-6-luna") == 500 and runtime.max_tool_steps(False, "") == 30
+    assert runtime.max_tool_steps(True, "someone/not-deepseek") == 500
     real = tunables.get
     monkeypatch.setattr(tunables, "get", lambda k: 12 if k == "tools.code_max_steps" else real(k))
     assert runtime.max_tool_steps(True, "deepseek/deepseek-v4.1-flash") == 12

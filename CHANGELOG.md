@@ -32,6 +32,7 @@
     phone size and a list of what is broken, cut off, overlapping, too faint or out of line (made by the Edge or Chrome on
     the computer, without your sign-ins; `code.look` 0 switches it off). A page nobody has looked at isn't called done, and
     looking again after a fix is no longer refused as a repeat.
+  - *500 steps in a Code request*, where models other than DeepSeek stopped at 150. DeepSeek still has no limit.
   - *Big pages get written.* A reply in Code was cut off after three minutes, in the middle of a long page; it now has
     twenty. And a model stopped for planning without end thinks as little as it can in the next step, so it writes.
   - *A bolder design guide.* It asked for quiet pages, and got plain ones. It now asks for something drawn that only the

@@ -381,10 +381,11 @@ REGISTRY: dict[str, Tunable] = {t.key: t for t in [
        "task needs before anything goes wrong: find the window, control it, "
        "read it, act, read again to check. Measured on the computer-use "
        "benchmark, 8 ended 7 of 12 real-app tasks mid-way."),
-    _t("tools.code_max_steps", 150, int, 1, 500,
+    _t("tools.code_max_steps", 500, int, 1, 500,
        "Tool calls the model may chain inside one turn of a Code session.",
        "Building something writes a file a step. With a chat's 30, DeepSeek Flash "
-       "was stopped fourteen files into an app (2026-12-17). What keeps a long job "
+       "was stopped fourteen files into an app (2026-12-17); it was 150 until 2026-12-22, "
+       "when a hard bug in a large project took 191. DeepSeek models have no limit unless you set one here. What keeps a long job "
        "in hand is the daily limit, the Stop button, and the check for a model "
        "repeating itself."),
     _t("tools.native_calls", 1, int, 0, 1,
