@@ -173,6 +173,18 @@ html[data-pnx-trade]::view-transition-old(pnx-trade-1), html[data-pnx-trade]::vi
   .pnx-slot.pnx-slot.pnx-slot { grid-area: auto; }
   .pnx-slot.pnx-slot[data-slot='3']:last-child { grid-column: 1 / -1; }
   .pnx-slot.pnx-slot[data-slot='0'] { grid-column: 1 / -1; min-height: 260px; }
+  /* The board scrolls and the box stays: in a window this size it was below the edge, and Home had nowhere to type. */
+  /* A pixel past the tiles that slide under it: on a screen of 2.6 dots to a pixel their edge showed as a line. */
+  .pnx-ask-tile { box-shadow: -1.5px 0 0 var(--colorNeutralBackground3), 1.5px 0 0 var(--colorNeutralBackground3); position: sticky; bottom: -20px; padding-bottom: 20px; margin-bottom: -20px; background: var(--colorNeutralBackground3); border-radius: 24px 24px 0 0; z-index: 3; }
+}
+/* Two wide, low tiles to a row: the drawing stands beside the words, as on the low tile of a full desk. */
+@container pnx-desk (min-width: 521px) and (max-width: 860px) {
+  .pnx-slot.pnx-slot:not([data-slot='0']) .pnx-tile-art:not(.pnx-tile-scene) { inset: 0 0 0 auto; width: 42%; height: 100%; }
+  .pnx-slot.pnx-slot[data-slot='0'] .pnx-tile-art:not(.pnx-tile-scene) { inset: 0 0 0 auto; width: 58%; height: 100%; }
+  .pnx-slot.pnx-slot[data-slot='0'] .pnx-tile-title { max-width: 62%; }
+  .pnx-ask-tile .pnx-pdrop-wrap { scale: 0.74; transform-origin: 100% 0; }
+  .pnx-slot.pnx-slot:not([data-slot='0']) :is(.pnx-tile-title, .pnx-tile-line) { max-width: 58%; }
+  .pnx-slot.pnx-slot:not([data-slot='0']) .pnx-tile-line { white-space: normal; }
 }
 @container pnx-desk (max-width: 520px) {
   .pnx-desk-head time { display: none; }
@@ -185,8 +197,6 @@ html[data-pnx-trade]::view-transition-old(pnx-trade-1), html[data-pnx-trade]::vi
   /* Two to a row: a second line ran into the drawing, and so did the first under a title of two. */
   .pnx-slot.pnx-slot:not([data-slot='0'], [data-slot='1']) .pnx-tile-art { height: 38%; }
   .pnx-slot.pnx-slot:not([data-slot='0'], [data-slot='1']) .pnx-tile-line { display: block; white-space: nowrap; }
-  /* A pixel past the tiles that slide under it: on a screen of 2.6 dots to a pixel their edge showed as a line. */
-  .pnx-ask-tile { box-shadow: -1.5px 0 0 var(--colorNeutralBackground3), 1.5px 0 0 var(--colorNeutralBackground3); position: sticky; bottom: -20px; padding-bottom: 20px; margin-bottom: -20px; background: var(--colorNeutralBackground3); border-radius: 24px 24px 0 0; z-index: 3; }
   .fui-FluentProvider .pnx-composer.pnx-askbox { min-height: 0; padding: 14px 12px 10px 20px; }
   .fui-FluentProvider .pnx-composer.pnx-askbox .fui-Textarea { max-width: none; }
   .fui-FluentProvider .pnx-composer.pnx-askbox textarea { font-size: 24px; min-height: 40px; }

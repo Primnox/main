@@ -120,6 +120,9 @@ describe('a sheet seen small, and its chart', () => {
     const trip = JSON.stringify({ sheets: [{ rows: [['Item', 'Kind', 'Planned', 'Spent', 'Left'], ['Stay', 'Bed', 18000, 0, '=C2-D2']] }] });
     expect(firstCells(trip)[0]!.map((c) => c.text)).toEqual(['Item', 'Planned', 'Left']);
     expect(firstCells(trip, 7, 2)[1]!.map((c) => c.text)).toEqual(['Stay', '18000']);
+    // A short table goes on as empty lines, and an empty sheet has none to show.
+    expect(firstCells(trip, 9)).toHaveLength(9);
+    expect(firstCells(BLANK_SHEET)).toEqual([]);
   });
   it('draws no bar for a column of words', () => {
     const f = readSheet(file);

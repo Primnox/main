@@ -621,6 +621,7 @@ function Shell() {
     <FluentRail
       // Settings is none of the places in it: the one left behind looked chosen.
       activeView={settingsOpen ? 'chats' : activeView}
+      still={settingsOpen}
       onNavigate={navigate}
       onNewChat={startNewChat.current}
       onNewSession={newCodeSession}

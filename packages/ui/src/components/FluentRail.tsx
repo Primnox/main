@@ -292,6 +292,7 @@ export function FluentRail({
   onShortcuts,
   collapsed = false,
   onToggleCollapsed,
+  still = false,
   headerActions,
   chatOnly = false,
   admin = false,
@@ -318,6 +319,9 @@ export function FluentRail({
   /** Show Admin (Primnox Web, for admins and managers). */
   admin?: boolean;
   onToggleCollapsed?: () => void;
+  /** The page beside the strip has a list of its own at this edge (Settings): the sidebar doesn't slide
+   *  out over it. Reaching for "Models" from the account button, the hand landed on "New chat". */
+  still?: boolean;
   /** Small buttons beside the sidebar toggle: where the app-wide ones (usage)
       go when there is no title bar to hold them. */
   headerActions?: React.ReactNode;
@@ -412,7 +416,7 @@ export function FluentRail({
   const host = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = host.current;
-    if (!el) return;
+    if (!el || still) return;
     const peekSoon = () => {
       clear();
       timer.current = window.setTimeout(() => setPeek(true), PEEK_OPEN_MS);
@@ -441,15 +445,16 @@ export function FluentRail({
     return () => {
       el.removeEventListener('mouseenter', peekSoon);
       el.removeEventListener('mouseleave', unpeekSoon);
+      clear();
     };
-  }, [collapsed]);
+  }, [collapsed, still]);
   useEffect(() => clear, []);
   // Going somewhere from the peek (a place, a chat) puts it away; so does
   // the rail opening for good.
   // Switching between Chat and Code is not going somewhere else: the peek stays
   // and shows the other list.
   const peekPlace = railValue(activeView) === 'chats' || activeView === 'code' ? 'mode' : activeView;
-  useEffect(() => setPeek(false), [peekPlace, collapsed]);
+  useEffect(() => setPeek(false), [peekPlace, collapsed, still]);
   // Esc puts it away wherever focus is: it opens on hover, not on focus.
   useEffect(() => {
     if (!peek) return;

@@ -210,17 +210,18 @@ export function ArtifactThumb({
 
   // Two columns are read where three were cut to their first letters.
   const narrow = boxW < 300;
+  const rows = Math.min(24, Math.max(4, Math.ceil(height / 22)));
   /* A sheet as its first cells, worked out: it was the JSON it is kept as. */
   const [cells, setCells] = useState<ReturnType<typeof FirstCells> | null>(null);
   useEffect(() => {
     if (!content || kind !== 'sheet') return;
     let live = true;
     // The sums are a large file that most chats never need.
-    import('../lib/sheetDoc').then((m) => live && setCells(m.firstCells(content, 7, narrow ? 2 : 3))).catch(() => undefined);
+    import('../lib/sheetDoc').then((m) => live && setCells(m.firstCells(content, rows, narrow ? 2 : 3))).catch(() => undefined);
     return () => {
       live = false;
     };
-  }, [content, kind, narrow]);
+  }, [content, kind, narrow, rows]);
 
   let body: JSX.Element;
   let fade = false;

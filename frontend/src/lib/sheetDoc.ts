@@ -404,7 +404,8 @@ export function firstCells(text: string, rows = 7, cols = 3): { text: string; nu
   const page = f.sheets[0]!;
   const [h, w] = size(page);
   const work = worker(f);
-  const down = Array.from({ length: Math.min(h, rows) }, (_, r) => r + 1);
+  // Past the end there are still rows, as on any sheet of paper: a short table was a sheet and a black hole.
+  const down = h ? Array.from({ length: rows }, (_, r) => r + 1) : [];
   const across = Array.from({ length: Math.min(w, 12) }, (_, c) => c + 1);
   // A column still all noughts (nothing spent yet) says no more than words would.
   const counts = across.slice(1).filter((c) => down.some((r) => { const x = work.value(page.name, r, c); return typeof x === 'number' && x !== 0; }));

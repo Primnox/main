@@ -79,12 +79,22 @@ const useStyles = makeStyles({
     flexDirection: 'column',
     gap: '6px',
     ':last-child': { marginBottom: 0 },
+    // The number is part of the line: it kept the list's own smaller size.
+    '& > li::marker': { fontSize: tokens.fontSizeBase300, color: tokens.colorNeutralForeground2, fontVariantNumeric: 'tabular-nums' },
   },
   // A GFM task list is a checklist, not bullets with checkboxes beside them.
-  taskList: { listStyleType: 'none', paddingLeft: tokens.spacingHorizontalS },
+  taskList: { listStyleType: 'none', paddingLeft: '2px' },
   li: {
     lineHeight: tokens.lineHeightBase300,
-    '& input[type=checkbox]': { marginRight: tokens.spacingHorizontalS, accentColor: tokens.colorBrandBackground },
+    /* A model's checklist can't be ticked, so the browser drew it greyed out, as if something were wrong. */
+    '& input[type=checkbox]': {
+      appearance: 'none', width: '16px', height: '16px', margin: '0 10px 0 0', verticalAlign: '-3px', boxSizing: 'border-box',
+      borderRadius: '5px', border: `1.5px solid ${tokens.colorNeutralStroke1Hover}`,
+    },
+    '& input[type=checkbox]:checked': {
+      border: 'none',
+      background: `var(--pnx-main, #8e95e1) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23101018' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.2 8.4l2.5 2.5 5-5.6'/%3E%3C/svg%3E") center/16px`,
+    },
     // A list inside an item kept its own bottom margin, so four levels of
     // nesting left ~50px of empty space before whatever followed the list.
     '& ul, & ol': { marginTop: '6px', marginBottom: 0 },

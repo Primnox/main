@@ -7,6 +7,12 @@
   how long that step has taken, and › opens the steps so far. Four small drops beside it take a shape for
   each kind of work. When the reply is done, three steps or more become one sentence that opens
   ("Searched the web twice, read 3 pages"). Code uses the same line.
+- **Settings can be reached.** With the sidebar closed, it slid out over the Settings list on the way there, and a press
+  on "Models" landed on "New chat". It stays put in Settings now.
+- **Home fits a small window.** The message box was below the edge of one, with nowhere to type. It stays in view while the
+  tiles scroll, and drawings stand beside the words.
+- **Every step in words.** 58 of the 92 things Primnox can do showed their inner name in a chat: "Ask user", "Gmail
+  search". They say "Waiting for your answer", "Searching your email for “tickets”".
 - **Polish.** A sheet's preview on Home can be read in the dark, and shows the names and the numbers beside them. A
   chart gives its bars the room an empty column was taking, names more of what it shows, and fits a phone. Running
   code is told in words ("Ran JavaScript, made deck.pptx"), and so is what the Privacy Mirror hid. Words you find are

@@ -573,7 +573,13 @@ export function SheetEditor({ id, title, content, version, newest, bar, note, pr
   const colours = (label: string, icon: JSX.Element, list: string[], now: string | undefined, set: (c: string | undefined) => void) => (
     <Popover positioning="above" trapFocus open={colouring === label} onOpenChange={(_, d) => setColouring(d.open ? label : null)}>
       <PopoverTrigger disableButtonEnhancement>
-        <Button appearance="subtle" size="small" icon={<span style={{ color: now, display: 'grid' }}>{icon}</span>} aria-label={label} title={label} />
+        <Button appearance="subtle" size="small" icon={
+          <span style={{ display: 'grid', position: 'relative' }}>
+            {icon}
+            {/* The colour under the icon, not on it: a pale fill on a white bar left nothing to press. */}
+            {now && <span style={{ position: 'absolute', left: 1, right: 1, bottom: -4, height: 4, borderRadius: 2, background: now, boxShadow: `0 0 0 1px ${tokens.colorNeutralStroke1}` }} />}
+          </span>
+        } aria-label={label} title={label} />
       </PopoverTrigger>
       <PopoverSurface>
         <div className={s.swatches} role="group" aria-label={label}>

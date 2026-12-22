@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { SHOWN_ELSEWHERE, toolWords } from '../src/components/toolWords';
 
@@ -26,6 +28,22 @@ describe('toolWords', () => {
 
   it('says plainly when it failed', () => {
     expect(toolWords('run_python', 'error').text).toBe('Couldn’t finish: running Python');
+  });
+
+  /* 58 of 92 tools had none, and a chat said "Ask user", "Gmail search", "Click element" (2026-12-22). The list is
+     the one the documentation is written from, which stops if a tool is missing there. Code has rows of its own. */
+  it('has words for every tool a chat can use', () => {
+    const list = readFileSync(resolve(__dirname, '../../../documentation/tool_words.py'), 'utf8');
+    const names = [...list.matchAll(/^\s*"([a-z_]+)":\s*"/gm)].map((m) => m[1]!).filter((n) => !n.startsWith('code_') && !SHOWN_ELSEWHERE.has(n));
+    expect(names.length).toBeGreaterThan(70);
+    const raw = (n: string) => n.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());
+    expect(names.filter((n) => toolWords(n, 'success').text === raw(n))).toEqual([]);
+    // Nothing left hanging when the call says nothing of itself.
+    expect(names.filter((n) => /undefined|\bfor$|“”|\s$|#$/.test(toolWords(n, 'running').text.replace('…', '')))).toEqual([]);
+  });
+
+  it('never shows what it typed into another window', () => {
+    expect(toolWords('type_into', 'running', { ref: 'e1', text: 'hunter2' }).text).toBe('Typing…');
   });
 
   it('falls back to the name in words', () => {

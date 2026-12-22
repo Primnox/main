@@ -47,7 +47,6 @@ const useStyles = makeStyles({
   logoSmall: { width: '24px', height: '24px' },
   webLogo: { fontSize: '28px', color: tokens.colorBrandForeground1 },
   reads: { color: tokens.colorNeutralForeground3, maxWidth: '70ch' },
-  toolNames: { color: tokens.colorNeutralForeground3, fontFamily: tokens.fontFamilyMonospace, fontSize: tokens.fontSizeBase100 },
   error: { color: tokens.colorPaletteRedForeground1 },
   dialog: { maxWidth: '640px', width: 'min(640px, 94vw)' },
   steps: { margin: `${tokens.spacingVerticalS} 0 ${tokens.spacingVerticalM}`, paddingLeft: tokens.spacingHorizontalXL, display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXS },
@@ -177,10 +176,10 @@ export function IntegrationsTab() {
                     </Badge>
                   )}
                 </div>
-                <Caption1 className={styles.reads}>{it.reads}</Caption1>
+                {/* What it can do, in words; the tools' own names are for whoever points at them (and in Settings, Tools). */}
+                <Caption1 className={styles.reads} title={it.tools.map((t) => t.name).join(', ') || undefined}>{it.reads}</Caption1>
                 {it.error && <Caption1 className={styles.error}>{it.error}</Caption1>}
                 {rowError[it.id] && <Caption1 className={styles.error}>{rowError[it.id]}</Caption1>}
-                <Caption1 className={styles.toolNames}>{it.tools.map((t) => t.name).join(' · ')}</Caption1>
               </div>
               <div className={s.cardActions}>
                 {busy === it.id && <GooSpinner size="tiny" />}
