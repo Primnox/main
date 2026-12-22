@@ -264,8 +264,10 @@ def graphs():
         G = cls(); G.add_edge("p", "q", weight=1); G.add_edge("q", "r", weight=nan); G.add_edge("p", "r", weight=5); yield G
 def by_name(d): return "weight"
 def fn(u, v, d):
-    if "weight" in d: return d["weight"]
-    return next((e["weight"] for e in d.values() if e["weight"] != e["weight"]), min(e["weight"] for e in d.values()))
+    # negative_edge_cycle tries edges of its own that carry no attributes
+    if not d or "weight" in d: return d.get("weight", 0)
+    seen = [e.get("weight", 0) for e in d.values()]
+    return next((w for w in seen if w != w), min(seen))
 calls = {
  "dijkstra_path": lambda G, w: nx.dijkstra_path(G, "p", "r", weight=w), "length": lambda G, w: nx.dijkstra_path_length(G, "p", "r", weight=w),
  "single": lambda G, w: nx.single_source_dijkstra(G, "p", weight=w), "multi": lambda G, w: nx.multi_source_dijkstra(G, {"p"}, weight=w),

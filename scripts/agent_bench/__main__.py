@@ -56,6 +56,8 @@ class Primnox:
         self.e = Engine("https://openrouter.ai/api/v1", port=4188, PRIMNOX_MODEL=model, PRIMNOX_API_KEY=KEY, PRIMNOX_PROVIDER_KIND="gateway",
                         **{k: v for k, v in os.environ.items() if k.startswith("PRIMNOX2_")})
         self.e.start()
+        # Its own daily limit ($0.25) stopped it in the sixth large task; --most is the limit here.
+        self.e.call("PUT", "/spend", {"limit": 5})
         time.sleep(10)                      # the Privacy Mirror's model; a person's app has been open a while
 
     def run(self, folder: Path, ask: str) -> dict:
@@ -160,6 +162,8 @@ def main() -> int:
                     except Exception as exc:                   # noqa: BLE001 - counted as not done
                         r = {"seconds": 0, "calls": 0, "how": f"{type(exc).__name__}: {exc}"[:200], "tools": []}
                     ok, why = (hard.passes if big else passes)(folder, check)
+                    left = subprocess.run("git add -A -- . ':!*.pyc' ':!*__pycache__*' && git diff --cached HEAD", shell=True, cwd=folder, capture_output=True, text=True, errors="replace").stdout
+                    r["diff"] = left[:400_000]             # to judge again when a check turns out wrong
                     r |= {"agent": a.name, "task": name, "run": run, "passed": ok, "why_not": why, "dollars": round(
                         ((r.get("input") or 0) - (r.get("cached") or 0)) * costs["input"] + (r.get("cached") or 0) * costs["cached"] + (r.get("output") or 0) * costs["output"], 6)}
                     if big and (found := looked_up(r.get("commands") or [], big.project)):
