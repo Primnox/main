@@ -17,7 +17,7 @@ Machine: 4 cores, Linux, no GPU. Model: `deepseek/deepseek-v4.1-flash-1214` thro
   middle of a reply loses nothing already written, Stop reaches the model in 25 ms.
 - **The prompt cache is handled as well as it can be.** Every request begins with exactly the one before it.
 - **The agent works as well as Claude Code and takes more steps to do it.** Both did 10 of 10 tasks. Primnox took 8.7
-  model calls a task against 5.5; after this audit's changes 6.7 against 5.3.
+  model calls a task against 5.5; after this audit's changes 5.6 against 5.3, with fewer tokens than Claude Code.
 - **The Privacy Mirror was nearly all of Primnox's own time**: 13.3 of 13.8 seconds in three Code tasks. It is
   still the first thing to make faster.
 - **The largest gaps are around the code, not in it**: no automatic test run (CI) at all, 33 of 38 Python packages with
@@ -31,7 +31,7 @@ My judgement from the evidence below, out of 10, with the weights proposed. Not 
 |---|---|---|---|
 | Architecture and code quality | 25% | 7 | 254 modules, no import-time cycles; but 77 of them depend on each other in a ring once late imports count, and `_run_chat` is 941 lines with 201 paths through it |
 | Runtime and performance | 20% | 7 | Very low overhead and no leaks; 820 MB at rest, and the Mirror's cost on new text |
-| Agent intelligence | 25% | 7 | Same results as Claude Code on the same model, with about a quarter more calls and 40% more tokens |
+| Agent intelligence | 25% | 7 | Same results as Claude Code on the same model, in about as many calls; scored before the last round, and the tasks are small |
 | Reliability and security | 20% | 8 | Survives a kill, a cut line, a refused model; 5,655 tests pass. Until today most dropped connections weren't recognised |
 | Developer experience | 10% | 5 | Unusually good comments and tests; no CI, unpinned builds |
 | **Weighted** | | **7.0** | |
@@ -40,14 +40,15 @@ My judgement from the evidence below, out of 10, with the weights proposed. Not 
 
 Five small projects, twice each, judged by tests neither agent saw (`scripts/agent_bench/tasks.py`).
 
-| | Primnox before | Primnox after | Claude Code (both rounds) |
-|---|---|---|---|
-| Tasks done | 10 of 10 | 10 of 10 | 20 of 20 |
-| Model calls a task | 8.7 | **6.7** | 5.5 and 5.3 |
-| Tokens in a task | 138,513 | **105,983** | 78,205 and 75,066 |
-| of them not from the cache | 20,241 | **17,195** | 16,957 and 17,747 |
-| Cost a task | $0.00257 | **$0.00213** | $0.00180 and $0.00167 |
-| Seconds, median | 17.7 | 15.8 | 8.7 and 9.8 |
+| | Primnox before | First changes | Now (two rounds) | Claude Code (three rounds) |
+|---|---|---|---|---|
+| Tasks done | 10 of 10 | 10 of 10 | 20 of 20 | 30 of 30 |
+| Model calls a task | 8.7 | 6.7 | **5.5 and 5.7** | 5.5, 5.3 and 5.3 |
+| Tokens in a task | 138,513 | 105,983 | **51,692 and 57,757** | 78,205, 75,066 and 75,184 |
+| Cost a task | $0.00257 | $0.00213 | **$0.00160 and $0.00155** | $0.00180, $0.00167 and $0.00166 |
+| Seconds, median | 17.7 | 15.8 | 15.2 | 8.7, 9.8 and 11.0 |
+
+The second round of "now" shared the machine with the test suite, so its seconds aren't given.
 
 Read the seconds with care: the model's own speed varied from 5 to 42 seconds on the same task, for both. The calls and
 tokens are the firmer numbers. Ten small tasks say nothing about long jobs in large projects.
@@ -60,7 +61,9 @@ Why Primnox took more steps, from its traces, and what was done:
 | The project map arrived as a reference, fetched again in the next call, every time | Arrives whole |
 | `code_check` was offered with no check set, called, and failed | Offered only where there is one |
 | After each edit the diff, or the whole new file, was sent back to the model that wrote it | "Exactly as sent"; the person still sees the diff |
-| **Still open:** Claude Code reads files and runs commands in one shell call (`grep … && cat …`); Primnox's separate tools need a step to list and a step to read | See the roadmap |
+| A search gave line numbers, and the next call read those files | It shows the code around each match, a small file whole |
+| Every tool was described twice in each request, and 14 a Code session seldom needs were among them | Once, and those by name until asked about: 46,615 characters before any code, now 26,745 |
+| **Still open:** Primnox is slower for the same number of calls | Not yet explained |
 
 Codex, Cursor, Aider and OpenHands were **not run**. Cursor and Codex can't be pointed at the same model here; Aider and
 OpenHands could be, and `scripts/agent_bench` takes another agent in about thirty lines.
@@ -109,7 +112,7 @@ not for speed.
 | 16 | Product intelligence | Partly checked | New today: effort by rules. Answer checking not measured |
 | 17 | Concurrency | Good | Measured: 8 chats at once; waiting for an approval doesn't hold up other chats |
 | 18 | Installing | Not checked | Needs Windows. Read: an updater; no way back to an earlier version found |
-| 19 | Cost | Good | Measured: 84% of input from the cache; $0.0021 a task |
+| 19 | Cost | Good | Measured: 78% of input from the cache; $0.0016 a task |
 | 20 | Maturity | Good | Measured: no import cycles at start. `kernel/scheduler._run_chat` holds most of the agent in one function |
 
 ## The twenty questions about the agent
@@ -146,7 +149,7 @@ not for speed.
 | 3 | **The Mirror on new text**: 1 ms a word-piece, 9 s for 300 new lines | Most of Primnox's own time. A smaller model trained for the job, or a GPU where there is one. Not int8 | Large |
 | 4 | **Load the Mirror's model only when a hosted model is used** | 700 MB saved for people on local models | Small |
 | 5 | **Find callers and definitions** (a language server, or tree-sitter) | The clearest gap to Claude Code and Cursor in big projects | Medium |
-| 6 | **A look-around tool**: search and read what matches in one call | The remaining extra steps | Small |
+| 6 | **Where the seconds go**: 15 against 11 for the same calls | Needs the time of each step (10) first | Small |
 | 7 | **Trim the event log**: join the word-by-word events of old replies | It only grows | Medium |
 | 8 | **Task state beside the summary**, then resuming a cut-off turn | Long jobs | Medium |
 | 9 | **Split `_run_chat`** | 201 paths can't be held in anyone's head; do it behind the tests there are | Medium |

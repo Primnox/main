@@ -503,9 +503,10 @@ def _system_prompt(*, incognito: bool = False,
     # Driving a window already narrows to the desktop tools.
     left_out = set() if focus == "desktop" else _left_out(conversation_id, user_text, incognito)
     left_out_names = frozenset(n for f in left_out for n in FAMILIES[f][1])
+    rare: "dict[str, frozenset[str]]" = {}
     if code_folder:
         from ..coding.sessions import mode_for
-        from ..coding.tools import HIDDEN_IN_CODE, PLAN_HIDDEN
+        from ..coding.tools import HIDDEN_IN_CODE, PLAN_HIDDEN, rare_now
         hidden = HIDDEN_IN_CODE | (PLAN_HIDDEN if mode_for(conversation_id) == "plan" else frozenset())
         from ..coding import checks
         if not checks.get(code_folder):
@@ -513,6 +514,10 @@ def _system_prompt(*, incognito: bool = False,
             hidden = hidden | {"code_check"}
         only = [s.name for s in all_specs()
                 if s.name not in hidden and (only is None or s.name in only)]
+        if user_text is not None and conversation_id:
+            said = "\n".join([*(a for a, _b in _exchanges(conversation_id)), user_text])
+            rare = rare_now(said)
+            left_out_names |= frozenset(n for names in rare.values() for n in names)
     # Said every turn, either way. The memory guide warns that "an incognito
     # chat saves nothing", and with no word on which kind this was, a small
     # model told an ordinary chat "Memory is off in this incognito chat".
@@ -564,16 +569,17 @@ def _system_prompt(*, incognito: bool = False,
         "alternatives instead of picking one — a guess you write down is "
         "indistinguishable from an instruction, and cannot be checked later.\n"
         "\n"
+        + ("" if code_folder else
         "Writing files:\n"
         "- Write to the CURRENT directory with a plain relative filename, e.g. "
         '`open("report.pdf", "wb")`.\n'
         + _SANDBOX_OS_LINE +
         "- Anything you write is captured automatically and shown to the user as a "
-        "downloadable file. Do not tell them a filesystem path; just name the file.\n\n"
+        "downloadable file. Do not tell them a filesystem path; just name the file.\n\n") +
         "Available tools:\n" + describe_for_prompt(
             exclude_persistent=incognito, focus=focus,
             only=only, exclude=(_memory_tools_if_off(conversation_id) or frozenset()) | left_out_names)
-        + (named_only(left_out, exclude_persistent=incognito) if only is None or code_folder else "")
+        + (named_only(left_out, exclude_persistent=incognito, others=rare) if only is None or code_folder else "")
     )
 
     # The desktop tools get a shape as well as a description, and only they do.
@@ -844,7 +850,8 @@ def _system_prompt(*, incognito: bool = False,
     try:
         from ..sandbox.capabilities import describe as describe_libraries
 
-        libraries = describe_libraries()
+        # A Code session works in the project, not in the sandbox these are about.
+        libraries = "" if code_folder else describe_libraries()
     except Exception:
         # A failed probe must never break the turn — the model simply goes
         # without the hint, exactly as it did before this existed.
@@ -1455,7 +1462,9 @@ def visible_text(text: str) -> str:
 
 def schemas_in(prompt: str) -> list[dict]:
     """The tools described in `prompt`, as an OpenAI-style request lists them
-    (gateway.offering). Short: the prompt beside it has the full descriptions."""
+    (gateway.offering). In full: where this list is sent, the prompt's own is taken
+    out (gateway._without_catalogue), but for one too long to send whole."""
+    from ..models.gateway import LONGEST_DESCRIPTION as gateway_limit
     out = []
     for name in dict.fromkeys(re.findall(r'^<tool name="([\w.-]+)">\{', prompt or "", re.M)):
         spec = get(name)
@@ -1465,9 +1474,10 @@ def schemas_in(prompt: str) -> list[dict]:
         for key, p in spec.parameters.items():
             kind = p.get("type") if p.get("type") in ("string", "integer", "number", "boolean", "array", "object") else "string"
             properties[key] = {"type": kind, **({"items": {}} if kind == "array" else {}),
-                               **({"description": str(p["description"])[:160]} if p.get("description") else {})}
+                               **({"description": str(p["description"]) if p.get("required") else str(p["description"])[:160]}
+                                  if p.get("description") else {})}
         out.append({"type": "function", "function": {
-            "name": name, "description": spec.description[:200],
+            "name": name, "description": spec.description[:gateway_limit],
             "parameters": {"type": "object", "properties": properties,
                            "required": [k for k, p in spec.parameters.items() if p.get("required")]}}})
     return out

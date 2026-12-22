@@ -13,6 +13,7 @@ call tools natively.
 """
 from __future__ import annotations
 
+import functools
 import itertools
 import json
 import logging
@@ -755,6 +756,31 @@ def _takes_tools(base_url: str, model: str) -> bool:
     return True
 
 
+# OpenAI refuses a request whose tool description is over 1,024 characters. One cut to this length
+# keeps its place in the prompt, where it is whole.
+LONGEST_DESCRIPTION = 1000
+
+
+def _without_catalogue(messages: list[dict], offered: "list | None") -> list[dict]:
+    """The messages with the prompt's own description of each offered tool taken out.
+
+    Every tool was described twice in every request that offered them: 14,000 characters in the prompt
+    and 18,000 beside it (2026-12-22). For a request that goes without `tools` (a model on this
+    computer, one that refuses them) the prompt's list is the only one, so the caller keeps `messages`."""
+    names = tuple(t["function"]["name"] for t in offered or () if isinstance(t, dict) and t.get("function")
+                  and len(t["function"].get("description") or "") < LONGEST_DESCRIPTION)
+    if not names or not messages or messages[0].get("role") != "system" or not isinstance(messages[0].get("content"), str):
+        return messages
+    return [{**messages[0], "content": _slim(messages[0]["content"], names)}, *messages[1:]]
+
+
+@functools.lru_cache(maxsize=32)
+def _slim(prompt: str, names: tuple) -> str:
+    entry = re.compile(r'^<tool name="(?:' + "|".join(map(re.escape, names)) + r')">\{[^\n]*\n(?:[ \t]+[^\n]*\n)*', re.M)
+    slim = entry.sub("", prompt)
+    return slim.replace("Available tools:\n", "Available tools: the ones listed with this request.\n", 1) if slim != prompt else prompt
+
+
 def _anthropic_tools(offered: "list | None") -> list[dict]:
     """The OpenAI-style tool list (tools/runtime.py `schemas_in`) as Anthropic's API takes it."""
     out = []
@@ -845,8 +871,11 @@ class OpenAICompatProvider:
 
         on_openrouter = suppliers.is_openrouter(self.base_url)
         skip = suppliers.to_skip(model or self.model) if on_openrouter else []
+        offered = _offered.get() if _offered.get() and _takes_tools(self.base_url, model or self.model) and (
+            _offer_forced.get() or (not self.is_local and _native_tools_on())) else None
+        whole, messages = messages, _without_catalogue(messages, offered)
         if on_openrouter and needs_cache_markers(model or self.model):
-            messages = _mark_for_cache(messages)
+            whole, messages = _mark_for_cache(whole), _mark_for_cache(messages)
         session = _session_key() if on_openrouter else ""
         level = effort_for_request(self.is_local)
         body = json.dumps({
@@ -869,8 +898,7 @@ class OpenAICompatProvider:
             # The turn's effort (9.16), for servers with reasoning models.
             **({"reasoning_effort": level} if level != "auto" and (self.base_url, model or self.model) not in _no_effort else {}),
             **({"models": self.backups} if self.backups else {}),
-            **({"tools": _offered.get()} if _offered.get() and _takes_tools(self.base_url, model or self.model) and (
-                _offer_forced.get() or (not self.is_local and _native_tools_on())) else {}),
+            **({"tools": offered} if offered else {}),
             **({"provider": {"ignore": skip}} if skip else {}),
         }).encode()
 
@@ -914,6 +942,8 @@ class OpenAICompatProvider:
             if opened is None:
                 for extra in extras:
                     plain.pop(extra)
+                if "tools" in extras:
+                    plain["messages"] = whole           # the prompt's own list is the only one now
                 opened = _open(request(json.dumps(plain).encode()), timeout=read_timeout)
         finished = False
         structured = _StructuredCalls()
@@ -1331,6 +1361,7 @@ class AnthropicProvider:
 
         offered = _offered.get() if (_offer_forced.get() or _native_tools_on()) else None
         native = _anthropic_tools(offered)
+        slim = [m["content"] for m in _without_catalogue(messages, offered if native else None) if m["role"] == "system"]
 
         def request(reply_tokens: int, with_tools: bool = True):
             total = reply_tokens + (budget if thinking else 0)
@@ -1338,7 +1369,7 @@ class AnthropicProvider:
                 "model": model or self.model,
                 "max_tokens": total,
                 "stream": True,
-                **({"system": _cacheable_system(system)} if system else {}),
+                **({"system": _cacheable_system(slim if native and with_tools else system)} if system else {}),
                 "messages": _cacheable_conversation(convo),
                 **({"thinking": {"type": "enabled", "budget_tokens": budget}} if thinking else {}),
                 **({"tools": native} if native and with_tools else {}),

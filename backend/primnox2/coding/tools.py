@@ -48,6 +48,30 @@ ACTIVE: "contextvars.ContextVar[Path | None]" = contextvars.ContextVar("primnox_
 # README.md, which failed, then the model corrected itself to code_read.
 HIDDEN_IN_CODE = frozenset({"list_folder", "read_file", "search_files", "change_files", "open_study"})
 
+# Tools a Code session seldom needs: named, not described, until the session has been about them. A tool
+# named only is still called by its name (tools/registry.py named_only).
+RARE_IN_CODE: dict[str, tuple[re.Pattern, frozenset[str]]] = {
+    "running code away from the project, and this computer's state": (
+        re.compile(r"\b(?:sandbox|calculat\w*|chart|plot|csv|my (?:pc|computer|machine)|memory usage|cpu|disk|battery)\b", re.I),
+        frozenset({"run_python", "run_node", "run_shell", "system_info"})),
+    "the user's documents and other chats": (
+        re.compile(r"\b(?:pdf|docx?|document|deck|slides?|spreadsheet|xlsx|attach\w*|upload\w*|library|asset|earlier|last (?:time|week|chat)|"
+                   r"other chat|previous\w*|we (?:discussed|decided|agreed)|forget)\b", re.I),
+        frozenset({"search_assets", "read_asset", "search_past_chats", "recall_conversation", "forget_memory"})),
+    "work split between sessions, repeated, or in another folder": (
+        re.compile(r"\b(?:every (?:\w+ )?\w+|schedul\w*|repeat\w*|watch\w*|whenever|keep running|parallel|batch|split|worktree|"
+                   r"(?:other|another|outside|sibling|different) (?:folder|project|repo\w*|director\w+)|folders?)\b", re.I),
+        frozenset({"code_schedule", "code_batch", "code_add_folder"})),
+    "skills and notes": (
+        re.compile(r"\b(?:skills?|goal|assum\w+|note)\b", re.I), frozenset({"find_skill", "session_note"})),
+}
+
+
+def rare_now(said: str) -> "dict[str, frozenset[str]]":
+    """What each group is about, and its tools, for the groups nothing in `said` calls for."""
+    return {about: names for about, (signs, names) in RARE_IN_CODE.items() if not signs.search(said or "")}
+
+
 SKIP_DIRS = {".git", "node_modules", "venv", ".venv", "env", "__pycache__", ".mypy_cache",
              ".pytest_cache", ".ruff_cache", "dist", "build", ".next", "target", ".idea", ".vs",
              ".worktrees", ".turbo", ".cache", ".gradle", "coverage"}
@@ -281,6 +305,7 @@ def _search(args: dict, ctx: ToolContext) -> dict:
         raise Refused(f"That pattern is not a valid regular expression: {exc}")
     glob = (args.get("glob") or "").strip()
     hits: list[str] = []
+    where: list[tuple[str, list[str], list[int]]] = []
     files = 0
     for f in _walk(start):
         if glob and not fnmatch.fnmatch(f.name, glob):
@@ -291,19 +316,58 @@ def _search(args: dict, ctx: ToolContext) -> dict:
             text, _ = _text(f)
         except (OSError, Refused):
             continue
-        found = False
-        for n, ln in enumerate(text.split("\n"), start=1):
+        lines, at = text.split("\n"), []
+        for n, ln in enumerate(lines, start=1):
             if rx.search(ln):
                 hits.append(f"{_rel(root, f)}:{n}: {ln.strip()[:200]}")
-                found = True
+                at.append(n)
                 if len(hits) >= MAX_MATCHES:
                     break
-        files += found
+        if at:
+            files += 1
+            where.append((_rel(root, f), lines, at))
         if len(hits) >= MAX_MATCHES:
             break
     more = "\n… more matches not shown; narrow the pattern or path" if len(hits) >= MAX_MATCHES else ""
+    shown = _around(where) if 0 < len(hits) <= SHOWN_MATCHES else ""
     return _result("success", f"{len(hits)} match(es) in {files} file(s)",
-                   ("\n".join(hits) or "no matches") + more)
+                   shown or ("\n".join(hits) or "no matches") + more)
+
+
+# Up to this many matches come with their code; more is a list to narrow down.
+SHOWN_MATCHES = 40
+SHOWN_LINES = 240
+SMALL_FILE = 60
+AROUND = 8
+
+
+def _around(where: "list[tuple[str, list[str], list[int]]]") -> str:
+    """The matches with the lines around them, numbered as code_read numbers them; a small file whole.
+
+    A list of file:line was always followed by reading those files, one model call later with the whole
+    conversation sent again (2026-12-22, beside Claude Code, which greps and reads in one command).
+    Past SHOWN_LINES the rest are listed as before."""
+    out: list[str] = []
+    room = SHOWN_LINES
+    for rel, lines, at in where:
+        count = len(lines) - (1 if lines and not lines[-1] else 0)
+        spans: list[list[int]] = [[1, count]] if count <= SMALL_FILE else []
+        if not spans:
+            for n in at:
+                a, b = max(1, n - AROUND), min(count, n + AROUND)
+                if spans and a <= spans[-1][1] + 1:
+                    spans[-1][1] = b
+                else:
+                    spans.append([a, b])
+        size = sum(b - a + 1 for a, b in spans)
+        if size > room:
+            out.append(f"{rel}, not shown for length:\n" + "\n".join(f"  {n}: {lines[n - 1].strip()[:200]}" for n in at))
+            continue
+        room -= size
+        for a, b in spans:
+            head = f"{rel}, the whole file:" if (a, b) == (1, count) else f"{rel}, lines {a}–{b} of {count}:"
+            out.append(head + "\n" + "\n".join(f"{n:>5}  {lines[n - 1][:400]}" for n in range(a, b + 1)))
+    return "\n\n".join(out)
 
 
 # ── Changing files ───────────────────────────────────────────────────────────
@@ -630,8 +694,9 @@ _spec(name="code_read",
       handler=_read, danger=LOW)
 
 _spec(name="code_search",
-      description="Search file contents in the project with a regular expression. Returns "
-                  "file:line: text for each match.",
+      description="Search the project with a regular expression, and see the code around each match, "
+                  "numbered as code_read numbers it (a small file whole). What it shows needs no reading "
+                  "afterwards. Several names at once: a|b|c. Many matches come as a list to narrow down.",
       parameters={"pattern": {"type": "string", "required": True, "description": "Regular expression"},
                   "path": {"type": "string", "description": "Folder or file to search (default: whole project)"},
                   "glob": {"type": "string", "description": "Only files whose name matches, e.g. \"*.py\""},
@@ -1196,7 +1261,8 @@ def prompt_block(folder: Path, mode: "str | None" = None, conversation_id: "str 
         f"  {folder}\n"
         "Work on it with the code_* tools. They act on the real files; the sandbox "
         "(run_python, run_shell) cannot see this folder, so do not use it for project work.\n"
-        "- Look before you change anything: code_map (where things are), code_list, code_search, code_read.\n"
+        "- Look before you change anything. Start with code_search when the request names something: it shows "
+        "the code as well, so don't read those files again. code_map says where things are, code_read opens a file.\n"
         "- Change files with code_edit (exact text, enough context to match once) or code_write "
         "for new files.\n"
         + ("- Send every edit you already know how to make in one reply, each in its own block, and the "

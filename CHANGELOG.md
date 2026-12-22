@@ -12,6 +12,9 @@
   - *Code takes fewer steps.* Run beside Claude Code on the same model and tasks (`scripts/agent_bench`), Primnox did as
     many and took 8.7 model calls to its 5.5. Edits that need no approval now go together, with the command that checks
     them; the project map arrives whole; the model isn't sent back what it just wrote. 6.7 calls and 23% fewer tokens.
+  - *Search in Code shows the code*, not only the line numbers, so what it finds needs no second step to read. And each
+    tool is described once in a request, not twice; the ones Code seldom needs are named until you ask for something like
+    them. A Code request starts 43% shorter, and a task takes about 55,000 tokens where it took 106,000.
   - *A hosted model's own replies* aren't searched for personal details again: 97% of Primnox's own time in a Code request
     went on that check. `PRIMNOX2_PRIVACY_MIRROR=off` works; it did nothing.
   - *Edits land whole or not at all*, and one that breaks a Python, JSON or TOML file is said at once.
