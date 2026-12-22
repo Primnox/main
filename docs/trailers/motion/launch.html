@@ -1,0 +1,124 @@
+<!doctype html><meta charset="utf-8"><title>Primnox launch film</title>
+<!-- "Put it on your desk": Primnox's launch film, 53 s, 1920x1080, 120 bpm. render.mjs makes the MP4.
+     Every frame is a function of time: seek(t) draws it. The look is the app's own (frontend/src/styles/desk.css,
+     app/desk): five solid colours, ink #0C0C14, pitch black, DM Sans, tiles that open, nothing that overshoots.
+     Everything in shots/ is the real app, photographed at 3x with a scripted stand-in model. Meera is made up. -->
+<style>
+@font-face{font-family:"DM Sans";src:url(shots/dm-sans.woff2);font-weight:100 1000}
+*{box-sizing:border-box;margin:0}html,body{background:#000;overflow:hidden}
+#stage{position:relative;width:1920px;height:1080px;overflow:hidden;background:#000;font-family:"DM Sans",sans-serif;font-weight:700;letter-spacing:-.045em;color:#0c0c14}
+.sc{position:absolute;inset:0;overflow:hidden;display:none}
+.abs{position:absolute}
+.h{position:absolute;line-height:1.02;white-space:nowrap}
+.h .w{display:inline-block;overflow:hidden;vertical-align:top;padding:.06em .06em .2em 0;margin:-.06em .16em -.2em 0}
+.h .w>i{display:inline-block;font-style:normal;will-change:transform}
+.win{position:absolute;overflow:hidden;background:#000}
+.win img{position:absolute;left:0;top:0;width:1440px;height:810px;transform-origin:0 0}
+.art{position:absolute}.art svg{position:absolute;inset:0;width:100%;height:100%}
+.sub{font-weight:500;letter-spacing:-.02em}
+</style>
+<div id="stage"></div>
+<script>
+const TEAL='#3FB8AE',LAV='#8E95E1',BONE='#E4E2DC',AMB='#E0A85C',CLAY='#D9826C',INK='#0c0c14',FG='#f4f4f7',MUT='#8f8f9c';
+const stage=document.getElementById('stage'),B=.5;
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),seg=(t,a,d)=>cl((t-a)/d),mix=(a,b,p)=>a+(b-a)*p;
+const out=x=>1-(1-cl(x))**5,io=x=>{x=cl(x);return x<.5?8*x**4:1-(-2*x+2)**4/2};
+const el=(p,css='',html='',cls='abs')=>{const d=document.createElement('div');d.className=cls;d.style.cssText=css;d.innerHTML=html;p.append(d);return d};
+const SC=[];
+// A scene opens the way a tile does in the app: from its place on the desk to the whole window.
+function scene(at,end,bg,from,build){const d=el(stage,`background:${bg};z-index:${SC.length}`,'','sc');const s={at,end,d,from};s.tick=build(d);SC.push(s)}
+// Words rise from behind their own line, one after another.
+function head(p,text,x,y,size,color,o={}){const d=el(p,`left:${x}px;top:${y}px;font-size:${size}px;color:${color};${o.css||''}`,text.split('\n').map(l=>`<div>${l.split(' ').map(w=>`<span class="w"><i>${w}</i></span>`).join('')}</div>`).join(''),'h');
+  if(o.center)d.style.transform='translateX(-50%)',d.style.textAlign='center';const w=[...d.querySelectorAll('i')];
+  return(t,a=0,z=1e9)=>{w.forEach((i,k)=>{const q=out(seg(t,a+k*(o.gap??.07),.55)),r=io(seg(t,z+k*.02,.3));i.style.transform=`translateY(${(1-q)*115-r*115}%)`})}}
+// A window onto the real app. `look` is [centre x, centre y, zoom] in the app's own 1440x810 pixels.
+function win(p,x,y,w,h,r,names){const d=el(p,`left:${x}px;top:${y}px;width:${w}px;height:${h}px;border-radius:${r}px`,'','win');const im={};for(const n of names){const i=new Image;i.src=`shots/${n}.webp`;d.append(i);im[n]=i}
+  return{d,at(px,py,L){return[x+w/2+(px-L[0])*L[2],y+h/2+(py-L[1])*L[2]]},show(n,L){for(const k in im){im[k].style.visibility=k===n?'visible':'hidden'}im[n].style.transform=`translate(${w/2-L[0]*L[2]}px,${h/2-L[1]*L[2]}px) scale(${L[2]})`}}}
+const cam=(keys,t)=>{let v=keys[0][1];for(let i=1;i<keys.length;i++){const[a,A,dur]=keys[i];if(t>=a){const p=io(seg(t,a,dur));v=v.map((q,k)=>mix(q,A[k],p))}}return v};
+function cursor(p){const d=el(p,'z-index:9;left:0;top:0;width:64px;height:64px','<svg viewBox="0 0 24 24" width="64" height="64"><path d="M5 2.5v17l4.6-4.4 2.9 6.6 3-1.3-2.9-6.5h6.4z" fill="#fff" stroke="#0c0c14" stroke-width="1.4" stroke-linejoin="round"/></svg>');
+  return(x,y,press=0,a=1)=>{d.style.transform=`translate(${x-13}px,${y-7}px) scale(${1-.16*press})`;d.style.transformOrigin='13px 7px';d.style.opacity=a}}
+const tap=(t,a)=>t<a-.09||t>a+.2?0:t<a?1-(a-t)/.09:1-(t-a)/.2;
+function art(p,name,css){const d=el(p,css,ART[name],'art');const s=d.firstElementChild;s.setAttribute('preserveAspectRatio','xMaxYMax meet');const L=[...d.querySelectorAll('.pnx-draw')];L.forEach(q=>q.style.strokeDasharray='1 1');return(t,a=0,dur=1.1)=>L.forEach(q=>{const v=1-io(seg(t,a,dur));q.style.strokeDashoffset=v;q.style.opacity=v>.995?0:1})}
+const MARK=['M22 8 C22 6.3 20.6 5 18.9 5.4 L15.2 6.3 C13.8 6.6 12.8 7.9 12.8 9.3 L12.8 42.5 C12.8 44.6 15.3 45.7 16.8 44.2 L21.4 39.6 C21.8 39.2 22 38.7 22 38.1 Z','M26 3.6 C26 2.1 27.6 1.1 28.9 1.8 L34.3 4.6 C35.3 5.1 36 6.2 36 7.4 L36 24.6 C36 25.8 35.3 26.9 34.3 27.4 L28.9 30.2 C27.6 30.9 26 29.9 26 28.4 Z'];
+function mark(p,cx,cy,h){const s=h/45,d=el(p,`left:${cx-24.4*s}px;top:${cy-23.4*s}px`,`<svg width="${48*s}" height="${56*s}" viewBox="0 0 48 56" style="overflow:visible"><path d="${MARK[0]}" fill="#f4f4f7"/><path d="${MARK[1]}" fill="${LAV}"/></svg>`);const[a,b]=d.querySelectorAll('path');
+  return(t,s0=0)=>{const x=out(seg(t,s0,.7)),y=out(seg(t,s0+.14,.7));a.style.transform=`translateY(${(1-x)*-34}px)`;a.style.opacity=cl(x*2);b.style.transform=`translateY(${(1-y)*34}px)`;b.style.opacity=cl(y*2)}}
+// The drop: Primnox's face. A soft body that gives and comes back.
+function drop(p,x,y,r){const g=el(p,`left:${x-r*2.2}px;top:${y-r*2.2}px;width:${r*4.4}px;height:${r*4.4}px;border-radius:50%;background:radial-gradient(closest-side,rgba(142,149,225,.34),transparent)`),
+  d=el(p,`left:${x-r}px;top:${y-r}px;width:${2*r}px;height:${2*r}px;background:radial-gradient(circle at 32% 26%,#eeefff 0 4%,#c2c4ef 22%,#8e95e1 58%,#676ca3 100%)`);
+  return(t,kick=0)=>{const w=i=>50+7*Math.sin(t*2.1+i*1.9)+4*Math.sin(t*3.3+i);d.style.borderRadius=`${w(0)}% ${100-w(0)}% ${w(1)}% ${100-w(1)}% / ${w(2)}% ${w(3)}% ${100-w(3)}% ${100-w(2)}%`;d.style.transform=`scale(${1+.05*kick},${1-.07*kick})`;return[d,g]}}
+const DESK=[[96,66,544,492],[652,66,433,366],[1097,66,322,240],[652,445,433,114],[1097,318,322,240]].map(a=>a.map((v,i)=>v*4/3));
+
+function build(){
+// 1. An ordinary, slightly desperate ask.
+scene(0,4.3,'#000',null,d=>{
+  const box=el(d,'left:150px;top:330px;width:1620px;height:420px;border-radius:44px;background:#181818'),tx=el(box,'left:64px;top:56px;font-size:88px;line-height:1.25;white-space:nowrap;color:#f4f4f7'),
+  send=el(box,'right:44px;bottom:40px;width:92px;height:92px;border-radius:50%;display:grid;place-items:center','<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4M5 11l7-7 7 7"/></svg>');
+  const dr=drop(box,1524,112,50),flood=el(d,`left:0;top:0;width:200px;height:200px;border-radius:50%;background:${LAV}`),S1='I’m opening a bakery on Saturday.',S2=' Help.';
+  return t=>{const e=out(seg(t,0,.8));box.style.transform=`translateY(${(1-e)*70}px)`;box.style.opacity=cl(e*1.5);
+    const n=Math.floor(S1.length*seg(t,.7,1.45)),m=Math.floor(S2.length*seg(t,2.75,.3)),s=S1.slice(0,n)+S2.slice(0,m);
+    tx.innerHTML=s?s.replace(' Help','<br>Help').replace(/ (H|He|Hel)$/,'<br>$1')+`<span style="display:inline-block;width:6px;height:84px;margin-left:8px;vertical-align:-14px;background:${LAV};opacity:${(t*1.9)%1<.55||t<2.2?1:0}"></span>`:'<span style="color:#5d5d68">Ask anything…</span>';
+    const pr=tap(t,3.45);send.style.background=s?'#fff':'#262626';send.style.transform=`scale(${1-.12*pr})`;send.firstChild.style.stroke=s?INK:'#777';
+    box.style.boxShadow=s?`0 0 0 4px ${LAV}`:'none';dr(t,tap(t,3.45));
+    const f=io(seg(t,3.5,.55));flood.style.display=f?'block':'none';flood.style.transform=`translate(${150+1620-90-100}px,${330+420-86-100}px) scale(${.46+f*24})`}});
+// 2. A tile for every need, one a beat.
+[['Slides.',LAV,'slides'],['The costs.',TEAL,'money'],['An app.',AMB,'shopping'],['The code.',CLAY,'code'],['Done.',BONE,'food']].forEach(([w,c,a],i)=>scene(4+i*B,7.6,c,i?['bottom','right','top','left'][i-1]:'none',d=>{
+  const h=head(d,w,110,80,300,INK),pic=art(d,a,'right:60px;bottom:40px;width:900px;height:680px;color:'+INK),slot=DESK[[1,2,3,4,0][i]],[x,y,W,H]=slot;
+  return(t,T)=>{h(t,.02);pic(t,0,.55);const p=io(seg(T,6.55,.7));
+    d.style.clipPath=p?`inset(${y*p}px ${(1920-x-W)*p}px ${(1080-y-H)*p}px ${x*p}px round ${44*p}px)`:d.style.clipPath;
+    const q=io(seg(T,7.2,.4));d.style.transform=q?`translate(${(960-x-W/2)*q}px,${(430-y-H/2)*q}px) scale(${1-q})`:'';d.style.transformOrigin=`${x+W/2}px ${y+H/2}px`;
+    d.querySelector('.h').style.opacity=1-seg(T,6.5,.25);pic&&(d.querySelector('.art').style.opacity=1-seg(T,6.5,.25))}}));
+// 3. Its name.
+scene(7.4,11,'transparent','none',d=>{const m=mark(d,960,390,320),a=head(d,'Primnox',960,620,190,FG,{center:1}),b=head(d,'A personal AI that lives on your own computer.',960,850,60,LAV,{center:1,gap:.05,css:'font-weight:600;letter-spacing:-.03em'});
+  return t=>{m(t,.12);a(t,.35);b(t,.75)}});
+// 4. Slides.
+scene(10.5,14,TEAL,'grow',d=>{const h=head(d,'Ask for\nslides.',110,110,170,INK),h2=head(d,'Get\nslides.',110,110,170,INK),w=win(d,820,70,1240,940,44,['slides-think','slides-1']);
+  return t=>{h(t,.1,1.35);h2(t,1.6);w.d.style.transform=`translateX(${(1-out(seg(t,.15,.8)))*1100}px)`;
+    w.show(t<1.5?'slides-think':'slides-1',t<1.5?cam([[0,[800,250,1.62]],[0,[790,240,1.75],1.5]],t):cam([[0,[760,380,1.4]],[1.75,[1168,420,2.1],1]],t))}});
+const deck=(c,big,small,extra)=>d=>{const h=head(d,big,140,130,245,INK),s=head(d,small,148,830,66,INK,{gap:.04,css:'font-weight:500;letter-spacing:-.03em'}),k=extra?el(d,'left:1440px;top:650px;width:330px;height:330px;border-radius:50%;background:'+INK):null;return t=>{h(t,.02);s(t,.15);if(k)k.style.transform=`scale(${out(seg(t,.05,.5))})`}};
+scene(14,16.5,AMB,'grow',deck(AMB,'We open\non Saturday','Meera’s Bakery, Church Street',1));
+scene(15,16.5,TEAL,'right',deck(TEAL,'120 loaves','Out of the oven by seven, gone by noon.'));
+scene(15.75,16.9,LAV,'right',deck(LAV,'Bring one\nfriend','The first coffee is on us.'));
+// 5. The sheet.
+scene(16.5,21,'#000','bottom',d=>{const h=head(d,'Change a number.',110,80,140,FG),h2=head(d,'The total follows.',110,80,140,TEAL),w=win(d,110,290,1700,720,44,['sheet-2','sheet-3','sheet-4']),c=cursor(d);
+  return t=>{h(t,.1,2.2);h2(t,2.4);w.d.style.transform=`translateY(${(1-out(seg(t,.1,.8)))*800}px)`;const L=cam([[0,[1170,262,3.15]],[.6,[1170,250,3.3],1],[2.2,[1196,300,3.6],.8]],t);
+    w.show(t<1.6?'sheet-2':t<2.35?'sheet-3':'sheet-4',L);const[a,b]=w.at(1158,212,L),p=io(seg(t,.4,.7));c(mix(1500,a,p),mix(1150,b,p),tap(t,1.2),t<2.1?1:1-seg(t,2.1,.2));
+    ring.style.opacity=seg(t,2.45,.2);const[x,y]=w.at(1362,348,L);ring.style.transform=`translate(${x-162}px,${y-42}px) scale(${mix(1.25,1,out(seg(t,2.45,.5)))})`}});
+const ring=el(SC[SC.length-1].d,`left:0;top:0;width:300px;height:92px;border-radius:26px;border:7px solid ${TEAL}`);
+// 6. An app.
+scene(21,25.5,AMB,'grow',d=>{const h=head(d,'Need\nan app?',110,110,190,INK),h2=head(d,'It makes\nthe app.',110,110,190,INK),s=head(d,'And it runs right there.',118,900,64,INK,{gap:.05,css:'font-weight:600;letter-spacing:-.03em'}),w=win(d,1000,70,800,940,44,[0,1,2,3,4,5,6,7,8].map(n=>'app-'+n)),c=cursor(d);
+  const O=[0,3,1,3,2,0,3,1],P=[[1055,324],[1288,324],[1055,522],[1288,522]],T0=1.5;
+  return t=>{h(t,.1,1.2);h2(t,1.4);s(t,2);w.d.style.transform=`translateX(${(1-out(seg(t,.15,.8)))*1000}px)`;const L=cam([[0,[1172,420,1.5]],[1,[1172,440,1.52],3]],t);
+    const n=cl(Math.floor((t-T0)/.25)+1,0,8);w.show('app-'+n,L);let k=cl((t-T0)/.25,-1,7),i=Math.floor(k),a=i<0?[1240,700]:P[O[i]],b=P[O[cl(i+1,0,7)]],q=io(k-i),[x,y]=w.at(mix(a[0],b[0],q)+40,mix(a[1],b[1],q)+20,L);c(x,y,Math.max(...O.map((_,j)=>tap(t,T0+j*.25))),seg(t,.6,.2))}});
+// 7. It asks first.
+scene(25.5,31,'#000','bottom',d=>{const h=head(d,'It writes the code.',110,70,130,FG),h2=head(d,'You say when it runs.',110,70,130,AMB),h3=head(d,'Both tests pass.',110,70,130,TEAL),w=win(d,110,270,1700,760,44,['code-1','code-2']),c=cursor(d);
+  return t=>{h(t,.1,1.5);h2(t,1.7,3.9);h3(t,4.1);w.d.style.transform=`translateY(${(1-out(seg(t,.1,.8)))*850}px)`;const L=t<3.6?cam([[0,[868,370,2]],[1.5,[868,478,2.02],.9]],t):cam([[0,[868,478,2.02]],[3.75,[868,488,2.02],.7]],t);
+    w.show(t<3.6?'code-1':'code-2',L);const[a,b]=w.at(545,592,L),p=io(seg(t,2,1));c(mix(1300,a,p),mix(1150,b,p),tap(t,3.4),t<3.7?seg(t,2,.1):1-seg(t,3.7,.2))}});
+// 8. Memory.
+scene(31,35,BONE,'grow',d=>{const h=head(d,'Tell it once.',110,90,190,INK),row=(y,k,v)=>{const a=head(d,k,118,y+24,54,INK,{css:'font-weight:600;letter-spacing:-.02em'}),b=head(d,v,330,y,112,INK,{gap:.05});return(t,s)=>{a(t,s);b(t,s+.08)}},r1=row(480,'June','Flour from Devaiah Mills'),r2=row(690,'Now','Flour from Anand Stores');
+  const st=el(d,`left:326px;top:541px;height:14px;width:1205px;border-radius:7px;background:${CLAY};transform-origin:0 50%`),n=head(d,'It remembers, and notices when things change.',118,930,58,INK,{gap:.04,css:'font-weight:500;letter-spacing:-.03em'});
+  return t=>{h(t,.1);r1(t,.55);st.style.transform=`scaleX(${io(seg(t,1.5,.45))})`;r2(t,1.75);n(t,2.3)}});
+// 9. What leaves.
+scene(35,40.5,'#000','bottom',d=>{const a=head(d,'What you type',110,80,84,MUT),b=head(d,'What leaves',110,80,84,TEAL),body=el(d,'left:110px;top:270px;width:1700px;font-size:118px;line-height:1.36;color:#f4f4f7;letter-spacing:-.04em');
+  const X=[['Meera','§FIRSTNAME_1§',AMB],['meera@example.com','§EMAIL_1§',LAV],['Church Street','§STREET_1§',CLAY]],f=i=>`<span class="x" style="display:inline-block;position:relative;white-space:nowrap;border-radius:22px;padding:0 .18em;color:${INK};background:${X[i][2]};line-height:1.16"></span>`;
+  body.innerHTML=`Write to ${f(0)}<br>at ${f(1)}<br>about the flat on ${f(2)}`;const xs=[...body.querySelectorAll('.x')];
+  const n=head(d,'Not perfect yet. In our own hard tests, about 1 detail in 5 still got through.',114,940,46,MUT,{gap:.03,css:'font-weight:500;letter-spacing:-.02em'});
+  return t=>{a(t,.1,1.6);b(t,1.8);body.style.opacity=seg(t,.2,.3);body.style.transform=`translateY(${(1-out(seg(t,.2,.7)))*60}px)`;n(t,3);
+    xs.forEach((x,i)=>{const s=1.75+i*.25,p=seg(t,s,.3),done=p>=.5;x.innerHTML=done?`<span style="font-size:.74em;letter-spacing:-.02em">${X[i][1]}</span>`:X[i][0];x.style.transform=`scaleY(${Math.abs(Math.cos(io(p)*Math.PI))||.01})`;x.style.background=done?'#262626':X[i][2];x.style.color=done?X[i][2]:INK})}});
+// 10. Or nothing does.
+scene(40.5,43,LAV,'grow',d=>{const a=head(d,'Or use a model\non your own computer.',110,110,158,INK,{gap:.05}),b=head(d,'Then the chat stays there too.',116,900,76,INK,{gap:.06,css:'font-weight:600;letter-spacing:-.035em'}),p=art(d,'home','right:70px;bottom:50px;width:600px;height:450px;color:'+INK);return t=>{a(t,.08);p(t,.1,.9);b(t,.8)}});
+// 11. The whole desk.
+scene(43,48.7,'#000','none',d=>{const w=win(d,0,0,1920,1080,0,['desk-1']),v=el(d,'inset:0;background:#000'),a=head(d,'Everything you’re working on,\non one desk.',960,400,130,FG,{center:1,gap:.05});
+  return t=>{const p=io(seg(t,0,2.1));w.show('desk-1',[mix(380,720,p),mix(170,405,p),mix(3.2,4/3,p)]);const q=io(seg(t,2.9,.4));v.style.opacity=.84*q;a(t,3)}});
+// 12. Where to get it.
+scene(48.2,53,'#000','fade',d=>{const m=mark(d,960,300,250),a=head(d,'Primnox',960,470,200,FG,{center:1}),b=head(d,'Put it on your desk.',960,710,76,LAV,{center:1,gap:.06,css:'font-weight:600;letter-spacing:-.035em'}),u=el(d,`left:960px;top:850px;font-size:52px;padding:18px 44px 22px;border-radius:60px;background:#f4f4f7;color:${INK};letter-spacing:-.03em;font-weight:700`,'primnox.tech'),n=el(d,`left:0;right:0;top:985px;text-align:center;font-size:34px;color:${MUT}`,'Free while it’s in testing. Windows 10 and 11.','abs sub');
+  return t=>{m(t,.15);a(t,.35);b(t,.75);const q=out(seg(t,1.2,.6));u.style.opacity=q;u.style.transform=`translate(-50%,${(1-q)*40}px)`;n.style.opacity=seg(t,1.6,.4)}});
+}
+const TOTAL=53;let ART;
+function seek(T){for(const s of SC){const on=T>=s.at&&T<s.end+.5; // it stays under the next one while that opens
+  s.d.style.display=on?'block':'none';if(!on)continue;const t=T-s.at,f=s.from;s.d.style.clipPath='none';s.d.style.opacity=1;
+  if(f&&f!=='none'){const p=io(seg(t,0,.45)),q=1-p,r=90*q;
+    if(f==='fade')s.d.style.opacity=seg(t,0,.4);
+    else if(p<1)s.d.style.clipPath=f==='grow'?`inset(${380*q}px ${620*q}px ${380*q}px ${620*q}px round ${r}px)`:`inset(${f==='bottom'?1080*q:0}px ${f==='left'?1920*q:0}px ${f==='top'?1080*q:0}px ${f==='right'?1920*q:0}px round ${r}px)`}
+  s.tick(t,T)}}
+window.ready=(async()=>{ART=window.ART||await(await fetch('art.json')).json();build();await document.fonts.load('700 100px "DM Sans"');await Promise.all([...document.images].map(i=>i.decode()));seek(0);if(!location.hash)(function f(n){seek(n/1000%TOTAL);requestAnimationFrame(f)})(0)})();
+</script>
