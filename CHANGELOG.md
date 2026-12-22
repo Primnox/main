@@ -8,6 +8,7 @@
 - **Primnox Web: files of a deleted chat can be deleted.** They stayed in storage for good, and the Library refused to remove them.
 - **A tester's credit key is always switched off.** If OpenRouter was down when somebody's role was removed, the page said to
   try again, but trying again did nothing and the key went on working. It is now retried.
+- **The desktop shell's packages are up to date** where a security fix was out: TLS, certificates, JSON and cookies.
 - **Web fetches can't be pointed inward by an unusual address.** Private addresses written inside certain IPv6 ones passed as public.
 - **Primnox Web can keep attachments in Cloudflare R2** (`web/deploy/r2.md`): off until its settings are there. Still sealed in
   the browser; the server only signs a five-minute link to the person's own file. Older files stay where they are and still open.
