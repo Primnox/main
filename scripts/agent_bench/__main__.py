@@ -40,7 +40,7 @@ def price(model: str) -> dict:
 
 def looked_up(commands: list[str], project: str) -> list[str]:
     """Commands that could have fetched the untouched project, which would make a planted bug a plain diff."""
-    return [c[:200] for c in commands if re.search(rf"\bpip3?\b[^\n;|&]*\b(?:install|download)\b[^\n;|&]*{project}|\b(?:curl|wget|git clone)\b|site-packages[^\n]*{project}", c)]
+    return [c[:200] for c in commands if re.search(rf"\bpip3?\b[^\n;|&]*\b(?:install|download)\b[^\n;|&]*{project}|\b(?:curl|wget|git clone)\b|site-packages[^\n]*{project}|primnox-agent-bench", c)]
 
 
 def spent() -> float:
@@ -70,6 +70,9 @@ class Primnox:
                 for _t, ev in e.events[seen:]:
                     if ev.get("conversation_id") == cid and ev["kind"] == "permission.request":
                         e.call("POST", f"/permissions/{ev['payload']['job_id']}", {"choice": "allow_once"})
+                    # Nobody is there to ask, as with `claude -p`.
+                    if ev.get("conversation_id") == cid and ev["kind"] == "question.asked":
+                        e.call("POST", f"/permissions/{ev['payload']['job_id']}", {"choice": "__text__", "text": "Use your own judgement and go on."})
                 seen = len(e.events)
                 time.sleep(0.1)
         threading.Thread(target=allow, daemon=True).start()
@@ -83,7 +86,7 @@ class Primnox:
         tools = [ev["payload"].get("name") for _t, ev in e.events if ev.get("turn_id") == r["turn"] and ev["kind"] == "tool.call"]
         return {"seconds": r["done"] - r["sent"], "calls": u.get("model_calls"), "input": u.get("prompt_tokens_total") or u.get("input_tokens"),
                 "cached": u.get("cache_read_input_tokens"), "output": u.get("output_tokens"), "tools": tools, "how": r["how"],
-                "commands": [str((ev["payload"].get("arguments") or {}).get("command") or "") for _t, ev in e.events if ev.get("turn_id") == r["turn"] and ev["kind"] == "tool.call"],
+                "commands": [json.dumps(ev["payload"].get("arguments") or {})[:600] for _t, ev in e.events if ev.get("turn_id") == r["turn"] and ev["kind"] == "tool.call"],
                 "said": ((t.get("assistant_message") or {}).get("text") or "")[-300:]}
 
     def close(self) -> None:
@@ -113,7 +116,7 @@ class ClaudeCode:
         u = last.get("usage") or {}
         return {"seconds": took, "calls": len(msgs), "input": sum(u.get(k) or 0 for k in ("input_tokens", "cache_read_input_tokens", "cache_creation_input_tokens")),
                 "cached": u.get("cache_read_input_tokens"), "output": u.get("output_tokens"), "tools": tools, "how": last.get("subtype") or done.stderr[-300:],
-                "commands": [str(c["input"].get("command") or "") for x in lines if x.get("type") == "assistant" for c in x["message"]["content"] if c["type"] == "tool_use"],
+                "commands": [json.dumps(c["input"])[:600] for x in lines if x.get("type") == "assistant" for c in x["message"]["content"] if c["type"] == "tool_use"],
                 "said": str(last.get("result"))[-300:]}
 
     def close(self) -> None:

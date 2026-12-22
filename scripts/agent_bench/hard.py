@@ -6,8 +6,8 @@ a fixed version: what an agent reads goes to the model's provider, so a person's
 
 `python -m scripts.agent_bench.hard` checks the tasks themselves, without a model: each planted bug must fail
 its hidden check, the untouched project must pass it, and a test of the project that would give the bug away
-must be listed in `hides`, so that it is taken out of what the agent sees. `--checks-only` leaves the
-projects' own tests unrun, and says nothing about `hides`."""
+must be listed in hard_hides.json, so that it is taken out of what the agent
+sees. `--find-hides` writes that list. `--checks-only` leaves the projects' own tests unrun."""
 from __future__ import annotations
 
 import hashlib
@@ -25,6 +25,7 @@ from pathlib import Path
 
 CACHE = Path(tempfile.gettempdir()) / "primnox-agent-bench"
 PROJECTS = {"sqlglot": "30.41.0", "networkx": "3.7", "werkzeug": "3.1.9"}
+HIDES = Path(__file__).with_name("hard_hides.json")
 # Instructions written for one agent or the other would favour it.
 NOT_FOR_AGENTS = ("CLAUDE.md", "AGENTS.md", ".claude", ".github")
 
@@ -36,7 +37,6 @@ class Hard:
     check: str                                  # a script; run in the project, exit 0 is a pass
     plant: list = field(default_factory=list)   # (file, exact text, what it becomes)
     solution: list = field(default_factory=list)   # one right answer, where nothing was planted to undo
-    hides: tuple = ()                           # tests of the project the plant breaks
     tests: str = ""                             # what must still pass afterwards
 
 
@@ -56,7 +56,7 @@ def fetch(project: str) -> Path:
     return kept
 
 
-def lay_out(folder: Path, task: Hard, right: bool = False) -> None:
+def lay_out(folder: Path, task: Hard, right: bool = False, hide: bool = True) -> None:
     """The project as the agent finds it, or (`right`) as it should be afterwards."""
     with tarfile.open(fileobj=io.BytesIO(fetch(task.project).read_bytes())) as t:
         for m in t.getmembers():
@@ -69,8 +69,21 @@ def lay_out(folder: Path, task: Hard, right: bool = False) -> None:
         if text.count(old) != 1:
             raise RuntimeError(f"{name} has the text to change {text.count(old)} times, not once.")
         path.write_text(text.replace(old, new), encoding="utf-8")
-    for test in () if right else task.hides:
-        _take_out(folder, test)
+    if task.project == "werkzeug":              # so that its tests find it without installing it
+        path = folder / "pyproject.toml"
+        text = path.read_text(encoding="utf-8")
+        path.write_text(text.replace("[tool.pytest.ini_options]\n", '[tool.pytest.ini_options]\npythonpath = ["src"]\n', 1), encoding="utf-8")
+    if not right and hide:
+        for test in dict.fromkeys(re.sub(r"\[.*", "", t) for t in _hides().get(_name(task), ())):
+            _take_out(folder, test)
+
+
+def _name(task: Hard) -> str:
+    return next(n for n, t in TASKS.items() if t is task)
+
+
+def _hides() -> dict[str, list[str]]:
+    return json.loads(HIDES.read_text(encoding="utf-8")) if HIDES.exists() else {}
 
 
 def _take_out(folder: Path, test: str) -> None:
@@ -83,9 +96,12 @@ def _take_out(folder: Path, test: str) -> None:
     for node in ast.walk(ast.parse(text)):
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name == re.sub(r"\[.*", "", function):
             first = min([node.lineno, *(d.lineno for d in node.decorator_list)])
-            indent = " " * node.col_offset
-            lines[first - 1:node.end_lineno] = [f"{indent}pass\n"]
-            path.write_text("".join(lines), encoding="utf-8")
+            left = lines[:first - 1] + lines[node.end_lineno:]
+            try:
+                ast.parse("".join(left))
+            except SyntaxError:                 # it was all its class had
+                left = [*lines[:first - 1], " " * node.col_offset + "pass\n", *lines[node.end_lineno:]]
+            path.write_text("".join(left), encoding="utf-8")
             return
     raise RuntimeError(f"There is no {function} in {name}.")
 
@@ -292,7 +308,10 @@ assert len({u[i] for i in range(n + 1)}) == 1 and time.time() - t < 4
           "            root = self.parents[object]\n\n        # compress the path and return\n        for ancestor in path:\n            self.parents[ancestor] = root\n        return root\n",
           "        root = self.parents[object]\n        while root != object:\n            object = root\n            root = self.parents[object]\n        return root\n"),
          ("networkx/utils/union_find.py", "        # Find the heaviest root according to its weight.\n        roots = iter(\n            sorted(\n                {self[x] for x in objects}, key=lambda r: self.weights[r], reverse=True\n            )\n        )\n",
-          "        roots = iter(sorted({self[x] for x in objects}, key=lambda r: self.weights[r]))\n")],
+          "        roots = iter(sorted({self[x] for x in objects}, key=lambda r: self.weights[r]))\n"),
+         # Slow and nothing else: this one counted on the paths being short.
+         ("networkx/utils/union_find.py", "        # Ensure fully pruned paths\n        for x in self.parents:\n            _ = self[x]  # Evaluated for side-effect only\n\n        yield from groups(self.parents).values()\n",
+          "        yield from groups({x: self[x] for x in self.parents}).values()\n")],
         tests="networkx/utils networkx/algorithms/tree"),
 
     "wrong_column": Hard(
@@ -443,6 +462,26 @@ def passes(folder: Path, task: Hard, own_tests: bool = True) -> tuple[bool, str]
         return False, "too slow"
 
 
+def _failing(name: str, right: bool) -> set[str]:
+    """The project's own tests that fail, or take over 20 s, all of them in view."""
+    task = TASKS[name]
+    with tempfile.TemporaryDirectory() as d:
+        lay_out(Path(d), task, right, hide=False)
+        out = _run(Path(d), "-m", "pytest", "-q", "-p", "no:cacheprovider", "--timeout=20", "--tb=no", *task.tests.split()).stdout
+    return {m[0] for line in out.splitlines() if line.startswith(("FAILED", "ERROR", "SUBFAILED")) and (m := re.search(r"[\w/]+\.py(?:::\w+)+", line))}
+
+
+def find_hides() -> int:
+    planted = [n for n, t in TASKS.items() if t.plant]
+    with ThreadPoolExecutor(4) as pool:
+        right = pool.map(lambda n: _failing(n, True), planted)
+        wrong = pool.map(lambda n: _failing(n, False), planted)
+        found = {n: sorted(w - r) for n, r, w in zip(planted, right, wrong)}
+    HIDES.write_text(json.dumps(found, indent=1) + "\n", encoding="utf-8")
+    print({n: len(v) for n, v in found.items()})
+    return 0
+
+
 def _prove(name: str, right: bool, own_tests: bool) -> tuple[bool, str]:
     task = TASKS[name]
     with tempfile.TemporaryDirectory() as d:
@@ -453,6 +492,8 @@ def _prove(name: str, right: bool, own_tests: bool) -> tuple[bool, str]:
 
 
 def main() -> int:
+    if "--find-hides" in sys.argv:
+        return find_hides()
     own_tests = "--checks-only" not in sys.argv     # that leaves the projects' own tests unrun
     provable = [n for n, t in TASKS.items() if t.plant or t.solution]
     print("Features, proved only by a solution that passes:", ", ".join(n for n in TASKS if n not in provable))
