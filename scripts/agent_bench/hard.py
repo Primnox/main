@@ -6,7 +6,8 @@ a fixed version: what an agent reads goes to the model's provider, so a person's
 
 `python -m scripts.agent_bench.hard` checks the tasks themselves, without a model: each planted bug must fail
 its hidden check, the untouched project must pass it, and a test of the project that would give the bug away
-must be listed in `hides`, so that it is taken out of what the agent sees."""
+must be listed in `hides`, so that it is taken out of what the agent sees. `--checks-only` leaves the
+projects' own tests unrun, and says nothing about `hides`."""
 from __future__ import annotations
 
 import hashlib
@@ -18,6 +19,7 @@ import sys
 import tarfile
 import tempfile
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -33,6 +35,7 @@ class Hard:
     ask: str
     check: str                                  # a script; run in the project, exit 0 is a pass
     plant: list = field(default_factory=list)   # (file, exact text, what it becomes)
+    solution: list = field(default_factory=list)   # one right answer, where nothing was planted to undo
     hides: tuple = ()                           # tests of the project the plant breaks
     tests: str = ""                             # what must still pass afterwards
 
@@ -53,21 +56,20 @@ def fetch(project: str) -> Path:
     return kept
 
 
-def lay_out(folder: Path, task: Hard, planted: bool = True) -> None:
+def lay_out(folder: Path, task: Hard, right: bool = False) -> None:
+    """The project as the agent finds it, or (`right`) as it should be afterwards."""
     with tarfile.open(fileobj=io.BytesIO(fetch(task.project).read_bytes())) as t:
         for m in t.getmembers():
             _, _, m.name = m.name.partition("/")
             if m.name and not any(m.name == n or m.name.startswith(n + "/") for n in NOT_FOR_AGENTS):
                 t.extract(m, folder, filter="data")
-    if not planted:
-        return
-    for name, old, new in task.plant:
+    for name, old, new in task.solution if right else task.plant:
         path = folder / name
         text = path.read_text(encoding="utf-8")
         if text.count(old) != 1:
             raise RuntimeError(f"{name} has the text to change {text.count(old)} times, not once.")
         path.write_text(text.replace(old, new), encoding="utf-8")
-    for test in task.hides:
+    for test in () if right else task.hides:
         _take_out(folder, test)
 
 
@@ -216,7 +218,8 @@ for n in (3, 5, 12, 40):
     G = nx.DiGraph()
     for i in range(n):
         G.add_edge("s", i, capacity=10); G.add_edge(i, "hub")
-    G.add_edge("hub", "end"); G.add_edge("end", "t", capacity=10 * n - 1)
+        G.add_edge("end", ("cost", i)); G.add_edge(("cost", i), "t", capacity=10 if i else 9)
+    G.add_edge("hub", "end")
     for f in (flow.preflow_push, flow.edmonds_karp, flow.dinitz, flow.shortest_augmenting_path, flow.boykov_kolmogorov):
         value, (S, T) = nx.minimum_cut(G, "s", "t", flow_func=f)
         assert value == 10 * n - 1, (n, f.__name__, value)
@@ -292,17 +295,66 @@ assert len({u[i] for i in range(n + 1)}) == 1 and time.time() - t < 4
           "        roots = iter(sorted({self[x] for x in objects}, key=lambda r: self.weights[r]))\n")],
         tests="networkx/utils networkx/algorithms/tree"),
 
+    "wrong_column": Hard(
+        "sqlglot",
+        "We clean up queries with sqlglot: some columns are taken out of the SELECT list, others are swapped for new ones. When both happen in one "
+        "query the wrong column is sometimes swapped, and the one we meant is still there. Either change alone is fine. Find the cause, fix it "
+        "and add a test.",
+        '''
+from sqlglot import exp, parse_one
+def go(sql, steps):
+    q = parse_one(sql); items = list(q.selects)
+    for what, i in steps:
+        if what == "drop": items[i].pop()
+        else: items[i].replace(exp.column("z"))
+    return q.sql()
+assert go("SELECT a, b, c, d", [("drop", 0), ("swap", 2)]) == "SELECT b, z, d"
+assert go("SELECT a, b, c, d", [("drop", 1), ("drop", 2), ("swap", 3)]) == "SELECT a, z"
+assert go("SELECT a, b, c, d", [("swap", 0), ("drop", 0 + 1), ("swap", 3)]) == "SELECT z, c, z"
+assert go("SELECT a, b, c, d", [("drop", 3), ("swap", 0)]) == "SELECT z, b, c"
+q = parse_one("SELECT f(a, b, c)"); f = q.selects[0]; args = list(f.expressions)
+args[0].pop(); args[1].pop(); assert q.sql() == "SELECT F(c)", q.sql()
+assert [e.index for e in f.expressions] == [0]
+''',
+        [("sqlglot/expressions/core.py", "                expressions.pop(index)\n                for v in expressions[index:]:\n                    v.index = v.index - 1\n                return\n",
+          "                expressions.pop(index)\n                return\n")],
+        tests="tests/test_expressions.py tests/test_optimizer.py"),
+
+    "hidden_edges": Hard(
+        "networkx",
+        "We show people a part of a large multigraph with nx.subgraph_view, choosing the nodes with nx.filters.show_nodes and hiding some edges with "
+        "filter_edge. With a small selection, going through the neighbours lists nodes whose every connecting edge is hidden, and looking one up then "
+        "raises KeyError. With a large selection the same code is right. Find the cause, fix it and add a test.",
+        '''
+import networkx as nx
+for cls in (nx.MultiGraph, nx.MultiDiGraph):
+    G = cls()
+    for i in range(1, 40):
+        G.add_edge(0, i, hide=i % 2 == 0); G.add_edge(0, i, hide=i % 3 != 0 and i % 2 == 0); G.add_edge(i, (i + 1) % 40, hide=True)
+    for some in ([0, 1, 2, 3, 4, 6], range(35), range(40)):
+        some = set(some)
+        H = nx.subgraph_view(G, filter_node=nx.filters.show_nodes(some), filter_edge=lambda u, v, k: not G[u][v][k]["hide"])
+        for u in some:
+            want = {v for v in G[u] if v in some and any(not d["hide"] for d in G[u][v].values())}
+            assert set(H.adj[u]) == want == set(H.neighbors(u)), (cls.__name__, len(some), u)
+            for v in H.adj[u]: assert len(list(H.adj[u][v])) >= 1
+        assert all(not d["hide"] for *_e, d in H.edges(data=True))
+''',
+        [("networkx/classes/coreviews.py", "        if node_ok_shorter:\n            my_nodes = (n for n in self.NODE_OK.nodes if n in self._atlas)\n        else:\n            my_nodes = (n for n in self._atlas if self.NODE_OK(n))\n        for n in my_nodes:\n",
+          "        if node_ok_shorter:\n            yield from (n for n in self.NODE_OK.nodes if n in self._atlas)\n            return\n        for n in (n for n in self._atlas if self.NODE_OK(n)):\n")],
+        tests="networkx/classes"),
+
     "damaged_uploads": Hard(
         "werkzeug",
-        "Once in a few thousand uploads, a file saved through a werkzeug app (source in src/) is damaged at the end: it has a few bytes too many, "
-        "or the field after it is missing. The same file sent again is fine. We can't reproduce it on localhost, only through the proxy, which passes "
+        "Once in a few thousand uploads, a file or form field received by a werkzeug app (source in src/) has a stray character at the end "
+        "that nobody typed. The same file sent again is fine. We can't reproduce it on localhost, only through the proxy, which passes "
         "the request on in uneven pieces. Find the cause, fix it and add a test.",
         '''
 import sys; sys.path.insert(0, "src")
 from werkzeug.sansio.multipart import MultipartDecoder, Data, Epilogue, Field, File, NeedData
 b = b"----bound7"
 for nl in (b"\\r\\n", b"\\n"):
-    for body in (b"plain bytes", b"ends in a line" + nl, nl + nl, b"x" * 40 + b"\\r", b"--" + b[:-1] + nl + b"--"):
+    for body in (b"plain bytes", b"ends in a line" + nl, nl + nl, *([b"x" * 40 + b"\\r"] if nl == b"\\r\\n" else []), b"--" + b[:-1] + nl + b"--"):
         whole = nl.join([b"--" + b, b'Content-Disposition: form-data; name="f"; filename="a"', b"", body, b"--" + b, b'Content-Disposition: form-data; name="n"', b"", b"after", b"--" + b + b"--", b""])
         for cut in range(1, len(whole)):
             for second in (cut + 1, cut + 2, cut + 5, len(whole)):
@@ -315,8 +367,9 @@ for nl in (b"\\r\\n", b"\\n"):
                     if isinstance(e, Epilogue): break
                 assert parts == [["f", body], ["n", b"after"]], (nl, body, cut, second, parts)
 ''',
-        [("src/werkzeug/sansio/multipart.py", '        complete_boundary_index = len(data) - len(b"\\r\\n--" + self.boundary)\n',
-          '        complete_boundary_index = len(data) - len(self.boundary)\n')],
+        # Not planted: 3.1.9 itself leaves the "\r" of the line break on the data when a piece ends one byte after a
+        # boundary. Found by this check on 2026-12-22, when the untouched project failed it.
+        solution=[("src/werkzeug/sansio/multipart.py", 'len(data) - len(b"\\r\\n--" + self.boundary)\n', 'len(data) - len(b"\\r\\n--" + self.boundary) - 1\n')],
         tests="tests/sansio tests/test_formparser.py"),
 
     "many_ranges": Hard(
@@ -376,32 +429,37 @@ def _run(folder: Path, *args: str, timeout: int = 300) -> subprocess.CompletedPr
     return subprocess.run([sys.executable, *args], cwd=folder, capture_output=True, text=True, timeout=timeout)
 
 
-def passes(folder: Path, task: Hard) -> tuple[bool, str]:
+def passes(folder: Path, task: Hard, own_tests: bool = True) -> tuple[bool, str]:
     """The hidden check, then the project's own tests around it."""
     try:
         done = _run(folder, "-c", task.check, timeout=120)
         if done.returncode:
             return False, (done.stderr or done.stdout).strip()[-300:]
+        if not own_tests:
+            return True, ""
         left = _run(folder, "-m", "pytest", "-q", "-x", "-p", "no:cacheprovider", *task.tests.split())
         return (True, "") if left.returncode == 0 else (False, "broke the project's tests: " + left.stdout.strip()[-250:])
     except subprocess.TimeoutExpired:
         return False, "too slow"
 
 
+def _prove(name: str, right: bool, own_tests: bool) -> tuple[bool, str]:
+    task = TASKS[name]
+    with tempfile.TemporaryDirectory() as d:
+        lay_out(Path(d), task, right)
+        ok, why = passes(Path(d), task, own_tests)
+    wrong = ok is not right or (not right and why.startswith("broke"))
+    return wrong, f"{name}: {'as it should be' if right else 'as the agent gets it'}: {'passes' if ok else 'fails'}{'  <- WRONG ' + why if wrong else ''}"
+
+
 def main() -> int:
-    bad = 0
-    for name, task in TASKS.items():
-        if not task.plant:
-            print(f"{name}: a feature; its check is proved by a solution")
-            continue
-        for planted in (False, True):
-            with tempfile.TemporaryDirectory() as d:
-                lay_out(Path(d), task, planted)
-                ok, why = passes(Path(d), task)
-            wrong = ok is planted or (planted and why.startswith("broke"))
-            bad += wrong
-            print(f"{name}: {'planted' if planted else 'untouched'}: {'passes' if ok else 'fails'}{'  <- WRONG ' + why if wrong else ''}")
-    return bool(bad)
+    own_tests = "--checks-only" not in sys.argv     # that leaves the projects' own tests unrun
+    provable = [n for n, t in TASKS.items() if t.plant or t.solution]
+    print("Features, proved only by a solution that passes:", ", ".join(n for n in TASKS if n not in provable))
+    with ThreadPoolExecutor(3) as pool:
+        done = list(pool.map(lambda x: _prove(*x, own_tests), [(n, right) for n in provable for right in (True, False)]))
+    print("\n".join(line for _wrong, line in done))
+    return int(any(wrong for wrong, _line in done))
 
 
 if __name__ == "__main__":
