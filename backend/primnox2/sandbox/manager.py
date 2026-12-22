@@ -242,6 +242,8 @@ def _reason_for(r: supervisor.ExecResult) -> str:
         # as "launch_failed" tells the model to retry a launch that worked.
         if "disk limit" in r.error:
             return "disk_limit_exceeded"
+        if r.error == supervisor.HUNG:
+            return "hung"
         return "sandbox_unavailable" if "isolation backend" in r.error else "launch_failed"
     return "nonzero_exit"
 
@@ -333,12 +335,9 @@ def _register_artifacts(session: "ExecutionSession", directory: Path,
 def _write_logs(directory: Path, r: supervisor.ExecResult) -> None:
     """Full streams to disk, so truncation in the event payload never loses them."""
     try:
-        logs = directory / "logs"
-        logs.mkdir(parents=True, exist_ok=True)
-        if r.stdout:
-            (logs / "stdout.log").write_text(r.stdout, encoding="utf-8", errors="replace")
-        if r.stderr:
-            (logs / "stderr.log").write_text(r.stderr, encoding="utf-8", errors="replace")
+        for name, text in (("stdout.log", r.stdout), ("stderr.log", r.stderr)):
+            if text:
+                workspace.write_own(directory, f"logs/{name}", text.encode("utf-8", errors="replace"))
     except OSError:
         # Losing the log file must not fail an execution that already ran.
         pass

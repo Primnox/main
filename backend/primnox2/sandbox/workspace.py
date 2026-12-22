@@ -110,7 +110,7 @@ def install_helpers(directory: Path, runtime: str, code: str = "") -> None:
     """
     try:
         if runtime == "python":
-            shutil.copyfile(_HELPER_SOURCE, directory / HELPER_NAME)
+            write_own(directory, HELPER_NAME, _HELPER_SOURCE.read_bytes())
         if runtime == "node" and ("pptxgenjs" in code or SKILL_DIR_NAME in code):
             if not (directory / "node_modules" / "pptxgenjs").exists():
                 shutil.copytree(_NODE_MODULES, directory / "node_modules", dirs_exist_ok=True)
@@ -122,15 +122,50 @@ def install_helpers(directory: Path, runtime: str, code: str = "") -> None:
         pass
 
 
+def write_own(directory: Path, rel: str, data: bytes) -> Path:
+    """Write a file of ours into a folder that sandboxed code has had to itself.
+
+    That code can leave a link where we are about to write, and we are outside the
+    sandbox: `logs/stdout.log` linked to ~/.bashrc had the script's own output written
+    over it (shown working, 2026-12-22). So whatever stands in the way, a linked folder
+    included, is taken out rather than followed, and the file is made new."""
+    path = directory
+    *folders, name = Path(rel).parts
+    for part in folders:
+        path = path / part
+        if _leads_elsewhere(path) or (path.exists() and not path.is_dir()):
+            _take_out(path)
+        path.mkdir(exist_ok=True)
+    path = path / name
+    if os.path.lexists(path):
+        _take_out(path)
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_BINARY", 0), 0o666)
+    with os.fdopen(fd, "wb") as f:
+        f.write(data)
+    return path
+
+
+def _leads_elsewhere(path: Path) -> bool:
+    """A symlink, or a Windows junction (Path.is_junction is Python 3.12's)."""
+    here = os.path.join(os.path.realpath(path.parent), path.name)
+    return os.path.lexists(path) and os.path.normcase(os.path.realpath(path)) != os.path.normcase(here)
+
+
+def _take_out(path: Path) -> None:
+    """Remove what stands at `path`, never what it points to."""
+    if path.is_dir() and not _leads_elsewhere(path):
+        shutil.rmtree(path)
+    else:
+        os.unlink(path)          # a junction too: Python removes the link, not the folder
+
+
 def write_script(directory: Path, runtime: str, code: str) -> Path:
     name = SCRIPT_NAMES.get(runtime)
     if name is None:
         raise ValueError(f"no script name for runtime {runtime!r}")
-    path = directory / name
-    # newline="" keeps Python source byte-exact; letting the platform rewrite
-    # line endings inside a string literal would change the program.
-    path.write_text(code, encoding="utf-8", newline="")
-    return path
+    # Bytes keep the source exact; letting the platform rewrite line endings
+    # inside a string literal would change the program.
+    return write_own(directory, name, code.encode("utf-8"))
 
 
 def write_siblings(directory: Path, files: dict[str, str]) -> list[str]:

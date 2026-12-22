@@ -49,6 +49,13 @@ BUBBLEWRAP = bubblewrap.BACKEND
 # How often a running execution's directory is measured against disk_mb.
 DISK_POLL_S = 0.5
 
+# The most read from a pipe at once. Without it a line is as long as the script makes it, and one
+# that printed without a line break took the backend from 36 MB to 8 GB in eight seconds (2026-12-22).
+MAX_LINE_CHARS = 64 * 1024
+
+HUNG = ("stopped: no CPU use and no output for 60 s, so it was blocked, not "
+         "working. Inside the sandbox it cannot see your processes, services "
+         "or other apps; for windows and running programs use list_windows")
 _DISK_EXCEEDED = "execution exceeded its declared disk limit of {mb}MB and was stopped"
 
 _backend_cache: dict[str, str | None] = {}
@@ -198,10 +205,7 @@ def _run_appcontainer(directory, runtime, manifest, on_stdout, on_stderr,
         error=("execution exceeded its declared disk limit of "
                f"{manifest.disk_mb}MB and was stopped"
                if raw.get("disk_exceeded") else
-               "stopped: no CPU use and no output for 60 s, so it was blocked, not "
-               "working. Inside the sandbox it cannot see your processes, services "
-               "or other apps; for windows and running programs use list_windows"
-               if raw.get("hung") else None),
+               HUNG if raw.get("hung") else None),
         duration_ms=raw.get("duration_ms", int((time.time() - started) * 1000)),
     )
 
@@ -209,12 +213,11 @@ def _run_appcontainer(directory, runtime, manifest, on_stdout, on_stderr,
 def _reader(stream, sink: list[str], on_line, budget: list[int]) -> None:
     """Drain one pipe on its own thread, forwarding lines as they arrive."""
     try:
-        for raw in iter(stream.readline, ""):
-            if not raw:
-                break
-            if budget[0] > 0:
-                sink.append(raw)
-                budget[0] -= len(raw)
+        for raw in iter(lambda: stream.readline(MAX_LINE_CHARS), ""):
+            if budget[0] <= 0:
+                continue        # still read, or the script would stop on a full pipe; kept and shown no more
+            sink.append(raw)
+            budget[0] -= len(raw)
             if on_line is not None:
                 try:
                     on_line(raw.rstrip("\r\n"))
@@ -265,7 +268,7 @@ def _kill_tree(proc: subprocess.Popen) -> None:
 def _command(runtime: str, directory: Path) -> list[str]:
     script = directory / SCRIPT_NAMES[runtime]
     if runtime == "python":
-        return [python_executable(), "-I", "-u", str(script)]
+        return [python_executable(), "-E", "-s", "-u", str(script)]
     if runtime == "node":
         return ["node", "--preserve-symlinks", "--preserve-symlinks-main", str(script)]
     return ["cmd.exe", "/c", str(script)] if os.name == "nt" else ["/bin/sh", str(script)]
@@ -293,7 +296,7 @@ def _run_bubblewrap(directory, runtime, manifest, on_stdout, on_stderr,
         return ExecResult(backend=BUBBLEWRAP, error=str(exc))
     return _supervise(cmd, directory, manifest, backend=BUBBLEWRAP, label=runtime, env=env,
                       on_stdout=on_stdout, on_stderr=on_stderr, should_cancel=should_cancel,
-                      watch_disk=True)
+                      watch_disk=True, watch_idle=True)
 
 
 def _dir_bytes(directory: Path) -> int:
@@ -307,10 +310,36 @@ def _dir_bytes(directory: Path) -> int:
     return total
 
 
+def _tree_cpu_ticks(root: int) -> int:
+    """CPU used so far by `root`, everything it started, and what those have finished with."""
+    parents: dict[int, int] = {}
+    ticks: dict[int, int] = {}
+    for entry in os.scandir("/proc"):
+        if not entry.name.isdigit():
+            continue
+        try:
+            with open(f"/proc/{entry.name}/stat", encoding="ascii", errors="replace") as fh:
+                # The name comes first, in brackets, and may hold anything, spaces and brackets too.
+                fields = fh.read().rpartition(")")[2].split()
+        except OSError:
+            continue
+        pid = int(entry.name)
+        parents[pid] = int(fields[1])
+        ticks[pid] = sum(int(f) for f in fields[11:15])      # utime stime cutime cstime
+    total = 0
+    for pid in ticks:
+        at, seen = pid, set()
+        while at and at != root and at not in seen:
+            seen.add(at)
+            at = parents.get(at, 0)
+        total += ticks[pid] if at == root else 0
+    return total
+
+
 def _supervise(cmd: list[str], directory: Path, manifest: Manifest, *, backend: str, label: str,
                env: dict | None = None, on_stdout=None, on_stderr=None, should_cancel=None,
-               watch_disk: bool = False) -> ExecResult:
-    """Launch, stream both pipes, and stop on timeout, cancel or disk overrun."""
+               watch_disk: bool = False, watch_idle: bool = False) -> ExecResult:
+    """Launch, stream both pipes, and stop on timeout, cancel, disk overrun or a hang."""
     started = time.time()
     try:
         proc = subprocess.Popen(
@@ -337,7 +366,9 @@ def _supervise(cmd: list[str], directory: Path, manifest: Manifest, *, backend: 
     deadline = started + manifest.timeout_s
     disk_limit = int(manifest.disk_mb) * 1024 * 1024 if watch_disk and manifest.disk_mb else None
     next_disk_check = started + DISK_POLL_S
-    timed_out = cancelled = disk_exceeded = False
+    timed_out = cancelled = disk_exceeded = hung = False
+    # The hang watchdog the Windows sandbox has (appcontainer.run), with its limit.
+    last_activity, last_sample, next_idle_check = started, None, started + 1.0
     while True:
         if proc.poll() is not None:
             break
@@ -349,6 +380,15 @@ def _supervise(cmd: list[str], directory: Path, manifest: Manifest, *, backend: 
             next_disk_check = time.time() + DISK_POLL_S
             if _dir_bytes(directory) > disk_limit:
                 disk_exceeded = True
+                _kill_tree(proc)
+                break
+        if watch_idle and time.time() >= next_idle_check:
+            next_idle_check = time.time() + 1.0
+            sample = (_tree_cpu_ticks(proc.pid), budget_out[0], budget_err[0])
+            if sample != last_sample:
+                last_sample, last_activity = sample, time.time()
+            elif time.time() - last_activity >= appcontainer.IDLE_HANG_S:
+                hung = True
                 _kill_tree(proc)
                 break
         # CRS §9.2 — a cancellation checkpoint on the poll loop, so stop takes
@@ -370,7 +410,7 @@ def _supervise(cmd: list[str], directory: Path, manifest: Manifest, *, backend: 
     return ExecResult(
         exit_code=proc.returncode, stdout="".join(out_buf), stderr="".join(err_buf),
         backend=backend, timed_out=timed_out, cancelled=cancelled,
-        error=_DISK_EXCEEDED.format(mb=manifest.disk_mb) if disk_exceeded else None,
+        error=_DISK_EXCEEDED.format(mb=manifest.disk_mb) if disk_exceeded else HUNG if hung else None,
         duration_ms=int((time.time() - started) * 1000),
         truncated=budget_out[0] <= 0 or budget_err[0] <= 0,
     )

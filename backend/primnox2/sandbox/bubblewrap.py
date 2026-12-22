@@ -159,7 +159,10 @@ def _environment(directory: Path) -> dict[str, str]:
 def _runtime_command(runtime: str, directory: Path) -> list[str]:
     script = str(directory / SCRIPT_NAMES[runtime])
     if runtime == "python":
-        return [python_executable(), "-I", "-u", script]
+        # Not -I: it leaves the script's own folder off the path, so `import primnox_docs`, or any file
+        # beside the script, failed on Linux only (2026-12-22). What -I keeps out, a script's surroundings
+        # and the user's own packages, isn't there: the environment is ours and there is no home.
+        return [python_executable(), "-u", script]
     if runtime == "node":
         node = _node()
         if not node:
@@ -249,11 +252,13 @@ def command(directory: Path, runtime: str, manifest: Manifest) -> tuple[list[str
     ]
     for key, value in _environment(directory).items():
         args += ["--setenv", key, value]
+    # /tmp first: a Python that lives in it (a virtual environment can be anywhere) was
+    # covered by the empty one, and the sandbox was "unavailable" on that computer.
+    args += ["--size", str(TMP_BYTES), "--tmpfs", "/tmp"]
     args += _root_args()
     args += [
         "--proc", "/proc",
         "--dev", "/dev",
-        "--size", str(TMP_BYTES), "--tmpfs", "/tmp",
         "--bind", str(directory), str(directory),
         *_traverse_only(directory),
         # The new root is a writable tmpfs: without this, makedirs("~/Desktop/x")

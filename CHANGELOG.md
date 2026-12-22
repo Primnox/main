@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Code in the Linux sandbox can no longer write outside its folder.** It could leave a link where Primnox writes a
+  run's log, and Primnox wrote the script's own output over the file the link named.
+- **A script that prints for ever can't use up the computer's memory.** Output without a line break was read whole: 8 GB
+  in eight seconds. A script stuck waiting is stopped after a minute on Linux too, as it was on Windows.
+- **Linux: documents can be made again.** A script could not import the document helper or any file beside it.
 - **A broken request to the app's own service is answered as one.** Twelve routes (skills, calendar, notes, integrations,
   chat offers, usage) told you to restart Primnox when the request was empty or unreadable, or the chat was gone.
 - **Primnox Web's server says what was wrong with a request.** An empty or unreadable one was answered "internal" in seven

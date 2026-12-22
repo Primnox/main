@@ -181,3 +181,21 @@ def test_pandas_imports_inside_the_sandbox():
     r = run("import pandas as pd\nprint(pd.DataFrame({'a': [3, 5, 10]})['a'].mean())")
     assert r["ok"], r
     assert r["stdout"].strip() == "6.0", r
+
+
+def test_a_script_can_import_the_documents_helper_and_a_file_beside_it():
+    r = run("open('beside.py', 'w').write('WORD = 7')\n"
+            "import beside, primnox_docs\n"
+            "print(beside.WORD, primnox_docs.__name__)\n")
+    assert r["stdout"].strip() == "7 primnox_docs", r
+
+
+def test_a_script_waiting_for_ever_is_stopped_and_one_that_works_is_not(monkeypatch):
+    from primnox2.sandbox import appcontainer
+    monkeypatch.setattr(appcontainer, "IDLE_HANG_S", 2)
+    r = run("import time\ntime.sleep(60)", timeout_s=40)
+    assert not r["ok"] and "blocked" in r["error"] and r["code"] == "hung", r
+    # Quiet, but at work: here and in a program it started.
+    busy = "import time\nt = time.time()\nwhile time.time() - t < 4: pass\n"
+    assert run(busy)["ok"]
+    assert run(f"import subprocess, sys\nsubprocess.run([sys.executable, '-c', {busy!r}], check=True)")["ok"]
