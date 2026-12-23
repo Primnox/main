@@ -333,3 +333,16 @@ test('UI-031 a long message is changed in a box that shows it @phone', sev('S2')
   expect(tall).toBeLessThanOrEqual(half + 1);
   await expect(page.getByRole('button', { name: 'Cancel' })).toBeInViewport();
 });
+
+test('UI-032 a key in a very long text is drawn soon', sev('S2'), async ({ app }) => {
+  // 2.3 s before 2026-12-23 (frontend/src/lib/textDir.ts).
+  await app.composer.fill('some words of a very long log line '.repeat(26_000), { timeout: 30_000 });
+  const key = await app.composer.evaluate(async (el: HTMLTextAreaElement) => {
+    el.focus();
+    const t = performance.now();
+    document.execCommand('insertText', false, 'x');
+    await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
+    return Math.round(performance.now() - t);
+  });
+  expect(key).toBeLessThan(1200);
+});

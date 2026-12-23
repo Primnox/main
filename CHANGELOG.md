@@ -34,6 +34,7 @@
 - **The message box goes back to its size.** After one long message it stayed as tall as that one, sent or cleared; on a
   phone it covered a quarter of the screen. In a Code session it now grows with a long paragraph too, not only with
   line breaks. Changing a message you sent, or answering a question in your own words, shows all of it as well.
+- **Typing stays quick in a very long text.** With 900,000 characters in the message box each key took over two seconds.
 - **Web answers come back sooner.** When a reply asks for several pages or searches at once they are now read at the same
   time, up to five together, where each used to wait for the one before.
 - **Remote control says when a PC has too many browsers open on it.** The one too many got no answer and waited out its
