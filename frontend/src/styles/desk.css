@@ -197,6 +197,8 @@ html[data-pnx-trade]::view-transition-old(pnx-trade-1), html[data-pnx-trade]::vi
   /* Two to a row: a second line ran into the drawing, and so did the first under a title of two. */
   .pnx-slot.pnx-slot:not([data-slot='0'], [data-slot='1']) .pnx-tile-art { height: 38%; }
   .pnx-slot.pnx-slot:not([data-slot='0'], [data-slot='1']) .pnx-tile-line { display: block; white-space: nowrap; }
+  /* But a way to start has a title of one line, and room for two under it: "A trip, a week, a…" */
+  .pnx-slot.pnx-slot .pnx-tile[data-kind='start'] .pnx-tile-line { white-space: normal; text-wrap: balance; }
   .fui-FluentProvider .pnx-composer.pnx-askbox { min-height: 0; padding: 14px 12px 10px 20px; }
   .fui-FluentProvider .pnx-composer.pnx-askbox .fui-Textarea { max-width: none; }
   .fui-FluentProvider .pnx-composer.pnx-askbox textarea { font-size: 24px; min-height: 40px; }

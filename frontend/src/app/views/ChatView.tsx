@@ -281,25 +281,14 @@ const useStyles = makeStyles({
     gap: tokens.spacingVerticalXL,
   },
   dropRow: { gap: 0, marginTop: '-8px' },
-  /* Your words in a bubble on the right, the reply as plain text across the
-     column — the user chose this over the reference's rows (2026-11-22),
-     where an avatar, name and time headed every message on both sides, so
-     nothing told what you said apart from what came back.
-     Fluent v9 has no chat-bubble primitive; this is built from its tokens:
-     the composer's own surface (what you typed it in), a hairline, and the
-     radius ramp. pre-wrap keeps your line breaks, and the bubble may run to
-     85% of the column, so a long message is not squeezed. */
+  /* What you asked heads its reply, in large letters with nothing round them; a long message sits on a
+     tile (.pnx-you, desk.css). pre-wrap keeps your line breaks. */
   userRow: { display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: tokens.spacingHorizontalXS },
   userBubble: {
     '--fontSizeBase300': 'calc(16px * var(--pnx-text, 1))',
     '--lineHeightBase300': 'calc(24px * var(--pnx-text, 1))',
-    maxWidth: '85%',
     minWidth: 0,
     boxSizing: 'border-box',
-    padding: `${tokens.spacingVerticalS} ${tokens.spacingHorizontalL}`,
-    borderRadius: tokens.borderRadius3XLarge,
-    // The lilac wash is .pnx-you's (fluid-surfaces.css).
-    backgroundColor: tokens.colorNeutralBackground1,
   },
   editBox: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXS, width: '100%',
     // As tall as the message: a long one was changed through three lines of it.

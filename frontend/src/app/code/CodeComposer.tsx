@@ -177,7 +177,8 @@ export const COMMANDS: SlashCommand[] = [
 const REMEMBER = /^#\s+(\S[^\n]*)$/;
 
 const useStyles = makeStyles({
-  wrap: { position: 'relative', boxSizing: 'border-box', width: '100%', maxWidth: '840px', margin: '0 auto' },
+  wrap: { position: 'relative', boxSizing: 'border-box', width: '100%', // The words' own width (CodeView's column, less its padding): the box stood 20px out on either side of them.
+    maxWidth: '800px', margin: '0 auto' },
   composer: {
     display: 'flex',
     flexDirection: 'column',

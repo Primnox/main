@@ -66,17 +66,18 @@ const useStyles = makeStyles({
     display: 'flex',
     flexDirection: 'column',
     minHeight: 0,
-    borderLeft: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
-    backgroundColor: tokens.colorNeutralBackground2,
+    // A card like the sidebar (.pnx-panel-card), not a slab against the window's edge.
+    marginLeft: 0,
+    marginRight: '8px',
   },
-  /* Below the session's header, so its buttons stay reachable. */
-  tasksOverlay: { position: 'absolute', top: '56px', right: 0, bottom: 0, zIndex: 20, boxShadow: tokens.shadow28 },
+  /* Below the session's header, so its buttons stay reachable, and no taller than its list: the box under it is in use. */
+  tasksOverlay: { position: 'absolute', top: '48px', right: 0, maxHeight: 'calc(100% - 260px)', maxWidth: 'calc(100% - 16px)', zIndex: 20, outline: `1px solid ${tokens.colorNeutralStroke1}` },
   paneHead: {
     display: 'flex',
     alignItems: 'center',
     gap: tokens.spacingHorizontalS,
-    // The session bar's height, so a pane's title sits level with the session's.
-    minHeight: '56px',
+    // The session bar's height less the card's margin, so a pane's title sits level with the session's.
+    minHeight: '40px',
     padding: `0 ${tokens.spacingHorizontalS} 0 ${tokens.spacingHorizontalL}`,
     flexShrink: 0,
   },
@@ -108,8 +109,11 @@ const useStyles = makeStyles({
     height: '280px',
     display: 'flex',
     flexDirection: 'column',
-    borderTop: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
-    backgroundColor: tokens.colorNeutralBackground1,
+    // A card like the panels: it ran edge to edge between the words and the box, square.
+    margin: '0 16px 4px',
+    borderRadius: '16px',
+    overflow: 'hidden',
+    backgroundColor: 'var(--pnx-desk)',
   },
   termHead: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalS, minHeight: '36px', padding: `0 ${tokens.spacingHorizontalS} 0 ${tokens.spacingHorizontalL}` },
   termOut: {
@@ -290,7 +294,7 @@ export function TasksPane({ turns, overlay, onClose }: { turns: CodeTurn[]; over
   const pane = usePaneWidth('code.tasks', 300, 240, 560);
   return (
     <aside
-      className={mergeClasses(s.tasks, overlay && s.tasksOverlay)}
+      className={mergeClasses('pnx-panel-card', s.tasks, overlay && s.tasksOverlay)}
       style={overlay ? undefined : { width: pane.width, maxWidth: '50%', position: 'relative' }}
       aria-label="Tasks"
     >

@@ -330,7 +330,9 @@ def _search(args: dict, ctx: ToolContext) -> dict:
             break
     more = "\n… more matches not shown; narrow the pattern or path" if len(hits) >= MAX_MATCHES else ""
     shown = _around(where) if 0 < len(hits) <= SHOWN_MATCHES else ""
-    return _result("success", f"{len(hits)} match(es) in {files} file(s)",
+    said = (f"{len(hits)} match{'' if len(hits) == 1 else 'es'} in {files} file{'' if files == 1 else 's'}"
+            if hits else "no matches")
+    return _result("success", said,
                    shown or ("\n".join(hits) or "no matches") + more)
 
 

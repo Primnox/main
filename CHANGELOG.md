@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Code fits its window, and looks like the rest of Primnox.** With the browser or the tasks open at the size the app
+  starts in, half the buttons at the top lay under the panel, out of reach, and Send dropped to a second row. The bar and
+  the box now go by the room they have. Tasks, the browser and the terminal are cards like the sidebar, an artifact opens
+  beside the session instead of over it, the open session is marked as an open chat is, and steps and words line up.
+- **Light mode shows which chat is open,** and no longer draws a lilac box round what you asked. With Library open, only
+  Library is lit in the sidebar. On a phone, Home's tiles say their whole line.
+- **Primnox Web: starting over deletes attachments kept in Cloudflare R2 too.** They were sealed, but they stayed.
 - **The Privacy Mirror lets far less through.** Of 633 personal details in our hardest test, 129 reached a hosted model;
   now 18 do. Phone numbers in any form, Aadhaar, PAN, UPI and number plates are found by how they are written, also in
   Devanagari or Telugu digits. A name is no longer missed for being found only in part, said three times in one sentence,

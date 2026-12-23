@@ -117,6 +117,7 @@ import { MarkdownMessage } from '../MarkdownMessage';
 import { PlainTurn, SafetyNet } from '../SafetyNet';
 import { SayContext } from '../ReplyCards';
 import { AllowMore } from '../settings/SpendSection';
+import { toolInfo } from '../settings/toolInfo';
 import { MODEL_CHANGED, ModelPicker } from '../ModelPicker';
 import { useElementWidth } from '../useWidth';
 import { riskOf } from '../code/risk';
@@ -133,6 +134,7 @@ const SIDEBAR_INLINE_MIN = 760;
 const useStyles = makeStyles({
   root: { flex: 1, minWidth: 0, minHeight: 0, display: 'flex', position: 'relative' },
   /* Floats over the transcript from the right, like the file preview. */
+  artifactBeside: { display: 'contents' },
   artifactDock: { position: 'absolute', top: 0, right: 0, bottom: 0, zIndex: 30, display: 'flex', width: 'min(620px, 100%)', maxWidth: '100%' },
   side: {
     width: '264px',
@@ -155,7 +157,7 @@ const useStyles = makeStyles({
     '& > span': { width: '100%', borderRadius: tokens.borderRadiusLarge },
   },
   /* In the sidebar the rail's own body scrolls and insets, so the list adds neither. */
-  railList: { display: 'flex', flexDirection: 'column', minHeight: 0 },
+  railList: { display: 'flex', flexDirection: 'column', minHeight: 0, paddingTop: tokens.spacingVerticalL },
   railSearch: { paddingBottom: tokens.spacingVerticalS, '& > span': { width: '100%', borderRadius: tokens.borderRadiusLarge } },
   sideList: { flex: 1, overflowY: 'auto', padding: `0 ${tokens.spacingHorizontalS} ${tokens.spacingVerticalM}` },
   sideEmpty: { padding: tokens.spacingHorizontalL, color: tokens.colorNeutralForeground3 },
@@ -199,17 +201,15 @@ const useStyles = makeStyles({
   restore: { position: 'absolute', top: '50%', right: tokens.spacingHorizontalXS, transform: 'translateY(-50%)' },
   rowTitleLine: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalXS, width: '100%', minWidth: 0 },
   pin: { flexShrink: 0, color: tokens.colorNeutralForeground3 },
-  /* The open session carries the rail's selection: a lilac wash and an edge
-     on the left. In plain grey it looked the same as a row being hovered. */
-  rowActive: {
-    backgroundColor: 'var(--pnx-brand-softer)',
-    boxShadow: 'inset 2px 0 0 var(--pnx-main, #8e95e1)',
-    ':hover': { backgroundColor: 'var(--pnx-brand-soft)' },
-  },
+  /* The open session is lifted off the sidebar, as the open chat is. It had a lilac edge of its own,
+     and Chat and Code looked like two apps. */
+  rowActive: { backgroundColor: 'var(--pnx-desk-up)', ':hover': { backgroundColor: 'var(--pnx-desk-up)' } },
   rowTitle: { width: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
   group: { marginBottom: tokens.spacingVerticalS },
   explored: {
-    width: '100%',
+    // Its padding hangs out, so its tick stands under the words' edge.
+    width: 'calc(100% + 6px)',
+    marginLeft: '-6px',
     display: 'flex',
     alignItems: 'center',
     gap: tokens.spacingHorizontalS,
@@ -223,6 +223,8 @@ const useStyles = makeStyles({
     ':hover': { backgroundColor: tokens.colorSubtleBackgroundHover },
     ':focus-visible': { outline: `2px solid ${tokens.colorStrokeFocus2}`, outlineOffset: '-2px' },
   },
+  /* What it says stands off from the steps round it; the steps keep together. */
+  said: { marginTop: tokens.spacingVerticalXS, marginBottom: tokens.spacingVerticalXS, ':first-child': { marginTop: 0 } },
   exploredText: { color: tokens.colorNeutralForeground2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', minWidth: 0 },
   exploredCount: { marginLeft: 'auto', color: tokens.colorNeutralForeground4, flexShrink: 0 },
   exploredBody: { paddingLeft: tokens.spacingHorizontalL, borderLeft: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`, marginLeft: '11px' },
@@ -286,7 +288,7 @@ const useStyles = makeStyles({
     ':focus-visible': { outline: `2px solid ${tokens.colorStrokeFocus2}`, outlineOffset: '1px' },
   },
   emptyTip: { color: tokens.colorNeutralForeground3 },
-  composerNote: { maxWidth: '840px', margin: `0 auto ${tokens.spacingVerticalS}` },
+  composerNote: { maxWidth: '800px', margin: `0 auto ${tokens.spacingVerticalS}` },
   note: {
     alignSelf: 'flex-end',
     maxWidth: '75%',
@@ -318,17 +320,7 @@ const useStyles = makeStyles({
   headTitleNarrow: { minWidth: '64px' },
   // The tools keep their size and the title gives way: shrunk, the tools pushed More past a phone's edge.
   headTools: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalXS, marginLeft: 'auto', minWidth: 0, flexShrink: 0 },
-  folderChip: {
-    minWidth: '48px',
-    maxWidth: '240px',
-    flexShrink: 4,
-    fontFamily: tokens.fontFamilyMonospace,
-    fontSize: tokens.fontSizeBase200,
-    fontWeight: tokens.fontWeightRegular,
-    color: tokens.colorNeutralForeground2,
-    backgroundColor: tokens.colorNeutralBackground3,
-  },
-  chipText: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', direction: 'rtl', textAlign: 'left' },
+  chipText: { maxWidth: '180px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', direction: 'rtl', textAlign: 'left' },
 
   scroller: { flex: 1, overflowY: 'auto', minHeight: 0 },
   jumpDock: { position: 'relative', height: 0, zIndex: 1 },
@@ -373,10 +365,14 @@ const useStyles = makeStyles({
     flexDirection: 'column',
     alignItems: 'flex-start',
     gap: '2px',
+    position: 'relative',
     ':hover .pnx-turn-actions': { opacity: 1 },
     ':focus-within .pnx-turn-actions': { opacity: 1 },
+    // Where nothing hovers they are always there, so they have a line of their own.
+    '@media (hover: none)': { '& .pnx-turn-actions': { position: 'static', opacity: 1 } },
   },
-  turnActions: { display: 'flex', gap: '2px', opacity: 0, transition: `opacity ${tokens.durationFaster} ${tokens.curveEasyEase}` },
+  /* Over the words' right end: with a line kept for them, unseen, every question stood 45px from its reply. */
+  turnActions: { position: 'absolute', right: 0, bottom: 0, zIndex: 1, display: 'flex', gap: '2px', borderRadius: tokens.borderRadiusLarge, backgroundColor: 'var(--colorNeutralBackground3)', opacity: 0, transition: `opacity ${tokens.durationFaster} ${tokens.curveEasyEase}` },
   stepHead: { display: 'flex', alignItems: 'center', minWidth: 0, ':hover .pnx-step-open': { opacity: 1 } },
   stepGrow: { flex: 1 },
   stepOpen: { opacity: 0, flexShrink: 0, ':focus-visible': { opacity: 1 } },
@@ -403,7 +399,7 @@ const useStyles = makeStyles({
     gap: tokens.spacingHorizontalS,
     minWidth: 0,
     padding: `${tokens.spacingVerticalXXS} ${tokens.spacingHorizontalXS}`,
-    marginLeft: `-${tokens.spacingHorizontalXS}`,
+    marginLeft: '-6px', // a minus before a token is no length to CSS, and was dropped
     border: 'none',
     borderRadius: tokens.borderRadiusMedium,
     background: 'transparent',
@@ -556,16 +552,13 @@ const useStyles = makeStyles({
     font: 'inherit',
     color: tokens.colorNeutralForeground1,
     cursor: 'pointer',
-    padding: `${tokens.spacingVerticalM} ${tokens.spacingHorizontalL}`,
+    padding: `${tokens.spacingVerticalL} ${tokens.spacingHorizontalL}`,
+    // A tile of the desk, as on Home, and not an outline.
     borderRadius: '16px',
-    border: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
-    backgroundColor: 'color-mix(in srgb, var(--colorNeutralBackground2) 60%, transparent)',
-    transition: 'transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, box-shadow 0.32s ease',
-    ':hover': {
-      transform: 'translateY(-2px)',
-      border: `${tokens.strokeWidthThin} solid color-mix(in srgb, var(--pnx-main, #8e95e1) 50%, transparent)`,
-      boxShadow: '0 14px 30px -22px var(--pnx-deep, #676ca3)',
-    },
+    border: 'none',
+    backgroundColor: 'var(--pnx-desk)',
+    transition: 'transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.18s ease',
+    ':hover': { transform: 'translateY(-2px)', backgroundColor: 'var(--pnx-desk-up)' },
     ':focus-visible': { outline: `2px solid ${tokens.colorBrandStroke1}`, outlineOffset: '2px' },
     '@media (prefers-reduced-motion: reduce)': { transition: 'none', ':hover': { transform: 'none' } },
   },
@@ -856,7 +849,7 @@ export function CodeView({
           <div key={s.id} className={styles.rowWrap}>
             <button
               type="button"
-              className={mergeClasses('pnx-nudge-row', styles.row, s.id === activeId && !showStart && styles.rowActive, s.id === activeId && !showStart && 'pnx-edge-in')}
+              className={mergeClasses('pnx-nudge-row', styles.row, s.id === activeId && !showStart && styles.rowActive)}
               aria-current={s.id === activeId && !showStart ? 'true' : undefined}
               onClick={() => open(s.id)}
             >
@@ -1134,6 +1127,9 @@ const fmtTokens = (n: number) => (n >= 1_000_000 ? `${(n / 1_000_000).toFixed(1)
    a 1280px window with the session list open (1016px left) laid Tasks over the
    composer's send button; 900 leaves the transcript 600px beside a pane. */
 const PANE_INLINE_MIN = 900;
+/** Below these the bar keeps its tools in More, and the box shows its icons without their words. */
+const BAR_FULL_MIN = 760;
+const BOX_FULL_MIN = 560;
 
 /* The open session's folder, for the approval card's "in <folder>". */
 const FolderContext = createContext('');
@@ -1200,6 +1196,13 @@ function Session({
   const shellRef = useRef<HTMLDivElement>(null);
   const shellWidth = useElementWidth(shellRef);
   const paneOverlay = shellWidth > 0 && shellWidth < PANE_INLINE_MIN;
+  /* The room the session has itself, beside whatever panel is open. The bar and the box went by the
+     window: at the app's own size (1280) with the browser open there were 424px, six buttons lay under
+     the browser, out of reach, and Send had dropped to a second row. */
+  const mainRef = useRef<HTMLDivElement>(null);
+  const mainWidth = useElementWidth(mainRef);
+  const tight = narrow || mainWidth < BAR_FULL_MIN;
+  const cramped = narrow || mainWidth < BOX_FULL_MIN;
 
   /* The session's mode is its own (coding/sessions.py), changed here at once
      and stored; a failed store puts the old one back. */
@@ -1404,14 +1407,16 @@ function Session({
       ),
     [turns],
   );
-  /* Tasks and the browser share the right side: one at a time. */
+  /* Tasks, the browser and an artifact share the right side: one at a time. */
   const showTasks = (open: boolean) => {
     setTasksOpen(open);
     if (open) setBrowserOpen(false);
+    if (open) setArtifactId(null);
   };
   const showBrowser = (open: boolean) => {
     setBrowserOpen(open);
     if (open) setTasksOpen(false);
+    if (open) setArtifactId(null);
   };
   const fork = async (turnId?: string) => {
     try {
@@ -1457,6 +1462,10 @@ function Session({
     if (tab === 'git') git.refresh();
   };
 
+  /* The window made smaller: a panel that stood beside the session would now lie over it, Send included. */
+  useEffect(() => {
+    if (paneOverlay) setTasksOpen(false);
+  }, [paneOverlay]);
   /* A task list appearing while Primnox works opens the pane once, beside
      the transcript when there is room for it. */
   const tasksShown = useRef(false);
@@ -1798,7 +1807,7 @@ function Session({
             </svg>
           }
         >
-          {narrow ? undefined : `${ctxPct}%`}
+          {cramped ? undefined : `${ctxPct}%`}
         </Button>
       </PopoverTrigger>
       <PopoverSurface className={mergeClasses(styles.ctxSurface, 'pnx-pop')}>
@@ -1851,7 +1860,7 @@ function Session({
     <FolderContext.Provider value={session.folder}>
     <SayContext.Provider value={say}>
     <div className={styles.shell} ref={shellRef}>
-      <div className={styles.main}>
+      <div className={styles.main} ref={mainRef}>
         <div className={styles.head}>
           {showSessions && (
             <Tooltip content="Sessions" relationship="label">
@@ -1880,7 +1889,7 @@ function Session({
             {/* On a phone the bar held twelve buttons in 375px: the title was cut
                 to two words and five tools ran off the edge, out of reach. There
                 they are in More instead. */}
-            {!narrow && (
+            {!tight && (
               <>
             <Tooltip content={`Find a file (${keyHint(['Ctrl', 'P'])})`} relationship="label">
               <Button appearance="subtle" size="small" icon={<PnxDocumentSearch16 />} onClick={() => setQuickOpen(true)} />
@@ -1953,7 +1962,7 @@ function Session({
               </MenuTrigger>
               <MenuPopover>
                 <MenuList>
-                  {narrow && (
+                  {tight && (
                     <>
                       <MenuItem icon={<PnxDocumentSearch16 />} onClick={() => setQuickOpen(true)}>
                         Find a file
@@ -2023,22 +2032,6 @@ function Session({
                 </MenuList>
               </MenuPopover>
             </Menu>
-            {!narrow && (
-              <FolderMenu
-                sessionId={session.id}
-                folder={session.folder}
-                vscode={vscode}
-                onError={setActionError}
-                onCheck={(c) => {
-                  setCheck((v) => (v ? { ...v, command: c } : v));
-                  setInfo(c ? `Primnox will run ${c} after it changes files, and fix what it reports.` : 'The check after changes is off.');
-                }}
-              >
-                <Button appearance="subtle" size="small" icon={<PnxFolder16 />} className={styles.folderChip} title={session.folder}>
-                  <span className={styles.chipText}>{baseName(session.folder)}</span>
-                </Button>
-              </FolderMenu>
-            )}
           </div>
         </div>
         <ChangesDrawer
@@ -2055,11 +2048,6 @@ function Session({
           onRefreshGit={git.refresh}
           onComment={comment}
         />
-        {artifactId && (
-          <div className={styles.artifactDock}>
-            <ArtifactPanel id={artifactId} onClose={() => setArtifactId(null)} focusToken={1} />
-          </div>
-        )}
         <QuickOpen sessionId={session.id} open={quickOpen} onClose={() => setQuickOpen(false)} onPick={(p) => setPreview({ path: p })} />
         <FilePreview
           sessionId={session.id}
@@ -2359,19 +2347,29 @@ function Session({
                 : mode === 'plan'
                   ? `Describe what to plan in ${baseName(session.folder)}…`
                   : // The hint wrapped onto a second line in a phone's box; the keys still work there.
-                    `Ask Primnox to work in ${baseName(session.folder)}…${narrow ? '' : ' (/ commands · @ files)'}`
+                    `Ask Primnox to work in ${baseName(session.folder)}…${cramped ? '' : ' (/ commands · @ files)'}`
             }
             leading={
-              <FolderMenu sessionId={session.id} folder={session.folder} vscode={vscode} onError={setActionError}>
-                <Button appearance="subtle" size="small" icon={<PnxFolder16 />} title={session.folder}>
-                  {baseName(session.folder)}
+              // Here only: the folder was named in the bar as well, and in the sidebar, and the title was cut for it.
+              <FolderMenu
+                sessionId={session.id}
+                folder={session.folder}
+                vscode={vscode}
+                onError={setActionError}
+                onCheck={(c) => {
+                  setCheck((v) => (v ? { ...v, command: c } : v));
+                  setInfo(c ? `Primnox will run ${c} after it changes files, and fix what it reports.` : 'The check after changes is off.');
+                }}
+              >
+                <Button appearance="subtle" size="small" icon={<PnxFolder16 />} title={session.folder} aria-label={`Folder: ${baseName(session.folder)}`}>
+                  {cramped ? undefined : <span className={styles.chipText}>{baseName(session.folder)}</span>}
                 </Button>
               </FolderMenu>
             }
             trailing={
               <>
                 {ctxChip}
-                {usageChip}
+                {!cramped && usageChip}
                 <EffortPicker effort={effort} onChange={setEffort} />
                 <ModelPicker onManage={onManageModels} />
               </>
@@ -2389,8 +2387,13 @@ function Session({
           )}
         </div>
       </div>
-      {tasksOpen && <TasksPane turns={turns} overlay={paneOverlay} onClose={() => setTasksOpen(false)} />}
-      {browserOpen && <BrowserPane key={browserStart} start={browserStart} overlay={paneOverlay} suggestions={urls} onClose={() => setBrowserOpen(false)} />}
+      {artifactId && (
+        <div className={paneOverlay ? styles.artifactDock : styles.artifactBeside}>
+          <ArtifactPanel id={artifactId} onClose={() => setArtifactId(null)} resizable={!paneOverlay} focusToken={1} />
+        </div>
+      )}
+      {tasksOpen && !artifactId && <TasksPane turns={turns} overlay={paneOverlay} onClose={() => setTasksOpen(false)} />}
+      {browserOpen && !artifactId && <BrowserPane key={browserStart} start={browserStart} overlay={paneOverlay} suggestions={urls} onClose={() => setBrowserOpen(false)} />}
     </div>
     </SayContext.Provider>
     </FolderContext.Provider>
@@ -2810,7 +2813,7 @@ function ItemView({
       /* Text around a tool block can be the block's own leftovers: a bare
          ``` the runtime did not strip drew as an empty code box. */
       const said = stripToolEcho(item.text);
-      return said.replace(/`/g, '').trim() ? <MarkdownMessage text={said.trim()} streaming={live && last} /> : null;
+      return said.replace(/`/g, '').trim() ? <div className={styles.said}><MarkdownMessage text={said.trim()} streaming={live && last} /></div> : null;
     }
     case 'thinking':
       return <Thinking text={item.text} />;
@@ -2927,7 +2930,12 @@ function describe(item: ToolItem): { verb: string; target: string; icon: JSX.Ele
       return { verb: 'Open in browser', target: String(a.url ?? '').replace(/^https?:\/\//, ''), icon: <PnxGlobe16 /> };
     default: {
       const first = Object.values(a).find((v) => typeof v === 'string') as string | undefined;
-      return { verb: item.name.replace(/_/g, ' '), target: first ? first.split('\n')[0] : '', icon: <PnxSearch16 /> };
+      // As Settings › Tools says it: "artifact create" was the tool's name, not words.
+      return {
+        verb: toolInfo(item.name).label,
+        target: (item.name.startsWith('artifact_') ? String(a.title ?? '') : first ?? '').split('\n')[0],
+        icon: item.name.startsWith('artifact_') ? <PnxSparkle16 /> : <PnxSearch16 />,
+      };
     }
   }
 }
@@ -3028,7 +3036,8 @@ function ToolStep({
       <span
         className={styles.target}
         title={described ? String(item.args?.command ?? '') : target}
-        style={described || item.name === 'code_agent' ? { fontFamily: 'inherit' } : undefined}
+        // What a command does, in the model's words, is the step's name, as "Edit" is.
+        style={described ? { fontFamily: 'inherit', fontSize: 'inherit', fontWeight: 600, color: 'inherit' } : item.name === 'code_agent' ? { fontFamily: 'inherit' } : undefined}
       >
         {target}
       </span>
@@ -3093,6 +3102,8 @@ function ToolStep({
 
 function shortSummary(item: ToolItem): string {
   const s = item.summary ?? '';
+  // Its card is right under it and says what it is.
+  if (item.name.startsWith('artifact_') && item.status === 'success') return '';
   if (item.name === 'code_read') return s.replace(/^Read .*?\(/, '(').replace(/^\(|\)$/g, '');
   return s.length > 64 ? `${s.slice(0, 63)}…` : s;
 }

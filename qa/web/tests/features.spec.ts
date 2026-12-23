@@ -203,6 +203,37 @@ test('SET-001 switching to light theme works and sticks after a reload', sev('S2
   expect(await bg()).toBe(light);
 });
 
+test('SET-011 in light mode the open chat stands out in the sidebar, and what you asked has nothing round it', sev('S3'), async ({ app }) => {
+  /* Fluent's selected grey was two steps from the sidebar's own, and an old rule for chat bubbles
+     drew a tight lilac box round every question after the first, as if it were selected. */
+  await app.settings('Appearance');
+  await app.page.getByText('Light', { exact: true }).first().click();
+  await app.newChat();
+  await app.ask('Which is the longest river?');
+  await app.ask('And the second?');
+  const seen = await app.page.evaluate(() => {
+    const rgb = (e: Element) => (getComputedStyle(e).backgroundColor.match(/[\d.]+/g) ?? []).map(Number);
+    const row = document.querySelector('[role=row][aria-current=page]')!;
+    const asked = [...document.querySelectorAll('.pnx-you')].at(-1)!;
+    return { plate: rgb(row.querySelector('[aria-hidden=true]')!), rail: rgb(document.querySelector('.pnx-rail')!), asked: rgb(asked), image: getComputedStyle(asked).backgroundImage };
+  });
+  const apart = Math.max(...[0, 1, 2].map((i) => Math.abs(seen.plate[i]! - seen.rail[i]!)));
+  expect(apart, JSON.stringify(seen)).toBeGreaterThanOrEqual(10);
+  expect([seen.asked[3], seen.image]).toEqual([0, 'none']);
+});
+
+test('SET-012 with Library open only Library is lit in the sidebar, and the chat is again when you go back', sev('S3'), async ({ app }) => {
+  await app.newChat();
+  await app.ask('Which is the longest river?');
+  const lit = app.page.locator('[role=row][aria-current=page]');
+  await expect(lit).toHaveCount(1);
+  await app.page.getByRole('button', { name: 'Library', exact: true }).first().click();
+  await expect(app.page.getByRole('heading', { name: 'Files' })).toBeVisible();
+  await expect(lit).toHaveCount(0);
+  await app.page.getByRole('row').filter({ hasText: 'longest river' }).first().click();
+  await expect(lit).toHaveCount(1);
+});
+
 test('SET-002 every settings tab opens without an error', sev('S2'), async ({ app }) => {
   await app.settings();
   const bad: string[] = [];

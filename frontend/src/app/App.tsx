@@ -674,7 +674,8 @@ function Shell() {
       />
       <RecentsPanel
         chat={chat}
-        activeConversationId={openArtifact && !settingsOpen ? '' : state.id ?? ''}
+        // Only while it is what you are looking at: with Library open, Library and the last chat were both lit.
+        activeConversationId={(openArtifact || activeView !== 'chats') && !settingsOpen ? '' : state.id ?? ''}
         onOpen={goToConversation}
         onIncognito={() => {
           navigate('chats');

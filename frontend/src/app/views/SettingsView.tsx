@@ -325,7 +325,8 @@ export function SettingsView({
   const measureMore = useCallback(() => {
     const el = navRef.current;
     if (!el) return;
-    const before = el.scrollLeft > 1;
+    // Past the first tab's own edge, not only its margin: 8px along, nothing was hidden and Account was smudged.
+    const before = el.scrollLeft > (el.querySelector<HTMLElement>('[data-tab]')?.offsetLeft ?? 0) + 1;
     const after = el.scrollLeft + el.clientWidth < el.scrollWidth - 1;
     setMore((m) => (m.before === before && m.after === after ? m : { before, after }));
   }, []);

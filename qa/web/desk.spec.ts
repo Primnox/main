@@ -1,6 +1,7 @@
 /* The desktop app's screens, and this month's features, against the real service. */
 import { expect, test, type Page } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
+import path from 'node:path';
 import { PLACES } from './places';
 
 const DIR = 'out/desk';
@@ -70,6 +71,51 @@ test('the box of a Code session is as tall as its words, and back again', async 
   expect(await tall()).toBeLessThanOrEqual(242);
   await words.fill('');
   expect(await tall()).toBe(empty);
+});
+
+test('in Code, no panel covers a button at the size the app opens, and Send keeps its row', async ({ page: p, request }) => {
+  /* The bar went by the window's width: with the browser open at 1280 there were 424px for it, and Terminal, Tasks,
+     Artifacts, Browser and More lay under the browser, out of reach, with Send on a second row. */
+  const folder = path.join(process.env.DESK_HOME!, 'shop');
+  mkdirSync(folder, { recursive: true });
+  expect((await request.post('http://127.0.0.1:4199/code/sessions', { data: { folder } })).status()).toBe(200);
+  await open(p);
+  await PLACES.code!(p);
+  await p.mouse.move(700, 300);
+  // The session's bar is drawn: before it, a tool looks as if it had gone into More.
+  await expect(p.getByRole('button', { name: 'Browser', exact: true })).toBeVisible();
+  const covered = () => p.evaluate(() => [...document.querySelectorAll('main button')].filter((e) => {
+    const r = e.getBoundingClientRect();
+    if (!r.width || r.bottom < 0 || r.top > innerHeight) return false;
+    const at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    return r.right > innerWidth || (!!at && !e.contains(at) && !at.contains(e));
+  }).map((e) => e.getAttribute('aria-label') || e.textContent));
+  const rows = () => p.evaluate(() => {
+    const y = (n: string) => { const r = document.querySelector(`main .pnx-composer button[aria-label^="${n}"]`)!.getBoundingClientRect(); return Math.round(r.top + r.height / 2); };
+    return Math.abs(y('Attach') - y('Send'));
+  });
+  const tool = async (name: string) => {
+    // With no list yet it is "Tasks (none yet)".
+    const shown = p.getByRole('main').getByRole('button', { name: new RegExp(`^${name}( \\(|$)`) });
+    if (await shown.count()) return shown.first().click();
+    await p.getByRole('button', { name: 'More', exact: true }).last().click();
+    await p.getByRole('menuitem', { name: new RegExp(`^${name}`) }).click();
+  };
+  for (const [w, h] of [[1280, 800], [1100, 720], [1440, 900]] as const) {
+    await p.setViewportSize({ width: w, height: h });
+    for (const pane of ['Browser', 'Tasks']) {
+      await tool(pane);
+      await expect(p.getByRole('complementary', { name: pane })).toBeVisible();
+      await p.waitForTimeout(500);
+      // Below 1200 or so there is no room beside the session, and the browser is laid over it.
+      if (!(pane === 'Browser' && w < 1200)) expect(await covered(), `${pane} at ${w}`).toEqual([]);
+      if (w >= 1200) expect(await rows(), `the box with ${pane} at ${w}`).toBeLessThanOrEqual(2);
+      await snap(p, `code-${pane.toLowerCase()}-${w}`);
+      await p.keyboard.press('Control+\\');
+      await expect(p.getByRole('complementary', { name: pane })).toHaveCount(0);
+      await p.waitForTimeout(300); // and the bar has its tools back
+    }
+  }
 });
 
 test('every screen opens, and nothing breaks', async ({ page: p }) => {

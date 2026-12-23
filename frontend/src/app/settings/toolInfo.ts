@@ -58,6 +58,8 @@ const T: Record<string, Info> = {
   code_check: { area: 'Code', label: 'Check the project', about: "Runs the check you set for the folder (lint, types or tests) after it changes files, and fixes what it reports." },
   code_output: { area: 'Code', label: 'Check a background command', about: 'Reads what a dev server or watcher printed since it last looked.' },
   code_stop: { area: 'Code', label: 'Stop a background command', about: 'Stops a dev server or watcher it started.' },
+  code_map: { area: 'Code', label: 'Map the project', about: 'Lists what the project’s files define, so it knows where to look.' },
+  code_schedule: { area: 'Code', label: 'Schedule a request', about: 'Runs a request again later in the session: every so often, or when files change.' },
   code_plan: { area: 'Code', label: 'Show its plan', about: 'Shows the steps it will take, and ticks them off as it goes.' },
   code_browser: { area: 'Code', label: 'Open the built-in browser', about: 'Opens a page beside the session, where you can see it too, and looks at the ones it built.' },
   graph_query: { area: 'Code', label: 'Search the code map', about: 'Looks up files, symbols and how a system fits together.' },

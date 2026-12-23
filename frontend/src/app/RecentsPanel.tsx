@@ -141,7 +141,9 @@ const useStyles = makeStyles({
     inset: 0,
     zIndex: -1,
     borderRadius: tokens.borderRadiusLarge,
-    backgroundColor: tokens.colorNeutralBackground1Selected,
+    // What is lifted off the sidebar, as the rail's own selection is. Fluent's selected grey was, in light mode, two
+    // steps from the sidebar's (#ebebeb on #e9e9ee), and the open chat looked like the others.
+    backgroundColor: 'var(--pnx-desk-up)',
     pointerEvents: 'none',
   },
   needsYou: {
