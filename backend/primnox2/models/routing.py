@@ -190,10 +190,10 @@ def _capability_score(base_url: str, model: str) -> float:
     between the models a user has configured, and a model that can only emulate
     tool calls really is a worse pick when a better one is available.
     """
-    from .gateway import capabilities_for
+    from .gateway import capabilities_for, guessed_window
     caps = capabilities_for(base_url, model)
     tools = {"native": 1.0, "emulated": 0.7, "none": 0.4}.get(caps.tool_calling, 0.7)
-    window = min(caps.context_window, 200_000) / 200_000
+    window = min(guessed_window(base_url, model), 200_000) / 200_000
     return round(tools * 0.75 + window * 0.25, 4)
 
 

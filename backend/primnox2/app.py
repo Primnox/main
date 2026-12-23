@@ -2038,15 +2038,16 @@ def model_capabilities() -> dict:
         model = profile.get("model") or ""
         caps = gateway.capabilities_for(base, model)
         circuit = circuits.circuit(f"{base}|{model}")
+        local = gateway.on_device_for(profile.get("kind", ""), base)
         rows.append({
             "name": profile["name"],
             "model": model,
-            "local": gateway.on_device_for(profile.get("kind", ""), base),
+            "local": local,
             "tool_calling": caps.tool_calling,
             "vision": caps.vision,
             "json_mode": caps.json_mode,
             "streaming": caps.streaming,
-            "context_window": caps.context_window,
+            "context_window": gateway.guessed_window(base, model, local),
             "max_output": caps.max_output,
             "parallel_tool_calls": caps.parallel_tool_calls,
             # Measured, unlike the rest of this row, and null until it has run.

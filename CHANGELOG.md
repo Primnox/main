@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **A model that holds a million tokens is given a million.** When a provider didn't say how much a model holds, Primnox
+  went by an old guess for its family: every DeepSeek got 48,000, and most Claude, GPT, GLM, Kimi, Qwen and Grok models a
+  fraction of their size, so long chats were summarised far too early. It now knows the size of 315 models by name.
 - **A screen that couldn't load says so.** While Primnox's background service was starting again or down, Memory said
   "Nothing remembered yet", Notes "Nothing written yet", Help "No guides were found", your providers loaded for ever and
   others showed "Failed to fetch". Each now says it couldn't load and offers Try again. Your instructions for every chat

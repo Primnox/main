@@ -74,7 +74,7 @@ A reply that uses tools is several requests, and each sends the conversation aga
 
 - **It asks for less.** Only the tools a chat looks like it needs are described, and calls that only read (files, searches) go several to a request.
 - **The repeated part is cached.** The start of every request (Primnox's instructions, the tools, the conversation so far) stays the same from step to step, so the service reads it from its cache at a fraction of the price. DeepSeek, OpenAI, Grok and Gemini do this by themselves; Primnox marks the request for Claude and Qwen, which need asking. Through OpenRouter, each conversation also stays with one provider, so its cache is there next time.
-- **Old turns are summarised** once a conversation passes 80% of the model's window.
+- **Old turns are summarised** once a conversation passes 80% of the model's window. The provider is asked how big that window is. One that doesn't say is judged by the model's name, from a list of what each model holds that comes with Primnox.
 
 The usage panel shows how much came from the cache.
 

@@ -500,7 +500,8 @@ _REGISTRY: list[tuple[str, Capabilities]] = [
     ("gemini",    Capabilities("native", "native", True, True, 1_000_000, 8_192, True)),
     ("llama",     Capabilities("native", "none", True, True, 128_000, 8_192, False)),
     ("qwen",      Capabilities("emulated", "none", True, True, 32_768, 8_192, False)),
-    ("deepseek",  Capabilities("emulated", "none", True, True, 64_000, 8_192, False)),
+    # 64,000 until 2026-12-23. The smallest DeepSeek still served holds 131,072.
+    ("deepseek",  Capabilities("emulated", "none", True, True, 128_000, 8_192, False)),
     ("glm",       Capabilities("native", "none", True, True, 200_000, 32_768, False)),
     ("kimi",      Capabilities("emulated", "none", True, True, 128_000, 16_384, False)),
     # `mixtral` before `mistral`: neither is a substring of the other, but
@@ -524,6 +525,21 @@ def capabilities_for(base_url: str, model: str) -> Capabilities:
     return caps
 
 
+def guessed_window(base_url: str, model: str, local: bool | None = None) -> int:
+    """The window when nobody has said, from the model's name.
+
+    On this machine a model holds what it was loaded with, often far less than it
+    could, and a local server may drop the start of a long prompt without a word
+    (LM Studio does), so there the cautious family table stands.
+    """
+    from . import windows
+
+    if local is None:
+        local = is_local_url(base_url)
+    known = None if local else windows.by_name(model)
+    return known or capabilities_for(base_url, model).context_window
+
+
 def context_window_for(provider, model: str) -> int:
     """The window the model will actually be run with, in tokens.
 
@@ -537,11 +553,11 @@ def context_window_for(provider, model: str) -> int:
 
 def context_window_info(provider, model: str) -> tuple[int, str]:
     """(tokens, source): "provider", "ollama" or "error" when the provider said
-    (models/context_probe.py), "estimate" when it is the registry's guess."""
+    (models/context_probe.py), "estimate" when it goes by the model's name."""
     from . import context_probe
 
     base = getattr(provider, "base_url", "local")
-    window = capabilities_for(base, model).context_window
+    window = guessed_window(base, model, bool(getattr(provider, "is_local", False)))
     source = "estimate"
     # OpenRouter's public list first (models/or_catalogue.py): the probe below
     # asked with Anthropic-style headers and got another list, so DeepSeek V4.1

@@ -131,7 +131,7 @@ def test_other_providers_keep_the_registry_window(monkeypatch):
     monkeypatch.setattr(gateway, "active_provider", lambda: (provider, "qwen3.5:9b"))
     monkeypatch.setattr(service, "output_reserve", lambda: 0.25)
     monkeypatch.setattr(gateway, "_ollama_context", lambda: 8192)
-    assert service.budget_for_model() == 24576
+    assert service.budget_for_model() == int(262_144 * 0.75), "what the model holds, not Ollama's 8,192"
 
 
 def test_a_reply_on_another_model_is_sized_for_that_model(monkeypatch):
@@ -147,6 +147,6 @@ def test_a_reply_on_another_model_is_sized_for_that_model(monkeypatch):
     head = routing.Candidate(label="DeepSeek", provider=small, model="deepseek-chat")
     monkeypatch.setattr(routing, "head_candidate_for", lambda name: head if name == "DeepSeek" else None)
 
-    assert service.budget_for_model() == 750_000
-    assert service.budget_for_model("DeepSeek") == 48_000, "sized to DeepSeek's 64K, not Gemini's 1M"
-    assert service.budget_for_model("Gone") == 750_000, "a profile that no longer exists means the active one"
+    assert service.budget_for_model() == int(1_048_576 * 0.75)
+    assert service.budget_for_model("DeepSeek") == int(163_840 * 0.75), "sized to DeepSeek V3, not Gemini's 1M"
+    assert service.budget_for_model("Gone") == int(1_048_576 * 0.75), "a profile that no longer exists means the active one"
