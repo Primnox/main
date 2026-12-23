@@ -4,6 +4,7 @@ page that echoes nothing, errors a person can act on, and the CSRF check
 covering every new route."""
 from __future__ import annotations
 
+import time
 import sys
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
@@ -242,6 +243,10 @@ def test_sign_out_keeps_the_database_and_forgets_everyone(client, sb, gh):
     assert body["state"] == "signed_out" and body["github"]["connected"] is False
     assert db.exists()
     assert tokens.load(tokens.SUPABASE) is None and tokens.load(tokens.GITHUB) is None
+    # Revoked on a thread of its own (identity._spawn): on a busy machine it hadn't been yet, two times in three.
+    until = time.monotonic() + 5
+    while not sb.calls("POST", "/auth/v1/logout") and time.monotonic() < until:
+        time.sleep(0.02)
     assert sb.calls("POST", "/auth/v1/logout")
 
 
