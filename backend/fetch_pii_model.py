@@ -21,11 +21,14 @@ from pathlib import Path
 
 from huggingface_hub import snapshot_download
 
+from primnox2.models.hub import VERSIONS
+
 MODEL_ID = "Isotonic/deberta-v3-base_finetuned_ai4privacy_v2"
 DEST = Path(__file__).resolve().parent / "models" / "pii"
 
 # Keep only what PyTorch inference needs.
-ALLOW = ["*.json", "*.safetensors", "*.bin", "*.model", "*.spm", "*.txt"]
+# No "*.bin": those can carry code, and the one there is the training's own settings.
+ALLOW = ["*.json", "*.safetensors", "*.model", "*.spm", "*.txt"]
 IGNORE = ["*.h5", "*.msgpack", "*.onnx", "*.tflite", "*.ot", "rust_model.ot"]
 
 
@@ -53,6 +56,7 @@ def main() -> None:
     print(f"Downloading {MODEL_ID} -> {DEST}")
     snapshot_download(
         repo_id=MODEL_ID,
+        revision=VERSIONS[MODEL_ID],
         local_dir=str(DEST),
         allow_patterns=ALLOW,
         ignore_patterns=IGNORE,

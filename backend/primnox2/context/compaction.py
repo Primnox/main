@@ -29,7 +29,12 @@ from ..storage import db
 
 log = logging.getLogger(__name__)
 
-SUMMARY_MAX_CHARS = 6000
+# A summary's length, in tokens: 2% of what the model holds, between these. It was 900 for
+# every model. On one that holds a million, 390,000 tokens of chat became a page, and a
+# cloud model, which isn't held to a number, wrote on and lost its end: what was still open.
+SUMMARY_LEAST = 900
+SUMMARY_MOST = 4000
+SUMMARY_SHARE = 0.02
 # Turns this recent stay whole: the summary is for what has stopped fitting.
 KEEP_SHARE = 0.5
 # Most of the window a single summarising call may read.
@@ -125,6 +130,19 @@ def _render(t: dict) -> str:
     return f"[Turn {t['seq']}]\nPerson: {t['user'].strip()}\nAssistant: {t['assistant'].strip()}"
 
 
+def _length(budget: int) -> int:
+    return max(SUMMARY_LEAST, min(int(budget * SUMMARY_SHARE), SUMMARY_MOST))
+
+
+def _cut(text: str, chars: int) -> str:
+    """No longer than `chars`, ending where a line or a sentence does."""
+    if len(text) <= chars:
+        return text
+    text = text[:chars]
+    end = max(text.rfind("\n"), text.rfind(". ") + 1)
+    return text[:end].rstrip() if end > chars // 2 else text
+
+
 def _give_it_a_rest(conversation_id: str) -> None:
     with _lock:
         n = _failed[conversation_id] = _failed.get(conversation_id, 0) + 1
@@ -177,8 +195,10 @@ def compact(conversation_id: str, budget: int, *, call: Callable | None = None,
         through = t["seq"]
     if through is None:
         return None
+    length = _length(budget)
     asked = ((f"The summary so far:\n{prev_text}\n\n" if prev_text else "")
-             + "The part of the conversation to fold in:\n\n" + "\n\n".join(chunk))
+             + "The part of the conversation to fold in:\n\n" + "\n\n".join(chunk)
+             + f"\n\nThe whole summary, the earlier part included, in at most {length * 6 // 10} words.")
     if call is None:
         # The chat's own model, by its own route, and `budget` is that model's
         # window. The active model wrote every summary before: a local chat's
@@ -190,7 +210,7 @@ def compact(conversation_id: str, budget: int, *, call: Callable | None = None,
         call = partial(oneshot.complete_json_for, model_profile)
     try:
         result = call([{"role": "system", "content": SYSTEM}, {"role": "user", "content": asked}],
-                      SCHEMA, max_tokens=900, timeout_s=120.0)
+                      SCHEMA, max_tokens=length, timeout_s=120.0)
     except Exception:
         log.warning("summarising %s did not finish", conversation_id, exc_info=True)
         _give_it_a_rest(conversation_id)
@@ -202,7 +222,7 @@ def compact(conversation_id: str, budget: int, *, call: Callable | None = None,
         _give_it_a_rest(conversation_id)
         return None
     _failed.pop(conversation_id, None)
-    text = text[:SUMMARY_MAX_CHARS]
+    text = _cut(text, length * 20 // 3)
     # The fingerprint of the turns as they were read. Rewound, edited or
     # deleted while the model was writing: what it read is gone, so nothing
     # is stored (the next reply tries again).

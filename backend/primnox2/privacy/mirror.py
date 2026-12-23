@@ -487,11 +487,12 @@ def _load_model() -> None:
         # GPU for speed) — the dtype is then applied to every weight before the
         # pipeline ever runs.
         load_dtype = torch.float16 if device == 0 else torch.float32
-        tok = AutoTokenizer.from_pretrained(model_src)
+        from ..models import hub
+        tok = hub.load(AutoTokenizer, model_src)
         try:
-            mdl = AutoModelForTokenClassification.from_pretrained(model_src, dtype=load_dtype)
+            mdl = hub.load(AutoModelForTokenClassification, model_src, dtype=load_dtype)
         except TypeError:  # older transformers still uses torch_dtype
-            mdl = AutoModelForTokenClassification.from_pretrained(model_src, torch_dtype=load_dtype)
+            mdl = hub.load(AutoModelForTokenClassification, model_src, torch_dtype=load_dtype)
         _pipeline = hf_pipeline(
             "token-classification",
             model=mdl,

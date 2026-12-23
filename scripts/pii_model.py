@@ -14,6 +14,7 @@ mirror.py already loads fp32 on CPU for its own reason (fp16 matmul raises).
 from __future__ import annotations
 
 import pathlib
+import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 
@@ -31,8 +32,11 @@ def load_model(adapter: str | pathlib.Path | None = None):
     import torch
     from transformers import AutoModelForTokenClassification, AutoTokenizer
 
-    tokenizer = AutoTokenizer.from_pretrained(BASE_MODEL)
-    model = AutoModelForTokenClassification.from_pretrained(BASE_MODEL, dtype=torch.float32)
+    sys.path.insert(0, str(ROOT / "backend"))
+    from primnox2.models import hub
+
+    tokenizer = hub.load(AutoTokenizer, BASE_MODEL)
+    model = hub.load(AutoModelForTokenClassification, BASE_MODEL, dtype=torch.float32)
     if adapter is not None:
         from peft import PeftModel
         model = PeftModel.from_pretrained(model, str(adapter)).merge_and_unload()

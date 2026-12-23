@@ -333,7 +333,7 @@ function Shell() {
   // The newest reply with words in it, for Copy the last reply.
   const lastReply = useRef('');
   lastReply.current = [...chat.state.turns].reverse().find((t) => t.assistantText.trim())?.assistantText ?? '';
-  const { conversations, folders, conversationsLoaded, listError, openError, state, openConversation, newChat } = chat;
+  const { conversations, folders, conversationsLoaded, listError, openError, state, openConversation, newChat, openFirst } = chat;
   /* While Primnox controls another window, this window is a compact panel on
      top of it (ControlPanel); the backend hands the foreground back to it after
      any action that had to take it. */
@@ -504,8 +504,8 @@ function Shell() {
     openedInitial.current = true;
     const linked = IS_WEB && openedAt?.chat ? conversations.find((c) => c.id === openedAt?.chat && !c.incognito) : undefined;
     // A failure is held in openError and shown with a retry, not thrown here.
-    (linked ? openConversation(linked.id) : newChat()).catch(() => undefined);
-  }, [conversationsLoaded, conversations, openConversation, newChat]);
+    openFirst(linked?.id).catch(() => undefined);
+  }, [conversationsLoaded, conversations, openFirst]);
 
   // Clicking Study while already in it goes back to the Study home.
   const [studyHome, setStudyHome] = useState(0);

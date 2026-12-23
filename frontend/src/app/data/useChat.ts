@@ -128,11 +128,23 @@ export function useChat() {
       setOpenError(null);
       if (folderId) await api.updateConversation(c.id, { folder_id: folderId });
       await refreshList();
+      if (mine !== openSeq.current) return c.id as string;   // a chat was picked meanwhile: this one waits in the list
       setState((s) => ({ ...s, id: c.id, turns: [], incognito, gone: false, memoryOff: false }));
       socketRef.current?.resubscribe([c.id]);
       return c.id as string;
     },
     [refreshList, openConversation, endIncognitoIfLeaving],
+  );
+
+  /* What the app opens by itself as it starts: the chat its address names, or a new one. It
+     waits for the list, and New chat pressed before that was taken back when the list came
+     and the last chat opened over it (2 of 9 runs of qa/web/monkey.spec.ts, 2026-12-23). */
+  const openFirst = useCallback(
+    async (id?: string) => {
+      if (openSeq.current > 0) return;
+      await (id ? openConversation(id) : newChat());
+    },
+    [openConversation, newChat],
   );
 
   /* Throws on failure so the composer can hand the words (and attachments)
@@ -323,6 +335,7 @@ export function useChat() {
     state,
     openConversation,
     newChat,
+    openFirst,
     sendMessage,
     setMemoryOff,
     cancelTurn,

@@ -81,6 +81,22 @@ def test_older_turns_are_summarised_the_recent_ones_stay_whole(cid):
     assert "[Turn 10]" not in m.asked[0], "the newest turns are not summarised"
 
 
+@pytest.mark.parametrize("budget, tokens", [(4000, 900), (100_000, 2000), (786_432, 4000)])
+def test_a_bigger_model_gets_a_longer_summary(cid, budget, tokens):
+    # 900 tokens for every model made 390,000 tokens of chat one page.
+    seed(cid, 6, size=budget)
+    room = []
+
+    def model(messages, schema, max_tokens, **kw):
+        room.append((max_tokens, messages[-1]["content"][-60:]))
+        return Reply("It was decided to ship. " * 5000)
+
+    text = compaction.compact(cid, budget, call=model)["text"]
+    assert room[0][0] == tokens and f"in at most {tokens * 6 // 10} words." in room[0][1]
+    # A model that writes on regardless is cut at the end of a sentence.
+    assert tokens * 6 < len(text) <= tokens * 20 // 3 and text.endswith("ship.")
+
+
 def test_rolling_the_next_call_reads_the_summary_not_the_old_turns(cid):
     seed(cid, 10)
     first = compaction.compact(cid, 4000, call=Model("FIRST"))
