@@ -174,6 +174,8 @@ class ContextBundle:
     retrieved: list[str] = field(default_factory=list)   # which sources fired
     # Turns sent as the running summary instead of whole (context/compaction.py).
     summarized_turns: int = 0
+    # The earlier messages as they are sent, (message id, text), for privacy/kept.py.
+    earlier: list[tuple[str, str]] = field(default_factory=list)
 
     def to_dict(self) -> dict:
         return {
@@ -253,7 +255,7 @@ def _history_rows(conversation_id: str, history_limit: int) -> list[dict]:
     ).fetchall()])
     skip = f" AND t.id NOT IN ({','.join('?' * len(gone))})" if gone else ""
     rows = [dict(r) for r in db.connect().execute(
-        "SELECT m.role, m.text, t.seq_in_conversation, t.id AS turn_id"
+        "SELECT m.id AS message_id, m.role, m.text, t.seq_in_conversation, t.id AS turn_id"
         "  FROM messages m JOIN turns t ON t.id = m.turn_id"
         " WHERE t.conversation_id = ? AND t.status IN ('completed','cancelled')"
         "   AND EXISTS (SELECT 1 FROM messages a"
@@ -467,7 +469,7 @@ def build(
             text, _ = _fit_prompt(text, room)
             cost = estimate_tokens(text)
             cut_turn = r["seq_in_conversation"]
-        selected.append({"role": r["role"], "content": text, "seq": r["seq_in_conversation"]})
+        selected.append({"role": r["role"], "content": text, "seq": r["seq_in_conversation"], "id": r.get("message_id")})
         seen_turns.add(r["seq_in_conversation"])
         spent += cost
 
@@ -528,6 +530,7 @@ def build(
     if summary_block:
         messages.append({"role": "system", "content": summary_block})
     messages.extend({"role": m["role"], "content": m["content"]} for m in selected)
+    bundle.earlier = [(m["id"], m["content"]) for m in selected if m["id"]]
     messages.append({"role": "user", "content": user_text,
                      **({"images": pictures} if pictures else {})})
 

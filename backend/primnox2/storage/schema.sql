@@ -748,6 +748,16 @@ CREATE TABLE IF NOT EXISTS conversation_summaries (
     created_at      INTEGER NOT NULL
 );
 
+-- What the Privacy Mirror knows of a message, so it isn't read again after a
+-- restart (privacy/kept.py). `of` is a hash of the text it is about: a message
+-- that changed is read anew. Places and labels only, never the words.
+CREATE TABLE IF NOT EXISTS message_reads (
+    message_id  TEXT    PRIMARY KEY REFERENCES messages(id) ON DELETE CASCADE,
+    of          TEXT    NOT NULL,
+    by          TEXT    NOT NULL,   -- 'host', or the rules it was read with
+    finds       TEXT    NOT NULL    -- JSON: [[start, end, label], …]
+);
+
 CREATE TABLE IF NOT EXISTS drafts (
     conversation_id TEXT    PRIMARY KEY REFERENCES conversations(id) ON DELETE CASCADE,
     text            TEXT    NOT NULL,

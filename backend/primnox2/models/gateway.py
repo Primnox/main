@@ -1987,6 +1987,8 @@ def stream_completion(messages: list[dict], usage: dict | None = None,
     from ..settings import service as settings_service
     thinking = settings_service.get("model.thinking_enabled", "off") == "on"
 
+    if (own := _this_reply.get()) is not None:
+        own.by_host = False             # until this request has ended well
     policy = failures.FailoverPolicy(max_attempts=_failover_attempts())
     lockout = health.Lockout.resolve()
     attempts: list[dict] = []
@@ -2185,8 +2187,11 @@ def stream_completion(messages: list[dict], usage: dict | None = None,
             said.append(tok)
             yield tok
         if not cand.is_local and sess is not None:
-            from ..privacy.mirror import written_by_hosted_model
-            written_by_hosted_model("".join(said))
+            from ..privacy.mirror import standing_in, written_by_hosted_model
+            hidden = {e["original"]: e["label"] for e in sess.mapping}
+            written_by_hosted_model("".join(said), standing_in("".join(said), hidden))
+            if (own := _this_reply.get()) is not None:
+                own.by_host, own.hidden = True, hidden
         log.debug("turn complete in %.1fs via %s",
                   time.time() - turn_started, cand.label)
         return

@@ -22,6 +22,7 @@ from contextlib import nullcontext
 from ..chat import ephemeral, titles, turns
 from ..ids import JOB, new_id
 from ..models import gateway, local_slots, spend
+from ..privacy import kept as mirror_kept
 from ..privacy.mirror import OwnWords
 from ..skills import loader as skills
 from ..tools import ahead, native_calls, observations
@@ -449,6 +450,8 @@ class Scheduler:
                                turn_id=turn_id, extra_system=preamble,
                                model_profile=payload.get("model_profile"))
         messages = list(bundle.messages)
+        if not incognito:
+            mirror_kept.put_back(bundle.earlier)
         try:
             from ..models import gateway as _gw
             _window_source = _gw.context_window_info(*context.provider_for(payload.get("model_profile")))[1]
@@ -557,6 +560,7 @@ class Scheduler:
         max_steps = tools.max_tool_steps(in_code, _model_for(payload.get("model_profile")))
         # What the model writes in this reply, and in no other (privacy/mirror.py).
         own_words = OwnWords()
+        hosted_prose: set[str] = set()      # what of step_prose a hosted model wrote (privacy/kept.py)
 
         # One ledger per turn. It holds counters and the decisions already
         # taken, never the message list — so it cannot edit what has been
@@ -622,6 +626,8 @@ class Scheduler:
                 return
             raw_total.append(reply)
             step_prose.append("".join(visible_total[shown_before:]))
+            if own_words.by_host:
+                hosted_prose.add(step_prose[-1])
 
             # A tool call about to be dispatched can rehydrate against exactly
             # what THIS step scrubbed — never a previous step's or a foreign
@@ -1264,6 +1270,8 @@ class Scheduler:
                 return
             raw_total.append(reply)
             step_prose.append("".join(visible_total[shown_before_wrap:]))
+            if own_words.by_host:
+                hosted_prose.add(step_prose[-1])
 
         if ledger.compacted:
             _routing_log.debug("turn %s compacted %s (%d stored but sent whole)",
@@ -1393,6 +1401,10 @@ class Scheduler:
         if (why := totals.pop("cut_off_why", None)):
             turns.add_notice(turn_id, "reply_cut_off", why)
         turns.complete(turn_id, final, usage=totals)
+        if not incognito:
+            mirror_kept.keep(bundle.earlier)
+            if _final_prose(step_prose) in hosted_prose:
+                mirror_kept.by_a_hosted_model(turn_id, final, own_words.hidden)
         # The reply is finished; checking it happens in the background and never
         # holds the turn up (cognition/drift.py).
         drift.schedule_chat_turn(conversation_id, turn_id, payload["text"], final,
@@ -1971,6 +1983,11 @@ def _result_fingerprint(result: dict, earlier: "dict | None") -> str:
     text = _READS_IN_A_ROW.sub("", summary) + "\n" + (result.get("output") or "")
     text = _SAME_AS_READ.sub("", text)
     return hashlib.sha256(text.encode("utf-8", "replace")).hexdigest()
+
+
+def _final_prose(step_prose: list[str]) -> str:
+    """The step the closing reply is made from, as it was written."""
+    return next((prose for prose in reversed(step_prose) if _strip_breadcrumbs(prose).strip()), "")
 
 
 def _final_reply(step_prose: list[str]) -> str:

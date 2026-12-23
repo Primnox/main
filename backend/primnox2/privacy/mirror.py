@@ -1042,6 +1042,35 @@ _read: "OrderedDict[bytes, list[dict]]" = OrderedDict()
 _read_by: object = None
 
 
+# How details are found: the model and the rules around it. What is kept of a message
+# (privacy/kept.py) goes by it, so a change to the rules is a new name here, and everything
+# is read again once. tests/test_privacy_kept.py fails until that is done.
+RULES = "2026-12-23"
+# What was found in earlier messages before this start of Primnox, by hash.
+_from_before: "OrderedDict[bytes, list[dict]]" = OrderedDict()
+
+
+def text_hash(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8", "surrogatepass")).hexdigest()
+
+
+def remember(text: str, finds: list) -> None:
+    """`finds` ([start, end, label]) were found in `text` by these same rules, in an earlier run."""
+    with _found_lock:
+        _from_before[bytes.fromhex(text_hash(text))] = [
+            {"start": s, "end": e, "label": label, "text": text[s:e]} for s, e, label in finds]
+        while len(_from_before) > _FOUND_MOST:
+            _from_before.popitem(last=False)
+
+
+def found_in(text: str) -> "list | None":
+    """What a whole reading of `text` found, as `remember` takes it. None when there has been none."""
+    key = bytes.fromhex(text_hash(text))
+    with _found_lock:
+        spans = _found.get(key)
+    return None if spans is None else [[s["start"], s["end"], s["label"]] for s in spans]
+
+
 def _entities_of(pieces: list[str], batch_size: int) -> list[list[dict]]:
     """The model's entities for each of `pieces`, in order; only new ones are run.
 
@@ -1085,6 +1114,8 @@ def _spans_of(text: str) -> list[dict]:
         if key in _found:
             _found.move_to_end(key)
             return [dict(s) for s in _found[key]]
+        if key in _from_before:
+            return [dict(s) for s in _from_before[key]]
     trouble: list[str] = []
     spans = _detect_spans(text, trouble)
     # A scan the model missed part of is done again next time, not remembered.
@@ -1906,7 +1937,9 @@ def _pieces_of(words: str, text: str) -> list[tuple[int, int, int]]:
 # model that finds personal details: every word of them was either its own or a value Primnox put in for
 # a placeholder, and those are known exactly. Reading them again, beside each new tool result, was 13.3 of
 # the 13.8 seconds of Primnox's own time in three Code requests (2026-12-22).
-_written_by_host: "OrderedDict[bytes, None]" = OrderedDict()
+# With each, the details that stand in it ([start, end, label]): the message one came from may no longer
+# be sent, and then nothing else in the request says that "Priya" is a name.
+_written_by_host: "OrderedDict[bytes, list]" = OrderedDict()
 _WRITTEN_MOST = 4096
 
 
@@ -1914,11 +1947,20 @@ def _hash(text: str) -> bytes:
     return hashlib.sha256(text.encode("utf-8", "surrogatepass")).digest()
 
 
-def written_by_hosted_model(text: str) -> None:
+def standing_in(text: str, hidden: "dict[str, str]") -> list:
+    """Where the first of each of `hidden` (detail: label) stands in `text`, as a word of its own."""
+    found = []
+    for original, label in hidden.items():
+        if original in text and (m := next(_whole_occurrences(text, original), None)):
+            found.append([m.start(), m.end(), label])
+    return found
+
+
+def written_by_hosted_model(text: str, finds: "list | None" = None) -> None:
     """`text` is a whole reply as it came from a model off this computer. Never a local one's: what it
     wrote was made from the real values, and may hold some that nothing else in the chat does."""
     with _found_lock:
-        _written_by_host[_hash(text)] = None
+        _written_by_host[_hash(text)] = finds or _written_by_host.get(_hash(text)) or []
         while len(_written_by_host) > _WRITTEN_MOST:
             _written_by_host.popitem(last=False)
 
@@ -2027,9 +2069,11 @@ class ScrubSession:
         placeholders, and the patterns (keys, numbers, addresses) looked for; any other is read like
         everything else."""
         with _found_lock:
-            known = _hash(text) in _written_by_host
-        if not known:
+            known = _written_by_host.get(_hash(text))
+        if known is None:
             return self.scrub(text)
+        for start, end, label in known:
+            self._placeholder_for(text[start:end], label)
         for original in sorted(self._to_placeholder, key=len, reverse=True):
             if original in text:
                 # Whole words, as when they were found: "Al" is not in "Also".
@@ -2102,6 +2146,9 @@ class OwnWords:
     """
 
     def __init__(self) -> None:
+        # Whether what was written last came whole from a hosted model that saw stand-ins.
+        self.by_host = False
+        self.hidden: dict[str, str] = {}      # and what was hidden from it: detail, label
         self._said: dict[bytes, tuple[str, dict[str, tuple[str, str]]]] = {}
 
     @staticmethod
