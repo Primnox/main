@@ -11,7 +11,7 @@ from __future__ import annotations
 from datetime import timedelta
 
 from ..tools.registry import LOW, MEDIUM, ToolContext, ToolSpec, register
-from . import rules, service
+from . import doing, rules, service
 
 
 def _fmt(event: dict, *, full: bool = False) -> str:
@@ -27,7 +27,7 @@ def _fmt(event: dict, *, full: bool = False) -> str:
     source = "Primnox" if event["source"] == "local" else f"Google · {event.get('calendar')}, read-only"
     extra = "".join(f"\n    {k}: {event[k]}" for k in ("location", "notes") if event.get(k))
     said = rules.describe(event, full=full) if event["source"] == "local" else ""
-    also = f"\n    {said}" if said else ""
+    also = (f"\n    {said}" if said else "") + (f"\n    Primnox does this then: {event['ask']}" if event.get("ask") else "")
     return f"- [{event['id']}] {when} · {event['title']} ({source}){also}{extra}"
 
 
@@ -150,6 +150,88 @@ register(ToolSpec(
         "location": {"type": "string", "required": False},
         "notes": {"type": "string", "required": False},
         **RULE_PARAMETERS,
+    },
+))
+
+
+def _task_when(args: dict) -> "tuple[dict, str]":
+    """The arguments of a scheduled task as service.create takes them, and its times in words."""
+    prompt = str(args.get("prompt") or "").strip()
+    if not prompt:
+        raise service.EventError("Say what Primnox is to do then, in prompt.")
+    said = str(args.get("start") or "").strip()
+    start = service.parse(said, field="start")
+    if start is None:
+        raise service.EventError("Say when, in start.")
+    if len(said) == 10 and said[4:5] == "-":
+        raise service.EventError("Say what time of day too, in start: 2026-09-15T08:00.")
+    try:
+        repeat = rules.clean_repeat(args.get("repeat"))
+        doing.clean(prompt)
+    except (rules.RuleError, doing.AskError) as exc:
+        raise service.EventError(str(exc)) from None
+    if not repeat and start < service.local_now():
+        raise service.EventError("That time is already past.")
+    until = service.parse(args.get("repeat_until"), field="repeat_until") if repeat else None
+    words = start.strftime("%A %d %B at %H:%M") if not repeat else (
+        f"{rules.REPEATS[repeat]} at {start.strftime('%H:%M')}, from {start.strftime('%A %d %B')}"
+        + (f" until {until.strftime('%A %d %B')}" if until else ""))
+    title = str(args.get("title") or "").strip() or " ".join(prompt.split())[:60]
+    # A length of nothing would hide it in the day; a quarter of an hour is about what it takes.
+    return {"title": title, "start": start.isoformat(), "end": (start + timedelta(minutes=15)).isoformat(), "ask": prompt,
+            "repeat": repeat or "never", "repeat_until": args.get("repeat_until") if repeat else None}, words
+
+
+def _task_check(args: dict, ctx: ToolContext) -> "str | None":
+    from ..coding import sessions
+
+    if sessions.folder_for(ctx.conversation_id) is not None:
+        return "This is a Code session: use code_schedule here."
+    try:
+        _task_when(args)
+    except service.EventError as exc:
+        return f"{exc} Nothing was scheduled."
+    return None
+
+
+def _task(args: dict, ctx: ToolContext) -> dict:
+    try:
+        made, words = _task_when(args)
+        event = service.create(made.pop("title"), made.pop("start"), made.pop("end"), ask_in=ctx.conversation_id,
+                               origin_turn_id=ctx.turn_id, **made)
+    except service.EventError as exc:
+        return {"status": "error", "summary": str(exc), "output": f"{exc} Nothing was scheduled."}
+    return {"status": "success", "summary": f"scheduled {event['title']}",
+            "output": f"Scheduled, {words}:\n{_fmt(event)}\nIt runs in this chat while Primnox is open on this computer. If "
+                      "Primnox is closed then, it runs once when it next opens. It is in the calendar, where the user can "
+                      "change or stop it. Don't do the task now unless they asked for that too."}
+
+
+def _task_prompt(args: dict) -> str:
+    try:
+        made, words = _task_when(args)
+    except service.EventError as exc:
+        return str(exc)
+    return (f"Have Primnox do this by itself, {words}?\n\n“{made['ask']}”\n\nIt runs in this chat while Primnox is open, "
+            "and uses your model each time. You can stop it in the calendar.")
+
+
+register(ToolSpec(
+    name="schedule_task", danger=MEDIUM, persistent=True, handler=_task, prompt=_task_prompt,
+    # What it writes is sent later as the person's own words, so nothing but the person puts it there.
+    always_ask=True, precheck=_task_check,
+    description=("Have Primnox do something by itself later, once or again and again, and answer in this chat then: \"every "
+                 "morning at 8 tell me the news\", \"on Friday check whether the tickets are out\". The user approves it "
+                 "first. It is kept in the calendar: calendar_events lists it, calendar_update moves it, calendar_delete "
+                 "stops it. For something the user does themselves, use calendar_add."),
+    parameters={
+        "prompt": {"type": "string", "required": True,
+                   "description": ("What to do then, whole, as the user would ask it at that moment and without the timing: "
+                                   "\"What is in the news this morning? Five lines, with links.\"")},
+        "start": {"type": "string", "required": True, "description": "The first time, like calendar_add's start, with a time of day."},
+        "title": {"type": "string", "required": False, "description": "Two or three words for the calendar, like \"Morning news\"."},
+        "repeat": RULE_PARAMETERS["repeat"],
+        "repeat_until": RULE_PARAMETERS["repeat_until"],
     },
 ))
 

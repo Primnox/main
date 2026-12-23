@@ -76,6 +76,7 @@ const T: Record<string, Info> = {
   calendar_events: { area: 'Calendar', label: 'Read your calendar', about: 'Lists events in a date range, including Google Calendar if connected.' },
   calendar_add: { area: 'Calendar', label: 'Add an event', about: 'Adds an event to the Primnox calendar.' },
   calendar_update: { area: 'Calendar', label: 'Change an event', about: 'Moves or edits an event in the Primnox calendar.' },
+  schedule_task: { area: 'Calendar', label: 'Do something later', about: 'Has Primnox do something by itself at a time, once or every day. It always asks you first.' },
   calendar_delete: { area: 'Calendar', label: 'Delete an event', about: 'Deletes a Primnox calendar event, after asking you.' },
 
   github_search: { area: 'Connected apps', label: 'Search GitHub', about: 'Finds repositories, issues, pull requests and code.' },

@@ -22,7 +22,7 @@ from datetime import date, datetime, timedelta
 
 from ..ids import new_id
 from ..storage import db
-from . import rules
+from . import doing, rules
 
 log = logging.getLogger("primnox2.agenda")
 
@@ -197,6 +197,7 @@ def to_dict(row, rule: dict | None = None, start_ms: int | None = None) -> dict:
         "end": last_day(_ms(end)).isoformat() if all_day else end.isoformat(timespec="minutes"),
         "all_day": all_day, "location": r["location"], "notes": r["notes"],
         "remind_minutes": None if before == rules.NEVER else before,
+        "ask": (rule or {}).get("ask"),
         "repeat": repeat, "repeat_until": last_day(until).isoformat() if repeat and until else None,
         "created_at": r["created_at"], "updated_at": r["updated_at"],
     }
@@ -240,9 +241,25 @@ def _rule_changes(given: dict) -> dict:
     return out
 
 
+def _prompt(ask) -> str | None:
+    try:
+        return doing.clean(ask)
+    except doing.AskError as exc:
+        raise EventError(str(exc)) from None
+
+
+def _ask(c, event_id: str, prompt: str | None, chat: str | None, now: int) -> None:
+    try:
+        doing.save(c, event_id, prompt, chat, now)
+    except doing.AskError as exc:
+        raise EventError(str(exc)) from None
+
+
 def create(title: str, start, end=None, *, all_day: bool = False, location: str | None = None,
-           notes: str | None = None, origin_turn_id: str | None = None, **more) -> dict:
-    """`more`: remind_minutes, repeat and repeat_until (rules.py)."""
+           notes: str | None = None, origin_turn_id: str | None = None, ask: str | None = None,
+           ask_in: str | None = None, **more) -> dict:
+    """`more`: remind_minutes, repeat and repeat_until (rules.py). `ask`: what Primnox does by itself then, in the
+    chat `ask_in` (doing.py); only from the person, or a tool that asked them."""
     title = (title or "").strip()
     if not title:
         raise EventError("An event needs a title.")
@@ -252,7 +269,9 @@ def create(title: str, start, end=None, *, all_day: bool = False, location: str 
     if not all_day and isinstance(start, str) and len(start.strip()) == 10 and end in (None, ""):
         all_day = True
     starts, ends = _span(begin, parse(end, field="end"), all_day)
-    changes = _rule_changes(more)
+    changes, prompt = _rule_changes(more), _prompt(ask)
+    if prompt and "remind_minutes" not in changes:
+        changes["remind_minutes"] = rules.NEVER          # it says when it is ready
     if changes.get("repeat_until") is not None and changes["repeat_until"] <= starts:
         raise EventError("The last day it repeats is before the event itself.")
     eid, ts = new_id(EVT), now_ms()
@@ -264,6 +283,8 @@ def create(title: str, start, end=None, *, all_day: bool = False, location: str 
              origin_turn_id, ts, ts),
         )
         rules.save(c, dict(c.execute("SELECT * FROM calendar_events WHERE id=?", (eid,)).fetchone()), ts, **changes)
+        if prompt:
+            _ask(c, eid, prompt, ask_in, ts)
     return get(eid) or {}
 
 
@@ -329,6 +350,9 @@ def update(event_id: str, *, all: bool = False, **changes) -> dict:
         # A new name is no reason to be reminded again of something already said.
         if said or was != (row["starts_at"], row["ends_at"], all_day):
             rules.save(c, row, row["updated_at"], **said)
+            doing.moved(c, row["id"], row["updated_at"])
+        if changes.get("ask") is not None and _prompt(changes["ask"]) != (rule or {}).get("ask"):
+            _ask(c, row["id"], _prompt(changes["ask"]), None, row["updated_at"])
     return get(row["id"]) or {}
 
 
@@ -352,6 +376,8 @@ def _update_one(row: dict, rule: dict, occurrence: int, changes: dict) -> dict:
         merged["end"] = (parse(changes["start"], field="start") + length).isoformat()
     if changes.get("remind_minutes") in (None, "") and now["remind_minutes"] is None:
         merged["remind_minutes"] = rules.NEVER
+    merged["ask"] = changes["ask"] if changes.get("ask") is not None else now["ask"]
+    merged["ask_in"] = rule.get("ask_in")
     made = create(merged.pop("title"), merged.pop("start"), merged.pop("end"), all_day=bool(merged.pop("all_day")), **merged)
     with db.tx() as c:
         _skip(c, row, rule, occurrence)
@@ -366,6 +392,7 @@ def delete(event_id: str, *, all: bool = False) -> dict:
         if occurrence is not None and not all:
             _skip(c, row, rule, occurrence)
         else:
+            c.execute("DELETE FROM calendar_asks WHERE event_id=?", (row["id"],))
             c.execute("DELETE FROM calendar_rules WHERE event_id=?", (row["id"],))
             c.execute("DELETE FROM calendar_events WHERE id=?", (row["id"],))
     return event
@@ -375,8 +402,8 @@ def in_range(start: datetime, end: datetime, query: str | None = None) -> list[d
     begin, finish = _ms(start), _ms(end)
     events: list[dict] = []
     for r in db.connect().execute(
-        "SELECT e.*, r.remind_minutes, r.repeat, r.repeat_until, r.skips FROM calendar_events e"
-        " LEFT JOIN calendar_rules r ON r.event_id=e.id WHERE e.starts_at < ? AND"
+        "SELECT e.*, r.remind_minutes, r.repeat, r.repeat_until, r.skips, a.prompt AS ask FROM calendar_events e"
+        " LEFT JOIN calendar_rules r ON r.event_id=e.id LEFT JOIN calendar_asks a ON a.event_id=e.id WHERE e.starts_at < ? AND"
         " (e.ends_at > ? OR (r.repeat IS NOT NULL AND (r.repeat_until IS NULL OR r.repeat_until > ?)))"
         " ORDER BY e.starts_at", (finish, begin, begin - 366 * rules.DAY),
     ).fetchall():
@@ -418,10 +445,11 @@ def reminders() -> dict:
     from ..settings import tunables
 
     now = now_ms()
+    ready = doing.ready()
     if not tunables.get("calendar.reminders"):
-        return {"now": now, "next": None, "due": []}
+        return {"now": now, "next": None, "due": [], "ready": ready}
     said, following = rules.due(now)
-    return {"now": now, "next": following,
+    return {"now": now, "next": following, "ready": ready,
             "due": [{**to_dict(row, rule, rule["alert_for"]), "for": rule["alert_for"]} for row, rule in said]}
 
 

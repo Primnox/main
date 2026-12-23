@@ -87,6 +87,7 @@ TOOLS = {
     "Calendar": {
         "calendar_events": "Lists events, Google Calendar's too when it is connected",
         "calendar_add": "Adds an event or a reminder, once or repeating",
+        "schedule_task": "Does something by itself later, once or every day",
         "calendar_update": "Changes one, or every one of an event that repeats",
         "calendar_delete": "Deletes one, or every one of an event that repeats",
     },

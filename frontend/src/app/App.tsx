@@ -748,7 +748,14 @@ function Shell() {
     <div className={styles.frame}>
       <NoticeHost />
       <WellbeingReminder />
-      {!IS_WEB && <EventReminder onOpenCalendar={() => navigate('calendar')} />}
+      {!IS_WEB && (
+        <EventReminder
+          onOpenCalendar={() => navigate('calendar')}
+          onOpenChat={goToConversation}
+          openChat={activeView === 'chats' && !settingsOpen ? state.id : null}
+          onReady={() => void chat.refreshList().catch(() => undefined)}
+        />
+      )}
       {IS_REMOTE && <RemoteBar />}
       {IS_WEB && <SavingNotice />}
       {IS_WEB && (

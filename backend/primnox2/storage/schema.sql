@@ -1162,3 +1162,13 @@ CREATE TABLE IF NOT EXISTS calendar_rules (
     skips          TEXT NOT NULL DEFAULT '[]'     -- days ("2026-12-30") taken out of the series
 );
 CREATE INDEX IF NOT EXISTS idx_calendar_rules_alert ON calendar_rules(alert_at) WHERE alert_at IS NOT NULL;
+
+-- What Primnox does by itself when an event of its calendar comes (agenda/doing.py).
+CREATE TABLE IF NOT EXISTS calendar_asks (
+    event_id        TEXT PRIMARY KEY REFERENCES calendar_events(id) ON DELETE CASCADE,
+    prompt          TEXT    NOT NULL,
+    conversation_id TEXT,                         -- no FK: a deleted chat is replaced at the next run
+    done_for        INTEGER NOT NULL,             -- the last start that was acted on
+    turn_id         TEXT,                         -- its request, and whether the person was told how it went
+    told            TEXT
+);

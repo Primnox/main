@@ -117,6 +117,10 @@ const useStyles = makeStyles({
   /* The only one that day has the room to be read whole. */
   chipAlone: { whiteSpace: 'normal', overflowWrap: 'anywhere', display: '-webkit-box', WebkitBoxOrient: 'vertical', WebkitLineClamp: 3 },
   chipTime: { display: 'none', '@container pnx-day (min-width: 150px)': { display: 'inline', fontWeight: tokens.fontWeightRegular, marginRight: '6px' } },
+  /* Every day of the month says the same: one line, and quieter than what is on that day alone. */
+  chipDaily: { backgroundColor: 'color-mix(in srgb, #E0A85C 26%, transparent)', color: tokens.colorNeutralForeground1, ':hover': { backgroundColor: 'color-mix(in srgb, #E0A85C 40%, transparent)' } },
+  chipDailyAsk: { backgroundColor: 'color-mix(in srgb, #3FB8AE 26%, transparent)', ':hover': { backgroundColor: 'color-mix(in srgb, #3FB8AE 40%, transparent)' } },
+  chipAsk: { backgroundColor: '#3FB8AE', ':hover': { backgroundColor: '#5CCBC1' } },
   chipGoogle: { backgroundColor: '#8E95E1', ':hover': { backgroundColor: '#A5AAEA' } },
   more: { fontSize: '13px', color: tokens.colorNeutralForeground3, paddingLeft: tokens.spacingHorizontalXS },
   side: {
@@ -172,6 +176,8 @@ const useStyles = makeStyles({
     color: INK,
     ':hover': { backgroundColor: '#EBBB78' },
   },
+  itemNextAsk: { backgroundColor: '#3FB8AE', ':hover': { backgroundColor: '#5CCBC1' } },
+  itemAsk: { fontSize: '15px', lineHeight: '20px', display: '-webkit-box', WebkitBoxOrient: 'vertical', WebkitLineClamp: 3, overflow: 'hidden', overflowWrap: 'anywhere' },
   itemOver: { opacity: 0.6 },
   itemTime: { fontSize: '24px', lineHeight: '28px', fontWeight: tokens.fontWeightBold, letterSpacing: '-0.035em', fontVariantNumeric: 'tabular-nums' },
   itemTimeNext: { fontSize: '40px', lineHeight: '42px' },
@@ -240,6 +246,8 @@ export function reminderChoices(allDay: boolean, has: number): [number, string][
   const said = has % 1440 === 0 ? `${has / 1440} days before` : has % 60 === 0 ? `${has / 60} hours before` : `${has} minutes before`;
   return [...usual.slice(0, -1), [has, said] as [number, string], usual[usual.length - 1]].sort((a, b) => (a[0] === NONE ? 1 : b[0] === NONE ? -1 : a[0] - b[0]));
 }
+
+const daily = (e: CalendarEvent) => e.repeat === 'daily' || e.repeat === 'weekdays';
 
 /** How far off it is, in words: "In 40 minutes", "In 2 hr 30 min", "Now". */
 export function soon(start: number, now: number): string {
@@ -391,7 +399,7 @@ export function CalendarView({ onConnectGoogle }: { onConnectGoogle?: () => void
                   <button
                     key={e.id}
                     type="button"
-                    className={mergeClasses(styles.chip, list.length === 1 && !stacked && styles.chipAlone, e.source === 'google' && styles.chipGoogle)}
+                    className={mergeClasses(styles.chip, list.length === 1 && !stacked && !daily(e) && styles.chipAlone, e.source === 'google' && styles.chipGoogle, !!e.ask && styles.chipAsk, daily(e) && styles.chipDaily, daily(e) && !!e.ask && styles.chipDailyAsk)}
                     title={`${e.title} · ${describeWhen(e)}`}
                     onClick={(ev) => {
                       ev.stopPropagation();
@@ -434,15 +442,16 @@ export function CalendarView({ onConnectGoogle }: { onConnectGoogle?: () => void
             <button
               key={e.id}
               type="button"
-              className={mergeClasses(styles.item, next && styles.itemNext, end <= now && styles.itemOver)}
+              className={mergeClasses(styles.item, next && styles.itemNext, next && !!e.ask && styles.itemNextAsk, end <= now && styles.itemOver)}
               onClick={() => setEditing({ event: e, day: selected })}
             >
               <span className={mergeClasses(styles.itemTime, next && styles.itemTimeNext)}>{e.all_day ? 'All day' : timeFmt.format(parseWhen(e.start))}</span>
               <span className={styles.itemName}>{e.title}</span>
+              {e.ask && <span className={styles.itemAsk}>Primnox does this: “{e.ask}”</span>}
               <span className={styles.itemMeta}>
                 {[
                   end <= now ? 'Done' : next ? soon(start, now) : '',
-                  end <= now && !e.all_day ? '' : e.all_day ? (dateKey(parseWhen(e.start)) === dateKey(parseWhen(e.end)) ? '' : describeWhen(e)) : `Until ${timeFmt.format(parseWhen(e.end))}`,
+                  end <= now && !e.all_day ? '' : e.all_day ? (dateKey(parseWhen(e.start)) === dateKey(parseWhen(e.end)) ? '' : describeWhen(e)) : e.ask ? '' : `Until ${timeFmt.format(parseWhen(e.end))}`,
                   e.source === 'google' ? `Google, ${e.calendar}` : '',
                   e.repeat ? REPEATS.find(([r]) => r === e.repeat)?.[1] : '',
                 ].filter(Boolean).join(' · ')}
@@ -496,6 +505,7 @@ function EventDialog({
   const [notes, setNotes] = useState(event?.notes ?? '');
   const [repeat, setRepeat] = useState<Repeat | 'never'>(event?.repeat ?? 'never');
   const [until, setUntil] = useState(event?.repeat_until ?? '');
+  const [ask, setAsk] = useState(event?.ask ?? '');
   const [remind, setRemind] = useState<number>(event ? event.remind_minutes ?? NONE : 10);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -505,7 +515,7 @@ function EventDialog({
   const [which, setWhich] = useState<'save' | 'delete' | null>(null);
   /* Closing with edits not saved asks first, so a stray Esc or a click outside
      does not throw away a half-written event. */
-  const fields = JSON.stringify([title, allDay, startDate, startTime, endDate, endTime, location, notes, repeat, until, remind]);
+  const fields = JSON.stringify([title, allDay, startDate, startTime, endDate, endTime, location, notes, repeat, until, remind, ask]);
   const initialFields = useRef(fields);
   const [discarding, setDiscarding] = useState(false);
   const requestClose = () => (fields !== initialFields.current && !busy ? setDiscarding(true) : onClose());
@@ -568,7 +578,9 @@ function EventDialog({
       end: allDay ? endDate : `${endDate}T${endTime}`,
       location,
       notes,
-      remind_minutes: remind,
+      // Something Primnox does says when it is ready; a reminder of it as well would be two pop-ups for one thing.
+      remind_minutes: ask.trim() ? NONE : remind,
+      ask: ask.trim(),
       repeat,
       repeat_until: repeat === 'never' ? '' : until,
       all: all || repeatChanged,
@@ -664,7 +676,7 @@ function EventDialog({
                 )}
               </div>
               <div className={styles.pair}>
-                <Field label="Remind me">
+                {!ask.trim() && <Field label="Remind me">
                   <Dropdown
                     value={reminderChoices(allDay, remind).find(([m]) => m === remind)?.[1]}
                     selectedOptions={[String(remind)]}
@@ -672,7 +684,7 @@ function EventDialog({
                   >
                     {reminderChoices(allDay, remind).map(([m, said]) => <Option key={m} value={String(m)}>{said}</Option>)}
                   </Dropdown>
-                </Field>
+                </Field>}
                 <Field label="Repeats">
                   <Dropdown
                     value={REPEATS.find(([r]) => r === repeat)?.[1]}
@@ -688,6 +700,9 @@ function EventDialog({
                   </Field>
                 )}
               </div>
+              <Field label="Let Primnox do something then" hint={ask.trim() ? 'It runs in a chat while Primnox is open, and uses your model each time.' : undefined}>
+                <Textarea value={ask} onChange={(_, d) => setAsk(d.value)} resize="vertical" rows={2} placeholder="What is in the news this morning? Five lines." />
+              </Field>
               <Field label="Location">
                 <Input value={location} onChange={(_, d) => setLocation(d.value)} />
               </Field>

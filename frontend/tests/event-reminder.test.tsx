@@ -4,7 +4,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { PrimnoxFluentProvider } from '@primnox/ui';
 import { EventReminder, standing } from '../src/app/EventReminder';
 import * as over from '../src/lib/callOver';
-import { api, type EventReminder as Reminder } from '../src/lib/crs';
+import { api, type EventReminder as Reminder, type TaskReady } from '../src/lib/crs';
 
 const NOW = new Date(2026, 11, 23, 15, 50).getTime();
 const MIN = 60_000;
@@ -12,6 +12,7 @@ const one = (title: string, mins = 10, more: Partial<Reminder> = {}): Reminder =
   id: `cal_${title}`, source: 'local', calendar: 'Primnox', title, start: '', end: '', all_day: false, location: null, notes: null, for: NOW + mins * MIN, ...more,
 });
 let due: Reminder[];
+let ready: TaskReady[];
 let settle: ReturnType<typeof vi.spyOn>;
 let chime: ReturnType<typeof vi.spyOn>;
 let callOver: ReturnType<typeof vi.spyOn>;
@@ -25,7 +26,8 @@ const wait = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms));
 beforeEach(() => {
   vi.useFakeTimers({ now: NOW });
   due = [];
-  vi.spyOn(api, 'reminders').mockImplementation(async () => ({ now: Date.now(), next: null, due }));
+  ready = [];
+  vi.spyOn(api, 'reminders').mockImplementation(async () => ({ now: Date.now(), next: null, due, ready }));
   settle = vi.spyOn(api, 'settleReminder').mockImplementation(async (r: Reminder) => { due = due.filter((x) => x.id !== r.id); return { settled: true }; });
   chime = vi.spyOn(over, 'chime').mockImplementation(() => undefined);
   callOver = vi.spyOn(over, 'callOver').mockImplementation(() => undefined);
@@ -112,6 +114,47 @@ describe('a reminder', () => {
     due = [one('Dentist')];
     await wait(16_000);
     expect(screen.getByRole('article')).toBeInTheDocument();
+  });
+});
+
+describe('something the calendar had Primnox do', () => {
+  const news: TaskReady = { event_id: 'cal_n', title: 'Morning news', conversation_id: 'c1', turn_id: 't1', state: 'done', for: NOW };
+  const at = async (open: string | null, onOpenChat = vi.fn(), onReady = vi.fn()) => {
+    vi.spyOn(api, 'settleReady').mockImplementation(async () => { ready = []; return { settled: true }; });
+    render(<PrimnoxFluentProvider><EventReminder openChat={open} onOpenChat={onOpenChat} onReady={onReady} /></PrimnoxFluentProvider>);
+    await act(() => vi.advanceTimersByTimeAsync(1));
+    return { onOpenChat, onReady };
+  };
+
+  it('says it is ready, and opens the chat it is in', async () => {
+    ready = [news];
+    const { onOpenChat, onReady } = await at(null);
+    expect(screen.getByRole('article', { name: 'Morning news: Ready' })).toBeInTheDocument();
+    expect(callOver).toHaveBeenCalledWith('Morning news', 'Ready', expect.any(String));
+    expect(onReady).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Read it' }));
+    expect(onOpenChat).toHaveBeenCalledWith('c1');
+    await wait(20_000);
+    expect(screen.queryByRole('article')).toBeNull();
+    expect(chime).toHaveBeenCalledTimes(1);
+  });
+
+  it('says nothing to someone reading that chat', async () => {
+    vi.spyOn(document, 'hasFocus').mockReturnValue(true);
+    ready = [news];
+    await at('c1');
+    expect(screen.queryByRole('article')).toBeNull();
+    expect(api.settleReady).toHaveBeenCalledWith(news);
+    expect(chime).not.toHaveBeenCalled();
+  });
+
+  it('says so when it failed, or stopped to ask, and can be put off', async () => {
+    ready = [{ ...news, state: 'failed' }, { ...news, turn_id: 't2', title: 'Tickets', state: 'waiting' }];
+    const { onOpenChat } = await at('elsewhere');
+    expect(screen.getByRole('article', { name: 'Morning news: Couldn’t be done' })).toBeInTheDocument();
+    expect(screen.getByRole('article', { name: 'Tickets: Needs your answer' })).toBeInTheDocument();
+    fireEvent.click(screen.getAllByRole('button', { name: 'Not now' })[0]);
+    expect(onOpenChat).not.toHaveBeenCalled();
   });
 });
 

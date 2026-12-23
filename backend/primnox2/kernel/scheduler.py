@@ -2160,7 +2160,7 @@ _NOT_A_NEW_SAVE = re.compile(
 # check covered reminders; 2.0's covered screens, notes and (above) memory,
 # but not the calendar, so a fake add went through and the event was never
 # there. Believed only when a calendar tool succeeded this turn.
-_AGENDA_ACTIONS = frozenset({"calendar_add", "calendar_update", "calendar_delete"})
+_AGENDA_ACTIONS = frozenset({"calendar_add", "calendar_update", "calendar_delete", "schedule_task"})
 _AGENDA_CLAIM = re.compile(
     r"\b(?:added|put|scheduled|booked|moved|deleted|removed|cancell?ed)\b[^.!?\n]{0,40}"
     r"\b(?:to|on|in|into|from) (?:your|the) calendar\b|"
@@ -2195,6 +2195,12 @@ _ASKED_FOR = (
         r"|\b(?:set|add|make|create|schedule) (?:a |an |my )?(?:reminder|appointment|event|meeting)\b"
         r"|\b(?:put|add) (?:it |this |that )?(?:on|in|to) (?:my |the )?calendar\b",
         re.IGNORECASE)),
+    # "Every morning at 8, tell me the news" was answered with this morning's news, once.
+    ("schedule_task", re.compile(
+        _LEAD + r"(?:every|each) (?:single )?(?:day|morning|evening|night|afternoon|week|month|weekday|"
+        r"(?:mon|tues|wednes|thurs|fri|satur|sun)day)(?: (?:morning|evening|night|afternoon))?"
+        r"(?:,? (?:at|around|by) [\w:.]+(?: ?[ap]\.?m\.?)?)?[,:]? (?:please |can you |could you )?"
+        r"(?:tell|give|send|show|check|look|find|write|summari[sz]e|make|ask|quiz|message|brief|search)\b", re.IGNORECASE)),
     # Adding to a list the person keeps. "make me a list of movie ideas" wants
     # the list in the reply, so making a list is not on its own a request to store one.
     ("create_workspace", re.compile(
@@ -2230,11 +2236,16 @@ def _unmet_request(user_text: str, reply: str, *, incognito: bool, saved_memory:
     reply ends by asking the person something, which is a fair answer to any of them."""
     if incognito or (reply or "").rstrip().endswith("?") or _QUESTION_LEAD.match(user_text or ""):
         return None
-    done = {"remember": saved_memory, "calendar_add": changed_agenda, "create_workspace": changed_document,
+    done = {"remember": saved_memory, "calendar_add": changed_agenda, "schedule_task": changed_agenda, "create_workspace": changed_document,
             "run_python": made_file,
             # A .csv or .xlsx made with Python is a fair answer too.
             "artifact_create": made_sheet or made_file}
+    # What the calendar sent by itself is the doing, not a request to schedule it (agenda/doing.py).
+    from ..agenda import doing
+    by_itself = doing.SENT in (user_text or "")
     for tool, asked in _ASKED_FOR:
+        if by_itself and tool in ("calendar_add", "schedule_task"):
+            continue
         if not done[tool] and asked.search(user_text or "") and get_tool(tool) is not None:
             return tool
     return None

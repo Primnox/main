@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **"Every morning at 8, tell me the news."** A chat can have Primnox do something later, once or again and again. It shows
+  what and when, and schedules it when you say yes; it runs in that chat, and a card says **Ready**. It is an event in the
+  calendar, so it is moved, skipped and stopped like one, and can be started there. It runs while Primnox is open, once if
+  you were away. Only you can put one there: the tool always asks, and nothing else can change its words (`agenda/doing.py`).
+- **Approvals in chats have a heading in words.** It was the tool's own name, `run_python`.
 - **Primnox reminds you.** "Remind me at 6 to call mum" was a silent entry in the calendar, and the reply told you to set a
   phone alarm. A reminder now pops up over whatever is open, with a sound, ten minutes before an event or when you asked,
   and stays until you press **OK** or **Again in 10 minutes**. One that passed while Primnox was closed shows when it opens.

@@ -311,6 +311,12 @@ async def _startup() -> None:
         _code_schedules.ensure_running()
     except Exception as exc:
         print(f"[boot] schedules not started: {exc}")
+    # And what the calendar has Primnox do by itself (agenda/doing.py), the same way.
+    try:
+        from .agenda import doing as _agenda_doing
+        _agenda_doing.ensure_running()
+    except Exception as exc:
+        print(f"[boot] scheduled tasks not started: {exc}")
 
     print(f"[boot] Primnox V2 ({CRS_VERSION}) on 127.0.0.1:{os.getenv('PRIMNOX2_PORT') or 4109} · db={APPDATA / 'primnox.db'}")
 
@@ -338,6 +344,11 @@ async def _shutdown() -> None:
     try:
         from .coding import schedules as _code_schedules
         _code_schedules.stop()
+    except Exception:
+        pass
+    try:
+        from .agenda import doing as _agenda_doing
+        _agenda_doing.stop()
     except Exception:
         pass
     try:

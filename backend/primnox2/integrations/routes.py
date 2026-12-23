@@ -16,7 +16,7 @@ import webbrowser
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import HTMLResponse
 
-from ..agenda import service as agenda
+from ..agenda import doing, service as agenda
 from ..request_body import json_object
 from ..workspaces import service as workspaces
 from . import catalog, google
@@ -129,7 +129,7 @@ async def create_event(request: Request) -> dict:
     try:
         return agenda.create(body.get("title") or "", body.get("start"), body.get("end"),
                              all_day=bool(body.get("all_day")), location=body.get("location"), notes=body.get("notes"),
-                             **{k: body.get(k) for k in ("remind_minutes", "repeat", "repeat_until")})
+                             **{k: body.get(k) for k in ("remind_minutes", "repeat", "repeat_until", "ask")})
     except agenda.EventError as exc:
         _fail(exc)
 
@@ -141,7 +141,7 @@ async def update_event(event_id: str, request: Request) -> dict:
         _fail(IntegrationError("Google Calendar events are read-only in Primnox."), 403)
     try:
         return agenda.update(event_id, all=bool(body.get("all")), **{k: body.get(k) for k in (
-            "title", "start", "end", "all_day", "location", "notes", "remind_minutes", "repeat", "repeat_until")})
+            "title", "start", "end", "all_day", "location", "notes", "remind_minutes", "repeat", "repeat_until", "ask")})
     except agenda.EventError as exc:
         _gone(exc)
         _fail(exc)
@@ -159,7 +159,8 @@ def delete_event(event_id: str, all: bool = False) -> dict:
 
 @router.get("/calendar/reminders")
 def reminders() -> dict:
-    """The reminders to show now, and when the next one is (agenda/rules.py)."""
+    """The reminders to show now, when the next one is (agenda/rules.py), and what Primnox did by itself and hasn't
+    said yet (agenda/doing.py)."""
     return agenda.reminders()
 
 
@@ -172,6 +173,13 @@ async def settle_reminder(event_id: str, request: Request) -> dict:
     except (TypeError, ValueError):
         raise HTTPException(status_code=400, detail="That reminder could not be read. Try again.") from None
     return {"settled": agenda.settle(event_id, start, snooze or None)}
+
+
+@router.post("/calendar/ready/{event_id}")
+async def settle_ready(event_id: str, request: Request) -> dict:
+    """The person knows how a scheduled task went: {"turn": which run, "state": what they were told}."""
+    body = await json_object(request)
+    return {"settled": doing.told(event_id, str(body.get("turn") or ""), str(body.get("state") or ""))}
 
 
 # ── notes ────────────────────────────────────────────────────────────────────

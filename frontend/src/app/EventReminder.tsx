@@ -1,11 +1,12 @@
-/* "Dentist, in 10 minutes": something in the calendar about to start, said over whatever is open.
+/* "Dentist, in 10 minutes": something in the calendar about to start, said over whatever is open. And "Morning news,
+ * ready": something the calendar had Primnox do by itself (agenda/doing.py).
  *
  * It stays until it is answered. One that slides away by itself is missed by whoever had gone to make tea, which is
  * who it is for. What to say and when is the backend's (agenda/rules.py): this only asks, shows, and passes on the
  * answer, so two windows, or a browser using this PC, show the same ones and settle them for each other. */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { makeStyles, tokens, useAnnounce } from '@fluentui/react-components';
-import { api, type EventReminder as Reminder } from '../lib/crs';
+import { makeStyles, mergeClasses, tokens, useAnnounce } from '@fluentui/react-components';
+import { api, type EventReminder as Reminder, type TaskReady } from '../lib/crs';
 import { callOver, chime } from '../lib/callOver';
 import { INK } from './desk/colours';
 
@@ -31,6 +32,8 @@ export function standing(r: Pick<Reminder, 'for' | 'all_day'>, now: number): str
 }
 
 const key = (r: Reminder) => `${r.id} ${r.for}`;
+const readyKey = (t: TaskReady) => `${t.turn_id} ${t.state}`;
+const READY = { done: 'Ready', failed: 'Couldn’t be done', waiting: 'Needs your answer' } as const;
 
 const useStyles = makeStyles({
   /* Under the title bar, out of the way of the box you are typing in. */
@@ -49,6 +52,10 @@ const useStyles = makeStyles({
     animationTimingFunction: 'cubic-bezier(0.23, 1, 0.32, 1)',
     '@media (prefers-reduced-motion: reduce)': { animationName: 'none' },
   },
+  /* What Primnox made is teal on Home; what went wrong is clay. */
+  done: { backgroundColor: '#3FB8AE' },
+  failed: { backgroundColor: '#D9826C' },
+  title: { display: 'block', fontSize: '32px', lineHeight: '35px', fontWeight: tokens.fontWeightBold, letterSpacing: '-0.045em', overflowWrap: 'anywhere' },
   /* A ring coming off a bell: the family's line, faint, behind the words. */
   art: { position: 'absolute', right: '-26px', top: '-26px', width: '170px', height: '170px', pointerEvents: 'none' },
   when: { fontSize: '15px', lineHeight: '20px', fontWeight: tokens.fontWeightSemibold },
@@ -70,10 +77,20 @@ const useStyles = makeStyles({
   more: { padding: '0 20px', fontSize: '15px', color: tokens.colorNeutralForeground2 },
 });
 
-export function EventReminder({ onOpenCalendar }: { onOpenCalendar?: () => void }) {
+export function EventReminder({ onOpenCalendar, onOpenChat, openChat, onReady }: {
+  onOpenCalendar?: () => void;
+  onOpenChat?: (id: string) => void;
+  /** The chat on screen, whose answers need no telling. */
+  openChat?: string | null;
+  /** Something was written in a chat nobody had open, or in a new one. */
+  onReady?: () => void;
+}) {
   const styles = useStyles();
   const [due, setDue] = useState<Reminder[]>([]);
+  const [ready, setReady] = useState<TaskReady[]>([]);
   const [now, setNow] = useState(() => Date.now());
+  const seeing = useRef({ openChat, onReady });
+  seeing.current = { openChat, onReady };
   const { announce } = useAnnounce();
   const said = useRef(new Set<string>());
   // Answered here and not yet heard back: the next look must not put it up again.
@@ -93,6 +110,21 @@ export function EventReminder({ onOpenCalendar }: { onOpenCalendar?: () => void 
         chime();
         callOver(news.length === 1 ? first.title : `${first.title} and ${news.length - 1} more`, line, `event-${key(first)}`);
         announce(`Reminder: ${first.title}. ${line}`, { priority: 1 });
+      }
+      // In front of them already: said there, not here as well.
+      const there = (t: TaskReady) => t.conversation_id === seeing.current.openChat && document.hasFocus();
+      const made = (got.ready ?? []).filter((t) => !answered.current.has(readyKey(t)));
+      made.filter(there).forEach((t) => void api.settleReady(t).catch(() => undefined));
+      const away = made.filter((t) => !there(t));
+      setReady(away);
+      const told = away.filter((t) => !said.current.has(readyKey(t)));
+      if (told.length) {
+        told.forEach((t) => said.current.add(readyKey(t)));
+        const [t] = told;
+        chime();
+        callOver(told.length === 1 ? t.title : `${t.title} and ${told.length - 1} more`, READY[t.state], `task-${t.turn_id}`);
+        announce(`${t.title}: ${READY[t.state]}`);
+        seeing.current.onReady?.();
       }
       return got.next;
     } catch {
@@ -140,7 +172,15 @@ export function EventReminder({ onOpenCalendar }: { onOpenCalendar?: () => void 
     window.setTimeout(() => answered.current.delete(k), 3000);
   };
 
-  if (!due.length) return null;
+  const answerReady = (t: TaskReady, open: boolean) => {
+    const k = readyKey(t);
+    answered.current.add(k);
+    setReady((was) => was.filter((x) => readyKey(x) !== k));
+    if (open) onOpenChat?.(t.conversation_id);
+    api.settleReady(t).then(() => window.setTimeout(() => answered.current.delete(k), 3000), () => answered.current.delete(k));
+  };
+
+  if (!due.length && !ready.length) return null;
   return (
     <section className={styles.host} aria-label="Reminders">
       {due.slice(0, SHOWN).map((r) => (
@@ -158,6 +198,16 @@ export function EventReminder({ onOpenCalendar }: { onOpenCalendar?: () => void 
           <div className={styles.answers}>
             <button type="button" className={styles.ok} onClick={() => void answer(r)}>OK</button>
             <button type="button" className={styles.answer} onClick={() => void answer(r, AGAIN)}>Again in {AGAIN} minutes</button>
+          </div>
+        </article>
+      ))}
+      {ready.slice(0, Math.max(1, SHOWN - due.length)).map((t) => (
+        <article key={readyKey(t)} className={mergeClasses(styles.card, t.state === 'failed' ? styles.failed : styles.done)} aria-label={`${t.title}: ${READY[t.state]}`}>
+          <span className={styles.when}>{READY[t.state]}</span>
+          <span className={styles.title}>{t.title}</span>
+          <div className={styles.answers}>
+            <button type="button" className={styles.ok} onClick={() => answerReady(t, true)}>{t.state === 'done' ? 'Read it' : 'See the chat'}</button>
+            <button type="button" className={styles.answer} onClick={() => answerReady(t, false)}>Not now</button>
           </div>
         </article>
       ))}

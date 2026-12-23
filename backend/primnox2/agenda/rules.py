@@ -80,7 +80,7 @@ def clean_lead(value) -> int | None:
 
 
 # ── when it comes again ──────────────────────────────────────────────────────
-def _local(ms: int) -> datetime:
+def local(ms: int) -> datetime:
     return datetime.fromtimestamp(ms / 1000).astimezone()
 
 
@@ -120,9 +120,9 @@ def starts(row: dict, rule: dict | None, since_ms: int, before_ms: int | None = 
         if row["starts_at"] >= since_ms and (before_ms is None or row["starts_at"] < before_ms):
             yield row["starts_at"]
         return
-    first = _local(row["starts_at"])
+    first = local(row["starts_at"])
     until, skipped = rule.get("repeat_until"), set(json.loads(rule.get("skips") or "[]"))
-    n = _step_before(first.date(), repeat, _local(max(since_ms, row["starts_at"])).date())
+    n = _step_before(first.date(), repeat, local(max(since_ms, row["starts_at"])).date())
     given = 0
     while given < MOST:
         day = _nth(first.date(), repeat, n)
@@ -138,7 +138,7 @@ def starts(row: dict, rule: dict | None, since_ms: int, before_ms: int | None = 
 
 def key(start_ms: int) -> str:
     """How one occurrence is named: the day it starts, here."""
-    return _local(start_ms).date().isoformat()
+    return local(start_ms).date().isoformat()
 
 
 def start_on(row: dict, rule: dict | None, day: str) -> int | None:
@@ -154,7 +154,9 @@ def start_on(row: dict, rule: dict | None, day: str) -> int | None:
 
 # ── the row beside an event ──────────────────────────────────────────────────
 def of(event_id: str, c=None) -> dict | None:
-    row = (c or db.connect()).execute("SELECT * FROM calendar_rules WHERE event_id=?", (event_id,)).fetchone()
+    row = (c or db.connect()).execute(
+        "SELECT r.*, a.prompt AS ask, a.conversation_id AS ask_in FROM calendar_rules r"
+        " LEFT JOIN calendar_asks a ON a.event_id=r.event_id WHERE r.event_id=?", (event_id,)).fetchone()
     return dict(row) if row else None
 
 
@@ -164,10 +166,10 @@ def lead(row: dict, rule: dict | None) -> int:
     return said if said is not None else 0 if row["all_day"] else DEFAULT_LEAD
 
 
-def _anchor(start_ms: int, all_day) -> int:
+def anchor(start_ms: int, all_day) -> int:
     if not all_day:
         return start_ms
-    day = _local(start_ms).date()
+    day = local(start_ms).date()
     return int(datetime(day.year, day.month, day.day, MORNING).astimezone().timestamp() * 1000)
 
 
@@ -182,7 +184,7 @@ def _next(row: dict, rule: dict, now: int, since: int, *, fresh: bool, oldest: i
     if before == NEVER:
         return None, None
     for start in starts(row, rule, since):
-        at = _anchor(start, row["all_day"])
+        at = anchor(start, row["all_day"])
         if at < oldest:
             continue
         said = at - before * MINUTE
@@ -219,7 +221,7 @@ def due(now: int) -> tuple[list[tuple[dict, dict]], int | None]:
                           " FROM calendar_rules r JOIN calendar_events e ON e.id=r.event_id"
                           " WHERE r.alert_at <= ? ORDER BY r.alert_at", (now,)).fetchall():
         row = dict(r)
-        if max(row["alert_at"], _anchor(row["alert_for"], row["all_day"])) < now - LATE:
+        if max(row["alert_at"], anchor(row["alert_for"], row["all_day"])) < now - LATE:
             # Too long ago to be worth saying. A daily one catches up with the last it can still say.
             at, start = _next(row, row, now, now - LATE - DAY, fresh=False, oldest=now - LATE)
             with db.tx() as c:

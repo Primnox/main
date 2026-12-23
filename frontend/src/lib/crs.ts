@@ -1139,10 +1139,14 @@ export type CalendarEvent = {
   repeat?: Repeat | null;
   /** The last day it repeats, if it ends. */
   repeat_until?: string | null;
+  /** What Primnox does by itself then. */
+  ask?: string | null;
 };
 export type Repeat = 'daily' | 'weekdays' | 'weekly' | 'fortnightly' | 'monthly' | 'yearly';
 /** One to show now. `for` is the start it is about: a class is settled for this Tuesday, not for every one. */
 export type EventReminder = CalendarEvent & { for: number };
+/** Something the calendar had Primnox do, that the person hasn't been told about. */
+export type TaskReady = { event_id: string; title: string; conversation_id: string; turn_id: string; state: 'done' | 'failed' | 'waiting'; for: number };
 
 export type CalendarEventInput = {
   title: string;
@@ -1155,6 +1159,8 @@ export type CalendarEventInput = {
   remind_minutes?: number;
   repeat?: Repeat | 'never';
   repeat_until?: string;
+  /** What Primnox does by itself then; '' for nothing. */
+  ask?: string;
   /** Of one that repeats: every one of them, not only the day the id names. */
   all?: boolean;
 };
@@ -1427,10 +1433,14 @@ export const api = {
   deleteEvent: (id: string, all = false): Promise<CalendarEvent> =>
     fetch(`${API}/calendar/events/${encodeURIComponent(id)}${all ? '?all=true' : ''}`, { method: 'DELETE' }).then(json),
   /** What to say now, and when the next one is (this computer's clock, ms). */
-  reminders: (): Promise<{ now: number; next: number | null; due: EventReminder[] }> => fetch(`${API}/calendar/reminders`).then(json),
+  reminders: (): Promise<{ now: number; next: number | null; due: EventReminder[]; ready?: TaskReady[] }> => fetch(`${API}/calendar/reminders`).then(json),
   settleReminder: (r: EventReminder, snooze?: number): Promise<{ settled: boolean }> =>
     fetch(`${API}/calendar/reminders/${encodeURIComponent(r.id)}`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ for: r.for, snooze }),
+    }).then(json),
+  settleReady: (t: TaskReady): Promise<{ settled: boolean }> =>
+    fetch(`${API}/calendar/ready/${encodeURIComponent(t.event_id)}`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ turn: t.turn_id, state: t.state }),
     }).then(json),
 
   /** A note written outside a chat: a one-file markdown workspace. */

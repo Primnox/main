@@ -63,6 +63,8 @@ import { SmoothTextarea } from '../SmoothTextarea';
 import { ComposerActions } from '../ComposerActions';
 import { ChatDrop } from '../ChatDrop';
 import { HiddenWords } from '../HiddenWords';
+import { askInWords } from '../askInWords';
+import { byItself } from '../../lib/byItself';
 import { StepsDone, WorkLine } from '../WorkLine';
 import { stepsSaid } from '../../lib/stepsSaid';
 import { FilePreviewDialog, type PreviewTarget } from '../FilePreviewDialog';
@@ -295,6 +297,7 @@ const useStyles = makeStyles({
     '& .fui-Textarea': { maxHeight: 'none' },
     '& textarea': { fieldSizing: 'content', minHeight: '76px', maxHeight: '50vh' } },
   editActions: { display: 'flex', justifyContent: 'flex-end', gap: tokens.spacingHorizontalXS },
+  byItself: { display: 'block', color: tokens.colorNeutralForeground3 },
   userText: { display: 'block', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', color: tokens.colorNeutralForeground1 },
   // Who said what, for a screen reader: there are no visible names any more.
   speaker: {
@@ -1975,7 +1978,7 @@ export function ChatView({
                       size="small"
                       appearance="subtle"
                       icon={copied === `you-${t.id}` ? <PnxCheck className="pnx-pop" /> : <PnxCopy />}
-                      onClick={() => void copyReply(`you-${t.id}`, t.userText)}
+                      onClick={() => void copyReply(`you-${t.id}`, byItself(t.userText).words)}
                     />
                   </Tooltip>
                 )}
@@ -1989,19 +1992,20 @@ export function ChatView({
                         size="small"
                         appearance="subtle"
                         icon={<PnxEdit />}
-                        onClick={() => setEditing({ id: t.id, text: t.userText, older: !latest })}
+                        onClick={() => setEditing({ id: t.id, text: byItself(t.userText).words, older: !latest })}
                       />
                     </Tooltip>
                   );
                 })()}
                 {i === 0 && !state.incognito && wordCount(t.userText) !== 'many' ? (
-                  <Cover id={state.id ?? t.id} text={t.userText} hidden={t.hidden} />
+                  <Cover id={state.id ?? t.id} text={byItself(t.userText).words} hidden={t.hidden} />
                 ) : (
-                <div data-jump="prompt" data-words={wordCount(t.userText)} className={mergeClasses('pnx-you', styles.userBubble, isFresh(t.createdAt) && 'pnx-bubble-in')}>
+                <div data-jump="prompt" data-words={wordCount(byItself(t.userText).words)} className={mergeClasses('pnx-you', styles.userBubble, isFresh(t.createdAt) && 'pnx-bubble-in')}>
                   <span className={styles.speaker}>You:</span>
                   <Body1 className={mergeClasses('pnx-you-words', styles.userText)} dir="auto">
-                    <HiddenWords text={t.userText} hidden={t.hidden} />
+                    <HiddenWords text={byItself(t.userText).words} hidden={t.hidden} />
                   </Body1>
+                  {byItself(t.userText).when && <Caption1 className={styles.byItself}>Asked by your calendar, {byItself(t.userText).when}</Caption1>}
                 </div>
                 )}
               </div>
@@ -2029,7 +2033,7 @@ export function ChatView({
                   <Reasoning thinking={t.thinking} live={!TERMINAL.includes(t.status)} />
                   {t.plan && <PlanNote plan={t.plan} />}
                   {t.permissions.map((p) => (
-                    <PermissionPrompt key={p.id} request={p} onResolve={api.resolvePermission} />
+                    <PermissionPrompt key={p.id} request={askInWords(p)} onResolve={api.resolvePermission} />
                   ))}
                   {t.questions.map((q) => (
                     <QuestionPrompt key={q.id} question={q} onAnswer={api.resolvePermission} />

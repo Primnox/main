@@ -42,6 +42,21 @@ Meera's birthday is the 3rd of March, every year.
 
 An event can repeat every day, every weekday, every week, every two weeks, every month or every year. Change or delete one, and Primnox asks whether you mean just that one or all of them.
 
+### Things Primnox does by itself
+
+```text
+Every morning at 8, tell me the news in five lines.
+On Friday at noon, check whether the festival tickets are out.
+```
+
+Primnox shows you what it will do and when, and schedules it once you say yes. At that time it does it in the same chat, and a card says **Ready**, with **Read it**. If it needs your approval for something on the way, the card says so.
+
+It is an event in the calendar, in teal: open it to change the words or the time, skip a day, or delete it. You can also start there, with **Let Primnox do something then** in any event.
+
+:::note
+It runs while Primnox is open on this computer. One that passes while it is closed is done once when you next open it, up to twelve hours later. Each run uses your model, as a message you send does.
+:::
+
 ## Projects
 
 A project keeps chats, notes and files about one thing together. When you refer to something from before, Primnox looks in the project first.

@@ -310,8 +310,8 @@ FAMILIES: dict[str, tuple[str, frozenset[str]]] = {
     "making": ("documents, pages, small apps, sheets, slides, diagrams and code projects", frozenset({
         "artifact_create", "artifact_update", "artifact_read", "create_workspace", "read_workspace",
         "update_workspace", "run_workspace_script", "render_slide_json"})),
-    "calendar": ("calendar and reminders", frozenset({
-        "calendar_add", "calendar_events", "calendar_update", "calendar_delete"})),
+    "calendar": ("the calendar, reminders, and doing something later or every day", frozenset({
+        "calendar_add", "calendar_events", "calendar_update", "calendar_delete", "schedule_task"})),
     "own_tools": ("skills and tools of the user's own", frozenset({
         "save_tool", "list_my_tools", "delete_my_tool", "make_skill", "install_skill", "remove_skill"})),
 }

@@ -72,6 +72,15 @@ it('says in the day that it repeats, and asks nothing of one that does not', asy
   await waitFor(() => expect(update).toHaveBeenCalledWith('cal_1', expect.objectContaining({ all: false, remind_minutes: 10 })));
 });
 
+it('has Primnox do something then, instead of reminding of it', async () => {
+  await show();
+  fireEvent.change(screen.getByRole('textbox', { name: /Title/ }), { target: { value: 'Morning news' } });
+  fireEvent.change(screen.getByRole('textbox', { name: 'Let Primnox do something then' }), { target: { value: 'What is in the news?' } });
+  expect(screen.queryByRole('combobox', { name: 'Remind me' })).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+  await waitFor(() => expect(create).toHaveBeenCalledWith(expect.objectContaining({ ask: 'What is in the news?', remind_minutes: -1 })));
+});
+
 it('keeps a reminder a model chose among the choices', () => {
   expect(reminderChoices(false, 45).map(([, said]) => said)).toEqual(['When it starts', '5 minutes before', '10 minutes before', '30 minutes before', '45 minutes before', '1 hour before', 'The day before', 'Don’t']);
   expect(reminderChoices(true, 2880)[2]).toEqual([2880, '2 days before']);
