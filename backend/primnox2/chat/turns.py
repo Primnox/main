@@ -91,6 +91,10 @@ def _record(event: dict) -> None:
                     {"title": _clip(str(l.get("title") or ""), 200), "url": str(l["url"])[:2000],
                      **({"snippet": _clip(str(l["snippet"]), 300)} if l.get("snippet") else {})}
                     for l in links]
+            # What was put on the to-do list or taken off it, said under the reply.
+            listed = [t for t in (p.get("todos") or []) if isinstance(t, dict) and t.get("text")][:50]
+            if listed:
+                rec["tools"][-1]["todos"] = listed
         elif kind == "thinking":
             rec["thinking"].append(p.get("text") or "")
         elif kind == "permission.request":

@@ -1,6 +1,6 @@
 /* What lies on the desk: the newest of your chats, files, Code sessions and notes, and what is
  * next in the calendar. All real; a desk with room left over offers things to start instead. */
-import type { ArtifactRow, CalendarEvent, CodeSessionRow, WorkspaceRow } from '../../lib/crs';
+import type { ArtifactRow, CalendarEvent, CodeSessionRow, Todo, WorkspaceRow } from '../../lib/crs';
 import type { DeskPins } from './pins';
 import { readTile, type DeskTile } from './tiles';
 
@@ -8,7 +8,7 @@ export type ChatRow = { id: string; title: string; updated_at?: number | null; t
 
 export type Thing = {
   key: string;
-  kind: 'chat' | 'file' | 'code' | 'event' | 'note' | 'start';
+  kind: 'chat' | 'file' | 'code' | 'event' | 'note' | 'todo' | 'start';
   id: string;
   title: string;
   /** The line at the tile's foot. */
@@ -71,7 +71,7 @@ const doing = { working: 'Working now', waiting: 'Waiting for your answer', fail
 export const pinKey = (t: Thing): string => (t.kind === 'event' ? 'event' : t.key);
 
 const SCRIPTS = new Set(['node', 'python', 'shell']);
-type Lying = { chats: ChatRow[]; files: ArtifactRow[]; code: CodeSessionRow[]; notes: WorkspaceRow[]; events: CalendarEvent[] };
+type Lying = { chats: ChatRow[]; files: ArtifactRow[]; code: CodeSessionRow[]; notes: WorkspaceRow[]; events: CalendarEvent[]; todos?: Todo[] };
 
 const nextEvent = (events: readonly CalendarEvent[], now: Date): CalendarEvent | undefined =>
   events
@@ -86,7 +86,7 @@ export const newsOf = ({ chats, files, code, notes, events }: Lying, now = new D
 /** Newest first, but never a desk of one kind while there is something else to show. What you pinned
  *  is in its place; the rest is arranged around it. */
 export function arrange(
-  { chats, files, code, notes, events }: Lying,
+  { chats, files, code, notes, events, todos = [] }: Lying,
   ago: (ms: number) => string,
   { starters = STARTERS, now = new Date(), pinned }: { starters?: Thing[]; now?: Date; pinned?: DeskPins } = {},
 ): Thing[] {
@@ -113,8 +113,13 @@ export function arrange(
   const next = nextEvent(events, now);
   const event: Thing | null = next ? { key: next.id, kind: 'event', id: next.id, title: next.title, line: eventLine(next, now), big: eventBig(next, now), at: 0 } : null;
 
+  // While anything is left to do it is on the desk, however old: that is the point of a list.
+  const todo: Thing | null = todos.length
+    ? { key: 'todos', kind: 'todo', id: 'todos', title: todos.length === 1 ? todos[0].text : `${todos.length} things to do`, line: todos.length === 1 ? 'To do' : todos.slice(0, 3).map((t) => t.text).join(', '), at: Math.max(...todos.map((t) => t.created_at)) }
+    : null;
+
   const places: (Thing | undefined)[] = Array.from({ length: SLOTS });
-  const all = [...things, ...(event ? [event] : []), ...starters];
+  const all = [...things, ...(event ? [event] : []), ...(todo ? [todo] : []), ...starters];
   const hold = (place: number, key: string) => {
     const t = all.find((x) => pinKey(x) === key);
     if (t && !places[place] && !places.includes(t)) places[place] = t;
@@ -126,9 +131,11 @@ export function arrange(
   const held = places.filter((t): t is Thing => !!t);
   const showEvent = !!event && !held.includes(event) && held.length < SLOTS;
 
+  const showTodo = !!todo && !held.includes(todo) && held.length + (showEvent ? 1 : 0) < SLOTS;
+
   // Counted without what is pinned: two pinned chats must not keep the newest ones off.
   const free = things.filter((t) => !held.includes(t));
-  const room = SLOTS - held.length - (showEvent ? 1 : 0);
+  const room = SLOTS - held.length - (showEvent ? 1 : 0) - (showTodo ? 1 : 0);
   const picked: Thing[] = [];
   const count = (k: Thing['kind']) => picked.filter((t) => t.kind === k).length;
   for (const t of free) if (picked.length < room && count(t.kind) < 2) picked.push(t);
@@ -144,6 +151,7 @@ export function arrange(
   };
   // The next event is by the clock, not by how new it is: the fourth place, or the nearest after it.
   if (showEvent) put(event, 3);
+  if (showTodo) put(todo, 4);
   picked.forEach((t) => put(t));
   // Fewer than five things (the web has no Code to offer): no gaps.
   return places.filter((t): t is Thing => !!t);

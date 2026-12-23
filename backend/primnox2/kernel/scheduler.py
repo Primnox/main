@@ -535,6 +535,7 @@ class Scheduler:
         made_sheet = False
         saved_memory = False
         changed_agenda = False
+        changed_todos = False
         any_tool_succeeded = False
         claim_challenged = False
         # Times in a row the model went silent, and was asked to go on. Back to none
@@ -790,7 +791,7 @@ class Scheduler:
                          else _unmet_request(payload["text"], reply, incognito=incognito,
                                              saved_memory=saved_memory, changed_agenda=changed_agenda,
                                              changed_document=changed_document, made_file=bool(sandbox_made),
-                                             made_sheet=made_sheet))
+                                             made_sheet=made_sheet, changed_todos=changed_todos))
                 if unmet:
                     claim_challenged = True
                     _take_back(visible_total, shown_before, conversation_id, turn_id)
@@ -1022,6 +1023,8 @@ class Scheduler:
                     saved_memory = True
                 if call["name"] in _AGENDA_ACTIONS:
                     changed_agenda = True
+                if call["name"] == "todo":
+                    changed_todos = True
             seen_calls[key] = {"status": result.get("status", "success"),
                                "summary": result.get("summary", ""),
                                "hash": fingerprint, "streak": streak}
@@ -2201,6 +2204,10 @@ _ASKED_FOR = (
         r"(?:mon|tues|wednes|thurs|fri|satur|sun)day)(?: (?:morning|evening|night|afternoon))?"
         r"(?:,? (?:at|around|by) [\w:.]+(?: ?[ap]\.?m\.?)?)?[,:]? (?:please |can you |could you )?"
         r"(?:tell|give|send|show|check|look|find|write|summari[sz]e|make|ask|quiz|message|brief|search)\b", re.IGNORECASE)),
+    ("todo", re.compile(
+        r"\b(?:add|put)\b[^.!?\n]{0,80}\b(?:to|on|in|onto) (?:my |the |our )?to[- ]?dos?\b"
+        r"|\b(?:make|write|give|create|start|build) (?:me |us )?(?:a |an |my )(?:[\w-]+ ){0,2}to[- ]?do\b(?!(?: list)? (?:app|site|website|page|template|component|widget)\b)",
+        re.IGNORECASE)),
     # Adding to a list the person keeps. "make me a list of movie ideas" wants
     # the list in the reply, so making a list is not on its own a request to store one.
     ("create_workspace", re.compile(
@@ -2230,13 +2237,13 @@ _QUESTION_LEAD = re.compile(
 
 def _unmet_request(user_text: str, reply: str, *, incognito: bool, saved_memory: bool,
                    changed_agenda: bool, changed_document: bool, made_file: bool = False,
-                   made_sheet: bool = False) -> "str | None":
+                   made_sheet: bool = False, changed_todos: bool = False) -> "str | None":
     """The tool for something the person plainly asked for, when no tool of that kind
     succeeded this turn. None in incognito (those tools are not offered) and when the
     reply ends by asking the person something, which is a fair answer to any of them."""
     if incognito or (reply or "").rstrip().endswith("?") or _QUESTION_LEAD.match(user_text or ""):
         return None
-    done = {"remember": saved_memory, "calendar_add": changed_agenda, "schedule_task": changed_agenda, "create_workspace": changed_document,
+    done = {"remember": saved_memory, "calendar_add": changed_agenda, "schedule_task": changed_agenda, "create_workspace": changed_document or changed_todos, "todo": changed_todos,
             "run_python": made_file,
             # A .csv or .xlsx made with Python is a fair answer too.
             "artifact_create": made_sheet or made_file}

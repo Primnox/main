@@ -85,6 +85,7 @@ TOOLS = {
         "graph_query": "Asks the knowledge graph over your documents and code",
     },
     "Calendar": {
+        "todo": "Puts things on your to-do list, and takes off what is done or not needed",
         "calendar_events": "Lists events, those of your other calendars too",
         "calendar_add": "Adds an event or a reminder, once or repeating",
         "schedule_task": "Does something by itself later, once or every day",

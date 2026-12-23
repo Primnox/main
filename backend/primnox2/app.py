@@ -55,6 +55,7 @@ from .account import escrow as account_escrow
 from .account import routes as account_routes
 from .study import routes as study_routes
 from .artifacts import routes as artifact_routes
+from .todos import routes as todo_routes
 from .artifacts import service as artifacts
 from .tools import registry as tool_registry
 from .tools import runtime as tools          # noqa: F401 — registers builtin tools
@@ -145,6 +146,7 @@ app.add_middleware(
 app.include_router(account_routes.router)
 app.include_router(study_routes.router)
 app.include_router(artifact_routes.router)
+app.include_router(todo_routes.router)
 from .remote import routes as remote_routes  # noqa: E402
 app.include_router(remote_routes.router)
 from .account import admin_proxy  # noqa: E402

@@ -45,6 +45,7 @@ except ImportError:                                      # pragma: no cover — 
     drawing = None
 from .. import integrations  # noqa: F401  — connected services and the web
 from ..agenda import tools as _agenda_tools  # noqa: F401  — the calendar
+from ..todos import tools as _todo_tools  # noqa: F401  — the to-do list
 
 # Computer Use registers its tools the same way, but conditionally: it is the
 # one subsystem with hard third-party dependencies (pywin32, uiautomation,
@@ -1711,6 +1712,8 @@ def execute(name: str, arguments: dict, ctx: ToolContext) -> dict:
             payload[key] = result[key]
     if name == "code_plan" and result.get("steps"):
         payload["steps"] = result["steps"]
+    if name == "todo" and result.get("todos"):
+        payload["todos"] = result["todos"]
     if ctx.conversation_id:
         bus.emit("tool.result", payload, conversation_id=ctx.conversation_id, turn_id=ctx.turn_id)
 

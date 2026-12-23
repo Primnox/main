@@ -11,7 +11,7 @@ const settings = (tab: string, sub?: string) => async (p: Page) => {
   if (sub) await p.getByRole('tab', { name: sub, exact: true }).click();
 };
 export const PLACES: Record<string, (p: Page) => Promise<unknown>> = {
-  files: lib('Files'), skills: lib('Skills'), notes: lib('Notes'), projects: lib('Projects'), calendar: lib('Calendar'), lessons: lib('Lessons'),
+  files: lib('Files'), skills: lib('Skills'), notes: lib('Notes'), projects: lib('Projects'), calendar: lib('Calendar'), todo: lib('To do'), lessons: lib('Lessons'),
   // From the menu behind your name.
   memory: async (p) => {
     await p.getByRole('button', { name: /^Account/ }).last().click();

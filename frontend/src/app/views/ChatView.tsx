@@ -50,6 +50,7 @@ import { dayMarks } from '../../lib/dayMarks';
 import { addMark, markAt, placeOfPoint, placeOfRange, rangeOfPlace, removeMark, useMarks, type Mark } from '../../lib/marks';
 import { canMark, drawOver, useMarkers } from '../markers';
 import { MarginNotes, useMargin, type NoteDraft } from '../MarginNotes';
+import { Listed } from '../Listed';
 import { Remembered, useRemembered } from '../Remembered';
 import { knownColour } from '../desk/colours';
 import { replyTitle } from '../../lib/replyTitle';
@@ -502,6 +503,7 @@ export function ChatView({
   onRetryFocused,
   onOpenSearch,
   onOpenMemory,
+  onOpenTodo,
   contextOpen,
   onToggleContext,
   accountName,
@@ -542,6 +544,7 @@ export function ChatView({
   onRetryFocused?: (turnId: string) => Promise<unknown>;
   onOpenSearch: () => void;
   onOpenMemory: () => void;
+  onOpenTodo?: () => void;
   contextOpen: boolean;
   onToggleContext: () => void;
   accountName?: string;
@@ -2200,6 +2203,7 @@ export function ChatView({
                   )}
 
                   <Remembered before={keptBefore[t.id]} now={t.remembered} onOpenMemory={onOpenMemory} />
+                  <Listed calls={t.toolCalls} onOpen={onOpenTodo} />
 
                   {/* A reply that is running but has shown nothing for two minutes. */}
                   <QuietNotice

@@ -1184,3 +1184,16 @@ CREATE TABLE IF NOT EXISTS calendar_links (
     error      TEXT,
     created_at INTEGER NOT NULL
 );
+
+-- What the person has to do (todos/service.py). One leaves the list as done or as dropped, never by being forgotten.
+CREATE TABLE IF NOT EXISTS todos (
+    id              INTEGER PRIMARY KEY AUTOINCREMENT,   -- a number a model can say back
+    text            TEXT    NOT NULL,
+    state           TEXT    NOT NULL DEFAULT 'open',
+    why             TEXT,
+    conversation_id TEXT,                                -- where it came from; no FK: it outlives the chat
+    created_at      INTEGER NOT NULL,
+    changed_at      INTEGER NOT NULL,
+    CHECK (state IN ('open','done','dropped'))
+);
+CREATE INDEX IF NOT EXISTS idx_todos_state ON todos(state, changed_at);

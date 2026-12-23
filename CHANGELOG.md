@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **A to-do list that keeps what is on it.** A checklist in a chat could not be ticked, and was gone once it scrolled away.
+  There is now one list, yours: **To do** in the Library, on Home while anything is left, and in the chat that made it, to
+  tick there. A thing leaves it done or not needed, never forgotten: every chat is told what is open, and the model says
+  what became of it, with why. You can put back whatever it took off (`todos/`).
 - **Your Google, Outlook or Apple calendar, by its link.** Seeing Google's events took a client id and secret from its
   developer console. Now you paste the private link any calendar gives out, or choose an `.ics` file, and its events show
   beside Primnox's, to you and to the model, read-only. The link is kept as a key is, and never shown again

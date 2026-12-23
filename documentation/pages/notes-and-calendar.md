@@ -6,6 +6,19 @@ lead: The things you and Primnox both write in.
 
 Notes are under **Library › Notes**. Write one yourself, or ask Primnox to. It can also change one you wrote, and every version is kept. <kbd>Ctrl</kbd> <kbd>S</kbd> saves.
 
+## To do
+
+```text
+Make me a to-do list for moving house.
+Put calling the bank on my to-do list.
+```
+
+Your list is under **Library › To do**, and on Home while anything is left. What Primnox puts on it shows in the chat too, to tick right there.
+
+Nothing falls off it. A thing leaves in two ways only: **done**, or **not needed**. Every chat knows what is still open, so when you say "booked the van, and they bring their own boxes", in any chat, Primnox ticks the van, takes the boxes off and says why. **Put back** undoes either. What was done or dropped stays at the bottom for two weeks.
+
+An [incognito](chat.html#chat-without-keeping-anything) chat, and one with memory off, isn't told what is on your list.
+
 ## Calendar
 
 The month shows each event by name. Press a day to see it beside the month, with the times: today, the next thing is the big one, and says how far off it is.

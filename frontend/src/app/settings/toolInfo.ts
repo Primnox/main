@@ -73,6 +73,7 @@ const T: Record<string, Info> = {
   recall_conversation: { area: 'Memory', label: 'Recall this chat', about: 'Looks back over what this chat has settled.' },
   session_note: { area: 'Memory', label: 'Take a note', about: 'Keeps track of goals and open questions for the task at hand.' },
 
+  todo: { area: 'Calendar', label: 'Your to-do list', about: 'Puts things on your to-do list, and takes off what is done or no longer needed.' },
   calendar_events: { area: 'Calendar', label: 'Read your calendar', about: 'Lists events in a date range, including Google Calendar if connected.' },
   calendar_add: { area: 'Calendar', label: 'Add an event', about: 'Adds an event to the Primnox calendar.' },
   calendar_update: { area: 'Calendar', label: 'Change an event', about: 'Moves or edits an event in the Primnox calendar.' },

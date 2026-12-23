@@ -76,6 +76,8 @@ function words(name: string, a: Record<string, unknown>): Words {
     case 'calendar_add': return w('info', `Adding ${q(a.title) || 'an event'} to your calendar`, `Added ${q(a.title) || 'an event'} to your calendar`);
     case 'calendar_update': return w('info', 'Changing an event', 'Changed an event');
     case 'calendar_delete': return w('info', 'Deleting an event', 'Deleted an event');
+    case 'schedule_task': return w('info', `Scheduling ${q(a.title) || 'it'}`, `Scheduled ${q(a.title) || 'it'}`);
+    case 'todo': return [a.add, a.done, a.drop].some((x) => (Array.isArray(x) ? x.length > 0 : !!x)) ? w('info', 'Changing your to-do list', 'Changed your to-do list') : w('info', 'Checking your to-do list', 'Checked your to-do list');
     // Connected services
     case 'gmail_search': return w('search', `Searching your email${sought(a.query)}`, `Searched your email${sought(a.query)}`);
     case 'gmail_read': return w('page', 'Reading an email', 'Read an email');

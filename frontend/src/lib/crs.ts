@@ -244,7 +244,7 @@ export function reduce(state: ConversationState, e: CrsEvent): ConversationState
       return { ...s, turns: upsert(s.turns, id, t => ({
         ...t,
         toolCalls: t.toolCalls.map((c, i) => i === t.toolCalls.length - 1
-          ? { ...c, status: e.payload.status || 'done', summary: e.payload.summary, links: e.payload.links }
+          ? { ...c, status: e.payload.status || 'done', summary: e.payload.summary, links: e.payload.links, ...(e.payload.todos ? { todos: e.payload.todos } : {}) }
           : c),
       })) };
 
@@ -1168,6 +1168,10 @@ export type CalendarEventInput = {
   all?: boolean;
 };
 
+/** Something the person has to do (backend todos/). It leaves the list as done or dropped, never by being forgotten. */
+export type Todo = { id: number; text: string; state: 'open' | 'done' | 'dropped'; why: string | null; conversation_id: string | null; created_at: number; changed_at: number };
+export type Todos = { open: Todo[]; settled: Todo[] };
+
 /* A wall-clock time with this device's offset, e.g. 2026-09-15T00:00:00+05:30.
    toISOString() would move a local midnight to the previous day in UTC. */
 export function localIso(d: Date): string {
@@ -1438,6 +1442,12 @@ export const api = {
   addCalendar: (from: { url: string } | { text: string; name: string }): Promise<CalendarLink> =>
     fetch(`${API}/calendar/links`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(from) }).then(json),
   removeCalendar: (id: string): Promise<{ removed: boolean }> => fetch(`${API}/calendar/links/${encodeURIComponent(id)}`, { method: 'DELETE' }).then(json),
+  todos: (): Promise<Todos> => fetch(`${API}/todos`).then(json),
+  /** One thing, or a pasted list, a line each. */
+  addTodos: (text: string): Promise<Todos & { added: number }> =>
+    fetch(`${API}/todos`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text }) }).then(json),
+  changeTodo: (id: number, to: { state?: Todo['state']; text?: string }): Promise<Todos> =>
+    fetch(`${API}/todos/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(to) }).then(json),
   /** What to say now, and when the next one is (this computer's clock, ms). */
   reminders: (): Promise<{ now: number; next: number | null; due: EventReminder[]; ready?: TaskReady[] }> => fetch(`${API}/calendar/reminders`).then(json),
   settleReminder: (r: EventReminder, snooze?: number): Promise<{ settled: boolean }> =>
@@ -2566,6 +2576,7 @@ function fromBlocks(blocks: any[], turn: Turn): Partial<Turn> {
       name: b.name, status: b.status ?? 'done', arguments: b.arguments, summary: b.summary,
       // A reopened chat keeps the pages its web steps found (tracker 1.15).
       ...(Array.isArray(b.links) ? { links: b.links } : {}),
+      ...(Array.isArray(b.todos) ? { todos: b.todos } : {}),
     })),
     // A question still parked comes from the history row itself; keep it.
     permissions: [...stored, ...turn.permissions.filter(p => !stored.some(s => s.id === p.id))],

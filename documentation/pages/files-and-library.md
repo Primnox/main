@@ -4,7 +4,7 @@ lead: What you upload, what Primnox makes, and the folders on your computer.
 ---
 ## The Library
 
-Everything you attach, and everything Primnox makes for you, is in the **Library**, with tabs for files, artifacts, notes, projects, your calendar and lessons. Open a file to read it there; the arrow keys move to the next one.
+Everything you attach, and everything Primnox makes for you, is in the **Library**, with tabs for files, artifacts, notes, projects, your calendar, what you have to do and lessons. Open a file to read it there; the arrow keys move to the next one.
 
 Word, Excel, PowerPoint and CSV files can be changed in the viewer. Saving makes a new version, and the old ones stay.
 

@@ -36,6 +36,7 @@ import { ChatView } from './views/ChatView';
 import type { SettingsTab } from './views/SettingsView';
 import { WellbeingReminder } from './WellbeingReminder';
 import { EventReminder } from './EventReminder';
+import { TodoView } from './views/TodoView';
 import { BetaNotice } from '../web/BetaNotice';
 import { openedAt, usePlace, type Place } from '../web/place';
 import { SavingNotice } from '../web/SavingNotice';
@@ -85,6 +86,7 @@ const LIBRARY_TABS: { view: RailView; label: string }[] = ([
   { view: 'notes', label: 'Notes' },
   { view: 'projects', label: 'Projects' },
   { view: 'calendar', label: 'Calendar' },
+  { view: 'todo', label: 'To do' },
   { view: 'study', label: 'Lessons' },
 ] as { view: RailView; label: string }[]).filter((t) => !IS_WEB || t.view === 'library');
 
@@ -114,6 +116,7 @@ const VIEW_TITLES: Record<RailView, string> = {
   memory: 'Memory',
   notes: 'Notes',
   calendar: 'Calendar',
+  todo: 'To do',
   library: 'Library',
   skills: 'Skills',
   admin: 'Admin',
@@ -902,6 +905,7 @@ function Shell() {
                   onRetryFocused={chat.retryFocusedTurn}
                   onOpenSearch={openSearch}
                   onOpenMemory={() => navigate('memory')}
+                  onOpenTodo={() => navigate('todo')}
                   contextOpen={contextOpen}
                   onToggleContext={() => setContextOpen((v) => !v)}
                   accountName={accountName}
@@ -969,6 +973,7 @@ function Shell() {
               {activeView === 'skills' && <SkillsView onTry={tryText} />}
               {activeView === 'memory' && <MemoryView />}
               {activeView === 'notes' && <NotesView selectedId={documentId} onSelect={setDocumentId} />}
+              {activeView === 'todo' && <TodoView onOpenChat={goToConversation} />}
               {activeView === 'calendar' && (
                 <CalendarView
                   onConnectGoogle={() => {

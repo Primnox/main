@@ -382,6 +382,12 @@ def build(
         bundle.retrieved.append(label)
         spent += cost
 
+    todo_block = _todo_block(conversation_id)
+    if todo_block and spent + estimate_tokens(todo_block) <= bundle.budget:
+        retrieval_blocks.append(todo_block)
+        bundle.retrieved.append("todos")
+        spent += estimate_tokens(todo_block)
+
     # ── assets, only what the graph did not already cover ─────────────────
     asset_block = ""
     pictures: list[dict] = []
@@ -858,6 +864,19 @@ def _personal_block(budget: int) -> str:
         return ""
     return ("The user's instructions for every chat. Follow them unless this chat's "
             "project or the user's message says otherwise:\n" + _clip(text, max(200, budget // 8)))
+
+
+def _todo_block(conversation_id: str) -> str:
+    """What is open on the person's to-do list. Not in a Code session, which has its own steps to keep, nor in a
+    chat that is told nothing about the person."""
+    from ..coding import sessions
+    from ..todos import service as todos
+    try:
+        if _memory_off(conversation_id) or sessions.folder_for(conversation_id) is not None:
+            return ""
+        return todos.prompt()
+    except Exception:                                        # noqa: BLE001: a reply without it, not no reply
+        return ""
 
 
 def _project_block(conversation_id: str, budget: int) -> str:

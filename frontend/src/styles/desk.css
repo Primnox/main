@@ -539,3 +539,19 @@ main h1:is(.fui-Title1, .fui-Title2, .fui-Title3) { font-size: 40px; line-height
 
 /* Memory's box is the card itself: a field's own edge inside it was a box in a box. */
 .fui-FluentProvider .pnx-remember .fui-Textarea:not(.pnx-composer *, .fui-SearchBox) { border: 0; background: none; box-shadow: none; }
+
+/* What a reply put on the to-do list wears the list's teal, as what it remembered wears memory's violet. */
+.pnx-listed { --pnx-memory: #3fb8ae; }
+[data-pnx-mode='light'] .pnx-listed { --pnx-memory: #14756d; }
+/* Several at once are a list you can tick where it was made. */
+.pnx-listed-many { padding: 14px 10px 8px; border-radius: 16px; background: var(--pnx-desk); color: var(--colorNeutralForeground1); animation: pnx-rise 340ms var(--pnx-ease-out) both; }
+.pnx-listed .pnx-listed-many .pnx-kept-word.fui-Link { margin: 0 10px 4px; font-size: 14px; }
+.pnx-listed-many ul { margin: 4px 0 0; padding: 0; list-style: none; }
+.pnx-listed-many li button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px 10px; border: 0; border-radius: 12px; background: none; color: inherit; font: inherit; font-size: 16px; line-height: 22px; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+.pnx-listed-many li button:hover { background: var(--pnx-desk-up); }
+.pnx-listed-many li button:focus-visible { outline: 2px solid var(--colorStrokeFocus2); }
+.pnx-listed-many i { flex: none; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--colorNeutralForeground3); font-style: normal; }
+.pnx-listed-many li[data-state='done'] i { box-shadow: none; color: #3fb8ae; font-size: 22px; }
+.pnx-listed-many li:not([data-state='open']) span { color: var(--colorNeutralForeground3); text-decoration: line-through; }
+.pnx-listed-many + .pnx-kept-one { margin-top: 8px; }
+@media (prefers-reduced-motion: reduce) { .pnx-listed-many { animation: none; } }

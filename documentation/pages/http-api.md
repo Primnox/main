@@ -4,7 +4,7 @@ lead: Every route the local engine answers.
 ---
 <!-- Written by documentation/reference.py from the code. Change the code, not this page. -->
 
-The backend answers on `http://127.0.0.1:4109` and nowhere else. These are its 321 routes, read from the source.
+The backend answers on `http://127.0.0.1:4109` and nowhere else. These are its 325 routes, read from the source.
 
 :::warning
 This is how the app talks to its own engine, not a public API: routes change between versions without notice. The installed app's engine answers only a request that carries the key the app made when it started, in `X-Primnox-Key`; `/health` is open to all. One you started with `python run.py` has no key, and then a request that changes something must come from an origin Primnox knows, or with none at all.
@@ -446,6 +446,15 @@ Errors come back as `{"detail": "a sentence for a person"}`. Replies stream over
 | `GET` `/tasks/{task_id}` | Get task. |
 | `POST` `/tasks/{task_id}/finish` | Close a task. |
 | `POST` `/tasks/{task_id}/retarget` | Change what the task is for. |
+
+## todos
+
+| Route | What it does |
+|---|---|
+| `GET` `/todos` | List todos. |
+| `POST` `/todos` | {"text"}: one thing, or several on lines of their own, as a pasted list is. |
+| `DELETE` `/todos/{todo_id}` | Delete todo. |
+| `PATCH` `/todos/{todo_id}` | Change todo. |
 
 ## tools
 
