@@ -29,7 +29,7 @@ from contextvars import ContextVar
 from pathlib import Path
 from typing import Callable
 
-from . import code_words, id_text, indian_names, name_lists, plain_text, secret_text
+from . import address_text, code_words, id_text, indian_names, name_lists, plain_text, secret_text
 
 log = logging.getLogger("primnox2.privacy")
 
@@ -1086,7 +1086,7 @@ def unread(texts: "list[str]") -> int:
 # How details are found: the model and the rules around it. What is kept of a message
 # (privacy/kept.py) goes by it, so a change to the rules is a new name here, and everything
 # is read again once. tests/test_privacy_kept.py fails until that is done.
-RULES = "2026-12-23b"
+RULES = "2026-12-23c"
 # What was found in earlier messages before this start of Primnox, by hash.
 _from_before: "OrderedDict[bytes, list[dict]]" = OrderedDict()
 
@@ -1279,10 +1279,10 @@ def _detect_in(text: str, trouble: "list[str] | None" = None) -> list[dict]:
 
 
 def _sure_matches(text: str) -> list[dict]:
-    """Secrets, phone numbers and IDs: found by a rule that says what they are, so no gate asks again.
+    """Secrets, phone numbers, IDs and Indian addresses: found by a rule that says what they are, so no gate asks again.
     A list of three phone numbers reads like version numbers to one of those."""
     return [{"start": s, "end": en, "label": label, "text": text[s:en], "score": 1.0, "sure": True}
-            for s, en, label in (*secret_text.find(text), *id_text.find(text))]
+            for s, en, label in (*secret_text.find(text), *id_text.find(text), *address_text.find(text))]
 
 
 def _regex_matches(text: str) -> list[dict]:

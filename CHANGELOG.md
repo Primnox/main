@@ -3,11 +3,12 @@
 ## Unreleased
 
 - **The Privacy Mirror lets far less through.** Of 633 personal details in our hardest test, 129 reached a hosted model;
-  now 27 do. Phone numbers in any form, Aadhaar, PAN, UPI and number plates are found by how they are written, also in
+  now 19 do. Phone numbers in any form, Aadhaar, PAN, UPI and number plates are found by how they are written, also in
   Devanagari or Telugu digits. A name is no longer missed for being found only in part, said three times in one sentence,
   one of a list, or split by a character you can't see. Your home folder's name is hidden too. Some 2,000 Indian names and
   500 towns are known by their spelling, in Hindi, Marathi, Bengali, Gujarati and Tamil letters too, also with an ending
-  stuck on ("Sureshko"), and also before the Mirror's model has loaded.
+  stuck on ("Sureshko"), and also before the Mirror's model has loaded. An Indian address goes whole: the town was hidden
+  and "Plot 14, Road No. 12" went out.
 - **The Privacy Mirror finds the secrets in code and settings.** It looked for them as it looks for names, and an AWS key,
   a Twilio token or the password in an SSH command went to a hosted model whole, and `DB_PASS=…` half hidden. Passwords,
   keys, private keys, logins inside web addresses and bank account numbers are now found by how they are written, also in

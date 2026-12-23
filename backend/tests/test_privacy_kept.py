@@ -223,7 +223,7 @@ def test_the_model_loads_while_the_first_message_is_written(monkeypatch, tmp_pat
 
 def _rules_now() -> str:
     here, code = Path(mirror.__file__).parent, []
-    for f in ("code_words.py", "id_text.py", "indian_names.json", "indian_names.py", "mirror.py", "name_lists.py", "plain_text.py", "secret_text.py"):
+    for f in ("address_text.py", "code_words.py", "id_text.py", "indian_names.json", "indian_names.py", "mirror.py", "name_lists.py", "plain_text.py", "secret_text.py"):
         lines = (line.strip() for line in (here / f).read_text(encoding="utf-8").splitlines())
         code += [line for line in lines if line and not line.startswith("#")]
     return hashlib.sha256("\n".join(code).encode()).hexdigest()[:12]
@@ -232,4 +232,4 @@ def _rules_now() -> str:
 def test_the_rules_have_a_new_name_when_they_change():
     """How details are found changed. If that can change WHAT is found, give mirror.RULES a new name, so that what was
     kept is read again. Either way put the number this test shows below. Comment lines don't count."""
-    assert (mirror.RULES, _rules_now()) == ("2026-12-23b", "12639ad3e484")
+    assert (mirror.RULES, _rules_now()) == ("2026-12-23c", "28bef1b270fa")
