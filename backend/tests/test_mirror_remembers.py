@@ -1,6 +1,8 @@
 """Privacy Mirror reads each message once, however many steps a reply takes (2026-12-17)."""
 from __future__ import annotations
 
+import json
+
 import pytest
 
 from primnox2.privacy import mirror
@@ -142,3 +144,41 @@ def test_a_failed_batch_gives_the_turn_back(use):
     mirror.ScrubSession().scrub("Asha is at the library today.")
     assert not mirror._model_turn.locked()
     assert "Asha" not in mirror.ScrubSession().scrub("Asha is home.") and model.asked
+
+
+def _through_a_call(said: str, argument, spell) -> dict:
+    """What a tool is given when a hosted model, shown `said`, writes `argument(its stand-ins)` into a call."""
+    from primnox2.models import gateway
+    from primnox2.tools import runtime
+    session = mirror.ScrubSession()
+    session.scrub(said)
+    calls = gateway._StructuredCalls()
+    calls.add([{"index": 0, "function": {"name": "write_file", "arguments": spell(argument([e["placeholder"] for e in session.mapping]))}}])
+    stream = mirror.StreamRehydrator(session)
+    written = "".join(calls.as_text())
+    [call] = runtime.parse_calls("".join(stream.feed(ch) for ch in written) + stream.flush())
+    assert "malformed" not in call
+    return call["arguments"]
+
+
+@pytest.mark.parametrize("spell", [lambda d: json.dumps(d, ensure_ascii=False), json.dumps, lambda d: d], ids=["raw", "escaped", "object"])
+def test_a_tool_gets_the_real_values_however_the_call_was_spelled(monkeypatch, spell):
+    # "\u00a7USERNAME_1\u00a7" is how a provider may write §USERNAME_1§ in a call, and the file "didn't exist".
+    monkeypatch.setattr(mirror, "_pipeline", None)
+    assert _through_a_call(r"C:\Users\anike\plan.md", lambda p: {"path": f"C:\\Users\\{p[0]}\\plan.md"}, spell) == {"path": r"C:\Users\anike\plan.md"}
+    # What JSON has to escape: a password with a mark and a backslash, a key of several lines.
+    assert _through_a_call('DB_PASS=a\\nb"c9', lambda p: {"text": f"x {p[0]} y {p[0]}"}, spell) == {"text": 'x a\\nb"c9 y a\\nb"c9'}
+    key = "-----BEGIN PRIVATE" + " KEY-----\nMIIEpAIB\nAKCAQEA0Z\n-----END PRIVATE" + " KEY-----"
+    assert _through_a_call(key, lambda p: {"text": p[0]}, spell)["text"].strip() == "MIIEpAIB\nAKCAQEA0Z"
+    # And the sign itself, when somebody writes about it.
+    assert _through_a_call("DB_PASS=abc12345", lambda p: {"text": r"\u00a7 is a sign"}, spell) == {"text": r"\u00a7 is a sign"}
+
+
+def test_in_words_and_in_a_calls_code_a_value_stands_as_it_is(monkeypatch):
+    monkeypatch.setattr(mirror, "_pipeline", None)
+    session = mirror.ScrubSession()
+    session.scrub('DB_PASS=a\\nb"c9')
+    [ph] = [e["placeholder"] for e in session.mapping]
+    for text in (f"It is {ph}.", f'<tool name="run_python">\n```python\np = r\'{ph}\'\n```\n</tool>',
+                 f'<tool name="x">{{"a": 1}}</tool> then {ph}'):
+        assert session.rehydrate(text) == text.replace(ph, 'a\\nb"c9')

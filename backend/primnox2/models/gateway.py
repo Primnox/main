@@ -865,6 +865,9 @@ _CALL_LOOP_WINDOW, _CALL_LOOP_TIMES = 12_000, 20
 CODE_STREAM_DEADLINE_S = 1200.0
 
 
+_ESCAPED_SIGN = re.compile(r"(?<!\\)((?:\\\\)*)\\u00[aA]7")
+
+
 class _StructuredCalls:
     """Tool calls a model made natively (OpenAI's `tool_calls`, Anthropic's
     `tool_use`), put back into the reply as the text Primnox reads, in order.
@@ -907,6 +910,9 @@ class _StructuredCalls:
                 # "</" escaped as "<\/", which JSON reads back as the same text: a file
                 # whose content holds "</tool>" would otherwise end the block early.
                 body = (args.strip() or "{}").replace("</", "<\\/")
+                # The sign round a stand-in, written as JSON may write it. Left so, the Privacy Mirror
+                # didn't know its own §USERNAME_1§, and the tool was sent to a folder by that name.
+                body = _ESCAPED_SIGN.sub(r"\1§", body)
                 yield f'\n<tool name="{name.removeprefix("functions.")}">\n{body}\n</tool>'
         self._calls.clear()
 

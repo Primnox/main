@@ -10,6 +10,9 @@
   a Twilio token or the password in an SSH command went to a hosted model whole, and `DB_PASS=…` half hidden. Passwords,
   keys, private keys, logins inside web addresses and bank account numbers are now found by how they are written, also in
   the first seconds while its model loads.
+- **Tools get the real values back.** With some providers a file or link the Privacy Mirror had hidden reached the tool as
+  its stand-in, and the file "didn't exist"; a password with a quotation mark or backslash in it broke the call or was
+  changed on the way.
 - **And it leaves the code around them alone.** In ordinary code it took a word for somebody's data every 380 characters:
   `str` and `null` were a gender, `this` a username. More than half of that is gone, and nothing personal with it, in a
   check of 1,320 texts that hold some.

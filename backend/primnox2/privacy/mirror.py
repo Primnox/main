@@ -17,6 +17,7 @@ import bisect
 import hashlib
 import ipaddress
 import itertools
+import json
 import logging
 import re
 import sys
@@ -2033,13 +2034,24 @@ class ScrubSession:
             self._placeholder_for(sp["text"], sp["label"])
         return _with_stand_ins(text, spans, lambda sp: self._to_placeholder[sp["text"]])
 
-    def rehydrate(self, text: str) -> str:
+    def rehydrate(self, text: str, before: "Callable[[], str]" = str) -> str:
+        """`text` with the real values back in it. `before` gives what came ahead of it, for a
+        piece of a stream: a value inside a tool call's JSON is written as JSON writes it."""
         if "§" not in text:          # asked of every piece of a streamed reply
             return text
         # Replace longer placeholders first so §X_10§ isn't clobbered by §X_1§.
         for ph in sorted(self.to_original, key=len, reverse=True):
-            if ph in text:
-                text = text.replace(ph, self.to_original[ph])
+            if ph not in text:
+                continue
+            value = self.to_original[ph]
+            if _ESCAPED_IN_JSON_RE.search(value):
+                pieces = text.split(ph)
+                text = pieces[0]
+                for piece in pieces[1:]:
+                    quoted = _in_a_calls_json(before() + text)
+                    text += (json.dumps(value, ensure_ascii=False)[1:-1] if quoted else value) + piece
+            else:
+                text = text.replace(ph, value)
         # Safety net: strip any complete placeholder we couldn't map (the model
         # echoed or invented it) so a raw §...§ token never reaches the user.
         text = _LEFTOVER_PLACEHOLDER_RE.sub("[redacted]", text)
@@ -2050,6 +2062,19 @@ class ScrubSession:
         """Ordered, unique [{original, placeholder, label}] — for the UI reveal.
         Stays on-device; it's the user's own data shown back to them."""
         return list(self.events)
+
+
+# A password a\nb9 put as it is into {"text": "…"} came out with a line break in it, and one with a
+# quotation mark broke the call.
+_ESCAPED_IN_JSON_RE = re.compile(r'["\\\x00-\x1f]')
+_CALL_WITH_JSON_RE = re.compile(r"""<tool\s+name=["'][^"']{1,200}["']\s*>\s*\{""")
+
+
+def _in_a_calls_json(before: str) -> bool:
+    """Whether what comes after `before` is inside the JSON of a tool call. A call can hold code
+    in a fence instead, and there a value stands as it is."""
+    at = before.rfind("<tool")
+    return at >= 0 and before.find("</tool>", at) < 0 and bool(_CALL_WITH_JSON_RE.match(before, at))
 
 
 class OwnWords:
@@ -2096,21 +2121,25 @@ class StreamRehydrator:
     def __init__(self, session: ScrubSession) -> None:
         self._s = session
         self._buf = ""
+        self._given: list[str] = []
+
+    def _so_far(self) -> str:
+        self._given = ["".join(self._given)]
+        return self._given[0]
 
     def feed(self, chunk: str) -> str:
         if not chunk:
             return ""
         self._buf += chunk
-        out = self._s.rehydrate(self._buf)
+        out = self._s.rehydrate(self._buf, self._so_far)
         m = _PARTIAL_PLACEHOLDER_RE.search(out)
-        if not m:
-            self._buf = ""
-            return out
-        self._buf = out[m.start():]  # hold the possible partial
-        return out[: m.start()]
+        self._buf = out[m.start():] if m else ""  # hold the possible partial
+        out = out[: m.start()] if m else out
+        self._given.append(out)
+        return out
 
     def flush(self) -> str:
-        out = self._s.rehydrate(self._buf)
+        out = self._s.rehydrate(self._buf, self._so_far)
         self._buf = ""
         # Drop a dangling partial placeholder left at end-of-stream (rehydrate's
         # full-token sweep won't catch an unterminated one).
