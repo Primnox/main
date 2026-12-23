@@ -4,7 +4,7 @@ lead: Every route the local engine answers.
 ---
 <!-- Written by documentation/reference.py from the code. Change the code, not this page. -->
 
-The backend answers on `http://127.0.0.1:4109` and nowhere else. These are its 314 routes, read from the source.
+The backend answers on `http://127.0.0.1:4109` and nowhere else. These are its 315 routes, read from the source.
 
 :::warning
 This is how the app talks to its own engine, not a public API: routes change between versions without notice. The installed app's engine answers only a request that carries the key the app made when it started, in `X-Primnox-Key`; `/health` is open to all. One you started with `python run.py` has no key, and then a request that changes something must come from an origin Primnox knows, or with none at all.
@@ -216,6 +216,7 @@ Errors come back as `{"detail": "a sentence for a person"}`. Replies stream over
 | `GET` `/conversations/{conversation_id}/margin-notes` | What the person wrote beside the replies of a chat, in reading order. |
 | `GET` `/conversations/{conversation_id}/remembered` | What was saved to memory from a chat and is still there, with the reply it came from. |
 | `POST` `/conversations/{conversation_id}/tile` | The chat's desk tile, designed by the model now if it has none yet (chat/tiles.py): the desk asks for one for a chat from before tiles were designed. |
+| `POST` `/conversations/{conversation_id}/writing` | Somebody has begun a message in this chat. |
 | `POST` `/conversations/{conversation_id}/turns` | Create turn. |
 
 ## courses

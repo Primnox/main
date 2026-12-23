@@ -13,6 +13,8 @@
 - **A long chat answers at once after a restart.** The first message waited while the Privacy Mirror read the whole
   chat again: 41 seconds for 16 turns on a four-core machine. What it knows of a message is now kept beside it, encrypted
   like the chat and deleted with it, so only what is new is read. Chats from before this are read once more.
+- **The first message after starting Primnox goes out sooner.** The Privacy Mirror's model was loaded only when a message
+  needed it, 5 seconds or more. It now loads while you type.
 - **A long paste says what it is waiting for, and Stop works.** Before a hosted model gets a long text the Privacy Mirror
   reads it, which can take a minute, and the reply said "Thinking" all that time. It now says "Checking for private
   details" and how far it is, and Stop ends it at once with nothing sent.

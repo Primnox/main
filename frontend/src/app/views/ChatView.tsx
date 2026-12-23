@@ -622,6 +622,13 @@ export function ChatView({
   /* …and across restarts (data/draftStore.ts). */
   usePersistedDraft(state.id, state.incognito, draft, setDraft);
 
+  /* Said once a message, with its first letter, so the message doesn't wait for what can be
+     got ready while it is written. Primnox Web has nothing to get ready. */
+  const begun = !!draft.trim();
+  useEffect(() => {
+    if (begun && state.id && !IS_WEB) void api.writing(state.id);
+  }, [begun, state.id]);
+
   /* A skill's example, put in the box to be sent or changed. */
   useEffect(() => {
     if (!toTry) return;

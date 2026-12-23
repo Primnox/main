@@ -1445,6 +1445,9 @@ export const api = {
   duplicateArtifact: (id: string): Promise<ArtifactRow> =>
     fetch(`${API}/artifacts/${encodeURIComponent(id)}/duplicate`, { method: 'POST' }).then(json),
   /** Chats with a reply waiting on the person (permission or question). */
+  /** A message has been begun in this chat: what it will need gets ready (the Privacy Mirror's model). */
+  writing: (id: string): Promise<unknown> =>
+    fetch(`${API}/conversations/${encodeURIComponent(id)}/writing`, { method: 'POST' }).catch(() => undefined),
   waitingConversations: (): Promise<{ waiting: string[] }> =>
     fetch(`${API}/conversations/waiting`).then(json),
   /** A document artifact as a Word (.docx) or PowerPoint (.pptx) file. */

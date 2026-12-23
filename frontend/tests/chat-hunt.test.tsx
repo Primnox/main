@@ -216,6 +216,14 @@ describe('the composer', () => {
     expect(onSend).not.toHaveBeenCalled();
   });
 
+  it('says once that a message is begun, with its first letter', async () => {
+    const writing = vi.spyOn(api, 'writing').mockResolvedValue(undefined);
+    renderChat(chatState([turn('t1', { status: 'completed', assistantText: 'Hi' })]));
+    expect(writing).not.toHaveBeenCalled();
+    await userEvent.type(composer(), '  hello there');
+    expect(writing.mock.calls).toEqual([['c1']]);
+  });
+
   /* A guard, not a bug: suspected (the highlight index outliving a narrowed
      filter), then shown fine — the palette resets it. Kept so it stays true. */
   it('guard — Enter runs the highlighted command even after the list was narrowed', async () => {

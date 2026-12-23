@@ -1000,6 +1000,14 @@ def _file_row(a: dict) -> dict:
             "sent": a["source"] == "upload"}
 
 
+@app.post("/conversations/{conversation_id}/writing")
+def message_begun(conversation_id: str) -> dict:
+    """Somebody has begun a message in this chat. What it will need gets ready meanwhile."""
+    from .models import gateway
+    gateway.about_to_be_written_to(conversation_id)
+    return {"ok": True}
+
+
 @app.post("/conversations/{conversation_id}/turns")
 async def create_turn(conversation_id: str, request: Request) -> dict:
     body = await _json(request)

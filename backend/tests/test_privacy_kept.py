@@ -195,6 +195,32 @@ def test_a_short_message_says_nothing(monkeypatch):
     assert "".join(gateway.stoppable(stream, lambda: False, checking=said.append)) and said == []
 
 
+def test_the_model_loads_while_the_first_message_is_written(monkeypatch, tmp_path):
+    from fastapi.testclient import TestClient
+
+    from primnox2.app import app
+    from primnox2.coding import sessions
+    loads, hosted = [], Hosted()
+    monkeypatch.setattr(mirror, "_pipeline", None)
+    monkeypatch.setattr(mirror, "model_status", lambda: "ready" if loads else "not_started")
+    monkeypatch.setattr(mirror, "start_model_loading", lambda: loads.append(1))
+    monkeypatch.setattr(gateway, "active_provider", lambda: (hosted, "m"))
+    settings.set_many({"privacy.mirror_enabled": "on"})
+    client = TestClient(app)
+    begin = lambda cid: client.post(f"/conversations/{cid}/writing").json() == {"ok": True}     # noqa: E731
+    chat_id = turns.create_conversation("x")["id"]
+    # Not for one who doesn't need it: a local model, a Code session, the Mirror switched off.
+    monkeypatch.setattr(Hosted, "is_local", True)
+    assert begin(chat_id) and not loads
+    monkeypatch.setattr(Hosted, "is_local", False)
+    assert begin(sessions.create(str(tmp_path), mode="ask")["id"]) and not loads
+    settings.set_many({"privacy.mirror_enabled": "off"})
+    assert begin(chat_id) and not loads
+    settings.set_many({"privacy.mirror_enabled": "on"})
+    assert begin(chat_id) and begin(chat_id) and loads == [1]
+    assert begin("conv_gone")
+
+
 def _rules_now() -> str:
     here, code = Path(mirror.__file__).parent, []
     for f in ("code_words.py", "id_text.py", "mirror.py", "name_lists.py", "plain_text.py", "secret_text.py"):

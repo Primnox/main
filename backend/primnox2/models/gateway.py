@@ -156,6 +156,28 @@ def conversation(conversation_id: str | None):
         _conversation.reset(token)
 
 
+def about_to_be_written_to(conversation_id: str) -> None:
+    """Somebody has begun a message in this chat: the Privacy Mirror's model starts loading, when the
+    message is going to need it.
+
+    It was loaded for the first message to a hosted model, which waited for it: 4 to 5 s on a server, and
+    more on a laptop. Loading it as Primnox starts would take 700 MB from everybody who only came to read.
+    It holds nothing up: 0.3 s at the longest while it loads (2026-12-23)."""
+    from ..privacy import mirror
+    if mirror.model_status() != "not_started":
+        return
+    try:
+        from ..chat import turns
+        from ..context import service as context
+        from ..settings import service as settings_service
+        with conversation(conversation_id):
+            if (settings_service.get("privacy.mirror_enabled", "on") == "on" and not _is_code_session()
+                    and not context.provider_for(turns.model_profile_of(conversation_id))[0].is_local):
+                mirror.start_model_loading()
+    except Exception:                                       # noqa: BLE001 - then it loads with the message, as before
+        logging.getLogger(__name__).debug("could not tell whether the Privacy Mirror will be needed", exc_info=True)
+
+
 def _is_code_session() -> bool:
     """Whether this request is a Code session's work, which goes out without the Privacy Mirror.
 
