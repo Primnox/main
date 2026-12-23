@@ -274,15 +274,26 @@ MAX_PREVIEW_BYTES = 400_000
 
 # Walking a large repository takes most of a second, and quick open asks on
 # every keystroke. The folder's file list is kept this long, so typing filters
-# it in memory; a file made a moment ago shows up once it expires.
+# it in memory. A file Primnox makes, or a command of its might have, drops the list
+# (files_changed); one made elsewhere is looked for again when nothing fits.
 INDEX_TTL_S = 15.0
+LOOK_AGAIN_S = 1.0
 _index: dict[str, tuple[float, list[str], bool]] = {}
 
 
-def _files_of(root: Path) -> tuple[list[str], bool]:
+def files_changed(at: Path) -> None:
+    """Forget the lists of the folders `at` is in. "No file name has theme in it", said Find a file, right after
+    theme.js was written: the list was a few seconds old."""
+    at = at.resolve()
+    for key in list(_index):
+        if at == Path(key) or Path(key) in at.parents:
+            _index.pop(key, None)
+
+
+def _files_of(root: Path, keep_s: float = INDEX_TTL_S) -> tuple[list[str], bool]:
     key = str(root)
     hit = _index.get(key)
-    if hit and time.monotonic() - hit[0] < INDEX_TTL_S:
+    if hit and time.monotonic() - hit[0] < keep_s:
         return hit[1], hit[2]
     from .tools import SKIP_DIRS
     rels: list[str] = []
@@ -309,16 +320,19 @@ def list_files(folder: Path, query: str = "", limit: int = 50, also: "list[Path]
     The same folders the code tools skip are skipped here, so what can be
     mentioned is what Primnox would read."""
     q = query.strip().lower().replace("\\", "/")
-    rels, truncated = _files_of(folder.resolve())
-    for extra in also:                          # named by their full path, as the tools name them
-        more, cut = _files_of(extra)
-        rels, truncated = rels + [f"{extra.as_posix()}/{r}" for r in more], truncated or cut
-    found: list[tuple[float, str]] = []
-    for rel in rels:
-        low = rel.lower()
-        score = _match(q, low, low.rsplit("/", 1)[-1]) if q else -rel.count("/")
-        if score is not None:
-            found.append((score, rel))
+    for keep_s in (INDEX_TTL_S, LOOK_AGAIN_S):
+        rels, truncated = _files_of(folder.resolve(), keep_s)
+        for extra in also:                          # named by their full path, as the tools name them
+            more, cut = _files_of(extra, keep_s)
+            rels, truncated = rels + [f"{extra.as_posix()}/{r}" for r in more], truncated or cut
+        found: list[tuple[float, str]] = []
+        for rel in rels:
+            low = rel.lower()
+            score = _match(q, low, low.rsplit("/", 1)[-1]) if q else -rel.count("/")
+            if score is not None:
+                found.append((score, rel))
+        if found:
+            break
     found.sort(key=lambda t: (-t[0], len(t[1]), t[1]))
     return {"files": [r for _, r in found[:limit]], "truncated": truncated}
 

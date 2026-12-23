@@ -347,6 +347,8 @@
 .fui-Listbox .fui-Option { border-radius: 8px; min-height: 32px; }
 .fui-Tooltip__content.fui-Tooltip__content { border-radius: 8px; padding: 5px 10px; }
 .fui-DialogSurface.fui-DialogSurface { border-radius: 24px; }
+/* A drawer is a card as well, set in from the window as the sidebar is, not a slab the height of it. */
+.fui-OverlayDrawer.fui-OverlayDrawer { top: 8px; bottom: 8px; right: 8px; height: auto; max-width: calc(100vw - 16px); border: 0; border-radius: 24px; background-color: var(--pnx-desk); }
 /* The button you came for is nearest your thumb, and nothing touches the glass. */
 @media (max-width: 480px) {
   .fui-DialogSurface.fui-DialogSurface { width: calc(100vw - 24px); }

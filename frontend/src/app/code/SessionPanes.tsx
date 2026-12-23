@@ -517,6 +517,8 @@ export function QuickOpen({ sessionId, open, onClose, onPick }: { sessionId: str
   }, [open]);
   const choose = (f: string | undefined) => {
     if (!f) return;
+    // The file opens in a drawer, and the focus is its: sent back to the box behind it, Escape didn't close the file.
+    before.current = null;
     onPick(f);
     onClose();
   };

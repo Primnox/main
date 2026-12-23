@@ -1,6 +1,6 @@
 /* The desktop app's screens, and this month's features, against the real service. */
 import { expect, test, type Page } from '@playwright/test';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { PLACES } from './places';
 
@@ -116,6 +116,31 @@ test('in Code, no panel covers a button at the size the app opens, and Send keep
       await p.waitForTimeout(300); // and the bar has its tools back
     }
   }
+});
+
+test('in Code, a file made a moment ago is found, and Escape closes it', async ({ page: p, request }) => {
+  const folder = path.join(process.env.DESK_HOME!, 'finder');
+  mkdirSync(folder, { recursive: true });
+  writeFileSync(path.join(folder, 'old.txt'), 'old');
+  expect((await request.post('http://127.0.0.1:4199/code/sessions', { data: { folder } })).status()).toBe(200);
+  await open(p);
+  await PLACES.code!(p);
+  await expect(p.getByRole('button', { name: 'Browser', exact: true })).toBeVisible();
+  const find = p.getByRole('dialog', { name: 'Find a file' });
+  await p.keyboard.press('Control+p');
+  await expect(find.getByText('old.txt')).toBeVisible();
+  await p.keyboard.press('Escape');
+  writeFileSync(path.join(folder, 'theme.js'), 'new');
+  await p.waitForTimeout(1100);
+  // The list was kept for fifteen seconds, and what had just been written wasn't in it.
+  await p.keyboard.press('Control+p');
+  await p.keyboard.type('theme');
+  await expect(find.getByText('theme.js')).toBeVisible();
+  await p.keyboard.press('Enter');
+  await expect(find).toHaveCount(0);
+  await expect(p.getByRole('dialog')).toHaveCount(1);
+  await p.keyboard.press('Escape');
+  await expect(p.getByRole('dialog')).toHaveCount(0);
 });
 
 test('every screen opens, and nothing breaks', async ({ page: p }) => {

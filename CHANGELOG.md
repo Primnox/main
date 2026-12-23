@@ -6,6 +6,9 @@
   starts in, half the buttons at the top lay under the panel, out of reach, and Send dropped to a second row. The bar and
   the box now go by the room they have. Tasks, the browser and the terminal are cards like the sidebar, an artifact opens
   beside the session instead of over it, the open session is marked as an open chat is, and steps and words line up.
+- **Code finds a file the moment it is made.** "Find a file" and `@` kept their list for fifteen seconds, and said no file
+  had "theme" in its name right after Primnox wrote `theme.js`. Escape closes a file opened from there, a dialog opened at
+  its second tab marks only that one, and drawers are cards too.
 - **Light mode shows which chat is open,** and no longer draws a lilac box round what you asked. With Library open, only
   Library is lit in the sidebar. On a phone, Home's tiles say their whole line.
 - **Primnox Web: starting over deletes attachments kept in Cloudflare R2 too.** They were sealed, but they stayed.

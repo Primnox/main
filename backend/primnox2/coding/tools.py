@@ -35,7 +35,7 @@ from typing import Callable
 from ..child_env import child_env
 from ..kernel.events import bus
 from ..tools.registry import HIGH, LOW, MEDIUM, ToolContext, ToolSpec, register
-from . import background, checks, checkpoints, dirs, sessions
+from . import background, checks, checkpoints, dirs, project, sessions
 
 # The folder of the code session whose prompt is being built. Set by
 # tools/runtime.py::system_prompt for the length of that call; the code tools
@@ -456,6 +456,7 @@ def _write_file(args: dict, ctx: ToolContext) -> dict:
     checkpoints.record(ctx.conversation_id, ctx.turn_id, rel, old_bytes, path.read_bytes())
     diff, added, removed = _diff(rel, before or "", after)
     if before is None:
+        project.files_changed(path)
         summary = f"Created {rel} ({after.count(chr(10)) + (0 if after.endswith(chr(10)) else 1)} lines)"
     else:
         summary = f"Rewrote {rel} (+{added} −{removed})"
@@ -567,6 +568,7 @@ def _run(args: dict, ctx: ToolContext) -> dict:
         time.sleep(0.2)
     proc.wait(timeout=15)
     reader.join(timeout=5)
+    project.files_changed(root)             # it may have made some
     output = "\n".join(tail)
     if len(output) > MAX_OUTPUT_CHARS:
         output = "… earlier output cut\n" + output[-MAX_OUTPUT_CHARS:]

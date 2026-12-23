@@ -81,6 +81,22 @@ def test_files_and_preview_stay_inside(folder):
         project.read_file(folder, "../outside.txt")
 
 
+def test_a_file_just_made_is_found(folder):
+    """The list of files is kept for typing in, and a file Primnox had just written was not in it."""
+    row = sessions.create(str(folder))
+    ctx = ToolContext(conversation_id=row["id"])
+    assert not project.list_files(folder, "theme")["files"]
+    assert code_tools._write_file({"path": "src/theme.js", "content": "x"}, ctx)["status"] == "success"
+    assert project.list_files(folder, "theme")["files"] == ["src/theme.js"]
+
+
+def test_a_file_made_elsewhere_is_looked_for_when_nothing_fits(folder, monkeypatch):
+    assert not project.list_files(folder, "notes")["files"]
+    (folder / "notes.txt").write_text("x", encoding="utf-8")
+    monkeypatch.setattr(project, "LOOK_AGAIN_S", 0.0)
+    assert project.list_files(folder, "notes")["files"] == ["notes.txt"]
+
+
 @pytest.mark.skipif(project._git_exe() is None, reason="git not installed")
 def test_commit_and_branches(folder):
     git = project._git_exe()

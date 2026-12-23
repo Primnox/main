@@ -275,6 +275,9 @@ main h1:is(.fui-Title1, .fui-Title2, .fui-Title3) { font-size: 40px; line-height
 .fui-FluentProvider .fui-Tab { border-radius: 99px; padding: 7px 14px; transition: background-color 220ms, color 220ms; }
 .fui-FluentProvider .fui-Tab::before, .fui-FluentProvider .fui-Tab::after { display: none; }
 .fui-FluentProvider .fui-TabList { gap: 2px; }
+/* Project setup has seven: the last one touched the dialog's edge. */
+.fui-FluentProvider .pnx-window .fui-TabList { flex-wrap: wrap; margin-inline: -6px; }
+.fui-FluentProvider .pnx-window .fui-Tab { padding-inline: 11px; }
 .fui-FluentProvider .fui-Tab:not([aria-selected='true']):hover { background: var(--pnx-desk-up); }
 .fui-FluentProvider .fui-Tab[aria-selected='true'] { background: var(--colorNeutralForeground1) !important; }
 .fui-FluentProvider .fui-Tab[aria-selected='true'] :is(.fui-Tab__content, .fui-Tab__icon) { color: var(--colorNeutralBackground3) !important; font-weight: 600; }
