@@ -478,7 +478,7 @@ def answer(board: Board, question: str, selected: list[str], *, max_words: int,
         text = (data.get("answer") or "").strip()
         if not any(r.failed for r in results) and data.get("on_topic", True) and text:
             results += drift.judged_checks(judge, question, text, list(board.facts.values()),
-                                           timeout_s=judge_timeout_s)
+                                           before=board.steps_so_far[-12:], timeout_s=judge_timeout_s)
         trail.append((attempt, results))
         problems = [r.detail for r in results if r.failed]
         if not problems:

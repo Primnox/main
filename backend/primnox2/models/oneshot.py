@@ -48,6 +48,9 @@ REPAIR_PROMPT = ("Your last answer was not valid JSON for the requested shape. "
 # gives up on ever getting a turn after the other.
 QUIET_S = 3.0
 SPARE_MAX_S = 60 * 60.0
+# Long enough for an outline written at four words a second, which the time
+# somebody is willing to sit and wait for one is not.
+SPARE_TIMEOUT_S = 15 * 60.0
 _LOOK_S = 0.25
 
 
@@ -222,7 +225,8 @@ def complete_json_spare(messages: list[dict], schema: dict, *, wanted: Callable[
             time.sleep(_LOOK_S)
             continue
         try:
-            return complete_json(messages, schema, post=partial(_http_post_giving_way, wanted=wanted), **kw)
+            return complete_json(messages, schema, post=partial(_http_post_giving_way, wanted=wanted),
+                                 **{**kw, "timeout_s": max(SPARE_TIMEOUT_S, kw.get("timeout_s", 0))})
         except GaveWay:
             quiet_since = None
     return JsonResult(None, "It is no longer wanted.", "", 0, _ms(started), None, "error")

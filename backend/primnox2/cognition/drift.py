@@ -40,6 +40,7 @@ JUDGE_CHECKS = ("answers", "contradiction")
 CHECKS = RULE_CHECKS + JUDGE_CHECKS
 
 JUDGE_TOKENS = 160
+ANSWER_TOKENS = 240
 JUDGE_SCHEMA = {"type": "object", "properties": {
     "verdict": {"type": "string", "enum": ["pass", "fail"]},
     "why": {"type": "string"},
@@ -175,16 +176,69 @@ def _said(result: Result, prefix: str) -> Result:
     return result
 
 
+# ── the judge of a lesson's answers ──────────────────────────────────────────
+# It had the two prompts above and only what is on the board now. Asked "Why does
+# 20 become the root?", Gemma 4 e4b answered rightly, twice, that 30 had been out
+# of balance; the judge saw a board that is balanced and called both a
+# contradiction, and the learner was told there was no checked answer. So it is
+# told what happened before as well, and a mistake counts only when it can copy
+# out the words that are wrong and the fact they go against. Both questions go in
+# one call: on a computer that is slow to read a prompt, two took twice as long.
+ANSWER_SCHEMA = {"type": "object", "properties": {
+    "answers": {"type": "string", "enum": ["yes", "no"]},
+    "fact": {"type": "string"},
+    "mistake": {"type": "string"},
+    "why": {"type": "string"},
+    "verdict": {"type": "string", "enum": ["right", "wrong"]},
+}, "required": ["answers", "fact", "mistake", "why", "verdict"]}
+
+ANSWER_SYSTEM = (
+    "You check a tutor's reply before a student reads it. The facts are about a drawing: what happened "
+    "to it step by step, then how it stands now.\n"
+    "answers: `no` only if the reply answers something else, dodges the question or just repeats it.\n"
+    "Then look for a mistake: something the reply says that can't be so if the facts are. These are no "
+    "mistakes: an explanation or a general rule that is right, something the facts leave out, or "
+    "something that was so at an earlier step and has changed since. If there is a mistake, copy the "
+    "fact it goes against into `fact` and the reply's own words into `mistake`; otherwise leave both "
+    "empty. `why` is one short sentence. `verdict` is `wrong` only for a mistake you copied out.\n"
+    "Reply with JSON only.")
+
+_WORD = re.compile(r"[^\W_]+")
+
+
+def _copied(words: str, text: str) -> bool:
+    """Whether `words` are, near enough, words of `text`."""
+    wanted = _WORD.findall(fold(words))
+    there = set(_WORD.findall(fold(text)))
+    return bool(wanted) and sum(w in there for w in wanted) >= 0.7 * len(wanted)
+
+
 def judged_checks(call: Callable, question: str, answer: str, facts: list[str], *,
-                  timeout_s: float) -> list[Result]:
-    answers = _said(judge(call, "answers", ANSWERS_SYSTEM, f"Question: {question}\n\nReply: {answer}",
-                          timeout_s=timeout_s),
-                    "The answer does not address the question.")
+                  before: Iterable[str] = (), timeout_s: float) -> list[Result]:
+    """The two judged checks on an answer in a lesson. Never raises."""
+    before = list(before)
     shown = "\n".join(f"- {f}" for f in facts) or "- (none)"
-    contradiction = _said(judge(call, "contradiction", CONTRADICTION_SYSTEM,
-                                f"Facts:\n{shown}\n\nReply: {answer}", timeout_s=timeout_s),
-                          "The answer contradicts a fact on the board.")
-    return [answers, contradiction]
+    known = ("What happened, step by step:\n" + "\n".join(f"{i}. {b}" for i, b in enumerate(before, 1)) + "\n\n"
+             if before else "") + f"How it stands now:\n{shown}"
+    try:
+        res: JsonResult = call([{"role": "system", "content": ANSWER_SYSTEM},
+                                {"role": "user", "content": f"{known}\n\nQuestion: {question}\n\nReply: {answer}"}],
+                               ANSWER_SCHEMA, max_tokens=ANSWER_TOKENS, timeout_s=timeout_s)
+        said, trouble = (res.data or {}), res.error
+    except Exception as exc:  # a judge that cannot run is a check not run, never a failed reply
+        said, trouble = {}, str(exc)
+    if said.get("answers") not in ("yes", "no") or said.get("verdict") not in ("right", "wrong"):
+        why = f"not judged: {trouble or 'the judge gave no verdict'}"
+        return [Result("answers", None, why), Result("contradiction", None, why)]
+    why = str(said.get("why") or "").strip()[:200]
+    answers = _said(Result("answers", said["answers"] == "yes", why), "The answer does not address the question.")
+    if said["verdict"] == "right":
+        return [answers, Result("contradiction", True, why)]
+    mistake, fact = str(said.get("mistake") or "").strip(), str(said.get("fact") or "").strip()
+    if not _copied(mistake, answer) or not any(_copied(fact, f) for f in [*before, *facts]):
+        return [answers, Result("contradiction", None, f"not judged: it can't say what is wrong. {why}")]
+    return [answers, Result("contradiction", False,
+                            f"The answer contradicts a fact on the board. It says “{mistake[:160]}”, but: {fact[:200]}")]
 
 
 # ── the record ───────────────────────────────────────────────────────────────

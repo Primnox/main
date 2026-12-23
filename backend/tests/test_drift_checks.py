@@ -86,12 +86,38 @@ def test_a_judge_that_cannot_answer_is_not_judged_and_never_fails_the_reply(call
     assert r.passed is None and r.detail.startswith("not judged") and not r.failed
 
 
+def _lesson_judge(**said):
+    return _judge({"answers": "yes", "fact": "", "mistake": "", "why": "", "verdict": "right", **said})
+
+
 def test_a_judged_failure_says_what_was_wrong_so_the_repair_can_fix_it():
-    results = drift.judged_checks(_judge({"verdict": "fail", "why": "It says the root is 12."}),
-                                  "what is the root?", "The root is 12.", [MINUS_FACT], timeout_s=5)
-    answers, contradiction = results
-    assert answers.failed and answers.detail.startswith("The answer does not address the question.")
-    assert contradiction.failed and contradiction.detail.startswith("The answer contradicts a fact on the board.")
+    answers, contradiction = drift.judged_checks(
+        _lesson_judge(answers="no", verdict="wrong", mistake="The root is 12", fact="key 30, the root", why="It is 30."),
+        "what is the root?", "The root is 12.", [MINUS_FACT], timeout_s=5)
+    assert answers.failed and answers.detail == "The answer does not address the question. It is 30."
+    assert contradiction.failed and "It says “The root is 12”, but: key 30, the root" in contradiction.detail
+
+
+@pytest.mark.parametrize("said", [
+    dict(mistake="", fact=""), dict(mistake="the tree was never rotated", fact="key 30, the root"),
+    dict(mistake="The root is 30", fact="nothing the board says anywhere")])
+def test_a_mistake_the_judge_cannot_copy_out_fails_nothing(said):
+    _, contradiction = drift.judged_checks(_lesson_judge(verdict="wrong", **said), "what is the root?", "The root is 30.",
+                                           [MINUS_FACT], timeout_s=5)
+    assert contradiction.passed is None
+
+
+def test_the_judge_knows_what_happened_before_as_well_as_how_it_stands_now():
+    seen = []
+
+    def call(messages, schema, **kw):
+        seen.append(messages[1]["content"])
+        return JsonResult(None, "busy", "", 1, 1)
+    results = drift.judged_checks(call, "Why did it rotate?", "30 was out of balance.", [MINUS_FACT],
+                                  before=["Insert 10. 30 is out of balance.", "Rotate right at 30."], timeout_s=5)
+    assert len(seen) == 1 and "1. Insert 10. 30 is out of balance.\n2. Rotate right at 30." in seen[0]
+    assert seen[0].index("What happened") < seen[0].index("How it stands now") < seen[0].index(MINUS_FACT)
+    assert [r.passed for r in results] == [None, None] and "busy" in results[0].detail
 
 
 # ── the brief's budget ───────────────────────────────────────────────────────

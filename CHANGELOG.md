@@ -8,6 +8,9 @@
 - **The next lesson is ready when you are.** Half way through a lesson of a course, Primnox writes the one after it, so you
   don't wait minutes at the start of each. Only with a model on your own computer, and it steps aside at once when you ask
   something.
+- **The tutor stopped throwing away right answers.** Ask a lesson why something happened and it could say it had no checked
+  answer: the check only knew the drawing as it is now, so "30 was out of balance" looked wrong once the tree had rotated.
+  It now knows every step before too, must point at the words that are wrong, and takes one model call instead of two.
 - **Play goes on after a question.** It stopped at each one and had to be started again.
 - **Practice exams on your own course.** Primnox writes an exam from the pages of your textbook, slides or notes, you take it
   against the clock, and it is marked at the end: by chapter, with the sentence and page behind every answer and a lesson for

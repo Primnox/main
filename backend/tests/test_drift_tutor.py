@@ -34,7 +34,7 @@ class Script:
 
 
 class Judge:
-    """Answers the two judges in turn: `answers`, then `contradiction`, for each reply."""
+    """Says of each reply in turn whether it answers the question, and why."""
     def __init__(self, *verdicts):
         self.verdicts = list(verdicts)
         self.asked = []
@@ -43,8 +43,9 @@ class Judge:
         self.asked.append(messages[0]["content"][:40])
         if not self.verdicts:
             return JsonResult(None, "connection refused", "", 1, 1, "fake")
-        verdict, why = self.verdicts.pop(0)
-        return JsonResult({"verdict": verdict, "why": why}, None, "", 1, 1, "fake")
+        answers, why = self.verdicts.pop(0)
+        return JsonResult({"answers": answers, "why": why, "fact": "", "mistake": "", "verdict": "right"},
+                          None, "", 1, 1, "fake")
 
 
 def board_at_unbalanced(lesson):
@@ -60,7 +61,7 @@ def board():
 def run(board, *replies, judge=None, retries=1, selected=("n30",)):
     model = Script(*replies)
     out = ask.answer(board, "why +2?", list(selected), max_words=90, repair_rounds=retries,
-                     call=model, judge=judge or Judge(("pass", "ok"), ("pass", "ok")))
+                     call=model, judge=judge or Judge(("yes", "ok")))
     return out, model
 
 
@@ -78,7 +79,7 @@ def test_the_judges_do_not_run_on_a_reply_the_rules_already_failed(board):
                  reply("Node 30 is two levels taller on the left.", refers_to=["n30"]),
                  judge=judge, retries=1)
     assert out.checked and out.repairs == 1
-    assert len(judge.asked) == 2                 # only the second, rule-clean reply was judged
+    assert len(judge.asked) == 1                 # only the second, rule-clean reply was judged
 
 
 def test_a_reply_about_the_wrong_object_is_repaired_and_the_repair_names_the_selection(board):
@@ -109,8 +110,7 @@ def test_a_quote_that_is_not_on_its_page_is_repaired(board):
 
 # ── judges ───────────────────────────────────────────────────────────────────
 def test_a_judge_that_says_the_answer_is_off_the_question_is_repaired_with_its_reason(board):
-    judge = Judge(("fail", "It explains balance, not the rotation."), ("pass", "ok"),
-                  ("pass", "ok"), ("pass", "ok"))
+    judge = Judge(("no", "It explains balance, not the rotation."), ("yes", "ok"))
     out, model = run(board, reply("Balance is the height difference of the two children.", refers_to=["n30"]),
                      reply("Rotate right at 30: the left side is taller.", refers_to=["n30"]), judge=judge)
     assert out.checked and out.repairs == 1
