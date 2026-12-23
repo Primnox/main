@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { FluentProvider, webDarkTheme } from '@fluentui/react-components';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { StartScreen } from '../src/app/code/StartScreen';
+import { StartScreen, projectName } from '../src/app/code/StartScreen';
 import { api, type CodeProject } from '../src/lib/crs';
 
 const project = (folder: string): CodeProject => ({ folder, sessions: 1, updated_at: Date.now() }) as CodeProject;
@@ -124,6 +124,13 @@ describe('the Code start screen', () => {
     expect(made).not.toHaveBeenCalled();
   });
 
+  it('names a project from the first sentence, whole words only', () => {
+    expect(projectName('Make a web page for my shop. Ask me its name first.')).toBe('Make a web page for my shop');
+    expect(projectName('  ')).toBe('');
+    expect(projectName('मेरी दुकान का पेज बनाओ। नाम पूछो')).toBe('मेरी दुकान का पेज बनाओ');
+    expect(projectName('An unreasonably comprehensive administration dashboard for warehouses')).toBe('An unreasonably comprehensive');
+  });
+
   it('needs no folder first: what is asked for gets a project of its own', async () => {
     const made = vi.spyOn(api, 'newCodeProject').mockResolvedValue({ folder: 'C:\\Users\\ada\\Primnox projects\\A page for my' });
     const onStart = vi.fn().mockResolvedValue(undefined);
@@ -133,7 +140,7 @@ describe('the Code start screen', () => {
     fireEvent.change(box, { target: { value: 'A page for my bakery' } });
     await act(async () => { fireEvent.keyDown(box, { key: 'Enter' }); });
     await waitFor(() => expect(onStart).toHaveBeenCalled());
-    expect(made).toHaveBeenCalledWith('A page for my');
+    expect(made).toHaveBeenCalledWith('A page for my bakery');
     expect(onStart.mock.calls[0][0]).toMatchObject({ folder: 'C:\\Users\\ada\\Primnox projects\\A page for my', text: 'A page for my bakery' });
   });
 });

@@ -46,8 +46,8 @@ import { ArtifactCard } from '../ArtifactCard';
 import { ArtifactPanel } from '../ArtifactPanel';
 import { kindIcon, kindLabel } from '../artifactMeta';
 import { stripToolEcho } from '../code/echo';
-import { diffCounts } from '../code/turnChanges';
 import { api, type CodeEffort, type CodeMode, type CodeSearchHit, type CodeSessionRow } from '../../lib/crs';
+import { IS_REMOTE } from '../../lib/platform';
 import { codeError } from '../code/errors';
 import { foldAllowed, foldExploration, isFinal, latestContext, gatherThinking, readingFacts, type CodeTurn, type Item, type PermissionItem, type ToolItem } from '../code/codeFold';
 import { useCodeSession, useCodeSessions } from '../code/useCode';
@@ -68,7 +68,7 @@ import { escapeStopsReply } from '../code/escape';
 import { takeMissedNotes, withRestored } from '../missedNotes';
 import { typedCommand } from '../code/typedCommand';
 import { useStatusLine } from '../code/useStatusLine';
-import { changeSaid, turnChanges } from '../code/turnChanges';
+import { changeSaid, diffCounts, pageOf, partOfAPage, turnChanges } from '../code/turnChanges';
 import { nowDoing, runningKind, stepKind, toolPhrase, turnTasks } from '../code/nowDoing';
 import { COMMANDS, MODES, CodeComposer, EffortPicker, type ComposerHandle } from '../code/CodeComposer';
 import { startIdeas } from '../code/startIdeas';
@@ -427,7 +427,6 @@ const useStyles = makeStyles({
     fontSize: tokens.fontSizeBase200,
     whiteSpace: 'nowrap',
   },
-  added: { color: tokens.colorPaletteGreenForeground1 },
   /* The changes card at the end of a request (ChangesCard). */
   changed: {
     display: 'flex',
@@ -438,9 +437,9 @@ const useStyles = makeStyles({
     backgroundColor: tokens.colorNeutralBackground2,
     overflow: 'hidden',
   },
-  changedHead: { display: 'flex', alignItems: 'center', gap: '8px', padding: '6px 6px 6px 12px', minHeight: '36px' },
-  changedTitle: { flex: 1, minWidth: 0, display: 'flex', alignItems: 'baseline', gap: '8px', fontSize: tokens.fontSizeBase300 },
-  changedNums: { fontFamily: tokens.fontFamilyMonospace, fontSize: tokens.fontSizeBase200, fontVariantNumeric: 'tabular-nums' },
+  // Beside an open page there is no room for the count and three buttons: they go under it, whole.
+  changedHead: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '4px 8px', padding: '6px 6px 6px 12px', minHeight: '36px' },
+  changedTitle: { flex: '1 0 auto', whiteSpace: 'nowrap', display: 'flex', alignItems: 'baseline', gap: '8px', fontSize: tokens.fontSizeBase300 },
   changedList: { display: 'flex', flexDirection: 'column', borderTop: `1px solid ${tokens.colorNeutralStroke2}`, padding: '4px' },
   changedFile: {
     display: 'flex',
@@ -475,7 +474,6 @@ const useStyles = makeStyles({
   changedOfferText: { flex: 1, minWidth: '200px' },
   // Yes and Not now stay side by side when the row wraps; on a phone "Not now" fell to a line of its own.
   changedOfferActions: { display: 'flex', gap: '4px', marginLeft: 'auto' },
-  removed: { color: tokens.colorPaletteRedForeground1 },
   chevron: { display: 'inline-flex', flexShrink: 0, color: tokens.colorNeutralForeground3 },
   stepBody: { marginTop: tokens.spacingVerticalXS, marginLeft: '24px' },
 
@@ -1363,6 +1361,32 @@ function Session({
     }
     return -1;
   }, [turns]);
+  /* "Make a page for my shop" used to end with files in a folder and nothing to look at. The page this
+     session made or changed is opened beside it: by itself when it is new and there is room, else by the
+     button, and it shows each later change by itself. On another screen the address would be that screen's. */
+  const page = useMemo(() => {
+    if (IS_REMOTE || lastChanged < 0) return null;
+    const { files } = turnChanges(turns[lastChanged].items);
+    return pageOf(files) ?? (files.some((f) => partOfAPage(f.path)) ? pageOf(turns.flatMap((t) => turnChanges(t.items).files)) : null);
+  }, [turns, lastChanged]);
+  const [pageChanged, setPageChanged] = useState(0);
+  const openPage = (path: string) =>
+    api.codePage(session.id, path).then(({ url }) => {
+      setFreshUrl(null);
+      setBrowserStart(url);
+      showBrowser(true);
+    });
+  const wasRunning = useRef(false);
+  useEffect(() => {
+    const ended = wasRunning.current && !running;
+    wasRunning.current = !!running;
+    if (!ended || !page || lastChanged !== turns.length - 1) return;
+    setPageChanged((n) => n + 1);
+    const isNew = turnChanges(turns[lastChanged].items).files.some((f) => f.path === page && f.made);
+    // What it can't show it leaves alone: the button says why.
+    if (isNew && !browserOpen && !paneOverlay && !artifactId) void openPage(page).catch(() => undefined);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [running]);
   /* A project with no check after changes, but one it could use (its test or
      lint script): offered once on the changes card. "Not now" is kept per folder. */
   const [check, setCheck] = useState<{ command: string | null; suggestions: string[] } | null>(null);
@@ -1637,6 +1661,7 @@ function Session({
     try { localStorage.setItem(STEPS_KEY, on ? '1' : ''); } catch { /* kept until the window closes */ }
   };
   const toggleBrowser = () => {
+    if (!freshUrl && !browserOpen && !browserStart && page) return void openPage(page).catch(() => showBrowser(true));
     if (!freshUrl) return showBrowser(!browserOpen);
     setBrowserStart(freshUrl);
     setFreshUrl(null);
@@ -1866,7 +1891,7 @@ function Session({
             {(changes.length > 0 || (!!git.status?.repo && git.status.files.length > 0)) && (
               <ChangesButton count={changes.length} compact={narrow} onOpen={() => openChanges(changes.length ? 'session' : 'git')} />
             )}
-            {(browserOpen || urls.length > 0) && (
+            {(browserOpen || urls.length > 0 || page) && (
               <Tooltip content={freshUrl ? `${freshUrl.replace(/^https?:\/\//, '')} just started` : 'What it looks like, beside the session'} relationship="description">
                 <ToggleButton
                   appearance="subtle"
@@ -2143,6 +2168,7 @@ function Session({
                 onRewind={isFinal(t.status) && !running ? () => setRewindTurn(t.id) : undefined}
                 onReview={i === lastChanged && !running ? () => openChanges('session') : undefined}
                 checkOffer={i === lastChanged && !running ? checkOffer : undefined}
+                onSeePage={i === lastChanged && !running && page ? () => void openPage(page).catch((e) => setActionError(codeError(e))) : undefined}
                 onContinue={
                   i === turns.length - 1 && t.status === 'cancelled' && !running
                     ? () => void send(CONTINUE_PROMPT).catch((e) => setActionError(codeError(e)))
@@ -2285,7 +2311,8 @@ function Session({
                 : mode === 'plan'
                   ? `Describe what to plan in ${baseName(session.folder)}…`
                   : // The hint wrapped onto a second line in a phone's box; the keys still work there.
-                    `Say what you want done in ${baseName(session.folder)}…`
+                    // A project of its own is named from the first request: "…done in Make a web page" is no sentence.
+                    turns.length ? 'Ask for a change, or for something else…' : `Say what you want done in ${baseName(session.folder)}…`
             }
             leading={
               // Here only: the folder was named in the bar as well, and in the sidebar, and the title was cut for it.
@@ -2326,7 +2353,7 @@ function Session({
         </div>
       )}
       {tasksOpen && !artifactId && <TasksPane turns={turns} overlay={paneOverlay} onClose={() => setTasksOpen(false)} />}
-      {browserOpen && !artifactId && <BrowserPane key={browserStart} start={browserStart} overlay={paneOverlay} suggestions={urls} onClose={() => setBrowserOpen(false)} />}
+      {browserOpen && !artifactId && <BrowserPane key={browserStart} start={browserStart} changed={pageChanged} overlay={paneOverlay} suggestions={urls} onClose={() => setBrowserOpen(false)} />}
     </div>
     </SayContext.Provider>
     </FolderContext.Provider>
@@ -2462,6 +2489,7 @@ export function TurnBlock({
   onContinue,
   onReview,
   checkOffer,
+  onSeePage,
 }: {
   turn: CodeTurn;
   /** /focus: the request and its answer, without the steps between. */
@@ -2492,6 +2520,7 @@ export function TurnBlock({
   onReview?: () => void;
   /** No check after changes yet, and the project has one to offer (CheckDialog). */
   checkOffer?: CheckOffer;
+  onSeePage?: () => void;
 }) {
   const styles = useStyles();
   const live = !isFinal(turn.status);
@@ -2632,7 +2661,7 @@ export function TurnBlock({
             />
           );
         })()}
-        {!live && onReview && <ChangesCard items={turn.items} onReview={onReview} onUndo={onRewind} onOpenFile={onOpenFile} fresh={fresh} offer={checkOffer} />}
+        {!live && onReview && <ChangesCard items={turn.items} onReview={onReview} onUndo={onRewind} onOpenFile={onOpenFile} onSeePage={onSeePage} fresh={fresh} offer={checkOffer} />}
         {turn.status === 'cancelled' && (
           <div className={styles.resolved}>
             <Caption1>{turn.items.length ? 'Stopped — this request is unfinished.' : 'Stopped before starting.'}</Caption1>
@@ -2670,6 +2699,7 @@ function ChangesCard({
   onReview,
   onUndo,
   onOpenFile,
+  onSeePage,
   fresh,
   offer,
 }: {
@@ -2677,6 +2707,8 @@ function ChangesCard({
   onReview: () => void;
   onUndo?: () => void;
   onOpenFile: (path: string) => void;
+  /** There is a web page to look at. */
+  onSeePage?: () => void;
   fresh: boolean;
   offer?: CheckOffer;
 }) {
@@ -2700,9 +2732,14 @@ function ChangesCard({
             </Button>
           </Tooltip>
         )}
-        <Button size="small" appearance="secondary" onClick={onReview}>
+        <Button size="small" appearance={onSeePage ? 'subtle' : 'secondary'} onClick={onReview}>
           See what changed
         </Button>
+        {onSeePage && (
+          <Button size="small" appearance="primary" icon={<PnxGlobe16 />} onClick={onSeePage}>
+            See the page
+          </Button>
+        )}
       </div>
       <div className={styles.changedList}>
         {files.slice(0, SHOWN).map((f) => {

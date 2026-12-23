@@ -17,8 +17,13 @@ inventing a button.
 Find, Remember). Attach files with the paperclip or by dropping them in.
 Incognito chats are not saved and nothing is remembered from them.
 
-**Code**: sessions that work in a folder on this computer. Pick the folder,
-then ask. It reads, edits and runs commands in that folder.
+**Code**: sessions that work in a folder on this computer. Say what you want;
+something new gets a folder of its own (Primnox projects, in the home folder),
+and "Open a folder…" is for files you have. It reads, edits and runs commands
+in that folder. Each request ends with one line on what it did (press it for
+every step), the answer and the files that changed. A web page it made opens
+beside the session, or with "See the page". Browser, Terminal, Tasks, Changes
+and "Show every step" are under ⋯ at the top right.
 - How much it asks first (Shift+Tab, or the menu under the box): Ask before
   edits; Edit automatically (commands still ask); Plan mode (read only,
   proposes a plan to approve).

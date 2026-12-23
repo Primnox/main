@@ -1055,7 +1055,9 @@ def _look_at_file(root: Path, raw: str, ctx: ToolContext) -> dict:
     seen, pictures = _looked(path.as_uri())
     return _result("success", f"Looked at {rel}", "\n".join(x for x in (
         f"{rel}" + (f" · title: {title}" if title else ""), seen or "No browser was found on this computer to look at it with.",
-        f"The user has not seen it. To show them, serve the folder with code_run in the background and open its port.",
+        # It started a server for one page, and the person was asked to approve it (site.py).
+        "The user gets a button that opens it beside the session when this request ends: a page that is plain HTML, "
+        "CSS and JavaScript needs no server. Only a project that has to be built or run does.",
         "Words in the file:\n" + words[:1500] if words and not pictures else "") if x), pictures=pictures)
 
 

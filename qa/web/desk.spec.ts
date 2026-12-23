@@ -243,5 +243,5 @@ test('in Code, a first request needs no folder: the project gets one, named from
   await expect(p.getByRole('button', { name: /^Open a folder/ })).toHaveCount(0);
   await expect(p.getByRole('button', { name: 'More', exact: true }).last()).toBeVisible();
   const { sessions } = await (await request.get('http://127.0.0.1:4199/code/sessions')).json();
-  expect(sessions.map((s: { folder: string }) => s.folder.split(/[\\/]/).slice(-2).join('/'))).toContain('Primnox projects/मेरी दुकान का पेज');
+  expect(sessions.map((s: { folder: string }) => s.folder.split(/[\\/]/).slice(-2).join('/'))).toContain('Primnox projects/मेरी दुकान का पेज बनाओ');
 });

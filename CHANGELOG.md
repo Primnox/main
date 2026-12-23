@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **See the page.** A web page Code makes opens beside the session when it is done, with no server to approve or
+  address to type, and shows every later change by itself. It is served to this PC only, read-only, from an address of
+  its own: never hidden files, keys, or anything outside the project (`coding/site.py`).
+- **A reply Primnox took back is gone from a Code session too.** When a model says "Done, the tests pass." with nothing
+  run, it is sent back to do it; a chat then showed only the true answer, and Code showed both, stuck together.
 - **Code starts with a sentence, not a folder.** Its first screen shows your last projects as tiles, as Home does, and
   ideas to press when there are none yet. Send without choosing a folder and the project gets one of its own, named from
   what you asked for, in any language; it used to refuse with "Choose a folder for the session first."

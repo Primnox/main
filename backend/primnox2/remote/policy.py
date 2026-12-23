@@ -38,6 +38,8 @@ _RULES: list[tuple[set[str] | None, re.Pattern, str]] = [
      "Model keys can only be exported or imported on the PC itself."),
     (None, re.compile(r"^/models/clis/[^/]+/(install|sign-in)$"),
      "Installing or signing in to a coding tool opens a window on the PC, so do that there."),
+    (None, re.compile(r"^/code/sessions/[^/]+/page$"),
+     "The page opens on the PC itself, so look at it there."),
     (None, re.compile(r"^/integrations/google/"),
      "Connecting Google opens a sign-in page on the PC, so do that there."),
 ]

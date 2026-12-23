@@ -9,7 +9,7 @@ import sys
 from fastapi import APIRouter, HTTPException, Request, WebSocket, WebSocketDisconnect
 from fastapi.concurrency import run_in_threadpool
 
-from . import aside, background, checks, dirs, goals, hooks, project, routes_setup, sessions
+from . import aside, background, checks, dirs, goals, hooks, project, routes_setup, sessions, site
 from . import tools as _tools  # noqa: F401 - registers the code_* tools
 
 router = APIRouter()
@@ -290,6 +290,19 @@ async def session_file(conversation_id: str, path: str) -> dict:
         return await run_in_threadpool(project.read_file, folder, path, dirs.roots(conversation_id))
     except project.PathError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
+
+
+@router.post("/code/sessions/{conversation_id}/page")
+async def session_page(conversation_id: str, request: Request) -> dict:
+    """An address on this PC for a web page in the folder, to look at beside the session."""
+    folder = _session_folder(conversation_id)
+    body = await _body(request)
+    try:
+        return {"url": await run_in_threadpool(site.address, folder, str(body.get("path") or ""))}
+    except site.NotAPage as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except OSError as exc:
+        raise HTTPException(status_code=400, detail=f"Couldn't open the page. {_said(exc)}")
 
 
 @router.get("/code/sessions/{conversation_id}/instructions")

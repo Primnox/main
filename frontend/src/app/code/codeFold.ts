@@ -153,6 +153,15 @@ export function foldCode(state: CodeState, e: CrsEvent): CodeState {
         if (last?.k === 'text') return { ...t, items: [...items.slice(0, -1), { k: 'text', text: last.text + text }] };
         return { ...t, items: [...items, { k: 'text', text }] };
       }
+      case 'reply.withdrawn': {
+        /* The model was sent back to do what it had only said, or to check it: what it said is no answer.
+           Only from where it stands at the end of a text, so a repeat of the words elsewhere stays. */
+        const gone = String(p.text ?? '');
+        const at = items.map((it) => it.k === 'text' && !!gone && it.text.endsWith(gone)).lastIndexOf(true);
+        if (at < 0 || items.slice(at + 1).some((it) => it.k === 'tool')) return t;
+        const text = (items[at] as { text: string }).text.slice(0, -gone.length) + String(p.keep ?? '');
+        return { ...t, items: text.trim() ? items.map((it, i) => (i === at ? { k: 'text', text } : it)) : items.filter((_, i) => i !== at) };
+      }
       case 'thinking': {
         const text = p.text ?? '';
         if (!text) return t;

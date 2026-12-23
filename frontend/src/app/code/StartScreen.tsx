@@ -75,6 +75,16 @@ const RECENT_SHOWN = 8;
 // And as tiles, beside the two ways to begin.
 const SHELF = 3;
 
+/** What a project is called, from what was asked for: its first sentence, as far as a folder's name should go. */
+export function projectName(text: string): string {
+  let name = '';
+  for (const word of text.trim().split(/[.!?…।\n]/)[0].split(/\s+/).slice(0, 7)) {
+    if (name && name.length + word.length > 39) break;
+    name = `${name} ${word}`.trim();
+  }
+  return name;
+}
+
 /* Nothing made yet: a box and "Open a folder" told a newcomer nothing about what to ask for. A press
    puts the words in the box, to change and send; nothing starts by itself. */
 const IDEAS = [
@@ -252,7 +262,7 @@ export function StartScreen({
   };
 
   // Named from what is already typed, when there is something.
-  const newProject = async (text: string) => (await api.newCodeProject(text.split(/\s+/).slice(0, 4).join(' '))).folder;
+  const newProject = async (text: string) => (await api.newCodeProject(projectName(text))).folder;
 
   const fromScratch = async () => {
     setFolderOpen(false);

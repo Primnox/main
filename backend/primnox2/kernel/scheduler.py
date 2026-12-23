@@ -674,7 +674,7 @@ class Scheduler:
                 found = tools.call_in_reasoning("".join(step_thinking))
                 if found is not None:
                     call, reply = found
-                    del visible_total[shown_before:]
+                    _take_back(visible_total, shown_before, conversation_id, turn_id)
                     _routing_log.info("turn %s: tool call %s taken from the model's reasoning",
                                       turn_id, call["name"])
             if call is not None:
@@ -684,7 +684,7 @@ class Scheduler:
                 shown = "".join(visible_total[shown_before:])
                 cleaned = tools.without_empty_fence(native_calls.strip(shown))
                 if cleaned != shown:
-                    visible_total[shown_before:] = [cleaned.rstrip()] if cleaned.strip() else []
+                    _take_back(visible_total, shown_before, conversation_id, turn_id, keep=cleaned.rstrip())
             if (call is None and not claim_challenged and step < max_steps
                     and (_ORPHAN_PARAMS_RE.fullmatch(reply.strip()) or _broken_call_markup(reply))):
                 # Measured 2026-11-24 (EV-005, Haiku via the Claude Code bridge):
@@ -693,7 +693,7 @@ class Scheduler:
                 # tell which tool it meant, and it reached the user as the
                 # answer. Held back, and the model is told once how to send it.
                 claim_challenged = True
-                del visible_total[shown_before:]
+                _take_back(visible_total, shown_before, conversation_id, turn_id)
                 step_prose.pop()
                 messages.append({"role": "assistant", "content": reply})
                 messages.append({"role": "user", "content":
@@ -721,7 +721,7 @@ class Scheduler:
                 # no provider sends one model's reasoning on to the next.
                 silences += 1
                 offer_next = offer_next or not overthought
-                del visible_total[shown_before:]
+                _take_back(visible_total, shown_before, conversation_id, turn_id)
                 step_prose.pop()
                 thought = "".join(step_thinking).strip()[-(4000 if overthought else 400):]
                 messages.append({"role": "assistant", "content": reply.strip() or "(no reply)",
@@ -774,7 +774,7 @@ class Scheduler:
                     # final text, not the stream) and the model is told, once,
                     # to do it or to say plainly that it was not done.
                     claim_challenged = True
-                    del visible_total[shown_before:]
+                    _take_back(visible_total, shown_before, conversation_id, turn_id)
                     step_prose.pop()
                     messages.append({"role": "assistant", "content": reply})
                     messages.append({"role": "user", "content":
@@ -792,7 +792,7 @@ class Scheduler:
                                              made_sheet=made_sheet))
                 if unmet:
                     claim_challenged = True
-                    del visible_total[shown_before:]
+                    _take_back(visible_total, shown_before, conversation_id, turn_id)
                     messages.append({"role": "assistant", "content": reply})
                     messages.append({"role": "user", "content": (
                         "[check] The user asked for a file of data, and none was made in this turn. Make it "
@@ -816,7 +816,7 @@ class Scheduler:
                     # copied. A reply with no call ends the turn, so the work it
                     # announces never happens. The model is told so, once.
                     claim_challenged = True
-                    del visible_total[shown_before:]
+                    _take_back(visible_total, shown_before, conversation_id, turn_id)
                     step_prose.pop()
                     messages.append({"role": "assistant", "content": reply})
                     messages.append({"role": "user", "content":
@@ -830,7 +830,7 @@ class Scheduler:
                     continue
                 if unseen_pages and not told_to_look and step < max_steps and _can_look():
                     told_to_look = True
-                    del visible_total[shown_before:]
+                    _take_back(visible_total, shown_before, conversation_id, turn_id)
                     step_prose.pop()
                     messages.append({"role": "assistant", "content": reply})
                     messages.append({"role": "user", "content":
@@ -852,7 +852,7 @@ class Scheduler:
                     # third time only to say plainly what still fails.
                     auto_checks += 1
                     gateway.think_harder()
-                    del visible_total[shown_before:]
+                    _take_back(visible_total, shown_before, conversation_id, turn_id)
                     step_prose.pop()
                     messages.append({"role": "assistant", "content": reply})
                     last = auto_checks >= _code_checks().MAX_AUTO
@@ -873,7 +873,7 @@ class Scheduler:
                 stopped = _stop_hook(ctx, stop_hooks > 0, reply) if stop_hooks < 2 and step < max_steps else None
                 if stopped:
                     stop_hooks += 1
-                    del visible_total[shown_before:]
+                    _take_back(visible_total, shown_before, conversation_id, turn_id)
                     step_prose.pop()
                     messages.append({"role": "assistant", "content": reply})
                     messages.append({"role": "user", "content":
@@ -1987,6 +1987,18 @@ def _result_fingerprint(result: dict, earlier: "dict | None") -> str:
     text = _READS_IN_A_ROW.sub("", summary) + "\n" + (result.get("output") or "")
     text = _SAME_AS_READ.sub("", text)
     return hashlib.sha256(text.encode("utf-8", "replace")).hexdigest()
+
+
+def _take_back(visible_total: list[str], since: int, conversation_id: str, turn_id: str, keep: str = "") -> None:
+    """Takes what a step said out of the reply, but for `keep`, and tells the screens that already show it.
+
+    A chat puts the finished reply in the stream's place, so it was right in the end. A Code session keeps what
+    was streamed, between its steps: a "Done, the tests pass." that was taken back and sent to be done for real
+    stayed there, with the true answer stuck to its last word (2026-12-23)."""
+    said = "".join(visible_total[since:])
+    visible_total[since:] = [keep] if keep.strip() else []
+    if said.strip():
+        bus.emit("reply.withdrawn", {"text": said, "keep": keep}, conversation_id=conversation_id, turn_id=turn_id)
 
 
 def _final_prose(step_prose: list[str]) -> str:

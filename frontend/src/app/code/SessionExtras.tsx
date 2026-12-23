@@ -204,10 +204,13 @@ export function BrowserPane({
   overlay,
   suggestions,
   start,
+  changed = 0,
   onClose,
 }: {
   overlay: boolean;
   suggestions: string[];
+  /** Counts the requests that changed what the page is made of: each shows it anew. */
+  changed?: number;
   /** Opens on this address (a dev server that just started). */
   start?: string;
   onClose: () => void;
@@ -239,6 +242,14 @@ export function BrowserPane({
     setAt((a) => a + 1);
   };
   const local = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])/.test(url);
+  const seenChange = useRef(changed);
+  useEffect(() => {
+    if (seenChange.current === changed) return;
+    seenChange.current = changed;
+    if (!local) return;
+    if (real) void native.go('reload').catch(() => undefined);
+    else setNonce((n) => n + 1);
+  }, [changed, local, real]);
 
   return (
     <aside

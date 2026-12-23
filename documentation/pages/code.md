@@ -25,6 +25,8 @@ The date picker is a day off for people west of London. Find out why, fix it, an
 
 A request is three things: a line that says what Primnox did ("Read 2 files, changed 3 and ran the tests"), its answer, and a list of the files that changed. The line opens to every step, in the order it happened, and a step opens to the change or the output. To have the steps open from the start, turn on **Show every step** under **⋯**.
 
+**A web page it makes opens beside the session**, and shows each change you ask for by itself. **See the page**, next to the files that changed, opens it again. The page is given an address on your computer only, and nothing in the folder but what a page is made of can be read there. A project that has to be built first, a React app for example, needs starting: ask Primnox to run it, and it opens the same way.
+
 While it works, a second line says what is happening right now, and for how long, with the task list under it. Whatever needs your answer stays in view until you give it.
 
 ## The rest of the screen

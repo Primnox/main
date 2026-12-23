@@ -167,6 +167,7 @@ Errors come back as `{"detail": "a sentence for a person"}`. Replies stream over
 | `POST` `/code/sessions/{conversation_id}/mcp/{name}/restart` | Restart session mcp. |
 | `GET` `/code/sessions/{conversation_id}/memory` | The instructions file "#" writes to (scope=project), or the person's own file for every project (scope=user), whole, for the memory editor. |
 | `PUT` `/code/sessions/{conversation_id}/memory` | Set session memory. |
+| `POST` `/code/sessions/{conversation_id}/page` | An address on this PC for a web page in the folder, to look at beside the session. |
 | `POST` `/code/sessions/{conversation_id}/open` | Open the session's folder in File Explorer or VS Code on this PC. |
 | `POST` `/code/sessions/{conversation_id}/open-file` | Open a file of the folder in VS Code at a line. |
 | `WS` `/code/sessions/{conversation_id}/pty` | The session's terminal (coding/pty.py), as a websocket. |

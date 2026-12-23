@@ -50,6 +50,9 @@ CONVERSATION_KINDS = {
     # The Privacy Mirror is reading a long request before it goes to a hosted
     # model: {"percent": 40}, then {"percent": null} when it is done.
     "turn.checking",
+    # What the step just streamed is no part of the reply after all (a claim of work not done, a page not looked
+    # at, a check that failed): {"text", "keep"}, the words taken back and any that stay (kernel/scheduler.py).
+    "reply.withdrawn",
     # The anti-drift check found a finished reply may not answer the question
     # (cognition/drift.py). Non-blocking: the turn is already complete.
     "drift.notice",

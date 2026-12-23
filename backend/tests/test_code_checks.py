@@ -62,6 +62,10 @@ def test_a_failing_check_sends_the_model_back_to_fix_it(session, model):
     assert "[check] The project's check" in told and "broken: BAD found" in told
     assert _final(conv, tid) == "Fixed: the check passes."
     assert state["n"] == 4          # the passing check ended the turn: no fifth call
+    # The screen is told that "Done." was no answer: a Code session keeps what was streamed.
+    from primnox2.storage import db
+    rows = db.connect().execute("SELECT payload FROM events WHERE turn_id = ? AND kind = 'reply.withdrawn'", (tid,)).fetchall()
+    assert [json.loads(r["payload"]) for r in rows] == [{"text": "Done.", "keep": ""}]
     checks.set_command(folder, None)
 
 
