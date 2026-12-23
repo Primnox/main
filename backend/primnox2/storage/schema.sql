@@ -1011,6 +1011,13 @@ CREATE TABLE IF NOT EXISTS study_course_topics (
     PRIMARY KEY (course_id, topic_key)
 );
 
+-- Lessons Primnox wrote before anybody asked (study/ahead.py). Opening one
+-- takes its row away; until then it is in no list.
+CREATE TABLE IF NOT EXISTS study_lessons_ahead (
+    lesson_id   TEXT    PRIMARY KEY,
+    created_at  INTEGER NOT NULL
+);
+
 -- A practice exam on a course. `questions_json` holds each question with its
 -- answer and the page it is from; the screen is given those once it is
 -- finished. `answers_json` is question number to the choice picked, saved as it

@@ -84,6 +84,7 @@ If the daily limit for paid models ran out, **Allow more today** has the rest wr
 Add a course under **Library › Lessons**, then add its syllabus, slides, notes or textbook. Primnox reads them and lays the course out by itself: chapter by chapter, one lesson for each topic, with the pages each one is on. A 300-page textbook takes about a minute.
 
 - **Up next** is the one to do now. Press **Start this lesson** and it is written from those pages, and quotes them. When you finish it, the next one is offered.
+- Half way through a lesson, Primnox starts writing the next one, so it is there when you get to it: the map says **Ready to read**. It does this only with a model on your own computer, and stops whenever you or anything else needs the model. Turn it off under **Settings › Tuning** (*drawing.ahead*).
 - With an exam date, the map says how many lessons a day or a week get you through in time, leaving the last days for review.
 - **I know this** ticks a topic off without a lesson. **Skip** takes out what your course doesn't cover. Both work on a whole chapter, and **Put back** undoes them.
 - If you add lecture notes and a textbook, the notes decide what the course is. What only the textbook has is listed at the end, out of the count.

@@ -224,6 +224,8 @@ export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito =
   // The open lesson for work that ends later, when another may have been opened.
   const openId = useRef(selected);
   openId.current = selected;
+  const listed = useRef(rows);
+  listed.current = rows;
   const [loadError, setLoadError] = useState<string | null>(null);
   const [starting, setStarting] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -316,6 +318,8 @@ export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito =
     api.lesson(selected)
       .then((d) => {
         if (!live) return;
+        // Written ahead of being asked for, it joins the list now that it is opened.
+        if (listed.current && !listed.current.some((r) => r.id === d.id)) void refresh();
         const at = pendingStep.current;
         pendingStep.current = null;
         if (at !== null && at !== d.current_step) {
@@ -408,7 +412,7 @@ export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito =
   const atEnd = !!detail?.lesson && detail.status !== 'generating' && detail.current_step >= detail.lesson.beats.length - 1;
   const mapOf = screen === 'course' ? courseId : screen === 'lesson' && atEnd ? detail?.course_id ?? null : null;
   const map = courseMap && courseMap.of === mapOf ? courseMap.map : null;
-  const mapMoves = !!map && (map.reading > 0 || map.topics.some((t) => t.state === 'writing'));
+  const mapMoves = !!map && (map.reading > 0 || map.topics.some((t) => t.state === 'writing' || t.ahead === 'writing'));
   const materialKey = (material ?? []).map((m) => `${m.asset_id}:${m.state}`).join();
   const readMap = useCallback(() => {
     if (mapOf) api.courseMap(mapOf).then((m) => setCourseMap({ of: mapOf, map: m })).catch(() => undefined);
@@ -654,7 +658,7 @@ export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito =
 
   /* A topic of a course's map: its lesson, or one written for it now. */
   const openTopic = (inCourse: string, topic: Pick<CourseTopic, 'ask' | 'lesson_id' | 'state'>) => {
-    if (topic.lesson_id && topic.state !== 'new') {
+    if (topic.lesson_id) {
       openLesson(topic.lesson_id);
       return;
     }

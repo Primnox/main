@@ -21,13 +21,18 @@ on the outcome, not catch it.
 """
 from __future__ import annotations
 
+import http.client
 import json
 import logging
 import re
+import socket
+import threading
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from dataclasses import dataclass
+from functools import partial
 from typing import Callable
 
 from . import gateway, spend
@@ -36,6 +41,18 @@ log = logging.getLogger(__name__)
 _FENCE = re.compile(r"```(?:json)?\s*(.*?)```", re.S | re.I)
 REPAIR_PROMPT = ("Your last answer was not valid JSON for the requested shape. "
                  "Reply again with only the corrected JSON object, nothing else.")
+
+
+# Nobody waits for work done ahead, so it starts once the model has had nothing
+# to do for this long (a lesson's own calls have shorter gaps than that), and
+# gives up on ever getting a turn after the other.
+QUIET_S = 3.0
+SPARE_MAX_S = 60 * 60.0
+_LOOK_S = 0.25
+
+
+class GaveWay(Exception):
+    """A call let go of the model because something else wanted it."""
 
 
 class HttpError(Exception):
@@ -69,6 +86,52 @@ def _http_post(url: str, payload: dict, timeout: float) -> dict:
             return json.loads(resp.read())
     except urllib.error.HTTPError as e:
         raise HttpError(e.code, e.read().decode("utf-8", "replace")) from e
+
+
+def _others_want_it() -> bool:
+    from . import local_slots
+    now = local_slots.GATE.snapshot()
+    return now["waiting"] > 0 or now["busy"] > 1        # one of the busy is the call that asks
+
+
+def _http_post_giving_way(url: str, payload: dict, timeout: float, *, wanted: Callable[[], bool]) -> dict:
+    """_http_post that hangs up as soon as anything else is in line for the
+    model, unless what it is for is wanted by then. Ollama stops working on an
+    answer nobody is there to take."""
+    at = urllib.parse.urlsplit(url)
+    connection = (http.client.HTTPSConnection if at.scheme == "https" else http.client.HTTPConnection)(
+        at.hostname or "127.0.0.1", at.port, timeout=timeout)
+    got: dict = {}
+
+    def ask() -> None:
+        try:
+            connection.request("POST", at.path, json.dumps(payload).encode("utf-8"), {"Content-Type": "application/json"})
+            reply = connection.getresponse()
+            got.update(status=reply.status, body=reply.read())
+        except Exception as e:  # noqa: BLE001 - raised again below, on the thread that asked
+            got["error"] = e
+
+    asking = threading.Thread(target=ask, name="primnox2-spare-call", daemon=True)
+    asking.start()
+    try:
+        while asking.is_alive():
+            asking.join(_LOOK_S)
+            if asking.is_alive() and _others_want_it() and not wanted():
+                raise GaveWay()
+    finally:
+        if asking.is_alive() and connection.sock is not None:
+            try:
+                connection.sock.shutdown(socket.SHUT_RDWR)      # close() alone leaves the reader waiting
+            except OSError:
+                pass
+            asking.join(5)
+        connection.close()
+    if "error" in got:
+        e = got["error"]
+        raise e if isinstance(e, OSError) else OSError(str(e) or type(e).__name__)
+    if got["status"] >= 400:
+        raise HttpError(got["status"], got["body"].decode("utf-8", "replace"))
+    return json.loads(got["body"])
 
 
 def _parse(text: str) -> dict | None:
@@ -132,6 +195,39 @@ def complete_json_any(messages: list[dict], schema: dict, **kw) -> JsonResult:
     return complete_json(messages, schema, allow_cloud=True, **kw)
 
 
+def complete_json_spare(messages: list[dict], schema: dict, *, wanted: Callable[[], bool] = lambda: False,
+                        gone: Callable[[], bool] = lambda: False, **kw) -> JsonResult:
+    """complete_json for something nobody has asked for yet: on this computer's
+    model or not at all, and only while nothing else needs it. It waits for a
+    quiet moment, and if a chat, a question or anything else gets in line
+    meanwhile it hangs up and starts over after them.
+
+    Once `wanted` says somebody is waiting for it after all, it is a call like
+    any other. `gone` ends it."""
+    from . import local_slots
+    started = time.monotonic()
+    quiet_since: float | None = None
+    while not gone():
+        if wanted():
+            return complete_json_any(messages, schema, **kw)
+        now = time.monotonic()
+        if now - started > SPARE_MAX_S:
+            return JsonResult(None, "The model was busy with other things.", "", 0, _ms(started), None, "error")
+        line = local_slots.GATE.snapshot()
+        if line["busy"] or line["waiting"]:
+            quiet_since = None
+        elif quiet_since is None:
+            quiet_since = now
+        if quiet_since is None or now - quiet_since < QUIET_S:
+            time.sleep(_LOOK_S)
+            continue
+        try:
+            return complete_json(messages, schema, post=partial(_http_post_giving_way, wanted=wanted), **kw)
+        except GaveWay:
+            quiet_since = None
+    return JsonResult(None, "It is no longer wanted.", "", 0, _ms(started), None, "error")
+
+
 def complete_json_for(profile: str | None, messages: list[dict], schema: dict, **kw) -> JsonResult:
     """complete_json on the model a conversation runs on, by the route its own
     replies take.
@@ -161,8 +257,6 @@ def complete_json_for(profile: str | None, messages: list[dict], schema: dict, *
 def for_conversation(conversation_id: str | None) -> Callable[..., JsonResult]:
     """complete_json_for, bound to the model this conversation's replies use:
     for anything a chat or a Code session asks a model on its own behalf."""
-    from functools import partial
-
     from ..chat import turns
     return partial(complete_json_for, turns.model_profile_of(conversation_id))
 

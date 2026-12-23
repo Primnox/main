@@ -2294,6 +2294,8 @@ export type CourseTopic = {
   extra: boolean;
   state: 'new' | 'writing' | 'started' | 'done' | 'failed' | 'known' | 'skipped';
   lesson_id: string | null;
+  /** Its lesson is being written, or is, before anybody opened it: `lesson_id` is that one. */
+  ahead?: 'writing' | 'ready' | null;
   /** Predictions in its lesson still to put right. */
   missed: number;
   /** Got wrong in the last practice exam, and its lesson not gone through since. */

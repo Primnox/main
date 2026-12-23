@@ -17,7 +17,7 @@ from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field, StrictInt, StrictStr
 
 from ..voice import hearing
-from . import chat_offers, course_map, courses, exam, lessons, material, review, simulate, state, story
+from . import ahead, chat_offers, course_map, courses, exam, lessons, material, review, simulate, state, story
 
 log = logging.getLogger(__name__)
 
@@ -144,7 +144,7 @@ def decline_chat_offer(conversation_id: str) -> dict:
 
 @router.get("/courses")
 def list_courses() -> dict:
-    maps = course_map.summaries(lessons.list_lessons())
+    maps = course_map.summaries(lessons.list_lessons(unopened=True))
     return {"courses": [{**c, "map": maps.get(c["id"])} for c in courses.list_courses()],
             "subjects": [{"key": k, "label": v} for k, v in courses.SUBJECTS.items()]}
 
@@ -293,6 +293,7 @@ def set_lesson_course(lesson_id: str, body: LessonCourseBody) -> dict:
 
 @router.get("/lessons/{lesson_id}")
 def get_lesson(lesson_id: str) -> dict:
+    ahead.opened(lesson_id)
     return _found(lessons.get(lesson_id))
 
 
@@ -371,6 +372,7 @@ def restore_state(lesson_id: str, body: StateKeyBody) -> dict:
 @router.post("/lessons/{lesson_id}/step")
 def set_step(lesson_id: str, body: StepBody) -> dict:
     found = _found(lessons.set_step(lesson_id, body.step))
+    ahead.after(lesson_id)
     if found["beats"] and found["current_step"] >= found["beats"] - 1:
         # Finished: its questions are ready, or being written, by the time the
         # learner is back on the Study home. The step is saved either way.

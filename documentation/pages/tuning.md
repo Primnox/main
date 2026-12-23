@@ -4,7 +4,7 @@ lead: Every number in Primnox you can change, with what it costs to move it.
 ---
 <!-- Written by documentation/reference.py from the code. Change the code, not this page. -->
 
-There are 93. Change them in **Settings › Advanced › Tuning**, or with an environment variable, which wins over what is set in the app. The variable's name is the key in capitals with `PRIMNOX2_` in front: `context.compact_at` is `PRIMNOX2_CONTEXT_COMPACT_AT`.
+There are 94. Change them in **Settings › Advanced › Tuning**, or with an environment variable, which wins over what is set in the app. The variable's name is the key in capitals with `PRIMNOX2_` in front: `context.compact_at` is `PRIMNOX2_CONTEXT_COMPACT_AT`.
 
 ## context
 
@@ -149,6 +149,7 @@ There are 93. Change them in **Settings › Advanced › Tuning**, or with an en
 | `drawing.call_timeout_s` | 180.0 | 10.0 to 1800.0 | **Seconds one lesson-planning model call may take.** Gemma 4 on a 16 GB card partly runs on the CPU; a short timeout gives up on calls that would have finished, a long one holds a stuck lesson. |
 | `drawing.source_pages` | 3 | 1 to 8 | **Pages of a course's material a lesson started in it is given to quote.** Every planning call carries them, so more pages make each step slower to write on a local model; fewer leave a lesson little to cite. |
 | `drawing.questions` | 3 | 0 to 6 | **Questions the model writes into a lesson Primnox can't compute, such as one on photosynthesis.** Two more model calls when the lesson's steps are done: one writes them, one answers them blind so that a doubtful question is dropped. More make you think more often; zero leaves them out. |
+| `drawing.ahead` | 1 | 0 to 1 | **Write a course's next lesson while you are on this one (1), or when you open it (0).** Starts half way through a lesson, only on a model on this computer and only while nothing else needs it. It keeps the model, and so the fan, busy for some minutes; without it you wait those minutes at the start of each lesson. |
 | `drawing.story_max_words` | 70 | 25 to 160 | **Longest scene when a lesson is told as a story.** There is a scene for each step, all written in one call, so longer scenes make the whole story slower to arrive; very short ones lose why a thing happens. |
 | `drawing.ask_max_words` | 90 | 20 to 300 | **Longest answer to a question asked about the drawing.** Answers attach to a node on the board; long ones bury it and drift off the object asked about, short ones drop the reason. |
 

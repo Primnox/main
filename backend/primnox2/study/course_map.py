@@ -129,11 +129,12 @@ def view(course_id: str, *, today: date | None = None, rows: list[dict] | None =
     if course is None:
         return None
     from . import lessons
-    mine = [r for r in (lessons.list_lessons() if rows is None else rows) if r["course_id"] == course_id]
+    mine = [r for r in (lessons.list_lessons(unopened=True) if rows is None else rows) if r["course_id"] == course_id]
     taken: dict[str, dict] = {}
     # Oldest first, so a finished lesson isn't hidden by a newer failed one,
-    # and of two that worked the newer counts.
-    for row in reversed(mine):
+    # and of two that worked the newer counts. One nobody has opened never
+    # stands in front of one they have.
+    for row in sorted(reversed(mine), key=lambda r: not r["unopened"]):
         for k in {outline.key(row["topic"]), outline.key(row["title"])}:
             if k not in taken or _state(row) != "failed":
                 taken[k] = row
@@ -145,12 +146,17 @@ def view(course_id: str, *, today: date | None = None, rows: list[dict] | None =
     for t in topics(course_id):
         ask = lesson_topic(t)
         lesson = taken.get(outline.key(ask)) or taken.get(t["key"])
-        state = _state(lesson)
+        # One written ahead changes nothing about the student but how soon they can start.
+        ahead = _state(lesson) if lesson and lesson["unopened"] else None
+        if ahead == "failed":
+            lesson = ahead = None
+        state = "new" if ahead else _state(lesson)
         mark = marks.get(t["key"])
         if lesson:
             on_map.add(lesson["id"])
         out.append({**t, "ask": ask, "state": mark if mark and state in ("new", "failed") else state,
                     "lesson_id": lesson["id"] if lesson else None,
+                    "ahead": ahead and ("writing" if ahead == "writing" else "ready"),
                     "missed": len(lesson["missed_steps"]) if lesson else 0,
                     # Until its lesson has been gone through again.
                     "exam_missed": t["key"] in wrong and not (
@@ -162,7 +168,7 @@ def view(course_id: str, *, today: date | None = None, rows: list[dict] | None =
     upcoming = [t for t in left if t["state"] == "started"] or left or after
     return {"topics": out, "next": upcoming[0]["key"] if upcoming else None,
             "total": len(counted), "done": len(counted) - len(left),
-            "other_lessons": [r["id"] for r in mine if r["id"] not in on_map],
+            "other_lessons": [r["id"] for r in mine if r["id"] not in on_map and not r["unopened"]],
             "reading": reading, "asks_model": _asks_model(course_id), "pace": _pace(course["exam_at"], len(left), today)}
 
 

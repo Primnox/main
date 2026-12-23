@@ -106,6 +106,8 @@ const STATE: Record<CourseTopic['state'], string> = {
   known: 'You know this', skipped: 'Not in your course',
 };
 
+const AHEAD = { writing: 'Getting it ready for you', ready: 'Ready to read' };
+
 const isDone = (t: CourseTopic) => t.state === 'done' || t.state === 'known';
 
 function Dot({ state }: { state: CourseTopic['state'] }) {
@@ -200,7 +202,7 @@ export function StudyCourseMap({ map, courseName, busy = false, onTopic, onMark 
                       <span className={s.words}>
                         <span className={mergeClasses(s.title, t.state === 'skipped' && s.faded)}>{t.title}</span>
                         <span className={s.sub}>
-                          {[t.state === 'new' ? null : STATE[t.state], t.exam_missed ? 'Missed in your last exam' : null, t.missed ? `${t.missed} to put right` : null, whereLabel(t)].filter(Boolean).join(' · ')}
+                          {[t.state === 'new' ? (t.ahead ? AHEAD[t.ahead] : null) : STATE[t.state], t.exam_missed ? 'Missed in your last exam' : null, t.missed ? `${t.missed} to put right` : null, whereLabel(t)].filter(Boolean).join(' · ')}
                         </span>
                       </span>
                     </button>
@@ -239,7 +241,7 @@ export function StudyCourseMap({ map, courseName, busy = false, onTopic, onMark 
         <div className={mergeClasses(s.card, s.next)}>
           <div className={s.lbl}>{next.state === 'started' ? 'Carry on with' : 'Up next'}</div>
           <div className={s.nextTitle}>{next.title}</div>
-          <div className={s.where}>{next.group} · {whereLabel(next)} of {next.places[0]?.name}</div>
+          <div className={s.where}>{next.group} · {whereLabel(next)} of {next.places[0]?.name}{next.state === 'new' && next.ahead ? ` · ${AHEAD[next.ahead]}` : ''}</div>
           <div className={s.actions}>
             <button type="button" className={mergeClasses(s.btn, s.primary)} disabled={busy} onClick={() => onTopic(next)}>{nextAction(next)}</button>
             {(next.state === 'new' || next.state === 'failed') && (

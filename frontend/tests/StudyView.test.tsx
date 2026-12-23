@@ -387,4 +387,29 @@ describe('the Study screen', () => {
     await waitFor(() => expect(calls.find((c) => c.method === 'POST' && c.path === '/lessons')?.body)
       .toMatchObject({ topic: 'Heaps (Trees)', course_id: 'crs_1', depth: 'beginner' }));
   });
+
+  it('a lesson written ahead opens from the map without being written again, and joins the list', async () => {
+    const course = { id: 'crs_1', name: 'Structures', code: 'CS 201', subject: 'maths', subject_label: 'Maths', exam_at: null, documents: 1, created_at: 1, updated_at: 1 };
+    const next = { key: 'heaps', title: 'Heaps', group: 'Trees', ask: 'Heaps (Trees)', extra: false, state: 'new', lesson_id: 'ls_ahead', ahead: 'ready', missed: 0,
+      places: [{ asset_id: 'a', name: 'book.pdf', unit: 'page', first: 4, last: 9 }] };
+    lessons = [make('ls_1', 'Trees')];
+    const written = make('ls_ahead', 'Heaps', { course_id: 'crs_1' });
+    hook = (m, p) => {
+      if (p === '/courses' && m === 'GET') return ok({ courses: [{ ...course, map: { total: 1, done: 0, pace: null, next } }], subjects: [] });
+      if (p === '/courses/crs_1/map') return ok({ topics: [next], next: 'heaps', total: 1, done: 0, other_lessons: [], reading: 0, asks_model: false, pace: null });
+      if (p === '/courses/crs_1/sources') return ok({ sources: [{ asset_id: 'a', name: 'book.pdf', kind: 'pdf', unit: 'page', state: 'ready', pages: 90, added_at: 1 }] });
+      if (p === '/review') return ok({ due: 0, total: 0, courses: [] });
+      if (p === '/courses/crs_1/exams') return ok({ exams: [], covered: 0, topics: 1 });
+      if (p === '/lessons/ls_ahead' && !lessons.includes(written)) lessons = [written, ...lessons];    // opening it makes it theirs
+      return undefined;
+    };
+    show();
+    fireEvent.click(within(await screen.findByRole('region', { name: 'Your courses' })).getByRole('button', { name: /Structures/ }));
+    expect(await screen.findAllByText(/Ready to read/)).toHaveLength(2);   // up next, and in its chapter
+    calls = [];
+    fireEvent.click(screen.getByRole('button', { name: 'Start this lesson' }));
+    expect(await screen.findByText('Insert 30.')).toBeInTheDocument();
+    await waitFor(() => expect(calls.some((c) => c.method === 'GET' && c.path === '/lessons')).toBe(true));
+    expect(calls.some((c) => c.method === 'POST' && c.path === '/lessons')).toBe(false);
+  });
 });

@@ -243,13 +243,18 @@ def _update(lesson_id: str, **fields) -> None:
                   (*fields.values(), lesson_id))
 
 
-def list_lessons() -> list[dict]:
+def list_lessons(*, unopened: bool = False) -> list[dict]:
+    """The student's lessons, newest first. `unopened` is with those written
+    before anybody asked (ahead.py)."""
     _settle_orphans()
     rows = db.connect().execute(
-        "SELECT * FROM study_lessons WHERE deleted_at IS NULL ORDER BY updated_at DESC").fetchall()
+        "SELECT l.*, a.lesson_id IS NOT NULL AS unopened FROM study_lessons l"
+        " LEFT JOIN study_lessons_ahead a ON a.lesson_id = l.id WHERE l.deleted_at IS NULL"
+        " ORDER BY l.updated_at DESC").fetchall()
+    rows = [r for r in rows if unopened or not r["unopened"]]
     answers = _first_answers()
     in_course = courses.course_ids()
-    return [_summary(r, answers.get(r["id"]), in_course.get(r["id"])) for r in rows]
+    return [{**_summary(r, answers.get(r["id"]), in_course.get(r["id"])), "unopened": bool(r["unopened"])} for r in rows]
 
 
 def get(lesson_id: str) -> dict | None:
@@ -321,7 +326,9 @@ class LessonError(ValueError):
 
 def create(topic: str, *, depth: str = "beginner", style: str = "whiteboard",
            quick: bool = False, background: bool = True, call=None,
-           course_id: str | None = None) -> dict:
+           course_id: str | None = None, ahead: bool = False) -> dict:
+    """`ahead` is a lesson nobody has asked for yet (ahead.py)."""
+    from . import ahead as written_ahead
     topic = " ".join((topic or "").split())
     if not topic:
         raise LessonError("Type a topic to learn, like “AVL rotations”.")
@@ -334,6 +341,10 @@ def create(topic: str, *, depth: str = "beginner", style: str = "whiteboard",
 
     if course_id is not None and courses.get(course_id) is None:
         raise LessonError("That course doesn't exist any more.")
+    if course_id is not None and not quick and not ahead and (
+            there := written_ahead.waiting(course_id, topic, depth)):
+        written_ahead.opened(there)
+        return get(there)
     brief = courses.brief(course_id)
 
     key = match_built_in(topic)
@@ -356,6 +367,9 @@ def create(topic: str, *, depth: str = "beginner", style: str = "whiteboard",
                 " created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?)",
                 (lesson_id, BUILT_IN[key]["title"] if quick else topic[:120], topic, depth, style,
                  "generating", 0, ts, ts))
+            if ahead:
+                c.execute("INSERT INTO study_lessons_ahead (lesson_id, created_at) VALUES (?,?)", (lesson_id, ts))
+        call = call or (written_ahead.caller(lesson_id) if ahead else None)
         if course_id is not None:
             courses.assign(lesson_id, course_id)
         if quick:
@@ -371,6 +385,11 @@ def create(topic: str, *, depth: str = "beginner", style: str = "whiteboard",
             with _running_lock:
                 _running.pop(lesson_id, None)
     return get(lesson_id)
+
+
+def is_writing() -> bool:
+    """Whether the model is at work on any lesson."""
+    return bool(_running)
 
 
 def set_course(lesson_id: str, course_id: str | None) -> dict | None:
@@ -977,6 +996,7 @@ def delete(lesson_id: str) -> bool:
     with db.tx() as c:
         c.execute("UPDATE study_lessons SET deleted_at = ?, updated_at = ? WHERE id = ?",
                   (ts, ts, lesson_id))
+        c.execute("DELETE FROM study_lessons_ahead WHERE lesson_id = ?", (lesson_id,))
     return True
 
 

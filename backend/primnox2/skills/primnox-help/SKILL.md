@@ -124,7 +124,8 @@ Tabs: Files (uploads), Notes (Ctrl+S saves), Projects, Calendar, Lessons
 review questions by itself: they come back before they are forgotten, and
 Library › Lessons and a tile on Home say how many are due. A course with material
 (syllabus, slides, textbook) has a map: Primnox reads the documents and lists the
-topics in order, with what is next; "I know this" and "Skip" take topics out. Its page also writes
+topics in order, with what is next; "I know this" and "Skip" take topics out. With a local model
+the next lesson is written while the person is on this one ("Ready to read"). Its page also writes
 practice exams: 5 to 30 questions from the course's own pages, marked at the end
 with the page behind each answer and the lessons to go over. A course with an
 exam date gets a last look at everything before it, and its page shows how

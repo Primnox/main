@@ -105,7 +105,12 @@ def delete(course_id: str) -> bool:
     if _row(course_id) is None:
         return False
     ts = _now()
+    unopened = ("SELECT cl.lesson_id FROM study_course_lessons cl JOIN study_lessons_ahead a"
+                " ON a.lesson_id = cl.lesson_id WHERE cl.course_id = ?")
     with db.tx() as c:
+        # But for what was written ahead for it, which nobody has seen.
+        c.execute(f"UPDATE study_lessons SET deleted_at = ?, updated_at = ? WHERE id IN ({unopened})", (ts, ts, course_id))
+        c.execute(f"DELETE FROM study_lessons_ahead WHERE lesson_id IN ({unopened})", (course_id,))
         c.execute("UPDATE study_courses SET deleted_at = ?, updated_at = ? WHERE id = ?", (ts, ts, course_id))
         c.execute("DELETE FROM study_course_lessons WHERE course_id = ?", (course_id,))
         c.execute("DELETE FROM study_course_sources WHERE course_id = ?", (course_id,))

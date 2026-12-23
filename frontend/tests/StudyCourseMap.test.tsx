@@ -38,6 +38,17 @@ describe('the course map', () => {
     expect(on.onMark).toHaveBeenCalledWith(['linked lists'], 'known');
   });
 
+  it('says when the next lesson is there already, and starts it as any other', () => {
+    const m = map();
+    const topics = m.topics.map((t) => (t.key === 'linked lists' ? { ...t, ahead: 'ready' as const, lesson_id: 'ls_9' } : t.key === 'heaps' ? { ...t, ahead: 'writing' as const, lesson_id: 'ls_8' } : t));
+    const on = show({ ...m, topics });
+    expect(screen.getByText('Lists · pages 4–9 of book.pdf · Ready to read')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /^Trees/ }));
+    expect(screen.getByText('Getting it ready for you · pages 4–9')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Start this lesson' }));
+    expect(on.onTopic).toHaveBeenCalledWith(expect.objectContaining({ lesson_id: 'ls_9' }));
+  });
+
   it('opens the chapter that comes next and leaves the others closed until asked', () => {
     show(map());
     const lists = screen.getByRole('button', { name: /^Lists/ });
