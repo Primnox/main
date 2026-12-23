@@ -45,12 +45,12 @@ _SKIP = re.compile(
     r"^(\W*(table of |detailed |brief )?contents|(front|back) ?matter|half ?title|title( page)?|"
     r"(front |back )?cover( page)?|copyright.*|colophon|dedication|epigraph|acknowledge?ments?|abstract|"
     r"prefaces?\b.*|foreword|about (the|this|these) .*|how to (use|read) this .*|why (this|read) .*\bbook\b.*|notation|conventions|"
-    r"(list|table) of (figures|tables|symbols|algorithms|listings|theorems|abbreviations|exercises).*|"
+    r"(list|table) of (figures|tables|symbols|algorithms|listings|theorems|abbreviations|exercises|definitions|data structures|programs).*|"
     r"(subject |author |name |image |general )?index( of .*)?|glossary.*|bibliograph(y|ies).*|references?( cited)?|works cited|"
-    r"(further|additional|suggested|recommended) (reading|resources).*|credits|errata|image credits|"
+    r"(further|additional|suggested|recommended|online) (reading|resources).*|(about the )?code samples|credits|errata|image credits|"
     r"(chapter |section |review |practice |homework |starred |additional |more |end.of.chapter )*"
     r"(exercises?|problems?|questions?|quiz(zes)?|summary|review|homework|key terms|recap|checkpoint)( .{0,14})?\W*|"
-    r"(discussion|solutions?|answers?|hints?)( (and|to|for|&) .*)?|answer key|sample .*exams?.*|.*\bcredits|"
+    r"(discussion|solutions?|answers?|hints?)( (and|to|for|&) .*)?|answer key|sample .*(exams?|midterms?|finals?)|sample exams?.*|.*\bcredits|"
     r"slide \d+|untitled.*|blank page|this page .*|chapter notes|notes|bibliographic notes|history bits|"
     r"(thank you|thanks|any questions|agenda|outline|today|q ?& ?a)\W*)$", re.IGNORECASE)
 # Titles that say nothing without the chapter they are in.

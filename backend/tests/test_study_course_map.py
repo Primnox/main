@@ -232,6 +232,13 @@ def test_a_lesson_in_another_course_changes_nothing_here():
     assert set(_state(course).values()) == {"new"}
 
 
+@pytest.mark.parametrize("title,topic", [
+    ("Code Samples", False), ("List of Data Structures", False), ("Sample Second Midterm", False), ("Online Resources", False),
+    ("Sample Final Exam", False), ("Sample complexity bounds", True), ("List decoding", True), ("Code generation", True)])
+def test_what_a_book_says_about_itself_is_no_topic(title, topic):
+    assert outline._worth_it(title) is topic
+
+
 def test_known_and_skipped_topics_are_kept_and_can_be_taken_back():
     course = _course_with_book()
     first, second = "tree introduction", "binary search tree"

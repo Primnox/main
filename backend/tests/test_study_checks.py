@@ -24,6 +24,11 @@ STARCH = {"step": 4, "question": "How does the plant keep its sugar overnight?",
           "quote": "The glucose is stored as starch", "wrong": ["burned at once", "sent back to the air"]}
 
 
+def verdicts(n: int, asked: str, right) -> dict:
+    """What a model says of each choice of a question it was asked about."""
+    return {"question": n, **{line[0]: "right" if line[0] in right else "wrong" for line in asked.splitlines()[1:] if line}}
+
+
 def model(*questions, right=None):
     """A model that writes `questions`, then answers them blind: correctly, or
     with `right`, {question number: letters}."""
@@ -39,8 +44,8 @@ def model(*questions, right=None):
             n = int(part.split(":")[0])
             answers = {q["answer"].lower() for q in questions if isinstance(q, dict) and "answer" in q}
             letters = [line[0] for line in part.splitlines()[1:] if line[3:].lower() in answers]
-            marks.append({"question": n, "choices": (right or {}).get(n, letters)})
-        return JsonResult({"right": marks}, None, "", 1, 0)
+            marks.append(verdicts(n, part, (right or {}).get(n, letters)))
+        return JsonResult({"questions": marks}, None, "", 1, 0)
     call.asked = asked
     return call
 
@@ -82,9 +87,31 @@ def test_the_blind_answer_must_be_the_one_meant_and_only_that():
     first = ask(OXYGEN)[1]
     letter, other = checks.LETTERS[first["answer"]], checks.LETTERS[(first["answer"] + 1) % 3]
     assert ask(OXYGEN, right={1: [letter]}) == {1: first}
-    assert ask(OXYGEN, right={1: [letter, other]}) == {}, "two are true"
+    assert ask(OXYGEN, right={1: [letter, other]}) == {}, "two are true, which leaves one wrong choice"
     assert ask(OXYGEN, right={1: [other]}) == {} and ask(OXYGEN, right={1: []}) == {}
     assert ask(OXYGEN, STARCH, right={1: [other]}).keys() == {3}, "the other is still good"
+
+
+def test_a_choice_that_might_be_right_goes_and_the_question_stays():
+    more = {**OXYGEN, "wrong": ["nitrogen", "hydrogen", "helium"]}
+    first = ask(more)[1]
+    texts = [c["text"] for c in first["choices"]]
+    assert sorted(texts) == ["Helium", "Hydrogen", "Nitrogen", "Oxygen"]
+    also = texts.index("Hydrogen")
+    left = ask(more, right={1: [checks.LETTERS[first["answer"]], checks.LETTERS[also]]})[1]
+    kept = [c["text"] for c in left["choices"]]
+    assert kept == [t for t in texts if t != "Hydrogen"] and kept[left["answer"]] == "Oxygen"
+
+
+def test_what_the_page_says_elsewhere_is_no_wrong_answer():
+    page = ("To remove it, find a node, w, that has less than two children. "
+            "For example, choosing w such that w.x is the smallest value greater than u.x will work.")
+    raw = {"step": 1, "question": "How is a node with two children removed?", "answer": "find a node that has less than two children",
+           "quote": "find a node, w, that has less than two children",
+           "wrong": ["Choose w such that w.x is the smallest value greater than u.x", "Move every key one place left", "Swap both of its subtrees"]}
+    item = checks.recall._checked(raw, {1: page})
+    got = checks.with_choices(item, raw, page[:60], page)["choices"]
+    assert len(got) == 3 and not any("smallest" in c for c in got)
 
 
 def test_the_blind_check_isnt_told_the_answer():

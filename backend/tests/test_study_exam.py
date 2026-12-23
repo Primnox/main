@@ -12,6 +12,7 @@ from fastapi.testclient import TestClient
 
 from primnox2.models.oneshot import JsonResult
 from primnox2.study import checks, course_map, courses, exam, lessons, material, outline, review, routes
+from test_study_checks import verdicts
 from test_study_course_map import _add, _pdf
 
 try:
@@ -56,8 +57,8 @@ class Model:
                 n, question = re.match(r"(\d+): (.*)", part).groups()
                 topic, answer = next((t, f[2]) for t, f in FACTS.items() if f[1] == question)
                 right = [line[0] for line in part.splitlines()[1:] if line[3:].lower() == answer.lower()]
-                marks.append({"question": int(n), "choices": right + (["A", "B"] if topic in self.unsure else [])})
-            return JsonResult({"right": marks}, None, "", 1, 0)
+                marks.append(verdicts(int(n), part, right + (["A", "B", "C"] if topic in self.unsure else [])))
+            return JsonResult({"questions": marks}, None, "", 1, 0)
         assert schema is exam.SCHEMA
         topic = re.match(r"Topic: (\w+)", text)[1]
         if len(self.topics) >= self.silent_after:

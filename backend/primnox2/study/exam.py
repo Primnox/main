@@ -166,7 +166,7 @@ def _ask_about(topic: Topic, seed: int, computed: bool, timeout_s: float, call) 
             "question, so it makes sense by itself: never mention the passage, a figure, a section or \"the "
             "example\", and say what a symbol stands for. Each asks for one thing only and doesn't hint at its "
             f"answer. `answer` is 1 to {recall.ANSWER_MAX_WORDS} words taken from the passage, `quote` is the "
-            "sentence that proves it, copied exactly, and `page` the page it is on. `wrong` is three answers "
+            "sentence that proves it, copied exactly, and `page` the page it is on. `wrong` is four answers "
             "that a student who half understands would pick, about as long as the right one and clearly false. "
             "Write maths as plain text, like n log n or x² + 1, never LaTeX or $ signs. "
             "Write in the language of the passage.")},
@@ -185,16 +185,16 @@ def _ask_about(topic: Topic, seed: int, computed: bool, timeout_s: float, call) 
         near = _around(pages[item.step], recall.plain(raw["quote"]))
         if recall._checked({**raw, "step": item.step}, {item.step: near}) is None:
             continue                # its words are on the page, but not where its proof is
-        ask = checks.with_choices(item, raw, near)
+        ask = checks.with_choices(item, raw, near, " ".join(pages.values()))
         if ask:
             asks.append(ask)
             items.append((item, raw))
-    held = checks.holds(topic.ask, "\n\n".join(pages.values()), asks, timeout_s, call)
+    held = checks.settled(topic.ask, "\n\n".join(pages.values()), asks, timeout_s, call)
     if held is None:
         return [Tried(error="The model stopped answering.")]
     found = []
-    for ask, (item, raw), ok in zip(asks, items, held):
-        if ok:
+    for ask, (item, raw) in zip(held, items):
+        if ask:
             where = ({"asset_id": place["asset_id"], "name": place["name"], "unit": place["unit"], "page": item.step}
                      if place else {"lesson_id": topic.lesson_id, "step": item.step})
             found.append(Tried({**base, "kind": "page" if place else "lesson", **ask,
@@ -203,9 +203,8 @@ def _ask_about(topic: Topic, seed: int, computed: bool, timeout_s: float, call) 
 
 
 def _around(page: str, quote: str, reach: int = 200) -> str:
-    """The page near its quote. A wrong choice can't be something said there; a
-    word from the other end of a long page rules nothing out, and the blind
-    check reads all of it."""
+    """The page near its quote. A wrong choice can't be made of words said
+    there; a word from the other end of a long page rules nothing out."""
     flat = " ".join(page.split())
     at = flat.find(" ".join(quote.split())[:40])
     return flat[max(0, at - reach):at + len(quote) + reach] if at >= 0 else flat
