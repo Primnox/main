@@ -6,6 +6,11 @@
   "Done." with some open, it sent a shorter list, or the next request began. A step now leaves the list done, or dropped with
   why, and the model decides which; the rest is put back, asked about before the reply ends, and shown as **Still to do**
   with **Carry on**. It is kept across requests and restarts (`coding/todo.py`).
+- **Memory is about you.** The screen began with three switches and a form, then said "The user drinks filter coffee" beside
+  a pencil and a bin. What Primnox knows now comes first, said to you ("You drink filter coffee"), with **Change** and
+  **Forget** in words. Forgetting can be undone, and how memory works is at the end.
+- **The calendar can be read.** A day in the month said "10:30 PM D…" of a dentist: it now says the name. Beside it, today's
+  next event is the big one, with how far off it is, and what is over says so.
 - **See the page.** A web page Code makes opens beside the session when it is done, with no server to approve or
   address to type, and shows every later change by itself. It is served to this PC only, read-only, from an address of
   its own: never hidden files, keys, or anything outside the project (`coding/site.py`).

@@ -9,11 +9,15 @@ import {
   DialogContent,
   DialogSurface,
   DialogTitle,
-  Dropdown,
+  Menu,
+  MenuItem,
+  MenuList,
+  MenuPopover,
+  MenuTrigger,
   MessageBar,
+  MessageBarActions,
   MessageBarBody,
   Switch,
-  Option,
   SearchBox,
   Tab,
   TabList,
@@ -25,7 +29,8 @@ import {
   tokens,
 } from '@fluentui/react-components';
 import { Dialog } from '../Dialog';
-import { PnxAdd, PnxCheck, PnxDelete, PnxDismiss, PnxDownload, PnxEdit, PnxUndo, SkeletonRows } from '@primnox/ui';
+import { PnxDelete, PnxDownload, PnxMore, PnxUndo, SkeletonRows } from '@primnox/ui';
+import { toYou } from '../memoryWords';
 import { memoriesAsMarkdown } from '../../lib/exportChat';
 import { saveArtifact } from '../artifactMeta';
 import { api, type MemoryList, type MemoryRow, type OrganisedAction, errorText } from '../../lib/crs';
@@ -38,11 +43,11 @@ import { isComposing } from '../../lib/keys';
 type MemoryTab = 'memories' | 'observed' | 'graph';
 
 const useStyles = makeStyles({
-  headerSpacer: { flex: 1 },
   choices: {
     display: 'flex',
     flexDirection: 'column',
     padding: `${tokens.spacingVerticalXS} ${tokens.spacingHorizontalXL}`,
+    marginTop: tokens.spacingVerticalXXL,
     marginBottom: tokens.spacingVerticalL,
     borderRadius: tokens.borderRadiusXLarge,
     border: '1px solid var(--pnx-edge, rgba(255,255,255,.07))',
@@ -58,24 +63,32 @@ const useStyles = makeStyles({
   },
   add: {
     display: 'flex',
-    flexDirection: 'column',
-    gap: tokens.spacingVerticalS,
-    padding: tokens.spacingHorizontalM,
+    alignItems: 'center',
+    gap: tokens.spacingHorizontalS,
+    padding: '8px 8px 8px 12px',
     marginBottom: tokens.spacingVerticalL,
+    borderRadius: '24px',
+    backgroundColor: 'var(--pnx-desk)',
+    ':focus-within': { boxShadow: 'inset 0 0 0 2px var(--pnx-desk-up)' },
   },
-  addRow: { display: 'flex', gap: tokens.spacingHorizontalS, alignItems: 'center' },
+  addBox: { flex: 1, minWidth: 0, '& textarea': { fontSize: '16px', lineHeight: '22px', minHeight: '22px', padding: '9px 8px' } },
   tabs: { marginBottom: tokens.spacingVerticalL },
   superseded: { textDecorationLine: 'line-through', color: tokens.colorNeutralForeground3 },
+  /* One line about you and what you can do with it. Each was a card 110px high with a pencil and a bin. */
   memoryCard: {
     display: 'flex',
-    alignItems: 'flex-start',
-    gap: tokens.spacingHorizontalM,
-    padding: tokens.spacingHorizontalM,
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: '8px 16px',
+    padding: '14px 12px 14px 20px',
     marginBottom: tokens.spacingVerticalS,
+    borderRadius: '16px',
+    backgroundColor: 'var(--pnx-desk)',
   },
-  memoryBody: { flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXS },
+  memoryBody: { flex: '1 1 260px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: '2px' },
+  memoryText: { fontSize: '18px', lineHeight: '25px', fontWeight: tokens.fontWeightSemibold, letterSpacing: '-0.01em', overflowWrap: 'anywhere' },
   meta: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalS, color: tokens.colorNeutralForeground3 },
-  actions: { display: 'flex', gap: tokens.spacingHorizontalXXS, flex: 'none' },
+  actions: { display: 'flex', gap: '6px', flex: 'none' },
   message: { marginBottom: tokens.spacingVerticalM },
   organised: {
     display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXS,
@@ -95,10 +108,10 @@ const useStyles = makeStyles({
 const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' });
 
 const PROVENANCE_LABEL: Record<string, string> = {
-  explicit: 'You told it',
-  inferred_chat: 'Learned in conversation',
-  imported: 'Imported',
-  learned_in_study: 'Learned in a lesson',
+  explicit: 'You told me',
+  inferred_chat: 'From a chat',
+  imported: 'Brought in from elsewhere',
+  learned_in_study: 'From a lesson',
 };
 
 /* What Primnox permanently remembers about you, from /memories.
@@ -126,9 +139,8 @@ export function MemoryView() {
   const [showAllOrganised, setShowAllOrganised] = useState(false);
   const [query, setQuery] = useState('');
   const [draft, setDraft] = useState('');
-  const [category, setCategory] = useState('personal');
   const [busy, setBusy] = useState(false);
-  const [note, setNote] = useState<{ intent: 'success' | 'info' | 'error'; text: string } | null>(null);
+  const [note, setNote] = useState<{ intent: 'success' | 'info' | 'error'; text: string; undo?: string } | null>(null);
   const [unread, setUnread] = useState<string | null>(null);
   const [editId, setEditId] = useState<string | null>(null);
   const [editText, setEditText] = useState('');
@@ -190,7 +202,7 @@ export function MemoryView() {
     run(async () => {
       const text = draft.trim();
       if (!text) return;
-      const res = await api.createMemory(text, category);
+      const res = await api.createMemory(text);
       setDraft('');
       // Saying so matters: a silent no-op on a near-duplicate looks like the
       // save failed, and the user writes it again.
@@ -206,7 +218,17 @@ export function MemoryView() {
       setEditText('');
     });
 
-  const forget = (id: string) => run(async () => void (await api.forgetMemory(id)));
+  // One press, so one press back: it used to be gone with a tap on a small bin.
+  const forget = (id: string) =>
+    run(async () => {
+      await api.forgetMemory(id);
+      setNote({ intent: 'info', text: 'Forgotten.', undo: id });
+    });
+  const undoForget = (id: string) =>
+    run(async () => {
+      await api.restoreMemory(id);
+      setNote({ intent: 'success', text: 'It is remembered again.' });
+    });
   const putBack = (id: string) =>
     run(async () => {
       await api.restoreMemory(id);
@@ -231,7 +253,6 @@ export function MemoryView() {
       }
     });
 
-  const categories = data?.categories?.length ? data.categories : ['personal'];
   const memories: MemoryRow[] = data?.memories ?? [];
 
   return (
@@ -250,75 +271,36 @@ export function MemoryView() {
               {/* Hidden rather than greyed out while there is nothing to
                   forget: a disabled destructive button is just noise. */}
               {memories.length > 0 && (
-                <Button
-                  appearance="subtle"
-                  icon={<PnxDownload />}
-                  onClick={() => saveArtifact('Primnox memory', 'markdown', null, memoriesAsMarkdown(memories))}
-                >
-                  {query.trim() ? 'Export these' : 'Export'}
-                </Button>
-              )}
-              {memories.length > 0 && (
-                <Button appearance="subtle" icon={<PnxDelete />} disabled={busy} onClick={() => setConfirmWipe(true)}>
-                  {query.trim() ? 'Forget these' : 'Forget all'}
-                </Button>
+                <Menu positioning="below-end">
+                  <MenuTrigger disableButtonEnhancement>
+                    <Tooltip content="More" relationship="label">
+                      <Button appearance="subtle" icon={<PnxMore />} />
+                    </Tooltip>
+                  </MenuTrigger>
+                  <MenuPopover>
+                    <MenuList>
+                      <MenuItem icon={<PnxDownload />} onClick={() => saveArtifact('Primnox memory', 'markdown', null, memoriesAsMarkdown(memories))}>
+                        {query.trim() ? 'Export these' : 'Export'}
+                      </MenuItem>
+                      <MenuItem icon={<PnxDelete />} disabled={busy} onClick={() => setConfirmWipe(true)}>
+                        {query.trim() ? 'Forget these' : 'Forget all'}
+                      </MenuItem>
+                    </MenuList>
+                  </MenuPopover>
+                </Menu>
               )}
             </>
           )
         }
         description={
           tab === 'memories'
-            ? "What Primnox remembers about you across conversations. Edit anything that's wrong; forget anything you'd rather it didn't keep."
+            ? 'What Primnox remembers about you. Change what is wrong, and forget what you like.'
             : tab === 'observed'
               ? "Recorded from files, tools and repositories rather than from you — each with where it came from, so a guess isn't mistaken for something seen."
               : 'How what Primnox knows connects: memories, decisions, documents, and any folders you have indexed.'
         }
       />
 
-      <div className={styles.choices}>
-        <Switch
-          labelPosition="before"
-          className={styles.choice}
-          checked={paused}
-          label="Pause memory"
-          onChange={(_, d) => {
-            const next = d.checked;
-            setPaused(next);
-            api.setTunables({ 'memory.paused': next ? 1 : 0 }).catch((e) => {
-              setPaused(!next);
-              setNote({ intent: 'error', text: errorText(e, 'Could not change that.') });
-            });
-          }}
-        />
-        <Switch
-          labelPosition="before"
-          className={styles.choice}
-          checked={searchChats}
-          label="Search and reference chats"
-          onChange={(_, d) => {
-            const next = d.checked;
-            setSearchChats(next);
-            api.setTunables({ 'chats.search_past': next ? 1 : 0 }).catch((e) => {
-              setSearchChats(!next);
-              setNote({ intent: 'error', text: errorText(e, 'Could not change that.') });
-            });
-          }}
-        />
-        <Switch
-          labelPosition="before"
-          className={styles.choice}
-          checked={sensitive}
-          label="Remember sensitive topics (health, religion, politics)"
-          onChange={(_, d) => {
-            const next = d.checked;
-            setSensitive(next);
-            api.setTunables({ 'memory.sensitive': next ? 1 : 0 }).catch((e) => {
-              setSensitive(!next);
-              setNote({ intent: 'error', text: errorText(e, 'Could not change that.') });
-            });
-          }}
-        />
-      </div>
       {paused && (
         <MessageBar intent="warning" layout="multiline">
           <MessageBarBody>
@@ -328,9 +310,9 @@ export function MemoryView() {
       )}
 
       <TabList selectedValue={tab} onTabSelect={(_, d) => setTab(d.value as MemoryTab)} className={styles.tabs}>
-        <Tab value="memories">Memories</Tab>
-        <Tab value="observed">Observed</Tab>
-        <Tab value="graph">Knowledge graph</Tab>
+        <Tab value="memories">About you</Tab>
+        <Tab value="observed">Seen in your files</Tab>
+        <Tab value="graph">How it connects</Tab>
       </TabList>
 
       {tab === 'observed' && <FactList />}
@@ -338,9 +320,12 @@ export function MemoryView() {
 
       {tab === 'memories' && (
       <>
-      <Card className={styles.add}>
+      <div className={mergeClasses('pnx-remember', styles.add)}>
         <Textarea
-          placeholder="Tell Primnox something to remember…"
+          className={styles.addBox}
+          aria-label="Something to remember"
+          placeholder="Tell me something to remember"
+          rows={1}
           value={draft}
           onChange={(_, d) => setDraft(d.value)}
           onKeyDown={(e) => {
@@ -349,31 +334,21 @@ export function MemoryView() {
               add();
             }
           }}
-          resize="vertical"
+          resize="none"
         />
-        <div className={styles.addRow}>
-          <Dropdown
-            aria-label="Category"
-            value={categoryLabel(category)}
-            selectedOptions={[category]}
-            onOptionSelect={(_, d) => d.optionValue && setCategory(d.optionValue)}
-          >
-            {categories.map((c) => (
-              <Option key={c} value={c}>
-                {categoryLabel(c)}
-              </Option>
-            ))}
-          </Dropdown>
-          <div className={styles.headerSpacer} />
-          <Button className="pnx-jelly pnx-drop" appearance="primary" icon={<PnxAdd />} disabled={busy || !draft.trim()} onClick={add}>
-            Remember
-          </Button>
-        </div>
-      </Card>
+        <Button className="pnx-jelly pnx-drop" appearance="primary" disabled={busy || !draft.trim()} onClick={add}>
+          Remember
+        </Button>
+      </div>
 
       {note && (
-        <MessageBar intent={note.intent} layout="multiline" className={styles.message}>
+        <MessageBar intent={note.intent} layout={note.undo ? 'singleline' : 'multiline'} className={styles.message}>
           <MessageBarBody>{note.text}</MessageBarBody>
+          {note.undo && (
+            <MessageBarActions>
+              <Button size="small" onClick={() => undoForget(note.undo!)}>Undo</Button>
+            </MessageBarActions>
+          )}
         </MessageBar>
       )}
 
@@ -420,7 +395,7 @@ export function MemoryView() {
       ) : (
         <div className="pnx-stagger">
         {memories.map((m) => (
-          <Card key={m.id} className={styles.memoryCard}>
+          <article key={m.id} className={styles.memoryCard}>
             <div className={styles.memoryBody}>
               {editId === m.id ? (
                 <Textarea
@@ -437,12 +412,9 @@ export function MemoryView() {
                   resize="vertical"
                 />
               ) : (
-                <Text className={m.superseded_by ? styles.superseded : undefined}>{m.text}</Text>
+                <span className={mergeClasses(styles.memoryText, !!m.superseded_by && styles.superseded)}>{toYou(m.text)}</span>
               )}
               <div className={styles.meta}>
-                <Badge appearance="tint" color="brand" size="small">
-                  {categoryLabel(m.category)}
-                </Badge>
                 {/* A memory a later, similar one replaced stays findable and
                     forgettable but is no longer what Primnox believes. Shown
                     identically to a live one, two contradictory memories read
@@ -465,41 +437,75 @@ export function MemoryView() {
             <div className={styles.actions}>
               {editId === m.id ? (
                 <>
-                  <Tooltip content="Save" relationship="label">
-                    <Button appearance="subtle" size="small" icon={<PnxCheck />} disabled={busy} onClick={() => saveEdit(m.id)} />
-                  </Tooltip>
-                  <Tooltip content="Cancel" relationship="label">
-                    <Button appearance="subtle" size="small" icon={<PnxDismiss />} onClick={() => setEditId(null)} />
-                  </Tooltip>
+                  <Button appearance="primary" disabled={busy} onClick={() => saveEdit(m.id)}>Save</Button>
+                  <Button onClick={() => setEditId(null)}>Cancel</Button>
                 </>
               ) : (
                 <>
                   {m.superseded_by && (
-                    <Tooltip content="Put back: use this memory again" relationship="label">
-                      <Button appearance="subtle" size="small" icon={<PnxUndo />} disabled={busy} onClick={() => putBack(m.id)} />
-                    </Tooltip>
+                    <Button disabled={busy} onClick={() => putBack(m.id)}>Use it again</Button>
                   )}
-                  <Tooltip content="Edit" relationship="label">
-                    <Button
-                      appearance="subtle"
-                      size="small"
-                      icon={<PnxEdit />}
-                      onClick={() => {
-                        setEditId(m.id);
-                        setEditText(m.text);
-                      }}
-                    />
-                  </Tooltip>
-                  <Tooltip content="Forget" relationship="label">
-                    <Button appearance="subtle" size="small" icon={<PnxDelete />} disabled={busy} onClick={() => forget(m.id)} />
-                  </Tooltip>
+                  <Button
+                    aria-label={`Change: ${toYou(m.text)}`}
+                    onClick={() => {
+                      setEditId(m.id);
+                      setEditText(m.text);
+                    }}
+                  >
+                    Change
+                  </Button>
+                  <Button aria-label={`Forget: ${toYou(m.text)}`} disabled={busy} onClick={() => forget(m.id)}>Forget</Button>
                 </>
               )}
             </div>
-          </Card>
+          </article>
         ))}
         </div>
       )}
+        <div className={styles.choices} role="group" aria-label="How memory works">
+          <Switch
+            labelPosition="before"
+            className={styles.choice}
+            checked={paused}
+            label="Pause: keep what is here, use none of it, add nothing"
+            onChange={(_, d) => {
+              const next = d.checked;
+              setPaused(next);
+              api.setTunables({ 'memory.paused': next ? 1 : 0 }).catch((e) => {
+                setPaused(!next);
+                setNote({ intent: 'error', text: errorText(e, 'Could not change that.') });
+              });
+            }}
+          />
+          <Switch
+            labelPosition="before"
+            className={styles.choice}
+            checked={searchChats}
+            label="Look things up in earlier chats"
+            onChange={(_, d) => {
+              const next = d.checked;
+              setSearchChats(next);
+              api.setTunables({ 'chats.search_past': next ? 1 : 0 }).catch((e) => {
+                setSearchChats(!next);
+                setNote({ intent: 'error', text: errorText(e, 'Could not change that.') });
+              });
+            }}
+          />
+          <Switch
+            labelPosition="before"
+            className={styles.choice}
+            checked={sensitive}
+            label="Also remember sensitive things (health, religion, politics)"
+            onChange={(_, d) => {
+              const next = d.checked;
+              setSensitive(next);
+              api.setTunables({ 'memory.sensitive': next ? 1 : 0 }).catch((e) => {
+                setSensitive(!next);
+                setNote({ intent: 'error', text: errorText(e, 'Could not change that.') });
+              });
+            }}
+          />
+        </div>
       </>
       )}
 

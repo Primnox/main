@@ -536,3 +536,6 @@ main h1:is(.fui-Title1, .fui-Title2, .fui-Title3) { font-size: 40px; line-height
 .pnx-card-rows[data-long] > div { justify-content: flex-start; }
 .pnx-card-rows[data-long] dt { flex: none; width: 88px; font-weight: 700; overflow-wrap: anywhere; }
 .pnx-card-rows[data-long] dd { text-align: left; font-weight: 500; }
+
+/* Memory's box is the card itself: a field's own edge inside it was a box in a box. */
+.fui-FluentProvider .pnx-remember .fui-Textarea:not(.pnx-composer *, .fui-SearchBox) { border: 0; background: none; box-shadow: none; }

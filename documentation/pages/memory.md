@@ -13,7 +13,7 @@ Remember that our release day is Thursday.
 Forget what I said about the Berlin trip.
 ```
 
-Or open **Memory** and add, change or delete facts yourself. Each one says where it came from and when. What Primnox filed or replaced in the last week is listed there too, with **Undo**.
+Or open **Memory**. What Primnox knows about you is listed there, with **Change** and **Forget** beside each fact, a box to add one, and where it came from and when. **Undo** brings back what you just forgot. What Primnox filed or replaced in the last week is listed there too, with **Undo**.
 
 When a reply saves something, a line under it says what: **Remembered**: Lives in Pune. Press **Forget** beside it to take it out at once, or **Remembered** to open Memory.
 
@@ -35,7 +35,7 @@ Saving is instant. Later, when no reply is being written, Primnox files each new
 ## Turn it off
 
 - **For one chat:** switch memory off before the first message.
-- **For a while:** pause it under Memory. What is there is kept, but not used or added to.
+- **For a while:** pause it at the end of Memory. What is there is kept, but not used or added to.
 - **Altogether:** delete everything under Memory.
 
 ## Past chats

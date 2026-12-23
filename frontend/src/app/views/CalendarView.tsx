@@ -63,6 +63,8 @@ const useStyles = makeStyles({
   },
   day: {
     minHeight: '104px',
+    containerType: 'inline-size',
+    containerName: 'pnx-day',
     padding: tokens.spacingHorizontalXS,
     borderRight: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
     borderBottom: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
@@ -96,10 +98,12 @@ const useStyles = makeStyles({
     overflow: 'hidden',
     textOverflow: 'ellipsis',
     whiteSpace: 'nowrap',
-    fontSize: tokens.fontSizeBase100,
-    lineHeight: tokens.lineHeightBase200,
-    padding: `1px ${tokens.spacingHorizontalXS}`,
-    borderRadius: '6px',
+    // The name, which is what tells one from another: with the time before it, a day 85px wide said
+    // "10:30 PM D…" and "11:00 PM Di…" of a dentist and a dinner. The time is beside, and where there is room.
+    fontSize: '13px',
+    lineHeight: '17px',
+    padding: '2px 6px',
+    borderRadius: '8px',
     // The colour events have on Home's desk.
     backgroundColor: '#E0A85C',
     color: INK,
@@ -108,8 +112,11 @@ const useStyles = makeStyles({
     cursor: 'pointer',
     ':hover': { backgroundColor: '#EBBB78' },
   },
+  /* The only one that day has the room to be read whole. */
+  chipAlone: { whiteSpace: 'normal', overflowWrap: 'anywhere', display: '-webkit-box', WebkitBoxOrient: 'vertical', WebkitLineClamp: 3 },
+  chipTime: { display: 'none', '@container pnx-day (min-width: 150px)': { display: 'inline', fontWeight: tokens.fontWeightRegular, marginRight: '6px' } },
   chipGoogle: { backgroundColor: '#8E95E1', ':hover': { backgroundColor: '#A5AAEA' } },
-  more: { fontSize: tokens.fontSizeBase100, color: tokens.colorNeutralForeground3, paddingLeft: tokens.spacingHorizontalXS },
+  more: { fontSize: '13px', color: tokens.colorNeutralForeground3, paddingLeft: tokens.spacingHorizontalXS },
   side: {
     width: '320px',
     flex: 'none',
@@ -142,18 +149,32 @@ const useStyles = makeStyles({
   item: {
     display: 'flex',
     flexDirection: 'column',
-    gap: '2px',
+    gap: '4px',
     width: '100%',
-    padding: tokens.spacingHorizontalS,
-    borderRadius: tokens.borderRadiusMedium,
-    borderLeft: `3px solid ${tokens.colorBrandStroke1}`,
-    backgroundColor: tokens.colorNeutralBackground1,
+    padding: '14px 18px',
+    border: 'none',
+    borderRadius: '16px',
+    backgroundColor: 'var(--pnx-desk)',
+    fontFamily: 'inherit',
     textAlign: 'left',
     cursor: 'pointer',
     color: tokens.colorNeutralForeground1,
-    ':hover': { backgroundColor: tokens.colorNeutralBackground1Hover },
+    ':hover': { backgroundColor: 'var(--pnx-desk-up)' },
+    ':focus-visible': { outline: `2px solid ${tokens.colorStrokeFocus2}` },
   },
-  itemMeta: { color: tokens.colorNeutralForeground3, display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalXXS },
+  /* What comes next today, as a tile off the desk: the one to see without looking for it. */
+  itemNext: {
+    padding: '18px 20px',
+    borderRadius: '24px',
+    backgroundColor: '#E0A85C',
+    color: INK,
+    ':hover': { backgroundColor: '#EBBB78' },
+  },
+  itemOver: { opacity: 0.6 },
+  itemTime: { fontSize: '24px', lineHeight: '28px', fontWeight: tokens.fontWeightBold, letterSpacing: '-0.035em', fontVariantNumeric: 'tabular-nums' },
+  itemTimeNext: { fontSize: '40px', lineHeight: '42px' },
+  itemName: { fontSize: '17px', lineHeight: '22px', fontWeight: tokens.fontWeightSemibold, overflowWrap: 'anywhere' },
+  itemMeta: { fontSize: '14px', lineHeight: '19px', opacity: 0.8 },
   empty: { color: tokens.colorNeutralForeground3 },
   nothing: { display: 'block' },
   form: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalM },
@@ -200,6 +221,16 @@ function describeWhen(e: CalendarEvent): string {
   return dateKey(start) === dateKey(end)
     ? `${timeFmt.format(start)} – ${timeFmt.format(end)}`
     : `${shortDayFmt.format(start)} ${timeFmt.format(start)} – ${shortDayFmt.format(end)} ${timeFmt.format(end)}`;
+}
+
+/** How far off it is, in words: "In 40 minutes", "In 2 hr 30 min", "Now". */
+export function soon(start: number, now: number): string {
+  const mins = Math.ceil((start - now) / 60_000);
+  if (mins <= 0) return 'Now';
+  if (mins < 60) return `In ${mins} ${mins === 1 ? 'minute' : 'minutes'}`;
+  const hours = Math.floor(mins / 60);
+  const rest = mins % 60;
+  return rest < 5 ? `In ${hours} ${hours === 1 ? 'hour' : 'hours'}` : `In ${hours} hr ${rest} min`;
 }
 
 /* The calendar: Primnox's own events, and Google Calendar's beside them when
@@ -274,6 +305,9 @@ export function CalendarView({ onConnectGoogle }: { onConnectGoogle?: () => void
     setSelected(today);
   };
   const selectedEvents = byDay.get(dateKey(selected)) ?? [];
+  const now = Date.now();
+  /** Today's next thing with a time, or the one going on. */
+  const upNext = dateKey(selected) === dateKey(today) ? selectedEvents.find((e) => !e.all_day && span(e)[1] > now) : undefined;
 
   return (
     <div ref={rootRef} className={mergeClasses(styles.root, stacked && styles.rootStacked)}>
@@ -339,8 +373,7 @@ export function CalendarView({ onConnectGoogle }: { onConnectGoogle?: () => void
                   <button
                     key={e.id}
                     type="button"
-                    className={mergeClasses(styles.chip, e.source === 'google' && styles.chipGoogle)}
-                    style={e.source === 'google' && e.color ? { borderLeftColor: e.color } : undefined}
+                    className={mergeClasses(styles.chip, list.length === 1 && !stacked && styles.chipAlone, e.source === 'google' && styles.chipGoogle)}
                     title={`${e.title} · ${describeWhen(e)}`}
                     onClick={(ev) => {
                       ev.stopPropagation();
@@ -348,7 +381,7 @@ export function CalendarView({ onConnectGoogle }: { onConnectGoogle?: () => void
                       setEditing({ event: e, day });
                     }}
                   >
-                    {e.all_day ? '' : `${timeFmt.format(parseWhen(e.start))} `}
+                    {!e.all_day && <span className={styles.chipTime}>{timeFmt.format(parseWhen(e.start))}</span>}
                     {e.title}
                   </button>
                 ))}
@@ -376,25 +409,33 @@ export function CalendarView({ onConnectGoogle }: { onConnectGoogle?: () => void
             <EmptyState scene="calendar" compact title="Nothing scheduled." action={<Button onClick={() => setEditing({ event: null, day: selected })}>Add an event</Button>} />
           </div>
         )}
-        {selectedEvents.map((e) => (
-          <button
-            key={e.id}
-            type="button"
-            className={styles.item}
-            style={e.source === 'google' && e.color ? { borderLeftColor: e.color } : undefined}
-            onClick={() => setEditing({ event: e, day: selected })}
-          >
-            <Text weight="semibold">{e.title}</Text>
-            <Caption1 className={styles.itemMeta}>
-              {describeWhen(e)} · {e.source === 'google' ? `Google · ${e.calendar}` : 'Primnox'}
-            </Caption1>
-            {e.location && (
-              <Caption1 className={styles.itemMeta}>
-                <PnxLocation fontSize={12} /> {e.location}
-              </Caption1>
-            )}
-          </button>
-        ))}
+        {selectedEvents.map((e) => {
+          const next = e === upNext;
+          const [start, end] = span(e);
+          return (
+            <button
+              key={e.id}
+              type="button"
+              className={mergeClasses(styles.item, next && styles.itemNext, end <= now && styles.itemOver)}
+              onClick={() => setEditing({ event: e, day: selected })}
+            >
+              <span className={mergeClasses(styles.itemTime, next && styles.itemTimeNext)}>{e.all_day ? 'All day' : timeFmt.format(parseWhen(e.start))}</span>
+              <span className={styles.itemName}>{e.title}</span>
+              <span className={styles.itemMeta}>
+                {[
+                  end <= now ? 'Done' : next ? soon(start, now) : '',
+                  end <= now && !e.all_day ? '' : e.all_day ? (dateKey(parseWhen(e.start)) === dateKey(parseWhen(e.end)) ? '' : describeWhen(e)) : `Until ${timeFmt.format(parseWhen(e.end))}`,
+                  e.source === 'google' ? `Google, ${e.calendar}` : '',
+                ].filter(Boolean).join(' · ')}
+              </span>
+              {e.location && (
+                <span className={styles.itemMeta}>
+                  <PnxLocation fontSize={14} /> {e.location}
+                </span>
+              )}
+            </button>
+          );
+        })}
       </aside>
 
       {editing && (

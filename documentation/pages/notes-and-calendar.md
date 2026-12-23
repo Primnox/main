@@ -8,6 +8,8 @@ Notes are under **Library › Notes**. Write one yourself, or ask Primnox to. It
 
 ## Calendar
 
+The month shows each event by name. Press a day to see it beside the month, with the times: today, the next thing is the big one, and says how far off it is.
+
 Add events yourself, or say it in a chat:
 
 ```text
