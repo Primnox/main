@@ -4,7 +4,7 @@ lead: Every route the local engine answers.
 ---
 <!-- Written by documentation/reference.py from the code. Change the code, not this page. -->
 
-The backend answers on `http://127.0.0.1:4109` and nowhere else. These are its 332 routes, read from the source.
+The backend answers on `http://127.0.0.1:4109` and nowhere else. These are its 339 routes, read from the source.
 
 :::warning
 This is how the app talks to its own engine, not a public API: routes change between versions without notice. The installed app's engine answers only a request that carries the key the app made when it started, in `X-Primnox-Key`; `/health` is open to all. One you started with `python run.py` has no key, and then a request that changes something must come from an origin Primnox knows, or with none at all.
@@ -226,6 +226,8 @@ Errors come back as `{"detail": "a sentence for a person"}`. Replies stream over
 | `POST` `/courses` | Create course. |
 | `DELETE` `/courses/{course_id}` | Delete course. |
 | `POST` `/courses/{course_id}` | Update course. |
+| `GET` `/courses/{course_id}/exams` | A course's practice exams, newest first, and how much there is to ask about. |
+| `POST` `/courses/{course_id}/exams` | Write a practice exam from the course's own pages. |
 | `GET` `/courses/{course_id}/map` | What the course's material teaches, in order, with how far the student is and what comes next. |
 | `GET` `/courses/{course_id}/sources` | List course sources. |
 | `POST` `/courses/{course_id}/sources` | Plain def: reading the document starts on a thread, and this returns with it still `reading`. |
@@ -244,6 +246,16 @@ Errors come back as `{"detail": "a sentence for a person"}`. Replies stream over
 | Route | What it does |
 |---|---|
 | `GET` `/drift/summary` | How the anti-drift checks have come out over the last `days`: for each check, how many passed, failed, and were not judged (the local model did not answer). |
+
+## exams
+
+| Route | What it does |
+|---|---|
+| `DELETE` `/exams/{exam_id}` | Delete a practice exam, taken or not. |
+| `GET` `/exams/{exam_id}` | An exam's questions and what was picked; the right answers and their pages once it is finished. |
+| `POST` `/exams/{exam_id}/answers` | Save a pick, or take it back with no choice. |
+| `POST` `/exams/{exam_id}/finish` | Mark the exam. |
+| `POST` `/exams/{exam_id}/start` | Take an exam with the questions written so far, instead of waiting for the rest. |
 
 ## facts
 

@@ -139,6 +139,8 @@ def view(course_id: str, *, today: date | None = None, rows: list[dict] | None =
                 taken[k] = row
     marks = {r["topic_key"]: r["mark"] for r in db.connect().execute(
         "SELECT topic_key, mark FROM study_course_topics WHERE course_id = ?", (course_id,))}
+    from . import exam
+    wrong, examined = exam.missed(course_id)
     out, on_map = [], set()
     for t in topics(course_id):
         ask = lesson_topic(t)
@@ -149,7 +151,10 @@ def view(course_id: str, *, today: date | None = None, rows: list[dict] | None =
             on_map.add(lesson["id"])
         out.append({**t, "ask": ask, "state": mark if mark and state in ("new", "failed") else state,
                     "lesson_id": lesson["id"] if lesson else None,
-                    "missed": len(lesson["missed_steps"]) if lesson else 0})
+                    "missed": len(lesson["missed_steps"]) if lesson else 0,
+                    # Until its lesson has been gone through again.
+                    "exam_missed": t["key"] in wrong and not (
+                        state == "done" and lesson["updated_at"] > examined)})
     counted = [t for t in out if not t["extra"] and t["state"] != "skipped"]
     left = [t for t in counted if t["state"] not in ("done", "known")]
     after = [t for t in out if t["extra"] and t["state"] not in ("done", "known", "skipped")]

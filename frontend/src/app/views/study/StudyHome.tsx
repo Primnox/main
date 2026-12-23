@@ -13,6 +13,7 @@ import {
 import type { CourseMap, CourseSource, CourseTopic, LessonDetail, LessonSummary, ReviewCourse, ReviewOverview, StudyCourse } from '../../../lib/crs';
 import { startedLabel } from './StudyCards';
 import { StudyCourseMap, nextAction, whereLabel } from './StudyCourseMap';
+import { StudyExamCard } from './StudyExam';
 import { aboutLine } from '../../desk/things';
 import { inDays } from './StudyReview';
 import { EmptyState } from '../../PageChrome';
@@ -803,8 +804,10 @@ function materialState(m: CourseSource): string {
 
 export function StudyCoursePage({
   course, rows, onOpen, onNewLesson, onEdit, onDelete, material, onAddMaterial, onRemoveMaterial, ready = null, onReview,
-  map = null, busy, onTopic, onMark,
+  map = null, busy, onTopic, onMark, onExam,
 }: {
+  /* Open a practice exam on this course. */
+  onExam?: (examId: string) => void;
   /* The course laid out from its material; null while it loads. */
   map?: CourseMap | null;
   busy?: boolean;
@@ -874,6 +877,7 @@ export function StudyCoursePage({
 
       <aside className={s.aside}>
         {onReview && <ReadyCard ready={ready} onReview={onReview} />}
+        {onExam && <StudyExamCard courseId={course.id} version={`${map?.done}/${map?.total}/${rows.length}`} onOpen={onExam} />}
 
         <section className={mergeClasses(s.card, s.pad)} aria-label="Course material">
           <div className={s.lbl}>Course material</div>

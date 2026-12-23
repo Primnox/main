@@ -63,7 +63,8 @@ def write(title: str, lesson: dict, *, limit: int, timeout_s: float, call=None) 
             f"drawing. `step` is the step that answers it. `answer` is 1 to {CHOICES_MAX_WORDS} words "
             "taken from that step, and `quote` is the part of the step that proves it, copied exactly. "
             "`wrong` is two answers a student might believe, about as long as the right one, that are "
-            "clearly false. Write in the language of the lesson.")},
+            "clearly false. Write maths as plain text, never LaTeX or $ signs. Write in the language of "
+            "the lesson.")},
         {"role": "user", "content": f"Lesson: {title}\n\n{said}\n\nWrite {limit + 2} questions, each for a "
                                     f"different step, spread over the lesson."}],
         SCHEMA, max_tokens=TOKENS, timeout_s=timeout_s)
@@ -85,15 +86,22 @@ def _checked(raw, steps: dict[int, str]) -> tuple[int, dict] | None:
     before = [i for i in steps if i < item.step]
     if not before:
         return None                     # nothing to reason from yet
-    if _SEVERAL.search(item.question) and not re.search(r",|&|\band\b", item.answer, re.IGNORECASE):
-        return None                     # asks for more than its answer gives
     meant = _content(item.answer)
     if any(meant <= _content(steps[i]) for i in before):
         return None                     # already said: that is remembering, not predicting
-    here = _content(steps[item.step])
+    ask = with_choices(item, raw, steps[item.step])
+    return ask and (max(before), {**ask, "choices": [{"text": c, "expect": None} for c in ask["choices"]]})
+
+
+def with_choices(item: recall.Item, raw: dict, said: str) -> dict | None:
+    """The question with its choices in an order of their own, when it has at
+    least two wrong ones that nothing in `said` makes right."""
+    if _SEVERAL.search(item.question) and not re.search(r",|&|\band\b", item.answer, re.IGNORECASE):
+        return None                     # asks for more than its answer gives
+    meant, here = _content(item.answer), _content(said)
     wrong: list[str] = []
     for text in raw.get("wrong") if isinstance(raw.get("wrong"), list) else []:
-        text = " ".join(str(text or "").split()).rstrip(".")
+        text = recall.plain(text).rstrip(".")
         words = _content(text)
         if (words and len(text.split()) <= CHOICES_MAX_WORDS and not words <= here
                 and not words <= meant and not meant <= words
@@ -104,8 +112,7 @@ def _checked(raw, steps: dict[int, str]) -> tuple[int, dict] | None:
     choices = [item.answer, *wrong[:3]]
     order = list(range(len(choices)))
     random.Random(item.question).shuffle(order)     # the same each time it is shown
-    return max(before), {"question": item.question, "answer": order.index(0),
-                         "choices": [{"text": _start(choices[i]), "expect": None} for i in order]}
+    return {"question": item.question, "answer": order.index(0), "choices": [_start(choices[i]) for i in order]}
 
 
 def _content(text: str) -> set[str]:
@@ -118,14 +125,20 @@ def _start(text: str) -> str:
 
 def _blind(title: str, steps: dict[int, str], found: dict[int, dict], timeout_s: float,
            call) -> dict[int, dict] | None:
-    if not found:
-        return {}
-    asked = list(found.items())
-    said = "\n".join(text for _, text in sorted(steps.items()))
+    held = holds(title, "\n".join(text for _, text in sorted(steps.items())),
+                 [{**ask, "choices": [c["text"] for c in ask["choices"]]} for ask in found.values()], timeout_s, call)
+    return None if held is None else {step: ask for (step, ask), ok in zip(found.items(), held) if ok}
+
+
+def holds(title: str, said: str, asked: list[dict], timeout_s: float, call) -> list[bool] | None:
+    """Which questions the model answers as they were meant, and no other way,
+    without being told how. None when it didn't answer."""
+    if not asked:
+        return []
     questions = "\n\n".join(
         f"Question {n}: {ask['question']}\n" + "\n".join(
-            f"{LETTERS[i]}. {c['text']}" for i, c in enumerate(ask["choices"]))
-        for n, (_, ask) in enumerate(asked, 1))
+            f"{LETTERS[i]}. {c}" for i, c in enumerate(ask["choices"]))
+        for n, ask in enumerate(asked, 1))
     out = call([
         {"role": "system", "content": (
             "You check a quiz. For each question list the letter of every choice that is a correct answer, "
@@ -136,7 +149,7 @@ def _blind(title: str, steps: dict[int, str], found: dict[int, dict], timeout_s:
         return None
     marked = {r["question"]: set(r.get("choices") or []) for r in (out.data or {}).get("right") or []
               if isinstance(r, dict) and isinstance(r.get("question"), int)}
-    return {step: ask for n, (step, ask) in enumerate(asked, 1) if marked.get(n) == {LETTERS[ask["answer"]]}}
+    return [marked.get(n) == {LETTERS[ask["answer"]]} for n, ask in enumerate(asked, 1)]
 
 
 def _spread(found: dict[int, dict], limit: int) -> dict[int, dict]:

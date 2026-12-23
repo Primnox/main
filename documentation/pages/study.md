@@ -82,6 +82,14 @@ Add a course under **Library › Lessons**, then add its syllabus, slides, notes
 
 Topics come from the document's own bookmarks, contents page or headings, without a model. For slides, or notes without headings, your model reads the start of each page to find them. It can't lay out a scan with no text in it.
 
+### Practice exams
+
+A course page has a **Practice exam** card. Choose how many questions, and whether they are on what you've covered or the whole course, then press **Write my exam**.
+
+- Your model writes each question from a page of your own material. Primnox keeps it only if its answer is on that page and the model picks the same one when asked again without being told. Sorting, trees, graphs, equations and the like get fresh examples that Primnox works out itself.
+- You can start with the questions there are, or leave and come back. Nothing says how you are doing until you hand it in, and you can change any answer until then. The clock is only there to practise with: going over it stops nothing.
+- Afterwards you see your mark by chapter, and for each question you missed the answer, the sentence that proves it and its page. **Learn this** starts the lesson on it. What you missed on a lesson you've finished comes back in Review.
+
 ## Review
 
 Finish a lesson and it becomes a few questions, by itself: there are no cards to make. They come back just before you'd forget them, first after a day or three, then after weeks. **Library › Lessons** says how many wait today, and so does a tile on Home.

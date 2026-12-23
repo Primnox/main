@@ -21,6 +21,7 @@ import unicodedata
 from dataclasses import asdict, dataclass
 
 from ..models import oneshot
+from .engines.maths import plain_caption
 from .validate import _norm
 
 ANSWER_MAX_WORDS = 12
@@ -90,12 +91,17 @@ def write(title: str, lesson: dict, *, limit: int, timeout_s: float, call=None) 
     return kept[:limit], True
 
 
+def plain(text) -> str:
+    """What a model wrote, on one line and without LaTeX: a question on "$O(n)$"
+    was shown with its dollar signs, and its quote was on no page."""
+    return " ".join(plain_caption(str(text or "")).split())
+
+
 def _checked(raw, steps: dict[int, str]) -> Item | None:
     if not isinstance(raw, dict):
         return None
-    question, answer = (" ".join(str(raw.get(k) or "").split()) for k in ("question", "answer"))
-    answer = answer.rstrip(".")
-    step, quote = raw.get("step"), _norm(str(raw.get("quote") or ""))
+    question, answer = plain(raw.get("question")), plain(raw.get("answer")).rstrip(".")
+    step, quote = raw.get("step"), _norm(plain(raw.get("quote")))
     if not question.endswith("?") or not answer or len(quote) < QUOTE_MIN_CHARS:
         return None
     if len(question.split()) > QUESTION_MAX_WORDS or len(answer.split()) > ANSWER_MAX_WORDS:

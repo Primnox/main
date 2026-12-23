@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Practice exams on your own course.** Primnox writes an exam from the pages of your textbook, slides or notes, you take it
+  against the clock, and it is marked at the end: by chapter, with the sentence and page behind every answer and a lesson for
+  each topic you missed. Each question passes the same checks as those in lessons; algorithms and equations are worked out
+  by Primnox, with no model at all. What you got wrong comes back in Review.
 - **Every lesson makes you think.** Lessons that Primnox can compute stop to ask what happens next; the rest (biology,
   chemistry, history) only talked. Now the model writes a few questions for those too, each just before the step that
   answers it. A question is used only if its answer is in that step's own words, nothing before gave it away, and the model

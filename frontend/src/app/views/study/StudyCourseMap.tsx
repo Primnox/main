@@ -200,7 +200,7 @@ export function StudyCourseMap({ map, courseName, busy = false, onTopic, onMark 
                       <span className={s.words}>
                         <span className={mergeClasses(s.title, t.state === 'skipped' && s.faded)}>{t.title}</span>
                         <span className={s.sub}>
-                          {[t.state === 'new' ? null : STATE[t.state], t.missed ? `${t.missed} to put right` : null, whereLabel(t)].filter(Boolean).join(' · ')}
+                          {[t.state === 'new' ? null : STATE[t.state], t.exam_missed ? 'Missed in your last exam' : null, t.missed ? `${t.missed} to put right` : null, whereLabel(t)].filter(Boolean).join(' · ')}
                         </span>
                       </span>
                     </button>

@@ -2124,6 +2124,26 @@ export const api = {
     fetch(`${API}/courses/${encodeURIComponent(id)}/topics`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ keys, mark }),
     }).then(json),
+  courseExams: (id: string): Promise<CourseExams> =>
+    fetch(`${API}/courses/${encodeURIComponent(id)}/exams`).then(json),
+  createExam: (courseId: string, questions: number, scope: ExamSummary['scope']): Promise<Exam> =>
+    fetch(`${API}/courses/${encodeURIComponent(courseId)}/exams`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ questions, scope }),
+    }).then(json),
+  exam: (id: string): Promise<Exam> => fetch(`${API}/exams/${encodeURIComponent(id)}`).then(json),
+  /** Take it with the questions there are, rather than wait for the rest. */
+  startExam: (id: string): Promise<Exam> =>
+    fetch(`${API}/exams/${encodeURIComponent(id)}/start`, { method: 'POST' }).then(json),
+  answerExam: (id: string, question: number, choice: number | null, seconds: number): Promise<{ answered: number; total: number }> =>
+    fetch(`${API}/exams/${encodeURIComponent(id)}/answers`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question, choice, seconds }),
+    }).then(json),
+  finishExam: (id: string, seconds: number): Promise<Exam> =>
+    fetch(`${API}/exams/${encodeURIComponent(id)}/finish`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ seconds }),
+    }).then(json),
+  deleteExam: (id: string): Promise<{ deleted: boolean }> =>
+    fetch(`${API}/exams/${encodeURIComponent(id)}`, { method: 'DELETE' }).then(json),
   courseSources: (id: string): Promise<{ sources: CourseSource[] }> =>
     fetch(`${API}/courses/${encodeURIComponent(id)}/sources`).then(json),
   addCourseSource: (id: string, assetId: string): Promise<{ sources: CourseSource[] }> =>
@@ -2276,6 +2296,8 @@ export type CourseTopic = {
   lesson_id: string | null;
   /** Predictions in its lesson still to put right. */
   missed: number;
+  /** Got wrong in the last practice exam, and its lesson not gone through since. */
+  exam_missed?: boolean;
 };
 
 export type CoursePace = { days: number; left: number; a_day: number };
@@ -2295,6 +2317,52 @@ export type CourseMap = {
   asks_model: boolean;
   pace: CoursePace | null;
 };
+
+/** A practice exam on a course (study/exam.py), as a row in its list. */
+export type ExamSummary = {
+  id: string;
+  course_id: string;
+  /** `writing` while its questions arrive, `ready` until it is handed in. */
+  status: 'writing' | 'ready' | 'finished' | 'failed';
+  scope: 'covered' | 'all';
+  planned: number;
+  total: number;
+  answered: number;
+  /** Worked on so far, and what it would be given. */
+  seconds: number;
+  minutes: number;
+  /** Why it is short, or couldn't be written. */
+  reason: string | null;
+  /** Only once it is finished. */
+  right: number | null;
+  created_at: number;
+  finished_at: number | null;
+};
+
+/** What a page or lesson says that proves an answer, and where. */
+export type ExamPlace = { asset_id: string; name: string; unit: CourseSource['unit']; page: number } | { lesson_id: string; step: number };
+
+/** One question. Everything after `frame` is only there once the exam is finished. */
+export type ExamQuestion = {
+  kind: 'computed' | 'page' | 'lesson';
+  question: string;
+  choices: string[];
+  frame: ReviewQuestion['frame'];
+  answer?: number;
+  why?: string;
+  after?: ReviewQuestion['frame'];
+  where?: ExamPlace;
+  topic?: string;
+  title?: string;
+  group?: string;
+  ask?: string;
+  lesson_id?: string | null;
+};
+
+export type Exam = ExamSummary & { questions: ExamQuestion[]; answers: Record<number, number>; before: ExamSummary | null };
+
+/** GET /courses/{id}/exams: topics covered and in all, and the exams so far, newest first. */
+export type CourseExams = { covered: number; all: number; lengths: number[]; minutes_each: number; exams: ExamSummary[] };
 
 /** Which questions a round of Review asks: what is due (or, `ahead`, whatever is
     weakest) from everything, one course or one lesson. */

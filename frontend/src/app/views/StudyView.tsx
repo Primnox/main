@@ -31,6 +31,7 @@ import { snippetFor } from './study/codeSnippets';
 import { StudyCoursePage, StudyHome, lessonToContinue } from './study/StudyHome';
 import { StudyCourseForm } from './study/StudyCourseForm';
 import { StudyStory } from './study/StudyStory';
+import { StudyExam } from './study/StudyExam';
 import { StudyReview } from './study/StudyReview';
 import { EngineSimulator } from './study/EngineSimulator';
 import { ModelSimulator } from './study/ModelSimulator';
@@ -188,7 +189,8 @@ export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito =
   const vars = useStudyVars();
   const canvas = useRef<CanvasApi | null>(null);
   const askInput = useRef<HTMLInputElement>(null);
-  const [screen, setScreen] = useState<'home' | 'course' | 'lesson' | 'review'>('home');
+  const [screen, setScreen] = useState<'home' | 'course' | 'lesson' | 'review' | 'exam'>('home');
+  const [examId, setExamId] = useState('');
   const screenNow = useRef(screen);
   screenNow.current = screen;
   const [courses, setCourses] = useState<StudyCourse[]>([]);
@@ -443,7 +445,7 @@ export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito =
     : null;
 
   const courseOf = (id: string | null | undefined) => (id ? courses.find((c) => c.id === id) ?? null : null);
-  const crumbCourse = screen === 'course' ? courseOf(courseId)
+  const crumbCourse = screen === 'course' || screen === 'exam' ? courseOf(courseId)
     : screen === 'lesson' ? courseOf(starting ? startCourse : detail?.course_id) : null;
 
   /* The title bar carries the board's breadcrumb and the model chip. */
@@ -484,6 +486,7 @@ export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito =
             </>
           )}
           {screen === 'review' && <><span aria-hidden="true">›</span><span className={s.crumbNow}>Review</span></>}
+          {screen === 'exam' && <><span aria-hidden="true">›</span><span className={s.crumbNow}>Practice exam</span></>}
           {screen === 'lesson' && detail && !starting && <><span aria-hidden="true">›</span><span className={s.crumbNow}>{detail.title}</span></>}
         </nav>
         {saveState && saveState !== 'saved' && (
@@ -641,7 +644,7 @@ export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito =
   };
 
   /* A topic of a course's map: its lesson, or one written for it now. */
-  const openTopic = (inCourse: string, topic: CourseTopic) => {
+  const openTopic = (inCourse: string, topic: Pick<CourseTopic, 'ask' | 'lesson_id' | 'state'>) => {
     if (topic.lesson_id && topic.state !== 'new') {
       openLesson(topic.lesson_id);
       return;
@@ -769,7 +772,7 @@ export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito =
   const openReview = async (scope: ReviewScope, title: string | null = null) => {
     const waiting = stepSave.current;
     if (waiting) await sendStep(waiting.id, waiting.index);
-    const from = screenNow.current === 'review' ? 'home' : screenNow.current;
+    const from = screenNow.current === 'review' || screenNow.current === 'exam' ? 'home' : screenNow.current;
     setRound({ scope, title, from });
     setScreen('review');
   };
@@ -1058,6 +1061,25 @@ export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito =
       </div>
     );
   }
+  if (screen === 'exam' && openedCourse) {
+    return (
+      <div className={s.page} style={vars}>
+        <StudyExam
+          key={examId}
+          examId={examId}
+          courseName={openedCourse.code || openedCourse.name}
+          onDone={() => openCourse(openedCourse.id)}
+          onLearn={(t) => openTopic(openedCourse.id, { ...t, state: t.lesson_id ? 'done' : 'new' })}
+          onOpenPage={(id, name) => setPreview({ id, name })}
+          onAnother={(e) => {
+            api.createExam(openedCourse.id, e.planned, e.scope)
+              .then((made) => setExamId(made.id)).catch(failed('The exam could not be started.'));
+          }}
+        />
+        <FilePreviewDialog target={preview} onClose={() => setPreview(null)} />
+      </div>
+    );
+  }
   if (screen === 'course' && openedCourse) {
     return (
       <div className={s.page} style={vars}>
@@ -1077,6 +1099,7 @@ export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito =
           busy={busy}
           onTopic={(t) => openTopic(openedCourse.id, t)}
           onMark={markTopics}
+          onExam={(id) => { setExamId(id); setScreen('exam'); }}
         />
         <StudyMaterialPicker
           open={picking}

@@ -137,6 +137,17 @@ def _add_card(c, key: str, kind: str, ts: int, *, skill: str | None = None, less
               (new_id("rc"), key, kind, skill, lesson_id, step, question, ts, ts, ts))
 
 
+def add_missed(missed: list[tuple[str, dict]]) -> None:
+    """Take in questions got wrong in a practice exam, to ask from memory. Only
+    on a lesson that is finished: what was never learned needs learning first."""
+    ts = service.now_ms()
+    with db.tx() as c:
+        for key, q in missed:
+            if c.execute("SELECT 1 FROM study_review_lessons WHERE lesson_id = ?", (q["lesson_id"],)).fetchone():
+                _add_card(c, key, "recall", ts, lesson_id=q["lesson_id"], question=json.dumps(
+                    {"question": q["question"], "answer": q["choices"][q["answer"]], "why": q["why"]}))
+
+
 _writing = threading.Lock()
 # Lessons the model didn't answer about in this run of the app, and when: a
 # stopped Ollama isn't asked again every time Study is opened.
@@ -460,10 +471,15 @@ def _recall(card_id: str) -> tuple[Card, dict, dict | None]:
     return card, json.loads(card.row["question_json"]), _beat(_lesson(card.lesson_id), card.row["step"])
 
 
+def _proof(item: dict, beat: dict | None) -> str:
+    """What says the answer: the page a practice exam quoted, or the lesson's step."""
+    return item.get("why") or str(((beat or {}).get("beat") or {}).get("say") or "")
+
+
 def reveal(card_id: str, typed: str = "") -> dict:
     """The answer to a question without choices, and the step that says it."""
     _, item, beat = _recall(card_id)
-    return {"answer_text": item["answer"], "why": str(((beat or {}).get("beat") or {}).get("say") or ""),
+    return {"answer_text": item["answer"], "why": _proof(item, beat),
             "after": _last_frame(beat), "matches": recall.matches(item["answer"], typed)}
 
 
@@ -477,8 +493,7 @@ def judge(card_id: str, typed: str, *, call=None) -> dict:
         raise ReviewError(f"Keep the answer under {TYPED_MAX_CHARS} characters.")
     if recall.matches(item["answer"], typed):
         return {"verdict": "right", "missing": ""}
-    said = str(((beat or {}).get("beat") or {}).get("say") or "")
-    return recall.judge(item["question"], item["answer"], said, typed,
+    return recall.judge(item["question"], item["answer"], _proof(item, beat), typed,
                         timeout_s=float(_tunable("drift.judge_timeout_s")), call=call) \
         or {"verdict": None, "missing": ""}
 

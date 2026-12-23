@@ -1011,6 +1011,26 @@ CREATE TABLE IF NOT EXISTS study_course_topics (
     PRIMARY KEY (course_id, topic_key)
 );
 
+-- A practice exam on a course. `questions_json` holds each question with its
+-- answer and the page it is from; the screen is given those once it is
+-- finished. `answers_json` is question number to the choice picked, saved as it
+-- is picked, and `seconds` how long it has been worked on.
+CREATE TABLE IF NOT EXISTS study_exams (
+    id             TEXT    PRIMARY KEY,
+    course_id      TEXT    NOT NULL,
+    status         TEXT    NOT NULL CHECK (status IN ('writing', 'ready', 'finished', 'failed')),
+    scope          TEXT    NOT NULL CHECK (scope IN ('covered', 'all')),
+    planned        INTEGER NOT NULL,
+    questions_json TEXT    NOT NULL DEFAULT '[]',
+    answers_json   TEXT    NOT NULL DEFAULT '{}',
+    seconds        INTEGER NOT NULL DEFAULT 0,
+    reason         TEXT,
+    finished_at    INTEGER,
+    created_at     INTEGER NOT NULL,
+    updated_at     INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_study_exams_course ON study_exams(course_id, created_at);
+
 -- "Keeping in mind" for a lesson. The items are derived from the lesson when
 -- they are read (goal, focus, questions, engine facts, level); this table keeps
 -- only what the learner changed: a removal, or the wording they replaced it

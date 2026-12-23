@@ -110,6 +110,7 @@ def delete(course_id: str) -> bool:
         c.execute("DELETE FROM study_course_lessons WHERE course_id = ?", (course_id,))
         c.execute("DELETE FROM study_course_sources WHERE course_id = ?", (course_id,))
         c.execute("DELETE FROM study_course_topics WHERE course_id = ?", (course_id,))
+        c.execute("DELETE FROM study_exams WHERE course_id = ?", (course_id,))
     return True
 
 

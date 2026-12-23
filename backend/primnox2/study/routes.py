@@ -17,7 +17,7 @@ from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field, StrictInt, StrictStr
 
 from ..voice import hearing
-from . import chat_offers, course_map, courses, lessons, material, review, simulate, state, story
+from . import chat_offers, course_map, courses, exam, lessons, material, review, simulate, state, story
 
 log = logging.getLogger(__name__)
 
@@ -46,6 +46,21 @@ class SourceBody(BaseModel):
 class TopicsBody(BaseModel):
     keys: list[str] = Field(max_length=1000)
     mark: str | None = None
+
+
+class ExamBody(BaseModel):
+    questions: int = 10
+    scope: str = "covered"
+
+
+class ExamAnswerBody(BaseModel):
+    question: int = Field(ge=0)
+    choice: int | None = Field(default=None, ge=0)
+    seconds: int = Field(default=0, ge=0, le=10**6)
+
+
+class ExamDoneBody(BaseModel):
+    seconds: int = Field(default=0, ge=0, le=10**6)
 
 
 class LessonCourseBody(BaseModel):
@@ -205,6 +220,67 @@ def mark_course_topics(course_id: str, body: TopicsBody) -> dict:
     if found is None:
         raise HTTPException(status_code=404, detail="That course doesn't exist any more.")
     return found
+
+
+def _exam(work):
+    """Run a request on a practice exam, with its refusals as sentences."""
+    try:
+        found = work()
+    except exam.ExamError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except LookupError:
+        found = None
+    if found is None:
+        raise HTTPException(status_code=404, detail="That practice exam doesn't exist any more.")
+    return found
+
+
+@router.get("/courses/{course_id}/exams")
+def list_exams(course_id: str) -> dict:
+    """A course's practice exams, newest first, and how much there is to ask about."""
+    found = exam.overview(course_id)
+    if found is None:
+        raise HTTPException(status_code=404, detail="That course doesn't exist any more.")
+    return found
+
+
+@router.post("/courses/{course_id}/exams")
+def create_exam(course_id: str, body: ExamBody) -> dict:
+    """Write a practice exam from the course's own pages. It comes back `writing`; read it again as questions
+    arrive."""
+    if courses.get(course_id) is None:
+        raise HTTPException(status_code=404, detail="That course doesn't exist any more.")
+    return _exam(lambda: exam.create(course_id, questions=body.questions, scope=body.scope))
+
+
+@router.get("/exams/{exam_id}")
+def get_exam(exam_id: str) -> dict:
+    """An exam's questions and what was picked; the right answers and their pages once it is finished."""
+    return _exam(lambda: exam.get(exam_id))
+
+
+@router.post("/exams/{exam_id}/start")
+def start_exam(exam_id: str) -> dict:
+    """Take an exam with the questions written so far, instead of waiting for the rest."""
+    return _exam(lambda: exam.start(exam_id))
+
+
+@router.post("/exams/{exam_id}/answers")
+def answer_exam(exam_id: str, body: ExamAnswerBody) -> dict:
+    """Save a pick, or take it back with no choice."""
+    return _exam(lambda: exam.answer(exam_id, body.question, body.choice, body.seconds))
+
+
+@router.post("/exams/{exam_id}/finish")
+def finish_exam(exam_id: str, body: ExamDoneBody) -> dict:
+    """Mark the exam. What was missed on a finished lesson joins Review."""
+    return _exam(lambda: exam.finish(exam_id, body.seconds))
+
+
+@router.delete("/exams/{exam_id}")
+def delete_exam(exam_id: str) -> dict:
+    """Delete a practice exam, taken or not. One still being written stops."""
+    return _exam(lambda: {"deleted": True} if exam.delete(exam_id) else None)
 
 
 @router.post("/lessons/{lesson_id}/course")
