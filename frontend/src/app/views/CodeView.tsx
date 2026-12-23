@@ -1063,6 +1063,7 @@ export function CodeView({
         {showStart ? (
           <StartScreen
             projects={list.projects}
+            loaded={list.loaded}
             narrow={narrow}
             showSessions={inRail ? !!onShowSessions : narrow}
             onShowSessions={onShowSessions && inRail ? onShowSessions : () => setSideOpen((v) => !v)}

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Code starts with a sentence, not a folder.** Its first screen shows your last projects as tiles, as Home does, and
+  ideas to press when there are none yet. Send without choosing a folder and the project gets one of its own, named from
+  what you asked for, in any language; it used to refuse with "Choose a folder for the session first."
+- **The folded sidebar opens without moving anything.** Its rows sat one place higher than their icons, so aiming at Code
+  pressed Search, at Chat pressed New chat, and at New chat pressed Library.
 - **Code says what it did in words anybody follows.** A request was a column of steps, diffs, `exit 0 · 0.2s` and remarks.
   It is now one line, "Read 2 files, changed 3 and ran the tests", then the answer and the files that changed; the line
   opens to every step, each a sentence too. The bar's ten small pictures are a menu with words, and the branch, the

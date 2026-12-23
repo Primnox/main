@@ -41,6 +41,20 @@
 /* Four things (the web has no Code to offer): the last takes the room of both. */
 .pnx-slot[data-slot='3']:last-child { grid-area: 1 / 10 / 5 / 13; }
 
+/* Code's start screen: what you were working on, and the two ways to begin (code/StartScreen.tsx). */
+.pnx-code-shelf { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); grid-auto-rows: 136px; container-type: inline-size; }
+.pnx-code-shelf .pnx-tile { padding: 16px 18px; }
+.pnx-code-shelf .pnx-tile .pnx-tile-title { font-size: 20px; -webkit-line-clamp: 2; }
+.pnx-code-shelf .pnx-tile .pnx-tile-line { font-size: 14px; white-space: normal; }
+.pnx-code-shelf .pnx-tile .pnx-tile-line { max-width: 100%; }
+/* The whole drawing in the corner: across a tile this low it lost its top. */
+.pnx-code-shelf .pnx-tile .pnx-tile-art { inset: auto 0 0 auto; width: auto; height: 74%; aspect-ratio: 500 / 420; mask-image: linear-gradient(to right, transparent, #000 45%); }
+.pnx-code-shelf .pnx-tile .pnx-tile-sign { position: absolute; right: 16px; bottom: 16px; color: var(--colorNeutralForeground3); }
+.pnx-code-shelf .pnx-tile[data-plain] { background: var(--pnx-desk); color: var(--colorNeutralForeground1); }
+.pnx-code-shelf .pnx-tile[data-plain] .pnx-tile-line { color: var(--colorNeutralForeground3); font-weight: 500; }
+.pnx-code-shelf .pnx-tile[data-plain]:hover { background: var(--pnx-desk-up); }
+.pnx-code-shelf .pnx-tile[aria-pressed='true'] { outline: 3px solid var(--colorNeutralForeground1); outline-offset: 2px; }
+
 .pnx-tile { position: relative; isolation: isolate; overflow: hidden; width: 100%; min-width: 0; display: flex; flex-direction: column; justify-content: flex-start; gap: 8px; padding: 20px 22px; border: 0; border-radius: 24px; font: inherit; text-align: left; cursor: pointer; transition: transform 420ms var(--pnx-ease-spring); }
 .pnx-tile:hover { transform: scale(1.012); }
 .pnx-tile:active { transform: scale(0.98); transition-duration: 90ms; }

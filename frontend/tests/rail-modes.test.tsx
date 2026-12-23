@@ -284,7 +284,7 @@ describe('Code in the sidebar', () => {
     render(<Shell initial="code" />);
     await screen.findAllByText('Fix login');
     fireEvent.click(within(document.querySelector('.pnx-rail') as HTMLElement).getByRole('button', { name: 'New session' }));
-    expect(await screen.findByPlaceholderText(/Describe a task/)).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /What’s next/ })).toBeInTheDocument();
   });
 
   it('loses nothing when the strip is collapsed: the list only shows in the peek', async () => {

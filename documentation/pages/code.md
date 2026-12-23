@@ -9,9 +9,13 @@ A **Code session** belongs to one folder on your computer. Primnox works on the 
 
 :::steps
 1. Choose **Code** at the top of the sidebar.
-2. Pick a folder. You can also have the session work on **a branch of its own**, in a separate folder, so what you have checked out isn't touched.
-3. Say what you want. `@` names a file, `/` lists [commands](commands.html).
+2. Say what you want, in your own words. `@` names a file, `/` lists [commands](commands.html).
+3. Send it.
 :::
+
+You don't need a folder first. Something new gets one of its own, in **Primnox projects** in your home folder, named from what you asked for. To work on files you already have, press **Open a folder…**, or one of the tiles under the box: they are the projects you used last.
+
+Under the box you can also choose the model, how long it thinks, and, under **On this PC**, the branch. **Work in a copy** gives the session a branch and a folder of its own, so what you have open isn't touched.
 
 ```text
 The date picker is a day off for people west of London. Find out why, fix it, and add a test.

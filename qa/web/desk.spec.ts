@@ -204,3 +204,44 @@ test('a document is changed by hand, kept as a version, and its card opens the n
   await card('plan.docx').click();
   await expect(viewer.getByText('Snacks for two')).toBeVisible();
 });
+
+/* Aiming at Code pressed Search: the folded sidebar slid open under the pointer with its rows one place up. */
+test('the folded sidebar opens with every row where its icon was', async ({ page: p }) => {
+  await p.goto('/?guest=1');
+  await expect(p.getByRole('textbox', { name: 'Message' })).toBeEnabled({ timeout: 60_000 });
+  const strip = p.getByTestId('rail-strip');
+  for (const name of ['Chat', 'Code', 'New chat', 'Search', 'Library']) {
+    await p.mouse.move(800, 400);
+    await expect(p.getByTestId('rail-peek')).toHaveCount(0);
+    const box = (await strip.getByRole(name === 'Chat' || name === 'Code' ? 'radio' : 'button', { name, exact: true }).boundingBox())!;
+    const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+    await p.mouse.move(x, y);
+    const peek = p.getByTestId('rail-peek');
+    await expect(peek).toBeVisible();
+    await peek.evaluate((e) => Promise.all(e.getAnimations({ subtree: true }).filter((a) => a.effect?.getComputedTiming().iterations !== Infinity).map((a) => a.finished)));
+    const under = await p.evaluate(([px, py]) => { const b = document.elementFromPoint(px, py)?.closest('button'); const r = b?.getBoundingClientRect(); return { says: b?.textContent ?? '', off: r ? Math.abs(r.top + r.height / 2 - py) : 99 }; }, [x, y] as const);
+    expect(under.says, `under the pointer that aimed at ${name}`).toContain(name);
+    expect(under.off, `${name} moved`).toBeLessThanOrEqual(1);
+  }
+});
+
+/* "Choose a folder for the session first." was the answer to somebody's first request. */
+test('in Code, a first request needs no folder: the project gets one, named from it', async ({ page: p, request }) => {
+  await p.goto('/?guest=1');
+  await p.mouse.move(800, 400);
+  await expect(p.getByRole('textbox', { name: 'Message' })).toBeEnabled({ timeout: 60_000 });
+  await PLACES.code!(p);
+  await p.mouse.move(800, 780);
+  // With sessions from the tests before this one, Code opens on the last of them, and its start screen on the last project.
+  await p.getByRole('button', { name: /^New session/ }).first().click();
+  await expect(p.getByRole('button', { name: /^Open a folder/ })).toBeVisible();
+  const fresh = p.getByRole('button', { name: /^Start something new/ });
+  if (await fresh.count()) await fresh.click();
+  const box = p.getByRole('textbox', { name: 'Message' });
+  await box.fill('मेरी दुकान का पेज बनाओ');
+  await box.press('Enter');
+  await expect(p.getByRole('button', { name: /^Open a folder/ })).toHaveCount(0);
+  await expect(p.getByRole('button', { name: 'More', exact: true }).last()).toBeVisible();
+  const { sessions } = await (await request.get('http://127.0.0.1:4199/code/sessions')).json();
+  expect(sessions.map((s: { folder: string }) => s.folder.split(/[\\/]/).slice(-2).join('/'))).toContain('Primnox projects/मेरी दुकान का पेज');
+});

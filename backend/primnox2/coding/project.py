@@ -467,10 +467,14 @@ NEW_PROJECTS = Path.home() / "Primnox projects"
 
 
 def new_project(name: str = "") -> Path:
-    """An empty folder for "Start from scratch", made a git repository when git
+    """An empty folder for "Start something new", made a git repository when git
     is installed so the session's changes can be seen and put back. Under
     ~/Primnox projects, named from `name` or the time, never reusing a folder."""
-    slug = re.sub(r"[^A-Za-z0-9._ -]+", "", (name or "").strip()).strip(" .-")[:60]
+    # Only what a file name can't hold goes: keeping English letters alone called a project asked for in
+    # Hindi "Untitled". Windows also keeps a few names for itself, whatever follows the dot.
+    slug = re.sub(r'[<>:"/\\|?*\x00-\x1f\x7f]+', "", (name or "").strip())[:60].strip(" .-")
+    if re.fullmatch(r"(?i)(con|prn|aux|nul|com\d|lpt\d)(\..*)?", slug):
+        slug = f"Project {slug}"
     slug = slug or time.strftime("Untitled %Y-%m-%d %H%M")
     target, n = NEW_PROJECTS / slug, 2
     while target.exists():

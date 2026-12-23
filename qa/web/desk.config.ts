@@ -27,7 +27,7 @@ export default defineConfig({
       cwd: path.join(root, 'backend'),
       url: 'http://127.0.0.1:4199/health',
       timeout: 90_000,
-      env: { ...(process.env as Record<string, string>), ...off, PRIMNOX_PROVIDER: 'echo', PRIMNOX2_HOME: home, APPDATA: path.join(home, 'appdata'), LOCALAPPDATA: path.join(home, 'localappdata') },
+      env: { ...(process.env as Record<string, string>), ...off, PRIMNOX_PROVIDER: 'echo', PRIMNOX2_HOME: home, HOME: home, USERPROFILE: home, APPDATA: path.join(home, 'appdata'), LOCALAPPDATA: path.join(home, 'localappdata') },
     },
     {
       command: `npx vite --port ${port} --strictPort`,
