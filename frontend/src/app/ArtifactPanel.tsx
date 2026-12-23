@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentProps } from 'react';
 import { diffCounts, lineDiff } from './lineDiff';
 import {
   Button,
@@ -36,6 +36,7 @@ import { api, errorText, type ArtifactFull } from '../lib/crs';
 import { CodeBlock } from './CodeBlock';
 import { DiagramBlock } from './DiagramBlock';
 import { MarkdownMessage } from './MarkdownMessage';
+import { SafetyNet, Trouble } from './SafetyNet';
 import { ACCENT, codeAsPage, docAsPage, downloadLabel, downloadName, printPage, saveArtifact, saveDocAsPage } from './artifactMeta';
 import { ResizeHandle, usePaneWidth } from './ResizeHandle';
 import { ArtifactCompare } from './artifact/ArtifactCompare';
@@ -314,7 +315,16 @@ const CANVAS = new Set(['board', 'design', 'slides']);
  * Restoring copies that version forward as a new one (nothing is lost), so it
  * ends on the new latest.
  */
-export function ArtifactPanel({
+/** The panel, and what stands in its place when a file can't be drawn: the chat beside it stays. */
+export function ArtifactPanel(props: ComponentProps<typeof Panel>) {
+  return (
+    <SafetyNet of={props.id} instead={(retry, error) => <Trouble what="artifact" error={error} retry={retry} close={props.onClose} />}>
+      <Panel {...props} />
+    </SafetyNet>
+  );
+}
+
+function Panel({
   id,
   liveVersion,
   onClose,

@@ -26,6 +26,17 @@ With the terminal client, `primnox doctor` checks the engine and the model servi
 
 To find out whether the fault is Primnox's or the service's, switch on **Settings › Advanced › Use the echo provider**. It needs no network and no key: if a message comes back, Primnox works and the service doesn't.
 
+## Something couldn't be shown
+
+If one message, file or page can't be drawn, only that place says so; the rest of Primnox still works and nothing you saved is changed.
+
+| What you see | What to do |
+|---|---|
+| **This page ran into a problem** | Press **Try again**, or open another page. |
+| **This page didn't load** | You were offline, or Primnox was updated while it was open. Press **Reload**. |
+| **Shown as plain text** under a reply | The reply nests too deep to lay out, usually because the model went round in circles. Ask again. |
+| **Something in this message couldn't be shown** | Its words are there as plain text. Press **Try again**. |
+
 ## Code won't run
 
 The sandbox needs Windows, or Linux with `bubblewrap` installed. Without either, Primnox refuses to run code and doesn't run it unprotected. **Settings › General › Code sandbox** says which one you have.

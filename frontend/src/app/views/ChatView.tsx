@@ -93,6 +93,7 @@ import { FileFace, SentFiles } from '../SentFiles';
 import { TopBar } from '../TopBar';
 import { useElementWidth } from '../useWidth';
 import { TraceDialog } from '../TraceDialog';
+import { PlainTurn, SafetyNet } from '../SafetyNet';
 import {
   AssetChips,
   COMPUTER_TOOLS,
@@ -1931,7 +1932,8 @@ export function ChatView({
           <FinishAnnouncer turns={state.turns} scope={state.id ?? ''} />
           <WebSourcesContext.Provider value={sourceMap}>
           {state.turns.map((t, i) => i < firstShown || otherVersions.has(t.id) ? null : (
-            <Frozen key={t.id} {...settled(t)} render={() => (<>
+            <SafetyNet key={t.id} of={t.status} instead={(retry) => <PlainTurn asked={t.userText} answered={t.assistantText} retry={retry} />}>
+            <Frozen {...settled(t)} render={() => (<>
             {days.has(t.id) && <div className={styles.day} data-find-skip><Caption1>{days.get(t.id)}</Caption1></div>}
             <div data-turn={t.id} className={mergeClasses('pnx-turn', styles.turn)}>
               {editing?.id === t.id ? (
@@ -2571,6 +2573,7 @@ export function ChatView({
               </div>
             </div>
             </>)} />
+            </SafetyNet>
           ))}
           </WebSourcesContext.Provider>
           {/* Not a div: the newest reply's buttons are kept in view by being in the last of those (reset.css). */}

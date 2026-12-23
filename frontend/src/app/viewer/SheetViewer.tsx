@@ -65,6 +65,8 @@ export function letter(n: number): string {
   return out;
 }
 
+// Tried only on what could be one: a cell padded with thousands of spaces held the window still.
+const LONGEST_NUMBER = 100;
 const NUMBER = /^\s*[-–(]?\s*[^\w\s.,-]{0,3}\s*-?\d[\d,.]*\s*%?\)?\s*$/;
 
 /** A CSV or a large workbook carries only its words: the first row is the header, number columns line up. */
@@ -74,7 +76,7 @@ export function gridOf(sheet: Sheet): Grid {
   const cols = all.reduce((n, r) => Math.max(n, r.length), 0);
   const right = Array.from({ length: cols }, (_, c) => {
     const have = sheet.rows.map((r) => r[c] ?? '').filter((v) => v !== '');
-    return have.length > 0 && have.every((v) => NUMBER.test(v));
+    return have.length > 0 && have.every((v) => v.length <= LONGEST_NUMBER && NUMBER.test(v));
   });
   const widths = Array.from({ length: cols }, (_, c) => Math.max(64, Math.min(320, Math.max(...all.slice(0, 100).map((r) => (r[c] ?? '').length)) * 7.4 + 18)));
   return {
@@ -86,7 +88,7 @@ export function gridOf(sheet: Sheet): Grid {
 /** The number in a cell; a CSV has only its words, so those are read. */
 function valueOf(c: Cell | null | undefined): number | null {
   if (typeof c?.v === 'number') return c.v;
-  if (!c?.t || !c.n || !NUMBER.test(c.t)) return null;
+  if (!c?.t || !c.n || c.t.length > LONGEST_NUMBER || !NUMBER.test(c.t)) return null;
   const n = Number(c.t.replace(/[^\d.]/g, ''));
   return Number.isFinite(n) ? (/^\s*[-–(]|-\d/.test(c.t) ? -n : n) / (c.t.includes('%') ? 100 : 1) : null;
 }

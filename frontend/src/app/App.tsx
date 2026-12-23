@@ -31,6 +31,7 @@ import { GlobalSearch } from './GlobalSearch';
 import { RecentsPanel } from './RecentsPanel';
 import { CodeRailSlot } from './CodeRailSlot';
 import { EmptyState } from './PageChrome';
+import { SafetyNet, Trouble } from './SafetyNet';
 import { ChatView } from './views/ChatView';
 import type { SettingsTab } from './views/SettingsView';
 import { WellbeingReminder } from './WellbeingReminder';
@@ -796,6 +797,7 @@ function Shell() {
               between conversations does not re-key it, which would also
               have thrown away a half-typed message. */}
           <div key={pageKey} className={mergeClasses(pageIn, styles.page)}>
+          <SafetyNet of={`${pageKey} ${activeView === 'chats' ? state.id : ''}`} instead={(retry, error) => <Trouble what="page" error={error} retry={retry} />}>
           <Suspense fallback={null}>
           {settingsOpen ? (
             <SettingsView initialTab={settingsTab} landOn={settingLand} />
@@ -988,6 +990,7 @@ function Shell() {
             </>
           )}
           </Suspense>
+          </SafetyNet>
           </div>
         </main>
       </div>

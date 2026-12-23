@@ -114,6 +114,7 @@ import {
 } from '../code/SessionPanes';
 import { NameDialog } from '../NameDialog';
 import { MarkdownMessage } from '../MarkdownMessage';
+import { PlainTurn, SafetyNet } from '../SafetyNet';
 import { SayContext } from '../ReplyCards';
 import { AllowMore } from '../settings/SpendSection';
 import { MODEL_CHANGED, ModelPicker } from '../ModelPicker';
@@ -2194,8 +2195,8 @@ function Session({
             )}
             <FinishAnnouncer turns={turns} scope={session.id} />
             {turns.map((t, i) => (
+              <SafetyNet key={t.id} of={t.status} instead={(retry) => <PlainTurn asked={t.userText} answered={t.items.flatMap((i) => (i.k === 'text' ? [i.text] : [])).join('\n\n')} retry={retry} />}>
               <TurnBlock
-                key={t.id}
                 turn={t}
                 focused={focused}
                 coverId={i === 0 ? session.id : undefined}
@@ -2222,6 +2223,7 @@ function Session({
                     : undefined
                 }
               />
+              </SafetyNet>
             ))}
             <BatchBoard sessionId={session.id} tick={turns.filter((t) => isFinal(t.status)).length} onOpenSession={onOpenSession} onGrow={keepAtEnd} />
             {last && isCompactTurn(last) && last.status === 'completed' && !running && (

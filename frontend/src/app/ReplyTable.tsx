@@ -12,6 +12,7 @@ const SortContext = createContext<{ sort: Sort; by: (col: number) => void } | nu
 
 /** The number a cell shows ("$1,200", "45%", "−3.5 kg"), or null for words. */
 export function cellNumber(text: string): number | null {
+  if (text.length > 100) return null;      // words; and thousands of spaces inside would hold the window still
   const m = /^\p{Sc}?\s*([+\-−]?)\s*\p{Sc}?\s*(\d[\d,]*(?:\.\d+)?|\.\d+)\s*(?:%|[a-z°µ/²³]{0,6})$/iu.exec(text.trim());
   if (!m) return null;
   const n = Number(m[2].replace(/,/g, ''));

@@ -28,7 +28,8 @@ import { isCardJson } from './cards';
 import { ReplyCards } from './ReplyCards';
 import { ReplyTable, SortBody, SortHead } from './ReplyTable';
 import { SourceLink } from './webSources';
-import { bracketMath, healStreaming, protectCurrency, remarkSoftBreaks } from './markdownText';
+import { bracketMath, healStreaming, nestedTooDeep, protectCurrency, remarkSoftBreaks } from './markdownText';
+import { SafetyNet } from './SafetyNet';
 import { DiagramBlock } from './DiagramBlock';
 import { scrollBehavior } from '../lib/motionPrefs';
 
@@ -58,6 +59,8 @@ const useStyles = makeStyles({
     // KaTeX's own layout must not inherit the anywhere-wrapping above.
     '& .katex': { overflowWrap: 'normal' },
   },
+  plainNote: { color: tokens.colorNeutralForeground3, marginBottom: '8px' },
+  plain: { whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' },
   /* One rhythm: 16px after anything, 24–28px before a heading and 8px after it, so a
      heading belongs to what follows. Margins here don't collapse (a flex column), so
      space is only ever set below, except above a heading. */
@@ -264,7 +267,29 @@ const REHYPE_LIVE = [...REHYPE, rehypeLiveWords] as typeof REHYPE;
  */
 /* Memoised: every token re-renders the chat, and without this each finished
    reply above the live one was parsed from scratch on every one of them. */
-export const MarkdownMessage = memo(function MarkdownMessage({ text, turnId, streaming = false }: { text: string; turnId?: string; streaming?: boolean }) {
+export const MarkdownMessage = memo(function MarkdownMessage(props: { text: string; turnId?: string; streaming?: boolean }) {
+  // Its words as they were written, when they can't be laid out: known at once from how deep they
+  // nest, or found out by trying. While a reply is still coming that is tried once, not at every word.
+  const plain = () => <PlainReply text={props.text} />;
+  if (nestedTooDeep(props.text)) return plain();
+  return (
+    <SafetyNet of={props.streaming ? 'coming' : props.text} instead={plain}>
+      <Reply {...props} />
+    </SafetyNet>
+  );
+});
+
+function PlainReply({ text }: { text: string }) {
+  const styles = useStyles();
+  return (
+    <div className={styles.root} dir="auto">
+      <Caption1 className={styles.plainNote}>Shown as plain text: it nests too deep to lay out.</Caption1>
+      <Body1 block className={styles.plain}>{text}</Body1>
+    </div>
+  );
+}
+
+function Reply({ text, turnId, streaming = false }: { text: string; turnId?: string; streaming?: boolean }) {
   const styles = useStyles();
   const streamingRef = useRef(streaming);
   streamingRef.current = streaming;
@@ -399,4 +424,4 @@ export const MarkdownMessage = memo(function MarkdownMessage({ text, turnId, str
       </ReactMarkdown>
     </div>
   );
-});
+}

@@ -240,6 +240,7 @@ function serial(y: number, m: number, d: number, from1904: boolean): number | nu
 /** What was typed, as Excel would take it: ₹1,200 · 12% · 3 Apr 2026 · TRUE. Null is words. */
 export function typedValue(text: string, fmt: string, from1904 = false): { v: number; bool?: boolean; fmt?: string } | null {
   const t = text.trim();
+  if (t.length > 100) return null;          // no number or date is this long, and a long list of commas took minutes to say so
   if (/^(true|false)$/i.test(t)) return { v: 0, bool: /^t/i.test(t) };
   const m = /^(\()?\s*([-+])?\s*([₹$€£¥])?\s*([-+])?(\d{1,3}(?:,\d{2,3})+(?:\.\d*)?|\d+\.?\d*(?:e[-+]?\d+)?|\.\d+)\s*(%)?\s*(\))?$/i.exec(t);
   if (m && !!m[1] === !!m[7]) {

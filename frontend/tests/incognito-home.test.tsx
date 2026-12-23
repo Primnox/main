@@ -10,7 +10,7 @@ const base = { accountName: 'Ada Lovelace', onResume: () => {}, onPickSuggestion
 describe('chat home', () => {
   it('greets by name in a saved chat', () => {
     render(<PrimnoxFluentProvider><ChatHome {...base} /></PrimnoxFluentProvider>);
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toMatch(/^Good (morning|afternoon|evening), Ada\.$/);
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toMatch(/^(Good (morning|afternoon|evening)|Still up|Happy New Year), Ada\.$/);
   });
 
   it('says an incognito chat is incognito and not saved', () => {

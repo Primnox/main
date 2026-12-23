@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **One bad thing no longer blanks the whole app.** Anything that couldn't be drawn took the window with it, and a chat
+  with a reply that did (two thousand ">" in a row was enough) blanked it at every opening. Now only that message, file or
+  page says what happened and offers Try again, a message still shows its words, and a page that was replaced by an update
+  while Primnox Web was open asks for a reload.
 - **Fixed: one long run of text could freeze the whole app.** A picture pasted as letters, a list of contacts, a line of
   brackets or a model stuck on one word held every window and chat still, for seconds to minutes. Each is now read in
   about a second or less, and the Privacy Mirror hides exactly what it did.

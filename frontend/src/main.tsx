@@ -17,6 +17,7 @@ import { applyDisplayPrefs } from './app/displayPrefs'
 import './app/artifactLibSource'
 import { watchInput } from './lib/inputKind'
 import { installRipple } from './app/ripple'
+import { SafetyNet, Trouble } from './app/SafetyNet'
 
 applyDensity(readDensity())
 applyTextSize(readTextSize())
@@ -37,7 +38,9 @@ function render(node: React.ReactNode = app) {
           only under this; the CSS animations have their own media rules. */}
       <MotionConfig reducedMotion="user">
         <PrimnoxFluentProvider>
-          {node}
+          <SafetyNet instead={(retry, error) => <Trouble what="window" error={error} retry={retry} />}>
+            {node}
+          </SafetyNet>
         </PrimnoxFluentProvider>
       </MotionConfig>
     </React.StrictMode>,

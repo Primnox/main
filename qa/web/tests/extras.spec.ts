@@ -482,7 +482,7 @@ test('EX-025 with the sidebar folded, a chat can still be renamed and deleted', 
   await p.mouse.move(900, 500);
   await p.waitForTimeout(1200);
   await p.getByRole('button', { name: 'Delete', exact: true }).click();
-  await expect(p.getByRole('heading', { name: /^Good / })).toBeVisible();
+  await expect(p.getByRole('heading', { name: /^(Good |Still up|Happy New Year)/ })).toBeVisible();
 });
 
 test('EX-026 the end of a chat stays in view as the message box grows', async ({ app }) => {

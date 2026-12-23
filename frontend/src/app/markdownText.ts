@@ -147,3 +147,24 @@ export function healStreaming(markdown: string): string {
   if ((outsideCode.match(/~~/g) ?? []).length % 2 === 1) tail += '~~';
   return head + tail;
 }
+
+/* How deep a reply may nest and still be drawn. Each level is several calls inside one another in
+ * the reader, the sanitiser and React, and past a few hundred the browser gives up ("Maximum call
+ * stack size exceeded"). No one writes sixty quotes inside each other; a model going round in
+ * circles writes thousands. */
+const MOST_MARKS = /^(?![ \t]*([-*])(?:[ \t]*\1)*[ \t]*$)(?:[ \t]*(?:>|(?:[-*+]|\d{1,9}[.)])(?=[ \t]))){60}/m;
+const MOST_TAGS = 150;
+const TAG = /<(\/?)([a-z][a-z0-9-]*)[^<>]*>/gi;
+const EMPTY_TAGS = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr']);
+
+export function nestedTooDeep(markdown: string): boolean {
+  if (markdown.length < 120) return false;
+  if (MOST_MARKS.test(markdown)) return true;
+  if (!markdown.includes('<')) return false;
+  let depth = 0;
+  for (const [tag, closing, name] of markdown.matchAll(TAG)) {
+    if (closing) depth = Math.max(0, depth - 1);
+    else if (!EMPTY_TAGS.has(name.toLowerCase()) && !tag.endsWith('/>') && ++depth > MOST_TAGS) return true;
+  }
+  return false;
+}
