@@ -195,7 +195,18 @@ export function r2Blobs(opts: { api: string; accessToken: () => Promise<string>;
       if (!res.ok) throw new Error(`storage put ${res.status}`);
     },
     async get(id) {
-      const res = await f(await link(id, 'get'));
+      const url = await link(id, 'get');
+      let res: Response;
+      try {
+        res = await f(url);
+      } catch (e) {
+        /* R2 leaves out the header that lets a page read its answer on some refusals (an expired link, by its
+           own docs), and then a missing file looks like no connection. So the old place is asked too, and if
+           it has nothing either, what went wrong here is what is said. */
+        const kept = await opts.old?.get(id).catch(() => null);
+        if (kept) return kept;
+        throw e;
+      }
       if (res.status === 404) {
         if (opts.old) return opts.old.get(id);
         throw new FileMissing();

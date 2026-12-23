@@ -158,6 +158,19 @@ describe('Primnox Web attachments', () => {
     expect(calls.every((c) => c.auth === 'Bearer t')).toBe(true);
   });
 
+  it('a file from before the switch opens also when R2 gives an answer no page can read', async () => {
+    const fake = (async (url: string) => {
+      if (url.startsWith('https://api.test/')) return Response.json({ url: 'https://r2.test/x?signed' });
+      throw new TypeError('Failed to fetch');
+    }) as unknown as typeof fetch;
+    const old = memoryBlobs();
+    await old.put('asset_old', new Uint8Array([7]));
+    const s = r2Blobs({ api: 'https://api.test/', accessToken: async () => 't', old, fetchImpl: fake });
+    expect([...(await s.get('asset_old'))]).toEqual([7]);
+    // Nowhere to be found: no connection is what is said, not that the file is gone.
+    await expect(s.get('asset_other')).rejects.toThrow('Failed to fetch');
+  });
+
   it('talks to R2 through a link from the server, and never shows R2 the sign-in', async () => {
     const calls: { line: string; auth: string | null; body: unknown }[] = [];
     const stored = new Set(['asset_new']);
