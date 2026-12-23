@@ -86,9 +86,9 @@ TOOLS = {
     },
     "Calendar": {
         "calendar_events": "Lists events, Google Calendar's too when it is connected",
-        "calendar_add": "Adds an event to Primnox's calendar",
-        "calendar_update": "Changes one",
-        "calendar_delete": "Deletes one",
+        "calendar_add": "Adds an event or a reminder, once or repeating",
+        "calendar_update": "Changes one, or every one of an event that repeats",
+        "calendar_delete": "Deletes one, or every one of an event that repeats",
     },
     "Web and connected apps": {
         "web_search": "Searches the web",

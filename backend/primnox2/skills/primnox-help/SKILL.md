@@ -125,7 +125,9 @@ kept on this device; unpinned tiles go on arranging themselves, newest largest.
 
 ## Library
 
-Tabs: Files (uploads), Notes (Ctrl+S saves), Projects, Calendar, Lessons
+Tabs: Files (uploads), Notes (Ctrl+S saves), Projects, Calendar (events can
+repeat; a reminder pops up 10 minutes before, on this PC, while Primnox is
+open: change it in the event, or switch all off in General), Lessons
 (step-by-step lessons that open from a chat).
 
 ## Settings

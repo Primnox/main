@@ -1134,7 +1134,15 @@ export type CalendarEvent = {
   location: string | null;
   notes: string | null;
   url?: string | null;
+  /** Minutes before the start; null for no reminder. Primnox's own events only. */
+  remind_minutes?: number | null;
+  repeat?: Repeat | null;
+  /** The last day it repeats, if it ends. */
+  repeat_until?: string | null;
 };
+export type Repeat = 'daily' | 'weekdays' | 'weekly' | 'fortnightly' | 'monthly' | 'yearly';
+/** One to show now. `for` is the start it is about: a class is settled for this Tuesday, not for every one. */
+export type EventReminder = CalendarEvent & { for: number };
 
 export type CalendarEventInput = {
   title: string;
@@ -1143,6 +1151,12 @@ export type CalendarEventInput = {
   all_day?: boolean;
   location?: string | null;
   notes?: string | null;
+  /** -1 for none. */
+  remind_minutes?: number;
+  repeat?: Repeat | 'never';
+  repeat_until?: string;
+  /** Of one that repeats: every one of them, not only the day the id names. */
+  all?: boolean;
 };
 
 /* A wall-clock time with this device's offset, e.g. 2026-09-15T00:00:00+05:30.
@@ -1410,8 +1424,14 @@ export const api = {
     fetch(`${API}/calendar/events/${encodeURIComponent(id)}`, {
       method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(changes),
     }).then(json),
-  deleteEvent: (id: string): Promise<CalendarEvent> =>
-    fetch(`${API}/calendar/events/${encodeURIComponent(id)}`, { method: 'DELETE' }).then(json),
+  deleteEvent: (id: string, all = false): Promise<CalendarEvent> =>
+    fetch(`${API}/calendar/events/${encodeURIComponent(id)}${all ? '?all=true' : ''}`, { method: 'DELETE' }).then(json),
+  /** What to say now, and when the next one is (this computer's clock, ms). */
+  reminders: (): Promise<{ now: number; next: number | null; due: EventReminder[] }> => fetch(`${API}/calendar/reminders`).then(json),
+  settleReminder: (r: EventReminder, snooze?: number): Promise<{ settled: boolean }> =>
+    fetch(`${API}/calendar/reminders/${encodeURIComponent(r.id)}`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ for: r.for, snooze }),
+    }).then(json),
 
   /** A note written outside a chat: a one-file markdown workspace. */
   createNote: (title: string, content: string) =>

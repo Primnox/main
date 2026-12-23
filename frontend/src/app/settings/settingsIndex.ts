@@ -42,6 +42,7 @@ export const SETTINGS_INDEX: SettingEntry[] = [
   { tab: 'General', label: 'Your commands', words: 'slash command shortcut prompt template saved snippets reuse' },
   { tab: 'General', label: 'Fix broken pages', words: 'artifact error auto fix repair automatically crash blank' },
   { tab: 'General', label: 'Notifications', words: 'notify alert reply ready finished banner sound' },
+  { tab: 'General', label: 'Calendar reminders', words: 'remind alarm alert event notify before meeting appointment sound pop up' },
   { tab: 'General', label: 'Break reminders', words: 'wellbeing rest time focus screen' },
   { tab: 'General', label: 'Quiet hours', words: 'wellbeing night sleep schedule do not disturb' },
   // Models

@@ -4,7 +4,7 @@ lead: Every number in Primnox you can change, with what it costs to move it.
 ---
 <!-- Written by documentation/reference.py from the code. Change the code, not this page. -->
 
-There are 87. Change them in **Settings › Advanced › Tuning**, or with an environment variable, which wins over what is set in the app. The variable's name is the key in capitals with `PRIMNOX2_` in front: `context.compact_at` is `PRIMNOX2_CONTEXT_COMPACT_AT`.
+There are 88. Change them in **Settings › Advanced › Tuning**, or with an environment variable, which wins over what is set in the app. The variable's name is the key in capitals with `PRIMNOX2_` in front: `context.compact_at` is `PRIMNOX2_CONTEXT_COMPACT_AT`.
 
 ## context
 
@@ -38,6 +38,12 @@ There are 87. Change them in **Settings › Advanced › Tuning**, or with an en
 | Key | Default | Range | What it is, and what moving it costs |
 |---|---|---|---|
 | `live.max_nodes` | 400 | 20 to 20000 | **Working-set cap for a conversation's own graph.** Unbounded turns a long chat into a slow memory leak. Decisions are never evicted regardless. |
+
+## calendar
+
+| Key | Default | Range | What it is, and what moving it costs |
+|---|---|---|---|
+| `calendar.reminders` | 1 | 0 to 1 | **Say so before something in your calendar starts.** On (1) by default: a reminder pops up on this computer while Primnox is open, ten minutes before unless the event says otherwise, and one missed while it was closed shows when it opens. Off (0): the calendar is silent, and a reply that adds an event says so. |
 
 ## chats
 

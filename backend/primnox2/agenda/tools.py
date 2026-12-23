@@ -11,10 +11,10 @@ from __future__ import annotations
 from datetime import timedelta
 
 from ..tools.registry import LOW, MEDIUM, ToolContext, ToolSpec, register
-from . import service
+from . import rules, service
 
 
-def _fmt(event: dict) -> str:
+def _fmt(event: dict, *, full: bool = False) -> str:
     if event["all_day"]:
         start = service.parse(event["start"])
         end = service.parse(event["end"])
@@ -26,7 +26,9 @@ def _fmt(event: dict) -> str:
         when = f"{start.strftime('%a %d %b %H:%M')}–{end.strftime('%H:%M') if same_day else end.strftime('%a %d %b %H:%M')}"
     source = "Primnox" if event["source"] == "local" else f"Google · {event.get('calendar')}, read-only"
     extra = "".join(f"\n    {k}: {event[k]}" for k in ("location", "notes") if event.get(k))
-    return f"- [{event['id']}] {when} · {event['title']} ({source}){extra}"
+    said = rules.describe(event, full=full) if event["source"] == "local" else ""
+    also = f"\n    {said}" if said else ""
+    return f"- [{event['id']}] {when} · {event['title']} ({source}){also}{extra}"
 
 
 def _now_line() -> str:
@@ -81,18 +83,46 @@ register(ToolSpec(
 ))
 
 
+RULE_ARGS = ("remind_minutes", "repeat", "repeat_until")
+# What a reminder can't do is said with it: until 2026-12-23 there were none, and a reply implied there were.
+REACH = ("\nThe reminder pops up on this computer while Primnox is open, also behind other windows. If Primnox is "
+         "closed then, it shows when Primnox next opens. It doesn't reach a phone: say so only if they will be away "
+         "from the computer or it is something they can't afford to miss.")
+
+
+
+def _reach(event: dict) -> str:
+    from ..settings import tunables
+
+    if event["remind_minutes"] is None:
+        return ""
+    if not tunables.get("calendar.reminders"):
+        return ("\nThe user has switched reminders off (Settings, General), so nothing will pop up. If they wanted a "
+                "reminder, tell them that.")
+    return REACH
+
+
+RULE_PARAMETERS = {
+    "remind_minutes": {"type": "integer", "required": False,
+                       "description": ("How long before the start Primnox reminds the user. Default 10. Pass 0 for "
+                                       "\"remind me at 6 to …\", more for what needs getting ready or travel (1440 is the "
+                                       "day before), -1 for no reminder.")},
+    "repeat": {"type": "string", "required": False,
+               "description": ("How often it comes again: daily, weekdays, weekly, fortnightly, monthly, yearly, or never. "
+                               "One event for each day of the week it is on.")},
+    "repeat_until": {"type": "string", "required": False, "description": "The last day it repeats, if it ends."},
+}
+
+
 def _add(args: dict, ctx: ToolContext) -> dict:
     try:
         event = service.create(
             str(args.get("title") or ""), args.get("start"), args.get("end"),
             all_day=bool(args.get("all_day")), location=args.get("location"), notes=args.get("notes"),
-            origin_turn_id=ctx.turn_id,
+            origin_turn_id=ctx.turn_id, **{k: args.get(k) for k in RULE_ARGS},
         )
     except service.EventError as exc:
         return {"status": "error", "summary": str(exc), "output": f"{exc} Nothing was added."}
-    # Primnox shows no alert when an event starts (measured 2026-11-22: "remind
-    # me to submit my assignment at 9pm" became a silent calendar entry and the
-    # reply implied a reminder). Said in the result so the reply says it too.
     past = ""
     if not event["all_day"] and service.parse(event["start"]) < service.local_now():
         # EV-030 (2026-11-24): "add 'team meeting' yesterday at 5pm" was booked
@@ -101,16 +131,13 @@ def _add(args: dict, ctx: ToolContext) -> dict:
         past = ("\nThis start time is already in the past. Tell the user so, and ask whether they meant a "
                 "future date or just want it logged.")
     return {"status": "success", "summary": f"added {event['title']}",
-            "output": "Added to the Primnox calendar:\n" + _fmt(event) + past
-                      + "\nPrimnox does not pop up an alert when it starts. If the user wanted a reminder, "
-                        "tell them it is on the calendar but will not alert them, so they should set a phone "
-                        "or Windows Clock alarm too."}
+            "output": "Added to the Primnox calendar:\n" + _fmt(event, full=True) + past + _reach(event)}
 
 
 register(ToolSpec(
     name="calendar_add", danger=LOW, persistent=True, handler=_add,
-    description=("Add an event to the Primnox calendar. Times without an offset are the user's local time. "
-                 "It is a calendar entry, not an alarm: nothing alerts the user when it starts."),
+    description=("Add an event or a reminder to the Primnox calendar, once or repeating. Times without an offset are the "
+                 "user's local time. Primnox reminds the user before it starts."),
     parameters={
         "title": {"type": "string", "required": True},
         "start": {"type": "string", "required": True,
@@ -122,6 +149,7 @@ register(ToolSpec(
         "all_day": {"type": "boolean", "required": False},
         "location": {"type": "string", "required": False},
         "notes": {"type": "string", "required": False},
+        **RULE_PARAMETERS,
     },
 ))
 
@@ -141,23 +169,29 @@ def _read_only(event_id: str) -> dict | None:
     return None
 
 
+ALL = {"type": "boolean", "required": False, "description": "For one that repeats: every one of them, not only this one."}
+
+
 def _update(args: dict, ctx: ToolContext) -> dict:
     refused = _read_only(_event_id(args))
     if refused:
         return refused
     try:
         event = service.update(_event_id(args), **{k: args.get(k) for k in
-                                                         ("title", "start", "end", "all_day", "location", "notes")})
+                                                         ("title", "start", "end", "all_day", "location", "notes", *RULE_ARGS)},
+                               all=bool(args.get("all")))
     except service.EventError as exc:
         return {"status": "error", "summary": str(exc), "output": f"{exc} Nothing was changed."}
-    return {"status": "success", "summary": f"updated {event['title']}", "output": "Updated:\n" + _fmt(event)}
+    return {"status": "success", "summary": f"updated {event['title']}", "output": "Updated:\n" + _fmt(event, full=True)}
 
 
 register(ToolSpec(
     name="calendar_update", danger=LOW, persistent=True, handler=_update,
-    description="Change a Primnox calendar event — only the fields you pass change. Moving the start keeps its length.",
+    description=("Change a Primnox calendar event — only the fields you pass change. Moving the start keeps its length. "
+                 "One that repeats has an id for each day: only that day changes, unless you pass all."),
     parameters={
         "event_id": {"type": "string", "required": True, "description": "An id from calendar_events."},
+        "all": ALL,
         "title": {"type": "string", "required": False},
         # RG-051 (2026-11-24): "change the deadline to 5 december at 6pm" reached
         # the model with the date as a placeholder; with nothing here saying
@@ -170,6 +204,7 @@ register(ToolSpec(
         "all_day": {"type": "boolean", "required": False},
         "location": {"type": "string", "required": False},
         "notes": {"type": "string", "required": False},
+        **RULE_PARAMETERS,
     },
 ))
 
@@ -179,7 +214,7 @@ def _delete(args: dict, ctx: ToolContext) -> dict:
     if refused:
         return refused
     try:
-        event = service.delete(_event_id(args))
+        event = service.delete(_event_id(args), all=bool(args.get("all")))
     except service.EventError as exc:
         return {"status": "error", "summary": str(exc), "output": str(exc)}
     return {"status": "success", "summary": f"deleted {event['title']}", "output": "Deleted:\n" + _fmt(event)}
@@ -189,11 +224,12 @@ def _delete_prompt(args: dict) -> str:
     event = service.get(_event_id(args))
     if event is None:
         return f"Delete calendar event {args.get('event_id')!r}? (It doesn't seem to exist.)"
-    return f"Delete this event from the Primnox calendar?\n\n{_fmt(event)[2:]}"
+    which = "this event" if not event["repeat"] else "every one of these" if args.get("all") or "@" not in event["id"] else "this one (the others stay)"
+    return f"Delete {which} from the Primnox calendar?\n\n{_fmt(event)[2:]}"
 
 
 register(ToolSpec(
     name="calendar_delete", danger=MEDIUM, persistent=True, handler=_delete, prompt=_delete_prompt,
-    description="Delete a Primnox calendar event. Asks the user first.",
-    parameters={"event_id": {"type": "string", "required": True, "description": "An id from calendar_events."}},
+    description="Delete a Primnox calendar event. Asks the user first. Of one that repeats, only the day its id names, unless you pass all.",
+    parameters={"event_id": {"type": "string", "required": True, "description": "An id from calendar_events."}, "all": ALL},
 ))

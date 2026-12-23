@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Primnox reminds you.** "Remind me at 6 to call mum" was a silent entry in the calendar, and the reply told you to set a
+  phone alarm. A reminder now pops up over whatever is open, with a sound, ten minutes before an event or when you asked,
+  and stays until you press **OK** or **Again in 10 minutes**. One that passed while Primnox was closed shows when it opens.
+  Nothing to set up; **Settings › General › Calendar reminders** switches it off (`agenda/rules.py`).
+- **Events come again.** Every day, weekday, week, two weeks, month or year, until a day or for good, said in a chat ("yoga
+  every Wednesday at 7") or picked in the event. Change or delete one and it asks: just this one, or all of them.
 - **A step on the list can't be forgotten.** In a Code session the model's own task list lost steps in three ways: it said
   "Done." with some open, it sent a shorter list, or the next request began. A step now leaves the list done, or dropped with
   why, and the model decides which; the rest is put back, asked about before the reply ends, and shown as **Still to do**

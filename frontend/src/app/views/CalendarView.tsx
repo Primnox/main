@@ -8,8 +8,10 @@ import {
   DialogContent,
   DialogSurface,
   DialogTitle,
+  Dropdown,
   Field,
   Input,
+  Option,
   Link,
   MessageBar,
   MessageBarActions,
@@ -29,7 +31,7 @@ import { GooSpinner, PnxAdd, PnxCalendar, PnxChevronLeft, PnxChevronRight, PnxLo
 import { useElementWidth } from '../useWidth';
 import { INK } from '../desk/colours';
 import { EmptyState } from '../PageChrome';
-import { api, type CalendarEvent, type CalendarEventInput, errorText } from '../../lib/crs';
+import { api, type CalendarEvent, type CalendarEventInput, type Repeat, errorText } from '../../lib/crs';
 import { CouldntLoad } from '../CouldntLoad';
 import { isComposing } from '../../lib/keys';
 
@@ -221,6 +223,22 @@ function describeWhen(e: CalendarEvent): string {
   return dateKey(start) === dateKey(end)
     ? `${timeFmt.format(start)} – ${timeFmt.format(end)}`
     : `${shortDayFmt.format(start)} ${timeFmt.format(start)} – ${shortDayFmt.format(end)} ${timeFmt.format(end)}`;
+}
+
+const REPEATS: [Repeat | 'never', string][] = [
+  ['never', 'Never'], ['daily', 'Every day'], ['weekdays', 'Every weekday'], ['weekly', 'Every week'],
+  ['fortnightly', 'Every two weeks'], ['monthly', 'Every month'], ['yearly', 'Every year'],
+];
+const NONE = -1;
+const REMINDERS: [number, string][] = [[0, 'When it starts'], [5, '5 minutes before'], [10, '10 minutes before'], [30, '30 minutes before'], [60, '1 hour before'], [1440, 'The day before'], [NONE, 'Don’t']];
+const REMINDERS_ALL_DAY: [number, string][] = [[0, 'That morning'], [1440, 'The morning before'], [10080, 'A week before'], [NONE, 'Don’t']];
+
+/** The choices, with the one an event has among them: a model may have picked 45 minutes. */
+export function reminderChoices(allDay: boolean, has: number): [number, string][] {
+  const usual = allDay ? REMINDERS_ALL_DAY : REMINDERS;
+  if (usual.some(([m]) => m === has)) return usual;
+  const said = has % 1440 === 0 ? `${has / 1440} days before` : has % 60 === 0 ? `${has / 60} hours before` : `${has} minutes before`;
+  return [...usual.slice(0, -1), [has, said] as [number, string], usual[usual.length - 1]].sort((a, b) => (a[0] === NONE ? 1 : b[0] === NONE ? -1 : a[0] - b[0]));
 }
 
 /** How far off it is, in words: "In 40 minutes", "In 2 hr 30 min", "Now". */
@@ -426,6 +444,7 @@ export function CalendarView({ onConnectGoogle }: { onConnectGoogle?: () => void
                   end <= now ? 'Done' : next ? soon(start, now) : '',
                   end <= now && !e.all_day ? '' : e.all_day ? (dateKey(parseWhen(e.start)) === dateKey(parseWhen(e.end)) ? '' : describeWhen(e)) : `Until ${timeFmt.format(parseWhen(e.end))}`,
                   e.source === 'google' ? `Google, ${e.calendar}` : '',
+                  e.repeat ? REPEATS.find(([r]) => r === e.repeat)?.[1] : '',
                 ].filter(Boolean).join(' · ')}
               </span>
               {e.location && (
@@ -475,12 +494,18 @@ function EventDialog({
   const [endTime, setEndTime] = useState(timeKey(initialEnd));
   const [location, setLocation] = useState(event?.location ?? '');
   const [notes, setNotes] = useState(event?.notes ?? '');
+  const [repeat, setRepeat] = useState<Repeat | 'never'>(event?.repeat ?? 'never');
+  const [until, setUntil] = useState(event?.repeat_until ?? '');
+  const [remind, setRemind] = useState<number>(event ? event.remind_minutes ?? NONE : 10);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  /* One day of an event that repeats: is it this one, or all of them? Asked when it is saved or deleted, not before. */
+  const series = !!event?.repeat && event.id.includes('@');
+  const [which, setWhich] = useState<'save' | 'delete' | null>(null);
   /* Closing with edits not saved asks first, so a stray Esc or a click outside
      does not throw away a half-written event. */
-  const fields = JSON.stringify([title, allDay, startDate, startTime, endDate, endTime, location, notes]);
+  const fields = JSON.stringify([title, allDay, startDate, startTime, endDate, endTime, location, notes, repeat, until, remind]);
   const initialFields = useRef(fields);
   const [discarding, setDiscarding] = useState(false);
   const requestClose = () => (fields !== initialFields.current && !busy ? setDiscarding(true) : onClose());
@@ -524,8 +549,16 @@ function EventDialog({
      that is refused here, not left for the save to fail on. */
   const endsBeforeStart = allDay ? endDate < startDate : `${endDate}T${endTime}` < `${startDate}T${startTime}`;
 
-  const save = async () => {
+  const repeatChanged = repeat !== (event?.repeat ?? 'never') || until !== (event?.repeat_until ?? '');
+  const save = async (all?: boolean) => {
     if (endsBeforeStart) return;
+    // How it repeats is the same for all of them, so there is nothing to ask.
+    if (series && all === undefined && !repeatChanged) {
+      if (fields === initialFields.current) return onClose();
+      setConfirmDelete(false);
+      setWhich('save');
+      return;
+    }
     setBusy(true);
     setError(null);
     const input: CalendarEventInput = {
@@ -535,6 +568,10 @@ function EventDialog({
       end: allDay ? endDate : `${endDate}T${endTime}`,
       location,
       notes,
+      remind_minutes: remind,
+      repeat,
+      repeat_until: repeat === 'never' ? '' : until,
+      all: all || repeatChanged,
     };
     try {
       if (event) await api.updateEvent(event.id, input);
@@ -546,11 +583,15 @@ function EventDialog({
     }
   };
 
-  const remove = async () => {
+  const remove = async (all?: boolean) => {
     if (!event) return;
+    if (series && all === undefined) {
+      setWhich('delete');
+      return;
+    }
     setBusy(true);
     try {
-      await api.deleteEvent(event.id);
+      await api.deleteEvent(event.id, all);
       onSaved();
     } catch (e) {
       setError(errorText(e));
@@ -577,21 +618,29 @@ function EventDialog({
               className={styles.form}
               onSubmit={(e) => {
                 e.preventDefault();
-                if (title.trim() && !busy && !endsBeforeStart) save();
+                if (title.trim() && !busy && !endsBeforeStart) void save();
               }}
               onKeyDown={(e) => {
                 // A form with date and time fields never submits on Enter by
                 // itself, so Enter in any single-line field saves explicitly.
                 if (e.key === 'Enter' && !isComposing(e) && (e.target as HTMLElement).tagName === 'INPUT') {
                   e.preventDefault();
-                  if (title.trim() && !busy && !endsBeforeStart) save();
+                  if (title.trim() && !busy && !endsBeforeStart) void save();
                 }
               }}
             >
               <Field label="Title" required>
                 <Input value={title} onChange={(_, d) => setTitle(d.value)} autoFocus />
               </Field>
-              <Switch checked={allDay} onChange={(_, d) => setAllDay(d.checked)} label="All day" />
+              <Switch
+                checked={allDay}
+                onChange={(_, d) => {
+                  setAllDay(d.checked);
+                  // Ten minutes before a day means nothing, nor "that morning" before a call at three.
+                  if (remind !== NONE) setRemind(d.checked ? 0 : 10);
+                }}
+                label="All day"
+              />
               <div className={styles.pair}>
                 <Field label={allDay ? 'First day' : 'Starts'}>
                   <Input type="date" value={startDate} onChange={(_, d) => changeStartDate(d.value)} />
@@ -614,6 +663,31 @@ function EventDialog({
                   </Field>
                 )}
               </div>
+              <div className={styles.pair}>
+                <Field label="Remind me">
+                  <Dropdown
+                    value={reminderChoices(allDay, remind).find(([m]) => m === remind)?.[1]}
+                    selectedOptions={[String(remind)]}
+                    onOptionSelect={(_, d) => d.optionValue !== undefined && setRemind(Number(d.optionValue))}
+                  >
+                    {reminderChoices(allDay, remind).map(([m, said]) => <Option key={m} value={String(m)}>{said}</Option>)}
+                  </Dropdown>
+                </Field>
+                <Field label="Repeats">
+                  <Dropdown
+                    value={REPEATS.find(([r]) => r === repeat)?.[1]}
+                    selectedOptions={[repeat]}
+                    onOptionSelect={(_, d) => d.optionValue && setRepeat(d.optionValue as Repeat | 'never')}
+                  >
+                    {REPEATS.map(([r, said]) => <Option key={r} value={r}>{said}</Option>)}
+                  </Dropdown>
+                </Field>
+                {repeat !== 'never' && (
+                  <Field label="Until" hint="Leave it empty to go on.">
+                    <Input type="date" min={startDate} value={until} onChange={(_, d) => setUntil(d.value)} />
+                  </Field>
+                )}
+              </div>
               <Field label="Location">
                 <Input value={location} onChange={(_, d) => setLocation(d.value)} />
               </Field>
@@ -623,6 +697,17 @@ function EventDialog({
               {error && (
                 <MessageBar intent="error">
                   <MessageBarBody>{error}</MessageBarBody>
+                </MessageBar>
+              )}
+              {which && (
+                <MessageBar intent="warning" role="alert" layout="multiline">
+                  <MessageBarBody>
+                    {which === 'save' ? 'This one comes again. Change just this one, or all of them?' : 'This one comes again. Delete just this one, or all of them?'}
+                  </MessageBarBody>
+                  <MessageBarActions>
+                    <Button size="small" disabled={busy} onClick={() => void (which === 'save' ? save(false) : remove(false))}>Just this one</Button>
+                    <Button size="small" disabled={busy} onClick={() => void (which === 'save' ? save(true) : remove(true))}>All of them</Button>
+                  </MessageBarActions>
                 </MessageBar>
               )}
               {discarding && (
@@ -639,11 +724,11 @@ function EventDialog({
           <DialogActions fluid>
             {event &&
               (confirmDelete ? (
-                <Button appearance="primary" disabled={busy} onClick={remove}>
+                <Button appearance="primary" disabled={busy} onClick={() => void remove()}>
                   Confirm delete
                 </Button>
               ) : (
-                <Button appearance="subtle" disabled={busy} onClick={() => setConfirmDelete(true)}>
+                <Button appearance="subtle" disabled={busy} onClick={() => (series ? void remove() : setConfirmDelete(true))}>
                   Delete
                 </Button>
               ))}
@@ -651,7 +736,7 @@ function EventDialog({
             <Button appearance="secondary" onClick={requestClose}>
               Cancel
             </Button>
-            <Button appearance="primary" disabled={!title.trim() || busy || endsBeforeStart} onClick={save}>
+            <Button appearance="primary" disabled={!title.trim() || busy || endsBeforeStart} onClick={() => void save()}>
               {busy ? 'Saving…' : 'Save'}
             </Button>
           </DialogActions>

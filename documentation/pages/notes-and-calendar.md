@@ -18,9 +18,29 @@ Put the dentist in on Friday at 4, and remind me what else is on that day.
 
 If Google is [connected](integrations.html), its events show beside Primnox's and Primnox knows about them. It can't change them. Deleting an event asks first, if you have [set Primnox to ask](settings.html#advanced).
 
+### Reminders
+
+Primnox reminds you ten minutes before an event, on top of whatever is open, with a sound. If its window is behind another, its taskbar button lights up too. Press **OK**, or **Again in 10 minutes**. Say it the way you would to a person:
+
+```text
+Remind me at 6 to call mum.
+Dentist on Friday at 4. Remind me an hour before, it's across town.
+```
+
+An all-day event is said at nine that morning. **Remind me**, in an event, changes when, or turns it off for that one.
+
 :::note
-Events don't ring. There are no alarms or reminders in this version.
+Reminders show on this computer, while Primnox is open. One that passes while it is closed shows when you next open it, up to twelve hours later. They don't reach your phone, and Google's own events are left to Google.
 :::
+
+### Events that come again
+
+```text
+Yoga every Wednesday at 7 until the end of March.
+Meera's birthday is the 3rd of March, every year.
+```
+
+An event can repeat every day, every weekday, every week, every two weeks, every month or every year. Change or delete one, and Primnox asks whether you mean just that one or all of them.
 
 ## Projects
 

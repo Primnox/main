@@ -35,6 +35,7 @@ import { SafetyNet, Trouble } from './SafetyNet';
 import { ChatView } from './views/ChatView';
 import type { SettingsTab } from './views/SettingsView';
 import { WellbeingReminder } from './WellbeingReminder';
+import { EventReminder } from './EventReminder';
 import { BetaNotice } from '../web/BetaNotice';
 import { openedAt, usePlace, type Place } from '../web/place';
 import { SavingNotice } from '../web/SavingNotice';
@@ -747,6 +748,7 @@ function Shell() {
     <div className={styles.frame}>
       <NoticeHost />
       <WellbeingReminder />
+      {!IS_WEB && <EventReminder onOpenCalendar={() => navigate('calendar')} />}
       {IS_REMOTE && <RemoteBar />}
       {IS_WEB && <SavingNotice />}
       {IS_WEB && (

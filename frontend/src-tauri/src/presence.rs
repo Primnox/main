@@ -104,6 +104,15 @@ fn overlap(a: (i32, i32, i32, i32), b: (i32, i32, i32, i32)) -> i64 {
     w * h
 }
 
+/// The taskbar button lights up until the window is looked at: a reminder from the calendar, while something
+/// else is in front (frontend/src/lib/callOver.ts). Nothing is brought forward, so no typing goes astray.
+#[tauri::command]
+pub fn attention(window: WebviewWindow) -> Result<(), String> {
+    window
+        .request_user_attention(Some(tauri::UserAttentionType::Informational))
+        .map_err(fail)
+}
+
 /// Into the panel, or back out of it.
 ///
 /// `target` is the HWND of the window under control, when there is one; the

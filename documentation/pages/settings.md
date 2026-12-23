@@ -32,6 +32,7 @@ Open Settings with <kbd>Ctrl</kbd> <kbd>,</kbd> or from your name at the foot of
 | **Your commands** | Your own `/` commands: a name, and the words it puts in the box. |
 | **Fix broken pages** | When a page Primnox just made breaks as it opens, or its Start button starts nothing, ask the model for one fix. |
 | **Notifications** | Tells you when a reply is ready, fails or needs you while Primnox is in the background. It shows the chat's title and never the reply. |
+| **Calendar reminders** | Pops up before something in your calendar starts, while Primnox is open. One you missed while it was closed shows when you open it. |
 | **Break reminders** | A gentle note after a while of use. It never stops anything. |
 | **Quiet hours** | Hours you'd rather not be working. One reminder when they begin. |
 

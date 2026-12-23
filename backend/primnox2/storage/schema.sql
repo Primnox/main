@@ -1149,3 +1149,16 @@ CREATE TABLE IF NOT EXISTS artifact_pins (
 );
 CREATE INDEX IF NOT EXISTS idx_artifact_versions_turn
     ON artifact_versions(created_by_turn_id) WHERE created_by_turn_id IS NOT NULL;
+
+-- When an event of Primnox's calendar comes again, and when to say so (agenda/rules.py). A table of its own,
+-- not columns, for the same reason as artifact_pins: an older build still opens this database.
+CREATE TABLE IF NOT EXISTS calendar_rules (
+    event_id       TEXT PRIMARY KEY REFERENCES calendar_events(id) ON DELETE CASCADE,
+    remind_minutes INTEGER,                       -- before the start; -1 never; NULL the usual
+    alert_at       INTEGER,                       -- when to speak next; NULL nothing to say
+    alert_for      INTEGER,                       -- the start of the occurrence it is about
+    repeat         TEXT,                          -- daily, weekly, ...; NULL it happens once
+    repeat_until   INTEGER,                       -- no occurrence starts at or after this
+    skips          TEXT NOT NULL DEFAULT '[]'     -- days ("2026-12-30") taken out of the series
+);
+CREATE INDEX IF NOT EXISTS idx_calendar_rules_alert ON calendar_rules(alert_at) WHERE alert_at IS NOT NULL;
