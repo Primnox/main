@@ -32,6 +32,7 @@ import { api, type ConnectionTest, type ModelHealth, type ModelProfileRow, type 
 import { IS_REMOTE, IS_WEB } from '../../lib/platform';
 import { GuideInline } from './GuideInline';
 import { ProfileDialog } from './ProfileDialog';
+import { CouldntLoad } from '../CouldntLoad';
 import { Section, StatusDot, useSettingsStyles, type Tone } from './shared';
 import { isComposing } from '../../lib/keys';
 
@@ -78,6 +79,7 @@ export function ProvidersSection({ refreshKey, onChanged }: { refreshKey: number
   const styles = useStyles();
   const s = useSettingsStyles();
   const [data, setData] = useState<ModelProfiles | null>(null);
+  const [unread, setUnread] = useState<string | null>(null);
   const [health, setHealth] = useState<ModelHealth | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [tested, setTested] = useState<Record<string, ConnectionTest>>({});
@@ -89,7 +91,7 @@ export function ProvidersSection({ refreshKey, onChanged }: { refreshKey: number
   const fileInput = useRef<HTMLInputElement>(null);
 
   const load = useCallback(() => {
-    api.models().then(setData).catch(() => setData(null));
+    api.models().then((d) => { setData(d); setUnread(null); }).catch((e) => setUnread(errorText(e)));
     api.modelHealth().then(setHealth).catch(() => setHealth(null));
   }, []);
   useEffect(load, [load, refreshKey]);
@@ -239,7 +241,8 @@ export function ProvidersSection({ refreshKey, onChanged }: { refreshKey: number
         </Caption1>
       )}
 
-      {!data && <GooSpinner size="small" />}
+      {unread && <CouldntLoad what="your providers" error={unread} retry={load} />}
+      {!data && !unread && <GooSpinner size="small" />}
       {data && sorted.length === 0 && (
         <Caption1 className={s.sub}>
           Nothing configured. Add Ollama to use a model on this device with no account, or OmniRoute to reach hosted models.

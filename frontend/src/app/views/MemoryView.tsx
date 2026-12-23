@@ -29,6 +29,7 @@ import { PnxAdd, PnxCheck, PnxDelete, PnxDismiss, PnxDownload, PnxEdit, PnxUndo,
 import { memoriesAsMarkdown } from '../../lib/exportChat';
 import { saveArtifact } from '../artifactMeta';
 import { api, type MemoryList, type MemoryRow, type OrganisedAction, errorText } from '../../lib/crs';
+import { CouldntLoad } from '../CouldntLoad';
 import { EmptyState, Page, PageHeader } from '../PageChrome';
 import { FactList } from '../knowledge/FactList';
 import { KnowledgeGraph } from '../knowledge/KnowledgeGraph';
@@ -128,6 +129,7 @@ export function MemoryView() {
   const [category, setCategory] = useState('personal');
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<{ intent: 'success' | 'info' | 'error'; text: string } | null>(null);
+  const [unread, setUnread] = useState<string | null>(null);
   const [editId, setEditId] = useState<string | null>(null);
   const [editText, setEditText] = useState('');
   const [confirmWipe, setConfirmWipe] = useState(false);
@@ -158,10 +160,11 @@ export function MemoryView() {
       const d = await api.memories(q);
       // A slow response for an older keystroke must not overwrite a newer one.
       if (q === queryRef.current) setData(d);
+      setUnread(null);
       if (!q) api.organisedMemory().then((r) => setOrganised(r.actions ?? []), () => setOrganised([]));
     } catch (e) {
-      setData({ memories: [], stats: { total: 0, forgotten: 0, by_category: {} }, categories: [] });
-      setNote({ intent: 'error', text: errorText(e, 'Could not read memory.') });
+      // Not an empty list: "0 kept" and "Nothing remembered yet" read as if it had all been lost.
+      setUnread(errorText(e));
     }
   }, []);
 
@@ -401,7 +404,8 @@ export function MemoryView() {
         </Card>
       )}
 
-      {data === null ? (
+      {unread && <CouldntLoad what="what Primnox remembers" error={unread} retry={() => void load(query)} />}
+      {data === null ? unread ? null : (
         <div className={styles.loading}>
           <SkeletonRows rows={3} flat label="Reading memory…" />
         </div>

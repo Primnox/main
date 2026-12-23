@@ -288,7 +288,9 @@ export function registerRoutes(app: FastifyInstance, deps: RouteDeps): void {
     r.get<{ Querystring: { after?: string } }>('/replay', async (req, reply) => {
       const userId = req.principal!.userId;
       const after = Number(req.query.after ?? 0);
-      const events = await replayAfter(userId, Number.isFinite(after) ? after : 0);
+      // As /sync does: 1.5 or 1e300 went to the database as they were, and came back as a server error.
+      if (!Number.isSafeInteger(after) || after < 0) return reply.code(400).send({ error: 'after must be a whole number.' });
+      const events = await replayAfter(userId, after);
       const head = events.length ? Number(events[events.length - 1]!.sequence) : after;
       return reply.send({ events, sync: { head } });
     });

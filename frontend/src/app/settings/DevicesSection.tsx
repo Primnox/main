@@ -6,8 +6,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Badge, Button, Caption1, MessageBar, MessageBarBody, Text, makeStyles, mergeClasses, tokens } from '@fluentui/react-components';
 import { PnxDesktop, PnxGlobe, PnxPhone } from '@primnox/ui';
-import { API } from '../../lib/crs';
+import { API, errorText } from '../../lib/crs';
 import type { Device } from '../../web/devices';
+import { CouldntLoad } from '../CouldntLoad';
 import { Section, useSettingsStyles } from './shared';
 
 const useStyles = makeStyles({
@@ -83,7 +84,7 @@ export function DevicesSection() {
         setDevices(r.devices);
         setError(null);
       },
-      (e: Error) => setError(e.message),
+      (e: unknown) => setError(errorText(e)),
     );
   }, []);
   useEffect(load, [load]);
@@ -95,7 +96,7 @@ export function DevicesSection() {
       .then(() => {
         setDevices((list) => list?.filter((x) => x.id !== d.id) ?? null);
         setNote(`${d.name} is signed out. It stops working within a minute and asks to sign in again.`);
-      }, (e: Error) => setError(e.message))
+      }, (e: unknown) => setError(errorText(e)))
       .finally(() => setBusy(null));
   };
 
@@ -106,7 +107,7 @@ export function DevicesSection() {
       .then((r) => {
         setDevices((list) => list?.filter((x) => x.this_device) ?? null);
         setNote(r.signed_out === 1 ? 'One other device is signed out.' : `${r.signed_out} other devices are signed out.`);
-      }, (e: Error) => setError(e.message))
+      }, (e: unknown) => setError(errorText(e)))
       .finally(() => {
         setBusy(null);
         setConfirmAll(false);
@@ -117,7 +118,8 @@ export function DevicesSection() {
 
   return (
     <Section title="Signed-in devices" lead="Every phone, browser and computer signed in to this account. Sign out any you don’t use or don’t recognise.">
-      {error && (
+      {error && !devices && <CouldntLoad what="your devices" error={error} retry={load} />}
+      {error && devices && (
         <MessageBar intent="error" layout="multiline">
           <MessageBarBody>{error}</MessageBarBody>
         </MessageBar>

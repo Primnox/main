@@ -24,7 +24,7 @@ from ..ids import JOB, new_id
 from ..models import gateway, local_slots, spend
 from ..privacy.mirror import OwnWords
 from ..skills import loader as skills
-from ..tools import native_calls, observations
+from ..tools import ahead, native_calls, observations
 from ..tools.registry import READING_TOOLS, SIGHT_TOOLS, get as get_tool
 from ..storage import db
 from . import steering
@@ -965,6 +965,8 @@ class Scheduler:
             turns.set_status(turn_id, "tool_running")
             totals["tool_calls"] += 1
             silences = 0
+            # The web lookups after this one set off now too; each is picked up in its turn below.
+            ctx.ahead = None if in_code else ahead.start([c for c in batch if _call_key(c) != key], ctx)
             result = tools.execute(call["name"], call["arguments"], ctx)
             if skipped_for_answer:
                 result = dict(result)
@@ -1176,6 +1178,9 @@ class Scheduler:
                     not_run = [c["name"] for c in batch[n + 1:]] + not_run
                     why_not = "The edit before them failed. Put that right first, then send them again."
                     break
+            if ctx.ahead:
+                ctx.ahead.close()
+                ctx.ahead = None
             if not_run:
                 sent_text += "\n\nNot run: " + ", ".join(not_run) + ". " + why_not
             # What the user typed while this step ran (steering.py). After the

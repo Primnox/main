@@ -16,7 +16,6 @@ the CHANGELOG when it ships.
 7. **Task state in compaction.** Goal, decisions, files changed, errors, open work kept beside the summary.
 8. **Usage detail.** Retry and tool-schema tokens shown apart; cost per task across turns.
 9. **Named effects on tools.** Reads files, writes files, network, sends something; rules match on them.
-10. **Reads in parallel.** The several reads of one step run on threads.
 11. **Privacy Mirror false positives in code** ("sans", "Pomodoro", ":1").
 
 ## Later

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { keyHint } from '../shortcuts';
 import type { CSSProperties, ReactNode } from 'react';
-import { Button, makeStyles, Tooltip } from '@fluentui/react-components';
+import { Button, makeStyles, mergeClasses, Tooltip } from '@fluentui/react-components';
 import '@fontsource/geist-mono/400.css';
 import '@fontsource/geist-mono/500.css';
 import '@fontsource/geist-mono/600.css';
@@ -9,6 +9,7 @@ import '@fontsource/geist-mono/700.css';
 import '@fontsource/patrick-hand/400.css';
 import { objectLabel, onDeviceFor, PnxSearch20, SkeletonRows, STUDY_FONT, StudyStage, studyVar as v, type StudyObject, useStudyVars } from '@primnox/ui';
 import { api, type LessonBranch, type LessonCanvasObject, type LessonDepth, type LessonDetail, type LessonSummary, type ModelProfiles, type CourseSource, type StudyCourse, type LessonState, errorText } from '../../lib/crs';
+import { CouldntLoad } from '../CouldntLoad';
 import { StudyKeeping } from './study/StudyKeeping';
 import { AllowMore } from '../settings/SpendSection';
 import { FilePreviewDialog, type PreviewTarget } from '../FilePreviewDialog';
@@ -71,6 +72,9 @@ const useStyles = makeStyles({
   // Until the lesson list is in. It used to be a blank page, for two seconds
   // while the backend was held up checking for Ollama.
   loading: { flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' },
+  /* The page is a row: beside the home the bar ran the whole height of the window. */
+  stacked: { flexDirection: 'column' },
+  unread: { flex: 'none', margin: '16px 24px' },
   column: { position: 'absolute', display: 'flex', flexDirection: 'column', rowGap: `${COLUMN_GAP}px` },
   hint: {
     position: 'absolute',
@@ -168,6 +172,7 @@ export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito =
   const askInput = useRef<HTMLInputElement>(null);
   const [screen, setScreen] = useState<'home' | 'course' | 'lesson'>('home');
   const [courses, setCourses] = useState<StudyCourse[]>([]);
+  const [unread, setUnread] = useState<string | null>(null);
   const [subjects, setSubjects] = useState<{ key: string; label: string }[]>([]);
   // The course page open, and the course a new lesson is started in.
   const [courseId, setCourseId] = useState<string | null>(null);
@@ -227,10 +232,12 @@ export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito =
       setRows(out.lessons);
       setBuiltIn(out.built_in);
       setRecentAnswers(out.recent_answers ?? []);
-      api.courses().then((c) => { setCourses(c.courses); setSubjects(c.subjects); }).catch(() => undefined);
+      setUnread(null);
+      api.courses().then((c) => { setCourses(c.courses); setSubjects(c.subjects); }).catch((e) => setUnread(errorText(e)));
       if (!out.lessons.length) setStarting(true);
-    } catch {
-      setRows([]);
+    } catch (e) {
+      setRows((was) => was ?? []);
+      setUnread(errorText(e));
     }
   }, []);
 
@@ -862,8 +869,9 @@ export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito =
 
   if (screen !== 'lesson') {
     return (
-      <div className={s.page} style={vars}>
-        {rows ? (
+      <div className={mergeClasses(s.page, unread !== null && s.stacked)} style={vars}>
+        {unread && <CouldntLoad what="your lessons" error={unread} retry={() => void refresh()} className={s.unread} />}
+        {unread && !rows?.length ? null : rows ? (
           <StudyHome
             rows={rows}
             recentAnswers={recentAnswers}

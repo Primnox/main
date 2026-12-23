@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Button, Caption1, Field, Textarea, makeStyles, tokens } from '@fluentui/react-components';
 import { api, errorText } from '../../lib/crs';
 import { IS_WEB } from '../../lib/platform';
+import { CouldntLoad } from '../CouldntLoad';
 import { Section } from './shared';
 
 /* Instructions for every chat: how the person wants Primnox to answer, said
@@ -24,13 +25,17 @@ export function InstructionsSection() {
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
 
-  useEffect(() => {
+  /* What couldn't be read stays closed: the box used to open empty, as if there were no instructions,
+     and saving a line in it replaced the ones that were there. */
+  const [unread, setUnread] = useState<string | null>(null);
+  const load = useCallback(() => {
     let live = true;
     api.settings()
-      .then((r) => { const v = String(r.stored?.[KEY] ?? ''); if (live) { setSaved(v); setDraft(v); } })
-      .catch(() => live && setSaved(''));
+      .then((r) => { const v = String(r.stored?.[KEY] ?? ''); if (live) { setSaved(v); setDraft(v); setUnread(null); } })
+      .catch((e) => live && setUnread(errorText(e)));
     return () => { live = false; };
   }, []);
+  useEffect(load, [load]);
 
   const save = async () => {
     setBusy(true);
@@ -53,6 +58,7 @@ export function InstructionsSection() {
       title="Instructions for every chat"
       lead={`How you'd like Primnox to answer, for example the tone, the length, or what to assume about you.${IS_WEB ? '' : " A project's own instructions apply on top of these."}`}
     >
+      {unread && <CouldntLoad what="your instructions" error={unread} retry={load} />}
       <Field className={s.box} label="Your instructions" hint={`${draft.length.toLocaleString()} of ${MAX.toLocaleString()} characters`}>
         <Textarea
           value={draft}

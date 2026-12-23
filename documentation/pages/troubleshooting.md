@@ -36,6 +36,7 @@ If one message, file or page can't be drawn, only that place says so; the rest o
 | **This page didn't load** | You were offline, or Primnox was updated while it was open. Press **Reload**. |
 | **Shown as plain text** under a reply | The reply nests too deep to lay out, usually because the model went round in circles. Ask again. |
 | **Something in this message couldn't be shown** | Its words are there as plain text. Press **Try again**. |
+| **Couldn't load** your notes, files, memory or settings | Primnox's background service is starting again or stopped. Nothing is lost: give it a moment and press **Try again**. If it stays, close Primnox and open it again. |
 
 ## Code won't run
 

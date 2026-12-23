@@ -362,6 +362,8 @@ main h1:is(.fui-Title1, .fui-Title2, .fui-Title3) { font-size: 40px; line-height
 .pnx-draft-change .fui-Input { flex: 1; min-width: 0; border-radius: 99px; }
 .pnx-draft-end { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 24px 30px 28px; }
 .pnx-draft-note { margin-left: auto; color: var(--colorNeutralForeground3); }
+/* "Couldn't load your skills", over the card that writes one. */
+.pnx-unread { margin-bottom: 16px; }
 
 .pnx-look { display: flex; flex-direction: column; align-items: flex-start; }
 .pnx-look-about { margin: 0 0 6px; font-size: 17px; line-height: 1.45; }

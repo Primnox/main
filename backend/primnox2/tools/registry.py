@@ -46,6 +46,8 @@ class ToolContext:
     # provider, or scrub failed) — callers must treat that as "nothing to
     # reverse", not an error.
     rehydrate: Callable[[str], str] | None = None
+    # This step's web lookups that are already on their way (tools/ahead.py).
+    ahead: "Ahead | None" = None
 
 
 @dataclass

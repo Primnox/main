@@ -1,6 +1,7 @@
 /* The desktop app's screens, and this month's features, against the real service. */
 import { expect, test, type Page } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
+import { PLACES } from './places';
 
 const DIR = 'out/desk';
 mkdirSync(DIR, { recursive: true });
@@ -57,24 +58,16 @@ test('chat features on the desktop service', async ({ page: p }) => {
 test('every screen opens, and nothing breaks', async ({ page: p }) => {
   await open(p);
   errors.length = 0;
-  const rail = p.getByRole('navigation', { name: 'Sidebar' });
-  const names = (await rail.getByRole('button').allInnerTexts()).map((t) => t.split('\n')[0]!.trim()).filter(Boolean);
-  console.log('rail:', names.join(', '));
-  for (const [i, n] of ['Library', 'Study', 'Code', 'Calendar', 'Notes', 'Memory', 'Projects'].entries()) {
-    const b = p.getByRole('button', { name: n, exact: true }).or(p.getByRole('tab', { name: n, exact: true })).first();
-    if (!(await b.isVisible().catch(() => false))) {
-      console.log('not found:', n);
-      continue;
-    }
-    await b.click();
-    await snap(p, `1${i}${n.toLowerCase()}`);
-  }
-  await p.keyboard.press('Control+,');
-  for (const t of await p.getByRole('tab').allInnerTexts()) {
-    const tab = p.getByRole('tab', { name: t.trim(), exact: true });
-    if (!(await tab.isVisible().catch(() => false))) continue;
-    await tab.click();
-    await snap(p, `2set-${t.trim().toLowerCase().replace(/\W+/g, '-')}`);
+  // By name, and each must be reached: six were looked for under names they no longer had, and skipped with a line in the log.
+  for (const [name, go] of Object.entries(PLACES)) {
+    await p.goto('/?guest=1');
+    await p.mouse.move(700, 300);
+    await expect(box(p)).toBeEnabled({ timeout: 60_000 });
+    await go(p);
+    await snap(p, `at-${name.toLowerCase().replace(/\W+/g, '-')}`);
+    // Nobody is signed in here (`?guest=1`, dev builds only), and the list of devices says so.
+    const trouble = p.getByText(/ran into a problem|didn't load|Couldn't load|Failed to fetch/).filter({ hasNotText: 'Sign in to your Primnox account' });
+    await expect(trouble, name).toHaveCount(0);
   }
   // It only used to print these. A refused request is told in words on the page (nobody is signed in here); anything else is a break.
   expect([...new Set(errors)].filter((e) => !e.startsWith('Failed to load resource'))).toEqual([]);

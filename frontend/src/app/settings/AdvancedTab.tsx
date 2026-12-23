@@ -18,6 +18,7 @@ import {
 } from '@fluentui/react-components';
 import { GooSpinner } from '@primnox/ui';
 import { api, type SettingsDescription } from '../../lib/crs';
+import { CouldntLoad } from '../CouldntLoad';
 import { Section, useSettingsStyles } from './shared';
 
 const useStyles = makeStyles({
@@ -66,6 +67,7 @@ export function AdvancedTab() {
       .then((d) => {
         setData(d);
         setDraft({});
+        setNote((was) => (was?.intent === 'error' ? null : was));
       })
       .catch((e: Error) => setNote({ intent: 'error', text: e.message }));
 
@@ -124,9 +126,7 @@ export function AdvancedTab() {
       <>
         <Title2>Advanced</Title2>
         {note ? (
-          <MessageBar intent="error">
-            <MessageBarBody>{note.text}</MessageBarBody>
-          </MessageBar>
+          <CouldntLoad what="these settings" error={note.text} retry={() => void load()} />
         ) : (
           <GooSpinner size="small" />
         )}

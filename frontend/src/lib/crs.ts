@@ -631,6 +631,17 @@ export type BackgroundJob = {
   last: string[];
 };
 
+/* Every request here goes through this, so that nothing listening is said in words wherever it ends
+ * up. Most screens show an error's own text, and the browser's is "Failed to fetch". Still a
+ * TypeError: that is how the callers tell "no answer" from "it said no". */
+const fetch: typeof globalThis.fetch = (input, init) =>
+  globalThis.fetch(input, init).catch((e: unknown) => {
+    throw noAnswer(e) ? new TypeError(SERVICE_DOWN) : e;
+  });
+
+/** What an answer with no words of its own means ("502 Bad Gateway" says nothing to a person). */
+const wordless = (r: Response) => (r.status >= 500 ? 'Primnox\u2019s background service had a problem. Try again.' : `${r.status} ${r.statusText}`);
+
 const json = async (r: Response) => {
   if (!r.ok) {
     let detail: unknown;
@@ -646,17 +657,17 @@ const json = async (r: Response) => {
       const loc = Array.isArray(first?.loc) ? first.loc : [];
       const field = loc.length ? String(loc[loc.length - 1]).replace(/_/g, ' ') : '';
       const msg = typeof first?.msg === 'string' ? first.msg : '';
-      throw new ApiError(msg ? (field ? `${field}: ${msg}` : msg) : `${r.status} ${r.statusText}`, r.status, null);
+      throw new ApiError(msg ? (field ? `${field}: ${msg}` : msg) : wordless(r), r.status, null);
     }
     if (detail && typeof detail === 'object') {
       const { code, message } = detail as { code?: unknown; message?: unknown };
       throw new ApiError(
-        typeof message === 'string' && message ? message : `${r.status} ${r.statusText}`,
+        typeof message === 'string' && message ? message : wordless(r),
         r.status,
         typeof code === 'string' ? code : null,
       );
     }
-    throw new ApiError(typeof detail === 'string' && detail ? detail : `${r.status} ${r.statusText}`, r.status, null);
+    throw new ApiError(typeof detail === 'string' && detail ? detail : wordless(r), r.status, null);
   }
   return r.json();
 };
@@ -732,8 +743,9 @@ export type Account = {
  *  own words for "nothing is listening" ("Failed to fetch", "NetworkError…",
  *  "Load failed") become a sentence; a TypeError from a bug keeps its text. */
 export const SERVICE_DOWN = 'Primnox\u2019s background service isn\u2019t responding. Give it a moment, then try again.';
+const noAnswer = (e: unknown) => e instanceof TypeError && /failed to fetch|networkerror|load failed/i.test(e.message);
 export function errorText(e: unknown, fallback = 'That didn\u2019t work. Try again.'): string {
-  if (e instanceof TypeError && /failed to fetch|networkerror|load failed/i.test(e.message)) return SERVICE_DOWN;
+  if (noAnswer(e)) return SERVICE_DOWN;
   return e instanceof Error && e.message ? e.message : fallback;
 }
 

@@ -33,6 +33,7 @@ import {
   type BenchmarkStatus,
   errorText,
 } from '../../lib/crs';
+import { CouldntLoad } from '../CouldntLoad';
 import { Section, useSettingsStyles } from './shared';
 
 const useStyles = makeStyles({
@@ -239,9 +240,7 @@ export function BenchmarkTab() {
       <>
         <Title2>Benchmark</Title2>
         {loadError ? (
-          <MessageBar intent="error">
-            <MessageBarBody>{loadError}</MessageBarBody>
-          </MessageBar>
+          <CouldntLoad what="the benchmark" error={loadError} retry={() => void load()} />
         ) : (
           <GooSpinner size="small" />
         )}

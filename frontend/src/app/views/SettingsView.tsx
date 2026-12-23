@@ -31,7 +31,8 @@ import { LibrariesSection } from '../settings/LibrariesSection';
 import { readReduceMotion, readSerifReplies, setReduceMotion, setSerifReplies } from '../displayPrefs';
 import { BACKDROPS, getPalette, GooSpinner, PALETTES, PnxCheck, PnxCheckCircleFilled, PnxChevronDown, PnxChevronRight, PnxDesktop, PnxDismissCircleFilled, PnxMoon, PnxSun, pressedAt, wasMoved, primnoxTheme, ReadyChip, type Backdrop, type ThemeMode, useBackdrop, usePalette, useThemeMode } from '@primnox/ui';
 import { Drop } from '../Drop';
-import { API, api, type SettingsDescription, type ToolSpec } from '../../lib/crs';
+import { API, api, errorText, type SettingsDescription, type ToolSpec } from '../../lib/crs';
+import { CouldntLoad } from '../CouldntLoad';
 import { IS_WEB } from '../../lib/platform';
 import { AccountTab } from '../settings/AccountTab';
 import { AdvancedTab } from '../settings/AdvancedTab';
@@ -352,6 +353,7 @@ export function SettingsView({
   const [healthError, setHealthError] = useState(false);
   const [described, setDescribed] = useState<SettingsDescription | null>(null);
   const [tools, setTools] = useState<ToolSpec[] | null>(null);
+  const [toolsUnread, setToolsUnread] = useState<string | null>(null);
   const [toolQuery, setToolQuery] = useState('');
   const [modelDetails, setModelDetails] = useState(false);
   /* Bumped when a model change in one section could make another stale — the
@@ -378,6 +380,12 @@ export function SettingsView({
     setTab(landOn.tab);
     setLanding((l) => ({ label: landOn.label, n: (l?.n ?? 0) + 1 }));
   }, [landOn]);
+  const loadTools = () => {
+    api
+      .tools()
+      .then((d) => { setTools([...(d.tools ?? [])].sort((a, b) => a.name.localeCompare(b.name))); setToolsUnread(null); })
+      .catch((e) => setToolsUnread(errorText(e)));
+  };
   // After the tab has drawn (it is keyed, so this runs once it is in place).
   useEffect(() => {
     if (!landing) return;
@@ -395,12 +403,7 @@ export function SettingsView({
         .catch(() => setHealthError(true));
       api.describeSettings().then(setDescribed).catch(() => setDescribed(null));
     }
-    if (tab === 'Tools' && tools === null) {
-      api
-        .tools()
-        .then((d) => setTools([...(d.tools ?? [])].sort((a, b) => a.name.localeCompare(b.name))))
-        .catch(() => setTools([]));
-    }
+    if (tab === 'Tools' && tools === null) loadTools();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tab]);
 
@@ -840,7 +843,8 @@ export function SettingsView({
                   </Caption1>
                 )}
               </div>
-              {tools === null && <GooSpinner size="small" />}
+              {toolsUnread && <CouldntLoad what="the tools" error={toolsUnread} retry={loadTools} />}
+              {tools === null && !toolsUnread && <GooSpinner size="small" />}
               {tools && shownTools.length === 0 && <Caption1 className={s.sub}>No tool matches “{toolQuery.trim()}”.</Caption1>}
               <div className="pnx-stagger">
                 {toolGroups.map(([area, list]) => (

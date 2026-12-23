@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **A screen that couldn't load says so.** While Primnox's background service was starting again or down, Memory said
+  "Nothing remembered yet", Notes "Nothing written yet", Help "No guides were found", your providers loaded for ever and
+  others showed "Failed to fetch". Each now says it couldn't load and offers Try again. Your instructions for every chat
+  stay closed until they have been read: the box opened empty, and saving in it would have replaced them.
+- **Web answers come back sooner.** When a reply asks for several pages or searches at once they are now read at the same
+  time, up to five together, where each used to wait for the one before.
+- **Remote control says when a PC has too many browsers open on it.** The one too many got no answer and waited out its
+  time limit.
 - **One bad thing no longer blanks the whole app.** Anything that couldn't be drawn took the window with it, and a chat
   with a reply that did (two thousand ">" in a row was enough) blanked it at every opening. Now only that message, file or
   page says what happened and offers Try again, a message still shows its words, and a page that was replaced by an update

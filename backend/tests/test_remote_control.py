@@ -270,6 +270,25 @@ def test_a_bad_hello_or_a_forged_frame_gets_nothing(tmp_path):
     asyncio.run(go())
 
 
+def test_one_browser_too_many_is_told_no(tmp_path):
+    # Its "open" was ignored, and the browser waited out its whole time limit.
+    async def go():
+        c = _connector(tmp_path, lambda r: httpx.Response(200))
+        relay = FakeRelay()
+        for i in range(conn_mod.MAX_LINKS + 1):
+            await c._on(relay, {"t": "open", "link": f"lnk_{i}"})
+        last = f"lnk_{conn_mod.MAX_LINKS}"
+        assert len(c.links) == conn_mod.MAX_LINKS and last not in c.links
+        assert relay.sent == [{"t": "drop", "link": last}]
+        # Room again once one closes.
+        await c._on(relay, {"t": "closed", "link": "lnk_0"})
+        await c._on(relay, {"t": "open", "link": "lnk_new"})
+        assert "lnk_new" in c.links
+        await c._http.aclose()
+
+    asyncio.run(go())
+
+
 def test_disconnecting_browsers_closes_their_links(tmp_path):
     async def go():
         c = _connector(tmp_path, lambda r: httpx.Response(200))

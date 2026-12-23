@@ -20,7 +20,8 @@ import {
 } from '@fluentui/react-components';
 import { Dialog } from '../Dialog';
 import { GooSpinner } from '@primnox/ui';
-import { api, type DownloadedSkill, type FoundSkill } from '../../lib/crs';
+import { api, errorText, type DownloadedSkill, type FoundSkill } from '../../lib/crs';
+import { CouldntLoad } from '../CouldntLoad';
 import { useSettingsStyles } from './shared';
 import { failed } from '../../lib/notice';
 import { isComposing } from '../../lib/keys';
@@ -87,6 +88,7 @@ export function SkillsSection({ findOnly = false, onAdded }: { /** On the Skills
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [added, setAdded] = useState<string | null>(null);
+  const [unread, setUnread] = useState<string | null>(null);
 
   const load = () =>
     api
@@ -95,8 +97,9 @@ export function SkillsSection({ findOnly = false, onAdded }: { /** On the Skills
         setOwn(r.skills);
         setMine(r.downloaded);
         setCollections(r.collections);
+        setUnread(null);
       })
-      .catch(() => setOwn([]));
+      .catch((e) => setUnread(errorText(e)));
   useEffect(() => {
     void load();
   }, []);
@@ -156,7 +159,8 @@ export function SkillsSection({ findOnly = false, onAdded }: { /** On the Skills
         {collections.length ? collections.join(', ') : 'known collections'} and asks before adding one. Only text is
         saved; nothing is run.
       </Caption1>
-      {findOnly ? null : own === null ? (
+      {!findOnly && unread && <CouldntLoad what="your skills" error={unread} retry={() => void load()} />}
+      {findOnly || (unread && own === null) ? null : own === null ? (
         <GooSpinner size="small" />
       ) : (
         <div className={st.own} aria-label="Primnox's skills">

@@ -25,6 +25,7 @@ import {
 import { Dialog } from '../Dialog';
 import { GooSpinner, PnxChatMultiple, PnxGlobe, PnxLock } from '@primnox/ui';
 import { api, type Integration } from '../../lib/crs';
+import { CouldntLoad } from '../CouldntLoad';
 import { StatusDot, useSettingsStyles } from './shared';
 import { isComposing } from '../../lib/keys';
 import { IS_REMOTE } from '../../lib/platform';
@@ -140,9 +141,7 @@ export function IntegrationsTab() {
       </Caption1>
 
       {loadError && (
-        <MessageBar intent="error">
-          <MessageBarBody>Couldn't load integrations: {loadError}</MessageBarBody>
-        </MessageBar>
+        <CouldntLoad what="integrations" error={loadError} retry={() => void load()} />
       )}
       {items === null && <GooSpinner size="small" />}
 

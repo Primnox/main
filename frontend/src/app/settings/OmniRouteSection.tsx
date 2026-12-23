@@ -66,6 +66,8 @@ export function OmniRouteSection({ refreshKey, onChanged }: { refreshKey: number
   const s = useSettingsStyles();
   const [status, setStatus] = useState<OmniRouteStatus | null>(null);
   const [probing, setProbing] = useState(true);
+  /** Primnox's own service didn't answer, which says nothing about whether OmniRoute is here. */
+  const [unasked, setUnasked] = useState(false);
   const [active, setActive] = useState('');
   const [hasProfile, setHasProfile] = useState(false);
   const [isActive, setIsActive] = useState(false);
@@ -77,8 +79,10 @@ export function OmniRouteSection({ refreshKey, onChanged }: { refreshKey: number
     setProbing(true);
     try {
       setStatus(await api.omnirouteStatus());
+      setUnasked(false);
     } catch {
       setStatus(null);
+      setUnasked(true);
     } finally {
       setProbing(false);
     }
@@ -129,7 +133,7 @@ export function OmniRouteSection({ refreshKey, onChanged }: { refreshKey: number
         <div className={styles.head}>
           <StatusDot tone={running ? (empty ? 'warn' : 'ok') : 'idle'} />
           <Text weight="semibold">
-            {probing && !status ? 'Looking for it…' : !running ? 'Not installed' : empty ? 'Running, but no providers connected' : 'Running'}
+            {probing && !status ? 'Looking for it…' : unasked ? "Couldn't check. Primnox's background service isn't responding." : !running ? 'Not installed' : empty ? 'Running, but no providers connected' : 'Running'}
           </Text>
           {running && !empty && <Caption1 className={s.sub}>{status!.model_count} models</Caption1>}
           <Caption1 className={mergeClasses(styles.push, s.mono)}>{status?.host ?? ''}</Caption1>
@@ -140,7 +144,7 @@ export function OmniRouteSection({ refreshKey, onChanged }: { refreshKey: number
           )}
         </div>
 
-        {!running && !probing && (
+        {!running && !probing && !unasked && (
           <>
             <Caption1 className={s.lead}>
               OmniRoute fronts hundreds of providers behind one endpoint, so Primnox doesn't carry a provider catalogue of

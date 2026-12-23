@@ -24,6 +24,7 @@ import {
 import { PnxDelete, PnxDownload, PnxRefresh, PnxUpload } from '@primnox/ui';
 import { fileCategory, fileKindLabel, formatBytes, type FileCategory, BusyFill, SkeletonRows, busyButtonClass } from '@primnox/ui';
 import { api, type ArtifactRow, type AssetRow, errorText } from '../../lib/crs';
+import { CouldntLoad } from '../CouldntLoad';
 import { AssetImage, assetLinkProps } from '../../lib/assetUrl';
 import { IS_WEB } from '../../lib/platform';
 import { ArtifactPanel } from '../ArtifactPanel';
@@ -99,6 +100,7 @@ export function LibraryView({ onOpenArtifact }: { onOpenArtifact?: (a: ArtifactR
   const styles = useStyles();
   const [assets, setAssets] = useState<AssetRow[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [unread, setUnread] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [filter, setFilter] = useState<Filter>('All');
   const [query, setQuery] = useState('');
@@ -119,9 +121,11 @@ export function LibraryView({ onOpenArtifact }: { onOpenArtifact?: (a: ArtifactR
       const d = await api.assets();
       setAssets(d.assets ?? []);
       setError(null);
+      setUnread(null);
     } catch (e) {
-      setAssets([]);
-      setError(errorText(e, 'Could not load files.'));
+      // What is on screen already stays there.
+      setAssets((was) => was ?? []);
+      setUnread(errorText(e));
     }
   }, []);
 
@@ -366,6 +370,7 @@ export function LibraryView({ onOpenArtifact }: { onOpenArtifact?: (a: ArtifactR
         <ArtifactsList query={query} onOpen={(a) => setOpenArtifactId(a.id)} onOpenInChat={(a) => onOpenArtifact?.(a)} />
       ) : (
       <>
+      {unread && <CouldntLoad what="your files" error={unread} retry={() => void load()} className={styles.message} />}
       {error && (
         <MessageBar intent="error" layout="multiline" className={styles.message}>
           <MessageBarBody>{error}</MessageBarBody>
@@ -381,7 +386,7 @@ export function LibraryView({ onOpenArtifact }: { onOpenArtifact?: (a: ArtifactR
         <div className={styles.loading}>
           <SkeletonRows rows={5} label="Loading files…" />
         </div>
-      ) : files.length === 0 ? (
+      ) : unread && assets.length === 0 ? null : files.length === 0 ? (
         filter === 'All' ? made(nothing) : nothing
       ) : (
         <DataGrid

@@ -45,6 +45,8 @@ MAX_REPLY_BYTES = 8 * 1024 * 1024
 MAX_FRAME = 16 * 1024 * 1024
 REQUEST_TIMEOUT_S = 300.0
 MAX_TUNNELS_PER_LINK = 12
+# Browsers (tabs) using this PC at once.
+MAX_LINKS = 32
 
 
 def server_url() -> str:
@@ -213,8 +215,12 @@ class Connector:
         if not isinstance(link_id, str):
             return
         if t == "open":
-            if len(self.links) < 32:
+            if len(self.links) < MAX_LINKS:
                 self.links[link_id] = Link(link_id)
+            else:
+                # Said, or the browser waits out its whole time limit for a PC that will never answer.
+                with contextlib.suppress(Exception):
+                    await ws.send(_json({"t": "drop", "link": link_id}))
         elif t == "closed":
             link = self.links.pop(link_id, None)
             if link:

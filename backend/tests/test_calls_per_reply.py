@@ -5,12 +5,16 @@ ran; the rest were dropped without a word. An 84-slide deck took 30 steps, each
 re-sending the whole conversation. Calls that only read now run together."""
 from __future__ import annotations
 
+import threading
+import time
+
 import pytest
 from conftest import run_turn, wait_for_turn
 
 from primnox2.kernel import scheduler
 from primnox2.models import gateway
-from primnox2.tools import registry
+from primnox2.storage import db
+from primnox2.tools import ahead, registry, runtime
 from primnox2.tools.registry import LOW, ToolSpec
 
 RAN: list[str] = []
@@ -83,6 +87,101 @@ def test_the_limit_per_reply_holds(conversation, model, monkeypatch):
     assert wait_for_turn(run_turn(conversation, "read four"), timeout=60) == "completed"
     assert RAN[:2] == ["probe_read:0.md", "probe_read:1.md"]
     assert "Not run: probe_read, probe_read" in seen[1][-1]["content"]
+
+
+class Web:
+    """fetch_url as a page that takes `slow` seconds, and what ran when."""
+    def __init__(self, slow: float):
+        self.slow, self.now, self.most, self.asked = slow, 0, 0, []
+        self.lock = threading.Lock()
+
+    def __call__(self, args, ctx):
+        with self.lock:
+            self.asked.append(args["url"])
+            self.now += 1
+            self.most = max(self.most, self.now)
+        time.sleep(self.slow)
+        with self.lock:
+            self.now -= 1
+        if "broken" in args["url"]:
+            raise ValueError("no such page")
+        return {"status": "success", "summary": args["url"], "output": f"page {args['url']}"}
+
+
+@pytest.fixture
+def web(monkeypatch):
+    page = Web(0.5)
+    monkeypatch.setattr(registry.get("fetch_url"), "handler", page)
+    return page
+
+
+def _page(url):
+    return f'<tool name="fetch_url">\n{{"url": "{url}"}}\n</tool>\n'
+
+
+def test_pages_asked_for_together_are_read_together(conversation, model, web):
+    """Five pages took five waits, one after another."""
+    seen = model("".join(_page(f"https://e.x/{n}") for n in range(5)), "Read.")
+    turn = run_turn(conversation, "read five pages")
+    assert wait_for_turn(turn, timeout=60) == "completed"
+    # The first on the turn's own thread, and four beside it.
+    assert web.most == 5 and sorted(web.asked) == [f"https://e.x/{n}" for n in range(5)]
+    # What the model gets, and what the screen shows, keep the order they were asked in.
+    text = seen[1][-1]["content"]
+    at = [text.index(f"page https://e.x/{n}") for n in range(5)]
+    assert at == sorted(at)
+    rows = db.connect().execute(
+        "SELECT kind, payload FROM events WHERE turn_id=? AND kind IN ('tool.call','tool.result') ORDER BY sequence",
+        (turn,)).fetchall()
+    assert [r[0] for r in rows] == ["tool.call", "tool.result"] * 5
+
+
+def test_a_page_that_fails_costs_only_itself(conversation, model, web):
+    seen = model(_page("https://e.x/1") + _page("https://e.x/broken") + _page("https://e.x/2"), "Read.")
+    assert wait_for_turn(run_turn(conversation, "read three pages"), timeout=60) == "completed"
+    text = seen[1][-1]["content"]
+    assert "page https://e.x/1" in text and "no such page" in text and "page https://e.x/2" in text
+
+
+def test_the_same_page_twice_is_read_once(conversation, model, web):
+    model(_page("https://e.x/1") * 3 + _page("https://e.x/2") * 2, "Read.")
+    assert wait_for_turn(run_turn(conversation, "read"), timeout=60) == "completed"
+    assert sorted(web.asked) == ["https://e.x/1", "https://e.x/2"]
+
+
+def test_only_what_needs_no_question_sets_off_early(monkeypatch, web):
+    ctx = registry.ToolContext()
+    call = {"name": "fetch_url", "arguments": {"url": "https://e.x/1"}}
+    assert ahead.start([{"name": "read_file", "arguments": {"path": "a"}}, {"name": "fetch_url", "arguments": {}},
+                        {"name": "fetch_url", "arguments": "x"}], ctx) is None
+    monkeypatch.setattr(registry.get("fetch_url"), "danger", registry.MEDIUM)
+    assert ahead.start([call], ctx) is None
+    monkeypatch.setattr(registry.get("fetch_url"), "danger", LOW)
+    monkeypatch.setattr(runtime, "_benchmark_refusal", lambda *a: "not here")
+    assert ahead.start([call], ctx) is None
+    assert web.asked == []
+
+
+def test_stopped_while_waiting_nothing_more_is_read(web):
+    stop = threading.Event()
+    ctx = registry.ToolContext(should_cancel=stop.is_set)
+    on = ahead.start([{"name": "fetch_url", "arguments": {"url": f"https://e.x/{n}"}} for n in range(7)], ctx)
+    time.sleep(0.1)
+    stop.set()
+    waiting = [on.take("fetch_url", {"url": f"https://e.x/{n}"}) for n in range(7)]
+    assert [f.result()["status"] for f in waiting] == ["success"] * 4 + ["error"] * 3
+    assert len(web.asked) == 4
+    on.close()
+
+
+def test_searches_go_out_two_at_a_time(monkeypatch):
+    """Engines answer a burst with "No results"."""
+    search = Web(0.1)
+    monkeypatch.setattr(registry.get("web_search"), "handler", lambda a, c: search({"url": a["query"]}, c))
+    on = ahead.start([{"name": "web_search", "arguments": {"query": f"q{n}"}} for n in range(6)], registry.ToolContext())
+    assert [on.take("web_search", {"query": f"q{n}"}).result()["summary"] for n in range(6)] == [f"q{n}" for n in range(6)]
+    assert search.most == 2
+    on.close()
 
 
 def test_batch_rules():

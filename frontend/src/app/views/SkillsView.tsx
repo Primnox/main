@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button, Caption1, DialogActions, DialogBody, DialogContent, DialogSurface, DialogTitle, Input, MessageBar, MessageBarBody, Subtitle1, Switch, Textarea } from '@fluentui/react-components';
 import { GooSpinner, PnxArrowUp, PnxDismiss, PnxEdit, SkeletonRows } from '@primnox/ui';
 import { api, errorText, type Skill, type SkillDetail, type SkillDraft } from '../../lib/crs';
+import { CouldntLoad } from '../CouldntLoad';
 import { Dialog } from '../Dialog';
 import { COLOURS, INK } from '../desk/colours';
 import { DeskArt } from '../desk/DeskArt';
@@ -59,6 +60,7 @@ export function SkillsView({ onTry }: { /** Puts a message in a new chat's box, 
   const [change, setChange] = useState('');
   const [busy, setBusy] = useState<'design' | 'save' | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [unread, setUnread] = useState<string | null>(null);
   const [look, setLook] = useState<SkillDetail | null>(null);
   const [removing, setRemoving] = useState(false);
   const top = useRef<HTMLDivElement>(null);
@@ -68,9 +70,10 @@ export function SkillsView({ onTry }: { /** Puts a message in a new chat's box, 
   const load = useCallback(async () => {
     try {
       setSkills((await api.skills()).all ?? []);
+      setUnread(null);
     } catch (e) {
       setSkills((s) => s ?? []);
-      setError(errorText(e, 'Could not load your skills.'));
+      setUnread(errorText(e));
     }
   }, []);
   useEffect(() => {
@@ -185,6 +188,7 @@ export function SkillsView({ onTry }: { /** Puts a message in a new chat's box, 
     <Page>
       <div ref={top} />
       <PageHeader title="Skills" description="What Primnox knows how to do well. A skill comes in by itself when a message needs it." />
+      {unread && <CouldntLoad what="your skills" error={unread} retry={() => void load()} className="pnx-unread" />}
       {error && (
         <MessageBar intent="error" layout="multiline" style={{ marginBottom: 12 }}>
           <MessageBarBody>{error}</MessageBarBody>

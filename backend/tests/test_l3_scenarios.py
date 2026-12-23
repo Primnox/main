@@ -31,13 +31,16 @@ class TestScenario001MultiTask:
         react = turns.create_conversation("React app")["id"]
         paper = turns.create_conversation("PDF summary")["id"]
 
-        scripted(
+        script = scripted(
             '<tool name="create_workspace">\n'
             '{"kind": "react", "title": "Landing", "files": {"App.jsx": "export default () => <h1>Hi</h1>"}}\n'
             '</tool>',
             "Your React landing page is ready.",
         )
         react_turn = run_turn(react, "build a react landing page")
+        # Both chats read from the one script: the first line is this chat's. The other chat
+        # took it one time in four, and made the page itself.
+        wait_until(lambda: script["n"] >= 1, what="the first reply to begin")
 
         pdf_bytes = b"Quarterly revenue grew by twelve percent."
         asset = assets.ingest_bytes(pdf_bytes, "report.txt", conversation_id=paper)

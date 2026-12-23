@@ -1666,7 +1666,8 @@ def execute(name: str, arguments: dict, ctx: ToolContext) -> dict:
                  conversation_id=ctx.conversation_id, turn_id=ctx.turn_id)
 
     try:
-        result = spec.handler(arguments, ctx)
+        started = ctx.ahead.take(name, arguments) if ctx.ahead else None
+        result = started.result() if started is not None else spec.handler(arguments, ctx)
     except Exception as exc:
         result = {"status": "error", "summary": f"{type(exc).__name__}: {exc}", "output": ""}
 

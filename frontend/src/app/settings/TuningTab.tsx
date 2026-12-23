@@ -22,7 +22,8 @@ import {
 } from '@fluentui/react-components';
 import { Dialog } from '../Dialog';
 import { GooSpinner, PnxRefreshBack } from '@primnox/ui';
-import { api, type Tunable } from '../../lib/crs';
+import { api, errorText, type Tunable } from '../../lib/crs';
+import { CouldntLoad } from '../CouldntLoad';
 import { useSettingsStyles } from './shared';
 
 const GROUPS: Record<string, string> = {
@@ -85,6 +86,7 @@ export function TuningTab() {
   const styles = useStyles();
   const s = useSettingsStyles();
   const [rows, setRows] = useState<Tunable[] | null>(null);
+  const [unread, setUnread] = useState<string | null>(null);
   const [draft, setDraft] = useState<Record<string, number>>({});
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<{ intent: 'success' | 'warning' | 'error'; text: string } | null>(null);
@@ -97,8 +99,9 @@ export function TuningTab() {
       .then((d) => {
         setRows(d.tunables ?? []);
         setDraft({});
+        setUnread(null);
       })
-      .catch(() => setRows([]));
+      .catch((e) => setUnread(errorText(e)));
   }, []);
   useEffect(load, [load]);
 
@@ -190,7 +193,8 @@ export function TuningTab() {
           <MessageBarBody>{note.text}</MessageBarBody>
         </MessageBar>
       )}
-      {rows === null && <GooSpinner size="small" />}
+      {unread && <CouldntLoad what="the numbers" error={unread} retry={load} />}
+      {rows === null && !unread && <GooSpinner size="small" />}
 
       {grouped.map(([prefix, group]) => (
         <section key={prefix} className={styles.group}>

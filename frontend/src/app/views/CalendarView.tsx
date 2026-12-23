@@ -30,6 +30,7 @@ import { useElementWidth } from '../useWidth';
 import { INK } from '../desk/colours';
 import { EmptyState } from '../PageChrome';
 import { api, type CalendarEvent, type CalendarEventInput, errorText } from '../../lib/crs';
+import { CouldntLoad } from '../CouldntLoad';
 import { isComposing } from '../../lib/keys';
 
 const MAX_CHIPS = 3;
@@ -296,9 +297,7 @@ export function CalendarView({ onConnectGoogle }: { onConnectGoogle?: () => void
         </div>
 
         {loadError && (
-          <MessageBar intent="error" className={styles.notice}>
-            <MessageBarBody>Couldn't load the calendar: {loadError}</MessageBarBody>
-          </MessageBar>
+          <CouldntLoad what="your calendar" error={loadError} retry={() => void load()} className={styles.notice} />
         )}
         {google?.error && (
           <MessageBar intent="warning" layout="multiline" className={styles.notice}>
@@ -372,7 +371,7 @@ export function CalendarView({ onConnectGoogle }: { onConnectGoogle?: () => void
             <Button appearance="subtle" icon={<PnxAdd />} onClick={() => setEditing({ event: null, day: selected })} />
           </Tooltip>
         </div>
-        {selectedEvents.length === 0 && (
+        {selectedEvents.length === 0 && !loadError && (
           <div className={styles.nothing}>
             <EmptyState scene="calendar" compact title="Nothing scheduled." action={<Button onClick={() => setEditing({ event: null, day: selected })}>Add an event</Button>} />
           </div>

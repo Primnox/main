@@ -16,6 +16,7 @@ import {
 import { PnxAdd, PnxArrowLeft, PnxCode, PnxEdit, SkeletonRows } from '@primnox/ui';
 import { PnxDocument } from '@primnox/ui';
 import { api, type WorkspaceRow, errorText } from '../../lib/crs';
+import { CouldntLoad } from '../CouldntLoad';
 import { CanvasBlock } from '../CanvasBlock';
 import { EmptyState } from '../PageChrome';
 import { useElementWidth } from '../useWidth';
@@ -279,9 +280,7 @@ export function NotesView({ selectedId, onSelect }: { selectedId: string | null;
           </Button>
         )}
         {error && (
-          <MessageBar intent="error" layout="multiline">
-            <MessageBarBody>Could not load notes: {error}</MessageBarBody>
-          </MessageBar>
+          <CouldntLoad what="your notes" error={error} retry={() => void load()} />
         )}
         {saveError && (
           <MessageBar intent="error" layout="multiline">
@@ -343,7 +342,8 @@ export function NotesView({ selectedId, onSelect }: { selectedId: string | null;
           </>
         ) : (
           docs &&
-          docs.length === 0 && (
+          docs.length === 0 &&
+          !error && (
             /* The same empty state as Files and Projects: icon in its disc,
                title, one line, one secondary action. The header's New note
                is the primary; a second drop here repeated it. */
