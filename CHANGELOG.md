@@ -13,6 +13,8 @@
   a Twilio token or the password in an SSH command went to a hosted model whole, and `DB_PASS=…` half hidden. Passwords,
   keys, private keys, logins inside web addresses and bank account numbers are now found by how they are written, also in
   the first seconds while its model loads.
+- **A commit, a version or a port is no longer taken for a secret.** "What broke in commit 9e2e8c…" reached a hosted model
+  with a hole where the commit was, and so did `cache_key = build_cache_key(…)`, "version 4.2.1.0" and "port 5432".
 - **A long chat answers at once after a restart.** The first message waited while the Privacy Mirror read the whole
   chat again: 41 seconds for 16 turns on a four-core machine. What it knows of a message is now kept beside it, encrypted
   like the chat and deleted with it, so only what is new is read. Chats from before this are read once more.

@@ -111,14 +111,14 @@ class TestStore:
         seen = []
 
         def worker():
-            seen.append(id(store.connect()))
+            seen.append(store.connect())        # kept: the address of one let go is used again
 
         threads = [threading.Thread(target=worker) for _ in range(4)]
         for t in threads:
             t.start()
         for t in threads:
             t.join()
-        assert len(set(seen)) == 4
+        assert len({id(conn) for conn in seen}) == 4
 
     def test_environment_variable_is_honoured(self, tmp_path, monkeypatch, db):
         store.reset_for_tests(None)

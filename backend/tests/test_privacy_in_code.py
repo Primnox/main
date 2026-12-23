@@ -124,3 +124,24 @@ def test_hardly_a_random_password_looks_like_code():
 
 def test_nothing_a_country_doesnt_use_is_an_iban():
     assert [t for t in ("XX82WEST12345698765432", "GB82WEST1234569876543", "AB12CDEF34567890123456") if list(secret_text._ibans(t))] == []
+
+
+SHA = "9e2e8c662248b483b7ffc050fec94dbca3a0aac3"
+ID = "3f2504e0-4f89-41d3-9a0c-0305e82c3301"
+
+
+@pytest.mark.parametrize("text", [
+    f"git checkout {SHA}", f"what broke in commit {SHA}?", f"sha256: {SHA[:32] * 2}", f"request id {ID} failed", f'"trace_id": "{ID}"',
+    "upgrade to version 4.2.1.0", "cache_key = build_cache_key_for_user(user_id)", "sort_key: created_at_newest_first",
+    "password = read_password_from_vault(name)", "postgres on port 5432"])
+def test_a_commit_a_version_and_a_calls_name_are_no_secret(text):
+    """A model asked what broke in a commit needs the commit."""
+    assert hidden(text) == []
+
+
+@pytest.mark.parametrize("text, secret", [
+    (f"password sha256 {SHA[:32] * 2}", SHA[:32] * 2), (f"my token is {SHA}", SHA), (f"session token {ID.replace('-', '')}", ID.replace("-", "")),
+    ("password: correct_horse_battery_staple", "correct_horse_battery_staple"), ("api_key: correct_horse_battery_staple", "correct_horse_battery_staple"),
+    ("signing_key = correct_horse_battery_staple", "correct_horse_battery_staple"), ("server at 104.21.16.9", "104.21.16.9")])
+def test_but_a_secret_that_looks_like_one_is(text, secret):
+    assert any(secret in h for h in hidden(text)), hidden(text)

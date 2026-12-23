@@ -1086,7 +1086,7 @@ def unread(texts: "list[str]") -> int:
 # How details are found: the model and the rules around it. What is kept of a message
 # (privacy/kept.py) goes by it, so a change to the rules is a new name here, and everything
 # is read again once. tests/test_privacy_kept.py fails until that is done.
-RULES = "2026-12-23c"
+RULES = "2026-12-23d"
 # What was found in earlier messages before this start of Primnox, by hash.
 _from_before: "OrderedDict[bytes, list[dict]]" = OrderedDict()
 
