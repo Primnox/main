@@ -28,6 +28,35 @@ def test_a_name_with_its_ending_stuck_on():
     assert found("Rameshgaru vachcharu") == ["Rameshgaru"]
 
 
+def test_telugu_kannada_malayalam_and_punjabi():
+    assert found("నిన్న సురేష్ ఫోన్ చేశాడు") == ["సురేష్"]
+    assert found("ನಿನ್ನೆ ಸುರೇಶ್ ಬಂದರು") == ["ಸುರೇಶ್"]
+    assert found("ഇന്നലെ സുരേഷ് വന്നു") == ["സുരേഷ്"]
+    assert found("ਕੱਲ੍ਹ ਸੁਰੇਸ਼ ਆਇਆ ਸੀ") == ["ਸੁਰੇਸ਼"]
+
+
+def test_what_is_said_of_a_name_is_joined_to_it():
+    for text in ("సురేష్\u200cకి చెప్పు", "രാഹുലിന്റെ വീട്", "ரமேஷுக்கு சொல்", "রাহুলকে বলো", "राहुलने सांगितले", "ಸುರೇಶನಿಗೆ ಹೇಳು"):
+        assert found(text) == [text.split(" ")[0]], text
+
+
+def test_and_a_word_that_ends_like_one_is_a_word():
+    for text in ("ಅವನಿಗೆ ಹೇಳು", "సంజీవని మొక్క", "அரசு உத்தரவை", "ಇಂದು ಶಾಂತಿ ಬೇಕು", "ప్రేమ శాంతి స్నేహం", "സ്നേഹ ശാന്തി", "संजीवनी बूटी"):
+        assert found(text) == [], text
+
+
+def test_somebody_everybody_knows_can_be_asked_about():
+    """"Who is §FIRSTNAME_1§?" has no answer. Only the full name, and one hardly anybody else has."""
+    for text in ("विराट कोहली कौन है?", "విరాట్ కోహ్లీ ఎవరు?", "ನರೇಂದ್ರ ಮೋದಿ ಯಾರು?", "भगवान कृष्ण की कथा", "मोदी ने क्या कहा?"):
+        assert found(text) == [], text
+    assert found("विराट कोहली कौन है? विराट कहाँ रहता है?") == [], "nor when his first name is said again"
+
+
+def test_but_not_somebody_who_shares_half_the_name():
+    assert found("अमित मोदी का फ़ोन आया") == ["अमित", "मोदी"]
+    assert found("విరాట్ నిన్న వచ్చాడు") == ["విరాట్"]
+
+
 def test_towns():
     assert [(label) for _, _, label in indian_names.find("Lucknow se Jaipur")] == ["CITY", "CITY"]
     assert found("मैं लखनऊ में हूँ") == ["लखनऊ"]
@@ -61,9 +90,9 @@ def test_a_name_and_its_surname_go_together_after_my_name_is():
 
 def test_the_list_holds_no_word_everybody_uses():
     lists = json.loads(indian_names.FILE.read_text(encoding="utf-8"))
-    known = set(lists["names"]) | set(lists["towns"])
+    known = set(lists["names"].split()) | set(lists["towns"].split())
     assert not known & set("करना काम भारत सरकार राज्य विकास पूजा राम नगर Date Mall Oak Forum Merchant Krishna Rama Gandhi Kota Nagar".split())
-    assert len(lists["names"]) > 1500 and len(lists["towns"]) > 400
+    assert len(lists["names"].split()) > 50_000 and len(lists["towns"].split()) > 400
 
 
 def test_a_missing_list_is_not_a_failure(monkeypatch, tmp_path):

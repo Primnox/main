@@ -17,12 +17,19 @@ phone number, but `Priya §LASTNAME_1§` is a leaked name. The strict count (any
 character in clear) is given too. Every case is also round-tripped, and the
 stream rehydrator is fed each reply in 25 different chunkings.
 
-**After the fixes below (2026-12-23): 19 of 633 leak, 31 by the strict count.** Proposals 1 to 3 are done, and part of
+**After the fixes below (2026-12-23): 18 of 633 leak, 30 by the strict count.** Proposals 1 to 3 are done, and part of
 5: `privacy/id_text.py` (phones and IDs), `secret_text.py` (passwords and keys), `plain_text.py` (unseen characters, other
 digits), `name_lists.py` (the rest of a list of people), `indian_names.py` (names and towns by their spelling, from an open list and none
 taken from these cases), `address_text.py` (Indian addresses), `code_words.py` (code), and in `mirror.py` a ragged span goes out
 to its word and a name said twice in one sentence is shown to the model once. Patterns only: 307. What is left:
-romanised sentences (3 of 29), endings on a name (4 of 25), names in Indian scripts (3 of 18). Checked at the same time: of 3,675 finds in 1,320 texts of `scripts/privacy_model` none was lost, and 96 pieces of
+romanised sentences (3 of 29), endings on a name (4 of 25), names in Indian scripts (2 of 18).
+
+**Indian scripts, measured apart** (the cases above have few): Naamapadam's hand-checked test sentences, news in nine
+languages, none of it used to make the list. Of the words marked as part of a person's name, `indian_names.py` hides 62% in
+Hindi, 59% in Punjabi, 52% in Marathi, Gujarati and Telugu, 51% in Kannada and Malayalam, 47% in Bengali and 42% in Tamil.
+What it leaves is mostly on purpose (the prime minister, gods, initials). Of other words it hides 1 in 138 (Telugu) to 1 in
+630 (Kannada), most of them names the test left unmarked. In 60 plain sentences a language, each with a common first
+name, the model alone let 60 through in Telugu, Kannada, Malayalam and Punjabi; with the list 18, 3, 3 and 3. Checked at the same time: of 3,675 finds in 1,320 texts of `scripts/privacy_model` none was lost, and 96 pieces of
 source code got 8 more. The rest of this page is as it was before.
 
 The script is no longer in the tree: `git show 5da924e5:scripts/pii_redteam.py`, with `pii_edge_cases.py` beside it.

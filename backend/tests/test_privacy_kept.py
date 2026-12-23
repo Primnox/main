@@ -232,4 +232,4 @@ def _rules_now() -> str:
 def test_the_rules_have_a_new_name_when_they_change():
     """How details are found changed. If that can change WHAT is found, give mirror.RULES a new name, so that what was
     kept is read again. Either way put the number this test shows below. Comment lines don't count."""
-    assert (mirror.RULES, _rules_now()) == ("2026-12-23d", "29dd77168eb2")
+    assert (mirror.RULES, _rules_now()) == ("2026-12-23e", "06bd863c327c")
