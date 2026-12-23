@@ -22,7 +22,7 @@ from datetime import date, datetime, timedelta
 
 from ..ids import new_id
 from ..storage import db
-from . import doing, rules
+from . import doing, links, rules
 
 log = logging.getLogger("primnox2.agenda")
 
@@ -398,6 +398,16 @@ def delete(event_id: str, *, all: bool = False) -> dict:
     return event
 
 
+def _said_in(events: list[dict], query: str | None) -> list[dict]:
+    """Those with every word of the query, in any order and spelling of the joins: "stress lab report" finds
+    "Submit stress-lab report"."""
+    words = re.findall(r"[a-z0-9]+", (query or "").lower())
+    if not words:
+        return events
+    has = lambda e: set(re.findall(r"[a-z0-9]+", f"{e['title']} {e['location'] or ''} {e['notes'] or ''}".lower()))
+    return [e for e in events if has(e).issuperset(words)]
+
+
 def in_range(start: datetime, end: datetime, query: str | None = None) -> list[dict]:
     begin, finish = _ms(start), _ms(end)
     events: list[dict] = []
@@ -418,13 +428,7 @@ def in_range(start: datetime, end: datetime, query: str | None = None) -> list[d
             if at + length > begin:
                 events.append(one)
     if query:
-        # Every word of the query, in any order and spelling of the joins:
-        # "stress lab report" finds "Submit stress-lab report".
-        words = re.findall(r"[a-z0-9]+", query.lower())
-        def has_all(e: dict) -> bool:
-            text = set(re.findall(r"[a-z0-9]+", f"{e['title']} {e['location'] or ''} {e['notes'] or ''}".lower()))
-            return all(w in text for w in words)
-        events = [e for e in events if has_all(e)]
+        events = _said_in(events, query)
         # A daily event found by name is one event to talk about, not the 365 of the coming year: its next one.
         if finish - begin < 60 * rules.DAY:
             return sorted(events, key=lambda e: _sort_key(e["start"]))
@@ -472,8 +476,10 @@ def combined(start: datetime, end: datetime, query: str | None = None) -> dict:
             events += google.calendar_events(start, end, query)
         except IntegrationError as exc:
             google_state["error"] = str(exc)
+    # A calendar connected both ways would say everything twice; that is the person's to see and undo.
+    events += _said_in(links.between(start, end), query)
     events.sort(key=lambda e: (_sort_key(e["start"]), e["title"]))
-    return {"events": events, "google": google_state}
+    return {"events": events, "google": google_state, "links": links.all_()}
 
 
 def _sort_key(value: str) -> float:

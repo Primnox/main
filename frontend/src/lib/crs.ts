@@ -1124,7 +1124,8 @@ export type Integration = {
 /** An event from GET /calendar/events. All-day `end` is the LAST day, inclusive. */
 export type CalendarEvent = {
   id: string;
-  source: 'local' | 'google';
+  /** 'link': one of the person's other calendars (OtherCalendars.tsx). Only 'local' can be changed here. */
+  source: 'local' | 'google' | 'link';
   calendar: string | null;
   color?: string | null;
   title: string;
@@ -1142,6 +1143,8 @@ export type CalendarEvent = {
   /** What Primnox does by itself then. */
   ask?: string | null;
 };
+/** One read by its link; `host` is null for one read from a file. The link itself never comes back. */
+export type CalendarLink = { id: string; name: string; host: string | null; error: string | null; fetched_at: number };
 export type Repeat = 'daily' | 'weekdays' | 'weekly' | 'fortnightly' | 'monthly' | 'yearly';
 /** One to show now. `for` is the start it is about: a class is settled for this Tuesday, not for every one. */
 export type EventReminder = CalendarEvent & { for: number };
@@ -1420,7 +1423,7 @@ export const api = {
       body: JSON.stringify({ client_id: clientId, client_secret: clientSecret }),
     }).then(json),
 
-  calendarEvents: (start: Date, end: Date): Promise<{ events: CalendarEvent[]; google: { connected: boolean; error?: string } }> =>
+  calendarEvents: (start: Date, end: Date): Promise<{ events: CalendarEvent[]; google: { connected: boolean; error?: string }; links?: CalendarLink[] }> =>
     fetch(`${API}/calendar/events?start=${encodeURIComponent(localIso(start))}&end=${encodeURIComponent(localIso(end))}`).then(json),
   createEvent: (event: CalendarEventInput): Promise<CalendarEvent> =>
     fetch(`${API}/calendar/events`, {
@@ -1432,6 +1435,9 @@ export const api = {
     }).then(json),
   deleteEvent: (id: string, all = false): Promise<CalendarEvent> =>
     fetch(`${API}/calendar/events/${encodeURIComponent(id)}${all ? '?all=true' : ''}`, { method: 'DELETE' }).then(json),
+  addCalendar: (from: { url: string } | { text: string; name: string }): Promise<CalendarLink> =>
+    fetch(`${API}/calendar/links`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(from) }).then(json),
+  removeCalendar: (id: string): Promise<{ removed: boolean }> => fetch(`${API}/calendar/links/${encodeURIComponent(id)}`, { method: 'DELETE' }).then(json),
   /** What to say now, and when the next one is (this computer's clock, ms). */
   reminders: (): Promise<{ now: number; next: number | null; due: EventReminder[]; ready?: TaskReady[] }> => fetch(`${API}/calendar/reminders`).then(json),
   settleReminder: (r: EventReminder, snooze?: number): Promise<{ settled: boolean }> =>

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Your Google, Outlook or Apple calendar, by its link.** Seeing Google's events took a client id and secret from its
+  developer console. Now you paste the private link any calendar gives out, or choose an `.ics` file, and its events show
+  beside Primnox's, to you and to the model, read-only. The link is kept as a key is, and never shown again
+  (`agenda/links.py`, `agenda/ics.py`).
 - **"Every morning at 8, tell me the news."** A chat can have Primnox do something later, once or again and again. It shows
   what and when, and schedules it when you say yes; it runs in that chat, and a card says **Ready**. It is an event in the
   calendar, so it is moved, skipped and stopped like one, and can be started there. It runs while Primnox is open, once if

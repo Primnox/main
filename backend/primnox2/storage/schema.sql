@@ -1172,3 +1172,15 @@ CREATE TABLE IF NOT EXISTS calendar_asks (
     turn_id         TEXT,                         -- its request, and whether the person was told how it went
     told            TEXT
 );
+
+-- Calendars kept elsewhere, by their link (agenda/links.py). The link itself is a key and lives in the keyring;
+-- `host` is null for one read once from a file.
+CREATE TABLE IF NOT EXISTS calendar_links (
+    id         TEXT    PRIMARY KEY,
+    name       TEXT    NOT NULL,
+    host       TEXT,
+    body       TEXT    NOT NULL,
+    fetched_at INTEGER NOT NULL,
+    error      TEXT,
+    created_at INTEGER NOT NULL
+);

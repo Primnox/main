@@ -130,7 +130,9 @@ repeat; a reminder pops up 10 minutes before, on this PC, while Primnox is
 open: change it in the event, or switch all off in General; Primnox can also
 do something by itself at a time, once or every day: say "every morning at 8,
 tell me the news" in a chat, or fill "Let Primnox do something then" in an
-event; it runs while Primnox is open), Lessons
+event; it runs while Primnox is open; Google, Outlook and Apple calendars show
+too, read-only: press "Show that calendar here" and paste the calendar's private
+link), Lessons
 (step-by-step lessons that open from a chat).
 
 ## Settings

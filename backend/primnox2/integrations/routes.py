@@ -14,9 +14,10 @@ import html
 import webbrowser
 
 from fastapi import APIRouter, HTTPException, Request
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import HTMLResponse
 
-from ..agenda import doing, service as agenda
+from ..agenda import doing, links, service as agenda
 from ..request_body import json_object
 from ..workspaces import service as workspaces
 from . import catalog, google
@@ -139,6 +140,8 @@ async def update_event(event_id: str, request: Request) -> dict:
     body = await json_object(request)
     if event_id.startswith("google:"):
         _fail(IntegrationError("Google Calendar events are read-only in Primnox."), 403)
+    if event_id.startswith("link:"):
+        _fail(IntegrationError("Primnox only reads that calendar. Change the event where you keep it."), 403)
     try:
         return agenda.update(event_id, all=bool(body.get("all")), **{k: body.get(k) for k in (
             "title", "start", "end", "all_day", "location", "notes", "remind_minutes", "repeat", "repeat_until", "ask")})
@@ -155,6 +158,24 @@ def delete_event(event_id: str, all: bool = False) -> dict:
     except agenda.EventError as exc:
         _gone(exc)
         _fail(exc, 404)
+
+
+@router.post("/calendar/links")
+async def add_calendar(request: Request) -> dict:
+    """Another calendar, by its link ({"url"}) or from a file ({"text"})."""
+    body = await json_object(request)
+    try:
+        return await run_in_threadpool(links.add, str(body.get("url") or ""), text=str(body.get("text") or ""),
+                                       name=str(body.get("name") or ""))
+    except (links.LinkError, NoKeyring) as exc:
+        _fail(exc)
+
+
+@router.delete("/calendar/links/{link_id}")
+def remove_calendar(link_id: str) -> dict:
+    if not links.remove(link_id):
+        raise HTTPException(status_code=404, detail="That calendar was already removed.")
+    return {"removed": True}
 
 
 @router.get("/calendar/reminders")

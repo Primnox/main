@@ -16,7 +16,17 @@ Add events yourself, or say it in a chat:
 Put the dentist in on Friday at 4, and remind me what else is on that day.
 ```
 
-If Google is [connected](integrations.html), its events show beside Primnox's and Primnox knows about them. It can't change them. Deleting an event asks first, if you have [set Primnox to ask](settings.html#advanced).
+Deleting an event asks first, if you have [set Primnox to ask](settings.html#advanced).
+
+### Your Google, Outlook or Apple calendar
+
+Press **Show that calendar here** above the month, and paste the calendar's private link. The dialog says where to find it in each. Its events show in lavender beside Primnox's, and Primnox knows about them: "am I free on Thursday?" counts both. It only reads them, and can't change anything there.
+
+Primnox looks again whenever you open the calendar and half an hour has passed. Without the network, it shows what it read last. A calendar file (`.ics`), such as a school's timetable, works too, as it was that day.
+
+:::note
+The link is like a password: anyone who has it can read that calendar. Primnox keeps it with your keys, sends it only to the calendar's own address, and never shows it again. **Remove** forgets it.
+:::
 
 ### Reminders
 
@@ -30,7 +40,7 @@ Dentist on Friday at 4. Remind me an hour before, it's across town.
 An all-day event is said at nine that morning. **Remind me**, in an event, changes when, or turns it off for that one.
 
 :::note
-Reminders show on this computer, while Primnox is open. One that passes while it is closed shows when you next open it, up to twelve hours later. They don't reach your phone, and Google's own events are left to Google.
+Reminders show on this computer, while Primnox is open. One that passes while it is closed shows when you next open it, up to twelve hours later. They don't reach your phone, and events from your other calendars are left to those calendars.
 :::
 
 ### Events that come again

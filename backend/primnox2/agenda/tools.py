@@ -24,7 +24,8 @@ def _fmt(event: dict, *, full: bool = False) -> str:
         start, end = service.parse(event["start"]), service.parse(event["end"])
         same_day = start.date() == end.date()
         when = f"{start.strftime('%a %d %b %H:%M')}–{end.strftime('%H:%M') if same_day else end.strftime('%a %d %b %H:%M')}"
-    source = "Primnox" if event["source"] == "local" else f"Google · {event.get('calendar')}, read-only"
+    source = "Primnox" if event["source"] == "local" else (
+        f"{'Google · ' if event['source'] == 'google' else ''}{event.get('calendar')}, read-only")
     extra = "".join(f"\n    {k}: {event[k]}" for k in ("location", "notes") if event.get(k))
     said = rules.describe(event, full=full) if event["source"] == "local" else ""
     also = (f"\n    {said}" if said else "") + (f"\n    Primnox does this then: {event['ask']}" if event.get("ask") else "")
@@ -63,7 +64,9 @@ def _events(args: dict, ctx: ToolContext) -> dict:
     if google.get("error"):
         lines.append(f"Google Calendar couldn't be read: {google['error']}")
     elif not google.get("connected"):
-        lines.append("(Google Calendar isn't connected; only Primnox's own calendar is shown.)")
+        if not result["links"]:
+            lines.append("(No other calendar is connected; only Primnox's own is shown.)")
+    lines += [f"{one['name']} may be out of date: {one['error']}" for one in result["links"] if one["error"]]
     events = result["events"]
     lines += [_fmt(e) for e in events] or ["No events."]
     return {"status": "success", "summary": f"{len(events)} events", "output": "\n".join(lines)}
@@ -71,7 +74,7 @@ def _events(args: dict, ctx: ToolContext) -> dict:
 
 register(ToolSpec(
     name="calendar_events", danger=LOW, handler=_events,
-    description="List calendar events in a date range — Primnox's calendar, plus Google Calendar if connected. "
+    description="List calendar events in a date range — Primnox's calendar, and the user's others if connected. "
                 "Also tells you today's date and time.",
     parameters={
         "from": {"type": "string", "required": False, "description": "ISO date or date-time; default today."},
@@ -248,6 +251,9 @@ def _read_only(event_id: str) -> dict | None:
         return {"status": "error", "summary": "Google events are read-only here",
                 "output": "That event is in Google Calendar, which Primnox can read but not change. Tell the user to "
                           "change it in Google Calendar."}
+    if str(event_id).startswith("link:"):
+        return {"status": "error", "summary": "that calendar is read-only here",
+                "output": "That event is in a calendar Primnox only reads. Tell the user to change it where they keep it."}
     return None
 
 

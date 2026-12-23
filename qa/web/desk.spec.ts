@@ -245,3 +245,21 @@ test('in Code, a first request needs no folder: the project gets one, named from
   const { sessions } = await (await request.get('http://127.0.0.1:4199/code/sessions')).json();
   expect(sessions.map((s: { folder: string }) => s.folder.split(/[\\/]/).slice(-2).join('/'))).toContain('Primnox projects/मेरी दुकान का पेज बनाओ');
 });
+
+test('a reminder pops up by itself, over whatever is open, and OK is the end of it', async ({ page: p, request }) => {
+  await open(p);
+  // Ten minutes and a few seconds off, so its reminder is due in those seconds.
+  const made = await request.post('http://127.0.0.1:4199/calendar/events', { data: { title: 'Dentist', start: new Date(Date.now() + 604_000).toISOString(), location: 'MG Road' } });
+  expect(made.ok()).toBe(true);
+  const card = p.getByRole('article', { name: 'Reminder: Dentist' });
+  await expect(card).toHaveCount(0);
+  await expect(card).toBeVisible({ timeout: 25_000 });
+  await expect(card).toContainText('In 10 minutes');
+  await snap(p, 'reminder');
+  await card.getByRole('button', { name: 'OK' }).click();
+  await expect(card).toHaveCount(0);
+  const left = await (await request.get('http://127.0.0.1:4199/calendar/reminders')).json();
+  expect(left.due).toEqual([]);
+  const { id } = await made.json();
+  await request.delete(`http://127.0.0.1:4199/calendar/events/${id}`);
+});

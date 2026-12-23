@@ -31,7 +31,8 @@ import { GooSpinner, PnxAdd, PnxCalendar, PnxChevronLeft, PnxChevronRight, PnxLo
 import { useElementWidth } from '../useWidth';
 import { INK } from '../desk/colours';
 import { EmptyState } from '../PageChrome';
-import { api, type CalendarEvent, type CalendarEventInput, type Repeat, errorText } from '../../lib/crs';
+import { OtherCalendars } from '../OtherCalendars';
+import { api, type CalendarEvent, type CalendarLink, type CalendarEventInput, type Repeat, errorText } from '../../lib/crs';
 import { CouldntLoad } from '../CouldntLoad';
 import { isComposing } from '../../lib/keys';
 
@@ -176,6 +177,7 @@ const useStyles = makeStyles({
     color: INK,
     ':hover': { backgroundColor: '#EBBB78' },
   },
+  itemNextOther: { backgroundColor: '#8E95E1', ':hover': { backgroundColor: '#A5AAEA' } },
   itemNextAsk: { backgroundColor: '#3FB8AE', ':hover': { backgroundColor: '#5CCBC1' } },
   itemAsk: { fontSize: '15px', lineHeight: '20px', display: '-webkit-box', WebkitBoxOrient: 'vertical', WebkitLineClamp: 3, overflow: 'hidden', overflowWrap: 'anywhere' },
   itemOver: { opacity: 0.6 },
@@ -259,8 +261,8 @@ export function soon(start: number, now: number): string {
   return rest < 5 ? `In ${hours} ${hours === 1 ? 'hour' : 'hours'}` : `In ${hours} hr ${rest} min`;
 }
 
-/* The calendar: Primnox's own events, and Google Calendar's beside them when
- * Google is connected.
+/* The calendar: Primnox's own events, and beside them the person's other calendars: by the link each gives out
+ * (OtherCalendars.tsx), or Google's when it is connected.
  *
  * Primnox events are the user's to edit here and the model's to add through
  * the calendar tools — the same store, so something scheduled in a chat is on
@@ -280,6 +282,8 @@ export function CalendarView({ onConnectGoogle }: { onConnectGoogle?: () => void
   const [selected, setSelected] = useState<Date>(today);
   const [events, setEvents] = useState<CalendarEvent[] | null>(null);
   const [google, setGoogle] = useState<{ connected: boolean; error?: string } | null>(null);
+  const [links, setLinks] = useState<CalendarLink[]>([]);
+  const [adding, setAdding] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [editing, setEditing] = useState<{ event: CalendarEvent | null; day: Date } | null>(null);
 
@@ -293,6 +297,7 @@ export function CalendarView({ onConnectGoogle }: { onConnectGoogle?: () => void
       const d = await api.calendarEvents(gridStart, addDays(gridStart, 42));
       setEvents(d.events ?? []);
       setGoogle(d.google ?? null);
+      setLinks(d.links ?? []);
       setLoadError(null);
     } catch (e) {
       setEvents((prev) => prev ?? []);
@@ -364,12 +369,18 @@ export function CalendarView({ onConnectGoogle }: { onConnectGoogle?: () => void
             <MessageBarBody>Google Calendar couldn't be read, so only Primnox events are shown. {google.error}</MessageBarBody>
           </MessageBar>
         )}
-        {google && !google.connected && (
+        {links.some((l) => l.error) && (
+          <MessageBar intent="warning" layout="multiline" className={styles.notice}>
+            <MessageBarBody>{links.filter((l) => l.error).map((l) => `${l.name} may be out of date. ${l.error}`).join(' ')}</MessageBarBody>
+          </MessageBar>
+        )}
+        {google && (
           <Caption1 className={styles.hint}>
-            Showing Primnox's calendar. Events you or Primnox add in a chat appear here.{' '}
-            {onConnectGoogle && <Link onClick={onConnectGoogle}>Connect Google Calendar</Link>}
+            {links.length === 0 && !google.connected ? 'Use Google, Outlook or Apple? ' : `Also showing ${[...(google.connected ? ['Google'] : []), ...links.map((l) => l.name)].join(', ')}. `}
+            <Link onClick={() => setAdding(true)}>{links.length === 0 && !google.connected ? 'Show that calendar here' : 'Your other calendars'}</Link>
           </Caption1>
         )}
+        {adding && <OtherCalendars links={links} onChanged={() => void load()} onClose={() => setAdding(false)} onConnectGoogle={google?.connected ? undefined : onConnectGoogle} />}
 
         <div className={styles.grid}>
           {dow.map((d) => (
@@ -399,7 +410,7 @@ export function CalendarView({ onConnectGoogle }: { onConnectGoogle?: () => void
                   <button
                     key={e.id}
                     type="button"
-                    className={mergeClasses(styles.chip, list.length === 1 && !stacked && !daily(e) && styles.chipAlone, e.source === 'google' && styles.chipGoogle, !!e.ask && styles.chipAsk, daily(e) && styles.chipDaily, daily(e) && !!e.ask && styles.chipDailyAsk)}
+                    className={mergeClasses(styles.chip, list.length === 1 && !stacked && !daily(e) && styles.chipAlone, e.source !== 'local' && styles.chipGoogle, !!e.ask && styles.chipAsk, daily(e) && styles.chipDaily, daily(e) && !!e.ask && styles.chipDailyAsk)}
                     title={`${e.title} · ${describeWhen(e)}`}
                     onClick={(ev) => {
                       ev.stopPropagation();
@@ -442,7 +453,7 @@ export function CalendarView({ onConnectGoogle }: { onConnectGoogle?: () => void
             <button
               key={e.id}
               type="button"
-              className={mergeClasses(styles.item, next && styles.itemNext, next && !!e.ask && styles.itemNextAsk, end <= now && styles.itemOver)}
+              className={mergeClasses(styles.item, next && styles.itemNext, next && e.source !== 'local' && styles.itemNextOther, next && !!e.ask && styles.itemNextAsk, end <= now && styles.itemOver)}
               onClick={() => setEditing({ event: e, day: selected })}
             >
               <span className={mergeClasses(styles.itemTime, next && styles.itemTimeNext)}>{e.all_day ? 'All day' : timeFmt.format(parseWhen(e.start))}</span>
@@ -452,7 +463,7 @@ export function CalendarView({ onConnectGoogle }: { onConnectGoogle?: () => void
                 {[
                   end <= now ? 'Done' : next ? soon(start, now) : '',
                   end <= now && !e.all_day ? '' : e.all_day ? (dateKey(parseWhen(e.start)) === dateKey(parseWhen(e.end)) ? '' : describeWhen(e)) : e.ask ? '' : `Until ${timeFmt.format(parseWhen(e.end))}`,
-                  e.source === 'google' ? `Google, ${e.calendar}` : '',
+                  e.source === 'google' ? `Google, ${e.calendar}` : e.source === 'link' ? e.calendar : '',
                   e.repeat ? REPEATS.find(([r]) => r === e.repeat)?.[1] : '',
                 ].filter(Boolean).join(' · ')}
               </span>
@@ -520,7 +531,8 @@ function EventDialog({
   const [discarding, setDiscarding] = useState(false);
   const requestClose = () => (fields !== initialFields.current && !busy ? setDiscarding(true) : onClose());
 
-  if (event?.source === 'google') {
+  if (event && event.source !== 'local') {
+    const google = event.source === 'google';
     return (
       <Dialog open onOpenChange={(_, d) => !d.open && onClose()}>
         <DialogSurface>
@@ -529,7 +541,7 @@ function EventDialog({
             <DialogContent className={styles.readOnly}>
               <Body1>{describeWhen(event)}{event.all_day ? '' : ` · ${shortDayFmt.format(parseWhen(event.start))}`}</Body1>
               <Caption1 className={styles.itemMeta}>
-                <PnxCalendar fontSize={14} /> Google Calendar · {event.calendar}
+                <PnxCalendar fontSize={14} /> {google ? `Google Calendar · ${event.calendar}` : event.calendar}
               </Caption1>
               {event.location && (
                 <Caption1 className={styles.itemMeta}>
@@ -537,12 +549,12 @@ function EventDialog({
                 </Caption1>
               )}
               {event.notes && <Body1 className={styles.notes}>{event.notes}</Body1>}
-              <Caption1 className={styles.empty}>Primnox can read Google Calendar but not change it.</Caption1>
+              <Caption1 className={styles.empty}>{google ? 'Primnox can read Google Calendar but not change it.' : 'Primnox only reads this calendar. Change the event where you keep it.'}</Caption1>
             </DialogContent>
             <DialogActions>
               {event.url && (
                 <Link href={event.url} target="_blank" rel="noreferrer">
-                  <PnxOpen fontSize={14} /> Open in Google Calendar
+                  <PnxOpen fontSize={14} /> {google ? 'Open in Google Calendar' : 'Open its page'}
                 </Link>
               )}
               <Button appearance="primary" onClick={onClose}>
