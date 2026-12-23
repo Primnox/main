@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { makeStyles, mergeClasses } from '@fluentui/react-components';
-import { STUDY_FONT, STUDY_MONO, StudyChoices, StudyFigure, figureHeight, studyVar as v, type StudyLesson } from '@primnox/ui';
+import { makeStyles, mergeClasses, Tooltip } from '@fluentui/react-components';
+import { PnxSpeaker16, STUDY_FONT, STUDY_MONO, StudyChoices, StudyFigure, figureHeight, studyVar as v, type StudyLesson, type StudyVoice } from '@primnox/ui';
 import { api, errorText, type LessonStory } from '../../../lib/crs';
 import { AllowMore } from '../../settings/SpendSection';
 import { StatusCard } from './StudyCards';
@@ -22,8 +22,15 @@ const useStyles = makeStyles({
     borderRadius: '16px', boxShadow: v('cardShadow'), fontFamily: STUDY_FONT, color: v('text'),
   },
   head: { minHeight: '52px', boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'space-between', columnGap: '12px', padding: '8px 16px', borderBottom: `1px solid ${v('rule')}` },
-  title: { fontWeight: 600, fontSize: '14px', overflowWrap: 'anywhere' },
+  title: { flex: 1, minWidth: 0, fontWeight: 600, fontSize: '14px', overflowWrap: 'anywhere' },
   count: { fontFamily: STUDY_MONO, fontWeight: 500, fontSize: '12px', color: v('text3'), whiteSpace: 'nowrap' },
+  voice: {
+    width: '28px', height: '28px', flex: 'none', display: 'grid', placeItems: 'center', borderRadius: '8px', border: 0, padding: 0,
+    backgroundColor: 'transparent', color: v('text3'), cursor: 'pointer',
+    ':hover': { backgroundColor: v('raised'), color: v('text') },
+    ':focus-visible': { outline: `2px solid ${v('brand')}`, outlineOffset: '1px' },
+  },
+  voiceOn: { backgroundColor: v('brandChip'), color: v('brandText'), ':hover': { backgroundColor: v('brandChip'), color: v('brandText') } },
   body: { padding: '4px 20px 16px' },
   scene: { margin: '4px 0 0', fontSize: '17px', lineHeight: '28px', overflowWrap: 'anywhere' },
   small: { margin: '4px 0 0', fontSize: '12px', lineHeight: '18px', color: v('text3') },
@@ -54,7 +61,50 @@ const useStyles = makeStyles({
   label: { fontSize: '13px', color: v('text2') },
 });
 
-export function StudyStory({ lessonId, lesson, step, answers, onStep, onAnswer }: {
+/* Reads the story aloud, a scene after the other, and stops at a question
+ * until it is answered (or passed over with Next). Switched on for lessons, it
+ * waits here for a press: a story that starts talking by itself is a fright. */
+function ReadStory({ voice, at, scene, question, verdict, last, onNext }: {
+  voice: StudyVoice;
+  at: number;
+  scene: string;
+  question: string | null;
+  /* What came of the answer; null while it is open. */
+  verdict: string | null;
+  last: boolean;
+  onNext: () => void;
+}) {
+  const s = useStyles();
+  const [started, setStarted] = useState(false);
+  const [read, setRead] = useState<{ at: number; lines: string[] }>({ at: -1, lines: [] });
+  const heard = read.at === at ? read.lines : [];
+  const live = started && voice.on;
+  const [line, text]: [string, string] = !live || voice.hold ? ['', '']
+    : !heard.includes('scene') ? ['scene', scene]
+      : question && !verdict ? (heard.includes('question') ? ['', ''] : ['question', question])
+        : verdict && heard.includes('question') && !heard.includes('verdict') ? ['verdict', verdict] : ['on', ''];
+  const now = useRef({ say: voice.say, onNext });
+  now.current = { say: voice.say, onNext };
+  useEffect(() => {
+    if (!line) return;
+    if (line === 'on') {
+      // The breath between two scenes.
+      const timer = window.setTimeout(() => (last ? setStarted(false) : now.current.onNext()), 600);
+      return () => window.clearTimeout(timer);
+    }
+    return now.current.say(text, () => setRead((r) => ({ at, lines: [...(r.at === at ? r.lines : []), line] })));
+  }, [line, text, last, at]);
+  return (
+    <Tooltip content={live ? 'Stop reading aloud' : 'Read the story aloud, with the voice on this computer'} relationship="description" withArrow>
+      <button type="button" className={mergeClasses(s.voice, live && s.voiceOn)} aria-label="Read aloud" aria-pressed={live}
+        onClick={() => { voice.onToggle(!live); setStarted(!live); setRead({ at: -1, lines: [] }); }}>
+        <PnxSpeaker16 />
+      </button>
+    </Tooltip>
+  );
+}
+
+export function StudyStory({ lessonId, lesson, step, answers, onStep, onAnswer, voice }: {
   lessonId: string;
   lesson: StudyLesson;
   step: number;
@@ -62,6 +112,8 @@ export function StudyStory({ lessonId, lesson, step, answers, onStep, onAnswer }
   answers: Record<number, number>;
   onStep: (step: number) => void;
   onAnswer: (beat: number, choice: number) => void;
+  /* Left out where this computer has no voice. */
+  voice?: StudyVoice;
 }) {
   const s = useStyles();
   const [told, setTold] = useState<LessonStory | null>(null);
@@ -129,6 +181,8 @@ export function StudyStory({ lessonId, lesson, step, answers, onStep, onAnswer }
   const frame = beat.frames[beat.frames.length - 1];
   const predict = beat.beat.predict;
   const choice = picked[beat.index] ?? answers[beat.index];
+  const verdict = !predict || choice === undefined ? null
+    : choice === predict.answer ? 'Right. Read on to see it happen.' : `Not quite: ${predict.choices[predict.answer]?.text}. Read on to see why.`;
   const last = at >= beats.length - 1;
   const retelling = told?.status === 'writing';
   const height = frame ? figureHeight(frame) : 0;
@@ -137,6 +191,18 @@ export function StudyStory({ lessonId, lesson, step, answers, onStep, onAnswer }
       <div className={s.head}>
         <span className={s.title}>{story.title}</span>
         <span className={s.count}>scene {at + 1} / {beats.length}</span>
+        {voice && (
+          <ReadStory
+            key={version}
+            voice={voice}
+            at={at}
+            scene={scene.text}
+            question={predict ? `${predict.question} ${predict.choices.map((c, i) => `${i + 1}: ${c.text}.`).join(' ')}` : null}
+            verdict={verdict}
+            last={last}
+            onNext={() => onStep(at + 1)}
+          />
+        )}
       </div>
       {height > 0 && <StudyFigure frame={frame} height={height} label={beat.beat.say} />}
       <div className={s.body}>
@@ -164,7 +230,7 @@ export function StudyStory({ lessonId, lesson, step, answers, onStep, onAnswer }
             />
             {choice !== undefined && (
               <p className={s.small} role="status">
-                {choice === predict.answer ? 'Right. Read on to see it happen.' : `Not quite: ${predict.choices[predict.answer]?.text}. Read on to see why.`}
+                {verdict}
               </p>
             )}
           </div>

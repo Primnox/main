@@ -1,4 +1,4 @@
-export { StudyStage, engineTitle, splitLead, type StudyStageProps } from './StudyStage';
+export { StudyStage, engineTitle, splitLead, type StudyStageProps, type StudyVoice } from './StudyStage';
 export { StudyChoices, type StudyChoicesProps } from './StudyChoices';
 export { StudyFigure, figureHeight, fitFrame } from './StudyFigure';
 export { usePrefersReducedMotion } from './motion';

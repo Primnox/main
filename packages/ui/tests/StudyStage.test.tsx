@@ -270,6 +270,127 @@ describe('StudyStage', () => {
     }
   });
 
+  it('after a stop to ask, playing goes on by itself; a lesson stepped by hand does not', () => {
+    vi.useFakeTimers();
+    const run = () => { for (let i = 0; i < 30; i++) act(() => { vi.advanceTimersByTime(2_000); }); };
+    try {
+      wrap(<StudyStage lesson={sampleAvlLesson} />);
+      fireEvent.click(screen.getByRole('button', { name: 'Play' }));
+      run();
+      const asked = screen.getByText(/^step \d+ \/ 9$/).textContent;
+      fireEvent.click(screen.getByRole('button', { name: 'Skip' }));
+      expect(screen.getByRole('button', { name: 'Pause' })).toBeInTheDocument();
+      run();
+      expect(screen.getByText(/^step \d+ \/ 9$/).textContent).not.toBe(asked);
+      cleanup();
+      wrap(<StudyStage lesson={sampleAvlLesson} initialBeat={2} />);
+      next();
+      fireEvent.click(screen.getByRole('button', { name: 'Skip' }));
+      expect(screen.getByRole('button', { name: 'Play' })).toBeEnabled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  describe('read aloud', () => {
+    /* A voice that says each thing when told to be done with it. */
+    const speaker = () => {
+      const spoken: string[] = [];
+      let done: (() => void) | null = null;
+      const stopped = vi.fn();
+      return {
+        spoken, stopped,
+        finish: () => act(() => { const d = done; done = null; d?.(); }),
+        busy: () => done !== null,
+        say: (text: string, d: () => void) => { spoken.push(text); done = d; return () => { if (done === d) { done = null; stopped(); } }; },
+      };
+    };
+    const stage = (v: ReturnType<typeof speaker>, over: Partial<Parameters<typeof StudyStage>[0]> = {}, on = true, hold = false) => (
+      <PrimnoxFluentProvider><StudyStage lesson={sampleAvlLesson} voice={{ on, hold, onToggle: () => {}, say: v.say }} {...over} /></PrimnoxFluentProvider>);
+    const tick = (ms = 1_000) => act(() => { vi.advanceTimersByTime(ms); });
+
+    it('a step lasts as long as its words, then its question is read, then what became of the answer', () => {
+      vi.useFakeTimers();
+      try {
+        const v = speaker();
+        render(stage(v));
+        tick(60_000);
+        expect(v.spoken).toEqual([]);              // opened, and quiet
+        fireEvent.click(screen.getByRole('button', { name: 'Play' }));
+        expect(v.spoken).toEqual(['Insert 30. It becomes the root.']);
+        tick(60_000);
+        expect(screen.getByText('step 1 / 9')).toBeInTheDocument();
+        v.finish(); tick();
+        expect(v.spoken).toHaveLength(2);
+        v.finish(); tick();                        // to the step that stops to ask
+        for (let i = 0; i < 20; i++) tick();       // its drawing gets there
+        v.finish(); tick();
+        expect(v.spoken.at(-1)).toMatch(/^30 is out of balance\. Which move fixes it\? 1: /);
+        v.finish(); tick();
+        expect(screen.getByRole('button', { name: 'Play' })).toBeDisabled();
+        const before = v.spoken.length;
+        fireEvent.click(screen.getByRole('button', { name: 'Skip' }));
+        expect(v.spoken.at(-1)).toMatch(/^The answer: /);
+        tick(30_000);
+        expect(v.spoken).toHaveLength(before + 1); // not on top of itself
+        v.finish(); tick();
+        expect(screen.getByText('step 4 / 9')).toBeInTheDocument();
+        expect(v.spoken).toHaveLength(before + 2);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('Pause and moving on both stop the voice, and going back reads it again', () => {
+      const v = speaker();
+      render(stage(v));
+      fireEvent.click(screen.getByRole('button', { name: 'Play' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Pause' }));
+      expect(v.stopped).toHaveBeenCalledTimes(1);
+      expect(v.busy()).toBe(false);
+      next();
+      expect(v.spoken).toEqual(['Insert 30. It becomes the root.', 'Insert 20. Walk 30, then place it.']);
+      fireEvent.click(screen.getByRole('button', { name: 'Previous step' }));
+      expect(v.stopped).toHaveBeenCalledTimes(2);
+      expect(v.spoken).toHaveLength(3);
+    });
+
+    it('answered before the question was read out: goes to the answer, and never back to the rest of it', () => {
+      const v = speaker();
+      render(stage(v, { initialBeat: 2 }));
+      next();
+      expect(v.spoken).toHaveLength(1);            // still on the step's own words
+      fireEvent.click(screen.getByRole('button', { name: 'Skip' }));
+      expect(v.spoken).toHaveLength(2);
+      expect(v.spoken[1]).toMatch(/^The answer: /);
+      v.finish();
+      expect(v.spoken).toHaveLength(2);
+      expect(v.busy()).toBe(false);
+    });
+
+    it('keeps quiet while the learner talks, and picks the step up again after', () => {
+      const v = speaker();
+      const { rerender } = render(stage(v));
+      fireEvent.click(screen.getByRole('button', { name: 'Play' }));
+      rerender(stage(v, {}, true, true));
+      expect(v.busy()).toBe(false);
+      rerender(stage(v));
+      expect(v.spoken).toEqual(['Insert 30. It becomes the root.', 'Insert 30. It becomes the root.']);
+    });
+
+    it('is switched on with one press, which plays; without a voice there is no button', () => {
+      const v = speaker();
+      const onToggle = vi.fn();
+      const { unmount } = render(stage(v, { voice: { on: false, onToggle, say: v.say } }));
+      fireEvent.click(screen.getByRole('button', { name: 'Read aloud' }));
+      expect(onToggle).toHaveBeenCalledWith(true);
+      expect(screen.getByRole('button', { name: 'Pause' })).toBeInTheDocument();
+      unmount();
+      render(stage(v, { voice: undefined }));
+      expect(screen.queryByRole('button', { name: 'Read aloud' })).toBeNull();
+    });
+  });
+
   it('objects are only buttons when the learner can ask about them', () => {
     const { container, unmount } = wrap(<StudyStage lesson={sampleAvlLesson} />);
     expect(node(container, 'n30')?.getAttribute('role')).toBeNull();

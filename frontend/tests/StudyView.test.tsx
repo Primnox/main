@@ -95,6 +95,62 @@ describe('the Study screen', () => {
     await stage('Other');
   });
 
+  it('a lesson is read aloud with a voice of this computer, and stops when it is left', async () => {
+    const spoken: string[] = [];
+    const cancel = vi.fn();
+    vi.stubGlobal('SpeechSynthesisUtterance', class { constructor(public text: string) {} });
+    (window as any).speechSynthesis = {
+      getVoices: () => [{ name: 'Zira', lang: 'en-US', localService: true }], speak: (u: any) => spoken.push(u.text), cancel,
+      addEventListener: () => {}, removeEventListener: () => {},
+    };
+    try {
+      lessons = [make('ls_a', 'Spoken')];
+      const { unmount } = show();
+      await openFromHome('Spoken');
+      fireEvent.click(await screen.findByRole('button', { name: 'Read aloud' }));
+      expect(spoken).toEqual(['Insert 30. It becomes the root.']);
+      expect(screen.getByRole('button', { name: 'Read aloud' })).toHaveAttribute('aria-pressed', 'true');
+      cancel.mockReset();
+      unmount();
+      expect(cancel).toHaveBeenCalled();
+    } finally {
+      delete (window as any).speechSynthesis;
+    }
+  });
+
+  it('with the voice on, an answer is read out while the lesson waits, and the lesson goes on after', async () => {
+    const said: { text: string; onend?: () => void }[] = [];
+    vi.stubGlobal('SpeechSynthesisUtterance', class { constructor(public text: string) {} });
+    (window as any).speechSynthesis = {
+      getVoices: () => [{ name: 'Zira', lang: 'en-US', localService: true }], speak: (u: any) => said.push(u), cancel: () => {},
+      addEventListener: () => {}, removeEventListener: () => {},
+    };
+    try {
+      lessons = [make('ls_a', 'Spoken')];
+      let reply: (r: Response) => void = () => undefined;
+      hook = (m, p) => (p.endsWith('/ask') ? new Promise((r) => { reply = r; }) : undefined);
+      show();
+      await openFromHome('Spoken');
+      fireEvent.click(await screen.findByRole('button', { name: 'Read aloud' }));
+      fireEvent.change(screen.getByRole('textbox', { name: 'Ask about what’s selected' }), { target: { value: 'Why the root?' } });
+      fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+      await waitFor(() => expect(calls.some((c) => c.path.endsWith('/ask'))).toBe(true));
+      act(() => said[0].onend?.());                       // stopped: it counts for nothing
+      expect(said).toHaveLength(1);
+      await act(async () => { reply(ok({ id: 'br_1', step: 0, question: 'Why the root?', answer: 'Nothing was there yet.', refers_to: [], selected: [], checked: true, on_topic: true, created_at: 2 })); });
+      await waitFor(() => expect(said.map((u) => u.text)).toEqual(['Insert 30. It becomes the root.', 'Nothing was there yet.']));
+      const button = screen.getByRole('button', { name: 'Read the answer to “Why the root?” aloud' });
+      expect(button).toHaveAttribute('aria-pressed', 'true');
+      act(() => said[1].onend?.());
+      expect(button).toHaveAttribute('aria-pressed', 'false');
+      expect(said.map((u) => u.text).slice(2)).toEqual(['Insert 30. It becomes the root.']);   // cut off before, so said again
+      fireEvent.click(button);
+      expect(said.at(-1)?.text).toBe('Nothing was there yet.');
+    } finally {
+      delete (window as any).speechSynthesis;
+    }
+  });
+
   it('Try again writes a failed lesson in its own place', async () => {
     lessons = [make('ls_a', 'Photosynthesis', { status: 'failed', lesson: null, beats: 0, course_id: 'crs_1', reason: 'No answer.', unwritten: { steps: 0, missing: 0, auto: false } })];
     hook = (m, p) => (p.endsWith('/continue') ? (lessons[0] = { ...lessons[0], status: 'generating', reason: null, unwritten: null }, ok(lessons[0])) : undefined);

@@ -76,22 +76,92 @@ export function pickVoice<V extends VoiceLike>(voices: V[], lang: string): V | n
 
 const synth = (): SpeechSynthesis | null => (typeof window !== 'undefined' && 'speechSynthesis' in window ? window.speechSynthesis : null);
 
-/** Which reply is being read, and the controls. One at a time; stopped when
- *  the view goes away. `available` is false without a local voice. */
-export function useReadAloud(scope: string) {
-  const [reading, setReading] = useState<string | null>(null);
-  const [available, setAvailable] = useState(false);
-  const run = useRef(0);
+const language = () => navigator.language || 'en';
 
+/** Whether this computer has a voice of its own. */
+function useLocalVoice(): boolean {
+  const [available, setAvailable] = useState(false);
   useEffect(() => {
     const s = synth();
     if (!s) return;
-    const check = () => setAvailable(!!pickVoice(s.getVoices(), navigator.language || 'en'));
+    const check = () => setAvailable(!!pickVoice(s.getVoices(), language()));
     check();
     // Voices load late in Chromium.
     s.addEventListener?.('voiceschanged', check);
     return () => s.removeEventListener?.('voiceschanged', check);
   }, []);
+  return available;
+}
+
+/* What a voice skips or spells out, in words: "30 → 20" was read "30 20". */
+const SAID: [RegExp, string][] = [
+  [/\s*(→|⟶|➜)\s*/g, ' to '], [/\s*(←)\s*/g, ' from '], [/\s*(↔|⇌)\s*/g, ' to and from '],
+  [/(^|[\s(=])[−-](?=\d)/g, '$1minus '], [/\s*−\s*/g, ' minus '], [/(^|[\s(])\+(?=\d)/g, '$1plus '],
+  [/\s*≤\s*/g, ' at most '], [/\s*≥\s*/g, ' at least '], [/\s*≠\s*/g, ' is not '], [/\s*≈\s*/g, ' about '], [/\s*×\s*/g, ' times '], [/\s*÷\s*/g, ' divided by '],
+  [/²/g, ' squared'], [/³/g, ' cubed'], [/√\s*/g, 'the square root of '], [/[“”"`*_]/g, ''],
+];
+
+/** A lesson's words as a voice should say them. */
+export const asSpoken = (text: string): string => SAID.reduce((t, [from, to]) => t.replace(from, to), text).replace(/ {2,}/g, ' ').trim();
+
+/** Say one thing with this computer's own voice, then call `done`. The one
+ *  before it stops, and what comes back stops this one (`done` then never comes). */
+export function sayAloud(text: string, done: () => void): () => void {
+  const s = synth();
+  const voice = s && pickVoice(s.getVoices(), language());
+  let live = true;
+  let late: number | undefined;
+  const end = () => {
+    window.clearTimeout(late);
+    if (live) { live = false; done(); }
+  };
+  const parts = pieces(asSpoken(text));
+  if (!s || !voice || !parts.length) {
+    late = window.setTimeout(end, 0);
+    return () => { live = false; window.clearTimeout(late); };
+  }
+  s.cancel();
+  try {
+    parts.forEach((part, i) => {
+      const u = new SpeechSynthesisUtterance(part);
+      u.voice = voice as SpeechSynthesisVoice;
+      u.lang = voice.lang;
+      // A piece that fails is passed over: a lesson must not stop for its voice.
+      if (i === parts.length - 1) u.onend = u.onerror = end;
+      s.speak(u);
+    });
+    // Some engines never say that they are done. Twice as long as a slow
+    // reader needs is long enough to wait.
+    late = window.setTimeout(end, 4000 + text.length * 160);
+  } catch {
+    late = window.setTimeout(end, 0);
+  }
+  return () => {
+    window.clearTimeout(late);
+    if (live) { live = false; s.cancel(); }
+  };
+}
+
+const ALOUD = 'primnox.study-aloud';
+
+/** Lessons read aloud: whether there is a voice, and whether the person
+ *  switched it on, which holds for the next lesson too. */
+export function useLessonVoice() {
+  const available = useLocalVoice();
+  const [on, setOn] = useState(() => { try { return localStorage.getItem(ALOUD) === '1'; } catch { return false; } });
+  const toggle = useCallback((next: boolean) => {
+    setOn(next);
+    try { localStorage.setItem(ALOUD, next ? '1' : '0'); } catch { /* it is only remembered for now */ }
+  }, []);
+  return { available, on: available && on, toggle };
+}
+
+/** Which reply is being read, and the controls. One at a time; stopped when
+ *  the view goes away. `available` is false without a local voice. */
+export function useReadAloud(scope: string) {
+  const [reading, setReading] = useState<string | null>(null);
+  const available = useLocalVoice();
+  const run = useRef(0);
 
   const stop = useCallback(() => {
     run.current += 1;
@@ -106,7 +176,7 @@ export function useReadAloud(scope: string) {
     (id: string, markdown: string) => {
       const s = synth();
       if (!s) return;
-      const voice = pickVoice(s.getVoices(), navigator.language || 'en');
+      const voice = pickVoice(s.getVoices(), language());
       if (!voice) return;
       s.cancel();
       const mine = ++run.current;

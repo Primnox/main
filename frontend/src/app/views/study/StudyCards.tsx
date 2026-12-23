@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties, PointerEvent as ReactPointerEvent, ReactNode } from 'react';
 import { Tooltip, makeStyles, mergeClasses } from '@fluentui/react-components';
-import { STUDY_FONT, STUDY_MONO, studyVar as v, type StudyMaterialPage, type StudySource, GooSpinner, DrawFillLoader } from '@primnox/ui';
+import { PnxSpeaker12, STUDY_FONT, STUDY_MONO, studyVar as v, type StudyMaterialPage, type StudySource, GooSpinner, DrawFillLoader } from '@primnox/ui';
 import type { LessonBranch, LessonCanvasObject, LessonDepth, LessonSummary, StudyCourse } from '../../../lib/crs';
 
 /* The cards on the lesson canvas, drawn as the design board draws them:
@@ -110,6 +110,7 @@ const useStyles = makeStyles({
     backgroundColor: v('brand'), color: v('onBrand'), flex: 'none',
   },
   removeBtn: { marginLeft: 'auto' },
+  readingBtn: { backgroundColor: v('brandChip'), color: v('brandText'), ':hover': { backgroundColor: v('brandChip'), color: v('brandText') } },
   // ── concepts ──
   conceptList: { marginTop: '10px', display: 'flex', flexDirection: 'column', rowGap: '8px', fontSize: '13px' },
   conceptRow: { display: 'flex', alignItems: 'center', columnGap: '10px' },
@@ -355,7 +356,7 @@ export function SourceExcerpt({ quote, name, where, context, assetId, onOpen }: 
 
 /* ── branch ──────────────────────────────────────────────────────────────── */
 export function BranchCard({
-  branch, number, fromLabel, refLabels, onRemove, onSelectRef,
+  branch, number, fromLabel, refLabels, onRemove, onSelectRef, reading, onRead,
 }: {
   branch: LessonBranch;
   /* Shown only when a step has several answers, to match their pins. */
@@ -364,6 +365,10 @@ export function BranchCard({
   refLabels: { id: string; label: string }[];
   onRemove: () => void;
   onSelectRef: (id: string) => void;
+  /* Whether it is being read aloud, and the switch for it. Left out where
+     this computer has no voice. */
+  reading?: boolean;
+  onRead?: () => void;
 }) {
   const s = useStyles();
   return (
@@ -372,8 +377,16 @@ export function BranchCard({
         {number && <span className={s.num} aria-hidden="true">{number}</span>}
         <span className={mergeClasses(s.lbl, s.branchLbl)}>Branch</span>
         {fromLabel && <span className={s.from}>from {fromLabel.toLowerCase()}</span>}
+        {onRead && (
+          <Tooltip content={reading ? 'Stop reading' : 'Read aloud'} relationship="description" withArrow>
+            <button type="button" className={mergeClasses(s.iconbtn, s.removeBtn, reading && s.readingBtn)} aria-pressed={!!reading}
+              aria-label={`Read the answer to “${branch.question}” aloud`} onClick={onRead}>
+              <PnxSpeaker12 />
+            </button>
+          </Tooltip>
+        )}
         <Tooltip content="Remove this answer" relationship="description" withArrow>
-          <button type="button" className={mergeClasses(s.iconbtn, s.removeBtn)} aria-label={`Remove the answer to “${branch.question}”`} onClick={onRemove}>
+          <button type="button" className={mergeClasses(s.iconbtn, !onRead && s.removeBtn)} aria-label={`Remove the answer to “${branch.question}”`} onClick={onRemove}>
             <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7" /></svg>
           </button>
         </Tooltip>

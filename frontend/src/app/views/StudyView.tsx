@@ -38,6 +38,7 @@ import { ModelSimulator } from './study/ModelSimulator';
 import { modelFor } from './study/models/models';
 import { StudyMaterialPicker } from './study/StudyMaterialPicker';
 import { failed } from '../../lib/notice';
+import { sayAloud, useLessonVoice } from '../speech';
 
 /* The Study screen: the design board's Home, then its lesson canvas, with
  * real lessons.
@@ -236,6 +237,14 @@ export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito =
   // elsewhere on the canvas. The step itself is only in `detail`: kept here too,
   // it was the one last picked, and the card went back to it when reopened.
   const [jump, setJump] = useState(0);
+  const aloud = useLessonVoice();
+  // A question is being asked, or its answer read: the lesson keeps quiet
+  // meanwhile and picks up where it was after.
+  const [talking, setTalking] = useState(false);
+  const [answerRead, setAnswerRead] = useState<LessonBranch | null>(null);
+  useEffect(() => (answerRead ? sayAloud(answerRead.answer, () => setAnswerRead(null)) : undefined), [answerRead]);
+  useEffect(() => { setAnswerRead(null); }, [selected, aloud.on]);
+  const voice = aloud.available ? { on: aloud.on, onToggle: aloud.toggle, say: sayAloud, hold: talking || !!answerRead } : undefined;
   const stepSave = useRef<{ id: string; index: number; timer: number } | null>(null);
   // Counts the steps the backend has kept, which is what "Keeping in mind" is read from.
   const [stepsSaved, setStepsSaved] = useState(0);
@@ -806,11 +815,13 @@ export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito =
     const branch = await api.askLesson(id, { question, selected: selection, step });
     // The model takes seconds; the answer belongs to the lesson it was asked in.
     setDetail((d) => (d?.id === id ? { ...d, branches: [...d.branches, branch] } : d));
+    if (aloud.on && openId.current === id) setAnswerRead(branch);
   };
 
   const removeBranch = (branchId: string) => {
     if (!detail) return;
     const before = detail;
+    setAnswerRead((b) => (b?.id === branchId ? null : b));
     setDetail((d) => (d ? { ...d, branches: d.branches.filter((b) => b.id !== branchId) } : d));
     api.deleteLessonBranch(detail.id, branchId).catch((e) => {
       setDetail((d) => (d?.id === before.id ? before : d));
@@ -975,7 +986,7 @@ export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito =
     if (format === 'simulate') middle = simulator;
     else if (format === 'text') middle = <TextLesson lesson={playable} step={step} onStep={goToStep} />;
     else if (format === 'code') middle = <CodeLesson lesson={playable} step={step} onStep={goToStep} />;
-    else if (format === 'story') middle = <StudyStory lessonId={detail.id} lesson={playable} step={step} answers={initialAnswers} onStep={goToStep} onAnswer={answer} />;
+    else if (format === 'story') middle = <StudyStory lessonId={detail.id} lesson={playable} step={step} answers={initialAnswers} onStep={goToStep} onAnswer={answer} voice={voice} />;
     else {
       middle = (
         <StudyStage
@@ -992,6 +1003,7 @@ export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito =
           selected={selection}
           onSelect={onDrawingSelect}
           pins={pins}
+          voice={voice}
           tryLabel={detail.try_value}
           onTryValue={tryValue}
           ending={(
@@ -1180,6 +1192,7 @@ export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito =
               onReturn={() => { if (returnTarget) goToStep(returnTarget.step); }}
               lessonId={detail?.id}
               onHear={detail ? (wav) => api.hearQuestion(detail.id, wav) : undefined}
+              onTalking={setTalking}
             />
           </>
         }
@@ -1258,6 +1271,8 @@ export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito =
                   refLabels={b.refers_to.map((id) => ({ id, label: label(id) }))}
                   onRemove={() => removeBranch(b.id)}
                   onSelectRef={(id) => setSelection([id])}
+                  reading={answerRead?.id === b.id}
+                  onRead={aloud.available ? () => setAnswerRead(answerRead?.id === b.id ? null : b) : undefined}
                 />
               </div>
             ))}

@@ -64,6 +64,40 @@ describe('a lesson as a story', () => {
     expect(calls).toHaveLength(1);
   });
 
+  it('reads itself aloud, a scene after the other, and waits at a question', async () => {
+    replies = [ready()];
+    const spoken: string[] = [];
+    const stopped = vi.fn();
+    let done: (() => void) | null = null;
+    const finish = async () => { await act(async () => { const d = done; done = null; d?.(); }); await act(() => vi.advanceTimersByTimeAsync(700)); };
+    const voice = { on: true, onToggle: vi.fn(), say: (t: string, d: () => void) => { spoken.push(t); done = d; return () => { if (done === d) stopped(); }; } };
+    const { props, again } = show(asked - 1, { voice });
+    const button = await screen.findByRole('button', { name: 'Read aloud' });
+    expect(spoken).toEqual([]);                      // on from another lesson, and quiet until pressed
+    expect(button).toHaveAttribute('aria-pressed', 'false');
+    fireEvent.click(button);
+    expect(spoken).toEqual([`Scene number ${asked}.`]);
+    await finish();
+    expect(props.onStep).toHaveBeenLastCalledWith(asked);
+    again({ step: asked });
+    await finish();
+    expect(spoken.at(-1)).toContain(`${predict.question} 1: `);
+    await finish();
+    await act(() => vi.advanceTimersByTimeAsync(20_000));
+    expect(props.onStep).toHaveBeenCalledTimes(1);   // waiting for the answer
+    fireEvent.click(within(screen.getByRole('group', { name: 'What happens next?' })).getAllByRole('button')[predict.answer]);
+    expect(spoken.at(-1)).toBe('Right. Read on to see it happen.');
+    await finish();
+    expect(props.onStep).toHaveBeenLastCalledWith(asked + 1);
+    again({ step: asked + 1 });
+    expect(spoken.at(-1)).toBe(`Scene number ${asked + 2}.`);
+    again({ step: asked + 1, voice: { ...voice, hold: true } });
+    expect(stopped).toHaveBeenCalledTimes(1);        // the learner is asking something
+    again({ step: n - 1 });
+    await finish();
+    expect(screen.getByRole('button', { name: 'Read aloud' })).toHaveAttribute('aria-pressed', 'false'); // the end
+  });
+
   it('asks the lesson’s question where the story stops, once', async () => {
     replies = [ready()];
     const { props, again } = show(asked);

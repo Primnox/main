@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, renderHook } from '@testing-library/react';
-import { pickVoice, pieces, speakable, useReadAloud } from '../src/app/speech';
+import { asSpoken, pickVoice, pieces, sayAloud, speakable, useLessonVoice, useReadAloud } from '../src/app/speech';
 
 /* Tracker 1.12: read a reply aloud, with a voice on this device only. */
 
@@ -142,6 +142,74 @@ describe('useReadAloud', () => {
     act(() => result.current.toggle('t1', '   '));
     expect(spoken).toEqual([]);
     expect(result.current.reading).toBeNull();
+  });
+});
+
+describe('a lesson read aloud', () => {
+  let spoken: { text: string; onend?: () => void; onerror?: () => void }[];
+  let voices: { name: string; lang: string; localService: boolean }[];
+  const cancel = vi.fn();
+  beforeEach(() => {
+    vi.useFakeTimers();
+    spoken = [];
+    voices = [{ name: 'Zira', lang: 'en-US', localService: true }];
+    cancel.mockReset();
+    (globalThis as any).SpeechSynthesisUtterance = class { constructor(public text: string) {} };
+    (window as any).speechSynthesis = {
+      getVoices: () => voices, speak: (u: any) => spoken.push(u), cancel, addEventListener: () => {}, removeEventListener: () => {},
+    };
+    window.localStorage.clear();
+  });
+  afterEach(() => { vi.useRealTimers(); delete (window as any).speechSynthesis; });
+
+  it('signs are said as words', () => {
+    expect(asSpoken('30 → 20: a² ≤ 9, x × y, −4 + 2 and “Water” enters')).toBe('30 to 20: a squared at most 9, x times y, minus 4 + 2 and Water enters');
+    expect(asSpoken('2H₂O, well-known, 3-4 days')).toBe('2H₂O, well-known, 3-4 days');
+  });
+  it('says when it is done once all of it was said, and only once', () => {
+    const done = vi.fn();
+    sayAloud('A sentence that is a little long. '.repeat(20), done);
+    expect(spoken.length).toBeGreaterThan(1);
+    spoken[0].onend?.();
+    expect(done).not.toHaveBeenCalled();
+    spoken[spoken.length - 1].onend?.();
+    vi.advanceTimersByTime(600_000);
+    expect(done).toHaveBeenCalledTimes(1);
+  });
+  it('stopped, it is never done', () => {
+    const done = vi.fn();
+    const stop = sayAloud('Hello.', done);
+    cancel.mockReset();
+    stop();
+    expect(cancel).toHaveBeenCalledTimes(1);
+    spoken[0].onerror?.();
+    vi.advanceTimersByTime(600_000);
+    expect(done).not.toHaveBeenCalled();
+    stop();
+    expect(cancel).toHaveBeenCalledTimes(1); // whatever is being said since isn't cut off
+  });
+  it('a voice that fails, never answers or isn’t there does not hold the lesson up', () => {
+    const done = vi.fn();
+    sayAloud('Hello.', done);
+    spoken[0].onerror?.();
+    expect(done).toHaveBeenCalledTimes(1);
+    sayAloud('Hello.', done);
+    vi.advanceTimersByTime(20_000);
+    expect(done).toHaveBeenCalledTimes(2);
+    voices = [{ name: 'Natural', lang: 'en-US', localService: false }];
+    const before = spoken.length;
+    sayAloud('Hello.', done);
+    vi.advanceTimersByTime(1);
+    expect(done).toHaveBeenCalledTimes(3);
+    expect(spoken).toHaveLength(before);      // never an online voice
+  });
+  it('switched on, it stays on for the next lesson; without a voice it is off', () => {
+    const first = renderHook(() => useLessonVoice());
+    expect(first.result.current).toMatchObject({ available: true, on: false });
+    act(() => first.result.current.toggle(true));
+    expect(renderHook(() => useLessonVoice()).result.current.on).toBe(true);
+    voices = [];
+    expect(renderHook(() => useLessonVoice()).result.current).toMatchObject({ available: false, on: false });
   });
 });
 

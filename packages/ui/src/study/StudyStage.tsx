@@ -13,6 +13,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Button, Tooltip, makeStyles, mergeClasses } from '@fluentui/react-components';
 import { GooSpinner } from '../components/GooSpinner';
+import { PnxSpeaker16 } from '../icons';
 import { BOARD, StudyLinkLine, StudyShape } from './shapes';
 import { StudyChoices } from './StudyChoices';
 import { CARD_W, fitFrame } from './StudyFigure';
@@ -143,6 +144,7 @@ const useStyles = makeStyles({
     ':hover': { backgroundColor: v('raised'), color: v('text') },
     ':hover:active': { backgroundColor: v('raised'), color: v('text') },
   },
+  ctlOn: { backgroundColor: v('brandChip'), color: v('brandText'), ':hover': { backgroundColor: v('brandChip'), color: v('brandText') } },
   play: {
     backgroundColor: v('brand'),
     color: v('onBrand'),
@@ -228,6 +230,16 @@ const PauseIcon = () => (
   <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><path d="M3 1.5h3v11H3zM8 1.5h3v11H8z" /></svg>
 );
 
+/* A voice for the lesson, when this computer has one. */
+export interface StudyVoice {
+  on: boolean;
+  onToggle: (on: boolean) => void;
+  /* Say `text`, then call `done`. Returns what stops it (and `done` then never comes). */
+  say: (text: string, done: () => void) => () => void;
+  /* The learner is talking: say nothing and stay where it is. */
+  hold?: boolean;
+}
+
 export interface StudyStageProps {
   lesson: StudyLesson;
   /* "clean" is the board's look; "whiteboard" is the hand-drawn alternative. */
@@ -259,12 +271,14 @@ export interface StudyStageProps {
   predictionNote?: string;
   /* Under the last step, once it is reached: what comes after the lesson. */
   ending?: ReactNode;
+  /* Read each step aloud. While it plays, a step lasts as long as its words. */
+  voice?: StudyVoice;
 }
 
 export function StudyStage({
   lesson, style = 'clean', initialBeat = 0, autoPlay = false, onBeatChange,
   initialAnswers, onAnswer, pending = false, selected = [], onSelect, pins = [],
-  tryLabel = null, onTryValue, predictionNote = 'Saved to your progress', ending,
+  tryLabel = null, onTryValue, predictionNote = 'Saved to your progress', ending, voice,
 }: StudyStageProps) {
   const s = useStyles();
   const vars = useStudyVars();
@@ -279,6 +293,11 @@ export function StudyStage({
   const [tryValue, setTryValue] = useState('');
   const [trying, setTrying] = useState(false);
   const [tryError, setTryError] = useState<string | null>(null);
+  // For the voice: whether anything has been pressed yet, what of this step has
+  // been read, and what there is to say about an answer.
+  const [pressed, setPressed] = useState(autoPlay);
+  const [heard, setHeard] = useState<{ beat: number; lines: string[] }>({ beat: -1, lines: [] });
+  const [verdict, setVerdict] = useState<{ beat: number; text: string } | null>(null);
 
   useEffect(() => {
     onBeatChange?.(beatIndex);
@@ -331,8 +350,12 @@ export function StudyStage({
   const goTo = (beat: number, step = 0) => {
     setBeatIndex(Math.min(Math.max(beat, 0), beats.length - 1));
     setStepIndex(step);
+    setPressed(true);
+    setHeard({ beat: -1, lines: [] });
+    setVerdict(null);
   };
   const next = () => {
+    setPressed(true);
     if (stepIndex < frames.length - 1) setStepIndex(stepIndex + 1);
     else if (!waiting && beatIndex < beats.length - 1) goTo(beatIndex + 1);
   };
@@ -357,29 +380,69 @@ export function StudyStage({
   };
   keys.current = { next, previous };
 
-  /* Playback: steps at their offsets, beats at their duration, and a stop at
-     any prediction the learner hasn't answered. */
+  /* ── the voice ──
+     A step is read when it comes up, then its question once the drawing has got
+     that far, then what became of the answer. A lesson opened with the voice on
+     says nothing until something is pressed: a computer that starts talking by
+     itself is a fright. */
+  const loud = !!voice?.on;
+  const hold = loud && !!voice?.hold;
+  const awake = pressed && loud && !hold;
+  const over = (what: string) => heard.beat === beatIndex && heard.lines.includes(what);
+  const [line, text]: [string, string] = !awake || !current ? ['', '']
+    : verdict?.beat === beatIndex && !over('verdict') ? ['verdict', verdict.text]
+      : !over('step') ? ['step', current.beat.say]
+        : heldAtPrediction && predict && !over('question')
+          ? ['question', `${predict.question} ${predict.choices.map((c, i) => `${i + 1}: ${c.text}.`).join(' ')}`] : ['', ''];
+  const say = useRef(voice?.say);
+  say.current = voice?.say;
+  useEffect(() => {
+    if (!line) return;
+    return say.current?.(text, () => setHeard((h) => ({ beat: beatIndex, lines: [...(h.beat === beatIndex ? h.lines : []), line] })));
+  }, [line, text, beatIndex]);
+
+  /* Playback: steps at their offsets, beats at their duration (or as long as
+     the voice needs), and a stop at any prediction the learner hasn't
+     answered, which goes on by itself once they have. */
+  const stoppedToAsk = useRef(-1);
   useEffect(() => {
     if (!playing || !current) return;
     const offsets = current.step_offsets?.length ? current.step_offsets : [0];
     const lastStep = stepIndex >= frames.length - 1;
+    if (hold || (lastStep && line)) return;     // someone is still talking
     if (lastStep && (waiting || beatIndex >= beats.length - 1)) {
+      stoppedToAsk.current = waiting ? beatIndex : -1;
       setPlaying(false);
       return;
     }
-    const delay = lastStep
+    const delay = lastStep && loud ? 0.6 : lastStep
       ? Math.max((current.duration_s ?? 0) - (offsets[stepIndex] ?? 0), 0.4)
       : Math.max((offsets[stepIndex + 1] ?? 0) - (offsets[stepIndex] ?? 0), 0.4);
     const timer = window.setTimeout(next, delay * 1000);
     return () => window.clearTimeout(timer);
     // `next` closes over the same state these deps describe.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [playing, beatIndex, stepIndex, waiting, current]);
+  }, [playing, beatIndex, stepIndex, waiting, current, loud, hold, line]);
 
+  const goOn = (text: string) => {
+    if (loud) {
+      setPressed(true);
+      // Answered before it was all read: what is left of it needs no saying.
+      setHeard({ beat: beatIndex, lines: ['step', 'question'] });
+      setVerdict({ beat: beatIndex, text });
+    }
+    if (stoppedToAsk.current === beatIndex) setPlaying(true);
+    stoppedToAsk.current = -1;
+  };
   const answer = (i: number) => {
     if (!predict || answers[beatIndex] !== undefined) return;
     setAnswers({ ...answers, [beatIndex]: i });
     onAnswer?.(beatIndex, i);
+    goOn(i === predict.answer ? 'Right. Watch it happen next.' : `Not quite. The answer is ${predict.choices[predict.answer]?.text}. Watch why next.`);
+  };
+  const skip = () => {
+    setAnswers({ ...answers, [beatIndex]: 'skipped' });
+    goOn(predict ? `The answer: ${predict.choices[predict.answer]?.text}.` : '');
   };
 
   const byId = useMemo(() => {
@@ -523,7 +586,7 @@ export function StudyStage({
             <Button
               className={mergeClasses(s.ctl, s.play)}
               icon={playing ? <PauseIcon /> : <PlayIcon />}
-              onClick={() => setPlaying(!playing)}
+              onClick={() => { setPlaying(!playing); setPressed(!playing); }}
               disabled={!playing && (atEnd || heldAtPrediction)}
               aria-label={playing ? 'Pause' : 'Play'}
             />
@@ -537,6 +600,24 @@ export function StudyStage({
               aria-label="Next step"
             />
           </Tooltip>
+          {voice && (
+            <Tooltip content={loud ? 'Stop reading aloud' : 'Read the lesson aloud, with the voice on this computer'} relationship="description" withArrow>
+              <Button
+                className={mergeClasses(s.ctl, loud && s.ctlOn)}
+                icon={<PnxSpeaker16 />}
+                onClick={() => {
+                  voice.onToggle(!loud);
+                  if (loud) return;
+                  setPressed(true);
+                  setHeard({ beat: -1, lines: [] });
+                  // At the end, or at a question, there is nothing to play, only to read.
+                  if (!atEnd && !heldAtPrediction) setPlaying(true);
+                }}
+                aria-pressed={loud}
+                aria-label="Read aloud"
+              />
+            </Tooltip>
+          )}
           <div className={s.bars} role="group" aria-label="Lesson steps">
             {beats.map((b, i) => (
               <button
@@ -590,7 +671,7 @@ export function StudyStage({
               <span className={s.predictRight}>
                 <span className={s.predictNote}>{predictionNote}</span>
                 {answered === undefined && (
-                  <Button className={s.skip} onClick={() => setAnswers({ ...answers, [beatIndex]: 'skipped' })}>Skip</Button>
+                  <Button className={s.skip} onClick={skip}>Skip</Button>
                 )}
               </span>
             </div>

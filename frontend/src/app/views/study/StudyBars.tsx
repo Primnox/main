@@ -250,9 +250,12 @@ export const AskBar = forwardRef<HTMLInputElement, {
   onReturn?: () => void;
   /* Turns a recording into words. Without it there is no microphone. */
   onHear?: (wav: ArrayBuffer) => Promise<Heard>;
+  /* Whether a question is being asked, from turning the microphone on (or
+     sending it) to having its answer. */
+  onTalking?: (talking: boolean) => void;
   /* The lesson asked about: a question half said about one isn't asked of the next. */
   lessonId?: string;
-}>(function AskBar({ selection, onRemove, onAsk, disabled, returnTo, onReturn, onHear, lessonId }, ref) {
+}>(function AskBar({ selection, onRemove, onAsk, disabled, returnTo, onReturn, onHear, onTalking, lessonId }, ref) {
   const s = useStyles();
   const [question, setQuestion] = useState('');
   const [asking, setAsking] = useState(false);
@@ -291,6 +294,12 @@ export const AskBar = forwardRef<HTMLInputElement, {
   useEffect(() => { if (disabled) cancel(); }, [disabled, cancel]);
   useEffect(() => cancel, [lessonId, cancel]);
   const on = voice.now.state;
+  // Whatever is being read aloud stops, or the microphone hears that too; and it
+  // stays quiet until the answer is there to be read.
+  const talking = useRef(onTalking);
+  talking.current = onTalking;
+  const busy = on !== 'off' || asking;
+  useEffect(() => { talking.current?.(busy); }, [busy]);
   const cannot = useMemo(whyNotListen, []);
   const trouble = error ?? voice.error;
   return (

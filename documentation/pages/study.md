@@ -22,7 +22,7 @@ Go forward and back through the steps (the `←` and `→` keys work too), answe
 
 At a few steps the lesson stops and asks what comes next, before it shows you. Pick an answer, or skip it. Trying first, even wrongly, helps you remember.
 
-Where Primnox can work out the drawing, it works out the answer too. Elsewhere, as in biology or history, your model writes the questions once the lesson is done. You can already read while it does. Primnox drops any whose answer isn't in the next step's own words, and any the model answers differently when asked again. Change how many under **Settings › Tuning** (*drawing.questions*).
+Where Primnox can work out the drawing, it works out the answer too. Elsewhere, as in biology or history, your model writes the questions once the lesson is done. You can already read while it does. Primnox drops any whose answer isn't in the next step's own words, and any the model answers differently when asked again. A wrong choice that could be argued to be right is taken out too. Change how many under **Settings › Tuning** (*drawing.questions*).
 
 ### Ask out loud
 
@@ -31,6 +31,14 @@ Press the microphone beside **Send** and ask. It ends by itself when you stop sp
 What you say is turned into words on your computer. The recording isn't sent anywhere or saved, only the words are used, like a question you typed. Primnox listens for the lesson's own words, so names like Dijkstra come out right more often.
 
 The first time, Primnox downloads speech recognition (about 300 MB, once). A question can be up to 30 seconds long, in the language you like. Windows may ask whether Primnox can use the microphone. It isn't ready on a Mac yet.
+
+### Have it read aloud
+
+Press the speaker beside **Play**. The lesson plays, and each step is read while its drawing moves. At a question it reads the choices, waits for your answer, tells you if you were right and goes on by itself.
+
+Ask something and it goes quiet, reads you the answer, then picks up where it stopped. With the microphone you can go through a whole lesson by talking and listening. **Story** has the speaker too, and so does each answer beside the lesson.
+
+It stays on for the next lesson, but a lesson you open says nothing until you press something. Primnox uses a voice that is installed on your computer, never an online one. If there is no speaker, your computer has none: on Windows, add one under **Settings › Time & language › Speech**.
 
 ### Five ways to see it
 

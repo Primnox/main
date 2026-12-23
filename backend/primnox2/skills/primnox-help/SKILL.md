@@ -137,6 +137,11 @@ pendulums, circuits, gases and outbreaks, with goals to tick off).
 A question about a lesson can be asked out loud with the microphone beside Send
 (not on a Mac yet). It ends when the person stops speaking. Speech is turned
 into words on this computer and never kept; the first use downloads about 300 MB.
+The speaker beside Play reads a lesson aloud as it draws, reads its questions,
+waits for the answer and goes on; asked something, it reads the answer and picks
+up again. Stories and answers have a speaker too. It uses a voice installed on
+the computer (Windows: Settings › Time & language › Speech), so no speaker means
+there is none.
 In a lesson, "Keeping in mind" is what the tutor answers from: goal, level,
 earlier questions and facts can be reworded, removed or put back there. A
 lesson cut short (the app closed, the day's limit, no model) goes on when it

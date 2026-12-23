@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **A lesson that talks with you.** Press the speaker beside Play and a lesson is read aloud while it draws. It reads its
+  questions, waits for your answer and goes on by itself. Ask something out loud and it stops, tells you the answer, and picks up
+  where it was. Stories and single answers can be read too. The voice is your computer's own; nothing is sent anywhere.
+- **Play goes on after a question.** It stopped at each one and had to be started again.
 - **Practice exams on your own course.** Primnox writes an exam from the pages of your textbook, slides or notes, you take it
   against the clock, and it is marked at the end: by chapter, with the sentence and page behind every answer and a lesson for
   each topic you missed. Each question passes the same checks as those in lessons; algorithms and equations are worked out
