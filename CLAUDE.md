@@ -80,6 +80,10 @@ install folders, `C:\` paths or `bubblewrap`. Anything else failing is real.
 - **Memory never keeps** card, bank or ID numbers, passwords or keys, criminal history or
   immigration status (`memory/never_save.py`). A replacement outside the user's own folder
   must name the person it changes (`memory/agent.py`).
+- **What it learned about the person** (`memory/likes.py`, `memory/lately.py`): once settled, only their own words or a
+  click change it, and one chat never settles anything. Nothing from incognito or with memory off. "Forget X" and "don't save this"
+  hold for old chats too (`memory/kept_out.py`). Somebody who sounds as if they don't want to go on gets no style notes at all
+  (`cognition/moment.py` `low`).
 - **Permissions**: tools marked `always_ask` (control a window, launch an app, run a Code
   command) ask whatever the auto-approve setting says. The one exception is a Code session the
   person put in Auto: its commands run, but those `coding/command_risk.py` stops still ask, as do

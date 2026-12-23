@@ -1019,7 +1019,16 @@ def _is_unrecognised_card_issuer(text: str, start: int, end: int) -> bool:
     them apart. The text itself can: 'Titan' is not a card network, no
     matter how confidently it was tagged as one.
     """
-    return text[start:end].strip().lower() not in _KNOWN_CARD_ISSUERS
+    said = text[start:end].strip().lower()
+    if said in ("visa", "discover", "elo", "mir", "troy", "verve"):
+        # Words of their own too. "Do i need a visa for vietnam" went out as "do i need a §CREDITCARDISSUER_1§ for
+        # vietnam" (2026-12-23). A card, on a line about one; and even there the name says nothing about anybody.
+        line = text[text.rfind("\n", 0, start) + 1:(n if (n := text.find("\n", end)) != -1 else len(text))]
+        return not _CARD_LINE_RE.search(line[max(0, start - text.rfind("\n", 0, start) - 121):][:240 + len(said)])
+    return said not in _KNOWN_CARD_ISSUERS
+
+
+_CARD_LINE_RE = re.compile(r"(?i)\b(?:card|cards|credit|debit|cvv|cvc|master ?card|amex|american express|rupay|maestro|upi|ending(?: in)? \d{4}|pay(?:ing|s)? (?:with|by|using)|\d{4}[ -]?\d{4})")
 
 
 # What was found in a text, kept while Primnox runs: each step of a reply sends the
@@ -1086,7 +1095,7 @@ def unread(texts: "list[str]") -> int:
 # How details are found: the model and the rules around it. What is kept of a message
 # (privacy/kept.py) goes by it, so a change to the rules is a new name here, and everything
 # is read again once. tests/test_privacy_kept.py fails until that is done.
-RULES = "2026-12-23e"
+RULES = "2026-12-23g"
 # What was found in earlier messages before this start of Primnox, by hash.
 _from_before: "OrderedDict[bytes, list[dict]]" = OrderedDict()
 
@@ -1581,6 +1590,40 @@ def _is_today(span: str) -> bool:
     has_day = re.search(rf"(?<!\d)0?{today.day}(?:st|nd|rd|th)?(?!\d)", low)
     years = re.findall(r"\b(\d{4})\b", low)
     return bool(has_month and has_day and all(int(y) == today.year for y in years))
+
+
+_DATE_WORDS_RE = re.compile(
+    r"(?i)(?:\d{1,4}(?:st|nd|rd|th)?|jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?|"
+    r"mon(?:day)?|tue(?:s(?:day)?)?|wed(?:nesday)?|thu(?:rs(?:day)?)?|fri(?:day)?|sat(?:urday)?|sun(?:day)?|of|the|[\s,./\-]+)+")
+_BIRTH_RE = re.compile(r"(?i)\b(?:born|birth\w*|b-?day|b'day|dob|d\.o\.b|turn(?:s|ed|ing)?|years? old|aged?|janam|janma\w*)\b|పుట్టిన|జన్మ|जन्म|\U0001F382")
+
+
+def _is_a_date_of_these_years(text: str, start: int, end: int) -> bool:
+    """A day somewhere from a year ago to five years ahead, on a line that isn't about a birth. "Their sister's
+    wedding is on 21 February 2027" went to the model as "is on §DOB_1§", and "when is it?" was answered with
+    today's date (2026-12-23): a wedding, an exam, a flight can't be counted down to from behind a sign. Nobody
+    who writes here was born in these years. An older day, a year of two digits that could be old, a day beside
+    a word about a birth, and anything that isn't plainly a date, stay hidden."""
+    from datetime import date
+    span = text[start:end].strip()
+    if not _DATE_WORDS_RE.fullmatch(span) or len(re.findall(r"\d+", span)) > 3:
+        return False
+    line = text[text.rfind("\n", 0, start) + 1:(n if (n := text.find("\n", end)) != -1 else len(text))]
+    at = start - (text.rfind("\n", 0, start) + 1)
+    if _BIRTH_RE.search(line[max(0, at - 80):at + (end - start) + 40]):
+        return False
+    this = date.today().year
+    years = [int(y) for y in re.findall(r"(?<!\d)\d{4}(?!\d)", span)]
+    if not years:
+        named = any(re.search(rf"(?i)\b{m[:3]}", span) for m in _MONTH_NAMES)
+        numbers = re.findall(r"\d+", span)
+        if len(numbers) == 3:                           # 21/02/27: the last one is the year
+            years = [2000 + int(numbers[2])] if len(numbers[2]) == 2 else [0]
+        elif not (named and numbers and all(int(n) <= 31 for n in numbers)):
+            return False                                # "14 February" is a day; "12/03" may be anything
+    return all(this - 1 <= y <= this + 5 for y in years)
+
+
 _FONT_CONTEXT_RE = re.compile(r"(?i)(?:font-family|fontface|fontfamily|font_name|font)\s*[:=]\s*['\"]?[^'\";\n]*$")
 _VERSION_RE = re.compile(r"v?\d+(?:\.\d+)+")
 _VERSION_CONTEXT_RE = re.compile(
@@ -1707,6 +1750,8 @@ def _is_false_positive_by_shape(text: str, start: int, end: int, label: str) -> 
     # Not AGE: every age is one or two digits, and this let all of them out.
     # A stray number tagged AGE is caught below, by the words around it.
     if label in ("DOB", "DATE") and re.fullmatch(r"\d{1,2}", stripped):
+        return True
+    if label in ("DATE", "DOB") and _is_a_date_of_these_years(text, start, end):
         return True
     if (label in ("DATE", "DOB") or _DATETIME_RE.fullmatch(stripped)) and _is_today(stripped):
         return True                                     # list_folder's "2026-11-24 12:28" was an ACCOUNTNUMBER

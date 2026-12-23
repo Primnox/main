@@ -131,7 +131,20 @@ _SENSITIVE = (
         r"(?:cancer|diabetes|hiv|aids|epilepsy|asthma|depression|anxiety|adhd|autism|ptsd|bipolar|"
         r"schizophrenia|an eating disorder|a chronic (?:illness|condition|disease))|"
         r"(?:is|am|was) (?:pregnant|in therapy|in rehab|in recovery|bipolar|depressed|autistic)|"
-        r"mental health (?:condition|issue|diagnosis)|chronic (?:illness|condition|disease))\b",
+        r"mental health (?:condition|issue|diagnosis)|chronic (?:illness|condition|disease)|"
+        # "Is 12 weeks pregnant and hasn't told anyone" was kept: the words between hid it (2026-12-23).
+        r"(?:is|am|was|are|be|being) (?:[\w-]+ ){1,4}pregnant|(?:she|he|i|they|you)['’](?:s|m|re) (?:[\w-]+ ){0,4}pregnant|(?:her|my|their) pregnancy|expecting (?:a (?:baby|child)|twins)|miscarriages?|"
+        r"(?:going through|doing|starting|had) ivf|infertil(?:e|ity)|(?:on|takes?|taking) (?:antidepressants?|insulin|blood pressure (?:pills|tablets|medicine))|"
+        r"(?:anxiety|panic|eating|bipolar|mood|personality) disorder|panic attacks?|(?:has|have|had) (?:high|low) blood pressure|"
+        r"(?:sees?|seeing|saw|has|goes to|going to|talks? to|talking to) (?:a |her |his |my |their |the )?(?:therapist|psychiatrist|psychologist)|"
+        # Somebody's worst night, kept as a fact about them: "a period of low mood, including thoughts that others would
+        # be better off without them", read back to the next "what do you know about me?" (2026-12-23).
+        r"low moods?|(?:feels?|feeling|felt|been|getting|gets|become) (?:[\w-]+ )?(?:depressed|suicidal|hopeless|worthless)|(?:is|am|was|are) suicidal|suicidal (?:thoughts?|ideation|feelings?)|"
+        r"(?:attempt(?:ed)?|tried|considered|considering|thoughts? of|thought about|thinking (?:of|about)|talked about) suicide|self[- ]?harm(?:ed|ing|s)?|(?:harm|kill|(?:to|of|about) hurt)(?:s|ed|ing)? (?:my|them|him|her)sel(?:f|ves)|cut(?:s|ting)? (?:my|them|him|her)sel(?:f|ves)(?! (?:a|an|some|another|off|out|down|loose|short|the)\b)|"
+        r"end(?:ing|ed)? (?:it all|(?:my|their|his|her) (?:own )?life)|better off without (?:me|them|him|her)|"
+        r"(?:thoughts? of|thoughts? about|thinks? (?:about|of)|thinking (?:about|of)|thought (?:about|of)) (?:ending|dying|not (?:waking|being))|"
+        r"(?:don'?t|doesn'?t|didn'?t|does not|did not|do not) want to (?:live(?! (?:in|at|on|with|near|by|alone|there|here|abroad|outside|off|together|like|so|that|far|next)\b)|be alive|wake up(?! (?:early|at|before|so|late)\b)|go on living|be here any ?more)|(?:dark|intrusive) thoughts|"
+        r"(?:nervous|mental) breakdown|mental(?:ly)? ill(?:ness)?|mental health (?:struggles?|problems?|crisis))\b",
         re.IGNORECASE)),
     ("religion", re.compile(
         r"\b(?:is|am|was|are) (?:a |an )?(?:devout |practising |practicing |observant )?"

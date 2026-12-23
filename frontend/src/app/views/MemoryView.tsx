@@ -33,6 +33,7 @@ import { CouldntLoad } from '../CouldntLoad';
 import { EmptyState, Page, PageHeader } from '../PageChrome';
 import { FactList } from '../knowledge/FactList';
 import { KnowledgeGraph } from '../knowledge/KnowledgeGraph';
+import { KnowsYou } from './KnowsYou';
 import { isComposing } from '../../lib/keys';
 
 type MemoryTab = 'memories' | 'observed' | 'graph';
@@ -133,6 +134,7 @@ export function MemoryView() {
   const [editId, setEditId] = useState<string | null>(null);
   const [editText, setEditText] = useState('');
   const [confirmWipe, setConfirmWipe] = useState(false);
+  const [wiped, setWiped] = useState(0);
   const [tab, setTab] = useState<MemoryTab>('memories');
   // Paused: what is remembered is kept, but not used and not added to.
   const [paused, setPaused] = useState(false);
@@ -227,6 +229,7 @@ export function MemoryView() {
         setNote({ intent: 'success', text: `Forgot ${shown.length} matching ${shown.length === 1 ? 'memory' : 'memories'}.` });
       } else {
         const res = await api.forgetAllMemories();
+        setWiped((n) => n + 1);                       // what it picked up by itself went with them
         setNote({ intent: 'success', text: `Forgot ${res.forgotten ?? 'every'} ${res.forgotten === 1 ? 'memory' : 'memories'}.` });
       }
     });
@@ -377,6 +380,8 @@ export function MemoryView() {
         </MessageBar>
       )}
 
+      <KnowsYou key={wiped} hidden={!!query.trim() || paused} />
+
       {!query.trim() && organised.length > 0 && (
         <Card className={styles.organised} aria-labelledby="pnx-organised-title">
           <div className={styles.organisedHead}>
@@ -510,7 +515,7 @@ export function MemoryView() {
             <DialogContent>
               {query.trim()
                 ? `Only the ${memories.length} ${memories.length === 1 ? 'memory' : 'memories'} matching "${query}" will be forgotten.`
-                : 'Primnox will no longer remember anything about you from past conversations.'}
+                : 'Primnox will no longer remember anything about you from past conversations, how you like your answers and what is going on with you included.'}
             </DialogContent>
             <DialogActions>
               <Button appearance="secondary" onClick={() => setConfirmWipe(false)}>

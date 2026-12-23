@@ -370,3 +370,11 @@ def sandbox_ready():
     if backend is None:
         pytest.skip("no sandbox backend available and unsandboxed execution not permitted")
     return backend
+
+
+@pytest.fixture(autouse=True)
+def _chats_are_not_read_afterwards(request, monkeypatch):
+    """What is going on lately (memory/lately.py) is read by a thread once a chat has gone quiet: in whatever
+    test runs by then, with that test's model."""
+    if request.module.__name__.rpartition(".")[2] != "test_memory_lately":
+        monkeypatch.setattr("primnox2.memory.lately.soon", lambda *a, **k: None)

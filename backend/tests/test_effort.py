@@ -65,7 +65,7 @@ def test_the_route_changes_only_what_it_names(session):
 # ── What reaches each provider ───────────────────────────────────────────────
 
 class _Fake:
-    def __init__(self, refuse_reasoning: bool = False) -> None:
+    def __init__(self, refuse_reasoning: bool = False, refuse=None) -> None:
         self.requests: list[tuple[str, dict]] = []
         outer = self
 
@@ -73,7 +73,7 @@ class _Fake:
             def do_POST(self):  # noqa: N802
                 body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
                 outer.requests.append((self.path, body))
-                if refuse_reasoning and "reasoning_effort" in body:
+                if refuse_reasoning and "reasoning_effort" in body or refuse and refuse(body):
                     self.send_response(400)
                     self.end_headers()
                     self.wfile.write(b'{"error":"Unrecognized request argument supplied: reasoning_effort"}')
@@ -153,6 +153,27 @@ def test_a_server_that_refuses_reasoning_effort_is_asked_again_without(fake):
         assert [("reasoning_effort" in b) for _, b in refusing.requests] == [True, False]
     finally:
         refusing.server.shutdown()
+
+
+def test_without_thinking_asks_for_none_and_a_model_that_must_think_for_little():
+    """For a summary (context/compaction.py). Refused once, it isn't asked again; the other efforts stay."""
+    refusing = _Fake(refuse=lambda body: body.get("reasoning_effort") == "none")
+    try:
+        p = gateway.OpenAICompatProvider(f"{refusing.url}/v1", "k", "o9", kind="cloud", on_device=False)
+        for _ in range(2):
+            with gateway.without_thinking():
+                assert "".join(p.stream(MSGS)) == "ok"
+        with gateway.effort("medium"):
+            assert "".join(p.stream(MSGS)) == "ok"
+        assert [b.get("reasoning_effort") for _, b in refusing.requests] == ["none", None, "low", "medium"]
+    finally:
+        refusing.server.shutdown()
+
+
+def test_without_thinking_on_anthropic(fake):
+    with gateway.without_thinking():
+        "".join(_anthropic(fake).stream(MSGS, thinking=True))
+    assert "thinking" not in fake.requests[-1][1]
 
 
 def _anthropic(fake):

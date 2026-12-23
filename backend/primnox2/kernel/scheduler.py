@@ -419,7 +419,10 @@ class Scheduler:
         # tool — but a round trip on the local 7B costs ~8s and carries the
         # tool-loop risk, and a turn that says "make me a deck" does not need
         # to be asked whether it meant it.
-        chosen_skills = skills.select(payload["text"]) or skills.carried(conversation_id, payload["text"])
+        window = context.budget_for_model(payload.get("model_profile"))
+        # Not one that would fill a small model's window: a skill can be 10,000 tokens, which 32k holds and 16k doesn't.
+        chosen_skills = [s for s in skills.select(payload["text"]) or skills.carried(conversation_id, payload["text"])
+                         if context.estimate_tokens(s.body) <= window * SKILL_SHARE]
         for skill in chosen_skills:
             bus.emit("job.progress", {"job_id": job["id"], "skill": skill.name},
                      conversation_id=conversation_id, turn_id=turn_id)
@@ -443,12 +446,13 @@ class Scheduler:
             # parameters must not be collapsed into one.
             [tools.system_prompt(incognito=incognito,
                                  conversation_id=conversation_id,
-                                 user_text=payload["text"])]
+                                 user_text=payload["text"], budget=window)]
             + [s.body for s in chosen_skills]
             + focus_note)
         bundle = context.build(conversation_id, payload["text"],
                                turn_id=turn_id, extra_system=preamble,
-                               model_profile=payload.get("model_profile"))
+                               model_profile=payload.get("model_profile"),
+                               read_moment=bool(payload.get("person")))
         messages = list(bundle.messages)
         if not incognito:
             mirror_kept.put_back(bundle.earlier)
@@ -780,7 +784,8 @@ class Scheduler:
                     messages.append({"role": "user", "content":
                                      f'[check] You said "{claim}", but no tool did that '
                                      "in this turn, so it did not happen. Do it now with a tool "
-                                     "call, or tell the user plainly that it was not done."
+                                     "call, or tell the user plainly that it was not done. The user did not "
+                                     "see your reply above, so do not refer to it."
                                      + "\n\nThe request is still: " + payload["text"]})
                     _routing_log.info("turn %s claimed %r with no tool behind it; challenged",
                                       turn_id, claim)
@@ -1116,7 +1121,7 @@ class Scheduler:
             if call["name"] in ("control_window", "end_control") and result.get("status") == "success":
                 new_preamble = "\n\n".join(
                     [tools.system_prompt(incognito=incognito, conversation_id=conversation_id,
-                                         user_text=payload["text"])]
+                                         user_text=payload["text"], budget=window)]
                     + [s.body for s in chosen_skills]
                     + focus_note)
                 if new_preamble != preamble:
@@ -1405,6 +1410,16 @@ class Scheduler:
             mirror_kept.keep(bundle.earlier)
             if _final_prose(step_prose) in hosted_prose:
                 mirror_kept.by_a_hosted_model(turn_id, final, own_words.hidden)
+        # What it brought up by itself, so that it doesn't again today (memory/mentions.py).
+        try:
+            if not turns.memory_is_off(conversation_id):
+                from ..memory import service as memory_service
+                memory_service.brought_up(payload["text"], final)
+                if payload.get("person"):
+                    from ..memory import lately
+                    lately.soon(conversation_id, incognito=incognito)
+        except Exception:
+            logging.getLogger(__name__).warning("could not note what the reply brought up", exc_info=True)
         # The reply is finished; checking it happens in the background and never
         # holds the turn up (cognition/drift.py).
         drift.schedule_chat_turn(conversation_id, turn_id, payload["text"], final,
@@ -1414,7 +1429,7 @@ class Scheduler:
         try:
             from ..context import compaction
             compaction.schedule(conversation_id, bundle.tokens, bundle.budget, bundle.dropped_turns,
-                                incognito=incognito, model_profile=payload.get("model_profile"))
+                                incognito=incognito, model_profile=payload.get("model_profile"), room=bundle.room)
         except Exception:
             logging.getLogger(__name__).warning("could not start summarising %s", conversation_id, exc_info=True)
         # Named the same way: after the reply, never before it (chat/titles.py).
@@ -1849,6 +1864,9 @@ def _sent_whole(name: str) -> bool:
 _FILE_WHOLE = frozenset({"read_file", "search_files"})
 
 
+SKILL_SHARE = 0.45                  # of the window, that one skill's instructions may take
+
+
 # Tools that only read: several of them in one reply run in the same step.
 _BATCHABLE = frozenset({
     "read_file", "search_files", "list_folder", "search_assets", "read_asset", "read_result",
@@ -2114,7 +2132,10 @@ _SAVE_CLAIM = re.compile(
     re.IGNORECASE)
 # In the same sentence, these make it a denial or an earlier turn's save.
 _NOT_A_NEW_SAVE = re.compile(
-    r"\b(?:already|earlier|before|last time|previously|yesterday|not|never|no longer)\b|n't\b",
+    r"\b(?:already|earlier|before|last time|previously|yesterday|not|never|no longer)\b|n't\b|"
+    # "Tell me and I'll remember it" is an offer. Taken for a claim, the answer to "do I like dogs?" came
+    # back talking about an offer the person had never seen (2026-12-23).
+    r"\b(?:if you|once you|when(?:ever)? you|tell me|let me know|give me|just say|say (?:so|yes|the word)|want me to|and i'?ll|, i'?ll)\b",
     re.IGNORECASE)
 
 

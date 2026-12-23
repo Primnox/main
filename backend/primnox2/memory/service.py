@@ -35,6 +35,10 @@ from ..storage import db
 from . import directives
 from . import never_save
 from . import embeddings
+from . import kept_out
+from . import lately
+from . import likes
+from . import mentions
 from . import agent, head
 from . import verifier
 
@@ -282,6 +286,13 @@ def _file(text: str, category: str, provenance: str, conversation_id: str | None
             return {"id": existing["id"], "duplicate_of": existing["id"],
                     "stored": False, "superseded": []}, [], None
 
+    # The same sentence with more to it: "Is allergic to penicillin: was hospitalised because of it" and then "…, so
+    # it must always be flagged to doctors" stood below each other (2026-12-23). Only from its beginning, so that it
+    # is about the same person: "their sister lives in Pune" doesn't go on from "lives in Pune".
+    if (same := next((m for m in active_memories if _goes_on(m["text"], text)), None)) is not None:
+        return {"id": same["id"], "duplicate_of": same["id"], "stored": False, "superseded": []}, [], None
+    shorter = [m["id"] for m in active_memories if _goes_on(text, m["text"])]
+
     # A duplicate (handled above) is the same fact restated; this is a
     # DIFFERENT fact about the same thing — "prefers Python" then "switched
     # to Rust" — which the check above cannot catch because the two
@@ -296,13 +307,14 @@ def _file(text: str, category: str, provenance: str, conversation_id: str | None
     conflict = memory_conflict.resolve(
         text, active_memories, similarity=_similarity, duplicate_threshold=threshold,
         new_topic=topic, new_kind=kind, guard_actors=_guard_actors(), **semantic)
+    replaces = list(dict.fromkeys([*conflict.superseded_ids, *shorter]))
 
     mem_id, ts = new_id(MEM), now_ms()
     # What the rules did not decide, for the local model to look at afterwards.
     # Even choosing what to ask about waits for the background thread: it compares
     # the new text with every standing memory.
     job = None
-    if sims is not None and not conflict.superseded_ids:
+    if sims is not None and not replaces:
         guard_actors = _guard_actors()
         job = verifier.Job(mem_id, text, build=lambda: verifier.plan(
             mem_id, text, topic, active_memories, sims.__getitem__, guard_actors=guard_actors))
@@ -313,14 +325,14 @@ def _file(text: str, category: str, provenance: str, conversation_id: str | None
             "                      turn_id,supersedes,topic,kind,embedding,created_at,updated_at)"
             " VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
             (mem_id, text, category, provenance, conversation_id, turn_id,
-             json.dumps(conflict.superseded_ids) if conflict.superseded_ids else None,
+             json.dumps(replaces) if replaces else None,
              topic or "", kind,
              embeddings.pack(text, vector) if vector is not None else None, ts, ts),
         )
-        if conflict.superseded_ids:
+        if replaces:
             c.executemany(
                 "UPDATE memories SET superseded_by=?, updated_at=? WHERE id=?",
-                [(mem_id, ts, old_id) for old_id in conflict.superseded_ids],
+                [(mem_id, ts, old_id) for old_id in replaces],
             )
         # §4.2 — the row and its event commit together. Announced only when
         # there is a conversation to announce it to: `memory.written` is a
@@ -339,7 +351,17 @@ def _file(text: str, category: str, provenance: str, conversation_id: str | None
                 conversation_id=conversation_id, turn_id=turn_id, conn=c,
             ))
     return {"id": mem_id, "duplicate_of": None, "stored": True,
-            "superseded": conflict.superseded_ids}, pending, job
+            "superseded": replaces}, pending, job
+
+
+def _goes_on(longer: str, shorter: str) -> bool:
+    """Is `longer` all of `shorter`, three words of it or more, and then a further clause? Not only a further word:
+    "project Granite" and "project Granite Migration" may be two."""
+    a, b = (" ".join(t.lower().split()).rstrip(" .!") for t in (longer, shorter))
+    return len(a) > len(b) and len(b.split()) >= 3 and a.startswith(b) and _CLAUSE.match(a[len(b):]) is not None
+
+
+_CLAUSE = re.compile(r"\s*(?:[,;:(\u2013\u2014]|- |\. |(?:and|but|so|because|since|which|who|where|when|after)\b)")
 
 
 def _guard_actors() -> bool:
@@ -709,6 +731,8 @@ def forget(memory_id: str) -> bool:
 def restore(memory_id: str) -> bool:
     with db.write_lock:
         row = get(memory_id)
+        if row:
+            kept_out.again(row["text"])
         meaning = _meaning_of(row["text"], memory_id) if row else None
         with db.tx() as c:
             ts = now_ms()
@@ -821,7 +845,11 @@ def _rejudge(c, me: dict, ts: int, *, successors_only: bool = False,
 
 
 def forget_all() -> int:
-    """Clear the store. Returns how many were forgotten."""
+    """Clear the store. Returns how many were forgotten. How they like to be answered, and what was
+    going on lately, go with it."""
+    likes.forget()
+    lately.forget()
+    mentions.forget()
     with db.tx() as c:
         cur = c.execute("UPDATE memories SET deleted_at=?, updated_at=?"
                         " WHERE deleted_at IS NULL", (now_ms(), now_ms()))
@@ -1166,8 +1194,14 @@ def _prompt_rows(limit: int) -> list[dict]:
     return _as_rows(safety + other[:max(0, limit - len(safety))])
 
 
+def brought_up(said_to_it: str, reply: str) -> None:
+    """A reply is finished: what did it bring up by itself (memory/mentions.py)?"""
+    if mentions.small_talk(said_to_it) and not is_paused():
+        mentions.note(said_to_it, reply, [*_prompt_rows(200), *lately.rows()])
+
+
 def render_for_prompt(limit: int = 200, *, session_facts: list[dict] | None = None,
-                      turn_id: str | None = None) -> str:
+                      turn_id: str | None = None, said: str = "") -> str:
     """The block the context service injects. Empty string when there is none,
     so a user with no memories pays nothing for the feature.
 
@@ -1197,6 +1231,9 @@ def render_for_prompt(limit: int = 200, *, session_facts: list[dict] | None = No
     today it always resolves to session_fact, but the decision belongs to
     that one ordered list, not to a second copy of its conclusion here.
 
+    `said` is what the person just wrote. When it is small talk, what was brought up by itself
+    today already is left out (memory/mentions.py).
+
     `turn_id`, if given, lets an actual override get recorded through
     `kernel/trace.py`'s Replay Recorder — the same "why did this happen"
     trail context/service.py already wires retrieval decisions into
@@ -1210,6 +1247,8 @@ def render_for_prompt(limit: int = 200, *, session_facts: list[dict] | None = No
     if is_paused():
         return ""
     rows = _prompt_rows(limit)
+    if said and mentions.small_talk(said):
+        rows = mentions.not_again(rows, keep=_is_safety_fact)
     if session_facts and rows:
         # Arbitration is an enhancement on top of a render that already works
         # without it — a bug here must cost only the arbitration, never fall
@@ -1237,6 +1276,8 @@ def render_for_prompt(limit: int = 200, *, session_facts: list[dict] | None = No
                         pass
         except Exception:
             pass
+    from . import ages
+    rows = [{**r, "text": r["text"] + ages.now(r["text"])} for r in rows if not likes.outdated(r["text"])]
     if not rows:
         return ""
     if agent.enabled():

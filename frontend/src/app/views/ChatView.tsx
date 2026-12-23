@@ -75,7 +75,7 @@ import { AllowMore } from '../settings/SpendSection';
 import { replyPrice } from '../UsagePanel';
 import { lastPrompt, wantsRecall } from '../promptRecall';
 import { usePersistedDraft } from '../data/draftStore';
-import { extractOutline, hasStructure } from '@primnox/ui';
+import { ANSWER_TEXT, extractOutline, hasStructure } from '@primnox/ui';
 import { glide, travel } from '../../lib/morph';
 import { prefersReducedMotion, scrollBehavior } from '../../lib/motionPrefs';
 import { useAutoGrow } from '../../lib/useAutoGrow';
@@ -1222,7 +1222,10 @@ export function ChatView({
     setComposerError(null);
     try {
       askToNotify();
-      await onSend(text, ids);
+      /* It has asked something and waits: what is typed now is the answer. Sent as a
+         message it stood in line behind its own question, for up to ten minutes. */
+      const asked = ids.length || text.startsWith('/') ? undefined : runningTurn?.questions.find((q) => !q.answered);
+      if (!asked || !(await api.resolvePermission(asked.id, ANSWER_TEXT, text)).ok) await onSend(text, ids);
       setSentFiles((list) => [
         ...list,
         ...sent.filter((a) => a.status === 'ready' && a.id).map((a) => ({ id: a.id as string, name: a.name, kind: '' })),

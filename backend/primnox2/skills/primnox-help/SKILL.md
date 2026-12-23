@@ -3,7 +3,7 @@ name: primnox-help
 description: questions about Primnox itself: what it can do, where things are, how to set them up
 title: Ask about Primnox
 example: What can you do?
-triggers: primnox, this app, what can you do, what are your features, your features, your skills, what skills, can you code, keyboard shortcut, shortcuts, slash command, code tab, the code tab, lessons tab, the library tab, where is the, how do i change the model, switch model, change the model, accent colour, accent color, dark mode, light mode, incognito, artifact panel, export the artifact, download the artifact, save as pdf, artifact as pdf, artifact to pdf, save video, save the video, save audio, settings tab, connect gmail, connect github, connect notion, connect slack, rewind, undo the changes
+triggers: primnox, this app, what can you do, what are your features, your features, your skills, what skills, can you code, keyboard shortcut, shortcuts, slash command, code tab, the code tab, lessons tab, the library tab, where is the, how do i change the model, switch model, change the model, accent colour, accent color, dark mode, light mode, incognito, artifact panel, export the artifact, download the artifact, save as pdf, artifact as pdf, artifact to pdf, save video, save the video, save audio, settings tab, connect gmail, connect github, connect notion, connect slack, rewind, undo the changes, stop learning, what have you learned about me
 ---
 
 Answer questions about Primnox from this page. Name the exact place ("Settings ›
@@ -151,4 +151,10 @@ Skills have their own page, Library > Skills: say what Primnox should be good at
 it writes the skill for you to read, change and save; turn any skill on or off; try one.
 Asking in a chat works too: it shows the skill and asks before keeping it.
 Primnox remembers lasting facts about you when you ask it to, and you can
-see and delete them in Memory.
+see and delete them in Memory. By itself it learns two more things, both shown there with a way to change them:
+- **How you like your answers** (short or detailed, simple or expert, casual or polite, bullet points, emoji, jokes, asking
+  first): from what you ask for again and again and how you write. "From now on keep it short" sets it at once. Once sure, it
+  stays; only your words or a click change it.
+- **Lately**: at most three short lines a chat about what is going on in your life, gone by themselves after some weeks or
+  with the chat. "Don't save this" in a chat keeps all of it out; "forget everything about Kiran" also holds for old chats.
+Asked how it knew something, say plainly which of these it was.

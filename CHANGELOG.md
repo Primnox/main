@@ -2,6 +2,37 @@
 
 ## Unreleased
 
+- **Primnox gets to know you, and then stays the same.** Four things, all on this PC and all on the Memory screen:
+  - *How you like your answers.* Ask for "shorter" a few times, or say "from now on keep it short", and every chat is that
+    way. Seven such choices, learned from what you ask for and how you write. Once it is sure of one it no longer changes,
+    except by your own words or click.
+  - *What is going on with you lately.* After 64 messages about a break-up, the next chat had never heard of it. It now
+    keeps at most three short lines a chat, which fade by themselves after some weeks.
+  - *How you are right now.* Somebody who can't sleep at 2am got six headed paragraphs on black holes. Tired, in a hurry,
+    fed up or going through something hard, the reply is now what that moment needs, and it doesn't talk about it.
+  - *Once is enough.* It wished your dog a happy birthday in five chats of one morning. What it brings up by itself, it now
+    brings up once a day.
+- **Forgotten is forgotten.** "Forget everything about Kiran" cleared memory, and the next chat found him in an old one.
+  Neither that nor what you said "don't save this" about is brought up from old chats any more.
+- **It finds what you said in an earlier chat.** "What table name did we end on yesterday?" found the right chat and showed
+  the model its first line only. It now gets the lines with the answer, in order, how the chat ended and which day it was.
+  Of twelve such questions 2 were answered right before, and 12 now. "What did we talk about yesterday?" works too.
+- **The Privacy Mirror lets a wedding date through.** It hid every date as if it were a birth date, so with a hosted model
+  "when is my sister's wedding?" was answered with today. Days of these years pass now; birth dates and ages stay hidden, and
+  "how old am I?" is worked out on the PC. "Do I need a visa for Vietnam?" had its visa hidden as a credit card.
+- **What changed isn't held up as decided.** "We're 6 people" was repeated to the model as a decision for the rest of a
+  trip, long after one had dropped out, and so was advice from its own replies.
+- **Small models remember the chat.** On a model with an 8k window the instructions and tools took all the room, and each
+  message was answered as if it were the first. After 150 messages it now knows 8 facts of 8 (3 before), also with 4k.
+- **Long chats are summarised in 5 seconds, not 70.** The model thought for up to 17,000 tokens before writing 900, and the
+  summary was thirty messages behind the chat. A summary with a quoted word in it was thrown away.
+- **Allergies said in passing are kept.** "Nearly died from penicillin as a kid", in the middle of a bad day, is
+  remembered, and "can I take amoxicillin?" is answered with it. Dark thoughts and a pregnancy told in confidence are not kept.
+- **Typing answers its question.** When Primnox had asked something and you typed the answer in the usual box, it waited
+  in line behind the question for up to ten minutes. It is the answer now.
+- **Telugu and Hindi in English letters** are answered in English letters.
+- **An offer isn't a promise.** "Tell me and I'll remember it" was taken for a claim to have saved something, and the reply
+  came back talking about words you had never seen.
 - **Code in replies is whole again.** Since 17 December every `})` was cut out of a reply, on its way to the screen and
   into the chat: `json.dumps({"id": 1})` came out as `json.dumps({"id": 1`, and asked to put it right, the model read
   its own broken text and wrote it again. A reply with a tag like `<planet>` in it lost everything after the tag.

@@ -17,6 +17,30 @@ Or open **Memory** and add, change or delete facts yourself. Each one says where
 
 When a reply saves something, a line under it says what: **Remembered**: Lives in Pune. Press **Forget** beside it to take it out at once, or **Remembered** to open Memory.
 
+"Forget everything about Kiran" also holds for your old chats: they stay in your list, but Primnox no longer brings him up from them. Say "don't save this" in a chat, and nothing of that chat is used in another one.
+
+## How you like your answers
+
+Primnox adapts to you, and then it stays that way. It learns seven things: short or detailed, simple words or expert ones, casual or polite, with bullet points or without, emoji, jokes, and whether to ask you before it starts.
+
+- **It picks them up** from what you ask for again and again ("shorter", "in simple words", or the buttons under a reply) and from how you write. Three times is enough to follow it, six to settle it.
+- **Say it once and it holds:** "from now on keep it short", "I hate bullet points".
+- **Once settled, it stays.** One odd evening changes nothing. Only your own words, your own click, or asking for the opposite ten times in a row do.
+
+Under **Memory**, **How you like your answers** shows each of them with the reason, and lets you choose another, or none. Primnox doesn't talk about it in a chat, but ask how it knows and it tells you.
+
+It also writes in the letters you write in: Telugu or Hindi typed in English letters is answered the same way.
+
+## Lately
+
+An exam on Thursday, a break-up, a sister's wedding: things that matter now and won't in a year. When a chat about your life has gone quiet, Primnox writes down at most three short lines of it, so that you don't have to tell it again in the next one. They are under **Memory**, **Lately**, with a cross beside each.
+
+They go by themselves: three days after the day something happens, or a month after you last talked about it. Delete the chat and its lines go too.
+
+## How you are right now
+
+Write "it's 2am and I can't sleep", and you get a few calm lines instead of a lecture. In a hurry, the answer is the first line. That is read from your last messages, on this PC, for that one reply. Nothing of it is kept.
+
 ## What it never keeps
 
 However you ask, Primnox doesn't save:
@@ -26,7 +50,7 @@ However you ask, Primnox doesn't save:
 - criminal history
 - immigration status
 
-Health, religion, politics and orientation are left out too, unless you switch `memory.sensitive` on in [Tuning](tuning.html#memory). What you type into the Memory screen yourself is kept.
+Health, religion, politics and orientation are left out too, also under **Lately**, unless you switch `memory.sensitive` on in [Tuning](tuning.html#memory). What you type into the Memory screen yourself is kept.
 
 ## How it stays tidy
 
@@ -36,8 +60,9 @@ Saving is instant. Later, when no reply is being written, Primnox files each new
 
 - **For one chat:** switch memory off before the first message.
 - **For a while:** pause it under Memory. What is there is kept, but not used or added to.
+- **One part of it:** the switches beside **How you like your answers** and **Lately**.
 - **Altogether:** delete everything under Memory.
 
 ## Past chats
 
-When you refer back ("the hotel we talked about"), Primnox can search your earlier chats. Switch that off with `chats.search_past` in [Tuning](tuning.html#chats). Incognito chats are never searched.
+When you refer back ("the hotel we talked about", "what did I ask you yesterday?"), Primnox can search your earlier chats: it reads the lines that fit, how the chat ended and which day it was. Switch that off with `chats.search_past` in [Tuning](tuning.html#chats). Incognito chats are never searched.

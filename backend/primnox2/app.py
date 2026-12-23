@@ -304,6 +304,10 @@ async def _startup() -> None:
     except Exception as exc:
         print(f"[boot] remote control not started: {exc}")
 
+    # Chats of the last days that ended with Primnox, for what is going on in the person's life.
+    from .memory import lately as _lately
+    threading.Thread(target=_lately.catch_up, name="primnox2-lately-start", daemon=True).start()
+
     # Code sessions' schedules and watchers (coding/schedules.py): one that
     # came due while Primnox was closed runs once, now.
     try:
@@ -1064,8 +1068,9 @@ async def create_turn(conversation_id: str, request: Request) -> dict:
     # provider (`routing.head_candidate_for()`), never a 400.
     raw_profile = body.get("model_profile")
     model_profile = (raw_profile.strip() or None) if isinstance(raw_profile, str) else None
+    _notice_person(conversation_id, turn["turn_id"], text)
     scheduler.enqueue(turn["turn_id"], "chat.reply",
-                      {"conversation_id": conversation_id, "text": text,
+                      {"conversation_id": conversation_id, "text": text, "person": True,
                        "model_profile": model_profile})
     if key:
         _accepted_messages[key] = turn
@@ -1145,6 +1150,20 @@ async def steer_turn(turn_id: str, request: Request) -> dict:
     return {"ok": True, "note_id": note["id"]}
 
 
+def _notice_person(conversation_id: str, turn_id: str, text: str = "", button: "str | None" = None) -> None:
+    """What this shows of how they like to be answered (memory/likes.py), before the reply is written, so
+    that "from now on keep it short" holds from this one on. Not in a chat that keeps nothing. And "don't
+    save this" is heard here, at once (memory/kept_out.py)."""
+    from .memory import kept_out, lately, likes
+    if turns.memory_is_off(conversation_id):
+        return
+    likes.notice(text, turns.message_before(turn_id) if text else "", button=button, chat=conversation_id)
+    if kept_out.asked(text):
+        kept_out.chat(conversation_id)
+    if text:
+        lately.soon(conversation_id)            # now, and again when the reply is there: it may never come
+
+
 def _carry_attachments(old_turn_id: str, new_turn_id: str) -> None:
     """The new try is about the same files; without them it answers blind."""
     for asset in assets.for_turn(old_turn_id):
@@ -1166,7 +1185,7 @@ async def branch_turn(turn_id: str, request: Request) -> dict:
     turn = turns.create_turn(conversation_id, text)
     _carry_attachments(turn_id, turn["turn_id"])
     scheduler.enqueue(turn["turn_id"], "chat.reply",
-                      {"conversation_id": conversation_id, "text": text})
+                      {"conversation_id": conversation_id, "text": text, "person": True})
     return turn
 
 
@@ -1195,7 +1214,7 @@ async def retry_turn_focused(turn_id: str) -> dict:
         raise HTTPException(status_code=404, detail="That reply no longer exists, so it can't be asked again.")
     _carry_attachments(turn_id, turn["turn_id"])
     scheduler.enqueue(turn["turn_id"], "chat.reply",
-                      {"conversation_id": turn["conversation_id"], "text": turn["text"], "focus": True})
+                      {"conversation_id": turn["conversation_id"], "text": turn["text"], "focus": True, "person": True})
     return turn
 
 
@@ -1215,11 +1234,14 @@ async def retry_turn(turn_id: str, request: Request = None) -> dict:
         raise HTTPException(status_code=404, detail="That reply no longer exists, so it can't be retried.")
     _carry_attachments(turn_id, turn["turn_id"])
 
+    if isinstance(body, dict) and isinstance(body.get("adjust"), str):
+        _notice_person(turn["conversation_id"], turn["turn_id"], button=body["adjust"])
+
     # The new turn already knows both of these. Reading them back out of the
     # table instead meant retrying an incognito turn found no row, raised, and
     # left a turn queued that nothing would ever pick up.
     scheduler.enqueue(turn["turn_id"], "chat.reply",
-                      {"conversation_id": turn["conversation_id"], "text": turn["text"],
+                      {"conversation_id": turn["conversation_id"], "text": turn["text"], "person": True,
                        "model_profile": model_profile,
                        # "shorter", "longer" or "simpler"; anything else is no change.
                        "adjust": body.get("adjust") if isinstance(body, dict) else None})
@@ -2377,6 +2399,51 @@ def list_memories(category: str | None = None, q: str | None = None) -> dict:
     rows = memory.search(q, include_superseded=True) if q else memory.live(category)
     return {"memories": rows, "stats": memory.stats(),
             "categories": list(memory.CATEGORIES)}
+
+
+@app.get("/memories/likes")
+def how_they_like_it() -> dict:
+    """How the person likes to be answered: each choice, what was learned and why. Declared before /memories/{id}."""
+    from .memory import likes
+    return {"likes": likes.view(), "on": not likes.off()}
+
+
+@app.put("/memories/likes/{trait}")
+async def choose_like(trait: str, request: Request) -> dict:
+    """Choose it by hand: a "side" from the list, or null for no wish either way. It stays until they change it."""
+    from .memory import likes
+    side = (await _json(request)).get("side")
+    try:
+        likes.choose(trait, side if isinstance(side, str) else None)
+    except KeyError:
+        raise HTTPException(status_code=404, detail="Primnox doesn't have that choice. Reload the Memory screen and pick one from the list.") from None
+    return how_they_like_it()
+
+
+@app.delete("/memories/likes/{trait}")
+def learn_like_again(trait: str) -> dict:
+    """Forget what was learned about one of them, and start learning it again."""
+    from .memory import likes
+    if trait not in likes.TRAITS:
+        raise HTTPException(status_code=404, detail="Primnox doesn't have that choice. Reload the Memory screen and pick one from the list.")
+    likes.forget(trait)
+    return how_they_like_it()
+
+
+@app.get("/memories/lately")
+def going_on_lately() -> dict:
+    """What is going on in the person's life lately, as noted from their chats, newest first. Declared before /memories/{id}."""
+    from .memory import lately
+    return {"lately": [{"id": r["id"], "text": r["text"], "when": r["when_day"], "tender": bool(r["tender"]), "said": r["said_ms"],
+                        "until": r["until_ms"], "conversation_id": r["conversation_id"]} for r in lately.rows()], "on": not lately.off()}
+
+
+@app.delete("/memories/lately/{line_id}")
+def forget_lately(line_id: str) -> dict:
+    from .memory import lately
+    if not lately.forget(line_id):
+        raise HTTPException(status_code=404, detail="That line is already gone.")
+    return {"id": line_id, "forgotten": True}
 
 
 @app.get("/memories/organised")

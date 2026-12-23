@@ -26,12 +26,13 @@ const chatState = (turns: Turn[], over: Partial<ConversationState> = {}): Conver
 
 function renderChat(state: ConversationState) {
   const onRetry = vi.fn(async () => {});
+  const onSend = vi.fn(async () => {});
   render(
     <PrimnoxFluentProvider>
       <ChatView
         state={state}
         conversationTitle="Chat"
-        onSend={vi.fn(async () => {})}
+        onSend={onSend}
         onCancel={vi.fn(async () => {})}
         onRetry={onRetry}
         onOpenSearch={() => {}}
@@ -50,11 +51,39 @@ function renderChat(state: ConversationState) {
       />
     </PrimnoxFluentProvider>,
   );
-  return { onRetry };
+  return { onRetry, onSend };
 }
 
 const file = () => new File(['hello'], 'notes.txt', { type: 'text/plain' });
 const composerBox = () => screen.getByLabelText('Message').closest('.pnx-composer') as HTMLElement;
+
+describe('typing while it waits for an answer', () => {
+  const asking = (over = {}) => chatState([turn('t1', {
+    status: 'awaiting_input', assistantText: '',
+    questions: [{ id: 'ask_1', question: 'Which file?', options: [{ id: 'opt0', label: 'a.txt' }], answered: null, ...over }],
+  } as Partial<Turn>)]);
+  const type = (text: string) => {
+    const box = screen.getByLabelText('Message');
+    fireEvent.change(box, { target: { value: text } });
+    fireEvent.keyDown(box, { key: 'Enter' });
+  };
+
+  it('is the answer, not a message that waits behind the question', async () => {
+    const answer = vi.spyOn(api, 'resolvePermission').mockResolvedValue({ ok: true });
+    const { onSend } = renderChat(asking());
+    type('the second one, b.txt');
+    await waitFor(() => expect(answer).toHaveBeenCalledWith('ask_1', '__text__', 'the second one, b.txt'));
+    expect(onSend).not.toHaveBeenCalled();
+  });
+
+  it('is a message when the question has run out', async () => {
+    const answer = vi.spyOn(api, 'resolvePermission').mockResolvedValue({ ok: false });
+    const { onSend } = renderChat(asking());
+    type('b.txt');
+    await waitFor(() => expect(onSend).toHaveBeenCalledWith('b.txt', []));
+    expect(answer).toHaveBeenCalledTimes(1);
+  });
+});
 
 describe('dropping and pasting files', () => {
   it('a dropped file uploads into this chat', async () => {

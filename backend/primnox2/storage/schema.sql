@@ -1149,3 +1149,37 @@ CREATE TABLE IF NOT EXISTS artifact_pins (
 );
 CREATE INDEX IF NOT EXISTS idx_artifact_versions_turn
     ON artifact_versions(created_by_turn_id) WHERE created_by_turn_id IS NOT NULL;
+
+-- How the person likes to be answered (memory/likes.py): short or thorough, casual or polite, and five
+-- more, one row each. `counts` is what was asked for how often; never the words themselves.
+CREATE TABLE IF NOT EXISTS memory_likes (
+    trait      TEXT    PRIMARY KEY,
+    side       TEXT,                           -- NULL: no wish either way
+    settled    INTEGER NOT NULL DEFAULT 0,     -- 1: only a wish or a click changes it now
+    why        TEXT    NOT NULL DEFAULT '',    -- chosen | said | asked | habit
+    counts     TEXT    NOT NULL DEFAULT '{}',
+    changed_ms INTEGER NOT NULL DEFAULT 0
+);
+
+-- What is going on in the person's life lately (memory/lately.py): a few lines that fade, and how far each
+-- chat has been read for them. They go with the chat they came from.
+CREATE TABLE IF NOT EXISTS memory_lately (
+    id              TEXT    PRIMARY KEY,       -- ltl_<uuid7>
+    conversation_id TEXT    REFERENCES conversations(id) ON DELETE CASCADE,
+    text            TEXT    NOT NULL,
+    when_day        TEXT,                      -- YYYY-MM-DD, for something with a day
+    tender          INTEGER NOT NULL DEFAULT 0,
+    said_ms         INTEGER NOT NULL,
+    until_ms        INTEGER NOT NULL
+);
+-- What was asked to be forgotten or not kept (memory/kept_out.py): names, and chats. Not brought up from old chats.
+CREATE TABLE IF NOT EXISTS memory_kept_out (
+    what  TEXT    PRIMARY KEY,                 -- a name in small letters, or a conversation id
+    kind  TEXT    NOT NULL CHECK (kind IN ('word', 'chat')),
+    at_ms INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS memory_lately_read (
+    conversation_id TEXT    PRIMARY KEY REFERENCES conversations(id) ON DELETE CASCADE,
+    through_seq     INTEGER NOT NULL
+);
+

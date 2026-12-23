@@ -40,13 +40,21 @@ KEEP_SHARE = 0.5
 # Most of the window a single summarising call may read.
 READ_SHARE = 0.6
 MIN_KEEP_TURNS = 2
+CATCH_UP = 5
+# Less room than this for the talk, and a summary would take the place of the last thing said.
+ROOM_LEAST = 600
 
 SYSTEM = (
     "You keep a running summary of a long conversation between a person and an assistant, so it "
     "can go on after the older messages no longer fit. Fold the new part into the summary so far. "
-    "Keep: what the person wants and why, decisions made, facts, names, numbers, file paths, code "
+    "Keep: what the person wants and why, how they asked to be answered from then on, decisions made, facts, "
+    "names and who each is to them, what they are going through, what they can't have or do, numbers, file paths, code "
     "identifiers and commands that matter, what was tried and failed, and what is still open. "
-    "Drop greetings, repetition and anything later superseded. Write plain prose or short lists, "
+    "Where something changed, write only how it is now. Drop greetings, repetition and anything later superseded. "
+    # The end is what is cut when it comes out too long, and cooking tips stood before a changed flight number.
+    "Begin with how they asked to be answered and what the talk began with, then what matters most to them, and end with "
+    "the rest. What the assistant explained from general knowledge needs only its topic, a few words: it can explain it "
+    "again. Write plain prose or short lists, "
     "in the conversation's language, as a record (\"The person asked…\", \"It was decided…\"). "
     "Never add anything that was not said."
 )
@@ -119,10 +127,13 @@ def usable(conversation_id: str) -> dict | None:
     return s
 
 
-def due(tokens: int, budget: int, dropped: int) -> bool:
+def due(tokens: int, budget: int, dropped: int, room: int | None = None) -> bool:
+    """`room`: what the instructions, tools and notes left of the window for the talk itself."""
     at = _tune_at()
     if at <= 0 or budget <= 0:
         return False
+    if room is not None:
+        return room >= ROOM_LEAST and (dropped > 0 or tokens - (budget - room) >= at * room)
     return dropped > 0 or tokens >= at * budget
 
 
@@ -130,8 +141,9 @@ def _render(t: dict) -> str:
     return f"[Turn {t['seq']}]\nPerson: {t['user'].strip()}\nAssistant: {t['assistant'].strip()}"
 
 
-def _length(budget: int) -> int:
-    return max(SUMMARY_LEAST, min(int(budget * SUMMARY_SHARE), SUMMARY_MOST))
+def _length(budget: int, room: int | None = None) -> int:
+    least = SUMMARY_LEAST if room is None else min(SUMMARY_LEAST, max(150, room // 3))
+    return max(least, min(int(budget * SUMMARY_SHARE), SUMMARY_MOST))
 
 
 def _cut(text: str, chars: int) -> str:
@@ -143,6 +155,27 @@ def _cut(text: str, chars: int) -> str:
     return text[:end].rstrip() if end > chars // 2 else text
 
 
+def _most(room: int | None) -> int:
+    """The tokens a summary may take of the room the talk has: half, so the last things said fit beside it."""
+    return SUMMARY_MOST if room is None else room // 2
+
+
+def fitting(summary: dict, room: int, last: int = 0) -> str:
+    """The summary as it is sent, "" when there is no room worth it. Cut, not left out, when the room is less than
+    when it was written: one of 1,369 tokens was written after every reply for a room of 2,150, and none ever
+    sent (2026-12-23). What matters least is at its end. `last`: the tokens the last exchange needs, which comes first."""
+    from .service import estimate_tokens
+    head = (f"Earlier in this conversation (turns {summary['first_seq']} to {summary['through_seq']}, "
+            "summarised because they no longer fit; the person's own words are not shown):\n")
+    most, text = _most(room), summary["text"]
+    most = min(most, room - last)
+    if most < 200:
+        return ""
+    while text and (cost := estimate_tokens(head + text)) > most:
+        text = _cut(text, min(len(text) - 1, len(text) * most // cost))
+    return head + text if text else ""
+
+
 def _give_it_a_rest(conversation_id: str) -> None:
     with _lock:
         n = _failed[conversation_id] = _failed.get(conversation_id, 0) + 1
@@ -150,20 +183,26 @@ def _give_it_a_rest(conversation_id: str) -> None:
 
 
 def compact(conversation_id: str, budget: int, *, call: Callable | None = None,
-            model_profile: str | None = None) -> dict | None:
+            model_profile: str | None = None, room: int | None = None) -> dict | None:
     """Fold the turns that have stopped fitting into the summary. Returns
     what was stored, or None when there was nothing to do or the model failed
-    (then nothing changes)."""
+    (then nothing changes).
+
+    `room`: what of `budget` the talk itself has. Half the window stays whole, it was, and on 16k tokens the
+    instructions and tools take more than the other half: 29 turns of 73 were left out of the prompt, and none was
+    in a summary, since all of them were thought to fit (2026-12-23)."""
     from .service import estimate_tokens
 
     if ephemeral.is_incognito(conversation_id) or budget <= 0:
         return None
     rows = _turn_rows(conversation_id)
     # The newest turns that fit in KEEP_SHARE of the window stay whole.
+    length = _length(budget, room)
+    whole = KEEP_SHARE * (budget if room is None else max(0, min(room, budget) - length))
     keep, spent = 0, 0
     for t in reversed(rows):
         cost = estimate_tokens(t["user"]) + estimate_tokens(t["assistant"])
-        if keep >= MIN_KEEP_TURNS and spent + cost > KEEP_SHARE * budget:
+        if keep >= MIN_KEEP_TURNS and spent + cost > whole:
             break
         keep += 1
         spent += cost
@@ -195,10 +234,9 @@ def compact(conversation_id: str, budget: int, *, call: Callable | None = None,
         through = t["seq"]
     if through is None:
         return None
-    length = _length(budget)
     asked = ((f"The summary so far:\n{prev_text}\n\n" if prev_text else "")
              + "The part of the conversation to fold in:\n\n" + "\n\n".join(chunk)
-             + f"\n\nThe whole summary, the earlier part included, in at most {length * 6 // 10} words.")
+             + f"\n\nThe whole summary, the earlier part included, in at most {min(length, _most(room)) * 6 // 10} words.")
     if call is None:
         # The chat's own model, by its own route, and `budget` is that model's
         # window. The active model wrote every summary before: a local chat's
@@ -208,9 +246,11 @@ def compact(conversation_id: str, budget: int, *, call: Callable | None = None,
 
         from ..models import oneshot
         call = partial(oneshot.complete_json_for, model_profile)
+    from ..models import gateway
     try:
-        result = call([{"role": "system", "content": SYSTEM}, {"role": "user", "content": asked}],
-                      SCHEMA, max_tokens=length, timeout_s=120.0)
+        with gateway.without_thinking():
+            result = call([{"role": "system", "content": SYSTEM}, {"role": "user", "content": asked}],
+                          SCHEMA, max_tokens=length, timeout_s=120.0)
     except Exception:
         log.warning("summarising %s did not finish", conversation_id, exc_info=True)
         _give_it_a_rest(conversation_id)
@@ -256,10 +296,11 @@ def compact(conversation_id: str, budget: int, *, call: Callable | None = None,
 
 
 def schedule(conversation_id: str, tokens: int, budget: int, dropped: int, *, incognito: bool,
-             call: Callable | None = None, wait: bool = False, model_profile: str | None = None) -> bool:
+             call: Callable | None = None, wait: bool = False, model_profile: str | None = None,
+             room: int | None = None) -> bool:
     """After a reply: start a summary on a background thread when one is due.
     At most one at a time per conversation. Returns whether it started."""
-    if incognito or ephemeral.is_incognito(conversation_id) or not due(tokens, budget, dropped):
+    if incognito or ephemeral.is_incognito(conversation_id) or not due(tokens, budget, dropped, room):
         return False
     with _lock:
         if conversation_id in _running:
@@ -271,7 +312,11 @@ def schedule(conversation_id: str, tokens: int, budget: int, dropped: int, *, in
 
     def run() -> None:
         try:
-            compact(conversation_id, budget, call=call, model_profile=model_profile)
+            # One call reads what fits in it. Behind by more (a small window, a failed call), it goes on until
+            # it has caught up, or what was left out of the prompt is in no summary either.
+            for _ in range(CATCH_UP):
+                if compact(conversation_id, budget, call=call, model_profile=model_profile, room=room) is None:
+                    break
         finally:
             with _lock:
                 _running.discard(conversation_id)

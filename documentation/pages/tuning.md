@@ -4,7 +4,7 @@ lead: Every number in Primnox you can change, with what it costs to move it.
 ---
 <!-- Written by documentation/reference.py from the code. Change the code, not this page. -->
 
-There are 87. Change them in **Settings › Advanced › Tuning**, or with an environment variable, which wins over what is set in the app. The variable's name is the key in capitals with `PRIMNOX2_` in front: `context.compact_at` is `PRIMNOX2_CONTEXT_COMPACT_AT`.
+There are 89. Change them in **Settings › Advanced › Tuning**, or with an environment variable, which wins over what is set in the app. The variable's name is the key in capitals with `PRIMNOX2_` in front: `context.compact_at` is `PRIMNOX2_CONTEXT_COMPACT_AT`.
 
 ## context
 
@@ -51,6 +51,8 @@ There are 87. Change them in **Settings › Advanced › Tuning**, or with an en
 |---|---|---|---|
 | `memory.sensitive` | 0 | 0 to 1 | **Let memory keep sensitive topics: health, religion, politics, orientation.** Off (0) by default: Primnox does not save these on its own, and says so when it declines. On (1) it may. Things typed into the Memory screen are always kept, and card, bank and ID numbers are never kept either way. |
 | `memory.paused` | 0 | 0 to 1 | **Pause memory: it is kept, but not used and not added to.** While on (1), no memory reaches a prompt, nothing new is saved or learned from chats, and "remember this" is declined with a reason. Everything already remembered stays. Turn it off (0) and memory carries on from where it was. |
+| `memory.lately` | 1 | 0 to 1 | **Remember for some weeks what is going on in the person's life: an exam on Thursday, a break-up, a trip.** On (1), once a chat has gone quiet its own model writes down at most three short lines of what the person said about their life, for the next chats to know. They are on the Memory screen, fade by themselves, and go when the chat is deleted. Costs one short request for a chat that is about something in their life, none for the rest. Off (0), nothing new is written down and nothing of it is used. |
+| `memory.likes` | 1 | 0 to 1 | **Learn how the person likes to be answered: short or detailed, casual or polite, with or without lists.** On (1), Primnox picks it up from what they ask for again and again ("shorter") and from how they write, follows it in every chat, and stops changing it once it is sure. Off (0), everybody is answered the same way and nothing new is learned; what was learned is kept, not used. |
 | `memory.duplicate_threshold` | 0.85 | 0.0 to 1.0 | **Word-overlap score above which two memories are one.** Too low merges distinct facts ('Postgres' vs 'Postgres 16'); too high fills the store with restatements of one sentence. |
 | `memory.max_chars` | 240 | 40 to 2000 | **Longest a single memory may be.** Memory is injected into every prompt whole, on the assumption that it is small. One pasted paragraph spends the entire budget and silently clips every other fact out of the prompt. |
 | `memory.embeddings` | 1 | 0 to 1 | **Blend meaning-based matching into memory search. 1 is on.** On, 'what pets do I have' finds 'My dog is called Biscuit'. The first search after startup answers by words alone while the encoder loads in the background (seconds of CPU, about 90 MB), and so does any search that would first have to embed a store of more than a few dozen memories: that is done on a thread. Every search after it pays one query encoding and a comparison with each memory, under 10 ms at a few hundred. Off, nothing changes. |

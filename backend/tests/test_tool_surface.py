@@ -450,3 +450,12 @@ def test_a_normal_read_still_reports_its_count(monkeypatch):
 
     result = computer_tools._read_window({}, ToolContext(conversation_id="c", turn_id="t"))
     assert "read 1 elements" in (result.get("summary") or "")
+
+
+def test_a_wrong_name_is_answered_with_what_can_be_used_now():
+    """It listed the tools of things that are switched off as well (2026-12-23)."""
+    from primnox2.tools import registry
+    said = runtime.execute("search_webb", {}, registry.ToolContext())["output"]
+    off = [s.name for s in registry.all_specs() if not s.is_available()]
+    assert "web_search" in said or "fetch_url" in said or "recall_memory" in said
+    assert off and not any(f" {n}," in said for n in off), [n for n in off if f" {n}," in said]

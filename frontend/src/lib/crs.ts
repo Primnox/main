@@ -933,6 +933,14 @@ export type MemoryRow = {
   superseded_by?: string | null;
 };
 
+/** How the person likes to be answered (GET /memories/likes): one of two sides, or neither. */
+export type Like = {
+  trait: string; side: string | null; settled: boolean; why: string; words: string;
+  choices: { side: string; words: string }[]; changed: number | null;
+};
+/** Something going on in the person's life lately (GET /memories/lately). Times in ms. */
+export type LatelyLine = { id: string; text: string; when: string | null; tender: boolean; said: number; until: number; conversation_id: string | null };
+
 /** A change the memory organiser made (GET /memories/organised). */
 export type OrganisedAction = {
   id: number;
@@ -1374,6 +1382,13 @@ export const api = {
       method: 'PATCH', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ restore: true }),
     }).then(json),
+  likes: (): Promise<{ likes: Like[]; on: boolean }> => fetch(`${API}/memories/likes`).then(json),
+  /** null: no preference, and nothing learned changes that. */
+  chooseLike: (trait: string, side: string | null) =>
+    fetch(`${API}/memories/likes/${trait}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ side }) }).then(json),
+  learnLikeAgain: (trait: string) => fetch(`${API}/memories/likes/${trait}`, { method: 'DELETE' }).then(json),
+  lately: (): Promise<{ lately: LatelyLine[]; on: boolean }> => fetch(`${API}/memories/lately`).then(json),
+  forgetLately: (id: string) => fetch(`${API}/memories/lately/${id}`, { method: 'DELETE' }).then(json),
   organisedMemory: (days = 7): Promise<{ actions: OrganisedAction[] }> =>
     fetch(`${API}/memories/organised?days=${days}`).then(json),
   undoOrganised: (id: number): Promise<{ undone: boolean }> =>

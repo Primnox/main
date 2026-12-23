@@ -23,6 +23,8 @@ from dataclasses import dataclass, field
 
 from ..assets import service as assets
 from ..chat import ephemeral
+from ..cognition import moment
+from ..memory import lately, likes
 from ..models import gateway
 from ..storage import db
 from . import cards
@@ -174,6 +176,8 @@ class ContextBundle:
     retrieved: list[str] = field(default_factory=list)   # which sources fired
     # Turns sent as the running summary instead of whole (context/compaction.py).
     summarized_turns: int = 0
+    # What the instructions, tools and notes left of `budget` for the talk itself, its summary included.
+    room: int = 0
     # The earlier messages as they are sent, (message id, text), for privacy/kept.py.
     earlier: list[tuple[str, str]] = field(default_factory=list)
 
@@ -317,8 +321,10 @@ def build(
     extra_system: str | None = None,
     history_limit: int | None = None,
     model_profile: str | None = None,
+    read_moment: bool = False,
 ) -> ContextBundle:
-    """Assemble everything the model will see for this turn."""
+    """Assemble everything the model will see for this turn. `read_moment`: a person wrote this just now, so
+    how they are doing counts (cognition/moment.py)."""
     bundle = ContextBundle(budget=budget or budget_for_model(model_profile))
     spent = 0
 
@@ -359,6 +365,11 @@ def build(
     spent += estimate_tokens(project_block) if project_block else 0
     personal_block = _personal_block(bundle.budget)
     spent += estimate_tokens(personal_block) if personal_block else 0
+    # How they like to be answered (memory/likes.py). Not in a chat that starts from a blank slate, and not
+    # when somebody sounds as if they don't want to go on: "short" and "a joke now and then" can wait.
+    said_before = _said_before(conversation_id) if read_moment else []
+    likes_block = "" if _memory_off(conversation_id) or moment.low(user_text, said_before) else likes.prompt()
+    spent += estimate_tokens(likes_block) if likes_block else 0
 
     # ── retrieval, done by the runtime ────────────────────────────────────
     # FIRST, before assets and before history. The order is the architecture:
@@ -374,7 +385,7 @@ def build(
                        min(_tune("context.graph_tokens_max"),
                            int((bundle.budget - spent) * _tune("context.graph_share"))))
     retrieval_blocks: list[str] = []
-    for label, text in _retrieve(conversation_id, user_text, graph_budget, turn_id=turn_id):
+    for label, text in _retrieve(conversation_id, user_text, graph_budget, turn_id=turn_id, budget=bundle.budget):
         cost = estimate_tokens(text)
         if spent + cost > bundle.budget:
             continue
@@ -431,16 +442,19 @@ def build(
     # Room is kept for it before history is chosen, so history fits beside it;
     # it is only sent if some turn was in fact left out.
     from . import compaction
+    bundle.room = max(0, bundle.budget - spent)
+    least = min(HISTORY_CUT_MIN_TOKENS, max(150, bundle.room // 4))      # of a message that is sent in part
     summary = compaction.usable(conversation_id)
     summary_block = ""
     summary_cost = 0
     if summary:
-        summary_block = (f"Earlier in this conversation (turns {summary['first_seq']} to {summary['through_seq']}, "
-                         "summarised because they no longer fit; the person's own words are not shown):\n"
-                         + summary["text"])
+        # In half of the room at most, so the last things said still fit beside it. It was half of the window, which on
+        # 16k tokens the instructions and tools had already taken: the summary was written, and never sent.
+        newest = [r for r in rows if r["seq_in_conversation"] == rows[0]["seq_in_conversation"]] if rows else []
+        needs = min(sum(estimate_tokens(r["text"]) for r in newest), _question_cost(rows[0], rows) + least) if rows else 0
+        # One that wouldn't fit without a summary either is no reason to have none.
+        summary_block = compaction.fitting(summary, bundle.room, needs if needs <= bundle.room else 0)
         summary_cost = estimate_tokens(summary_block)
-        if spent + summary_cost > bundle.budget // 2:
-            summary_block, summary_cost = "", 0
         spent += summary_cost
 
     selected: list[dict] = []
@@ -464,7 +478,7 @@ def build(
             # said so. An assistant reply keeps room for its question, or the
             # pairing rule below would drop the turn anyway.
             room = bundle.budget - spent - _question_cost(r, rows)
-            if cut_turn is not None or room < HISTORY_CUT_MIN_TOKENS:
+            if cut_turn is not None or room < least:
                 break
             text, _ = _fit_prompt(text, room)
             cost = estimate_tokens(text)
@@ -515,6 +529,9 @@ def build(
     selected.reverse()
 
     messages: list[dict] = [{"role": "system", "content": system_text}]
+    # First of theirs: it changes least of all, and their own written instructions come after it and win.
+    if likes_block:
+        messages.append({"role": "system", "content": likes_block})
     # The person's own instructions for every chat, then the project's, so a
     # project can narrow what the general ones say.
     if personal_block:
@@ -531,12 +548,20 @@ def build(
         messages.append({"role": "system", "content": summary_block})
     messages.extend({"role": m["role"], "content": m["content"]} for m in selected)
     bundle.earlier = [(m["id"], m["content"]) for m in selected if m["id"]]
-    messages.append({"role": "user", "content": user_text,
+    # With this message, not with the system prompt: a line that comes and goes there would have a local
+    # model read the whole chat again.
+    aside = moment.note(user_text, said_before) if read_moment else ""
+    messages.append({"role": "user", "content": user_text + (moment.FROM_PRIMNOX.format(aside) if aside else ""),
                      **({"images": pictures} if pictures else {})})
 
     bundle.messages = messages
     bundle.tokens = spent
     return bundle
+
+
+def _said_before(conversation_id: str) -> list[str]:
+    """What the person wrote in this chat before, the newest first (cognition/moment.py)."""
+    return [r["text"] or "" for r in _history_rows(conversation_id, moment.LOW_LOOK_BACK + 1) if r["role"] == "user"]
 
 
 def _indexed_assets(asset_ids: set[str]) -> set[str]:
@@ -563,7 +588,7 @@ def _memory_off(conversation_id: str) -> bool:
 
 def _retrieve(conversation_id: str, user_text: str,
               graph_budget: int | None = None,
-              turn_id: str | None = None) -> list[tuple[str, str]]:
+              turn_id: str | None = None, budget: int | None = None) -> list[tuple[str, str]]:
     """Everything the runtime looks up on the user's behalf, before the model runs.
 
     Each source is guarded independently. Retrieval is an enhancement; a graph
@@ -590,6 +615,8 @@ def _retrieve(conversation_id: str, user_text: str,
 
     decision = cognition_router.route(user_text)
     candidates: list[Candidate] = []
+    # Memory has its 1,500 tokens, but on a small window no more than a tenth: the talk has to fit too.
+    most = min(_tune("context.memory_tokens"), max(200, (budget or 1_000_000) // 10))
 
     # Session context is fetched first — not for its own candidate yet, but
     # so memory's render below can check it for a Context Priority conflict
@@ -621,11 +648,16 @@ def _retrieve(conversation_id: str, user_text: str,
             from ..memory import service as memory
 
             facts = session_ctx.working_facts if session_ctx is not None else None
-            block = memory.render_for_prompt(session_facts=facts, turn_id=turn_id)
+            block = memory.render_for_prompt(session_facts=facts, turn_id=turn_id, said=user_text)
             if block:
                 candidates.append(Candidate(
                     domain="user_memory", source="memory", label="memory",
-                    text=_clip(block, _tune("context.memory_tokens"))))
+                    text=_clip(block, most)))
+            # What is going on with them lately, from other chats (memory/lately.py).
+            if block := lately.prompt(conversation_id, user_text):
+                candidates.append(Candidate(
+                    domain="user_memory", source="lately", label="lately",
+                    text=_clip(block, most)))
         except Exception:
             pass
 

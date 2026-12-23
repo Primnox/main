@@ -104,9 +104,13 @@ _ASSIGN = re.compile(
     r"\b([A-Za-z_][A-Za-z0-9_]{0,23})\s*=\s*([^=,;\n]{1,60}?)"
     r"(?=[.!?]|\s+(?:and|then|,)\b|$)"
 )
+# Without "is" only what looks like a code: "what's the best password manager" had established that "the password is
+# manager" for the rest of the chat (2026-12-23).
 _LABELLED = re.compile(
     r"\b(codeword|password|passphrase|pin|secret code|access code|"
-    r"username|api key)\b\s*(?:is|was|:)?\s+"
+    r"username|api key)\b(?:\s*(?:\bis\b|\bwas\b|[:=])\s*(?:now\s+)?|\s+(?=[\w-]*\d|(?-i:[A-Z]{3})))"
+    r"(?!(?:wrong|incorrect|correct|right|not|too|the|my|your|their|a|an|on|in|for|from|with|required|needed|missing|expired|invalid|"
+    r"protected|safe|secure|strong|weak|short|long|still|being|what|when|how|same|different|working|asked|never|always|very)\b)"
     r"([A-Za-z0-9][\w-]{2,40})",
     re.IGNORECASE,
 )

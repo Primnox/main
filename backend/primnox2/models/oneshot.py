@@ -71,7 +71,7 @@ def _http_post(url: str, payload: dict, timeout: float) -> dict:
         raise HttpError(e.code, e.read().decode("utf-8", "replace")) from e
 
 
-def _parse(text: str) -> dict | None:
+def _parse(text: str, schema: dict | None = None) -> dict | None:
     text = (text or "").strip()
     candidates = [text]
     fenced = _FENCE.search(text)
@@ -82,12 +82,30 @@ def _parse(text: str) -> dict | None:
         candidates.append(text[brace:text.rfind("}") + 1])
     for c in candidates:
         try:
-            value = json.loads(c)
+            # Not strict: a line break inside a string, written as one, is as clear as "\\n".
+            value = json.loads(c, strict=False)
         except (ValueError, TypeError, RecursionError):      # brackets nested thousands deep
             continue
         if isinstance(value, dict):
             return value
-    return None
+    return _one_string(text, schema or {})
+
+
+def _one_string(text: str, schema: dict) -> dict | None:
+    """{"summary": "tap "Sync this iPhone" and…"}: the quotes inside aren't marked as such, so it is no JSON, and
+    where all that was asked for is one text there is only one thing it can mean. A summary of eighty messages was
+    thrown away for a quoted button, twice in a row (2026-12-23)."""
+    names = list(schema.get("properties") or {})
+    if len(names) != 1 or schema["properties"][names[0]].get("type") != "string":
+        return None
+    m = re.search(r'\{\s*"%s"\s*:\s*"(.*)"\s*\}' % re.escape(names[0]), text, re.S)
+    if not m or not m.group(1).strip():
+        return None
+    inner = re.sub(r'(?<!\\)"', r'\"', m.group(1))
+    try:
+        return {names[0]: json.loads(f'"{inner}"', strict=False)}
+    except ValueError:                                       # a lone backslash, as in C:\Users
+        return {names[0]: m.group(1).replace("\\n", "\n").replace('\\"', '"')}
 
 
 # Why there is no local model to call: a setting the person changes, not a
@@ -200,7 +218,7 @@ def complete_json(messages: list[dict], schema: dict, *, model: str | None = Non
             return JsonResult(None, f"The local model didn't answer: {e}.", raw, attempt,
                               _ms(started), model, "error")
         raw = ((reply or {}).get("message") or {}).get("content") or ""
-        data = _parse(raw)
+        data = _parse(raw, schema)
         if data is not None:
             return JsonResult(data, None, raw, attempt, _ms(started), model)
         payload = {**payload, "messages": list(messages) + [
@@ -241,7 +259,7 @@ def _complete_json_cloud(messages: list[dict], schema: dict, started: float, *,
             log.warning("a structured call failed: %s", e)
             from ..kernel.scheduler import _classify        # the words the chat uses for the same failure
             return JsonResult(None, _classify(e)[1], raw, attempt, _ms(started), model, "error")
-        data = _parse(raw)
+        data = _parse(raw, schema)
         if data is not None:
             return JsonResult(data, None, raw, attempt, _ms(started), model)
         # A blank reply has nothing to correct, and some suppliers refuse an empty

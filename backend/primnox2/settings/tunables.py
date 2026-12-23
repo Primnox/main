@@ -143,6 +143,17 @@ REGISTRY: dict[str, Tunable] = {t.key: t for t in [
        "While on (1), no memory reaches a prompt, nothing new is saved or learned from "
        "chats, and \"remember this\" is declined with a reason. Everything already "
        "remembered stays. Turn it off (0) and memory carries on from where it was."),
+    _t("memory.lately", 1, int, 0, 1,
+       "Remember for some weeks what is going on in the person's life: an exam on Thursday, a break-up, a trip.",
+       "On (1), once a chat has gone quiet its own model writes down at most three short lines of what the person "
+       "said about their life, for the next chats to know. They are on the Memory screen, fade by themselves, and go "
+       "when the chat is deleted. Costs one short request for a chat that is about something in their life, none for "
+       "the rest. Off (0), nothing new is written down and nothing of it is used."),
+    _t("memory.likes", 1, int, 0, 1,
+       "Learn how the person likes to be answered: short or detailed, casual or polite, with or without lists.",
+       "On (1), Primnox picks it up from what they ask for again and again (\"shorter\") and from how they "
+       "write, follows it in every chat, and stops changing it once it is sure. Off (0), everybody is answered "
+       "the same way and nothing new is learned; what was learned is kept, not used."),
     _t("memory.duplicate_threshold", 0.85, float, 0.0, 1.0,
        "Word-overlap score above which two memories are one.",
        "Too low merges distinct facts ('Postgres' vs 'Postgres 16'); too high "

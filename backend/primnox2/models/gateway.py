@@ -113,7 +113,27 @@ def act_now(value: bool):
         _act_now.reset(token)
 
 
+# Set for what only has to be written down, such as a summary of a chat.
+_no_thinking: ContextVar[bool] = ContextVar("primnox_no_thinking", default=False)
+# (server, model) that refused "none".
+_must_think: "set[tuple[str, str]]" = set()
+
+
+@contextmanager
+def without_thinking():
+    """Run the calls inside without any thought first. Left to itself DeepSeek counted the words of a 900-token
+    summary for 17,354 tokens and 70 seconds, "low" was no better, and the summary of a chat was thirty messages
+    behind the chat (2026-12-23). Without, 4 to 8 seconds, and the same summary."""
+    token = _no_thinking.set(True)
+    try:
+        yield
+    finally:
+        _no_thinking.reset(token)
+
+
 def effort_for_request(is_local: bool) -> str:
+    if _no_thinking.get() and not is_local:
+        return "none"
     if _act_now.get() and not is_local:
         return "low"
     chosen = turn_effort()
@@ -1156,6 +1176,8 @@ class OpenAICompatProvider:
             whole, messages = _mark_for_cache(whole), _mark_for_cache(messages)
         session = _session_key() if on_openrouter else ""
         level = effort_for_request(self.is_local)
+        if level == "none" and (self.base_url, model or self.model) in _must_think:
+            level = "low"
         body = json.dumps({
             "model": model or self.model,
             "messages": messages,
@@ -1222,7 +1244,8 @@ class OpenAICompatProvider:
                 extras = extras - {"reasoning_effort"}
                 try:
                     opened = _open(request(json.dumps(plain).encode()), timeout=read_timeout)
-                    _no_effort.add((self.base_url, model or self.model))
+                    # A model that can't stop thinking may still take the other efforts.
+                    (_must_think if level == "none" else _no_effort).add((self.base_url, model or self.model))
                 except urllib.error.HTTPError as again:
                     if again.code != 400 or not extras:
                         raise
@@ -1646,7 +1669,7 @@ class AnthropicProvider:
         # chopped partway. Only what is actually written is billed.
         budget = 1024
         e = effort_for_request(False)
-        if e == "low":
+        if e in ("low", "none"):
             thinking = False
         elif e in _ANTHROPIC_THINKING:
             thinking, budget = True, _ANTHROPIC_THINKING[e]

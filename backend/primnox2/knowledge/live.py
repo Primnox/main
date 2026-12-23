@@ -114,12 +114,20 @@ _OFFER = (r"(?!(?:'ll)? (?:help|assist) (?:you|with)\b"
           r"|(?:'ll)? be happy\b"
           r"|(?:'ll)? (?:" + _SPEECH_ACT + r")\b)")
 
-_DECISION = re.compile(
-    r"(?:^|[.!?]\s+)((?:we|let's|i'?ll|going to|decided to|use|pick|choose|go with)\b"
-    + _OFFER +
-    r"(?:[^.!?\n]|[.!?](?=\S)){6,160})",
-    re.IGNORECASE,
-)
+# "We" is only a decision with a word that decides. "We're 6 people: me, Divya, Arjun…" was held up as one for the
+# rest of a trip Arjun had dropped out of, and was believed over the summary that said five (2026-12-23).
+_WE = (r"we(?:(?:'ll|'d (?:better|rather)|'ve (?:decided|agreed|chosen|picked|settled)|'re (?:using|going (?:to|with)|moving|switching|doing|keeping|dropping|building|making|not))\b"
+       r"| (?:will|won't|should|shouldn't|must|decided|agreed|chose|picked|settled|use|need to|have (?:to|decided|agreed|chosen|picked)|are (?:using|going (?:to|with)|moving|switching|doing|keeping|dropping|building|making|not)|go with|keep|can't|don't)\b)")
+
+
+def _deciding(openers: str) -> "re.Pattern[str]":
+    return re.compile(r"(?:^|[.!?]\s+)((?:" + _WE + "|(?:" + openers + r")\b)" + _OFFER + r"(?:[^.!?\n]|[.!?](?=\S)){6,160})", re.IGNORECASE)
+
+
+_DECISION = _deciding(r"let's|i'?ll|going to|decided to|use|pick|choose|go with")
+# "Use a neutral oil that doesn't taste of anything" in a reply is advice. Four of the five decisions a chat about a
+# trip had "established" were that.
+_ITS_DECISION = _deciding(r"let's|i'?ll|decided to")
 
 
 # Ids the runtime mints for its own bookkeeping: results, assets, windows,
@@ -243,7 +251,7 @@ class LiveGraph:
         # instructions; harvesting them from quoted material would record
         # choices nobody made.
         if role in ("user", "assistant"):
-            for m in _DECISION.findall(text):
+            for m in (_DECISION if role == "user" else _ITS_DECISION).findall(text):
                 span = m.strip()
                 key = self.note(span[:160], DECISION, turn=turn, detail=role)
                 if not key:
@@ -373,7 +381,7 @@ class LiveGraph:
         dec = self.decisions()
         if dec:
             lines.append("Decisions so far:")
-            for i, d in enumerate(dec[:10], 1):
+            for i, d in enumerate(dec[-10:], 1):          # the last ten: what was settled later holds
                 lines.append(f"  {i}. {d['label']}")
         ents = sorted((n for n in self.nodes.values() if n["kind"] != DECISION),
                       key=lambda n: (-n["mentions"], -n["last_turn"]))[:limit]

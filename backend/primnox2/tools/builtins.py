@@ -547,6 +547,8 @@ def _remember(args: dict, ctx: ToolContext) -> dict:
     # on text with no placeholder in it, so this is safe to call unconditionally.
     if ctx.rehydrate is not None:
         text = ctx.rehydrate(text)
+    from ..memory.right_year import right_year
+    text = right_year(text)
 
     # Incognito exists to leave no trace. Writing a permanent fact out of a
     # conversation that is never written to disk would be the one thing it
@@ -604,6 +606,8 @@ def _remember(args: dict, ctx: ToolContext) -> dict:
         # back so the model stops trying to file it and moves on.
         return {"status": "error", "summary": "not a fact about the user",
                 "output": str(exc)}
+    from ..memory import likes
+    likes.notice_fact(text)                          # "Prefers short replies" is also how to answer from now on
     if not result["stored"]:
         return {"status": "success", "summary": "already known",
                 "output": f"Already remembered something equivalent: {text}"}
@@ -663,10 +667,14 @@ def _recall_memory(args: dict, ctx: ToolContext) -> dict:
     hits = memory.search(args.get("query") or "", limit=int(args.get("limit") or 10),
                          as_of=as_of)
     if not hits:
-        return {"status": "success", "summary": "nothing known",
+        # "Who is Divya?", an hour after "my sister Divya is getting married": nothing was in memory, and the model
+        # said so without a look at the chat that has it (2026-12-23). So the look comes with the answer.
+        n, said = (0, "") if as_of or _no_past_chats(ctx) else _past_chats(args.get("query") or "", ctx, most=3)
+        return {"status": "success", "summary": "nothing known" + (f", {n} earlier chat(s)" if n > 0 else ""),
                 "output": ("Nothing remembered about that as of " + str(as_of) + "."
-                           if as_of else "Nothing remembered about that.")}
-    from ..memory import agent
+                           if as_of else "Nothing remembered about that." + (f" It came up before, though. {said}" if n > 0 else ""))}
+    from ..memory import agent, ages
+    hits = [{**h, "text": h["text"] + ages.now(h["text"])} for h in hits]
     if agent.enabled():
         # The day each was said and where it is filed, so a model can tell which
         # of two answers is the newer one, and whose it is.
@@ -790,9 +798,12 @@ def _forget_memory(args: dict, ctx: ToolContext) -> dict:
     # Retired versions too: "forget what I said about coffee" means every
     # version of it, not just the current one.
     hits = memory.search(query, limit=int(args.get("limit") or 5), include_superseded=True)
+    # Whatever memory holds: it isn't brought up from what is going on lately, nor from an old chat.
+    from ..memory import kept_out
+    names = kept_out.forgotten(query, [h["text"] for h in hits if _shares_words(query, h.get("text") or "")])
     if not hits:
-        return {"status": "success", "summary": "nothing matched",
-                "output": f"No stored fact matches {query!r}."}
+        return {"status": "success", "summary": f"forgot {query}" if names else "nothing matched",
+                "output": f"No stored fact matches {query!r}." + (" It won't be brought up from earlier chats either." if names else "")}
     # Measured 2026-11-24 (ST-013, EV-028 twice): "forget my hostel room" also
     # removed the locker number, and another forget took "Favourite colour is
     # teal". search() ranks by meaning and always returns its top few, so every
@@ -1129,10 +1140,9 @@ register(ToolSpec(
 ))
 
 
-def _search_past_chats(args: dict, ctx: ToolContext) -> dict:
-    """Find earlier conversations about something, with a line from each."""
-    from ..chat import ephemeral, turns
-
+def _no_past_chats(ctx: ToolContext) -> "dict | None":
+    """Why earlier chats may not be looked into from here, or None."""
+    from ..chat import ephemeral
     # Incognito is a chat with no connection to the others, in both directions.
     if ctx.conversation_id and ephemeral.is_incognito(ctx.conversation_id):
         return {"status": "error", "summary": "off in incognito",
@@ -1143,34 +1153,28 @@ def _search_past_chats(args: dict, ctx: ToolContext) -> dict:
                 "output": "Searching earlier chats is switched off. Tell the person it can be "
                           "turned on in Memory (\"Search and reference chats\"), and answer from "
                           "this conversation."}
-    query = (args.get("query") or "").strip()
-    words = [w for w in re.findall(r"\w+", query.lower()) if len(w) > 2 and w not in _CHAT_FILLER]
-    if not words:
-        return {"status": "error", "summary": "nothing to search for",
-                "output": "Pass a few words naming the topic, such as 'budget laptop'."}
+    return None
 
-    # Any word may match; chats matching more of them come first.
-    # Inside a project, only that project's chats; outside one, only plain chats.
-    scope = turns.folder_of(ctx.conversation_id)
-    found: dict[str, dict] = {}
-    for word in words[:6]:
-        for hit in turns.search_conversations(word, limit=50):
-            if hit["id"] == ctx.conversation_id or hit.get("folder_id") != scope:
-                continue
-            entry = found.setdefault(hit["id"], {**hit, "matched": 0})
-            entry["matched"] += 1
-            entry["snippet"] = entry["snippet"] or hit["snippet"]
-    best = sorted(found.values(), key=lambda h: h["matched"], reverse=True)[:8]
-    if not best:
+
+def _past_chats(query: str, ctx: ToolContext, **kw) -> "tuple[int, str]":
+    """Inside a project, only that project's chats; outside one, only plain chats."""
+    from ..chat import past, turns
+    return past.look(query, scope=turns.folder_of(ctx.conversation_id), here=ctx.conversation_id, **kw)
+
+
+def _search_past_chats(args: dict, ctx: ToolContext) -> dict:
+    """Find earlier conversations about something, with the lines that say most of it."""
+    if (no := _no_past_chats(ctx)) is not None:
+        return no
+    query = (args.get("query") or "").strip()
+    n, text = _past_chats(query, ctx)
+    if n < 0:
+        return {"status": "error", "summary": "nothing to search for",
+                "output": "Pass a few words naming the topic, such as 'budget laptop', or a day, such as 'yesterday'."}
+    if not n:
         return {"status": "success", "summary": "no matches",
                 "output": f"No earlier chat mentions {query!r}."}
-    lines = [f"- \"{h['title']}\": {h['snippet'] or '(matched on the title)'}" for h in best]
-    return {"status": "success", "summary": f"{len(best)} chat(s)",
-            "output": "Earlier chats, best match first:\n" + "\n".join(lines)}
-
-
-_CHAT_FILLER = frozenset({"the", "and", "for", "about", "what", "did", "chat", "chats", "our",
-                          "was", "that", "this", "with", "you", "say", "said", "before", "earlier"})
+    return {"status": "success", "summary": f"{n} chat(s)", "output": text}
 
 
 register(ToolSpec(
@@ -1179,7 +1183,8 @@ register(ToolSpec(
                  "previous conversation ('like we discussed last week', 'that recipe you gave me'). "
                  "Not for this chat, and not for facts about the user (that is recall_memory)."),
     parameters={"query": {"type": "string", "required": True,
-                          "description": "A few words naming the topic."}},
+                          "description": "A few words naming the topic, and the day if they name one: "
+                                         "'payments table name yesterday'. A day alone lists its chats."}},
     danger=LOW,
     handler=_search_past_chats,
 ))

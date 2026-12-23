@@ -214,11 +214,28 @@ def test_not_sent_when_every_turn_fits(cid):
     assert b.summarized_turns == 0 and b.dropped_turns == 0
 
 
-def test_a_summary_too_big_for_the_window_is_not_sent(cid):
+def test_a_summary_too_big_for_the_window_is_cut_and_its_beginning_sent(cid):
+    """It was left out altogether, after every reply, on a model with a small window (2026-12-23)."""
     seed(cid, 10)
-    compaction.compact(cid, 4000, call=Model("S" * 6000))
+    compaction.compact(cid, 4000, call=Model("Sam is vegan and Arjun dropped out. " + "Then they talked about rice. " * 220))
     b = service.build(cid, "q", budget=2000)
-    assert not any("SSSS" in t for t in _system_texts(b)) and b.tokens <= 2000
+    said = next(t for t in _system_texts(b) if "Sam is vegan" in t)
+    assert b.tokens <= 2000 and service.estimate_tokens(said) <= b.room // 2 and said.endswith("rice.")
+
+
+def test_the_last_exchange_comes_before_the_summary(cid):
+    """A summary of half the room left too little for the last thing said, and that was not sent."""
+    seed(cid, 10, size=700)
+    compaction.compact(cid, 4000, call=Model("Sam is vegan and Arjun dropped out. " + "Then they talked about rice. " * 220))
+    b = service.build(cid, "q", budget=2000)
+    assert b.included_turns >= 1 and any("Sam is vegan" in t for t in _system_texts(b)) and b.tokens <= 2000
+    assert any(m["content"].startswith("user 10") for m in b.messages)
+
+
+def test_with_no_room_for_one_there_is_none(cid):
+    seed(cid, 10)
+    row = compaction.compact(cid, 4000, call=Model("Sam is vegan."))
+    assert compaction.fitting(row, 300) == "" and "Sam is vegan." in compaction.fitting(row, 1200)
 
 
 def test_after_a_real_reply_the_scheduler_asks_for_one(cid, monkeypatch, scripted):
