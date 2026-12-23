@@ -182,3 +182,15 @@ def test_in_words_and_in_a_calls_code_a_value_stands_as_it_is(monkeypatch):
     for text in (f"It is {ph}.", f'<tool name="run_python">\n```python\np = r\'{ph}\'\n```\n</tool>',
                  f'<tool name="x">{{"a": 1}}</tool> then {ph}'):
         assert session.rehydrate(text) == text.replace(ph, 'a\\nb"c9')
+
+
+@pytest.mark.parametrize("label", ["FIRSTNAME", "API_KEY", "GENERIC_KEY", "SECRET", "IPV4"])
+def test_a_stand_in_that_arrives_in_pieces_is_known_whatever_its_label(label):
+    session = mirror.ScrubSession()
+    session._placeholder_for("the value", label)
+    for size in range(1, 8):
+        text = f"It is §{label}_1§, and §{label}_1§."
+        stream = mirror.StreamRehydrator(session)
+        said = "".join(stream.feed(text[i:i + size]) for i in range(0, len(text), size)) + stream.flush()
+        assert said == "It is the value, and the value."
+    assert session.rehydrate(f"§{label}_7§") == "[redacted]" and session.rehydrate("under § 5 and §5") == "under § 5 and §5"

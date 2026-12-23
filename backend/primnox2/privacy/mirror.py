@@ -803,13 +803,15 @@ def model_status() -> str:
 
 # Plausible partial-placeholder at the end of a stream chunk (e.g. "§EMAIL_1"
 # before its closing §). Held back until the rest of the placeholder arrives.
-_PARTIAL_PLACEHOLDER_RE = re.compile(r"§[A-Z]*_?\d*$")
+# A label can have a _ or a digit of its own: "§API_KE" and "§IPV4_" were not held, and the
+# reply showed §API_KEY_1§ and §IPV4_1§.
+_PARTIAL_PLACEHOLDER_RE = re.compile(r"§[A-Z0-9_]*$")
 
 # Safety nets so a raw placeholder NEVER reaches the user: a complete §LABEL_n§
 # we have no mapping for (model echoed/invented it), and a dangling partial left
 # at end-of-stream. Both require ≥1 letter so legit "§5" (section 5) is untouched.
-_LEFTOVER_PLACEHOLDER_RE = re.compile(r"§[A-Z]+_\d+§")
-_DANGLING_PLACEHOLDER_RE = re.compile(r"§[A-Z]+_?\d*$")
+_LEFTOVER_PLACEHOLDER_RE = re.compile(r"§[A-Z][A-Z0-9_]*_\d+§")
+_DANGLING_PLACEHOLDER_RE = re.compile(r"§[A-Z][A-Z0-9_]*$")
 
 
 # Labels where the tokenizer's leftovers show up as "names". Scoped to these
@@ -1780,12 +1782,17 @@ def _merge_and_gate(text: str, spans: list[dict]) -> list[dict]:
         if s >= en:
             continue
         if sp["sure"]:
+            s = max(s, out[-1]["end"]) if out else s
+            if s >= en:
+                continue
             # What stands beside it says it is one, so a password that is "chrome" or "10.2" stays one.
             out.append({"start": s, "end": en, "label": sp["label"], "text": text[s:en], "sure": True})
             continue
         if sp["label"] in _NAME_LABELS | _PLACE_LABELS:
             s, en = _whole_word(text, s, en)
-            s = max(s, out[-1]["end"]) if out else s
+        if out and s < out[-1]["end"]:
+            # The one before grew over the start of this one, to the end of its word or address.
+            s = out[-1]["end"]
             if s >= en:
                 continue
         span_text = text[s:en].strip().lower()

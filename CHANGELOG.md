@@ -13,6 +13,8 @@
 - **Tools get the real values back.** With some providers a file or link the Privacy Mirror had hidden reached the tool as
   its stand-in, and the file "didn't exist"; a password with a quotation mark or backslash in it broke the call or was
   changed on the way.
+- **No more §API_KEY_1§ in a reply.** A key or an IP address the Privacy Mirror had hidden could show as its stand-in,
+  because that arrived in two pieces and wasn't recognised.
 - **And it leaves the code around them alone.** In ordinary code it took a word for somebody's data every 380 characters:
   `str` and `null` were a gender, `this` a username. More than half of that is gone, and nothing personal with it, in a
   check of 1,320 texts that hold some.

@@ -141,3 +141,14 @@ def test_every_place_is_told_in_the_text_as_it_was_written():
     text = "नंबर ९८७६५ ४३२१०\u200b और PAN BQRPS4821K"
     for s in mirror._detect_spans(text):
         assert text[s["start"]:s["end"]] == s["text"]
+
+
+def test_two_finds_never_stand_over_each_other(monkeypatch):
+    # The first grows to the end of its word, where the second begins: both stand-ins were garbled.
+    monkeypatch.setattr(mirror, "_pipeline", Model({"Hyderab": "CITY", "ad 500084 to": "ZIPCODE"}))
+    text = "send it from Hyderabad 500084 to me"
+    session = mirror.ScrubSession()
+    sent = session.scrub(text)
+    assert "Hyder" not in sent and "500084" not in sent and session.rehydrate(sent) == text
+    spans = mirror._detect_spans(text)
+    assert all(a["end"] <= b["start"] for a, b in zip(spans, spans[1:]))
