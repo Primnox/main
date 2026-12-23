@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **A course lays itself out.** Add a textbook, slides or notes to a Study course and Primnox turns them into a map: every
+  topic in order, chapter by chapter, with its pages and what's up next. Before, you had to think of each lesson yourself.
+  Start one and it is written from exactly those pages; finish it and the next is offered. With an exam date it says how
+  many lessons a day you need. Tick off what you know, skip what your course leaves out.
 - **Ask a lesson out loud.** The microphone in a lesson was greyed out. Press it and ask: it notices when you have
   finished, and answers. If it isn't sure what it heard, it shows you the words first. Your voice is turned into words on
   your computer and kept nowhere. Browsers' own speech recognition sends it to Microsoft or Google, so Primnox doesn't use

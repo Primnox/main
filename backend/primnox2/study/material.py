@@ -82,6 +82,7 @@ def detach(course_id: str, asset_id: str) -> bool:
         if gone and c.execute("SELECT 1 FROM study_course_sources WHERE asset_id = ?",
                               (asset_id,)).fetchone() is None:
             c.execute("DELETE FROM study_source_pages WHERE asset_id = ?", (asset_id,))
+            c.execute("DELETE FROM study_source_outlines WHERE asset_id = ?", (asset_id,))
     return bool(gone)
 
 
@@ -136,7 +137,9 @@ def _start_reading(asset_id: str) -> None:
 
 def _read_in_background(asset_id: str) -> None:
     try:
-        pages(asset_id)
+        if pages(asset_id):
+            from . import outline
+            outline.start(asset_id)     # what it teaches, for the course map
     except Exception:
         log.exception("couldn't read course material %s", asset_id)
     finally:
@@ -240,7 +243,8 @@ def _terms(topic: str) -> list[str]:
     return list(seen)
 
 
-def pick(course_id: str, topic: str, limit: int | None = None) -> list[dict]:
+def pick(course_id: str, topic: str, limit: int | None = None,
+         within: dict[str, tuple[int, int]] | None = None) -> list[dict]:
     """The pages of a course's material most about `topic`, best first, as
     `sources` for the lesson planner: asset id, page, the text it may quote,
     and the document's name and unit for showing where a citation came from.
@@ -250,12 +254,17 @@ def pick(course_id: str, topic: str, limit: int | None = None) -> list[dict]:
     by being long. Two topic words side by side on the page ("AVL rotation")
     count extra. A page must share at least half the topic's words, its
     document's name included: "path" on a page about AVL trees is no reason
-    to quote it in a lesson on Dijkstra's shortest path."""
+    to quote it in a lesson on Dijkstra's shortest path.
+
+    `within` holds, per document, the pages the course map says the topic is
+    on. Those come first, and need no word of the topic on them: the section
+    "Searching" in a chapter on B-trees rarely says "searching"."""
     if limit is None:
         from ..settings import tunables
         limit = int(tunables.get("drawing.source_pages"))
+    within = within or {}
     terms = _terms(topic)
-    if not terms or limit <= 0:
+    if not (terms or within) or limit <= 0:
         return []
     pairs = set(zip(terms, terms[1:]))
     candidates = []
@@ -278,12 +287,17 @@ def pick(course_id: str, topic: str, limit: int | None = None) -> list[dict]:
         idf[t] = math.log(1 + (total - df + 0.5) / (df + 0.5))
     k1, b = 1.2, 0.75
     scored = []
+    everything = sum(idf.values()) or 1.0
     for a, n, text, counts, bigrams, name_words in candidates:
-        if 2 * sum(1 for t in terms if counts[t] or t in name_words) < len(terms):
+        first, last = within.get(a["id"], (0, -1))
+        on_it = first <= n <= last
+        if not on_it and 2 * sum(1 for t in terms if counts[t] or t in name_words) < len(terms):
             continue
         length = sum(counts.values())
         score = sum(idf[t] * counts[t] * (k1 + 1) / (counts[t] + k1 * (1 - b + b * length / avg_len))
                     for t in terms if counts[t])
+        if on_it:
+            score += 2 * everything
         if not score:
             continue
         score += sum(idf[x] + idf[y] for x, y in pairs if (x, y) in bigrams)

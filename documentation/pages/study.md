@@ -65,6 +65,17 @@ Close Primnox while a lesson is being written, or lose the model halfway, and th
 
 If the daily limit for paid models ran out, **Allow more today** has the rest written. If the model's wording didn't pass its accuracy checks, **Try those steps again** asks for just those.
 
+## Courses
+
+Add a course under **Library › Lessons**, then add its syllabus, slides, notes or textbook. Primnox reads them and lays the course out by itself: chapter by chapter, one lesson for each topic, with the pages each one is on. A 300-page textbook takes about a minute.
+
+- **Up next** is the one to do now. Press **Start this lesson** and it is written from those pages, and quotes them. When you finish it, the next one is offered.
+- With an exam date, the map says how many lessons a day or a week get you through in time, leaving the last days for review.
+- **I know this** ticks a topic off without a lesson. **Skip** takes out what your course doesn't cover. Both work on a whole chapter, and **Put back** undoes them.
+- If you add lecture notes and a textbook, the notes decide what the course is. What only the textbook has is listed at the end, out of the count.
+
+Topics come from the document's own bookmarks, contents page or headings, without a model. For slides, or notes without headings, your model reads the start of each page to find them. It can't lay out a scan with no text in it.
+
 ## Review
 
 Finish a lesson and it becomes a few questions, by itself: there are no cards to make. They come back just before you'd forget them, first after a day or three, then after weeks. **Library › Lessons** says how many wait today, and so does a tile on Home.

@@ -987,6 +987,30 @@ CREATE TABLE IF NOT EXISTS study_source_pages (
     PRIMARY KEY (asset_id, page)
 );
 
+-- What each of those documents teaches, topic by topic (study/outline.py): a
+-- list of [title, group, first page, last page]. `how` is where it was read
+-- from, or 'waiting' while the model hasn't answered about it.
+CREATE TABLE IF NOT EXISTS study_source_outlines (
+    asset_id    TEXT    PRIMARY KEY,
+    how         TEXT    NOT NULL CHECK (how IN ('bookmarks', 'contents', 'headings', 'slides', 'model',
+                                                'waiting', 'none')),
+    topics_json TEXT    NOT NULL DEFAULT '[]',
+    tries       INTEGER NOT NULL DEFAULT 0,
+    created_at  INTEGER NOT NULL,
+    updated_at  INTEGER NOT NULL
+);
+-- The course map (study/course_map.py) is worked out from those outlines and
+-- the course's lessons each time; this keeps only what the student said about
+-- a topic. `topic_key` is its title's key, so it holds in any document.
+CREATE TABLE IF NOT EXISTS study_course_topics (
+    course_id   TEXT    NOT NULL,
+    topic_key   TEXT    NOT NULL,
+    mark        TEXT    NOT NULL CHECK (mark IN ('known', 'skipped')),
+    created_at  INTEGER NOT NULL,
+    updated_at  INTEGER NOT NULL,
+    PRIMARY KEY (course_id, topic_key)
+);
+
 -- "Keeping in mind" for a lesson. The items are derived from the lesson when
 -- they are read (goal, focus, questions, engine facts, level); this table keeps
 -- only what the learner changed: a removal, or the wording they replaced it

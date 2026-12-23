@@ -27,7 +27,7 @@ from ..ids import new_id
 from ..storage import db
 from ..cognition import drift
 from ..models import oneshot, spend
-from . import ask as asking, courses, engines, generate, material, service, simulate, skeleton, validate
+from . import ask as asking, course_map, courses, engines, generate, material, service, simulate, skeleton, validate
 from .plan_schema import LEVELS, SCHEMA_VERSION
 
 log = logging.getLogger(__name__)
@@ -398,7 +398,7 @@ def _material(course_id: str | None, topic: str) -> list[dict]:
     if course_id is None:
         return []
     try:
-        return material.pick(course_id, topic)
+        return material.pick(course_id, topic, within=course_map.places(course_id, topic))
     except Exception:
         log.exception("couldn't pick course material for %r", topic)
         return []

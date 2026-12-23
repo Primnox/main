@@ -10,8 +10,9 @@ import {
   studyVar as v,
   type StudyLesson,
 } from '@primnox/ui';
-import type { CourseSource, LessonDetail, LessonSummary, ReviewCourse, ReviewOverview, StudyCourse } from '../../../lib/crs';
+import type { CourseMap, CourseSource, CourseTopic, LessonDetail, LessonSummary, ReviewCourse, ReviewOverview, StudyCourse } from '../../../lib/crs';
 import { startedLabel } from './StudyCards';
+import { StudyCourseMap, nextAction, whereLabel } from './StudyCourseMap';
 import { aboutLine } from '../../desk/things';
 import { inDays } from './StudyReview';
 import { EmptyState } from '../../PageChrome';
@@ -388,7 +389,11 @@ function CourseCard({ course, lessons, ready, onOpen }: {
 }) {
   const s = useStyles();
   const made = lessons.filter((r) => r.beats > 0);
-  const pct = made.length ? Math.round(made.reduce((n, r) => n + through(r), 0) / made.length) : 0;
+  // How much of the course, where its material says what that is: a course of
+  // 47 topics with one lesson finished was "100% through".
+  const map = course.map?.total ? course.map : null;
+  const pct = map ? Math.round((map.done / map.total) * 100)
+    : made.length ? Math.round(made.reduce((n, r) => n + through(r), 0) / made.length) : 0;
   const predictions = lessons.reduce((n, r) => n + r.predictions, 0);
   const missed = lessons.reduce((n, r) => n + (r.answered - r.right), 0);
   const missedShare = predictions ? (missed / predictions) * 100 : 0;
@@ -405,7 +410,8 @@ function CourseCard({ course, lessons, ready, onOpen }: {
         </div>
         <div className={s.foot}>
           <span>
-            {lessons.length ? `${lessons.length} lesson${lessons.length === 1 ? '' : 's'} · ${pct}% through` : 'No lessons yet'}
+            {map ? `${map.done} of ${map.total} done`
+              : lessons.length ? `${lessons.length} lesson${lessons.length === 1 ? '' : 's'} · ${pct}% through` : 'No lessons yet'}
             {course.documents ? ` · ${course.documents} document${course.documents === 1 ? '' : 's'}` : ''}
           </span>
           <span>{exam}{ready?.exam_days && ready.asked > 0 && ready.ready !== null ? ` · ${Math.round(ready.ready * 100)}% ready` : ''}</span>
@@ -557,8 +563,11 @@ function weekOf(answers: number[]): { label: string; count: number; today: boole
 
 export function StudyHome({
   rows, recentAnswers, continueDetail, onOpen, onNew,
-  courses = [], onOpenCourse, onNewCourse, review = null, onReview,
+  courses = [], onOpenCourse, onNewCourse, review = null, onReview, onTopic, busy,
 }: {
+  /* Start the lesson a course's map has next. */
+  onTopic?: (courseId: string, topic: CourseTopic) => void;
+  busy?: boolean;
   /* What is due for review; null until it is known. */
   review?: ReviewOverview | null;
   onReview?: (ahead: boolean) => void;
@@ -580,6 +589,13 @@ export function StudyHome({
   const nextUp = open.slice(0, UP_NEXT);
   const missed = rows.filter((r) => r.missed_steps.length > 0);
   const minutes = nextUp.reduce((n, r) => n + r.minutes_left, 0);
+  // What each course has next, nearest exam first. One already begun is an
+  // unfinished lesson, and in that list.
+  const coming = (onTopic ? courses : [])
+    .flatMap((c) => (c.map?.next && c.map.next.state !== 'started' ? [{ course: c, topic: c.map.next }] : []))
+    .sort((a, b) => (a.course.map?.pace?.days ?? 1e6) - (b.course.map?.pace?.days ?? 1e6));
+  const lead = cont ? null : coming[0] ?? null;
+  const cards = lead ? coming.slice(1) : coming;
 
   const total = rows.reduce((n, r) => n + r.predictions, 0);
   const right = rows.reduce((n, r) => n + r.right, 0);
@@ -597,7 +613,7 @@ export function StudyHome({
       <div className={s.col}>
         <div>
           <div className={s.date}>{date}</div>
-          <h1 className={s.h1}>{cont ? 'Pick up where you left off' : 'What do you want to learn?'}</h1>
+          <h1 className={s.h1}>{cont ? 'Pick up where you left off' : lead ? 'Ready for the next one?' : 'What do you want to learn?'}</h1>
         </div>
 
         {review && onReview && <ReviewCard review={review} onReview={onReview} />}
@@ -623,6 +639,20 @@ export function StudyHome({
               </div>
             </div>
           </section>
+        ) : lead && onTopic ? (
+          <section className={mergeClasses(s.card, s.cont)} aria-label="Next lesson">
+            <div className={s.contBody}>
+              <div className={mergeClasses(s.lbl, s.contLbl)}>Next in {lead.course.code || lead.course.name}</div>
+              <div className={s.contTitle}>{lead.topic.title}</div>
+              <div className={s.contText}>
+                {lead.topic.group} · {whereLabel(lead.topic)} of {lead.topic.places[0]?.name}. {lead.course.map?.done ? `${lead.course.map.done} of ${lead.course.map.total} done so far.` : `The first of ${lead.course.map?.total}.`}
+              </div>
+              <div className={s.actions}>
+                <button type="button" className={mergeClasses(s.btn, s.primary)} disabled={busy} onClick={() => onTopic(lead.course.id, lead.topic)}>{nextAction(lead.topic)}</button>
+                <button type="button" className={s.btn} onClick={onNew}>Learn something else</button>
+              </div>
+            </div>
+          </section>
         ) : (
           <section aria-label="Start">
             <EmptyState scene="lessons" title="Pick a topic. Watch it get drawn." action={<Button className="pnx-jelly" onClick={onNew}>Start a lesson</Button>}>
@@ -631,13 +661,20 @@ export function StudyHome({
           </section>
         )}
 
-        {nextUp.length > 0 && (
+        {(nextUp.length > 0 || cards.length > 0) && (
           <section aria-label="Up next">
             <div className={s.secHead}>
               <h2 className={s.h2}>Up next</h2>
-              <span className={s.secNote}>{minutes} min · from your unfinished lessons</span>
+              {nextUp.length > 0 && <span className={s.secNote}>{minutes} min · from your unfinished lessons</span>}
             </div>
             <div className={s.next}>
+              {onTopic && cards.map(({ course, topic }) => (
+                <button key={course.id} type="button" className={s.nextCard} disabled={busy} onClick={() => onTopic(course.id, topic)}>
+                  <div className={s.mins}>{(course.code || course.name).toUpperCase()}</div>
+                  <div className={s.nextTitle}>{topic.title}</div>
+                  <div className={s.nextSub}>New lesson, {whereLabel(topic)}</div>
+                </button>
+              ))}
               {nextUp.map((r, i) => (
                 <button key={r.id} type="button" className={mergeClasses(s.nextCard, i === 0 && s.nextOn)} onClick={() => onOpen(r.id)}>
                   <div className={mergeClasses(s.mins, i === 0 && s.minsOn)}>{Math.max(r.minutes_left, 1)} MIN</div>
@@ -766,7 +803,13 @@ function materialState(m: CourseSource): string {
 
 export function StudyCoursePage({
   course, rows, onOpen, onNewLesson, onEdit, onDelete, material, onAddMaterial, onRemoveMaterial, ready = null, onReview,
+  map = null, busy, onTopic, onMark,
 }: {
+  /* The course laid out from its material; null while it loads. */
+  map?: CourseMap | null;
+  busy?: boolean;
+  onTopic?: (topic: CourseTopic) => void;
+  onMark?: (keys: string[], mark: 'known' | 'skipped' | null) => void;
   /* How this course's review stands; null before any of its lessons is finished. */
   ready?: ReviewCourse | null;
   onReview?: (ahead: boolean) => void;
@@ -788,6 +831,10 @@ export function StudyCoursePage({
   const exam = examLabel(course.exam_at);
   const soon = course.exam_at !== null && course.exam_at - Date.now() < 7 * 86400000 && course.exam_at > Date.now() - 86400000;
   const missed = rows.filter((r) => r.missed_steps.length > 0);
+  // With a map, the lessons on it are in it; only the others are listed below.
+  const mapped = !!onTopic && !!onMark && !!material?.length;
+  const listed = mapped && map?.topics.length ? rows.filter((r) => map.other_lessons.includes(r.id)) : rows;
+  const nextIsPrimary = mapped && !!map?.next;
   return (
     <div className={s.main} data-study-course={course.id}>
       <div className={s.col}>
@@ -796,7 +843,7 @@ export function StudyCoursePage({
           <h1 className={s.h1} style={{ margin: 0 }}>{course.name}</h1>
           {exam && <div className={mergeClasses(s.examLine, soon && s.examSoon)}>{exam}</div>}
           <div className={s.actions}>
-            <button type="button" className={mergeClasses(s.btn, s.primary)} onClick={onNewLesson}>Start a lesson in this course</button>
+            <button type="button" className={mergeClasses(s.btn, !nextIsPrimary && s.primary)} onClick={onNewLesson}>{nextIsPrimary ? 'A lesson on something else' : 'Start a lesson in this course'}</button>
             <button type="button" className={s.btn} onClick={onEdit}>Edit course</button>
             {confirm ? (
               <>
@@ -809,18 +856,20 @@ export function StudyCoursePage({
           </div>
         </div>
 
-        <section aria-label="Lessons in this course">
-          <h2 className={s.h2}>Lessons</h2>
-          {rows.length ? (
+        {mapped && <StudyCourseMap map={map} courseName={course.code || course.name} busy={busy} onTopic={onTopic} onMark={onMark} />}
+
+        {(listed.length > 0 || !(mapped && map?.topics.length)) && <section aria-label="Lessons in this course">
+          <h2 className={s.h2}>{listed.length < rows.length ? 'Other lessons' : 'Lessons'}</h2>
+          {listed.length ? (
             <div className={mergeClasses(s.grid, 'pnx-stagger')}>
-              {rows.map((r) => <LessonCard key={r.id} r={r} rows={rows} onOpen={onOpen} />)}
+              {listed.map((r) => <LessonCard key={r.id} r={r} rows={rows} onOpen={onOpen} />)}
             </div>
           ) : (
             <EmptyState scene="lessons" compact title="No lessons yet">
               Start one and the model plans it for {course.code || course.name}, with examples from {course.subject_label.toLowerCase()}{quotes ? ', quoting this course’s material' : ''}.
             </EmptyState>
           )}
-        </section>
+        </section>}
       </div>
 
       <aside className={s.aside}>
@@ -848,7 +897,7 @@ export function StudyCoursePage({
             </div>
           ) : (
             <div className={s.empty}>
-              Add your syllabus, slides or textbook. Lessons you start in this course quote them, and show the page each quote is from.
+              Add your syllabus, slides or textbook. Primnox lays the course out from them, lesson by lesson, and each lesson quotes the page it is from.
             </div>
           )}
           <button type="button" className={mergeClasses(s.btn, s.small, s.addMaterial)} onClick={onAddMaterial}>Add from Library</button>

@@ -4,7 +4,7 @@ lead: Every route the local engine answers.
 ---
 <!-- Written by documentation/reference.py from the code. Change the code, not this page. -->
 
-The backend answers on `http://127.0.0.1:4109` and nowhere else. These are its 330 routes, read from the source.
+The backend answers on `http://127.0.0.1:4109` and nowhere else. These are its 332 routes, read from the source.
 
 :::warning
 This is how the app talks to its own engine, not a public API: routes change between versions without notice. The installed app's engine answers only a request that carries the key the app made when it started, in `X-Primnox-Key`; `/health` is open to all. One you started with `python run.py` has no key, and then a request that changes something must come from an origin Primnox knows, or with none at all.
@@ -226,9 +226,11 @@ Errors come back as `{"detail": "a sentence for a person"}`. Replies stream over
 | `POST` `/courses` | Create course. |
 | `DELETE` `/courses/{course_id}` | Delete course. |
 | `POST` `/courses/{course_id}` | Update course. |
+| `GET` `/courses/{course_id}/map` | What the course's material teaches, in order, with how far the student is and what comes next. |
 | `GET` `/courses/{course_id}/sources` | List course sources. |
 | `POST` `/courses/{course_id}/sources` | Plain def: reading the document starts on a thread, and this returns with it still `reading`. |
 | `DELETE` `/courses/{course_id}/sources/{asset_id}` | The document leaves the course; it stays in the Library. |
+| `POST` `/courses/{course_id}/topics` | Mark topics as known, or as not in the course; no mark takes it back. |
 
 ## drafts
 

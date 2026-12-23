@@ -285,4 +285,27 @@ describe('the Study screen', () => {
     expect(screen.getByRole('radio', { name: 'Visual' })).toHaveAttribute('aria-checked', 'true');
     expect(screen.queryByRole('region', { name: /a simulation/ })).toBeNull();
   });
+
+  it('a finished lesson goes on to what its course has next, and a topic of the map is written for that course', async () => {
+    const last = sampleAvlLesson.beats.length - 1;
+    lessons = [make('ls_a', 'AVL trees', { course_id: 'crs_1', current_step: last, attempts: [{ step: 3, choice: 0, correct: true }] })];
+    const topic = (title: string, over: Any = {}) => ({
+      key: title.toLowerCase(), title, group: 'Trees', ask: `${title} (Trees)`, extra: false, state: 'new', lesson_id: null, missed: 0,
+      places: [{ asset_id: 'a', name: 'book.pdf', unit: 'page', first: 4, last: 9 }], ...over,
+    });
+    // The map still says to carry on with this one: its last step isn't saved yet.
+    const map = { topics: [topic('AVL trees', { state: 'started', lesson_id: 'ls_a' }), topic('Heaps')], next: 'avl trees', total: 2, done: 0,
+      other_lessons: [], reading: 0, asks_model: false, pace: null };
+    const course = { id: 'crs_1', name: 'Structures', code: 'CS 201', subject: 'maths', subject_label: 'Maths', exam_at: null, documents: 1, map: null, created_at: 1, updated_at: 1 };
+    hook = (_m, p) => (p === '/courses/crs_1/map' ? ok(map) : p === '/review' ? ok({ due: 0, total: 0, courses: [] }) : p === '/courses' ? ok({ courses: [course], subjects: [] })
+      : p === '/courses/crs_1/sources' ? ok({ sources: [{ asset_id: 'a', name: 'book.pdf', kind: 'pdf', unit: 'page', state: 'ready', pages: 90, added_at: 1 }] }) : undefined);
+    show();
+    await openFromHome('AVL trees');
+    // The last step's own drawing has to be seen through first.
+    const on = await screen.findByRole('button', { name: /^Next step/ });
+    for (let i = 0; i < 9 && !(on as HTMLButtonElement).disabled; i++) fireEvent.click(on);
+    fireEvent.click(await screen.findByRole('button', { name: 'Heaps' }));
+    await waitFor(() => expect(calls.find((c) => c.method === 'POST' && c.path === '/lessons')?.body)
+      .toMatchObject({ topic: 'Heaps (Trees)', course_id: 'crs_1', depth: 'beginner' }));
+  });
 });

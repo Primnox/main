@@ -17,7 +17,7 @@ from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field, StrictInt, StrictStr
 
 from ..voice import hearing
-from . import chat_offers, courses, lessons, material, review, simulate, state, story
+from . import chat_offers, course_map, courses, lessons, material, review, simulate, state, story
 
 log = logging.getLogger(__name__)
 
@@ -41,6 +41,11 @@ class CourseBody(BaseModel):
 
 class SourceBody(BaseModel):
     asset_id: str = Field(max_length=200)
+
+
+class TopicsBody(BaseModel):
+    keys: list[str] = Field(max_length=1000)
+    mark: str | None = None
 
 
 class LessonCourseBody(BaseModel):
@@ -124,7 +129,8 @@ def decline_chat_offer(conversation_id: str) -> dict:
 
 @router.get("/courses")
 def list_courses() -> dict:
-    return {"courses": courses.list_courses(),
+    maps = course_map.summaries(lessons.list_lessons())
+    return {"courses": [{**c, "map": maps.get(c["id"])} for c in courses.list_courses()],
             "subjects": [{"key": k, "label": v} for k, v in courses.SUBJECTS.items()]}
 
 
@@ -178,6 +184,27 @@ def remove_course_source(course_id: str, asset_id: str) -> dict:
     if not material.detach(course_id, asset_id):
         raise HTTPException(status_code=404, detail="That document isn't in this course.")
     return {"sources": material.list_sources(course_id)}
+
+
+@router.get("/courses/{course_id}/map")
+def get_course_map(course_id: str) -> dict:
+    """What the course's material teaches, in order, with how far the student is and what comes next."""
+    found = course_map.view(course_id)
+    if found is None:
+        raise HTTPException(status_code=404, detail="That course doesn't exist any more.")
+    return found
+
+
+@router.post("/courses/{course_id}/topics")
+def mark_course_topics(course_id: str, body: TopicsBody) -> dict:
+    """Mark topics as known, or as not in the course; no mark takes it back. Returns the map."""
+    try:
+        found = course_map.mark(course_id, body.keys, body.mark)
+    except course_map.MapError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    if found is None:
+        raise HTTPException(status_code=404, detail="That course doesn't exist any more.")
+    return found
 
 
 @router.post("/lessons/{lesson_id}/course")

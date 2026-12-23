@@ -8,7 +8,7 @@ import '@fontsource/geist-mono/600.css';
 import '@fontsource/geist-mono/700.css';
 import '@fontsource/patrick-hand/400.css';
 import { objectLabel, onDeviceFor, PnxSearch20, SkeletonRows, STUDY_FONT, StudyStage, studyVar as v, type StudyObject, useStudyVars } from '@primnox/ui';
-import { api, type LessonBranch, type LessonCanvasObject, type LessonDepth, type LessonDetail, type LessonSummary, type ModelProfiles, type CourseSource, type StudyCourse, type LessonState, type ReviewOverview, type ReviewScope, ApiError, errorText } from '../../lib/crs';
+import { api, type LessonBranch, type LessonCanvasObject, type LessonDepth, type LessonDetail, type LessonSummary, type ModelProfiles, type CourseMap, type CourseSource, type CourseTopic, type StudyCourse, type LessonState, type ReviewOverview, type ReviewScope, ApiError, errorText } from '../../lib/crs';
 import { StudyKeeping } from './study/StudyKeeping';
 import { AllowMore } from '../settings/SpendSection';
 import { FilePreviewDialog, type PreviewTarget } from '../FilePreviewDialog';
@@ -204,6 +204,9 @@ export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito =
   // The open course's documents (null while they load), and the picker that adds them.
   const [material, setMaterial] = useState<CourseSource[] | null>(null);
   const [picking, setPicking] = useState(false);
+  // The course laid out from its material: of the course page, or of the
+  // course the open lesson is in (to say what comes after it).
+  const [courseMap, setCourseMap] = useState<{ of: string; map: CourseMap } | null>(null);
   const [rows, setRows] = useState<LessonSummary[] | null>(null);
   const [recentAnswers, setRecentAnswers] = useState<number[]>([]);
   const [contDetail, setContDetail] = useState<LessonDetail | null>(null);
@@ -385,6 +388,23 @@ export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito =
       window.clearInterval(timer);
     };
   }, [materialFor, stillReading]);
+
+  // The map is worked out from the material, the lessons and where each one
+  // is, so it is read again when any of those may have moved.
+  const atEnd = !!detail?.lesson && detail.status !== 'generating' && detail.current_step >= detail.lesson.beats.length - 1;
+  const mapOf = screen === 'course' ? courseId : screen === 'lesson' && atEnd ? detail?.course_id ?? null : null;
+  const map = courseMap && courseMap.of === mapOf ? courseMap.map : null;
+  const mapMoves = !!map && (map.reading > 0 || map.topics.some((t) => t.state === 'writing'));
+  const materialKey = (material ?? []).map((m) => `${m.asset_id}:${m.state}`).join();
+  const readMap = useCallback(() => {
+    if (mapOf) api.courseMap(mapOf).then((m) => setCourseMap({ of: mapOf, map: m })).catch(() => undefined);
+  }, [mapOf]);
+  useEffect(readMap, [readMap, materialKey, rows, stepsSaved]);
+  useEffect(() => {
+    if (!mapMoves) return;
+    const timer = window.setInterval(readMap, 2000);
+    return () => window.clearInterval(timer);
+  }, [mapMoves, readMap]);
 
   const keepingFor = starting ? null : detail?.id ?? null;
   const keepingCount = `${detail?.attempts.length ?? 0}:${detail?.branches.length ?? 0}:${detail?.lesson?.beats.length ?? 0}`;
@@ -615,6 +635,25 @@ export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito =
     } finally {
       setBusy(false);
     }
+  };
+
+  /* A topic of a course's map: its lesson, or one written for it now. */
+  const openTopic = (inCourse: string, topic: CourseTopic) => {
+    if (topic.lesson_id && topic.state !== 'new') {
+      openLesson(topic.lesson_id);
+      return;
+    }
+    if (busy) return;
+    setWanted('visual');
+    void start({ topic: topic.ask, depth: 'beginner' }, inCourse).then((made) => made && setScreen('lesson'));
+  };
+
+  const markTopics = (keys: string[], mark: 'known' | 'skipped' | null) => {
+    if (!courseId) return;
+    const of = courseId;
+    api.markCourseTopics(of, keys, mark)
+      .then((m) => setCourseMap({ of, map: m }))
+      .catch(failed('That could not be saved.'));
   };
 
   /* Written afresh, beside this one: it is a built-in lesson, or nobody knows
@@ -903,6 +942,12 @@ export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito =
   }
 
   // ── the middle of the canvas ──────────────────────────────────────────────
+  // What the course has after this lesson. Its own last step may not be saved
+  // yet, in which case the map still says "carry on" with this one.
+  const nextTopic = detail && map
+    ? map.topics.find((t) => t.key === map.next && t.lesson_id !== detail.id)
+      ?? map.topics.find((t) => !t.extra && t.lesson_id !== detail.id && !['done', 'known', 'skipped'].includes(t.state)) ?? null
+    : null;
   let middle: ReactNode;
   if (!starting && (busy || (selected && !detail))) {
     middle = <StatusCard busy title={busy ? 'Starting this lesson' : 'Opening this lesson'} body="It opens here in a moment." />;
@@ -946,6 +991,12 @@ export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito =
             <>
               That’s the whole lesson. Its questions come back in Review before you’d forget them.{' '}
               <button type="button" className={s.quiz} onClick={() => void openReview({ lesson_id: detail.id, ahead: true }, detail.title)}>Quiz me on it now</button>
+              {nextTopic && detail.course_id && (
+                <>
+                  {' '}or go on to{' '}
+                  <button type="button" className={s.quiz} disabled={busy} onClick={() => openTopic(detail.course_id!, nextTopic)}>{nextTopic.title}</button>
+                </>
+              )}
             </>
           )}
         />
@@ -1018,6 +1069,10 @@ export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito =
           onRemoveMaterial={removeMaterial}
           ready={due?.courses.find((c) => c.course_id === openedCourse.id && c.cards > 0) ?? null}
           onReview={(ahead) => void openReview({ course_id: openedCourse.id, ahead }, openedCourse.name)}
+          map={map}
+          busy={busy}
+          onTopic={(t) => openTopic(openedCourse.id, t)}
+          onMark={markTopics}
         />
         <StudyMaterialPicker
           open={picking}
@@ -1047,6 +1102,8 @@ export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito =
             onNewCourse={() => setCourseForm({ course: null, open: true })}
             review={due}
             onReview={(ahead) => void openReview({ ahead })}
+            onTopic={openTopic}
+            busy={busy}
           />
         ) : loadError ? (
           <div className={s.loading}>

@@ -2117,6 +2117,13 @@ export const api = {
     }).then(json),
   deleteCourse: (id: string): Promise<{ deleted: boolean }> =>
     fetch(`${API}/courses/${encodeURIComponent(id)}`, { method: 'DELETE' }).then(json),
+  courseMap: (id: string): Promise<CourseMap> =>
+    fetch(`${API}/courses/${encodeURIComponent(id)}/map`).then(json),
+  /** "I know this" or "Not in my course"; null takes it back. Returns the map. */
+  markCourseTopics: (id: string, keys: string[], mark: 'known' | 'skipped' | null): Promise<CourseMap> =>
+    fetch(`${API}/courses/${encodeURIComponent(id)}/topics`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ keys, mark }),
+    }).then(json),
   courseSources: (id: string): Promise<{ sources: CourseSource[] }> =>
     fetch(`${API}/courses/${encodeURIComponent(id)}/sources`).then(json),
   addCourseSource: (id: string, assetId: string): Promise<{ sources: CourseSource[] }> =>
@@ -2232,6 +2239,8 @@ export type StudyCourse = {
   exam_at: number | null;
   /** How many Library documents the course's lessons can quote. */
   documents?: number;
+  /** How far its map is, and what comes next; null while its material gives none. */
+  map?: { total: number; done: number; pace: CoursePace | null; next: CourseTopic | null } | null;
   created_at: number;
   updated_at: number;
 };
@@ -2250,6 +2259,41 @@ export type CourseSource = {
   state: 'waiting' | 'reading' | 'ready' | 'no_text' | 'failed';
   pages: number;
   added_at: number;
+};
+
+/** One thing a course teaches, read out of its material (study/course_map.py). */
+export type CourseTopic = {
+  key: string;
+  title: string;
+  /** The chapter or document it is listed under. */
+  group: string;
+  /** What a lesson on it is asked for: a section called "Searching" says which chapter it is in. */
+  ask: string;
+  places: { asset_id: string; name: string; unit: CourseSource['unit']; first: number; last: number }[];
+  /** Only in the textbook, in a course whose notes make the map. */
+  extra: boolean;
+  state: 'new' | 'writing' | 'started' | 'done' | 'failed' | 'known' | 'skipped';
+  lesson_id: string | null;
+  /** Predictions in its lesson still to put right. */
+  missed: number;
+};
+
+export type CoursePace = { days: number; left: number; a_day: number };
+
+/** GET /courses/{id}/map: a course laid out from its material. */
+export type CourseMap = {
+  topics: CourseTopic[];
+  /** The key of the topic to learn next; null when the map is empty or done. */
+  next: string | null;
+  total: number;
+  done: number;
+  /** Lessons in the course that are on nothing the material covers. */
+  other_lessons: string[];
+  /** Documents still being gone through. */
+  reading: number;
+  /** A document has no headings to go by, and no model has answered about it. */
+  asks_model: boolean;
+  pace: CoursePace | null;
 };
 
 /** Which questions a round of Review asks: what is due (or, `ahead`, whatever is

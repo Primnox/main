@@ -48,7 +48,7 @@ describe('course material', () => {
   it('a course with no material says what adding some does', () => {
     wrap(<StudyCoursePage {...page.coursePage} material={[]} onAddMaterial={vi.fn()} onRemoveMaterial={vi.fn()} />);
     expect(within(screen.getByRole('region', { name: 'Course material' }))
-      .getByText(/Lessons you start in this course quote them/)).toBeInTheDocument();
+      .getByText(/Primnox lays the course out from them/)).toBeInTheDocument();
   });
 
   it('the picker offers Library documents a lesson can quote, filters them, and adds one', async () => {
