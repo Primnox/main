@@ -22,7 +22,7 @@ Before a request goes to a hosted model, Primnox looks for names, email addresse
 
 Within one reply, what the model has just written goes back to it as it wrote it, stand-ins and all, so a long page isn't searched for details it was never shown. A hosted model's older replies are gone over only for details already known and for keys, numbers and addresses. Everything else is checked every time: your messages, files, what a tool reads, and replies a model on this computer wrote.
 
-This happens on your computer, with a small model made for finding personal details, and patterns behind it.
+This happens on your computer, with a small model made for finding personal details, and patterns behind it. Passwords, keys and private keys are found by what is written beside them, as in `DB_PASS=…` or `Authorization: Bearer …`, and bank account numbers by their check digits.
 
 :::warning
 In your message, an ink bar covers each part the model never saw. Point at a bar, or press it, to see your words and what was sent instead. The bars come from what was really sent to a hosted model, so a word that went out as you wrote it never has one. There are none when a local model answers, since nothing left your computer, and none on messages from before Primnox had them.

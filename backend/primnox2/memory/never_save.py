@@ -20,6 +20,8 @@ from __future__ import annotations
 
 import re
 
+from ..privacy.secret_text import KEY_FORMAT
+
 _CARD = re.compile(r"(?<![\d-])(?:\d[ -]?){12,18}\d(?![\d-])")
 # Dots or long dashes between fours, as a phone's keyboard writes them. Not dots anywhere: 3.14159… is a number.
 _CARD_IN_FOURS = re.compile(r"(?<!\d)\d{4}([.\u2010-\u2015])\d{4}\1\d{4}\1\d{4}(?!\d)")
@@ -69,14 +71,7 @@ _IMMIGRATION = re.compile(
 # by format (the prefixes real keys carry) or by a label followed by a value
 # that looks like one: quoted, or containing a digit or symbol. "I forgot my
 # password" and "the password is on the fridge" have no such value.
-_KEY_FORMAT = re.compile(
-    r"\b(?:sk-(?:ant-|proj-)?[A-Za-z0-9_-]{16,}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|"
-    r"[rs]k_(?:live|test)_[A-Za-z0-9]{10,}|whsec_[A-Za-z0-9+/]{16,}|(?:hf|gsk|npm|rnd|r8)_[A-Za-z0-9]{20,}|glpat-[\w-]{16,}|"
-    r"(?:xai|pplx|tvly)-[A-Za-z0-9-]{20,}|sbp_[0-9a-f]{30,}|sb_secret_[\w-]{16,}|shpat_[0-9a-f]{20,}|dop_v1_[0-9a-f]{30,}|"
-    r"SG\.[\w-]{16,}\.[\w-]{16,}|ya29\.[\w-]{20,}|AGE-SECRET-KEY-1[0-9A-Z]{20,}|"
-    r"xox[abpr]-[A-Za-z0-9-]{10,}|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{30,}|"
-    r"eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,})|"
-    r"-----BEGIN [A-Z ]*PRIVATE KEY-----")
+_KEY_FORMAT = re.compile(KEY_FORMAT + r"|-----BEGIN [A-Z ]*PRIVATE KEY-----")
 _SECRET_LABEL = re.compile(
     r"\b(?:pass(?:word|code|phrase)|pwd|pin(?: code)?|wi-?fi (?:key|password)|api[ _-]?key|"
     r"access[ _-]?token|auth[ _-]?token|secret[ _-]?key|client[ _-]?secret|private[ _-]?key)\b"

@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **The Privacy Mirror finds the secrets in code and settings.** It looked for them as it looks for names, and an AWS key,
+  a Twilio token or the password in an SSH command went to a hosted model whole, and `DB_PASS=…` half hidden. Passwords,
+  keys, private keys, logins inside web addresses and bank account numbers are now found by how they are written, also in
+  the first seconds while its model loads.
+- **And it leaves the code around them alone.** In ordinary code it took a word for somebody's data every 380 characters:
+  `str` and `null` were a gender, `this` a username. More than half of that is gone, and nothing personal with it, in a
+  check of 1,320 texts that hold some.
 - **A model that holds a million tokens is given a million.** When a provider didn't say how much a model holds, Primnox
   went by an old guess for its family: every DeepSeek got 48,000, and most Claude, GPT, GLM, Kimi, Qwen and Grok models a
   fraction of their size, so long chats were summarised far too early. It now knows the size of 315 models by name.

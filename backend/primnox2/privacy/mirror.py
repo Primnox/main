@@ -25,6 +25,8 @@ from collections import OrderedDict
 from functools import lru_cache
 from pathlib import Path
 
+from . import code_words, secret_text
+
 log = logging.getLogger("primnox2.privacy")
 
 # ── Regex fallback ─────────────────────────────────────────────────────────────
@@ -133,7 +135,10 @@ def _with_stand_ins(text: str, spans: list[dict], stand_in) -> str:
 def _regex_redact(text: str) -> str:
     if not text:
         return text
-    count = 0
+    secrets = _merge_and_gate(text, [{"start": s, "end": en, "label": label, "score": 1.0}
+                                     for s, en, label in secret_text.find(text)])
+    text = _with_stand_ins(text, secrets, lambda sp: f"[{sp['label']}]")
+    count = len(secrets)
     for label, pattern in _REGEX_PATTERNS.items():
         if label == "EMAIL":
             emails = _emails(text)
@@ -1110,7 +1115,8 @@ def _detect_spans(text: str, trouble: "list[str] | None" = None) -> list[dict]:
 
 
 def _regex_matches(text: str) -> list[dict]:
-    found: list[dict] = []
+    found: list[dict] = [{"start": s, "end": en, "label": label, "text": text[s:en], "score": 1.0}
+                         for s, en, label in secret_text.find(text)]
     for label, pattern in _REGEX_PATTERNS.items():
         if label == "EMAIL":
             found += ({"start": s, "end": en, "label": label, "text": text[s:en], "score": 1.0}
@@ -1299,6 +1305,8 @@ def _propagate_to_repeats(text: str, spans: list[dict]) -> list[dict]:
 
 def _rejected_in_context(text: str, start: int, end: int, label: str) -> bool:
     """The checks that depend on what surrounds a span, not on its text."""
+    if label == "SECRET":
+        return False
     # Places occupy whole words exactly as names do: 'deploy in vercel' came
     # back 'ver§CITY_1§' — the tail of a word labelled CITY on its own.
     if label in _NAME_LABELS | _PLACE_LABELS and _is_word_fragment(text, start, end):
@@ -1476,6 +1484,8 @@ def _is_false_positive_by_shape(text: str, start: int, end: int, label: str) -> 
     # password measured (those were not tagged PASSWORD at all), so no gate
     # separates them. Shape does: a name followed by a balanced call or index.
     if label in ("PASSWORD", "USERNAME") and _is_code_expression(stripped):
+        return True
+    if code_words.is_code(text, start, end, label, _enclosing_identifier(text, start, end), _is_about_a_secret):
         return True
 
     # Code the model wrote and reads back every step (2026-11-24, RV-026/028/
@@ -1680,6 +1690,10 @@ def _merge_and_gate(text: str, spans: list[dict]) -> list[dict]:
         while en > s and text[en - 1].isspace():
             en -= 1
         if s >= en:
+            continue
+        if sp["label"] == "SECRET":
+            # What stands beside it says it is one, so a password that is "chrome" or "10.2" stays one.
+            out.append({"start": s, "end": en, "label": "SECRET", "text": text[s:en]})
             continue
         span_text = text[s:en].strip().lower()
         if (span_text in _NEVER_SCRUB or span_text in _COUNTRY_NAMES
