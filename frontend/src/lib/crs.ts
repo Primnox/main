@@ -1099,6 +1099,9 @@ export type SearchResults = {
   documents: { id: string; title: string; kind: string; snippet: string }[];
   /** Library files, by name and by what is in them. */
   files: { id: string; name: string; kind: string; created_at: number; snippet: string }[];
+  /** Absent from an older service, and on the web. */
+  events?: CalendarEvent[];
+  todos?: Todo[];
 };
 
 /** A connectable service from GET /integrations. Credentials never come back. */

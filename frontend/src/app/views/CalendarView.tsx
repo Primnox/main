@@ -272,7 +272,7 @@ export function soon(start: number, now: number): string {
  */
 const CALENDAR_SIDE_MIN = 720;
 
-export function CalendarView({ onConnectGoogle }: { onConnectGoogle?: () => void }) {
+export function CalendarView({ onConnectGoogle, openAt }: { onConnectGoogle?: () => void; /** The day to show, and `n` to show it again. */ openAt?: { start: string; n: number } | null }) {
   const styles = useStyles();
   const rootRef = useRef<HTMLDivElement>(null);
   // Under this the day panel goes below the month instead of beside it.
@@ -280,6 +280,12 @@ export function CalendarView({ onConnectGoogle }: { onConnectGoogle?: () => void
   const today = startOfDay(new Date());
   const [cursor, setCursor] = useState(() => new Date(today.getFullYear(), today.getMonth(), 1));
   const [selected, setSelected] = useState<Date>(today);
+  useEffect(() => {
+    if (!openAt) return;
+    const day = startOfDay(parseWhen(openAt.start));
+    setCursor(new Date(day.getFullYear(), day.getMonth(), 1));
+    setSelected(day);
+  }, [openAt]);
   const [events, setEvents] = useState<CalendarEvent[] | null>(null);
   const [google, setGoogle] = useState<{ connected: boolean; error?: string } | null>(null);
   const [links, setLinks] = useState<CalendarLink[]>([]);

@@ -259,3 +259,17 @@ def test_http(web):
     assert client.post("/calendar/links", json={"url": "nope"}).json()["detail"].startswith("Paste the whole link.")
     assert client.delete(f"/calendar/links/{made['id']}").json() == {"removed": True}
     assert client.delete(f"/calendar/links/{made['id']}").status_code == 404
+
+
+def test_the_search_box_finds_them_the_next_first_and_each_once(web, monkeypatch):
+    now = datetime(2026, 12, 23, 12).astimezone()
+    monkeypatch.setattr(agenda, "local_now", lambda: now)
+    web["body"] = cal("UID:c\nDTSTART:20260105T123000Z\nRRULE:FREQ=WEEKLY\nSUMMARY:Football with Ravi")
+    links.add(SECRET)
+    agenda.create("Ravi's birthday", "2026-03-03", repeat="yearly")
+    agenda.create("Lunch with Ravi", "2026-11-02T13:00")
+    agenda.create("Call Ravi", "2027-01-05T10:00")
+    got = agenda.find("ravi")
+    assert [(e["title"], e["start"][:10]) for e in got] == [
+        ("Football with Ravi", "2026-12-28"), ("Call Ravi", "2027-01-05"), ("Ravi's birthday", "2027-03-03"), ("Lunch with Ravi", "2026-11-02")]
+    assert agenda.find("  ") == [] and agenda.find("nothing like it") == []

@@ -121,6 +121,14 @@ def find(said) -> dict | None:
     return near[0] if len(near) == 1 else None
 
 
+def search(q: str, limit: int = 5) -> list[dict]:
+    """For the search box: every word of it, in what is open and then in what was settled lately."""
+    words = re.findall(r"\w+", (q or "").lower())
+    if not words:
+        return []
+    return [t for t in open_() + settled() if all(w in t["text"].lower() for w in words)][:limit]
+
+
 # ── said to the model ────────────────────────────────────────────────────────
 def lines(items: list[dict]) -> str:
     said = "\n".join(f"- #{t['id']} {t['text']}" for t in items[:SHOWN])

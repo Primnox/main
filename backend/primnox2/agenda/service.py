@@ -462,6 +462,26 @@ def settle(event_id: str, start_ms: int, snooze: int | None = None) -> bool:
     return bool(row) and rules.settle(dict(row), start_ms, now_ms(), snooze)
 
 
+def find(q: str, limit: int = 5) -> list[dict]:
+    """For the search box: what is in the calendar by its words, the next first, then what is past. Not Google's
+    own, which would be asked over the network at every letter."""
+    if not re.search(r"\w", q or ""):
+        return []
+    now = local_now()
+    start, end = now - timedelta(days=366), now + timedelta(days=366)
+    found = in_range(start, end, q) + _said_in(links.between(start, end), q)
+    at = now.timestamp()
+    found.sort(key=lambda e: (_sort_key(e["end"]) < at - 86_400, abs(_sort_key(e["start"]) - at)))
+    # A linked calendar's weekly class is one answer, not fifty.
+    seen, out = set(), []
+    for e in found:
+        name = (e["title"].casefold(), e["calendar"])
+        if name not in seen:
+            seen.add(name)
+            out.append(e)
+    return out[:limit]
+
+
 def combined(start: datetime, end: datetime, query: str | None = None) -> dict:
     """Primnox's events and, if connected, Google's — with Google's failure
     reported rather than hidden, so an empty week is never mistaken for a

@@ -312,6 +312,8 @@ FAMILIES: dict[str, tuple[str, frozenset[str]]] = {
         "update_workspace", "run_workspace_script", "render_slide_json"})),
     "calendar": ("the calendar, reminders, and doing something later or every day", frozenset({
         "calendar_add", "calendar_events", "calendar_update", "calendar_delete", "schedule_task"})),
+    # In full as well while anything is on the list (runtime._left_out): it has to be called then without being named.
+    "todo": ("the user's own to-do list", frozenset({"todo"})),
     "own_tools": ("skills and tools of the user's own", frozenset({
         "save_tool", "list_my_tools", "delete_my_tool", "make_skill", "install_skill", "remove_skill"})),
 }

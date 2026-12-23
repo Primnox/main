@@ -570,6 +570,8 @@ function Shell() {
   //
   // Not an empty chat (it led to another blank "New Chat") and not an
   // incognito one (it offered back a chat that promised to keep nothing).
+  /* The day a search found something on. */
+  const [calendarAt, setCalendarAt] = useState<{ start: string; n: number } | null>(null);
   /* What Home's tiles open. */
   const [codeOpen, setCodeOpen] = useState<{ id: string; n: number } | null>(null);
   /* A message put in a new chat's box for you to send: a skill's "Try it". */
@@ -976,6 +978,7 @@ function Shell() {
               {activeView === 'todo' && <TodoView onOpenChat={goToConversation} />}
               {activeView === 'calendar' && (
                 <CalendarView
+                  openAt={calendarAt}
                   onConnectGoogle={() => {
                     setSettingsTab('Integrations');
                     setSettingsOpen(true);
@@ -1027,6 +1030,10 @@ function Shell() {
           navigate('notes');
         }}
         onNavigate={navigate}
+        onOpenDay={(start) => {
+          setCalendarAt((a) => ({ start, n: (a?.n ?? 0) + 1 }));
+          navigate('calendar');
+        }}
         commands={[
           { id: 'new-chat', label: 'New chat', words: 'start conversation', run: () => startNewChat.current() },
           { id: 'incognito', label: 'New incognito chat', words: 'private ghost not saved', run: () => { navigate('chats'); newChat(true); } },

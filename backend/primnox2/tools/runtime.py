@@ -324,10 +324,19 @@ def _left_out(conversation_id: "str | None", user_text: "str | None", incognito:
             made = {"making"}
         else:
             made = set()
+        if not incognito and _has_todos(conversation_id):
+            made = made | {"todo"}
         wanted = families([*_exchanges(conversation_id), (user_text, next(iter(_last_exchange(conversation_id)), ""))])
         return set(FAMILIES) - wanted - made
     except Exception:                                        # noqa: BLE001 - then all are described
         return set()
+
+
+def _has_todos(conversation_id: str) -> bool:
+    """Anything open on the person's list, in a chat that is told of it (context/service.py, _todo_block)."""
+    from ..chat import turns
+    from ..todos import service as todos
+    return not turns.memory_is_off(conversation_id) and bool(todos.open_())
 
 
 def _exchanges(conversation_id: str) -> "list[tuple[str, str]]":

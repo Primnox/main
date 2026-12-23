@@ -11,9 +11,10 @@ import {
   tokens,
 } from '@fluentui/react-components';
 import { Dialog } from './Dialog';
-import { PnxChat, PnxDismiss, PnxDocument, PnxFlash, PnxFolder, PnxMemory, PnxSearch, PnxSettings } from '@primnox/ui';
+import { PnxCalendar, PnxChat, PnxDismiss, PnxDocument, PnxFlash, PnxFolder, PnxMemory, PnxSearch, PnxSettings, PnxTaskList } from '@primnox/ui';
 import { fileKindLabel, GooSpinner } from '@primnox/ui';
-import { api, type AssetRow, type MemoryRow, type SearchResults, type WorkspaceRow } from '../lib/crs';
+import { toYou } from './memoryWords';
+import { api, type AssetRow, type CalendarEvent, type MemoryRow, type SearchResults, type WorkspaceRow } from '../lib/crs';
 import { FilePreviewDialog, type PreviewTarget } from './FilePreviewDialog';
 import { marksIn, matcher, searchPhrase, searchTerms } from '../lib/searchWords';
 import { fileIcon } from './fileIcons';
@@ -23,6 +24,10 @@ import { searchSettings, type SettingEntry } from './settings/settingsIndex';
 import { isComposing } from '../lib/keys';
 
 const PER_GROUP = 5;
+
+/** "Wed, 30 Dec, 6:00 PM": a day as a date alone is that day here, not midnight in London. */
+const whenShort = (e: CalendarEvent) =>
+  new Date(e.all_day ? `${e.start}T00:00` : e.start).toLocaleString(undefined, { weekday: 'short', day: 'numeric', month: 'short', ...(e.all_day ? {} : { hour: 'numeric', minute: '2-digit' }) });
 
 const useStyles = makeStyles({
   /* A command bar: anchored near the top (centred, it jumped as results
@@ -187,6 +192,8 @@ const ACTIONS: Record<string, string> = {
   Projects: 'Open project',
   Files: 'Preview file',
   Documents: 'Open in Notes',
+  Calendar: 'Show in the calendar',
+  'To do': 'Show on your list',
   Memory: 'Show in Memory',
   Settings: 'Open setting',
   Commands: 'Run command',
@@ -231,6 +238,7 @@ export function GlobalSearch({
   onOpenConversation,
   onOpenDocument,
   onNavigate,
+  onOpenDay,
   onOpenSetting,
   commands = [],
 }: {
@@ -243,7 +251,9 @@ export function GlobalSearch({
   /** `words` are set when the match was inside the chat, to land on them there. */
   onOpenConversation: (id: string, words?: string) => void;
   onOpenDocument: (id: string) => void;
-  onNavigate: (view: 'projects' | 'memory') => void;
+  onNavigate: (view: 'projects' | 'memory' | 'todo') => void;
+  /** The calendar, at the day something starts. */
+  onOpenDay?: (start: string) => void;
   /** A setting, by the tab it is on and its label (tracker 4.11). */
   onOpenSetting?: (entry: SettingEntry) => void;
   /** Things to do, matched by what they are called: type what you want, the app does it. */
@@ -282,7 +292,7 @@ export function GlobalSearch({
         .finally(() => live && setSearchingMemory(false));
       api
         .search(q)
-        .then((d) => live && setContent({ conversations: d.conversations ?? [], documents: d.documents ?? [], files: d.files ?? [] }))
+        .then((d) => live && setContent({ conversations: d.conversations ?? [], documents: d.documents ?? [], files: d.files ?? [], events: d.events ?? [], todos: d.todos ?? [] }))
         .catch(() => live && setContent({ conversations: [], documents: [], files: [] }));
     }, 200);
     return () => {
@@ -414,12 +424,38 @@ export function GlobalSearch({
           })),
       },
       {
+        label: 'Calendar',
+        items: (content.events ?? []).slice(0, PER_GROUP).map((e) => ({
+          key: `event:${e.id}`,
+          icon: <PnxCalendar fontSize={16} />,
+          text: e.title,
+          snippet: e.location || undefined,
+          meta: whenShort(e),
+          run: () => {
+            onOpenDay?.(e.start);
+            close();
+          },
+        })),
+      },
+      {
+        label: 'To do',
+        items: (content.todos ?? []).slice(0, PER_GROUP).map((t) => ({
+          key: `todo:${t.id}`,
+          icon: <PnxTaskList fontSize={16} />,
+          text: t.text,
+          meta: t.state === 'open' ? undefined : t.state === 'done' ? 'Done' : 'Not needed',
+          run: () => {
+            onNavigate('todo');
+            close();
+          },
+        })),
+      },
+      {
         label: 'Memory',
         items: memories.slice(0, PER_GROUP).map((m) => ({
           key: m.id,
           icon: <PnxMemory fontSize={16} />,
-          text: m.text,
-          meta: m.category,
+          text: toYou(m.text),
           run: () => {
             onNavigate('memory');
             close();
@@ -480,7 +516,7 @@ export function GlobalSearch({
                   autoFocus
                   type="search"
                   className={styles.input}
-                  aria-label="Search chats, projects, files, documents, memory and settings"
+                  aria-label="Search chats, projects, files, documents, your calendar, your to-do list, memory and settings"
                   placeholder={IS_WEB ? 'Search chats, files and settings…' : 'Search chats, files, documents, memory, settings…'}
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}

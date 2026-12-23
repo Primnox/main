@@ -74,4 +74,4 @@ def test_documents_and_files_too():
     assert [f["id"] for f in assets.find("numbat")] == [second]
     with TestClient(app) as c:
         body = c.get("/search", params={"q": "numbat forty"}).json()
-    assert [f["id"] for f in body["files"]] == [second] and set(body) == {"conversations", "documents", "files"}
+    assert [f["id"] for f in body["files"]] == [second] and set(body) == {"conversations", "documents", "files", "events", "todos"}

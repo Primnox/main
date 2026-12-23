@@ -141,3 +141,23 @@ def test_http():
     assert client.patch(f"/todos/{first}", json={"state": "done"}).status_code == 404
     assert client.post("/todos", json={"text": "  "}).json()["detail"] == "Type what there is to do."
     assert client.patch(f"/todos/{got['settled'][0]['id'] if got['settled'] else 1}", json={"state": "lost"}).status_code in (400, 404)
+
+
+def test_the_tool_is_described_when_it_could_be_needed_and_costs_nothing_otherwise():
+    """Its description on every "hi" was 229 tokens of nothing (2026-12-23)."""
+    described = lambda chat, text: '<tool name="todo">' in runtime.system_prompt(conversation_id=chat, user_text=text)  # noqa: E731
+    chat = turns.create_conversation("x")["id"]
+    assert not described(chat, "hi") and "to-do list: todo" in runtime.system_prompt(conversation_id=chat, user_text="hi")
+    assert described(chat, "I need to call the bank tomorrow")
+    todos.add(["Book the van"])
+    assert described(chat, "the van is booked"), "said without a word about a list"
+    assert not described(turns.create_conversation("x", memory_off=True)["id"], "the van is booked")
+
+
+def test_the_search_box_finds_them_open_ones_first():
+    todos.add(["Call the bank", "Bank statement to the landlord", "Buy boxes"])
+    todos.change(todos.open_()[0]["id"], state="done")
+    from fastapi.testclient import TestClient
+    from primnox2.app import app
+    got = TestClient(app).get("/search", params={"q": "bank"}).json()["todos"]
+    assert [(t["text"], t["state"]) for t in got] == [("Bank statement to the landlord", "open"), ("Call the bank", "done")]
