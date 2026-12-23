@@ -623,13 +623,15 @@ _stop_asked: ContextVar["Callable[[], bool] | None"] = ContextVar("primnox_stop"
 _STOP_POLL_S = 0.5
 
 
-def stoppable(stream, asked: Callable[[], bool]):
+def stoppable(stream, asked: Callable[[], bool], checking: "Callable[[int | None], None] | None" = None):
     """`stream`, but cut off as soon as `asked()` is true, even while the model
-    is silent. Raises local_slots.Abandoned, like Stop while waiting in line."""
-    token = _stop_asked.set(asked)
+    is silent. Raises local_slots.Abandoned, like Stop while waiting in line.
+    `checking` hears how far the Privacy Mirror is with a long request (_scrub_watched)."""
+    token, telling = _stop_asked.set(asked), _checking.set(checking)
     try:
         yield from stream
     finally:
+        _checking.reset(telling)
         _stop_asked.reset(token)
 
 
@@ -846,6 +848,41 @@ def same_reply(own):
         yield
     finally:
         _this_reply.reset(token)
+
+
+# Told how far the Privacy Mirror is, in percent, while it reads a request that takes it a while; None when it is done.
+_checking: "ContextVar[Callable[[int | None], None] | None]" = ContextVar("primnox_checking", default=None)
+CHECKING_SAID_AFTER_S = 1.5
+
+
+def _scrub_watched(messages: list[dict]) -> tuple["ScrubSession | None", list[dict]]:
+    """_scrub_outbound, saying how far it is and stopping when asked to.
+
+    The model reads some 2,000 characters a second on four cores, so a long log pasted into a chat takes it a
+    minute. All that time the reply said "Thinking", with nothing sent yet, and Stop did nothing."""
+    from ..privacy import mirror
+    tell, asked, began = _checking.get(), _stop_asked.get(), time.monotonic()
+    texts = [m["content"] for i, m in enumerate(messages)
+             if isinstance(m.get("content"), str) and not (i == 0 and m.get("role") == "system")]
+    total, done, said = max(1, mirror.unread(texts)), 0, None
+
+    def goes_on(characters: int) -> bool:
+        nonlocal done, said
+        done += characters
+        percent = min(95, 100 * done // total // 5 * 5)
+        if tell is not None and percent != said and time.monotonic() - began > CHECKING_SAID_AFTER_S:
+            said = percent
+            tell(percent)
+        return asked is None or not asked()
+
+    try:
+        with mirror.watched(goes_on):
+            return _scrub_outbound(messages)
+    except mirror.StoppedReading:
+        raise local_slots.Abandoned() from None
+    finally:
+        if said is not None:
+            tell(None)
 
 
 def _native_tools_on() -> bool:
@@ -2061,7 +2098,7 @@ def stream_completion(messages: list[dict], usage: dict | None = None,
         # the scrubbed payload too; pseudonymized text is never the wrong thing
         # to send somewhere that was already allowed to see the real thing.
         if not cand.is_local and not scrubbed_for_cloud:
-            sess, outbound = (None, messages) if _is_code_session() else _scrub_outbound(messages)
+            sess, outbound = (None, messages) if _is_code_session() else _scrub_watched(messages)
             scrubbed_for_cloud = True
             log.debug("outbound payload %s for the cloud leg of this chain",
                       "scrubbed" if sess is not None else "NOT scrubbed (Code session, mirror off or failed)")

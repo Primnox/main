@@ -388,6 +388,26 @@ describe('waiting for the local model', () => {
   });
 });
 
+describe('while the Privacy Mirror reads a long message', () => {
+  it('the reply says so, how far it is, and stops saying it when the message has gone', () => {
+    const checking = (percent: number | null) => ({
+      event_id: `k${percent}`, sequence: null, ts: 0, scope: 'conversation' as const,
+      conversation_id: 'c1', turn_id: 't1', kind: 'turn.checking', payload: { percent },
+    });
+    let s = reduce(chatState([turn('t1', { status: 'thinking', createdAt: Date.now() })]), checking(0));
+    s = reduce(s, checking(40));
+    const { unmount } = renderChat(s) as unknown as { unmount: () => void };
+    expect(screen.getByText('Checking for private details · 40%')).toBeInTheDocument();
+    expect(screen.queryByText('Thinking…')).not.toBeInTheDocument();
+    unmount?.();
+    cleanup();
+    s = reduce(s, checking(null));
+    expect(s.turns[0]!.checking).toBeUndefined();
+    renderChat(s);
+    expect(screen.getByText('Thinking…')).toBeInTheDocument();
+  });
+});
+
 describe('Up recalls the last message (tracker 3.9)', () => {
   const box = () => screen.getByRole('textbox', { name: 'Message' }) as HTMLTextAreaElement;
 

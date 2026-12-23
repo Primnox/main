@@ -47,6 +47,9 @@ CONVERSATION_KINDS = {
     # A local-model turn waiting for a free Ollama slot: {"ahead": n}, then
     # {"ahead": 0} when its request is sent (models/local_slots.py).
     "turn.waiting",
+    # The Privacy Mirror is reading a long request before it goes to a hosted
+    # model: {"percent": 40}, then {"percent": null} when it is done.
+    "turn.checking",
     # The anti-drift check found a finished reply may not answer the question
     # (cognition/drift.py). Non-blocking: the turn is already complete.
     "drift.notice",

@@ -24,6 +24,8 @@ import sys
 import threading
 from collections import OrderedDict
 from functools import lru_cache
+from contextlib import contextmanager
+from contextvars import ContextVar
 from pathlib import Path
 from typing import Callable
 
@@ -492,6 +494,9 @@ def _load_model() -> None:
         # names, phones, etc.). Load the weights AS fp32 up front on CPU (fp16 on
         # GPU for speed) — the dtype is then applied to every weight before the
         # pipeline ever runs.
+        # Not int8, however tempting: dynamic quantization of its linear layers halves the
+        # time and the model then finds nothing (0 of 368 on 17 windows; per channel 22 of
+        # 344 stay the same, 41 with only the feed-forward layers done). Measured 2026-12-23.
         load_dtype = torch.float16 if device == 0 else torch.float32
         from ..models import hub
         tok = hub.load(AutoTokenizer, model_src)
@@ -1042,6 +1047,42 @@ _read: "OrderedDict[bytes, list[dict]]" = OrderedDict()
 _read_by: object = None
 
 
+class StoppedReading(BaseException):
+    """The person pressed Stop while their text was being read. Not an Exception: everything here goes on
+    after one of those, and what went on without having been read was sent as it was."""
+
+
+# Told how many characters have just been read, and answers whether to go on.
+_watching: "ContextVar[Callable[[int], bool] | None]" = ContextVar("primnox_mirror_watching", default=None)
+
+
+@contextmanager
+def watched(goes_on: Callable[[int], bool]):
+    """While text is read in here, `goes_on(characters)` hears of it after each piece and before the first."""
+    token = _watching.set(goes_on)
+    try:
+        yield
+    finally:
+        _watching.reset(token)
+
+
+def _said_read(characters: int) -> None:
+    goes_on = _watching.get()
+    if goes_on is not None and not goes_on(characters):
+        raise StoppedReading
+
+
+def unread(texts: "list[str]") -> int:
+    """How many characters of these the model will read: each new one whole, and most of it once more by
+    the sentence (_isolation_windows)."""
+    if _pipeline is None:
+        return 0
+    with _found_lock:
+        new = [t for t in dict.fromkeys(texts) if (key := _hash(t)) not in _found
+               and key not in _from_before and key not in _written_by_host]
+    return 2 * sum(map(len, new))
+
+
 # How details are found: the model and the rules around it. What is kept of a message
 # (privacy/kept.py) goes by it, so a change to the rules is a new name here, and everything
 # is read again once. tests/test_privacy_kept.py fails until that is done.
@@ -1089,6 +1130,8 @@ def _entities_of(pieces: list[str], batch_size: int) -> list[list[dict]]:
                 _read.move_to_end(k)
                 known[p] = _read[k]
     new = sorted((p for p in key if p not in known), key=len)
+    if new:
+        _said_read(0)
     for i in range(0, len(new), batch_size):
         batch = new[i:i + batch_size]
         with _model_turn:
@@ -1101,6 +1144,7 @@ def _entities_of(pieces: list[str], batch_size: int) -> list[list[dict]]:
                     _read[key[p]] = entities
             while len(_read) > _READ_MOST:
                 _read.popitem(last=False)
+        _said_read(sum(map(len, batch)))
     return [known[p] for p in pieces]
 
 

@@ -427,6 +427,11 @@ export function reduce(state: ConversationState, e: CrsEvent): ConversationState
     case 'turn.waiting':
       return { ...s, turns: upsert(s.turns, id, t => ({ ...t, waitingAhead: Number(e.payload.ahead) || 0 })) };
 
+    case 'turn.checking': {
+      const percent = e.payload.percent;
+      return { ...s, turns: upsert(s.turns, id, t => ({ ...t, checking: typeof percent === 'number' ? percent : undefined })) };
+    }
+
     case 'turn.notice':
       return { ...s, turns: upsert(s.turns, id, t => ({
         ...t,

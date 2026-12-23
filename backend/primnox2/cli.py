@@ -680,6 +680,9 @@ class Follower:
                              "streaming": "writing"}.get(st, "thinking")
         elif kind == "turn.waiting":
             self.activity = f"waiting for the model · {p.get('ahead', 0)} ahead"
+        elif kind == "turn.checking":
+            done = p.get("percent")
+            self.activity = "thinking" if done is None else f"checking for private details · {done}%"
         elif kind == "plan.proposed":
             plan = p.get("plan")
             if plan:

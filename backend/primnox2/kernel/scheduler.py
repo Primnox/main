@@ -1573,6 +1573,9 @@ class Scheduler:
                          conversation_id=conversation_id, turn_id=turn_id)
             return not self._cancelled(job["id"])
 
+        def on_checking(percent: int | None) -> None:
+            bus.emit("turn.checking", {"percent": percent}, conversation_id=conversation_id, turn_id=turn_id)
+
         # Later steps stay on whoever answered step 1. Passed only when set,
         # so the first step keeps the call shape test fakes expect.
         pinned = (totals or {}).get("model_profile")
@@ -1584,7 +1587,8 @@ class Scheduler:
                                                      on_wait=on_wait,
                                                      **pin_kwargs)
             for token in gateway.stoppable(reply_stream,
-                                           lambda: looping[0] or self._cancelled(job["id"])):
+                                           lambda: looping[0] or self._cancelled(job["id"]),
+                                           checking=on_checking):
                 # CRS §9.2 — a cancellation checkpoint on every iteration of
                 # the token loop. Without one, "stop" cannot take effect until
                 # the provider finishes on its own.

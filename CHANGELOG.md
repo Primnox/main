@@ -13,6 +13,9 @@
 - **A long chat answers at once after a restart.** The first message waited while the Privacy Mirror read the whole
   chat again: 41 seconds for 16 turns on a four-core machine. What it knows of a message is now kept beside it, encrypted
   like the chat and deleted with it, so only what is new is read. Chats from before this are read once more.
+- **A long paste says what it is waiting for, and Stop works.** Before a hosted model gets a long text the Privacy Mirror
+  reads it, which can take a minute, and the reply said "Thinking" all that time. It now says "Checking for private
+  details" and how far it is, and Stop ends it at once with nothing sent.
 - **Tools get the real values back.** With some providers a file or link the Privacy Mirror had hidden reached the tool as
   its stand-in, and the file "didn't exist"; a password with a quotation mark or backslash in it broke the call or was
   changed on the way.
@@ -26,6 +29,7 @@
   fraction of their size, so long chats were summarised far too early. It now knows the size of 315 models by name.
 - **Summaries of long chats keep more on big models.** The summary that stands in for the oldest part of a long chat was
   a page long whatever the model. It now grows with what the model holds, up to four times that.
+- **A tool server that crashes says why.** On a busy computer it was reported as stopped before its last words were read.
 - **New chat stays the new chat.** Pressed just as Primnox opened, it could be taken back by the last chat a moment later,
   and a chat picked right after New chat could be covered by the new one.
 - **The small models Primnox fetches are fixed to one version each**, the Privacy Mirror's among them, so a change to

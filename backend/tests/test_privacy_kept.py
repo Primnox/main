@@ -158,6 +158,43 @@ def test_what_is_kept_holds_no_words(chat):
     assert "Asha" not in json.dumps([tuple(r) for r in db.connect().execute("SELECT * FROM message_reads").fetchall()])
 
 
+def _long(monkeypatch, stop_after: int | None = None):
+    """A request of forty long lines to a hosted model: what was said of it, and what reached the model."""
+    names, hosted, said = Names(), Hosted(), []
+    monkeypatch.setattr(mirror, "_pipeline", names)
+    monkeypatch.setattr(gateway, "active_provider", lambda: (hosted, "m"))
+    monkeypatch.setattr(gateway, "CHECKING_SAID_AFTER_S", 0)
+    settings.set_many({"privacy.mirror_enabled": "on"})
+    restart()
+    text = "\n".join(f"line {i}: Asha wrote " + "something about the harbour " * 8 for i in range(300))
+    stream = gateway.stream_completion([{"role": "system", "content": "rules"}, {"role": "user", "content": text}])
+    words = gateway.stoppable(stream, lambda: stop_after is not None and len(names.read) >= stop_after, checking=said.append)
+    return names, hosted, said, words
+
+
+def test_a_long_reading_says_how_far_it_is(monkeypatch):
+    _names, hosted, said, words = _long(monkeypatch)
+    assert "".join(words) and len(hosted.sent) == 1
+    assert said[0] == 0 and said[-1] is None and len(said) > 5
+    assert said[:-1] == sorted(set(said[:-1])) and max(said[:-1]) <= 95
+
+
+def test_stop_ends_it_and_nothing_is_sent(monkeypatch):
+    # What goes wrong in a reading is passed over, and the text then goes as it is. A stop must not be taken for that.
+    names, hosted, said, words = _long(monkeypatch, stop_after=5)
+    with pytest.raises(gateway.local_slots.Abandoned):
+        "".join(words)
+    assert hosted.sent == [] and len(names.read) < 80 and said[-1] is None
+
+
+def test_a_short_message_says_nothing(monkeypatch):
+    said = []
+    monkeypatch.setattr(mirror, "_pipeline", Names())
+    monkeypatch.setattr(gateway, "active_provider", lambda: (Hosted(), "m"))
+    stream = gateway.stream_completion([{"role": "user", "content": "I am Asha."}])
+    assert "".join(gateway.stoppable(stream, lambda: False, checking=said.append)) and said == []
+
+
 def _rules_now() -> str:
     here, code = Path(mirror.__file__).parent, []
     for f in ("code_words.py", "id_text.py", "mirror.py", "name_lists.py", "plain_text.py", "secret_text.py"):
@@ -168,5 +205,5 @@ def _rules_now() -> str:
 
 def test_the_rules_have_a_new_name_when_they_change():
     """How details are found changed. If that can change WHAT is found, give mirror.RULES a new name, so that what was
-    kept is read again; then put the number this test shows below. Comment lines don't count."""
-    assert (mirror.RULES, _rules_now()) == ("2026-12-23", "d56d19ad9dec")
+    kept is read again. Either way put the number this test shows below. Comment lines don't count."""
+    assert (mirror.RULES, _rules_now()) == ("2026-12-23", "0a5ecbdc42f2")

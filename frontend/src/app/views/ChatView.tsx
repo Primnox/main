@@ -137,6 +137,7 @@ function PendingStatus({
   toolCalls,
   since,
   waitingAhead = 0,
+  checking,
   behindReply = false,
   onSendNow,
   onEdit,
@@ -146,6 +147,7 @@ function PendingStatus({
   toolCalls: ToolCall[];
   since: number;
   waitingAhead?: number;
+  checking?: number;
   behindReply?: boolean;
   /** For the first message waiting its turn: stop the reply ahead of it and go now. */
   onSendNow?: () => void;
@@ -171,11 +173,13 @@ function PendingStatus({
     ? 'Waiting for the reply above…'
     : waitingAhead > 0
       ? `Waiting for the local model · ${waitingAhead} ${waitingAhead === 1 ? 'reply' : 'replies'} ahead`
+      // Nothing has been sent yet: a long text is read for names and numbers first, on this computer.
+      : checking !== undefined ? `Checking for private details · ${checking}%`
       // A long search is already cut short with dots: not twice.
       : doing?.text.replace(/…”…$/, '…”') ?? `${STATUS_COPY[status] ?? 'Working'}…`;
   const kind: WorkKind = waitingAhead > 0 || behindReply || status === 'queued'
     ? 'wait'
-    : doing ? workKindOf(doing.icon) : status === 'building_context' ? 'gather' : status === 'tool_running' ? 'run' : 'think';
+    : checking !== undefined ? 'gather' : doing ? workKindOf(doing.icon) : status === 'building_context' ? 'gather' : status === 'tool_running' ? 'run' : 'think';
   const steps = toolCalls.filter((c) => stepShown(c));
   return (
     <div className={styles.pending}>
@@ -2172,6 +2176,7 @@ export function ChatView({
                           toolCalls={t.toolCalls}
                           since={t.createdAt}
                           waitingAhead={t.waitingAhead}
+                          checking={t.checking}
                           behindReply={waitsForReplyAbove(state.turns, i)}
                           onSendNow={
                             // Only the first one waiting: the ones behind it follow in order.
