@@ -2034,7 +2034,7 @@ def _repeat_note(name: str, earlier: dict) -> str:
 # past replies so a later turn can find its documents. A model reading its own
 # replies with that on the end learns to write it — measured: a revised
 # document's reply ended with the internal id, and was stored with it.
-_BREADCRUMB = re.compile(r"\n*\[workspace ws_[0-9a-f]+[^\]\n]*\]")
+_BREADCRUMB = re.compile(r"(?<!\n)\n*\[workspace ws_[0-9a-f]+[^\]\n]*\]")
 
 
 def _strip_breadcrumbs(text: str) -> str:

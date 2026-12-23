@@ -32,7 +32,7 @@ _BIG = re.compile(
     r"|(?:every|all) (?:the )?(?:files?|modules?|endpoints?|components?|tests)|race condition|deadlock|memory leak"
     r"|intermittent\w*|flaky|sometimes fails|root cause|why\b.{0,80}\b(?:fail|slow|crash|wrong|hang)\w*"
     r"|prove|derive|trade-?offs?|step by step plan|plan (?:out|the|a|an|how))\b", re.I | re.S)
-_FILE = re.compile(r"(?<![\w/.-])[\w./\\-]*\w\.(?:py|tsx?|jsx?|mjs|css|html|rs|go|java|kt|swift|rb|php|cs|cpp|cc|c|h|sql|ya?ml|toml|json|md)\b", re.I)
+_FILE = re.compile(r"(?<![\w/.\\-])[\w./\\-]*\w\.(?:py|tsx?|jsx?|mjs|css|html|rs|go|java|kt|swift|rb|php|cs|cpp|cc|c|h|sql|ya?ml|toml|json|md)\b", re.I)
 
 
 def choose(text: str, *, code: bool, mode: str | None = None) -> str | None:

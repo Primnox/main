@@ -250,7 +250,7 @@ def _fetch_url(args: dict, ctx: ToolContext) -> dict:
         if ctype == "application/json":
             try:
                 text = json.dumps(json.loads(text), indent=2)
-            except ValueError:
+            except (ValueError, RecursionError):
                 pass
         text = _focus(text, "", url, args.get("find"))
         return {"status": "success", "summary": f"{ctype}, {len(body):,} bytes", "links": link,

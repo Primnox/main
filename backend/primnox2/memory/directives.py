@@ -227,6 +227,7 @@ def _order_is_directive(rest: str, sentence: str) -> bool:
 
 
 def _sentence_is_order(sentence: str) -> bool:
+    sentence = " ".join(sentence.split())     # a gap of any size is one space to these patterns, and read once
     opening = _OPENING.match(sentence)
     if not opening:
         return bool(_BARE_ORDER.match(sentence))

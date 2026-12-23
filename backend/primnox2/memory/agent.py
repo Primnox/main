@@ -748,7 +748,7 @@ def _process(job: Job) -> None:
                 if isinstance(args, str):
                     try:
                         args = json.loads(args)
-                    except ValueError:
+                    except (ValueError, RecursionError):
                         args = {}
                 answer = {"role": "tool", "tool_name": fn.get("name", ""),
                           "content": session.run(str(fn.get("name", "")), args or {})}

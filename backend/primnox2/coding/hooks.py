@@ -580,7 +580,7 @@ def run(event: str, folder: Path | str | None, payload: dict, *, name: str = "",
             continue
         try:
             data = json.loads(text)
-        except ValueError:
+        except (ValueError, RecursionError):
             out.context.append(text)        # plain output is context, as for SessionStart
             continue
         if not isinstance(data, dict):

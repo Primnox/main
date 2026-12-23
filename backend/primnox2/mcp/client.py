@@ -180,7 +180,7 @@ class StdioClient(_Base):
                 continue
             try:
                 msg = json.loads(line)
-            except ValueError:
+            except (ValueError, RecursionError):      # or this thread ends, and every later answer is lost
                 self.stderr_tail.append(line)         # a server that logs to stdout
                 continue
             if not isinstance(msg, dict):
@@ -319,7 +319,7 @@ class HttpClient(_Base):
             return []
         try:
             data = json.loads(text)
-        except ValueError as exc:
+        except (ValueError, RecursionError) as exc:
             raise McpError(f"{self.name} sent something that is not JSON") from exc
         return [m for m in (data if isinstance(data, list) else [data]) if isinstance(m, dict)]
 
@@ -354,7 +354,7 @@ class HttpClient(_Base):
             elif line == "" and data:
                 try:
                     msg = json.loads("\n".join(data))
-                except ValueError:
+                except (ValueError, RecursionError):
                     msg = None
                 data = []
                 if isinstance(msg, dict):

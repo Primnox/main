@@ -69,7 +69,8 @@ _graphs: dict[str, "LiveGraph"] = {}
 # and backtick spans. Deterministic — no model call to maintain a working set.
 _CAMEL = re.compile(r"\b[A-Z][a-z0-9]+(?:[A-Z][a-z0-9]+)+\b")
 _BACKTICK = re.compile(r"`([^`\n]{2,60})`")
-_PATHLIKE = re.compile(r"\b[\w./\\-]+\.(?:py|ts|tsx|js|jsx|sql|md|json|yaml|yml|rs|go)\b")
+# Read once from its start: trying again from each part of a long dotted run took 70 s for 100 KB of one.
+_PATHLIKE = re.compile(r"(?<![\w./\\-])[./\\-]*(\w[\w./\\-]*\.(?:py|ts|tsx|js|jsx|sql|md|json|yaml|yml|rs|go))\b")
 # The body is "any non-terminator, OR a terminator glued to a non-space". A
 # plain [^.!?\n] run ends at the first period, which truncates the moment a
 # decision names a file or a version — "put it in storage/db.py" was recorded as

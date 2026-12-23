@@ -13,13 +13,16 @@ inline), not from a spec, so they are ported rather than re-derived.
 
 from __future__ import annotations
 
+import bisect
 import hashlib
 import ipaddress
+import itertools
 import logging
 import re
 import sys
 import threading
 from collections import OrderedDict
+from functools import lru_cache
 from pathlib import Path
 
 log = logging.getLogger("primnox2.privacy")
@@ -77,7 +80,7 @@ _REGEX_PATTERNS: dict[str, str] = {
     # both "'upi_pin': 4821" and "door code: 7731" (2026-11-24, before and
     # after the shape rules), so the backstop takes them whatever it thinks.
     "PIN":         (r'(?i)(?<![A-Za-z])(?:pin|otp|cvv|cvc|passcode|(?:door|access|security|lock|locker|gate'
-                    r'|verification|confirmation|login|wifi)\s*code)["\']?\s*(?:is|:|=)?\s*["\']?(\d{3,8})\b'),
+                    r'|verification|confirmation|login|wifi)\s*code)["\']?\s*(?:(?:is|:|=)\s*)?["\']?(\d{3,8})\b'),
     "GENERIC_KEY": r'\b[a-zA-Z0-9]{32,}\b',
     # Longest-first so "New Delhi" wins over "Delhi".
     "CITY":        r'\b(?:' + '|'.join(
@@ -86,11 +89,57 @@ _REGEX_PATTERNS: dict[str, str] = {
 }
 
 
+_BEFORE_AT = frozenset("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789._%+-")
+_AFTER_AT = re.compile(r"[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}")
+
+
+def _emails(text: str) -> "list[tuple[int, int]]":
+    """Where the EMAIL pattern matches, found from each "@" outwards.
+
+    The pattern alone tries every letter of a word that has no "@" in it, and reads to the word's end each
+    time: a picture written as 60,000 letters took 6 s and one of 500,000 would have taken seven minutes,
+    with every other request waiting, since a pattern at work lets no other thread run."""
+    found = []
+    done, at = 0, text.find("@")
+    while at >= 0:
+        start = at
+        while start > done and text[start - 1] in _BEFORE_AT:
+            start -= 1
+        host = _AFTER_AT.match(text, at + 1) if start < at else None
+        if host:
+            found.append((start, host.end()))
+            done = host.end()
+        at = text.find("@", max(at + 1, done))
+    return found
+
+
+def _with_stand_ins(text: str, spans: list[dict], stand_in) -> str:
+    """`text` with each span replaced by what `stand_in(span)` gives."""
+    spans = sorted(spans, key=lambda s: s["start"])
+    if any(a["end"] > b["start"] for a, b in zip(spans, spans[1:])):
+        # Two that share characters (an address that grew to its closing quote over a later find):
+        # right to left, so that nothing of either is left standing.
+        chars = list(text)
+        for sp in sorted(spans, key=lambda s: s["start"], reverse=True):
+            chars[sp["start"]:sp["end"]] = stand_in(sp)
+        return "".join(chars)
+    out, at = [], 0
+    for sp in spans:
+        out += (text[at:sp["start"]], stand_in(sp))
+        at = sp["end"]
+    return "".join(out) + text[at:]
+
+
 def _regex_redact(text: str) -> str:
     if not text:
         return text
     count = 0
     for label, pattern in _REGEX_PATTERNS.items():
+        if label == "EMAIL":
+            emails = _emails(text)
+            count += len(emails)
+            text = _with_stand_ins(text, [{"start": s, "end": e} for s, e in emails], lambda _sp: "[EMAIL]")
+            continue
         matches = re.findall(pattern, text)
         if matches:
             count += len(matches)
@@ -645,11 +694,7 @@ def _model_redact(text: str) -> str:
     if not spans:
         return text
 
-    # Replace right-to-left so earlier offsets stay valid as the string shortens.
-    chars = list(text)
-    for sp in sorted(spans, key=lambda s: s["start"], reverse=True):
-        chars[sp["start"]:sp["end"]] = list(f"[{sp['label']}]")
-    return "".join(chars)
+    return _with_stand_ins(text, spans, lambda sp: f"[{sp['label']}]")
 
 
 def redact_text(text: str) -> str:
@@ -794,7 +839,7 @@ def _is_word_fragment(text: str, start: int, end: int) -> bool:
 # check: it is asking what kind of thing the text next to the span looks
 # like, not what language or domain it is in.
 _NUMERIC_SEQUENCE_RE = re.compile(
-    r'\d+(?:\.\d+)?(?:\s*(?:→|->|,)\s*\d+(?:\.\d+)?){2,}'
+    r'(?<!\d)\d+(?:\.\d+)?(?:\s*(?:→|->|,)\s*\d+(?:\.\d+)?){2,}'
 )
 
 
@@ -1039,18 +1084,25 @@ def _detect_spans(text: str, trouble: "list[str] | None" = None) -> list[dict]:
     # and keep the rest: dropping a whole model span that merely touched a
     # regex match would expose its other characters (a gazetteer CITY inside a
     # "Bengaluru 560038" span must not uncover the PIN code).
-    spans = [piece for sp in spans for piece in _minus(sp, regex_spans, text)] + regex_spans
+    if spans:
+        cover = _joined(regex_spans)
+        ends = [c["end"] for c in cover]
+        spans = [piece for sp in spans
+                 for piece in _minus(sp, _touching(sp, cover, ends), text)]
+    spans += regex_spans
 
     found = _merge_and_gate(text, spans)
 
     if _pipeline is not None:
+        taken, repeats = _Taken(text, found), {}
         for sp in _merge_and_gate(text, _isolation_spans(text, trouble)):
             # Only a value that repeats — see _SENTENCE_END_RE for why the
             # pass is not trusted with anything else.
-            if _occurrence_count(text, sp["text"]) < 2:
+            if sp["text"] not in repeats:
+                repeats[sp["text"]] = _repeats(text, sp["text"])
+            if not repeats[sp["text"]] or taken.any(sp["start"], sp["end"]):
                 continue
-            if any(_overlaps(sp, f) for f in found):
-                continue
+            taken.add(sp["start"], sp["end"])
             found.append(sp)
 
     return _propagate_to_repeats(text, found)
@@ -1059,6 +1111,10 @@ def _detect_spans(text: str, trouble: "list[str] | None" = None) -> list[dict]:
 def _regex_matches(text: str) -> list[dict]:
     found: list[dict] = []
     for label, pattern in _REGEX_PATTERNS.items():
+        if label == "EMAIL":
+            found += ({"start": s, "end": en, "label": label, "text": text[s:en], "score": 1.0}
+                      for s, en in _emails(text))
+            continue
         for m in re.finditer(pattern, text):
             if label in ("API_KEY", "PIN") and m.groups():
                 s, en = m.start(1), m.end(1)
@@ -1093,6 +1149,41 @@ def _minus(span: dict, cover: list[dict], text: str) -> list[dict]:
         pieces = nxt
     return [{**span, "start": s, "end": e, "text": text[s:e]}
             for s, e in pieces if text[s:e].strip()]
+
+
+def _joined(spans: list[dict]) -> list[dict]:
+    """The characters `spans` cover, as spans in order with no two touching."""
+    out: list[dict] = []
+    for sp in sorted(spans, key=lambda s: s["start"]):
+        if out and sp["start"] <= out[-1]["end"]:
+            out[-1]["end"] = max(out[-1]["end"], sp["end"])
+        else:
+            out.append({"start": sp["start"], "end": sp["end"]})
+    return out
+
+
+def _touching(span: dict, cover: list[dict], ends: list[int]) -> list[dict]:
+    """The parts of `cover` (from _joined, with its ends) that reach into `span`."""
+    first = last = bisect.bisect_right(ends, span["start"])
+    while last < len(cover) and cover[last]["start"] < span["end"]:
+        last += 1
+    return cover[first:last]
+
+
+class _Taken:
+    """Which characters of a text are spoken for. Asked of a list of spans, each new one was compared with
+    every other: a 60 KB list of contacts took more than 8 s, four times that at twice the length."""
+
+    def __init__(self, text: str, spans: list[dict]):
+        self._marks = bytearray(len(text))
+        for sp in spans:
+            self.add(sp["start"], sp["end"])
+
+    def add(self, start: int, end: int) -> None:
+        self._marks[start:end] = b"\x01" * (end - start)
+
+    def any(self, start: int, end: int) -> bool:
+        return self._marks.find(1, start, end) >= 0
 
 
 def _entity_spans(text: str, offset: int, entities: list[dict]) -> list[dict]:
@@ -1135,12 +1226,39 @@ def _whole_occurrences(text: str, value: str, flags: int = 0):
     return re.finditer(r"(?<!\w)" + re.escape(value) + r"(?!\w)", text, flags)
 
 
-def _occurrence_count(text: str, value: str) -> int:
-    return sum(1 for _ in _whole_occurrences(text, value, re.IGNORECASE))
+def _repeats(text: str, value: str) -> bool:
+    """Whether `value` stands in `text` twice or more, in any case."""
+    return len(list(itertools.islice(_whole_occurrences(text, value, re.IGNORECASE), 2))) == 2
 
 
-def _overlaps(a: dict, b: dict) -> bool:
-    return a["start"] < b["end"] and b["start"] < a["end"]
+class _Words:
+    """Where each word of a text stands, so that one of its values can be found again without reading the
+    whole text once for every value."""
+
+    def __init__(self, text: str):
+        self._text = text
+        self._at: dict[str, list[int]] = {}
+        for m in re.finditer(r"\w+", text):
+            self._at.setdefault(m.group(0), []).append(m.start())
+
+    def occurrences(self, value: str):
+        """_whole_occurrences(text, value) as (start, end), for a value with a word in it. Every word of such
+        a value is a whole word where the value stands too, so its rarest one says where to look."""
+        text, size = self._text, len(value)
+        places, within = min(((self._at.get(m.group(0), ()), m.start()) for m in re.finditer(r"\w+", value)),
+                             key=lambda found: len(found[0]))
+        done = 0
+        for place in places:
+            start = place - within
+            end = start + size
+            if (start >= done and text.startswith(value, start)
+                    and not (start and _in_a_word(text[start - 1])) and not (end < len(text) and _in_a_word(text[end]))):
+                yield start, end
+                done = end
+
+
+def _in_a_word(ch: str) -> bool:
+    return ch == "_" or ch.isalnum()         # what \w means
 
 
 def _propagate_to_repeats(text: str, spans: list[dict]) -> list[dict]:
@@ -1164,17 +1282,16 @@ def _propagate_to_repeats(text: str, spans: list[dict]) -> list[dict]:
     colour, the same "blue" beside "theme" further down is not.
     """
     out = list(spans)
-    for sp in spans:
-        if not any(ch.isalpha() for ch in sp["text"]):
-            continue
-        for m in _whole_occurrences(text, sp["text"]):
-            candidate = {"start": m.start(), "end": m.end(),
-                         "label": sp["label"], "text": m.group(0)}
-            if any(_overlaps(candidate, o) for o in out):
+    values = dict.fromkeys((sp["text"], sp["label"]) for sp in spans if any(ch.isalpha() for ch in sp["text"]))
+    if not values:
+        return sorted(out, key=lambda x: x["start"])
+    taken, words = _Taken(text, spans), _Words(text)
+    for value, label in values:
+        for start, end in words.occurrences(value):
+            if taken.any(start, end) or _rejected_in_context(text, start, end, label):
                 continue
-            if _rejected_in_context(text, m.start(), m.end(), sp["label"]):
-                continue
-            out.append(candidate)
+            taken.add(start, end)
+            out.append({"start": start, "end": end, "label": label, "text": value})
     out.sort(key=lambda x: x["start"])
     return out
 
@@ -1217,11 +1334,16 @@ _AGE_CONTEXT_RE = re.compile(
 _FLOAT_RE = re.compile(r"[-+]?\d+(?:\.\d+)?")
 
 
+# How far to look on each side of a find for what it is part of. No name, sum or version number is longer, and
+# walking to the ends of one unbroken run of digits from each find in it took minutes.
+_REACH = 300
+
+
 def _enclosing_identifier(text: str, start: int, end: int) -> str:
     s, en = start, end
-    while s > 0 and _IDENT_CHARS_RE.match(text[s - 1]):
+    while s > max(0, start - _REACH) and _IDENT_CHARS_RE.match(text[s - 1]):
         s -= 1
-    while en < len(text) and _IDENT_CHARS_RE.match(text[en]):
+    while en < min(len(text), end + _REACH) and _IDENT_CHARS_RE.match(text[en]):
         en += 1
     return text[s:en]
 
@@ -1323,6 +1445,12 @@ def _is_code_expression(span: str) -> bool:
     return not stack
 
 
+@lru_cache(maxsize=32)
+def _is_about_a_secret(line: str) -> bool:
+    """Kept, because every number of a file written as one line asks it of the same line."""
+    return bool(_SENSITIVE_NUMBER_CONTEXT_RE.search(line))
+
+
 def _is_false_positive_by_shape(text: str, start: int, end: int, label: str) -> bool:
     span = text[start:end]
     stripped = span.strip()
@@ -1364,7 +1492,7 @@ def _is_false_positive_by_shape(text: str, start: int, end: int, label: str) -> 
             return True                                 # 0.2s, 12px, 1.5rem
         nl_ = text.find("\n", end)
         line_ = text[text.rfind("\n", 0, start) + 1:nl_ if nl_ != -1 else len(text)]
-        if (_CSS_VALUES_RE.fullmatch(stripped) and not _SENSITIVE_NUMBER_CONTEXT_RE.search(line_)
+        if (_CSS_VALUES_RE.fullmatch(stripped) and not _is_about_a_secret(line_)
                 and (_CSS_UNIT_RE.search(stripped)
                      or (("{" in line_ or ";" in line_) and re.search(r":\s*[^:;{}]*$", text[max(0, start - 60):start])))):
             return True                                 # "0.01ms", "0.5rem 0" as one span
@@ -1372,7 +1500,7 @@ def _is_false_positive_by_shape(text: str, start: int, end: int, label: str) -> 
         line = text[text.rfind("\n", 0, start) + 1:nl if nl != -1 else len(text)]
         if (_NUMBERISH_RE.fullmatch(stripped) and sum(line.count(ch) for ch in ";{}=()") >= 3
                 and ("{" in line or "}" in line or "=" in line)
-                and not _SENSITIVE_NUMBER_CONTEXT_RE.search(line)):
+                and not _is_about_a_secret(line)):
             return True                                 # a number on a line of code
     if label in ("FIRSTNAME", "LASTNAME", "MIDDLENAME") and (
             _FONT_CONTEXT_RE.search(text[max(0, start - 40):start])
@@ -1425,9 +1553,10 @@ def _is_false_positive_by_shape(text: str, start: int, end: int, label: str) -> 
     # ('10.0.26300.9457]' DATE), and then the edges are not the number's.
     digits = [i for i in range(start, end) if text[i].isdigit()]
     ts, te = (digits[0], digits[-1] + 1) if digits else (start, end)
-    while ts > 0 and (text[ts - 1].isdigit() or text[ts - 1] in ".vV"):
+    least, most = max(0, ts - _REACH), min(len(text), te + _REACH)
+    while ts > least and (text[ts - 1].isdigit() or text[ts - 1] in ".vV"):
         ts -= 1
-    while te < len(text) and (text[te].isdigit() or text[te] == "."):
+    while te < most and (text[te].isdigit() or text[te] == "."):
         te += 1
     token = text[ts:te].strip(".")
     if _VERSION_RE.fullmatch(token) and not _parses_as_ip(token) and (
@@ -1505,9 +1634,9 @@ _ARITHMETIC_RE = re.compile(r"\d\s*(?:\*\*|[*^+×÷])\s*\(?\s*\d")
 def _is_arithmetic_expression(text: str, start: int, end: int) -> bool:
     """Whether a numeric span is part of a calculation like 2**20 or 17 * 23."""
     s, en = start, end
-    while s > 0 and text[s - 1] in _EXPRESSION_CHARS:
+    while s > max(0, start - _REACH) and text[s - 1] in _EXPRESSION_CHARS:
         s -= 1
-    while en < len(text) and text[en] in _EXPRESSION_CHARS:
+    while en < min(len(text), end + _REACH) and text[en] in _EXPRESSION_CHARS:
         en += 1
     return bool(_ARITHMETIC_RE.search(text[s:en]))
 
@@ -1725,14 +1854,10 @@ class ScrubSession:
         self.replaced.append((text, spans))
         if not spans:
             return text
-        # Assign placeholders in reading order so numbering reads naturally…
+        # Assigned in reading order, so that the numbering reads naturally.
         for sp in spans:
             self._placeholder_for(sp["text"], sp["label"])
-        # …but splice right-to-left so earlier offsets stay valid.
-        chars = list(text)
-        for sp in sorted(spans, key=lambda x: x["start"], reverse=True):
-            chars[sp["start"]:sp["end"]] = list(self._to_placeholder[sp["text"]])
-        return "".join(chars)
+        return _with_stand_ins(text, spans, lambda sp: self._to_placeholder[sp["text"]])
 
     def hand_back(self, written: str, stood_for: "dict[str, tuple[str, str]]") -> str:
         """The model's own words (OwnWords) for this request: its stand-ins under the names they go by now,
@@ -1742,7 +1867,7 @@ class ScrubSession:
             detail = stood_for.get(m.group(0))
             return self._placeholder_for(*detail) if detail else "[redacted]"
         text = _DANGLING_PLACEHOLDER_RE.sub("", _LEFTOVER_PLACEHOLDER_RE.sub(now, written))
-        taken = [{"start": m.start(), "end": m.end()} for m in _LEFTOVER_PLACEHOLDER_RE.finditer(text)]
+        taken = _Taken(text, [{"start": m.start(), "end": m.end()} for m in _LEFTOVER_PLACEHOLDER_RE.finditer(text)])
         out = []
         for value, stand_in in sorted(self._to_placeholder.items(), key=lambda kv: len(kv[0]), reverse=True):
             # As for a value repeated in one text (_propagate_to_repeats): "30" says nothing of every other
@@ -1751,14 +1876,11 @@ class ScrubSession:
                 continue
             label = stand_in.strip("§").rsplit("_", 1)[0]
             for m in _whole_occurrences(text, value):
-                here = {"start": m.start(), "end": m.end(), "stand_in": stand_in}
-                if any(_overlaps(here, t) for t in taken) or _rejected_in_context(text, m.start(), m.end(), label):
+                if taken.any(m.start(), m.end()) or _rejected_in_context(text, m.start(), m.end(), label):
                     continue
-                taken.append(here)
-                out.append(here)
-        for here in sorted(out, key=lambda x: x["start"], reverse=True):
-            text = text[:here["start"]] + here["stand_in"] + text[here["end"]:]
-        return text
+                taken.add(m.start(), m.end())
+                out.append({"start": m.start(), "end": m.end(), "stand_in": stand_in})
+        return _with_stand_ins(text, out, lambda here: here["stand_in"])
 
     def hidden_in(self, words: str) -> list[dict]:
         """Where in `words`, the person's own message, something was replaced:
@@ -1773,7 +1895,8 @@ class ScrubSession:
         if not words.strip():
             return []
         pieces, spans = next(((p, s) for t, s in reversed(self.replaced) if (p := _pieces_of(words, t))), ([], []))
-        units = lambda n: len(words[:n].encode("utf-16-le", "surrogatepass")) // 2   # noqa: E731
+        wide = [i for i, ch in enumerate(words) if ch > "\uffff"]
+        units = lambda n: n + bisect.bisect_left(wide, n)   # noqa: E731
         out = []
         for sp in sorted(spans, key=lambda x: x["start"]):
             for in_text, in_words, size in pieces:
@@ -1801,12 +1924,10 @@ class ScrubSession:
             return text
         for sp in spans:
             self._placeholder_for(sp["text"], sp["label"])
-        for sp in sorted(spans, key=lambda x: x["start"], reverse=True):
-            text = text[:sp["start"]] + self._to_placeholder[sp["text"]] + text[sp["end"]:]
-        return text
+        return _with_stand_ins(text, spans, lambda sp: self._to_placeholder[sp["text"]])
 
     def rehydrate(self, text: str) -> str:
-        if not text:
+        if "§" not in text:          # asked of every piece of a streamed reply
             return text
         # Replace longer placeholders first so §X_10§ isn't clobbered by §X_1§.
         for ph in sorted(self.to_original, key=len, reverse=True):

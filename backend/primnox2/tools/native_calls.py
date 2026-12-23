@@ -57,6 +57,7 @@ BARE_CLOSERS = tuple(dict.fromkeys(
 _NAME = r"[A-Za-z_][\w.-]*"
 _B, _S = r"[｜|]", r"[▁_]"
 _DECODER = json.JSONDecoder(strict=False)
+_STRICT = json.JSONDecoder()
 _FENCE_OPEN = re.compile(r"\s*(```(?:json)?\s*)?")
 _FENCE_CLOSE = re.compile(r"\s*```")
 
@@ -82,9 +83,15 @@ _PY_MARKER = re.compile(r"(?:<\|python_tag\|>|<\|tool_call_start\|>)\s*(?=[\[A-Z
 # `<function=name>` outside any <tool_call>: Llama 3's custom tools (JSON inside)
 # and Seed-OSS (parameters inside).
 _FUNCTION_TAG = re.compile(r"(?:<seed:tool_call>\s*)?<function=([^>\s]+)>(.*?)</function>(?:\s*</seed:tool_call>)?", re.S)
+_SEED_END = re.compile(r"(?:\s*</seed:tool_call>)?")
 # Inkling: the tool's name, then a marker, then the whole call as JSON (recorded
 # 2026-12-17 from Inkling 2 Mini, with and without the opening marker).
-_INKLING = re.compile(rf"(?:<\|message_model\|>\s*)?(?:({_NAME})\s*)?<\|content_invoke_tool_json\|>\s*(?=\{{)")
+# The marker is found first and the name in what stands before it: a pattern starting with the name tried every
+# letter of the reply, and a page with a picture written into it as 100,000 letters held Python, and so the whole
+# app, for four minutes.
+_INKLING = re.compile(r"<\|content_invoke_tool_json\|>\s*(?=\{)")
+_INKLING_NAME = re.compile(rf"(?:<\|message_model\|>\s*)?(?:({_NAME})\s*)?\Z")
+_NAME_WITHIN = 200
 _INKLING_END = re.compile(r"\s*<\|end_message\|>")
 # A call with no markup as the LAST line of a reply that said something first.
 _LAST_LINE = re.compile(r"^[ \t]*([\[{].*)\Z", re.S | re.M)
@@ -131,6 +138,16 @@ def strip(text: str) -> str:
     return _WRAPPERS.sub("", "".join(out))
 
 
+def closed_part(text: str, closer: str = "</") -> int:
+    """How much of `text` can hold something with a closing tag: all of it up to the last one. A model going round in
+    circles writes the opening one thousands of times, and each was looked for an end to the end of the reply."""
+    last = text.rfind(closer)
+    if last < 0:
+        return 0
+    end = text.find(">", last)
+    return len(text) if end < 0 else end + 1
+
+
 # ── finders: each yields every call of its form ─────────────────────────────
 def _tool_call_blocks(text: str, names: set[str]) -> Iterator[Found]:
     """Hermes/Qwen JSON, Qwen3-Coder `<function=…>` and GLM `<arg_key>` bodies."""
@@ -139,7 +156,7 @@ def _tool_call_blocks(text: str, names: set[str]) -> Iterator[Found]:
         call = None
         if body.startswith(("{", "[")):
             try:
-                value = json.loads(body, strict=False) if not closed else _DECODER.raw_decode(body)[0]
+                value = read_json(body) if not closed else read_json(body, at=0)[0]
             except json.JSONDecodeError:
                 value = None          # cut off mid-JSON: running half a call is worse than none
             call = _from_json(value, names)
@@ -159,7 +176,7 @@ def _tool_call_blocks(text: str, names: set[str]) -> Iterator[Found]:
 
 def _invokes(text: str, names: set[str]) -> Iterator[Found]:
     """Claude- and MiniMax-style `<invoke name="…"><parameter name="…">`."""
-    for m in _INVOKE.finditer(text):
+    for m in _INVOKE.finditer(text, 0, closed_part(text, "</invoke>")):
         name = m.group(1)
         if name not in names:
             continue
@@ -170,10 +187,10 @@ def _invokes(text: str, names: set[str]) -> Iterator[Found]:
             yield m.start(), m.end(), *call
 
 
-def _json_after(pattern: re.Pattern, closer: "re.Pattern | None"):
+def _json_after(pattern: re.Pattern, closer: "re.Pattern | None", ends_in: str = ""):
     """A marker naming the tool, followed by its JSON arguments."""
     def finder(text: str, names: set[str]) -> Iterator[Found]:
-        for m in pattern.finditer(text):
+        for m in pattern.finditer(text, 0, closed_part(text, ends_in) if ends_in else len(text)):
             name = next((g for g in m.groups() if g), None)
             value, end = _json_at(text, m.end())
             if value is None:
@@ -216,19 +233,26 @@ def _python_marker(text: str, names: set[str]) -> Iterator[Found]:
 
 
 def _inkling(text: str, names: set[str]) -> Iterator[Found]:
+    before = 0
     for m in _INKLING.finditer(text):
+        head = _INKLING_NAME.search(text, max(before, m.start() - _NAME_WITHIN), m.start())
+        before = m.end()
         value, end = _json_at(text, m.end())
         if value is None:
             continue
-        call = _from_json(value, names) or (_from_args(m.group(1), value) if m.group(1) in names else None)
+        name = head.group(1)
+        call = _from_json(value, names) or (_from_args(name, value) if name in names else None)
         if call:
             if closed := _INKLING_END.match(text, end):
                 end = closed.end()
-            yield m.start(), end, *call
+            yield head.start(), end, *call
 
 
 def _function_tags(text: str, names: set[str]) -> Iterator[Found]:
-    for m in _FUNCTION_TAG.finditer(text):
+    last = text.rfind("</function>")
+    # Up to the last closing tag, and the </seed:tool_call> that may come after it.
+    ends = _SEED_END.match(text, last + len("</function>")).end() if last >= 0 else 0
+    for m in _FUNCTION_TAG.finditer(text, 0, ends):
         name, body = _bare_name(m.group(1)), m.group(2).strip()
         if name not in names:
             continue
@@ -277,7 +301,7 @@ _FINDERS = (
     _json_after(_DEEPSEEK, _DEEPSEEK_END),
     _json_after(_MISTRAL, None),
     _json_after(_JSON_MARKER, _JSON_MARKER_END),
-    _json_after(_HARMONY, _HARMONY_END),
+    _json_after(_HARMONY, _HARMONY_END, "<|message|>"),
     _react,
     _tool_code,
     _python_marker,
@@ -289,9 +313,23 @@ _FINDERS = (
 
 
 # ── helpers ──────────────────────────────────────────────────────────────────
+def read_json(raw: str, strict: bool = False, at: "int | None" = None):
+    """json.loads (or, from `at`, the value there and where it ends) that fails in one way only.
+
+    A model stuck on "[" or "{" nests thousands deep and one stuck on a digit writes a number Python won't
+    read; those raised RecursionError and ValueError, past every reader here, and the whole reply was lost."""
+    try:
+        decoder = _DECODER if not strict else _STRICT
+        return decoder.decode(raw) if at is None else decoder.raw_decode(raw, at)
+    except json.JSONDecodeError:
+        raise
+    except (RecursionError, MemoryError, ValueError) as exc:
+        raise json.JSONDecodeError("Nested too deep, or a number too long", raw[:200], 0) from exc
+
+
 def _loads(raw: str):
     try:
-        return json.loads(raw, strict=False)
+        return read_json(raw)
     except json.JSONDecodeError:
         return None
 
@@ -300,7 +338,7 @@ def _json_at(text: str, i: int):
     """The JSON value at text[i], skipping whitespace and a ```json fence, and where it ends."""
     opened = _FENCE_OPEN.match(text, i)
     try:
-        value, end = _DECODER.raw_decode(text, opened.end())
+        value, end = read_json(text, at=opened.end())
     except json.JSONDecodeError:
         return None, i
     if opened.group(1) and (closed := _FENCE_CLOSE.match(text, end)):
@@ -382,7 +420,7 @@ def _pythonic(src: str, names: set[str]) -> "tuple[str, dict] | None":
     """`name(k=v)`, `[name(k=v)]` or `print(default_api.name(k=v))`, read without running it."""
     try:
         node = ast.parse(src.strip(), mode="eval").body
-    except SyntaxError:
+    except (SyntaxError, ValueError, RecursionError, MemoryError):      # "[1] [1] [1]…" and "----…" nest too deep
         return None
     if isinstance(node, ast.List) and node.elts:
         node = node.elts[0]

@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Fixed: one long run of text could freeze the whole app.** A picture pasted as letters, a list of contacts, a line of
+  brackets or a model stuck on one word held every window and chat still, for seconds to minutes. Each is now read in
+  about a second or less, and the Privacy Mirror hides exactly what it did.
+- **"View as graph" joins diagrams up properly.** `A-->B`, written without spaces, came out as boxes that didn't connect.
+  Chains, `A & B`, words on an arrow and names in any script are drawn too.
+- **A reply that goes round in circles no longer fails the whole turn.** Thousands of nested brackets are now just an odd
+  reply, and a tool server that sends them no longer goes quiet for good.
 - **Fixed: a web page could hang Primnox or fill its memory.** Reading a page now stops after a minute however slowly it
   is sent, and a small page packed to unfold into gigabytes is read only up to the usual limit.
 - **Small things on phones and tablets.** The model menu keeps each name on one line and off the screen's edge, search has

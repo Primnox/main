@@ -83,7 +83,7 @@ def _parse(text: str) -> dict | None:
     for c in candidates:
         try:
             value = json.loads(c)
-        except (ValueError, TypeError):
+        except (ValueError, TypeError, RecursionError):      # brackets nested thousands deep
             continue
         if isinstance(value, dict):
             return value

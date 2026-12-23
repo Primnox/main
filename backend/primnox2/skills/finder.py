@@ -112,7 +112,7 @@ _FOREIGN = [
                 r"|\bpython3?\s+-m\s+(?:scripts|core|lib|tools)\.\w+"),
      _SCRIPTS := "its own scripts, which aren't downloaded"),
     # Its own Python package, imported as if it were installed.
-    (re.compile(r"^\s*(?:from|import)\s+(?:core|lib|utils|helpers|src|scripts|tools|ooxml)\.\w+", re.M), _SCRIPTS),
+    (re.compile(r"^[^\S\n]*(?:from|import)\s+(?:core|lib|utils|helpers|src|scripts|tools|ooxml)\.\w+", re.M), _SCRIPTS),
 ]
 _CODE_SUFFIXES = {".py", ".js", ".ts", ".mjs", ".cjs", ".sh", ".ps1", ".rb", ".go"}
 

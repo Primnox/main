@@ -75,7 +75,7 @@ _SANDBOX_OS_LINE = (
     "absolute paths — only the current directory is kept.\n"
 )
 _EMPTY_FENCE = re.compile(r"```[a-zA-Z0-9_+-]*\s*```")
-_PLAN_BLOCK = re.compile(r"<plan>\s*(.*?)\s*</plan>", re.S)
+_PLAN_BLOCK = re.compile(r"<plan>(.*?)</plan>", re.S)
 _FENCE = re.compile(r"^```[a-zA-Z0-9_+-]*\s*\n?(.*?)\n?```$", re.S)
 
 
@@ -852,7 +852,7 @@ def _system_prompt(*, incognito: bool = False,
 
 
 def parse_plan(text: str) -> str | None:
-    m = _PLAN_BLOCK.search(text or "")
+    m = _PLAN_BLOCK.search(text or "", 0, native_calls.closed_part(text or "", "</plan>"))
     return m.group(1).strip() if m else None
 
 
@@ -1019,13 +1019,13 @@ def _parse_body(name: str, body: str) -> dict:
         try:
             # strict=False: a line break typed for real inside a string rather
             # than as \n, which multi-line text invites.
-            return {"name": name, "arguments": json.loads(body, strict=False)}
+            return {"name": name, "arguments": native_calls.read_json(body)}
         except json.JSONDecodeError as exc:
             malformed = f"{exc}"
         repaired = _balance_brackets(body)
         if repaired != body:
             try:
-                arguments = json.loads(repaired, strict=False)
+                arguments = native_calls.read_json(repaired)
             except json.JSONDecodeError:
                 pass
             else:
@@ -1136,11 +1136,12 @@ def parse_calls(text: str) -> list[dict]:
         call = _dsml_call(m)
         if call is not None:
             found.append((m.start(), m.end(), call))
-    for m in _DSML_INVOKE.finditer(text):
+    ends = native_calls.closed_part(text)
+    for m in _DSML_INVOKE.finditer(text, 0, ends):
         call = _dsml_call(m)
         if call is not None:
             found.append((m.start(), m.end(), call))
-    for m in _XML_INVOKE.finditer(text):
+    for m in _XML_INVOKE.finditer(text, 0, ends):
         call = _xml_call(m)
         if call is not None:
             found.append((m.start(), m.end(), call))
@@ -1243,7 +1244,7 @@ def _mixed_calls(text: str) -> list["re.Match"]:
     def whole(body: str) -> bool:
         # A document body that only quotes a DSML tag is not closed by it.
         try:
-            return isinstance(json.loads(body, strict=False), dict)
+            return isinstance(native_calls.read_json(body), dict)
         except json.JSONDecodeError:
             return False
     return [*_DSML_MIXED.finditer(text), *(m for m in _DSML_MIXED_JSON.finditer(text) if whole(m.group(2)))]
@@ -1270,7 +1271,7 @@ def _dsml_call(m: "re.Match") -> dict | None:
         start, end = body.find("{"), body.rfind("}")
         if start != -1 and end > start:
             try:
-                parsed = json.loads(body[start:end + 1])
+                parsed = native_calls.read_json(body[start:end + 1], strict=True)
                 if isinstance(parsed, dict):
                     return {"name": m.group(1), "arguments": parsed}
             except json.JSONDecodeError:
@@ -1280,7 +1281,7 @@ def _dsml_call(m: "re.Match") -> dict | None:
             arguments[name] = raw
             continue
         try:
-            arguments[name] = json.loads(raw)
+            arguments[name] = native_calls.read_json(raw, strict=True)
         except json.JSONDecodeError:
             arguments[name] = raw
     return {"name": m.group(1), "arguments": arguments}
@@ -1315,7 +1316,7 @@ def _xml_call(m: "re.Match") -> dict | None:
         declared = (spec.parameters.get(pname) or {}).get("type")
         if declared and declared != "string":
             try:
-                arguments[pname] = json.loads(value.strip())
+                arguments[pname] = native_calls.read_json(value.strip(), strict=True)
                 continue
             except json.JSONDecodeError:
                 pass
@@ -1343,7 +1344,7 @@ def _looks_complete(body: str) -> bool:
         return False
     if body.startswith("{"):
         try:
-            json.loads(body, strict=False)
+            native_calls.read_json(body)
         except json.JSONDecodeError:
             return False
         return True
@@ -1442,6 +1443,12 @@ _UNTERMINATED: "re.Pattern | None" = None
 _UNTERMINATED_NAMES: list[str] = []
 
 
+def _without_closed(pattern: re.Pattern, text: str) -> str:
+    """`text` without what `pattern`, which ends in a closing tag, matches."""
+    ends = native_calls.closed_part(text)
+    return pattern.sub("", text[:ends]) + text[ends:]
+
+
 def visible_text(text: str) -> str:
     """Strip machinery so the user sees prose, not protocol."""
     without = text or ""
@@ -1450,13 +1457,13 @@ def visible_text(text: str) -> str:
     without = _TOOL_BLOCK.sub("", without)
     for pattern in _variant_patterns():
         without = pattern.sub("", without)
-    without = _PLAN_BLOCK.sub("", without)
-    without = _DSML_INVOKE.sub("", without)
+    without = _without_closed(_PLAN_BLOCK, without)
+    without = _without_closed(_DSML_INVOKE, without)
     without = _DSML_ANY.sub("", without)
-    without = _XML_INVOKE.sub("", without)
+    without = _without_closed(_XML_INVOKE, without)
     # The inside of a call whose wrapper never arrived (EV-005, 2026-11-24):
     # protocol, not prose, even with no invoke around it.
-    without = _XML_PARAM.sub("", without)
+    without = _without_closed(_XML_PARAM, without)
     if without != (text or ""):
         # The fence a call was wrapped in, left with nothing in it.
         without = _EMPTY_FENCE.sub("", without)

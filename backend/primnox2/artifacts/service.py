@@ -108,6 +108,8 @@ def check_content(kind: str, content, *, blank: bool = False) -> str:
     if kind in JSON_KINDS:
         try:
             ok = isinstance(json.loads(content), dict)
+        except RecursionError:
+            raise ArtifactError(f"a {kind} is JSON, and this one is nested too deep to read. Nothing was changed.")
         except ValueError as exc:
             raise ArtifactError(f"a {kind} is JSON, and this doesn't parse: {exc}. Nothing was changed.")
         if not ok:
@@ -249,7 +251,7 @@ def parse_edits(edits) -> list[dict]:
     if isinstance(edits, str):
         try:
             edits = json.loads(edits)
-        except json.JSONDecodeError:
+        except (ValueError, RecursionError):
             raise ArtifactError("edits must be a JSON array of {old, new} objects.")
     if isinstance(edits, dict):
         edits = [edits]

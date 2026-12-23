@@ -39,7 +39,7 @@ DOMAINS = {"user_memory", "conversation", "session", "documents", "corpus"}
 # docstring for why that asymmetry is fine: this is the coarse filter, not
 # the only one.
 _CODE_SHAPE_RE = re.compile(
-    r'[a-z_][a-z0-9_]*\(\)'          # a call shape: foo()
+    r'[a-z_][0-9]*\(\)'              # a call shape, by its end: foo(), f2()
     r'|\b[a-z_][a-z0-9_]{2,}_[a-z0-9_]+\b'  # snake_case identifiers
     r'|\.[a-z]{1,4}\b'               # a file extension: .py .ts .tsx .md
     r'|`[^`]+`',                     # an inline code span

@@ -372,7 +372,8 @@ _TITLE_MAX = 60
 
 
 _MD_LINE = re.compile(r"^\s{0,3}(?:#{1,6}\s+|>\s?|[-*+]\s+|\d+[.)]\s+|```\S*\s*$)")
-_MD_LINK = re.compile(r"!?\[([^\]]*)\]\([^)]*\)")
+# Not past another "[", and an address of a sane length: a message of nothing but brackets took 38 s.
+_MD_LINK = re.compile(r"!?\[([^\[\]]*)\]\([^)]{0,2000}\)")
 _MD_MARK = re.compile(r"\*\*|__|`")
 
 

@@ -128,7 +128,7 @@ def parse(markdown: str) -> list[Block]:
 
 
 # ── inline text ──────────────────────────────────────────────────────────────
-_LINK = re.compile(r"!?\[([^\]]*)\]\(([^)\s]+)[^)]*\)")
+_LINK = re.compile(r"!?\[([^\[\]]*)\]\(([^)\s]+)(?:\s[^)]*)?\)")
 # Underscore emphasis only at word edges, so snake_case_name stays as written.
 _SPANS = re.compile(r"(\*\*[^*]+\*\*|(?<!\w)__[^_]+__(?!\w)|`[^`]+`|\*[^*\s][^*]*\*|(?<!\w)_[^_\s][^_]*_(?!\w))")
 

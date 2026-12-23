@@ -25,11 +25,13 @@ _JS = re.compile(r"^(?:export\s+(?:default\s+)?)?(?:async\s+)?(?:function\*?|cla
 _GO = re.compile(r"^(?:func\s+(?:\([^)]*\)\s*)?|type\s+)([A-Za-z_]\w*)", re.M)
 _RS = re.compile(r"^(?:pub(?:\([^)]*\))?\s+)?(?:async\s+)?(?:fn|struct|enum|trait|mod|type|const|static)\s+"
                  r"([A-Za-z_]\w*)", re.M)
-_RS_IMPL = re.compile(r"^impl(?:<[^>]*>)?\s+(?:[\w:<>, ]+\s+for\s+)?([A-Za-z_]\w*)", re.M)
-_CLIKE = re.compile(r"^\s{0,4}(?:public|private|protected|internal|static|abstract|final|sealed|partial|data|"
-                    r"open|export|\s)*\s*(?:class|interface|enum|struct|record|object|fun)\s+([A-Za-z_]\w*)", re.M)
-_RB = re.compile(r"^\s*(?:class|module|def)\s+([A-Za-z_][\w.?!]*)", re.M)
-_PHP = re.compile(r"^\s*(?:abstract\s+|final\s+)?(?:class|interface|trait|function)\s+([A-Za-z_]\w*)", re.M)
+_RS_IMPL = re.compile(r"^impl(?:<[^>]*>)?\s+(?:[\w:<>, ]{1,300}\s+for\s+)?([A-Za-z_]\w*)", re.M)
+# Indentation as "spaces on this line": "\s*" also took the blank lines above, and read a file's run of them again
+# from each one.
+_CLIKE = re.compile(r"^[^\S\n]*(?:(?:public|private|protected|internal|static|abstract|final|sealed|partial|data|"
+                    r"open|export)[^\S\n]+)*(?:class|interface|enum|struct|record|object|fun)\s+([A-Za-z_]\w*)", re.M)
+_RB = re.compile(r"^[^\S\n]*(?:class|module|def)\s+([A-Za-z_][\w.?!]*)", re.M)
+_PHP = re.compile(r"^[^\S\n]*(?:abstract\s+|final\s+)?(?:class|interface|trait|function)\s+([A-Za-z_]\w*)", re.M)
 _MD = re.compile(r"^#{1,2}\s+(.+)$", re.M)
 
 LANGS = {
