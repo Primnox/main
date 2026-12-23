@@ -93,6 +93,14 @@ def _named(text: str):
 _SAID = re.compile(
     r"\b(?:password|passcode|passphrase|pwd)\b(?:\s{1,4}(?:for|to|of|on|at)\s{1,4}(?:the\s{1,4}|my\s{1,4}|our\s{1,4})?[\w.'-]{1,40})?"
     r"\s{0,4}(?:\bis\b|\bwas\b)\s{0,4}[\"'`]?([^\s\"'`]{4,200})", re.IGNORECASE)
+# "wifi password chai2024": no "is", so the next word must have a digit in it, and not be a way
+# of storing one ("password sha256"). "login rahul / Qwerty@123". "the passphrase is correct horse battery staple".
+_NEXT = re.compile(r"(?i)\b(?:password|passcode|pwd|pass)[ \t]{1,3}[\"'`]?(?=[^\s\"'`]{0,60}\d)(?!(?:sha|md|base|utf|argon|pbkdf|bcrypt|aes|rsa|v)-?\d)"
+                   r"(?=[^\s\"'`]{0,60}[A-Za-z@#!$&*])([^\s\"'`]{5,60})")
+_SLASHED = re.compile(r"(?i)\b(?:log-?in|credentials?|creds)\b[ \t]{0,3}(?:is|are|:)?[ \t]{0,3}[^\s/]{2,60}[ \t]{1,3}/[ \t]{1,3}(?=[^\s]{0,60}[^\sA-Za-z])([^\s]{4,60})")
+_WORDS = re.compile(r"(?i)\b(?:passphrase|(?:seed|recovery|backup|mnemonic|wallet|secret) phrase)[ \t]{0,3}(?:is|are|:|=)[ \t]{0,3}[\"'`]?"
+                    r"((?:[a-z]{3,10}[ \-]){3,23}[a-z]{3,10})(?=[\"'`.!]?\s*(?:\n|$))")
+_SENTENCE = frozenset("the and for that this with from your you are was not has have will shown after when where they must should can only too very".split())
 _LOGIN_IN_URL = re.compile(r"\b[a-z][a-z0-9+.-]{1,20}://([^\s:/@'\"<>`]{0,64}:([^\s@/'\"<>`]{3,200}))@", re.IGNORECASE)
 _HEADER = re.compile(r"\b(?:Bearer|Basic)\s{1,4}(?=[A-Za-z_\-.=+/]{0,200}\d)([A-Za-z0-9_\-.=+/]{12,4000})")
 _FLAG = re.compile(
@@ -146,6 +154,13 @@ def find(text: str) -> list[tuple[int, int, str]]:
         value = m.group(1).rstrip(".,;:!?)*_")
         if len(value) >= 4 and re.search(r"[^A-Za-z'’\-]", value) and value.lower() not in _NO_SECRET and not _STANDS_FOR_ONE.search(value):
             found.append((m.start(1), m.start(1) + len(value), "SECRET"))
+    for pattern in (_NEXT, _SLASHED):
+        for m in pattern.finditer(text):
+            value = m.group(1).rstrip(".,;:!?)*_")
+            if len(value) >= 5 and not _STANDS_FOR_ONE.search(value) and "(" not in value and "=" not in value:
+                found.append((m.start(1), m.start(1) + len(value), "SECRET"))
+    found += ((m.start(1), m.end(1), "SECRET") for m in _WORDS.finditer(text)
+              if not _SENTENCE & set(re.split(r"[ \-]", m.group(1).lower())))
     for m in _LOGIN_IN_URL.finditer(text):
         if m.group(2).lower() not in _NO_SECRET and not _STANDS_FOR_ONE.search(m.group(2)):
             found.append((m.start(1), m.end(1), "SECRET"))

@@ -17,6 +17,16 @@ phone number, but `Priya §LASTNAME_1§` is a leaked name. The strict count (any
 character in clear) is given too. Every case is also round-tripped, and the
 stream rehydrator is fed each reply in 25 different chunkings.
 
+**After the fixes below (2026-12-23): 39 of 633 leak, 53 by the strict count.** Proposals 1 to 3 are done, and part of
+5: `privacy/id_text.py` (phones and IDs), `secret_text.py` (passwords and keys), `plain_text.py` (unseen characters, other
+digits), `name_lists.py` (the rest of a list of people), `code_words.py` (code), and in `mirror.py` a ragged span goes out
+to its word and a name said twice in one sentence is shown to the model once. Patterns only: 427. What is left: names in
+Indian scripts (9 of 18), romanised sentences (7 of 29), house numbers and residencies (6 of 35), endings on a name (5 of
+25). Checked at the same time: of 3,675 finds in 1,320 texts of `scripts/privacy_model` none was lost, and 96 pieces of
+source code got 8 more. The rest of this page is as it was before.
+
+The script is no longer in the tree: `git show 5da924e5:scripts/pii_redteam.py`, with `pii_edge_cases.py` beside it.
+
 ## Headline
 
 | | patterns only (what beta.1 ships) | `main` today (base model) | adapter, round 3 epoch 1 (not shipped) |

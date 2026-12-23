@@ -140,7 +140,8 @@ Known gaps, stated rather than hidden:
   more than the base model (140 against 130 of 633), so it is not shipped
   (`docs/PII_ADAPTER.md`).
 - **Claim 1, the red team.** 560 held-out edge cases (`docs/PII_REDTEAM.md`):
-  130 of 633 PII values reach the provider through `main`'s mirror. Phone
+  130 of 633 PII values reached the provider through `main`'s mirror, and
+  39 since 2026-12-23, when what follows was mended. Phone
   numbers have no pattern backstop, Indian IDs (PAN, UPI) have none, 12 of 18
   native-script names leak, and an NBSP or zero-width character inside a name
   hides part of it from the model. About half of the leaks are values the model

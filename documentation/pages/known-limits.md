@@ -6,8 +6,8 @@ lead: What doesn't work, or not well enough, said plainly.
 
 Before a request goes to a hosted model, Primnox swaps personal details for placeholders. It misses some.
 
-- On a test of 560 hard cases, **130 of 633 personal details got through**. Phone numbers, Indian ID numbers (PAN, UPI), names in Indian scripts and names split by invisible characters are the weak ones.
-- In Hindi and Telugu written in Latin letters, **about half** of them get through, and greetings such as "namaste" are taken for names.
+- On a test of 560 hard cases, **39 of 633 personal details got through**. Names in Indian scripts, names with an ending stuck to them ("Rahulse") and parts of Indian addresses are the weak ones.
+- In Hindi and Telugu written in Latin letters more names get through than in English, and greetings such as "namaste" are taken for names.
 - Pictures can't be checked this way, so while it's on they stay on your computer: a hosted model gets the text Primnox read in them, not the picture.
 - It also takes ordinary words for personal details, most of all in code: about once in 870 characters of it, as when a colour called `amber` becomes a first name. The reply comes back right, but a model writing code in a chat works with some odd placeholders.
 - [Code sessions](code.html) don't use it: what they send to a hosted model goes as it is.

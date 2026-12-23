@@ -524,7 +524,9 @@ def test_an_isolation_pass_failure_keeps_the_full_pass_result(monkeypatch):
 
 
 def test_single_sentence_text_skips_the_isolation_pass():
-    assert mirror._isolation_windows("Jake called Jake") == []
+    assert mirror._isolation_windows("Jake called the office") == []
+    # But for a name said twice in it, which the full pass is blind to: that one mention, on its own.
+    assert mirror._isolation_windows("Jake called Jake again") == [(12, "Jake again")]
 
 
 def test_isolation_windows_only_cover_sentences_with_a_repeated_word():
@@ -970,7 +972,7 @@ def _tag_once(monkeypatch, text, value, label, score=0.99):
     end = start + len(value)
 
     def fake(chunk):
-        return [{"entity_group": label, "start": start, "end": end, "score": score}]
+        return [{"entity_group": label, "start": start, "end": end, "score": score}] if chunk == text else []
     monkeypatch.setattr(mirror, "_pipeline", fake)
     return mirror.ScrubSession().scrub(text)
 

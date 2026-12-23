@@ -24,8 +24,9 @@ import threading
 from collections import OrderedDict
 from functools import lru_cache
 from pathlib import Path
+from typing import Callable
 
-from . import code_words, secret_text
+from . import code_words, id_text, name_lists, plain_text, secret_text
 
 log = logging.getLogger("primnox2.privacy")
 
@@ -135,10 +136,9 @@ def _with_stand_ins(text: str, spans: list[dict], stand_in) -> str:
 def _regex_redact(text: str) -> str:
     if not text:
         return text
-    secrets = _merge_and_gate(text, [{"start": s, "end": en, "label": label, "score": 1.0}
-                                     for s, en, label in secret_text.find(text)])
-    text = _with_stand_ins(text, secrets, lambda sp: f"[{sp['label']}]")
-    count = len(secrets)
+    known = _as_read(text, lambda read: _merge_and_gate(read, _sure_matches(read)))
+    text = _with_stand_ins(text, known, lambda sp: f"[{sp['label']}]")
+    count = len(known)
     for label, pattern in _REGEX_PATTERNS.items():
         if label == "EMAIL":
             emails = _emails(text)
@@ -647,6 +647,32 @@ def _repeated_words(text: str) -> set[str]:
     return repeated
 
 
+_CAPITALISED_RE = re.compile(r"(?<!\w)[^\W\d_a-z][^\W\d_A-Z]{1,30}(?!\w)")
+_MOST_MENTIONS = 24
+
+
+def _one_mention_each(segments: "list[tuple[int, str]]") -> "list[tuple[int, str]]":
+    """For a word with a capital that stands twice in ONE sentence ("Priya said Priya would call
+    Priya's mom"), the stretch from one mention to the next: a sentence on its own is still blind to
+    it, and one stretch is enough, as what is found there is spread to the rest. A few words at most,
+    since code has many such and each is one more reading."""
+    out: list[tuple[int, str]] = []
+    done: set[str] = set()
+    for offset, segment in segments:
+        at: dict[str, list[int]] = {}
+        for m in _CAPITALISED_RE.finditer(segment[:4000]):
+            at.setdefault(m.group(0), []).append(m.start())
+        for word, places in at.items():
+            if len(places) > 1 and word not in done:
+                done.add(word)
+                # The last mention, with what follows it, reads most like a sentence of its own.
+                start = places[-1]
+                out.append((offset + start, segment[start:start + 160]))
+                if len(out) >= _MOST_MENTIONS:
+                    return out
+    return out
+
+
 def _isolation_windows(text: str) -> "list[tuple[int, str]]":
     """One (char_offset, chunk) window per sentence or line, for the pass that
     shows the model a repeated value one occurrence at a time.
@@ -664,13 +690,12 @@ def _isolation_windows(text: str) -> "list[tuple[int, str]]":
         start = m.end()
     if text[start:].strip():
         segments.append((start, text[start:]))
-    if len(segments) <= 1:
-        return []
-
     repeated = _repeated_words(text)
     if not repeated:
         return []
-    windows: list[tuple[int, str]] = []
+    windows: list[tuple[int, str]] = _one_mention_each(segments)
+    if len(segments) <= 1:
+        return windows
     for offset, segment in segments:
         if not repeated.intersection(re.findall(r"\w+", segment.casefold())):
             continue
@@ -792,6 +817,29 @@ _DANGLING_PLACEHOLDER_RE = re.compile(r"§[A-Z]+_?\d*$")
 # not aligning to a word boundary would be a leak.
 _NAME_LABELS = {"FIRSTNAME", "LASTNAME", "MIDDLENAME"}
 _PLACE_LABELS = {"CITY", "STATE", "COUNTY", "STREET"}
+
+
+def _whole_word(text: str, start: int, end: int) -> tuple[int, int]:
+    """A name or place the tokenizer cut unevenly, out to the ends of its word.
+
+    `_is_word_fragment` drops what is flanked by letters, and with "bye" -> 'e' it dropped
+    "rahul shar|ma", "Kon|dapur" and "Rahul|ko" (Rahul, to somebody writing Hindi), which went out
+    whole. The tail of an ordinary word is the smaller part of it; these are the larger."""
+    s, e = start, end
+    while s > max(0, start - _REACH) and text[s - 1].isalpha():
+        s -= 1
+    while e < min(len(text), end + _REACH) and text[e].isalpha():
+        e += 1
+    first, last = start, end            # the found part of the two words at its ends
+    while first < end and text[first].isalpha():
+        first += 1
+    while last > start and text[last - 1].isalpha():
+        last -= 1
+    if s < start and (first - start) * 2 <= first - s:
+        s = start
+    if e > end and (end - last) * 2 <= e - last:
+        e = end
+    return s, e
 
 
 def _is_word_fragment(text: str, start: int, end: int) -> bool:
@@ -1046,7 +1094,24 @@ def _spans_of(text: str) -> list[dict]:
     return spans
 
 
+def _as_read(text: str, look: "Callable[[str], list[dict]]") -> list[dict]:
+    """What `look` finds in `text` with everything unseen taken out of it, as spans over `text` itself."""
+    read = plain_text.plain(text)
+    if read is None:
+        return look(text)
+    found = []
+    for sp in look(read[0]):
+        start, end = plain_text.in_original(text, read[1], sp["start"], sp["end"])
+        found.append({**sp, "start": start, "end": end, "text": text[start:end]})
+    return found
+
+
 def _detect_spans(text: str, trouble: "list[str] | None" = None) -> list[dict]:
+    """Private details in `text`, looked for in it as it reads (plain_text.py)."""
+    return _as_read(text, lambda read: _detect_in(read, trouble))
+
+
+def _detect_in(text: str, trouble: "list[str] | None" = None) -> list[dict]:
     """Return non-overlapping PII spans [{start, end, label, text}] for `text`,
     using the DeBERTa model when ready, always backstopped by regex, then
     re-checked sentence by sentence for repeated values and extended to every
@@ -1111,12 +1176,36 @@ def _detect_spans(text: str, trouble: "list[str] | None" = None) -> list[dict]:
             taken.add(sp["start"], sp["end"])
             found.append(sp)
 
-    return _propagate_to_repeats(text, found)
+    found = _propagate_to_repeats(text, found)
+    # Not said of a "sure" find or a place: only what was taken for a name says what stands beside it is one.
+    names = [(sp["start"], sp["end"]) for sp in found if sp["label"] in _NAME_LABELS]
+    taken, more = _Taken(text, found), []
+    for start, end in name_lists.beside(text, names):
+        if not taken.any(start, end) and text[start:end].lower() not in _NEVER_SCRUB | _COUNTRY_NAMES:
+            taken.add(start, end)
+            more.append({"start": start, "end": end, "label": "FIRSTNAME", "text": text[start:end]})
+    return _propagate_to_repeats(text, found + more) if more else found
+
+
+def _sure_matches(text: str) -> list[dict]:
+    """Secrets, phone numbers and IDs: found by a rule that says what they are, so no gate asks again.
+    A list of three phone numbers reads like version numbers to one of those."""
+    return [{"start": s, "end": en, "label": label, "text": text[s:en], "score": 1.0, "sure": True}
+            for s, en, label in (*secret_text.find(text), *id_text.find(text))]
 
 
 def _regex_matches(text: str) -> list[dict]:
-    found: list[dict] = [{"start": s, "end": en, "label": label, "text": text[s:en], "score": 1.0}
-                         for s, en, label in secret_text.find(text)]
+    """Everything the patterns find. The older, looser ones give way to the sure ones: "98.765.432.10"
+    has the look of an IP address, isn't one, and used to be let go as one."""
+    sure = _sure_matches(text)
+    cover = _joined(sure)
+    ends = [c["end"] for c in cover]
+    return sure + [piece for sp in _loose_matches(text)
+                   for piece in _minus(sp, _touching(sp, cover, ends), text)]
+
+
+def _loose_matches(text: str) -> list[dict]:
+    found: list[dict] = []
     for label, pattern in _REGEX_PATTERNS.items():
         if label == "EMAIL":
             found += ({"start": s, "end": en, "label": label, "text": text[s:en], "score": 1.0}
@@ -1136,7 +1225,7 @@ def _regex_matches(text: str) -> list[dict]:
 
 def _regex_spans(text: str) -> list[dict]:
     """What the patterns alone find, judged and merged as the whole scan's are."""
-    return _merge_and_gate(text, _regex_matches(text))
+    return _as_read(text, lambda read: _merge_and_gate(read, _regex_matches(read)))
 
 
 def _minus(span: dict, cover: list[dict], text: str) -> list[dict]:
@@ -1289,13 +1378,13 @@ def _propagate_to_repeats(text: str, spans: list[dict]) -> list[dict]:
     colour, the same "blue" beside "theme" further down is not.
     """
     out = list(spans)
-    values = dict.fromkeys((sp["text"], sp["label"]) for sp in spans if any(ch.isalpha() for ch in sp["text"]))
+    values = {(sp["text"], sp["label"]): sp.get("sure", False) for sp in spans if any(ch.isalpha() for ch in sp["text"])}
     if not values:
         return sorted(out, key=lambda x: x["start"])
     taken, words = _Taken(text, spans), _Words(text)
-    for value, label in values:
+    for (value, label), sure in values.items():
         for start, end in words.occurrences(value):
-            if taken.any(start, end) or _rejected_in_context(text, start, end, label):
+            if taken.any(start, end) or (not sure and _rejected_in_context(text, start, end, label)):
                 continue
             taken.add(start, end)
             out.append({"start": start, "end": end, "label": label, "text": value})
@@ -1305,8 +1394,6 @@ def _propagate_to_repeats(text: str, spans: list[dict]) -> list[dict]:
 
 def _rejected_in_context(text: str, start: int, end: int, label: str) -> bool:
     """The checks that depend on what surrounds a span, not on its text."""
-    if label == "SECRET":
-        return False
     # Places occupy whole words exactly as names do: 'deploy in vercel' came
     # back 'ver§CITY_1§' — the tail of a word labelled CITY on its own.
     if label in _NAME_LABELS | _PLACE_LABELS and _is_word_fragment(text, start, end):
@@ -1661,7 +1748,7 @@ def _merge_and_gate(text: str, spans: list[dict]) -> list[dict]:
     # all FIRSTNAME), so coalesce contiguous/overlapping same-label spans into one
     # whole entity; for overlapping *different* labels, keep the first and clip the
     # rest. Then trim surrounding whitespace so placeholders don't swallow spaces.
-    spans.sort(key=lambda x: (x["start"], -(x["end"])))
+    spans.sort(key=lambda x: (x["start"], not x.get("sure"), -(x["end"])))
     merged: list[dict] = []
     for sp in spans:
         if merged and sp["start"] <= merged[-1]["end"]:
@@ -1674,13 +1761,13 @@ def _merge_and_gate(text: str, spans: list[dict]) -> list[dict]:
                 # '32' 0.875), and averaging would let a long tail talk a real
                 # detection back down below its gate.
                 prev["score"] = max(prev["score"], sp["score"])
+                prev["sure"] = prev["sure"] or sp.get("sure", False)
                 continue
             if sp["end"] <= prev["end"]:
                 continue  # fully covered by a different label — drop
-            sp = {"start": prev["end"], "end": sp["end"], "label": sp["label"],
-                  "score": sp["score"]}  # clip
-        merged.append({"start": sp["start"], "end": sp["end"],
-                       "label": sp["label"], "score": sp["score"]})
+            sp = {**sp, "start": prev["end"]}  # clip
+        merged.append({"start": sp["start"], "end": sp["end"], "label": sp["label"],
+                       "score": sp["score"], "sure": sp.get("sure", False)})
 
     out: list[dict] = []
     for sp in merged:
@@ -1691,10 +1778,15 @@ def _merge_and_gate(text: str, spans: list[dict]) -> list[dict]:
             en -= 1
         if s >= en:
             continue
-        if sp["label"] == "SECRET":
+        if sp["sure"]:
             # What stands beside it says it is one, so a password that is "chrome" or "10.2" stays one.
-            out.append({"start": s, "end": en, "label": "SECRET", "text": text[s:en]})
+            out.append({"start": s, "end": en, "label": sp["label"], "text": text[s:en], "sure": True})
             continue
+        if sp["label"] in _NAME_LABELS | _PLACE_LABELS:
+            s, en = _whole_word(text, s, en)
+            s = max(s, out[-1]["end"]) if out else s
+            if s >= en:
+                continue
         span_text = text[s:en].strip().lower()
         if (span_text in _NEVER_SCRUB or span_text in _COUNTRY_NAMES
                 or span_text in _HISTORICAL_POLITY_NAMES or span_text in _LANGUAGE_NAMES):
