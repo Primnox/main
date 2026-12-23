@@ -1,7 +1,7 @@
 import { createPortal } from 'react-dom';
 import { Cover, wordCount } from '../desk/Cover';
 import { HiddenNote, HiddenWords } from '../HiddenWords';
-import { WorkLine } from '../WorkLine';
+import { WorkLine, StepsDone } from '../WorkLine';
 import { stamp } from '../stamp';
 import { colourOf } from '../desk/colours';
 import { useCallback, createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -21,6 +21,7 @@ import {
   Menu,
   MenuDivider,
   MenuItem,
+  MenuItemCheckbox,
   MenuList,
   MenuPopover,
   Popover,
@@ -40,7 +41,7 @@ import {
 } from '@fluentui/react-components';
 import { ago } from '../../lib/ago';
 import { Dialog } from '../Dialog';
-import { CODE_MOOD_LABEL, codeMoodFor, CodeReadLoader, ConversationSkeleton, PnxAdd16, PnxAdd20, PnxArchive16, PnxArrowDown, PnxBranch16, PnxCheckCircleFilled16, PnxChevronDown16, PnxChevronRight12, PnxChevronRight16, PnxCollapse16, PnxCopy16, PnxDelete16, PnxDismissCircleFilled16, PnxDocument16, PnxDocumentEdit16, PnxDocumentSearch16, PnxDownload16, PnxFolder16, PnxGlobe16, PnxHistory20, PnxMore16, PnxOpen16, PnxPeople16, PnxPin16, PnxPinFilled12, PnxPinOff16, PnxRefresh16, PnxRename16, PnxSearch16, PnxShield16, PnxSparkle16, PnxTaskList16, PnxTerminal20, PnxUndo16, PnxUsage16, PnxWarning16, QuestionPrompt, QueuedLoader, RailListSkeleton, StepBlocked, StepDone, StepFailed, StepGlyph } from '@primnox/ui';
+import { CODE_MOOD_LABEL, codeMoodFor, CodeReadLoader, ConversationSkeleton, PnxAdd16, PnxAdd20, PnxArchive16, PnxArrowDown, PnxBranch16, PnxCheckCircleFilled16, PnxChevronDown16, PnxChevronRight12, PnxChevronRight16, PnxCollapse16, PnxCopy16, PnxDelete16, PnxDismissCircleFilled16, PnxDocument16, PnxDocumentEdit16, PnxDocumentSearch16, PnxDownload16, PnxFolder16, PnxGlobe16, PnxHistory20, PnxMemory16, PnxMore16, PnxOpen16, PnxPeople16, PnxPin16, PnxPinFilled12, PnxPinOff16, PnxRefresh16, PnxRename16, PnxSearch16, PnxShield16, PnxSparkle16, PnxTaskList16, PnxTerminal20, PnxUndo16, PnxUsage16, PnxWarning16, QuestionPrompt, QueuedLoader, RailListSkeleton, StepBlocked, StepDone, StepFailed, StepGlyph } from '@primnox/ui';
 import { ArtifactCard } from '../ArtifactCard';
 import { ArtifactPanel } from '../ArtifactPanel';
 import { kindIcon, kindLabel } from '../artifactMeta';
@@ -67,15 +68,15 @@ import { escapeStopsReply } from '../code/escape';
 import { takeMissedNotes, withRestored } from '../missedNotes';
 import { typedCommand } from '../code/typedCommand';
 import { useStatusLine } from '../code/useStatusLine';
-import { turnChanges } from '../code/turnChanges';
-import { nowDoing, runningKind, stepKind, turnTasks } from '../code/nowDoing';
+import { changeSaid, turnChanges } from '../code/turnChanges';
+import { nowDoing, runningKind, stepKind, toolPhrase, turnTasks } from '../code/nowDoing';
 import { COMMANDS, MODES, CodeComposer, EffortPicker, type ComposerHandle } from '../code/CodeComposer';
 import { startIdeas } from '../code/startIdeas';
 import { markdownFileName, sessionMarkdown } from '../code/sessionMarkdown';
 import { AsideDialog, ContextDialog, GoalBar, useGoal } from '../code/Aside';
 import { useTranscriptJumps } from '../transcriptJump';
 import { FindBar } from '../findInTranscript';
-import { isMac, keyHint, pressed } from '../shortcuts';
+import { keyHint, pressed } from '../shortcuts';
 import { lastPrompt } from '../promptRecall';
 import { usePersistedDraft } from '../data/draftStore';
 import { StartScreen, type StartChoices } from '../code/StartScreen';
@@ -117,7 +118,7 @@ import { MarkdownMessage } from '../MarkdownMessage';
 import { PlainTurn, SafetyNet } from '../SafetyNet';
 import { SayContext } from '../ReplyCards';
 import { AllowMore } from '../settings/SpendSection';
-import { toolInfo } from '../settings/toolInfo';
+import { cameBackWrong, stepSaid, workSaid } from '../code/plainWords';
 import { MODEL_CHANGED, ModelPicker } from '../ModelPicker';
 import { useElementWidth } from '../useWidth';
 import { riskOf } from '../code/risk';
@@ -277,16 +278,8 @@ const useStyles = makeStyles({
 
   main: { flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', minHeight: 0 },
   shell: { flex: 1, minWidth: 0, minHeight: 0, display: 'flex', position: 'relative' },
-  usage: {
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: '4px',
-    color: tokens.colorNeutralForeground3,
-    padding: `0 ${tokens.spacingHorizontalXS}`,
-    whiteSpace: 'nowrap',
-    borderRadius: tokens.borderRadiusMedium,
-    ':focus-visible': { outline: `2px solid ${tokens.colorStrokeFocus2}`, outlineOffset: '1px' },
-  },
+  /* In reach of its shortcut and of More, and not drawn: a drop with no words beside the model said nothing. */
+  unseen: { width: 0, height: '24px', overflow: 'hidden', visibility: 'hidden' },
   emptyTip: { color: tokens.colorNeutralForeground3 },
   composerNote: { maxWidth: '800px', margin: `0 auto ${tokens.spacingVerticalS}` },
   note: {
@@ -390,7 +383,11 @@ const useStyles = makeStyles({
     whiteSpace: 'pre-wrap',
     overflowWrap: 'anywhere',
   },
-  steps: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalS },
+  steps: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalM },
+  /* The steps, once the line about them is opened. */
+  stepList: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalS, padding: `${tokens.spacingVerticalS} 0 ${tokens.spacingVerticalXS} ${tokens.spacingHorizontalM}`, marginLeft: '3px', borderLeft: `2px solid ${tokens.colorNeutralStroke2}`,
+    // What it said on the way is an aside here, and not the answer.
+    '& p, & li': { fontSize: tokens.fontSizeBase300, lineHeight: tokens.lineHeightBase300, color: tokens.colorNeutralForeground2 } },
 
   step: { display: 'flex', flexDirection: 'column', minWidth: 0 },
   stepRow: {
@@ -412,6 +409,7 @@ const useStyles = makeStyles({
   ok: { color: tokens.colorPaletteGreenForeground1 },
   bad: { color: tokens.colorPaletteRedForeground1 },
   verb: { fontWeight: tokens.fontWeightSemibold, flexShrink: 0 },
+  stepSaid: { minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
   target: {
     minWidth: 0,
     overflow: 'hidden',
@@ -461,6 +459,7 @@ const useStyles = makeStyles({
     ':hover': { backgroundColor: tokens.colorNeutralBackground2Hover, color: tokens.colorNeutralForeground1 },
     ':focus-visible': { outline: `2px solid ${tokens.colorStrokeFocus2}`, outlineOffset: '-2px' },
   },
+  changedWords: { color: tokens.colorNeutralForeground3, fontSize: tokens.fontSizeBase200, whiteSpace: 'nowrap' },
   changedPath: { flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontFamily: tokens.fontFamilyMonospace, fontSize: tokens.fontSizeBase200 },
   changedDir: { color: tokens.colorNeutralForeground3 },
   changedMore: { padding: '2px 8px 4px', color: tokens.colorNeutralForeground3 },
@@ -1127,8 +1126,7 @@ const fmtTokens = (n: number) => (n >= 1_000_000 ? `${(n / 1_000_000).toFixed(1)
    a 1280px window with the session list open (1016px left) laid Tasks over the
    composer's send button; 900 leaves the transcript 600px beside a pane. */
 const PANE_INLINE_MIN = 900;
-/** Below these the bar keeps its tools in More, and the box shows its icons without their words. */
-const BAR_FULL_MIN = 760;
+/** Below this the bar and the box show their icons without the words. */
 const BOX_FULL_MIN = 560;
 
 /* The open session's folder, for the approval card's "in <folder>". */
@@ -1201,7 +1199,6 @@ function Session({
      the browser, out of reach, and Send had dropped to a second row. */
   const mainRef = useRef<HTMLDivElement>(null);
   const mainWidth = useElementWidth(mainRef);
-  const tight = narrow || mainWidth < BAR_FULL_MIN;
   const cramped = narrow || mainWidth < BOX_FULL_MIN;
 
   /* The session's mode is its own (coding/sessions.py), changed here at once
@@ -1466,15 +1463,6 @@ function Session({
   useEffect(() => {
     if (paneOverlay) setTasksOpen(false);
   }, [paneOverlay]);
-  /* A task list appearing while Primnox works opens the pane once, beside
-     the transcript when there is room for it. */
-  const tasksShown = useRef(false);
-  useEffect(() => {
-    if (tasks && running && !tasksShown.current && !paneOverlay) {
-      tasksShown.current = true;
-      showTasks(true);
-    }
-  }, [tasks, running, paneOverlay]);
 
   /* Ctrl+P finds a file, Ctrl+` opens the terminal, as in an editor; and the
      panes open from the keyboard as in Claude Code: Ctrl+Shift+D changes,
@@ -1641,6 +1629,18 @@ function Session({
   const [sheet, setSheet] = useState<{ name: SheetName; args?: string } | null>(null);
   const [checkOpen, setCheckOpen] = useState(false);
   const [focused, setFocused] = useState(() => localStorage.getItem(FOCUS_KEY) === '1');
+  /** For who reads along: every request's steps open, from here on. */
+  const [everyStep, setEveryStep] = useState(() => localStorage.getItem(STEPS_KEY) === '1');
+  const showEveryStep = (on: boolean) => {
+    setEveryStep(on);
+    try { localStorage.setItem(STEPS_KEY, on ? '1' : ''); } catch { /* kept until the window closes */ }
+  };
+  const toggleBrowser = () => {
+    if (!freshUrl) return showBrowser(!browserOpen);
+    setBrowserStart(freshUrl);
+    setFreshUrl(null);
+    showBrowser(true);
+  };
   /** A fix a sheet offers: the slash command of that name, as if it were typed. */
   const fix = (name: string) => {
     setSheet(null);
@@ -1844,18 +1844,6 @@ function Session({
     </Popover>
   );
 
-  const usageChip = usage && usage.tokens > 0 && (
-    <Tooltip
-      content={`${usage.tokens.toLocaleString()} tokens in this session${usage.cost != null ? ` · $${usage.cost.toFixed(usage.cost < 1 ? 3 : 2)}${usage.known ? '' : ' or more'}` : ''}`}
-      relationship="description"
-    >
-      {/* Focusable, so the tooltip with the exact count and cost opens from the keyboard too. */}
-      <Caption1 className={styles.usage} tabIndex={0} aria-label={`${fmtTokens(usage.tokens)} tokens used in this session`}>
-        <PnxUsage16 /> {fmtTokens(usage.tokens)}
-      </Caption1>
-    </Tooltip>
-  );
-
   return (
     <FolderContext.Provider value={session.folder}>
     <SayContext.Provider value={say}>
@@ -1871,90 +1859,28 @@ function Session({
           <Subtitle2 className={mergeClasses(styles.headTitle, narrow && styles.headTitleNarrow)}>
             {session.turn_count ? session.title : 'New session'}
           </Subtitle2>
+          {/* What changed, what it looks like, and More. The bar had ten buttons, eight of them a small picture
+              with no word (branch, "main · 3", "+18 −1"): nobody knew which to press. All of it is in More, in words. */}
           <div className={styles.headTools}>
-            <BranchMenu
-              sessionId={session.id}
-              status={git.status}
-              onChanged={git.refresh}
-              onOpenChanges={() => openChanges('git')}
-              onError={setActionError}
-            />
-            <ChangesButton
-              count={changes.length}
-              added={changes.reduce((n, c) => n + c.added, 0)}
-              removed={changes.reduce((n, c) => n + c.removed, 0)}
-              compact={narrow}
-              onOpen={() => openChanges('session')}
-            />
-            {/* On a phone the bar held twelve buttons in 375px: the title was cut
-                to two words and five tools ran off the edge, out of reach. There
-                they are in More instead. */}
-            {!tight && (
-              <>
-            <Tooltip content={`Find a file (${keyHint(['Ctrl', 'P'])})`} relationship="label">
-              <Button appearance="subtle" size="small" icon={<PnxDocumentSearch16 />} onClick={() => setQuickOpen(true)} />
-            </Tooltip>
-            <Tooltip content={`Terminal (${keyHint(['Ctrl', '`'])})`} relationship="label">
-              <ToggleButton
-                appearance="subtle"
-                size="small"
-                checked={termOpen}
-                icon={<PnxTerminal20 style={{ width: 16, height: 16 }} />}
-                onClick={() => setTermOpen((o) => !o)}
-              />
-            </Tooltip>
-            <Tooltip content={tasks ? 'Tasks' : 'Tasks (none yet)'} relationship="label">
-              <ToggleButton
-                appearance="subtle"
-                size="small"
-                checked={tasksOpen}
-                icon={<PnxTaskList16 />}
-                onClick={() => showTasks(!tasksOpen)}
-              >
-                {tasks ? `${tasks.tasks.filter((t) => t.status === 'done').length}/${tasks.tasks.length}` : null}
-              </ToggleButton>
-            </Tooltip>
-            <Menu>
-              <MenuTrigger disableButtonEnhancement>
-                <Tooltip content={made.length ? `Artifacts (${made.length})` : 'Artifacts (none yet)'} relationship="label">
-                  <ToggleButton appearance="subtle" size="small" checked={!!artifactId} icon={<PnxSparkle16 />}>
-                    {made.length ? made.length : null}
-                  </ToggleButton>
-                </Tooltip>
-              </MenuTrigger>
-              <MenuPopover>
-                <MenuList>
-                  {made.length ? (
-                    made.map((a) => (
-                      <MenuItem key={a.id} icon={kindIcon(a.kind)} secondaryContent={kindLabel(a.kind, a.language)} onClick={() => setArtifactId(a.id)}>
-                        {a.title}
-                      </MenuItem>
-                    ))
-                  ) : (
-                    <MenuItem disabled>Nothing made yet. Ask for a page, a diagram or a document and it opens here.</MenuItem>
-                  )}
-                </MenuList>
-              </MenuPopover>
-            </Menu>
-            <Tooltip content={freshUrl ? `Browser · ${freshUrl.replace(/^https?:\/\//, '')} just started` : 'Browser'} relationship="label">
-              <ToggleButton
-                appearance="subtle"
-                size="small"
-                checked={browserOpen}
-                className={freshUrl ? styles.freshDot : undefined}
-                icon={<PnxGlobe16 />}
-                onClick={() => {
-                  if (freshUrl) {
-                    setBrowserStart(freshUrl);
-                    setFreshUrl(null);
-                    showBrowser(true);
-                  } else showBrowser(!browserOpen);
-                }}
-              />
-            </Tooltip>
-              </>
+            {(changes.length > 0 || (!!git.status?.repo && git.status.files.length > 0)) && (
+              <ChangesButton count={changes.length} compact={narrow} onOpen={() => openChanges(changes.length ? 'session' : 'git')} />
             )}
-            <Menu>
+            {(browserOpen || urls.length > 0) && (
+              <Tooltip content={freshUrl ? `${freshUrl.replace(/^https?:\/\//, '')} just started` : 'What it looks like, beside the session'} relationship="description">
+                <ToggleButton
+                  appearance="subtle"
+                  size="small"
+                  checked={browserOpen}
+                  className={freshUrl ? styles.freshDot : undefined}
+                  icon={<PnxGlobe16 />}
+                  aria-label="Preview"
+                  onClick={toggleBrowser}
+                >
+                  {cramped ? null : 'Preview'}
+                </ToggleButton>
+              </Tooltip>
+            )}
+            <Menu checkedValues={{ view: everyStep ? ['steps'] : [] }} onCheckedValueChange={(_, d) => showEveryStep(d.checkedItems.includes('steps'))}>
               <MenuTrigger disableButtonEnhancement>
                 <Tooltip content="More" relationship="label">
                   <Button appearance="subtle" size="small" icon={<PnxMore16 />} />
@@ -1962,58 +1888,68 @@ function Session({
               </MenuTrigger>
               <MenuPopover>
                 <MenuList>
-                  {tight && (
-                    <>
-                      <MenuItem icon={<PnxDocumentSearch16 />} onClick={() => setQuickOpen(true)}>
-                        Find a file
-                      </MenuItem>
-                      <MenuItem icon={<PnxTerminal20 style={{ width: 16, height: 16 }} />} onClick={() => setTermOpen((o) => !o)}>
-                        {termOpen ? 'Hide the terminal' : 'Terminal'}
-                      </MenuItem>
-                      <MenuItem icon={<PnxTaskList16 />} onClick={() => showTasks(!tasksOpen)}>
-                        {tasks ? `Tasks (${tasks.tasks.filter((t) => t.status === 'done').length}/${tasks.tasks.length})` : 'Tasks'}
-                      </MenuItem>
-                      <Menu>
-                        <MenuTrigger disableButtonEnhancement>
-                          <MenuItem icon={<PnxSparkle16 />}>{made.length ? `Artifacts (${made.length})` : 'Artifacts'}</MenuItem>
-                        </MenuTrigger>
-                        <MenuPopover>
-                          <MenuList>
-                            {made.length ? (
-                              made.map((a) => (
-                                <MenuItem key={a.id} icon={kindIcon(a.kind)} onClick={() => setArtifactId(a.id)}>
-                                  {a.title}
-                                </MenuItem>
-                              ))
-                            ) : (
-                              <MenuItem disabled>Nothing made yet.</MenuItem>
-                            )}
-                          </MenuList>
-                        </MenuPopover>
-                      </Menu>
-                      <MenuItem
-                        icon={<PnxGlobe16 />}
-                        onClick={() => {
-                          if (freshUrl) {
-                            setBrowserStart(freshUrl);
-                            setFreshUrl(null);
-                            showBrowser(true);
-                          } else showBrowser(!browserOpen);
-                        }}
-                      >
-                        {browserOpen ? 'Hide the browser' : freshUrl ? `Browser · ${freshUrl.replace(/^https?:\/\//, '')}` : 'Browser'}
-                      </MenuItem>
-                      <MenuDivider />
-                    </>
+                  <MenuItem icon={<PnxGlobe16 />} onClick={toggleBrowser} secondaryContent={keyHint(['Ctrl', 'Shift', 'B'])}>
+                    {browserOpen ? 'Close the browser' : 'Browser'}
+                  </MenuItem>
+                  <MenuItem icon={<PnxTerminal20 style={{ width: 16, height: 16 }} />} onClick={() => setTermOpen((o) => !o)} secondaryContent={keyHint(['Ctrl', '`'])}>
+                    {termOpen ? 'Hide the terminal' : 'Terminal'}
+                  </MenuItem>
+                  <MenuItem icon={<PnxDocumentSearch16 />} onClick={() => setQuickOpen(true)} secondaryContent={keyHint(['Ctrl', 'P'])}>
+                    Find a file
+                  </MenuItem>
+                  <MenuItem icon={<PnxBranch16 />} onClick={() => openChanges('git')} secondaryContent={keyHint(['Ctrl', 'Shift', 'D'])}>
+                    Changes and Git
+                  </MenuItem>
+                  <MenuItem icon={<PnxTaskList16 />} onClick={() => showTasks(!tasksOpen)}>
+                    {tasks ? `Tasks (${tasks.tasks.filter((t) => t.status === 'done').length} of ${tasks.tasks.length} done)` : 'Tasks'}
+                  </MenuItem>
+                  {made.length > 0 && (
+                    <Menu>
+                      <MenuTrigger disableButtonEnhancement>
+                        <MenuItem icon={<PnxSparkle16 />}>What it made ({made.length})</MenuItem>
+                      </MenuTrigger>
+                      <MenuPopover>
+                        <MenuList>
+                          {made.map((a) => (
+                            <MenuItem key={a.id} icon={kindIcon(a.kind)} secondaryContent={kindLabel(a.kind, a.language)} onClick={() => setArtifactId(a.id)}>
+                              {a.title}
+                            </MenuItem>
+                          ))}
+                        </MenuList>
+                      </MenuPopover>
+                    </Menu>
                   )}
+                  <MenuDivider />
+                  <MenuItemCheckbox name="view" value="steps">
+                    Show every step
+                  </MenuItemCheckbox>
+                  <MenuItem icon={<PnxMemory16 />} onClick={() => openMenu('Effort')}>
+                    How hard it thinks…
+                  </MenuItem>
+                  <MenuItem icon={<PnxShield16 />} onClick={() => setRulesOpen(true)}>
+                    Commands that run without asking…
+                  </MenuItem>
+                  <MenuItem icon={<PnxUsage16 />} onClick={() => setSetupTab('session')} disabled={!turns.length}>
+                    {usage && usage.tokens > 0 ? `Used so far: ${fmtTokens(usage.tokens)} tokens…` : 'What it has used…'}
+                  </MenuItem>
+                  <MenuDivider />
+                  <Menu>
+                    <MenuTrigger disableButtonEnhancement>
+                      <MenuItem icon={<PnxCopy16 />} disabled={!turns.length}>Copy or save the session</MenuItem>
+                    </MenuTrigger>
+                    <MenuPopover>
+                      <MenuList>
+                        <MenuItem icon={<PnxCopy16 />} onClick={() => void exportMarkdown('copy')}>
+                          Copy as Markdown
+                        </MenuItem>
+                        <MenuItem icon={<PnxDownload16 />} onClick={() => void exportMarkdown('save')}>
+                          Save as Markdown
+                        </MenuItem>
+                      </MenuList>
+                    </MenuPopover>
+                  </Menu>
                   <MenuItem icon={<PnxBranch16 />} onClick={() => void fork()} disabled={!turns.length}>
                     Fork this session
-                  </MenuItem>
-                  <MenuItem icon={<PnxCopy16 />} onClick={() => void exportMarkdown('copy')} disabled={!turns.length}>
-                    Copy as Markdown
-                  </MenuItem>
-                  <MenuItem icon={<PnxDownload16 />} onClick={() => void exportMarkdown('save')} disabled={!turns.length}>
-                    Save as Markdown
                   </MenuItem>
                   <MenuItem
                     icon={<PnxCollapse16 />}
@@ -2022,9 +1958,6 @@ function Session({
                   >
                     {/* One name for one action: it was also "Summarise and continue" and "Summarise into a fresh session". */}
                     Summarise into a fresh session
-                  </MenuItem>
-                  <MenuItem icon={<PnxShield16 />} onClick={() => setRulesOpen(true)}>
-                    Commands that run without asking…
                   </MenuItem>
                   <MenuItem icon={<PnxAdd20 style={{ width: 16, height: 16 }} />} onClick={() => onNewSession(session.folder)}>
                     New session in this folder
@@ -2047,6 +1980,9 @@ function Session({
           git={git.status}
           onRefreshGit={git.refresh}
           onComment={comment}
+          branch={
+            <BranchMenu sessionId={session.id} status={git.status} onChanged={git.refresh} onOpenChanges={() => openChanges('git')} onError={setActionError} />
+          }
         />
         <QuickOpen sessionId={session.id} open={quickOpen} onClose={() => setQuickOpen(false)} onPick={(p) => setPreview({ path: p })} />
         <FilePreview
@@ -2187,6 +2123,7 @@ function Session({
               <TurnBlock
                 turn={t}
                 focused={focused}
+                everyStep={everyStep}
                 coverId={i === 0 ? session.id : undefined}
                 coverTitle={i === 0 && session.turn_count ? session.title : undefined}
                 onAnswer={code.answer}
@@ -2347,7 +2284,7 @@ function Session({
                 : mode === 'plan'
                   ? `Describe what to plan in ${baseName(session.folder)}…`
                   : // The hint wrapped onto a second line in a phone's box; the keys still work there.
-                    `Ask Primnox to work in ${baseName(session.folder)}…${cramped ? '' : ' (/ commands · @ files)'}`
+                    `Say what you want done in ${baseName(session.folder)}…`
             }
             leading={
               // Here only: the folder was named in the bar as well, and in the sidebar, and the title was cut for it.
@@ -2368,22 +2305,17 @@ function Session({
             }
             trailing={
               <>
-                {ctxChip}
-                {!cramped && usageChip}
-                <EffortPicker effort={effort} onChange={setEffort} />
+                {/* Only when it matters: "54%" and "12.9k" said nothing to anybody the rest of the time (More has both). */}
+                {ctxPct >= 70 && ctxChip}
+                <span className={effort === 'auto' ? styles.unseen : undefined}>
+                  <EffortPicker effort={effort} onChange={setEffort} />
+                </span>
                 <ModelPicker onManage={onManageModels} />
               </>
             }
           />
           {statusLine && (
             <Caption1 className={styles.hint} data-testid="code-status-line">{statusLine}</Caption1>
-          )}
-          {/* Keys are worth saying once, on a fresh session; after that the
-              line is clutter (and Ctrl+/ lists them all). */}
-          {!narrow && !session.turn_count && (
-            <Caption1 className={styles.hint}>
-              Enter to send · Shift+Enter for a new line · Shift+Tab switches mode · Esc stops · {isMac() ? '⌘/' : 'Ctrl+/'} shortcuts
-            </Caption1>
           )}
         </div>
       </div>
@@ -2408,8 +2340,7 @@ function ExploredRow({ summary, count, children }: { summary: string; count: num
     <div data-jump="tool">
       <button type="button" className={styles.explored} aria-expanded={open} onClick={() => setOpen((o) => !o)}>
         <PnxCheckCircleFilled16 className={styles.ok} />
-        <Body1Strong>Explored</Body1Strong>
-        <Caption1 className={styles.exploredText}>{summary}</Caption1>
+        <Body1 className={styles.exploredText}>{summary}</Body1>
         <Caption1 className={styles.exploredCount}>{count} steps</Caption1>
         <PnxChevronRight12 className={mergeClasses(styles.groupChevron, open && styles.groupChevronOpen)} />
       </button>
@@ -2505,13 +2436,16 @@ function LongRequest({ text, hidden }: { text: string; hidden?: CodeTurn['hidden
 }
 
 const FOCUS_KEY = 'primnox.code.focus';
+const STEPS_KEY = 'pnx.code.everyStep';
 
 /** A worktree's project: a race, a batch or a session of its own is listed with the project it works on. */
 export const projectOf = (folder: string) => folder.replace(/[\\/]\.primnox[\\/]worktrees[\\/][^\\/]+[\\/]?$/i, '');
 
-function TurnBlock({
+/** Exported for its test. */
+export function TurnBlock({
   turn,
   focused,
+  everyStep = false,
   coverId,
   coverTitle,
   newest = true,
@@ -2531,6 +2465,8 @@ function TurnBlock({
   turn: CodeTurn;
   /** /focus: the request and its answer, without the steps between. */
   focused?: boolean;
+  /** Steps open from the start (More › Show every step). */
+  everyStep?: boolean;
   /** The session's first request, whose words are its head (desk/Cover.tsx). */
   coverId?: string;
   /** The session's name: the head instead, when the first request is a long brief. */
@@ -2578,10 +2514,20 @@ function TurnBlock({
   );
   const every = foldAllowed(thought);
   const answer = every.reduce((at, it, i) => (it.k === 'text' ? i : at), -1);
+  /* What was done goes in one line that opens (code/plainWords.ts), and under it only what is for the
+     reader: what was made, what needs an answer, and what Primnox said last. Every step, diff and
+     remark on the way used to be drawn one under another, and nobody could tell what was going on. */
+  const lastStep = every.reduce((at, it, i) => (it.k === 'tool' || (it.k === 'permission' && !!it.resolved && it.resolved !== 'deny') ? i : at), -1);
+  const forReader = (it: Item, i: number) =>
+    i > lastStep || i === answer || it.k === 'artifact' || it.k === 'files' || it.k === 'note' || it.k === 'notice' ||
+    // What you were asked, until you answer; and what you said no to, or nothing told you it wasn't done.
+    (it.k === 'permission' && (!it.resolved || it.resolved === 'deny')) || (it.k === 'question' && !it.answered);
   // What still needs an answer is never put away with the steps.
   const shown = focused
     ? every.filter((it, i) => (i === answer && !live) || (it.k === 'permission' && !it.resolved) || (it.k === 'question' && !it.answered))
-    : every;
+    : every.filter(forReader);
+  const steps = focused ? [] : every.filter((it, i) => !forReader(it, i));
+  const did = workSaid(turn.items, live);
   /* A turn you just sent, or one still running, has its steps rise in as
      they arrive (styles/motion.css); an opened session's history is still. */
   const fresh = live || (turn.startedAt > 0 && Date.now() - turn.startedAt < FRESH_MS);
@@ -2628,28 +2574,37 @@ function TurnBlock({
         </div>
       )}
       <div className={mergeClasses(styles.steps, fresh && 'pnx-flow')}>
-        {thoughts && !focused && <Thinking text={thoughts} />}
-        {(live ? shown.map((item, index) => ({ kind: 'item' as const, item, index })) : foldExploration(shown)).map((e) =>
-          e.kind === 'explored' ? (
-            <ExploredRow key={`x${e.start}`} summary={e.summary} count={e.items.length}>
-              {e.items.map((it, j) => (
-                <ItemView key={j} item={it} last={false} live={false} onAnswer={onAnswer} onComment={onComment} onOpenFile={onOpenFile} onOpenArtifact={onOpenArtifact} activeArtifact={activeArtifact} />
-              ))}
-            </ExploredRow>
-          ) : (
-            <ItemView
-              key={e.index}
-              item={e.item}
-              last={e.index === shown.length - 1}
-              live={live}
-              onAnswer={onAnswer}
-              onComment={onComment}
-              onOpenFile={onOpenFile}
-              onOpenArtifact={onOpenArtifact}
-              activeArtifact={activeArtifact}
-            />
-          ),
+        {!focused && did && (steps.length > 0 || thoughts) && (
+          <StepsDone said={did} startOpen={everyStep}>
+            <div className={styles.stepList}>
+              {thoughts && <Thinking text={thoughts} />}
+              {foldExploration(steps).map((e) =>
+                e.kind === 'explored' ? (
+                  <ExploredRow key={`x${e.start}`} summary={e.summary} count={e.items.length}>
+                    {e.items.map((it, j) => (
+                      <ItemView key={j} item={it} last={false} live={false} onAnswer={onAnswer} onComment={onComment} onOpenFile={onOpenFile} onOpenArtifact={onOpenArtifact} activeArtifact={activeArtifact} />
+                    ))}
+                  </ExploredRow>
+                ) : (
+                  <ItemView key={e.index} item={e.item} last={false} live={live} onAnswer={onAnswer} onComment={onComment} onOpenFile={onOpenFile} onOpenArtifact={onOpenArtifact} activeArtifact={activeArtifact} />
+                ),
+              )}
+            </div>
+          </StepsDone>
         )}
+        {shown.map((item, i) => (
+          <ItemView
+            key={every.indexOf(item)}
+            item={item}
+            last={i === shown.length - 1}
+            live={live}
+            onAnswer={onAnswer}
+            onComment={onComment}
+            onOpenFile={onOpenFile}
+            onOpenArtifact={onOpenArtifact}
+            activeArtifact={activeArtifact}
+          />
+        ))}
         {live && !waiting && (() => {
           /* Reading code shows its mood (C1–C5, the user's picks): focused,
              curious, investigating, eager or satisfied, from what the steps
@@ -2725,7 +2680,7 @@ function ChangesCard({
   offer?: CheckOffer;
 }) {
   const styles = useStyles();
-  const { files, added, removed } = useMemo(() => turnChanges(items), [items]);
+  const { files } = useMemo(() => turnChanges(items), [items]);
   if (!files.length) return null;
   const SHOWN = 6;
   return (
@@ -2736,9 +2691,6 @@ function ChangesCard({
           <Body1Strong>
             {files.length} file{files.length === 1 ? '' : 's'} changed
           </Body1Strong>
-          <span className={styles.changedNums}>
-            <span className={styles.added}>+{added}</span> <span className={styles.removed}>−{removed}</span>
-          </span>
         </span>
         {onUndo && (
           <Tooltip content="Put these files back as they were before this request" relationship="description">
@@ -2748,7 +2700,7 @@ function ChangesCard({
           </Tooltip>
         )}
         <Button size="small" appearance="secondary" onClick={onReview}>
-          Review
+          See what changed
         </Button>
       </div>
       <div className={styles.changedList}>
@@ -2760,19 +2712,19 @@ function ChangesCard({
                 {cut > 0 && <span className={styles.changedDir}>{f.path.slice(0, cut + 1)}</span>}
                 {f.path.slice(cut + 1)}
               </span>
-              <span className={styles.changedNums}>
-                <span className={styles.added}>+{f.added}</span> <span className={styles.removed}>−{f.removed}</span>
+              <span className={styles.changedWords}>
+                {changeSaid(f)}
               </span>
             </button>
           );
         })}
-        {files.length > SHOWN && <Caption1 className={styles.changedMore}>and {files.length - SHOWN} more: Review shows them all</Caption1>}
+        {files.length > SHOWN && <Caption1 className={styles.changedMore}>and {files.length - SHOWN} more</Caption1>}
       </div>
       {offer && (
         <div className={mergeClasses(styles.changedOffer, 'pnx-pop')}>
           <PnxShield16 />
           <Caption1 className={styles.changedOfferText}>
-            Run <code>{offer.command}</code> after every change, and fix what it reports?
+            <span title={offer.command}>Test the project after every change, and fix what breaks?</span>
           </Caption1>
           <span className={styles.changedOfferActions}>
             <Button size="small" appearance="primary" onClick={offer.onYes}>
@@ -2888,55 +2840,37 @@ function Thinking({ text }: { text: string }) {
    went. Tools outside the code_* set read as their own names. */
 function describe(item: ToolItem): { verb: string; target: string; icon: JSX.Element } {
   const a = item.args ?? {};
+  // While it runs, what it is doing; then what it did (code/plainWords.ts). The path or the command is its tooltip.
+  const verb = item.status === 'running' ? toolPhrase(item) ?? stepSaid(item) : item.status === 'error' && !cameBackWrong(item) ? `${stepSaid(item)}: didn’t work` : stepSaid(item);
+  const of = (target: unknown, icon: JSX.Element) => ({ verb, target: String(target ?? ''), icon });
+  const terminal = <PnxTerminal20 style={{ width: 16, height: 16 }} />;
   switch (item.name) {
     case 'code_read':
-      return { verb: 'Read', target: a.path ?? '', icon: <PnxDocument16 /> };
+      return of(a.path, <PnxDocument16 />);
     case 'code_list':
-      return { verb: a.pattern ? 'Find' : 'List', target: a.pattern || a.path || '.', icon: <PnxFolder16 /> };
-    case 'code_search':
-      return { verb: 'Search', target: `${a.pattern ?? ''}${a.path && a.path !== '.' ? `  in ${a.path}` : ''}`, icon: <PnxSearch16 /> };
-    case 'code_edit':
-      return { verb: 'Edit', target: a.path ?? '', icon: <PnxDocumentEdit16 /> };
-    case 'code_write':
-      return { verb: 'Write', target: a.path ?? '', icon: <PnxDocumentEdit16 /> };
-    case 'code_run':
-      return {
-        verb: a.description ? '' : 'Run',
-        target: String(a.description ?? '').trim().replace(/\.$/, '') || a.command || '',
-        icon: <PnxTerminal20 style={{ width: 16, height: 16 }} />,
-      };
-    case 'code_batch':
-      return { verb: 'Split into parts', target: String(a.goal ?? ''), icon: <PnxPeople16 /> };
+    case 'code_map':
     case 'code_add_folder':
-      return { verb: 'Add folder', target: String(a.folder ?? ''), icon: <PnxFolder16 /> };
-    case 'code_agent': {
-      const tasks: string[] = Array.isArray(a.tasks) ? a.tasks.map(String) : a.tasks ? [String(a.tasks)] : [];
-      return {
-        verb: tasks.length > 1 ? `${tasks.length} helpers` : 'Helper',
-        target: tasks.length > 1 ? tasks.join(' · ') : (tasks[0] ?? ''),
-        icon: <PnxPeople16 />,
-      };
-    }
-    case 'code_check':
-      // The summary beside it already says "failed (exit 1) · npm run lint".
-      return { verb: 'Check the project', target: '', icon: <PnxShield16 /> };
+      return of(a.pattern || a.path || a.folder, <PnxFolder16 />);
+    case 'code_search':
+      return of(a.pattern, <PnxSearch16 />);
+    case 'code_edit':
+    case 'code_write':
+      return of(a.path, <PnxDocumentEdit16 />);
+    case 'code_run':
+      return of(a.command, terminal);
     case 'code_output':
-      return { verb: 'Check on', target: String(a.id ?? ''), icon: <PnxTerminal20 style={{ width: 16, height: 16 }} /> };
     case 'code_stop':
-      return { verb: 'Stop', target: String(a.id ?? ''), icon: <PnxTerminal20 style={{ width: 16, height: 16 }} /> };
+      return of(a.id, terminal);
+    case 'code_batch':
+      return of(a.goal, <PnxPeople16 />);
+    case 'code_agent':
+      return of(Array.isArray(a.tasks) ? a.tasks.map((t: unknown) => (typeof t === 'string' ? t : String((t as { task?: string })?.task ?? ''))).join(' · ') : a.tasks, <PnxPeople16 />);
+    case 'code_check':
+      return of('', <PnxShield16 />);
     case 'code_browser':
-      if (/\.html?$/i.test(String(a.url ?? '')) && !/^([a-z]+:|localhost|127\.|:?\d{2,5}\/)/i.test(String(a.url)))
-        return { verb: 'Look at', target: String(a.url), icon: <PnxGlobe16 /> };
-      return { verb: 'Open in browser', target: String(a.url ?? '').replace(/^https?:\/\//, ''), icon: <PnxGlobe16 /> };
-    default: {
-      const first = Object.values(a).find((v) => typeof v === 'string') as string | undefined;
-      // As Settings › Tools says it: "artifact create" was the tool's name, not words.
-      return {
-        verb: toolInfo(item.name).label,
-        target: (item.name.startsWith('artifact_') ? String(a.title ?? '') : first ?? '').split('\n')[0],
-        icon: item.name.startsWith('artifact_') ? <PnxSparkle16 /> : <PnxSearch16 />,
-      };
-    }
+      return of(a.url, <PnxGlobe16 />);
+    default:
+      return of('', item.name.startsWith('artifact_') ? <PnxSparkle16 /> : <PnxSearch16 />);
   }
 }
 
@@ -2992,14 +2926,13 @@ function ToolStep({
 }) {
   const styles = useStyles();
   const { verb, target, icon } = describe(item);
+  const wrong = item.name === 'code_run' && cameBackWrong(item);
   const filePath =
     (item.name === 'code_read' || item.name === 'code_edit' || item.name === 'code_write') && item.status === 'success'
       ? String(item.args?.path ?? item.path ?? '')
       : '';
   const isChange = item.name === 'code_edit' || item.name === 'code_write';
   const isRun = item.name === 'code_run';
-  // A command the model described: the words are the title, the command is inside.
-  const described = isRun && !!String(item.args?.description ?? '').trim();
   const hasBody = (isChange && !!item.diff) || (item.output.length > 0) || (isRun && item.status !== 'running');
   /* Diffs open while the request runs: they are what the reader wants to
      check. Opened later, a finished session was every file it ever wrote in
@@ -3010,9 +2943,8 @@ function ToolStep({
   const [open, setOpen] = useState<boolean | null>(null);
   const fromSummary = item.summary?.match(/\+(\d+)\s*[−-](\d+)/);
   const counts = fromSummary ? { added: Number(fromSummary[1]), removed: Number(fromSummary[2]) } : isChange ? diffCounts(item.diff) : null;
-  const small = !!counts && counts.added + counts.removed <= 12;
-  const shownOpen =
-    open ?? ((isChange && (live || (item.name === 'code_edit' && small))) || (isRun && (item.status === 'running' || (live && item.status === 'error'))));
+  // Closed until it is asked for, but for a command still printing: whoever opened the steps chooses which to read.
+  const shownOpen = open ?? (isRun && item.status === 'running');
 
   // Animated while it runs (StepGlyph, per kind of step); then a check that
   // draws itself on, a cross that shakes, or a shield for a step a rule
@@ -3020,7 +2952,7 @@ function ToolStep({
   const status =
     item.status === 'running' ? (
       <StepGlyph kind={stepKind(item.name, item.args, item)} />
-    ) : item.status === 'success' ? (
+    ) : item.status === 'success' && !wrong ? (
       <StepDone className={live ? undefined : 'pnx-sg-still'} />
     ) : item.blocked ? (
       <StepBlocked className={live ? undefined : 'pnx-sg-still'} />
@@ -3032,23 +2964,13 @@ function ToolStep({
     <>
       <span className={styles.stepIcon}>{status}</span>
       <span className={styles.stepIcon}>{icon}</span>
-      {verb && <span className={styles.verb}>{verb}</span>}
-      <span
-        className={styles.target}
-        title={described ? String(item.args?.command ?? '') : target}
-        // What a command does, in the model's words, is the step's name, as "Edit" is.
-        style={described ? { fontFamily: 'inherit', fontSize: 'inherit', fontWeight: 600, color: 'inherit' } : item.name === 'code_agent' ? { fontFamily: 'inherit' } : undefined}
-      >
-        {target}
-      </span>
+      <span className={styles.stepSaid} title={target || undefined}>{verb}</span>
       <span className={styles.summary}>
         {counts ? (
-          <>
-            <span className={styles.added}>+{counts.added}</span> <span className={styles.removed}>−{counts.removed}</span>
-          </>
-        ) : isRun || !isChange ? (
-          item.status === 'running' ? '' : shortSummary(item)
-        ) : null}
+          changeSaid({ path: '', ...counts })
+        ) : (
+          shortSummary(item)
+        )}
       </span>
       {hasBody && <span className={styles.chevron}>{shownOpen ? <PnxChevronDown16 /> : <PnxChevronRight16 />}</span>}
     </>
@@ -3089,7 +3011,8 @@ function ToolStep({
           ) : (
             <Output
               lines={[
-                ...(described ? [`$ ${String(item.args?.command ?? '')}`] : []),
+                // The row says what it was for; the command itself is in here.
+                ...(isRun ? [`$ ${String(item.args?.command ?? '')}`] : []),
                 ...(item.output.length ? item.output : [item.status === 'running' ? '' : '(no output)']),
               ]}
             />
@@ -3101,10 +3024,11 @@ function ToolStep({
 }
 
 function shortSummary(item: ToolItem): string {
+  if (item.status === 'running') return '';
   const s = item.summary ?? '';
-  // Its card is right under it and says what it is.
-  if (item.name.startsWith('artifact_') && item.status === 'success') return '';
-  if (item.name === 'code_read') return s.replace(/^Read .*?\(/, '(').replace(/^\(|\)$/g, '');
+  if (item.name === 'code_run' && (item.status === 'success' || cameBackWrong(item))) return cameBackWrong(item) ? 'ended with a problem' : '';
+  // What it found, what a check said, and why a step failed. The rest repeats the sentence beside it.
+  if (item.status === 'success' && item.name !== 'code_search' && item.name !== 'code_check') return '';
   return s.length > 64 ? `${s.slice(0, 63)}…` : s;
 }
 
@@ -3132,7 +3056,7 @@ const RESOLVED: Record<string, string> = {
   allow_turn: 'Allowed for this turn',
   allow_auto: 'Allowed',
   allow_always: 'Always allowed',
-  deny: 'Denied',
+  deny: 'You said no',
 };
 
 export function PermissionCard({
@@ -3153,7 +3077,7 @@ export function PermissionCard({
         ? `${item.detail.replace(/^[^:]*: /, '').replace(/\.$/, '')}?`
         : 'Run this command?'
       : item.action === 'code_edit' || item.action === 'code_write'
-        ? `${item.detail || 'Change a file'}?`
+        ? `${item.detail.replace(/^(Edit|Write) (.+)$/, (_, how: string, path: string) => `${how === 'Edit' ? 'Change' : 'Write'} ${path.split(/[\\/]/).pop()}`) || 'Change a file'}?`
         : item.action === 'code_batch'
           ? `${item.detail.replace(/ at once for: [\s\S]*$/, '') || 'Start these sessions'}?`
           : item.action === 'code_add_folder'

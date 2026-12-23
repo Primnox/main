@@ -5,7 +5,15 @@
 
 import type { Item } from './codeFold';
 
-export type FileChange = { path: string; added: number; removed: number };
+export type FileChange = { path: string; added: number; removed: number; made?: boolean };
+
+/** "3 lines added, 1 removed": what "+3 −1" says to who knows it. */
+export function changeSaid(f: FileChange): string {
+  if (f.made) return 'New';
+  const lines = (n: number) => `${n} line${n === 1 ? '' : 's'}`;
+  if (f.added && f.removed) return `${lines(f.added)} added, ${f.removed} removed`;
+  return f.added ? `${lines(f.added)} added` : f.removed ? `${lines(f.removed)} removed` : 'Changed';
+}
 
 /** Lines a diff adds and removes. A write's summary ("Wrote 24 lines") has no
  *  "+3 −1", so a new file counted +0 −0 on its row and in the card. */
@@ -35,6 +43,7 @@ export function turnChanges(items: Item[]): { files: FileChange[]; added: number
       f.added += d.added;
       f.removed += d.removed;
     }
+    if (/^Created\b/.test(it.summary ?? '')) f.made = true;
     byPath.set(path, f);
   }
   // The biggest change first: it is the one to look at.

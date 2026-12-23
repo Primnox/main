@@ -82,11 +82,10 @@ test('in Code, no panel covers a button at the size the app opens, and Send keep
   await open(p);
   await PLACES.code!(p);
   await p.mouse.move(700, 300);
-  // The session's bar is drawn: before it, a tool looks as if it had gone into More.
-  await expect(p.getByRole('button', { name: 'Browser', exact: true })).toBeVisible();
+  await expect(p.getByRole('button', { name: 'More', exact: true }).last()).toBeVisible();
   const covered = () => p.evaluate(() => [...document.querySelectorAll('main button')].filter((e) => {
     const r = e.getBoundingClientRect();
-    if (!r.width || r.bottom < 0 || r.top > innerHeight) return false;
+    if (!r.width || r.bottom < 0 || r.top > innerHeight || getComputedStyle(e).visibility === 'hidden') return false;
     const at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
     return r.right > innerWidth || (!!at && !e.contains(at) && !at.contains(e));
   }).map((e) => e.getAttribute('aria-label') || e.textContent));
@@ -95,12 +94,14 @@ test('in Code, no panel covers a button at the size the app opens, and Send keep
     return Math.abs(y('Attach') - y('Send'));
   });
   const tool = async (name: string) => {
-    // With no list yet it is "Tasks (none yet)".
-    const shown = p.getByRole('main').getByRole('button', { name: new RegExp(`^${name}( \\(|$)`) });
-    if (await shown.count()) return shown.first().click();
     await p.getByRole('button', { name: 'More', exact: true }).last().click();
     await p.getByRole('menuitem', { name: new RegExp(`^${name}`) }).click();
   };
+  // Kept out of sight, and still opened from More.
+  await p.getByRole('button', { name: 'More', exact: true }).last().click();
+  await p.getByRole('menuitem', { name: /How hard it thinks/ }).click();
+  await expect(p.getByRole('menuitemradio', { name: /^High/ })).toBeVisible();
+  await p.keyboard.press('Escape');
   for (const [w, h] of [[1280, 800], [1100, 720], [1440, 900]] as const) {
     await p.setViewportSize({ width: w, height: h });
     for (const pane of ['Browser', 'Tasks']) {
@@ -125,7 +126,7 @@ test('in Code, a file made a moment ago is found, and Escape closes it', async (
   expect((await request.post('http://127.0.0.1:4199/code/sessions', { data: { folder } })).status()).toBe(200);
   await open(p);
   await PLACES.code!(p);
-  await expect(p.getByRole('button', { name: 'Browser', exact: true })).toBeVisible();
+  await expect(p.getByRole('button', { name: 'More', exact: true }).last()).toBeVisible();
   const find = p.getByRole('dialog', { name: 'Find a file' });
   await p.keyboard.press('Control+p');
   await expect(find.getByText('old.txt')).toBeVisible();

@@ -17,17 +17,23 @@ A **Code session** belongs to one folder on your computer. Primnox works on the 
 The date picker is a day off for people west of London. Find out why, fix it, and add a test.
 ```
 
-## The screen
+## What you see
+
+A request is three things: a line that says what Primnox did ("Read 2 files, changed 3 and ran the tests"), its answer, and a list of the files that changed. The line opens to every step, in the order it happened, and a step opens to the change or the output. To have the steps open from the start, turn on **Show every step** under **⋯**.
+
+While it works, a second line says what is happening right now, and for how long, with the task list under it. Whatever needs your answer stays in view until you give it.
+
+## The rest of the screen
+
+What the session has to offer beyond that is under **⋯**, at the top right. **Changes** and **Preview** stand beside it once there is something to see.
 
 | Part | What it's for | Key |
 |---|---|---|
-| **Changes** | Every file that changed. Take back one part, comment on a line, commit, push, open a pull request. | <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>D</kbd> |
+| **Changes** | Every file that changed. Take back one part, comment on a line, switch branch, commit, push, open a pull request. | <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>D</kbd> |
 | **Terminal** | Your own shell in the folder, up to six tabs | <kbd>Ctrl</kbd> <kbd>`</kbd> |
 | **Browser** | The app you are building, beside the session. Primnox can read the page too. | <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>B</kbd> |
 | **Tasks** | What Primnox is doing, what is done and what is next | `/tasks` |
 | **Files** | Find any file by name | <kbd>Ctrl</kbd> <kbd>P</kbd> |
-
-The line under your request says what is happening right now, and for how long.
 
 If a terminal loses its connection, it says **Disconnected. Reconnecting…** and comes back by itself.
 

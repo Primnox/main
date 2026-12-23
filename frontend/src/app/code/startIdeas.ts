@@ -43,8 +43,8 @@ export function startIdeas({ git, instructions, hasTests }: FolderFacts): StartI
   }
   if (hasTests) ideas.push({ key: 'test', label: 'Run the tests and fix what fails', prompt: promptOf('test') });
   if (!instructions) {
-    ideas.push({ key: 'init', label: 'Write a PRIMNOX.md for this project', why: 'So every session starts knowing how it works', prompt: promptOf('init') });
+    ideas.push({ key: 'init', label: 'Get to know this project', why: 'Notes how it works in PRIMNOX.md, so every session starts knowing', prompt: promptOf('init') });
   }
-  ideas.push({ key: 'explain', label: 'Explain how this project is laid out', prompt: promptOf('explain') });
+  ideas.push({ key: 'explain', label: 'Explain this project to me', why: 'What it does, and where everything is', prompt: promptOf('explain') });
   return ideas.slice(0, 4);
 }

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Code says what it did in words anybody follows.** A request was a column of steps, diffs, `exit 0 · 0.2s` and remarks.
+  It is now one line, "Read 2 files, changed 3 and ran the tests", then the answer and the files that changed; the line
+  opens to every step, each a sentence too. The bar's ten small pictures are a menu with words, and the branch, the
+  tokens and the context show when they matter. **Show every step** under ⋯ keeps the steps open. What you said no to is
+  said, where a session used to answer "Done".
 - **Code fits its window, and looks like the rest of Primnox.** With the browser or the tasks open at the size the app
   starts in, half the buttons at the top lay under the panel, out of reach, and Send dropped to a second row. The bar and
   the box now go by the room they have. Tasks, the browser and the terminal are cards like the sidebar, an artifact opens
