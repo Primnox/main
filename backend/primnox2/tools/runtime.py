@@ -151,7 +151,9 @@ class StreamFilter:
         # filter waited for a `</tool>` that never came and swallowed the rest
         # of the reply.
         self._CLOSE: dict[str, "str | tuple[str, ...]"] = {
-            "<tool ": "</tool>", "<tool>": "</tool>", "<plan": "</plan>"}
+            "<tool ": "</tool>", "<tool>": "</tool>",
+            # The same with `<plan`: a reply about XML lost all that came after its first `<planet>`.
+            "<plan>": "</plan>", "<plan ": "</plan>", "<plan\n": "</plan>"}
         # Other families' call wrappers, which models emit when they ignore the
         # grammar. The unterminated opener swallows to the end of the reply:
         # a half-written call is unrecoverable and must not show.
@@ -187,7 +189,10 @@ class StreamFilter:
         # closer is exactly as much protocol markup as a matched pair is.
         self._BARE_CLOSERS = tuple(dict.fromkeys(
             c for v in self._CLOSE.values() for c in ((v,) if isinstance(v, str) else v)
-            if c not in (native_calls.END, "```")))
+            # Not `})`: that ends `run_python({…})`, and it also ends half the lines of JavaScript and
+            # Python there are. From 2026-12-17 to 2026-12-23 every reply lost each one it had:
+            # `json.dumps({"id": 1})` was shown, and kept, as `json.dumps({"id": 1`.
+            if c not in (native_calls.END, "```", "})")))
         self._MAX_PARTIAL = max(len(o) for o in (*self._OPEN, *self._BARE_CLOSERS)) - 1
 
     def feed(self, chunk: str) -> str:

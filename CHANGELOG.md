@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Code in replies is whole again.** Since 17 December every `})` was cut out of a reply, on its way to the screen and
+  into the chat: `json.dumps({"id": 1})` came out as `json.dumps({"id": 1`, and asked to put it right, the model read
+  its own broken text and wrote it again. A reply with a tag like `<planet>` in it lost everything after the tag.
 - **The Privacy Mirror lets far less through.** Of 633 personal details in our hardest test, 129 reached a hosted model;
   now 18 do. Phone numbers in any form, Aadhaar, PAN, UPI and number plates are found by how they are written, also in
   Devanagari or Telugu digits. A name is no longer missed for being found only in part, said three times in one sentence,
