@@ -22,13 +22,23 @@ _CALLED = re.compile(
     r"(?i)(?<!\w)(?:(?:mera|meraa|uska|uski|iska|unka|hamara|tera|aapka) naam|na+ peru|ma+ (?:peru|abbayi peru)|en (?:peyar|peru|per)|enna(?:de|oda) peru"
     r"|amar na+m|ma[jz]h[ae] na+v|nanna hesaru|ente per[u]?|maru na+m"
     r"|मेरा नाम|उसका नाम|उनका नाम|माझं नाव|माझे नाव|నా పేరు|என் பெயர்|আমার নাম|ನನ್ನ ಹೆಸರು|എന്റെ പേര്|ਮੇਰਾ ਨਾਮ|મારું નામ|میرا نام)"
-    r"[ :]{1,3}(?P<who>[^\W\d_](?:[^\s,.!?;:।|()\"']){1,24})")
-_NOT_ONE = frozenset("kya hai h hain kaun to toh nahi nahin bhi likho likh daal dal enti ento enna theriyuma ki kyon क्या है हैं नहीं ఏమిటి என்ன কি".split())
+    r"[ :]{1,3}(?P<who>[^\W\d_][^\s,.!?;:।۔|()\"']{1,24}(?: [^\W\d_][^\s,.!?;:।۔|()\"']{1,24})?)")
+_NOT_ONE = frozenset("""
+    kya hai h hain kaun to toh nahi nahin bhi likho likh daal dal enti ento enna theriyuma ki kyon क्या है हैं नहीं ఏమిటి என்ன কি
+    और मैं हम जी था थी हूँ हूं aur main mera and mai ani naan nenu మరియు నేను మా మాది ఉంది மற்றும் நான் எனது ಮತ್ತು ನಾನು ഞാൻ ആണ് এবং আমি ਹੈ ਅਤੇ ਮੈਂ છે અને ہے اور میں کیا
+""".split())
 
 
 def beside(text: str, names: list[tuple[int, int]]) -> list[tuple[int, int]]:
     """More of the kind of `names` (places in `text` already found to be somebody's name)."""
-    more = [(m.start("who"), m.end("who")) for m in _CALLED.finditer(text) if m.group("who").lower() not in _NOT_ONE]
+    more = []
+    for m in _CALLED.finditer(text):
+        first, _, second = m.group("who").partition(" ")
+        if first.lower() in _NOT_ONE:
+            continue
+        # A surname too: "मेरा नाम प्रिया नायर है". In Latin letters it has its capital, as the first has.
+        whole = second and second.lower() not in _NOT_ONE and (not second.isascii() or (second[0].isupper() and first[0].isupper()))
+        more.append((m.start("who"), m.start("who") + len(m.group("who") if whole else first)))
     if len(names) < 2:
         return more
     known = {i for s, e in names for i in range(s, e)}

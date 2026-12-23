@@ -29,7 +29,7 @@ from contextvars import ContextVar
 from pathlib import Path
 from typing import Callable
 
-from . import code_words, id_text, name_lists, plain_text, secret_text
+from . import code_words, id_text, indian_names, name_lists, plain_text, secret_text
 
 log = logging.getLogger("primnox2.privacy")
 
@@ -1086,7 +1086,7 @@ def unread(texts: "list[str]") -> int:
 # How details are found: the model and the rules around it. What is kept of a message
 # (privacy/kept.py) goes by it, so a change to the rules is a new name here, and everything
 # is read again once. tests/test_privacy_kept.py fails until that is done.
-RULES = "2026-12-23"
+RULES = "2026-12-23b"
 # What was found in earlier messages before this start of Primnox, by hash.
 _from_before: "OrderedDict[bytes, list[dict]]" = OrderedDict()
 
@@ -1224,6 +1224,14 @@ def _detect_in(text: str, trouble: "list[str] | None" = None) -> list[dict]:
     # Regex backstop (also runs while the model loads — closes the startup gap
     # for the patterns it covers).
     regex_spans = _regex_matches(text)
+    # With them the Indian names and towns known by their spelling. Certain too: "Guntur" went out because
+    # the model half took it for something else, and that guess then failed its own gate.
+    listed = [{"start": s, "end": en, "label": label, "text": text[s:en], "score": 1.0}
+              for s, en, label in indian_names.find(text)]
+    if listed:
+        cover = _joined(regex_spans)
+        ends = [c["end"] for c in cover]
+        regex_spans += [piece for sp in listed for piece in _minus(sp, _touching(sp, cover, ends), text)]
     # A regex match is whole; the model's subword pieces over the same
     # characters are not. Measured 2026-11-24: "the server ip is 10.0.0.5"
     # came back from the model as ' 10' BUILDINGNUMBER, '.' AMOUNT, '0.0.5'
@@ -1257,11 +1265,16 @@ def _detect_in(text: str, trouble: "list[str] | None" = None) -> list[dict]:
     found = _propagate_to_repeats(text, found)
     # Not said of a "sure" find or a place: only what was taken for a name says what stands beside it is one.
     names = [(sp["start"], sp["end"]) for sp in found if sp["label"] in _NAME_LABELS]
-    taken, more = _Taken(text, found), []
+    more: list[dict] = []
     for start, end in name_lists.beside(text, names):
-        if not taken.any(start, end) and text[start:end].lower() not in _NEVER_SCRUB | _COUNTRY_NAMES:
-            taken.add(start, end)
-            more.append({"start": start, "end": end, "label": "FIRSTNAME", "text": text[start:end]})
+        if text[start:end].lower() in _NEVER_SCRUB | _COUNTRY_NAMES:
+            continue
+        # Of a whole name, what isn't hidden yet: with प्रिया known, the नायर beside it went out.
+        for piece in _minus({"start": start, "end": end, "label": "FIRSTNAME", "text": text[start:end]},
+                            _joined([sp for sp in found + more if sp["start"] < end and start < sp["end"]]), text):
+            at = piece["start"] + len(piece["text"]) - len(piece["text"].lstrip())
+            to = at + len(piece["text"].strip())
+            more.append({**piece, "start": at, "end": to, "text": text[at:to]})
     return _propagate_to_repeats(text, found + more) if more else found
 
 
