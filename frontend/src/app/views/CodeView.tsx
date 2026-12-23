@@ -68,6 +68,7 @@ import { escapeStopsReply } from '../code/escape';
 import { takeMissedNotes, withRestored } from '../missedNotes';
 import { typedCommand } from '../code/typedCommand';
 import { useStatusLine } from '../code/useStatusLine';
+import { StillToDo } from '../code/StillToDo';
 import { changeSaid, diffCounts, pageOf, partOfAPage, turnChanges } from '../code/turnChanges';
 import { nowDoing, runningKind, stepKind, toolPhrase, turnTasks } from '../code/nowDoing';
 import { COMMANDS, MODES, CodeComposer, EffortPicker, type ComposerHandle } from '../code/CodeComposer';
@@ -110,6 +111,7 @@ import {
   TerminalPane,
   checklistIn,
   latestTasks,
+  tally,
   parseSteps,
   type TermEntry,
 } from '../code/SessionPanes';
@@ -1927,7 +1929,7 @@ function Session({
                     Changes and Git
                   </MenuItem>
                   <MenuItem icon={<PnxTaskList16 />} onClick={() => showTasks(!tasksOpen)}>
-                    {tasks ? `Tasks (${tasks.tasks.filter((t) => t.status === 'done').length} of ${tasks.tasks.length} done)` : 'Tasks'}
+                    {tasks ? `Tasks (${tally(tasks.tasks).done} of ${tally(tasks.tasks).of} done)` : 'Tasks'}
                   </MenuItem>
                   {made.length > 0 && (
                     <Menu>
@@ -2201,6 +2203,13 @@ function Session({
                 </div>
               </div>
             )}
+            {/* What the model left open on its own list stays in sight until it is done or dropped (coding/todo.py). */}
+            {tasks?.kept && mode !== 'plan' && !running && (
+              <StillToDo
+                open={tally(tasks.tasks).open}
+                onCarryOn={last?.status === 'cancelled' ? undefined : () => void send(CARRY_ON_PROMPT).catch((e) => setActionError(codeError(e)))}
+              />
+            )}
             {planReady && !running && (
               <div className="pnx-approve pnx-reply-in" data-kind="ready" role="group" aria-label="Plan ready">
                 <div className="pnx-approve-head">
@@ -2282,7 +2291,7 @@ function Session({
             onChange={setDraft}
             lastPrompt={lastPrompt(
               turns.map((t) => t.userText),
-              [CONTINUE_PROMPT, COMPACT_PROMPT, ...COMMANDS.map((c) => c.prompt ?? '').filter(Boolean)],
+              [CONTINUE_PROMPT, CARRY_ON_PROMPT, COMPACT_PROMPT, ...COMMANDS.map((c) => c.prompt ?? '').filter(Boolean)],
             )}
             onSend={send}
             onCommand={command}
@@ -2382,6 +2391,7 @@ const FRESH_MS = 8000;
 /* Sent by Continue after Stop. The stopped reply is in the history, so the
    model can see where it was. */
 const CONTINUE_PROMPT = 'Continue from where you stopped.';
+const CARRY_ON_PROMPT = 'Go on with what is still open on your list.';
 
 /* The line under a request while Code works, as Claude shows it: a loader,
    what it is doing in words, the time so far, and the task list under it
@@ -2390,14 +2400,14 @@ const CONTINUE_PROMPT = 'Continue from where you stopped.';
 
 function LiveLine({ loader, label, secs, tasks }: { loader: JSX.Element; label: string; secs: number; tasks: Task[] }) {
   const styles = useStyles();
-  const done = tasks.filter((t) => t.status === 'done').length;
+  const { done, of } = tally(tasks);
   return (
     <div className={styles.live}>
       <WorkLine
         mark={loader}
         label={`${label}…`}
         secs={secs}
-        note={tasks.length ? `${done}/${tasks.length}` : undefined}
+        note={of ? `${done}/${of}` : undefined}
         steps={tasks.length ? <div className={styles.liveTasks}><TaskList tasks={tasks} animate /></div> : undefined}
         stepsName="the task list"
         startOpen
@@ -2918,20 +2928,20 @@ function PlanStep({ item }: { item: ToolItem }) {
   const styles = useStyles();
   const [open, setOpen] = useState(false);
   const tasks = parseSteps(item.args?.steps);
-  const done = tasks.filter((t) => t.status === 'done').length;
+  const { done, of } = tally(tasks);
   const active = tasks.find((t) => t.status === 'active');
   return (
     <div className={styles.planStep}>
       <button type="button" className={mergeClasses(styles.stepRow, styles.stepButton)} aria-expanded={open} onClick={() => setOpen((o) => !o)}>
         <span className={styles.stepIcon}>
-          <TaskIcon status={done === tasks.length && tasks.length ? 'done' : active ? 'active' : 'todo'} />
+          <TaskIcon status={done === of ? 'done' : active ? 'active' : 'todo'} />
         </span>
         <span className={styles.verb}>Tasks</span>
         <span className={styles.target} style={{ fontFamily: 'inherit' }}>
-          {active ? active.text : done === tasks.length ? 'All done' : `${tasks.length} ${tasks.length === 1 ? 'step' : 'steps'}`}
+          {active ? active.text : done === of ? 'All done' : `${of} ${of === 1 ? 'step' : 'steps'}`}
         </span>
         <span className={styles.summary}>
-          {done}/{tasks.length}
+          {done}/{of}
         </span>
         <span className={styles.chevron}>{open ? <PnxChevronDown16 /> : <PnxChevronRight16 />}</span>
       </button>

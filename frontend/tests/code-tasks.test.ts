@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checklistIn, latestTasks, parseSteps } from '../src/app/code/SessionPanes';
+import { checklistIn, latestTasks, parseSteps, tally } from '../src/app/code/SessionPanes';
 import { emptyCode, foldCode } from '../src/app/code/codeFold';
 import { ApiError } from '../src/lib/crs';
 import { codeError } from '../src/app/code/errors';
@@ -32,6 +32,28 @@ describe('the Code task list', () => {
     s = foldCode(s, ev('tool.call', { name: 'code_plan', arguments: { steps: '- [x] A\n- [~] B' }, job_id: 'j2' }, 't1', 4));
     const found = latestTasks(s.turns);
     expect(found?.tasks.map((t) => t.status)).toEqual(['done', 'active']);
+  });
+});
+
+describe('a step on the list', () => {
+  const list = (sent: string, steps?: { text: string; status: string }[]) => {
+    let s = foldCode(emptyCode(), ev('turn.created', { user_message: { text: 'go' } }));
+    s = foldCode(s, ev('tool.call', { name: 'code_plan', arguments: { steps: sent }, job_id: 'j1' }, 't1', 2));
+    return latestTasks(foldCode(s, ev('tool.result', { name: 'code_plan', status: 'success', job_id: 'j1', ...(steps ? { steps } : {}) }, 't1', 3)).turns);
+  };
+
+  it('can be dropped, with why, and is then neither done nor left', () => {
+    const tasks = parseSteps('- [x] Fix\n- [-] Migrate (nothing to move)\n- [ ] Test');
+    expect(tasks[1]).toEqual({ text: 'Migrate (nothing to move)', status: 'dropped' });
+    expect(tally(tasks)).toEqual({ done: 1, of: 2, open: [{ text: 'Test', status: 'todo' }] });
+  });
+
+  it('is shown as the service keeps it, with what the model left off put back', () => {
+    const found = list('- [x] Fix', [{ text: 'Fix', status: 'done' }, { text: 'Update the docs', status: 'todo' }]);
+    expect(found?.kept).toBe(true);
+    expect(tally(found!.tasks).open.map((t) => t.text)).toEqual(['Update the docs']);
+    // A list from before it was kept says nothing about what is left: models forgot to tick the last step.
+    expect(list('- [x] Fix\n- [ ] Test')?.kept).toBeUndefined();
   });
 });
 

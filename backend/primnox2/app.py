@@ -837,6 +837,10 @@ def _code_session_ended(conversation_id: str, why: str) -> None:
     from .coding import goals, hooks, sessions as code_sessions
     try:
         goals.clear(conversation_id)
+        # Archived is put away, not gone: what was left to do on it is still there when it comes back.
+        if why == "deleted":
+            from .coding import todo
+            todo.clear(conversation_id)
         hooks.tell("SessionEnd", code_sessions.folder_for(conversation_id), conversation_id, {"reason": why})
     except Exception:
         logging.getLogger(__name__).warning("could not run the end hooks of %s", conversation_id, exc_info=True)

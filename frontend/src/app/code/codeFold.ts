@@ -19,6 +19,8 @@ export type ToolItem = {
   diff?: string;
   path?: string;
   output: string[];
+  /** A task list as the service keeps it: what the model left off it put back (coding/todo.py). */
+  kept?: boolean;
   /** A deny rule or a hook stopped it before it ran. */
   blocked?: boolean;
   /** An MCP tool whose server this request had not called yet. */
@@ -191,6 +193,7 @@ export function foldCode(state: CodeState, e: CrsEvent): CodeState {
           ...prev,
           status: failed ? 'error' : 'success',
           ...(isBlocked(p) ? { blocked: true } : {}),
+          ...(Array.isArray(p.steps) ? { args: { ...prev.args, steps: p.steps }, kept: true } : {}),
           summary: p.summary, diff: p.diff, path: p.path,
           /* The live lines stop after a cap, and a reopened session has only
              what the result carried. */

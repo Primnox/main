@@ -526,6 +526,7 @@ class Scheduler:
         quiet_calls, next_think = 0, _THINK_AGAIN_AT
         unseen_pages: set[str] = set()          # .html files changed and not looked at since
         told_to_look = False
+        listed = told_what_is_left = False      # it kept a task list this turn; it was shown what is open on it
         # Whether a tool actually acted on a window this turn, and whether an
         # unbacked "it has been done" has already been challenged once.
         acted_on_screen = False
@@ -827,6 +828,17 @@ class Scheduler:
                                      "so do not refer to it."
                                      + "\n\nThe request is still: " + payload["text"]})
                     _routing_log.info("turn %s ended on a promise %r; challenged", turn_id, promise)
+                    continue
+                left = _left_on_the_list(conversation_id) if listed and not told_what_is_left and step < max_steps else []
+                if left:
+                    told_what_is_left = True
+                    _take_back(visible_total, shown_before, conversation_id, turn_id)
+                    step_prose.pop()
+                    messages.append({"role": "assistant", "content": reply})
+                    messages.append({"role": "user", "content": _code_todo().at_the_end(left)
+                                     + " The user did not see your reply above, so do not refer to it."
+                                     + "\n\nThe request is still: " + payload["text"]})
+                    _routing_log.info("turn %s was ending with %d open on its list", turn_id, len(left))
                     continue
                 if unseen_pages and not told_to_look and step < max_steps and _can_look():
                     told_to_look = True
@@ -1199,6 +1211,8 @@ class Scheduler:
             if in_code:
                 for c, r in ((call, result), *zip([c for c, _ in exchange[1:]], extra_results)):
                     if r.get("status", "success") == "success":
+                        if c["name"] == "code_plan":
+                            listed = True
                         if c["name"] == "code_browser":
                             unseen_pages.clear()
                         elif c["name"] in _EDITS and re.search(r"\.html?$", str((c.get("arguments") or {}).get("path") or ""), re.I):
@@ -2028,6 +2042,17 @@ def _pictures(shown: list) -> dict:
     from ..context import images
     ready = [{**encoded, "name": says} for says, path in shown[:images.MAX_IMAGES] if (encoded := images._encode(Path(path)))]
     return {"images": ready, "pictured": "; ".join(p["name"] for p in ready)} if ready else {}
+
+
+def _code_todo():
+    from ..coding import todo
+    return todo
+
+
+def _left_on_the_list(conversation_id: str) -> list[str]:
+    """What the model's own task list still has open. Not in plan mode, where the list is what it proposes."""
+    from ..coding import sessions as code_sessions
+    return [] if code_sessions.mode_for(conversation_id) == "plan" else _code_todo().still_open(conversation_id)
 
 
 def _can_look() -> bool:

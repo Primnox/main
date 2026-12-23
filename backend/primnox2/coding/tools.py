@@ -1093,7 +1093,7 @@ _spec(name="code_browser",
 
 
 # ── The task list ────────────────────────────────────────────────────────────
-PLAN_MARKS = {"x": "done", "~": "active", ">": "active", " ": "todo", "": "todo"}
+PLAN_MARKS = {"x": "done", "~": "active", ">": "active", "-": "dropped", " ": "todo", "": "todo"}
 MAX_PLAN_STEPS = 30
 
 
@@ -1105,7 +1105,7 @@ def parse_steps(raw) -> list[dict]:
     items: list[dict] = []
     if isinstance(raw, str):
         for line in raw.splitlines():
-            m = re.match(r"^\s*(?:[-*]|\d+[.)])?\s*(?:\[([ xX~>]?)\])?\s*(.+?)\s*$", line)
+            m = re.match(r"^\s*(?:[-*]|\d+[.)])?\s*(?:\[([ xX~>-]?)\])?\s*(.+?)\s*$", line)
             if m and m.group(2):
                 items.append({"text": m.group(2), "status": PLAN_MARKS.get((m.group(1) or "").lower(), "todo")})
     elif isinstance(raw, list):
@@ -1114,9 +1114,10 @@ def parse_steps(raw) -> list[dict]:
                 items.append({"text": it.strip(), "status": "todo"})
             elif isinstance(it, dict) and str(it.get("text") or it.get("step") or "").strip():
                 st = str(it.get("status") or "todo").lower()
-                st = {"completed": "done", "in_progress": "active", "pending": "todo"}.get(st, st)
+                st = {"completed": "done", "in_progress": "active", "pending": "todo", "cancelled": "dropped",
+                      "canceled": "dropped", "skipped": "dropped"}.get(st, st)
                 items.append({"text": str(it.get("text") or it.get("step")).strip(),
-                              "status": st if st in ("done", "active", "todo") else "todo"})
+                              "status": st if st in ("done", "active", "todo", "dropped") else "todo"})
     return items[:MAX_PLAN_STEPS]
 
 
@@ -1126,14 +1127,23 @@ def _plan(args: dict, ctx: ToolContext) -> dict:
     steps = parse_steps(args.get("steps"))
     if not steps:
         raise Refused('steps is empty. Send one step per line, e.g. "- [x] Read the tests\n- [ ] Fix the bug".')
+    # An item leaves the list done or dropped, never by being left off it (todo.py).
+    from . import todo
+    steps, lost = todo.take(ctx.conversation_id, steps) if ctx.conversation_id else (steps, [])
     done = sum(1 for s in steps if s["status"] == "done")
-    return _result("success", f"{done}/{len(steps)} done", "Task list updated.", steps=steps)
+    count = sum(1 for s in steps if s["status"] != "dropped")
+    said = "Task list updated."
+    if lost:
+        said += (" These were open and are not on the list you sent, so they were put back: "
+                 + "; ".join(lost) + ". Mark each [x] if it is done, or [-] with why if it is not needed.")
+    return _result("success", f"{done}/{count} done", said, steps=steps)
 
 
 _spec(name="code_plan",
       description="Show the user your task list for this request, and update it as you go. One step "
-                  "per line: \"- [ ] todo\", \"- [~] doing now\", \"- [x] done\". Send the whole "
-                  "list each time. Use it for work with three or more steps.",
+                  "per line: \"- [ ] todo\", \"- [~] doing now\", \"- [x] done\", \"- [-] dropped (why)\". Send the "
+                  "whole list each time: a step leaves it done or dropped, never by being left off. Use it for "
+                  "work with three or more steps.",
       parameters={"steps": {"type": "string", "required": True,
                             "description": "The whole checklist, one step per line"}},
       handler=_plan, danger=LOW)
@@ -1340,7 +1350,7 @@ def _mode_block(mode: "str | None") -> str:
 
 def prompt_block(folder: Path, mode: "str | None" = None, conversation_id: "str | None" = None) -> str:
     """What a code session adds to the system prompt (tools/runtime.py)."""
-    from . import styles
+    from . import styles, todo
     style = styles.current(folder)
     # A style someone wrote may make Primnox something other than a programmer,
     # so the advice on how to program goes unless the style keeps it.
@@ -1387,7 +1397,8 @@ def prompt_block(folder: Path, mode: "str | None" = None, conversation_id: "str 
         "code_run.\n"
         "- For work with three or more steps, keep a task list with code_plan and update it "
         "as each step finishes. Mark exactly one step [~] while you work on it; the user sees "
-        "it as what you are doing now.\n"
+        "it as what you are doing now. You decide what stays: drop a step that turns out not to be "
+        "needed, \"- [-]\" with why, and leave open what has to wait. Never let one fall off unsaid.\n"
         + ("- Before a batch of steps, say in one short sentence what you are about to do and why "
            "(\"The test fails on an empty list, so I'm checking the parser.\"). One line, not one "
            "per call; no filler.\n" if coding else "") +
@@ -1401,4 +1412,4 @@ def prompt_block(folder: Path, mode: "str | None" = None, conversation_id: "str 
         + dirs.prompt_lines(conversation_id) + check_line + agent_lines
         + ("- When you are done, say briefly what you changed and what you ran, with the result. "
            "Do not paste whole files back." if coding else "")
-    ) + _mode_block(mode) + extra + styles.prompt_lines(style)
+    ) + _mode_block(mode) + extra + styles.prompt_lines(style) + ("" if mode == "plan" else todo.prompt(conversation_id))

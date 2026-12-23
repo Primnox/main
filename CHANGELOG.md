@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **A step on the list can't be forgotten.** In a Code session the model's own task list lost steps in three ways: it said
+  "Done." with some open, it sent a shorter list, or the next request began. A step now leaves the list done, or dropped with
+  why, and the model decides which; the rest is put back, asked about before the reply ends, and shown as **Still to do**
+  with **Carry on**. It is kept across requests and restarts (`coding/todo.py`).
 - **See the page.** A web page Code makes opens beside the session when it is done, with no server to approve or
   address to type, and shows every later change by itself. It is served to this PC only, read-only, from an address of
   its own: never hidden files, keys, or anything outside the project (`coding/site.py`).

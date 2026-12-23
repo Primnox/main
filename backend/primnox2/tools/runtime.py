@@ -1704,11 +1704,13 @@ def execute(name: str, arguments: dict, ctx: ToolContext) -> dict:
         "summary": result.get("summary", ""),
     }
     # `diff`, `path`, `exit_code`: what a Code session's screen draws for an
-    # edit or a command (primnox2/coding/tools.py).
+    # edit or a command (primnox2/coding/tools.py), and `steps` the task list as it now stands.
     for key in ("result_ref", "workspace_id", "artifact_id", "execution_id", "changes", "links",
                 "diff", "path", "exit_code", "output_tail"):
         if result.get(key):
             payload[key] = result[key]
+    if name == "code_plan" and result.get("steps"):
+        payload["steps"] = result["steps"]
     if ctx.conversation_id:
         bus.emit("tool.result", payload, conversation_id=ctx.conversation_id, turn_id=ctx.turn_id)
 
