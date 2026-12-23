@@ -20,7 +20,7 @@ import { isPaused, nudge, usageFor } from './tester-limits-db.js';
 import { registerAdmin, roleOf } from './admin.js';
 import { DocsGate, registerDocsSite, registerDocsTicket } from './docs.js';
 import { pgDevicesDb, registerDevices, watchSessions } from './devices.js';
-import { measureR2, r2FromEnv, registerFileLinks } from './r2.js';
+import { emptyR2Folder, measureR2, r2FromEnv, registerFileLinks } from './r2.js';
 import { Room, measureIn, roomHook } from './room.js';
 import { emptyBody } from './errors.js';
 
@@ -395,6 +395,13 @@ export function registerRoutes(app: FastifyInstance, deps: RouteDeps): void {
         'vault',
       ];
       const left: string[] = [];
+      // The attachments first: sealed, and no use to anybody without the vault, but asked to be deleted like the rest.
+      if (r2) {
+        await emptyR2Folder(r2, userId).catch((e: unknown) => {
+          left.push('files');
+          req.log.error({ err: e }, 'start over: could not delete the files');
+        });
+      }
       for (const t of tables) {
         if (t === 'vault' && left.length) break;
         await pool.query(`DELETE FROM ${t} WHERE user_id = $1`, [userId]).catch((e: { code?: string }) => {

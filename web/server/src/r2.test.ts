@@ -1,6 +1,6 @@
 import Fastify, { type FastifyInstance } from 'fastify';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { MAX_OBJECT_BYTES, measureR2, presign, r2FromEnv, registerFileLinks, type R2Config } from './r2.js';
+import { MAX_OBJECT_BYTES, emptyR2Folder, measureR2, presign, r2FromEnv, registerFileLinks, type R2Config } from './r2.js';
 import { Room } from './room.js';
 
 const ME = '11111111-1111-1111-1111-111111111111';
@@ -74,6 +74,26 @@ describe('links to files in R2', () => {
     // Signed in alphabetical order, or R2 refuses it.
     const names = [...asked[1]!.searchParams.keys()].filter((k) => k !== 'X-Amz-Signature');
     expect(names).toEqual([...names].sort());
+  });
+
+  it('starting over deletes every file of theirs, over all the pages, and nobody else’s', async () => {
+    const page = (keys: string[], more = '') => new Response(`<R>${keys.map((k) => `<Contents><Key>${k}</Key><Size>1</Size></Contents>`).join('')}${more && `<NextContinuationToken>${more}</NextContinuationToken>`}</R>`);
+    const gone: string[] = [];
+    const r2 = (refuses = '') => (async (address: string, init?: RequestInit) => {
+      const url = new URL(address);
+      if (init?.method !== 'DELETE') return url.searchParams.get('continuation-token') ? page([`${ME}/asset_3`, 'someone-else/asset_9']) : page([`${ME}/asset_1`, `${ME}/asset_2`], 'next');
+      expect(url.searchParams.get('X-Amz-Signature')).toMatch(/^[0-9a-f]{64}$/);
+      if (refuses && url.pathname.endsWith(refuses)) return new Response('', { status: 500 });
+      gone.push(url.pathname);
+      return new Response(null, { status: 204 });
+    }) as unknown as typeof fetch;
+    expect(await emptyR2Folder(R2, ME, () => NOW, r2())).toBe(3);
+    expect(gone.sort()).toEqual([1, 2, 3].map((n) => `/files/${ME}/asset_${n}`));
+    // One that stays is said, and the others are deleted all the same.
+    gone.length = 0;
+    await expect(emptyR2Folder(R2, ME, () => NOW, r2('asset_2'))).rejects.toThrow('R2 kept 1 of 3');
+    expect(gone).toHaveLength(2);
+    await expect(emptyR2Folder(R2, '', () => NOW, r2())).rejects.toThrow('not a user id');
   });
 
   it('stops signing uploads for a full account, and says so when R2 can’t be asked', async () => {

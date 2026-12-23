@@ -89,34 +89,65 @@ export function r2FromEnv(env: NodeJS.ProcessEnv = process.env): R2Config | null
   };
 }
 
+/** One request this server makes of R2 itself, signed like the links it hands out. */
+function ask(r2: R2Config, now: () => Date, fetchImpl: typeof fetch, method: 'GET' | 'DELETE', object = '', query?: Record<string, string>): Promise<Response> {
+  const url = presign({
+    method,
+    host: `${r2.accountId}.r2.cloudflarestorage.com`,
+    path: `/${r2.bucket}${object && `/${object}`}`,
+    accessKeyId: r2.accessKeyId,
+    secretAccessKey: r2.secretAccessKey,
+    region: 'auto',
+    expires: 60,
+    now: now(),
+    query,
+  });
+  return fetchImpl(url, { method, signal: AbortSignal.timeout(10_000) });
+}
+
+/** R2's list of a person's folder, a thousand files at a time. */
+async function* pages(userId: string, list: (query: Record<string, string>) => Promise<Response>): AsyncGenerator<string> {
+  let more = '';
+  do {
+    const res = await list({ 'list-type': '2', prefix: `${userId}/`, ...(more ? { 'continuation-token': more } : {}) });
+    if (!res.ok) throw new Error(`R2 list ${res.status}`);
+    const xml = await res.text();
+    yield xml;
+    more = (/<NextContinuationToken>([^<]+)</.exec(xml)?.[1] ?? '').replace(/&amp;/g, '&');
+  } while (more);
+}
+
 /** What a person's folder holds, added up from R2's own list. Supabase's bucket has a policy for this
     (migration 0013); R2 takes whatever a link allows, and past 10 GB it is paid for. */
 export function measureR2(r2: R2Config, now: () => Date = () => new Date(), fetchImpl: typeof fetch = fetch): Measure {
   return async (userId) => {
     let used = 0;
-    let more = '';
-    do {
-      const res = await fetchImpl(
-        presign({
-          method: 'GET',
-          host: `${r2.accountId}.r2.cloudflarestorage.com`,
-          path: `/${r2.bucket}`,
-          accessKeyId: r2.accessKeyId,
-          secretAccessKey: r2.secretAccessKey,
-          region: 'auto',
-          expires: 60,
-          now: now(),
-          query: { 'list-type': '2', prefix: `${userId}/`, ...(more ? { 'continuation-token': more } : {}) },
-        }),
-        { signal: AbortSignal.timeout(10_000) },
-      );
-      if (!res.ok) throw new Error(`R2 list ${res.status}`);
-      const xml = await res.text();
+    for await (const xml of pages(userId, (q) => ask(r2, now, fetchImpl, 'GET', '', q)))
       for (const m of xml.matchAll(/<Size>(\d+)<\/Size>/g)) used += Number(m[1]);
-      more = (/<NextContinuationToken>([^<]+)</.exec(xml)?.[1] ?? '').replace(/&amp;/g, '&');
-    } while (more);
     return used;
   };
+}
+
+/** Deletes every file of a person's, for "start over". Throws when one is left, so nobody is told
+    that everything is gone while their files are still there. */
+export async function emptyR2Folder(r2: R2Config, userId: string, now: () => Date = () => new Date(), fetchImpl: typeof fetch = fetch): Promise<number> {
+  // An empty id would name the bucket's root, and this deletes.
+  if (!/^[\w-]{8,64}$/.test(userId)) throw new Error('not a user id');
+  const names: string[] = [];
+  for await (const xml of pages(userId, (q) => ask(r2, now, fetchImpl, 'GET', '', q)))
+    for (const m of xml.matchAll(/<Key>([^<]+)<\/Key>/g)) if (m[1]!.startsWith(`${userId}/`)) names.push(m[1]!);
+  let next = 0;
+  let left = 0;
+  await Promise.all(
+    Array.from({ length: Math.min(8, names.length) }, async () => {
+      while (next < names.length) {
+        const res = await ask(r2, now, fetchImpl, 'DELETE', names[next++]!).catch(() => null);
+        if (!res?.ok && res?.status !== 404) left++;
+      }
+    }),
+  );
+  if (left) throw new Error(`R2 kept ${left} of ${names.length}`);
+  return names.length;
 }
 
 const FILE_ID = /^[a-z]{2,8}_[0-9a-z-]{1,80}$/i;

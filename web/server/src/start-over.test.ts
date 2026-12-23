@@ -27,12 +27,25 @@ vi.mock('./auth.js', () => ({
   watchSessions: () => undefined,
 }));
 
+let emptied: string[] = [];
+let filesStay = false;
+vi.mock('./r2.js', async (real) => ({
+  ...(await real<typeof import('./r2.js')>()),
+  r2FromEnv: () => ({ accountId: 'a', accessKeyId: 'k', secretAccessKey: 's', bucket: 'b' }),
+  emptyR2Folder: async (_: unknown, userId: string) => {
+    if (filesStay) throw new Error('R2 kept 1 of 1');
+    emptied.push(userId);
+  },
+}));
+
 const { registerRoutes } = await import('./routes.js');
 let app: FastifyInstance;
 
 beforeEach(() => {
   cleared = [];
   failing = {};
+  emptied = [];
+  filesStay = false;
   app = Fastify();
   registerRoutes(app, { sync: { schedule: () => undefined, flush: async () => undefined } } as never);
 });
@@ -57,6 +70,17 @@ describe('start over', () => {
     expect(cleared).not.toContain('vault');
     failing = {};
     expect((await startOver()).statusCode).toBe(200);
+    expect(cleared.at(-1)).toBe('vault');
+  });
+
+  it('deletes the attachments too, and keeps the vault while one is left', async () => {
+    filesStay = true;
+    expect((await startOver()).statusCode).toBe(500);
+    expect(cleared).toContain('records');
+    expect(cleared).not.toContain('vault');
+    filesStay = false;
+    expect((await startOver()).statusCode).toBe(200);
+    expect(emptied).toEqual(['u1']);
     expect(cleared.at(-1)).toBe('vault');
   });
 
