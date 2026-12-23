@@ -275,6 +275,9 @@ const useAskStyles = makeStyles({
     flex: 1,
     minWidth: 0,
     resize: 'none',
+    // As tall as the answer: a long one was written through a single line.
+    fieldSizing: 'content',
+    maxHeight: '160px',
     font: 'inherit',
     fontSize: tokens.fontSizeBase300,
     lineHeight: tokens.lineHeightBase300,

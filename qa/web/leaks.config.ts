@@ -4,6 +4,7 @@ import { defineConfig } from '@playwright/test';
  * motion-kit.spec.ts: the motion kit draws whatever a model gives it.
  * `npx playwright test -c leaks.config.ts` */
 export default defineConfig({
+  globalSetup: './rig/fresh.ts',
   testDir: '.',
   testMatch: ['leaks.spec.ts', 'motion-kit.spec.ts'],
   outputDir: './out/leaks',

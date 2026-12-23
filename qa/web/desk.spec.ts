@@ -55,6 +55,23 @@ test('chat features on the desktop service', async ({ page: p }) => {
   await box(p).fill('');
 });
 
+test('the box of a Code session is as tall as its words, and back again', async ({ page: p }) => {
+  await open(p);
+  await PLACES.code!(p);
+  const words = box(p);
+  const tall = async () => { await p.waitForTimeout(400); return words.evaluate((e) => e.getBoundingClientRect().height); };
+  const empty = await tall();
+  await words.fill('One paragraph with no line break in it, as people write them. '.repeat(8));
+  const full = await tall();
+  expect(full).toBeGreaterThan(empty + 20);
+  expect(await words.evaluate((e) => e.scrollHeight - e.clientHeight)).toBeLessThanOrEqual(1);
+  await snap(p, 'code-long');
+  await words.fill('line\n'.repeat(60));
+  expect(await tall()).toBeLessThanOrEqual(242);
+  await words.fill('');
+  expect(await tall()).toBe(empty);
+});
+
 test('every screen opens, and nothing breaks', async ({ page: p }) => {
   await open(p);
   errors.length = 0;

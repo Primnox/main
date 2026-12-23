@@ -38,6 +38,7 @@ type User = {
   completions: { model: string; messages: { role: string; content: unknown }[]; provider?: unknown; at: number; aborted: boolean }[];
   hits: Record<string, number>;
   telemetry: unknown[];
+  signedOut?: string[];
   tokensRevoked: boolean;
   usage: Record<string, unknown> | null;
   /** What the model should be told instead of exactly this message, so a picture shows plain words. */
@@ -293,12 +294,36 @@ async function render(p: string, url: URL, req: http.IncomingMessage, res: http.
     case 'POST /beta/notice':
       u.noticed = true;
       return json(res, 200, { ok: true });
+    // This browser, a PC and a phone (web/server/src/devices.ts).
+    case 'GET /account/devices':
+      return json(res, 200, { devices: devicesOf(u) });
+    case 'POST /account/devices/sign-out-others': {
+      const others = devicesOf(u).filter((d) => !d.this_device);
+      u.signedOut = [...(u.signedOut ?? []), ...others.map((d) => d.id)];
+      return json(res, 200, { signed_out: others.length });
+    }
     case 'POST /telemetry/turn':
       u.telemetry.push(b);
       return json(res, 200, { ok: true });
   }
+  const device = /^DELETE \/account\/devices\/([\w-]+)$/.exec(`${req.method} ${p}`)?.[1];
+  if (device) {
+    if (!devicesOf(u).some((d) => d.id === device)) return json(res, 404, { error: 'That device is already signed out.' });
+    if (device === 'this') return json(res, 409, { error: 'That’s the device you’re using. Use Sign out to sign it out.' });
+    u.signedOut = [...(u.signedOut ?? []), device];
+    return json(res, 200, { ok: true });
+  }
   json(res, 404, { error: 'not found' });
 }
+
+const devicesOf = (u: { signedOut?: string[] }) => {
+  const ago = (hours: number) => new Date(Date.now() - hours * 3_600_000).toISOString();
+  return [
+    { id: 'this', kind: 'browser', name: 'Chrome on Linux', signed_in_at: ago(1), last_used_at: ago(0), this_device: true },
+    { id: 'pc', kind: 'desktop', name: 'Primnox on Studio PC', signed_in_at: ago(200), last_used_at: ago(3), this_device: false },
+    { id: 'phone', kind: 'browser', name: 'Chrome on Android', signed_in_at: ago(900), last_used_at: ago(150), this_device: false },
+  ].filter((d) => !u.signedOut?.includes(d.id));
+};
 
 // ── controls ─────────────────────────────────────────────────────────────
 

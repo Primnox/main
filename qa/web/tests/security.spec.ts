@@ -70,7 +70,7 @@ test('SES-001 after signing out, nothing is readable, also with Back or a reload
   await app.ask('LYCHEE private');
   await app.saved();
   await app.settings('Account');
-  await app.page.getByRole('button', { name: 'Sign out' }).click();
+  await app.page.getByRole('button', { name: 'Sign out', exact: true }).click();
   const sure = app.page.getByRole('dialog').getByRole('button', { name: /sign out/i });
   if (await sure.isVisible({ timeout: 1500 }).catch(() => false)) await sure.click();
   await expect(emailBox(app.page)).toBeVisible();
@@ -101,7 +101,7 @@ test('SES-002 signing out in one tab closes the other', sev('S1'), async ({ app,
   await b.page.goto('/');
   await b.ready();
   await app.settings('Account');
-  await app.page.getByRole('button', { name: 'Sign out' }).click();
+  await app.page.getByRole('button', { name: 'Sign out', exact: true }).click();
   const sure = app.page.getByRole('dialog').getByRole('button', { name: /sign out/i });
   if (await sure.isVisible({ timeout: 1500 }).catch(() => false)) await sure.click();
   await expect(emailBox(app.page)).toBeVisible();
@@ -114,7 +114,7 @@ test('SES-003 a second person on the same browser sees none of the first one’s
   await app.page.waitForTimeout(1000);
   await app.saved();
   await app.settings('Account');
-  await app.page.getByRole('button', { name: 'Sign out' }).click();
+  await app.page.getByRole('button', { name: 'Sign out', exact: true }).click();
   const sure = app.page.getByRole('dialog').getByRole('button', { name: /sign out/i });
   if (await sure.isVisible({ timeout: 1500 }).catch(() => false)) await sure.click();
   await expect(emailBox(app.page)).toBeVisible();

@@ -218,6 +218,22 @@ test('SET-002 every settings tab opens without an error', sev('S2'), async ({ ap
   expect(app.errors.filter((e) => e.startsWith('pageerror'))).toEqual([]);
 });
 
+test('SET-010 other devices are listed and signed out, one or all', sev('S1'), async ({ app }) => {
+  const { page } = app; // the signed-in one; the `page` fixture is a blank tab
+  await app.settings('Account');
+  const list = page.getByRole('list', { name: 'Signed-in devices' });
+  await expect(list.getByRole('listitem')).toHaveCount(3);
+  await expect(list.getByRole('listitem').filter({ hasText: 'This device' }).getByRole('button')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Sign out Chrome on Android' }).click();
+  await expect(page.getByText('Chrome on Android is signed out.', { exact: false })).toBeVisible();
+  await expect(list.getByRole('listitem')).toHaveCount(2);
+  await page.getByRole('button', { name: 'Sign out everywhere else' }).click();
+  await page.getByRole('button', { name: 'Sign them out' }).click();
+  await expect(page.getByText('One other device is signed out.')).toBeVisible();
+  await expect(list.getByRole('listitem')).toHaveCount(1);
+  await expect(page.getByRole('button', { name: 'Sign out everywhere else' })).toHaveCount(0);
+});
+
 test('SET-003 every sidebar screen and menu opens without an error', sev('S2'), async ({ app }) => {
   await app.ask('for the menus');
   const bad: string[] = [];

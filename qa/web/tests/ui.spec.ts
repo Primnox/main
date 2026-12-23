@@ -294,3 +294,42 @@ test('UI-004 every setting the search offers is there when you open it', sev('S2
   }
   expect(nowhere).toEqual([]);
 });
+
+test('UI-030 the message box goes back to one line when it is emptied, however that happens @phone', sev('S2'), async ({ app }) => {
+  await app.ask('hello');
+  const box = app.composer;
+  const tall = () => box.evaluate((e) => e.getBoundingClientRect().height);
+  const settled = async () => { await app.page.waitForTimeout(400); return tall(); };
+  const one = await settled();
+  const long = 'A message long enough to wrap onto a second line, a third and even a fourth on a phone. '.repeat(3);
+  await box.fill(long);
+  expect(await settled()).toBeGreaterThan(one + 20);
+  await box.fill('');
+  expect(await settled()).toBe(one);
+  await box.fill(long);
+  await settled();
+  await box.fill('one line');
+  expect(await settled()).toBe(one);
+  await box.fill(long);
+  await box.press('Enter');
+  expect(await settled()).toBe(one);
+});
+
+test('UI-031 a long message is changed in a box that shows it @phone', sev('S2'), async ({ app }) => {
+  const { page } = app; // the signed-in one; the `page` fixture is a blank tab
+  const long = Array.from({ length: 9 }, (_, i) => `Line ${i + 1} of what I asked.`).join('\n');
+  await app.ask('first');
+  await app.ask(long);
+  await page.getByText('Line 3 of what I asked').last().hover();
+  await page.getByRole('button', { name: 'Edit and ask again' }).click();
+  const box = page.getByRole('textbox', { name: 'Edit your message' });
+  await expect(box).toHaveValue(long);
+  expect(await box.evaluate((e) => e.scrollHeight - e.clientHeight)).toBeLessThanOrEqual(1);
+  await box.fill('short');
+  expect(await box.evaluate((e) => e.getBoundingClientRect().height)).toBeLessThan(110);
+  // Half the screen at most, and then it scrolls.
+  await box.fill('line\n'.repeat(200));
+  const [tall, half] = await box.evaluate((e) => [e.getBoundingClientRect().height, innerHeight / 2]);
+  expect(tall).toBeLessThanOrEqual(half + 1);
+  await expect(page.getByRole('button', { name: 'Cancel' })).toBeInViewport();
+});

@@ -297,7 +297,10 @@ const useStyles = makeStyles({
     // The lilac wash is .pnx-you's (fluid-surfaces.css).
     backgroundColor: tokens.colorNeutralBackground1,
   },
-  editBox: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXS, width: '100%' },
+  editBox: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXS, width: '100%',
+    // As tall as the message: a long one was changed through three lines of it.
+    '& .fui-Textarea': { maxHeight: 'none' },
+    '& textarea': { fieldSizing: 'content', minHeight: '76px', maxHeight: '50vh' } },
   editActions: { display: 'flex', justifyContent: 'flex-end', gap: tokens.spacingHorizontalXS },
   userText: { display: 'block', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', color: tokens.colorNeutralForeground1 },
   // Who said what, for a screen reader: there are no visible names any more.

@@ -6,7 +6,7 @@ account, no cost, nothing leaves this computer.
 
 ```bash
 npm install && npx playwright install chromium firefox webkit
-npm run build:app          # builds frontend/ pointed at the rig; again after each change
+npm run build:app          # builds frontend/ pointed at the rig (a run does it again when the app changed since)
 npx playwright test        # everything; --project=chromium -g "NET-" for a part
 node report.mjs out/report.html out/results.json
 ```

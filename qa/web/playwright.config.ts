@@ -2,6 +2,7 @@ import { defineConfig, devices } from '@playwright/test';
 
 const url = 'http://localhost:5480';
 export default defineConfig({
+  globalSetup: './rig/fresh.ts',
   testDir: './tests',
   outputDir: './out/evidence',
   timeout: 60_000,

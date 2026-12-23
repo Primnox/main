@@ -6,6 +6,9 @@
   "Nothing remembered yet", Notes "Nothing written yet", Help "No guides were found", your providers loaded for ever and
   others showed "Failed to fetch". Each now says it couldn't load and offers Try again. Your instructions for every chat
   stay closed until they have been read: the box opened empty, and saving in it would have replaced them.
+- **The message box goes back to its size.** After one long message it stayed as tall as that one, sent or cleared; on a
+  phone it covered a quarter of the screen. In a Code session it now grows with a long paragraph too, not only with
+  line breaks. Changing a message you sent, or answering a question in your own words, shows all of it as well.
 - **Web answers come back sooner.** When a reply asks for several pages or searches at once they are now read at the same
   time, up to five together, where each used to wait for the one before.
 - **Remote control says when a PC has too many browsers open on it.** The one too many got no answer and waited out its

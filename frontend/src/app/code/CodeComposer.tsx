@@ -16,6 +16,8 @@ import {
 } from '@fluentui/react-components';
 import { GooSpinner, PnxArrowUp20, PnxAttach20, PnxChevronDown12, PnxDismiss12, PnxDocument16, PnxDocumentEdit16, PnxMemory16, PnxPlay16, PnxShieldKey16, PnxStopFilled20, PnxTaskList16 } from '@primnox/ui';
 import { api, type CodeEffort, type CodeMode } from '../../lib/crs';
+import { useAutoGrow } from '../../lib/useAutoGrow';
+import { useElementWidth } from '../useWidth';
 import { expandCommand } from './customCommands';
 import { codeError } from './errors';
 
@@ -413,6 +415,10 @@ export function CodeComposer({
 }) {
   const s = useStyles();
   const ref = useRef<HTMLTextAreaElement>(null);
+  /* As tall as its text. It counted line breaks, so a paragraph typed without one was
+     edited through two lines however long it got. */
+  const width = useElementWidth(ref);
+  useAutoGrow(ref, [value, width, rows]);
   const lastEsc = useRef(0);
   /* The project's own commands, after the built-in ones (which win a name). */
   const [projectCommands, setProjectCommands] = useState<SlashCommand[]>([]);
@@ -749,7 +755,7 @@ export function CodeComposer({
           className={s.textarea}
           appearance="filled-lighter"
           resize="none"
-          rows={Math.min(8, Math.max(rows, value.split('\n').length))}
+          rows={rows}
           value={value}
           placeholder={placeholder}
           aria-label="Message"
