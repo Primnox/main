@@ -286,6 +286,29 @@ describe('the Study screen', () => {
     expect(screen.queryByRole('region', { name: /a simulation/ })).toBeNull();
   });
 
+  it('an older lesson that asks nothing gets questions when it is opened, while it can be read', async () => {
+    const plain = make('ls_old', 'Photosynthesis');
+    const lesson = plain.lesson as NonNullable<LessonDetail['lesson']>;
+    const none = { ...lesson, engine: null, beats: lesson.beats.map((b) => ({ ...b, beat: { ...b.beat, predict: null } })) };
+    const ask = { question: 'What gas leaves the leaf?', answer: 1, choices: ['Nitrogen', 'Oxygen', 'Hydrogen'].map((text) => ({ text, expect: null })) };
+    lessons = [{ ...plain, lesson: none, questions: 'wanted' }];
+    let polls = 0;
+    hook = (_m, p) => {
+      if (p.endsWith('/continue')) return ok(lessons[0] = { ...lessons[0], questions: 'writing' });
+      if (p === '/lessons/ls_old' && lessons[0].questions === 'writing' && ++polls > 1) {
+        lessons[0] = { ...lessons[0], questions: null, updated_at: 9, lesson: { ...none, beats: none.beats.map((b, i) => (i === 0 ? { ...b, beat: { ...b.beat, predict: ask } } : b)) } };
+      }
+      return undefined;
+    };
+    show();
+    await openFromHome('Photosynthesis');
+    expect(await screen.findByRole('button', { name: /^Next step/ })).toBeTruthy(); // there to read meanwhile
+    expect(await screen.findByText('What gas leaves the leaf?', {}, { timeout: 8000 })).toBeTruthy();
+    expect(calls.filter((c) => c.path.endsWith('/continue')).map((c) => c.body)).toEqual([{ auto: true }]);
+    fireEvent.click(screen.getByRole('button', { name: /Oxygen/ }));
+    await waitFor(() => expect(calls.find((c) => c.path === '/lessons/ls_old/predict')?.body).toMatchObject({ step: 0, choice: 1 }));
+  }, 15000);
+
   it('a finished lesson goes on to what its course has next, and a topic of the map is written for that course', async () => {
     const last = sampleAvlLesson.beats.length - 1;
     lessons = [make('ls_a', 'AVL trees', { course_id: 'crs_1', current_step: last, attempts: [{ step: 3, choice: 0, correct: true }] })];

@@ -18,6 +18,12 @@ Sorting, searching, stacks, queues and lists, binary search trees and their rota
 
 Go forward and back through the steps (the `←` and `→` keys work too), answer the questions along the way, and ask about what you see. Lessons are written in the language you ask in, and wait for you under **Library › Lessons**.
 
+### Questions along the way
+
+At a few steps the lesson stops and asks what comes next, before it shows you. Pick an answer, or skip it. Trying first, even wrongly, helps you remember.
+
+Where Primnox can work out the drawing, it works out the answer too. Elsewhere, as in biology or history, your model writes the questions once the lesson is done. You can already read while it does. Primnox drops any whose answer isn't in the next step's own words, and any the model answers differently when asked again. Change how many under **Settings › Tuning** (*drawing.questions*).
+
 ### Ask out loud
 
 Press the microphone beside **Send** and ask. It ends by itself when you stop speaking, and your question is answered. Press it again to finish sooner, or <kbd>Esc</kbd> to drop it. If Primnox isn't sure of a word, it leaves the question in the box for you to check first.

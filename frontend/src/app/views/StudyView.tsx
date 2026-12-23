@@ -334,22 +334,25 @@ export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito =
     return () => { live = false; };
   }, [screen, contId, detail?.id]);
 
-  /* While the model writes, poll; each saved beat joins the card. */
+  /* While the model writes, poll; each saved beat joins the card, and so do
+     the questions it writes once the steps are done. */
+  const beingWritten = detail?.status === 'generating' || detail?.questions === 'writing';
   useEffect(() => {
-    if (!detail || detail.status !== 'generating') return;
+    if (!detail || !beingWritten) return;
     const id = detail.id;
     const timer = window.setInterval(async () => {
       try {
         const next = await api.lesson(id);
         // An answer that lands after another lesson was opened is not that lesson's.
-        setDetail((prev) => (prev?.id !== id || prev.updated_at === next.updated_at ? prev : refreshed(prev, next)));
-        if (next.status !== 'generating') void refresh();
+        setDetail((prev) => (prev?.id !== id || (prev.updated_at === next.updated_at && prev.questions === next.questions)
+          ? prev : refreshed(prev, next)));
+        if (next.status !== 'generating' && next.questions !== 'writing') void refresh();
       } catch {
         // A missed poll is retried on the next tick.
       }
     }, POLL_MS);
     return () => window.clearInterval(timer);
-  }, [detail?.id, detail?.status, refresh]);
+  }, [detail?.id, beingWritten, refresh]);
 
   /* While a lesson is written, say how long it has taken: a minute of
      silence reads as broken. */
@@ -677,7 +680,8 @@ export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito =
   // Opening it is enough, when the backend says it is worth asking again. Once
   // for each time it was cut short: a step taken in it doesn't ask twice.
   const wentOn = useRef('');
-  const cutShort = screen === 'lesson' && !starting && detail?.unwritten?.auto ? `${detail.id}:${detail.reason}` : '';
+  const cutShort = screen === 'lesson' && !starting && detail && (detail.unwritten?.auto || detail.questions === 'wanted')
+    ? `${detail.id}:${detail.reason}` : '';
   useEffect(() => {
     if (!cutShort) { wentOn.current = ''; return; }
     if (wentOn.current === cutShort) return;

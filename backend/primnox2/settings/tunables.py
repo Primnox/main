@@ -486,6 +486,10 @@ REGISTRY: dict[str, Tunable] = {t.key: t for t in [
        "Pages of a course's material a lesson started in it is given to quote.",
        "Every planning call carries them, so more pages make each step slower "
        "to write on a local model; fewer leave a lesson little to cite."),
+    _t("drawing.questions", 3, int, 0, 6,
+       "Questions the model writes into a lesson Primnox can't compute, such as one on photosynthesis.",
+       "Two more model calls when the lesson's steps are done: one writes them, one answers them blind so "
+       "that a doubtful question is dropped. More make you think more often; zero leaves them out."),
     _t("drawing.story_max_words", 70, int, 25, 160,
        "Longest scene when a lesson is told as a story.",
        "There is a scene for each step, all written in one call, so longer scenes make the whole "

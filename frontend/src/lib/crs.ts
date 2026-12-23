@@ -2470,6 +2470,8 @@ export type LessonDetail = LessonSummary & {
       at all (the rest have Primnox's own wording), and whether to go on with it
       by itself when the lesson is opened. Null when it is all written. */
   unwritten?: { steps: number; missing: number; auto: boolean } | null;
+  /** Questions the model writes into a lesson no engine computes: being written now, or worth asking for. */
+  questions?: 'writing' | 'wanted' | null;
   /** The engine Simulate can run for this lesson, or null. */
   simulate?: SimulateEngine | null;
 };

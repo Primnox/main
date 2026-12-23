@@ -27,7 +27,7 @@ from datetime import date, datetime, timedelta
 
 from ..ids import new_id
 from ..storage import db
-from . import courses, engines, practice, recall, schedule, service
+from . import checks, courses, engines, practice, recall, schedule, service
 
 log = logging.getLogger(__name__)
 
@@ -123,7 +123,9 @@ def _predictions(lesson: dict, skills: list[str]) -> list[int]:
     for beat, nxt in zip(beats, beats[1:]):
         ask = beat["beat"].get("predict")
         kind = ((ask or {}).get("choices") or [{}])[0].get("expect") or {}
-        if ask and beat.get("frames") and nxt.get("frames") and kind.get("kind") not in covered:
+        # One the model wrote is about what the lesson says, and so are the
+        # questions written for Review: asking both is asking twice.
+        if ask and not checks.is_ours(ask) and beat.get("frames") and nxt.get("frames") and kind.get("kind") not in covered:
             out.append(beat["index"])
     return out
 

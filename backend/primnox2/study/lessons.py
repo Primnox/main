@@ -27,7 +27,7 @@ from ..ids import new_id
 from ..storage import db
 from ..cognition import drift
 from ..models import oneshot, spend
-from . import ask as asking, course_map, courses, engines, generate, material, service, simulate, skeleton, validate
+from . import ask as asking, checks, course_map, courses, engines, generate, material, service, simulate, skeleton, validate
 from .plan_schema import LEVELS, SCHEMA_VERSION
 
 log = logging.getLogger(__name__)
@@ -265,8 +265,9 @@ def get(lesson_id: str) -> dict | None:
         "SELECT * FROM study_branches WHERE lesson_id = ? AND deleted_at IS NULL ORDER BY created_at",
         (lesson_id,)).fetchall()
     return {**_summary(row, _first_answers().get(lesson_id), courses.course_ids().get(lesson_id)),
-            "lesson": {k: v for k, v in lesson.items() if k not in ("rest", "left")} if lesson else None,
+            "lesson": {k: v for k, v in lesson.items() if k not in ("rest", "left", "asked")} if lesson else None,
             "unwritten": _to_finish(row, lesson),
+            "questions": _questions(row, lesson),
             "attempts": [{"step": a["step"], "choice": a["choice"], "correct": bool(a["correct"]),
                           "created_at": a["created_at"], "memory_entry_id": a["memory_entry_id"]}
                          for a in attempts],
@@ -413,10 +414,36 @@ def _generate(lesson_id: str, topic: str, depth: str, call, brief: str | None = 
                    "material": sources}
     _write(lesson_id, topic, depth, saved,
            lambda **kw: service.build_plan(topic, level=depth, sources=sources or None, brief=brief,
-                                           call=call, **kw))
+                                           call=call, **kw), call)
 
 
-def _write(lesson_id: str, topic: str, depth: str, saved: dict, run) -> None:
+def _wants_questions(row, lesson: dict | None) -> bool:
+    """Whether a lesson is written, asks nothing, and could: Primnox has no
+    engine for it and the model was never asked for questions. Lessons from
+    before it was asked are these too."""
+    from ..settings import tunables
+    return (bool(lesson) and not lesson.get("engine") and "asked" not in lesson and row["status"] == "ready"
+            and len(lesson["beats"]) >= 3 and int(tunables.get("drawing.questions")) > 0)
+
+
+def _add_questions(lesson_id: str, call=None) -> None:
+    """Have the model write the questions a finished lesson stops at. The
+    lesson is already there to use, and stays as it is if this fails."""
+    from ..settings import tunables
+    row = _row(lesson_id)
+    lesson = json.loads(row["lesson_json"]) if row is not None and row["lesson_json"] else None
+    if row is None or not _wants_questions(row, lesson):
+        return
+    try:
+        asks = checks.write(row["title"], lesson, limit=int(tunables.get("drawing.questions")), call=call,
+                            timeout_s=float(tunables.get("drawing.call_timeout_s")))
+        if asks is not None:
+            _update(lesson_id, lesson_json=json.dumps({**checks.put(lesson, asks), "asked": True}))
+    except Exception:
+        log.exception("couldn't add questions to lesson %s", lesson_id)
+
+
+def _write(lesson_id: str, topic: str, depth: str, saved: dict, run, call=None) -> None:
     """Run the model over a lesson, saving each beat as it arrives. What is
     still to come is saved with them (`rest`, the beats as Primnox computed
     them; `left`, the ones whose words are still Primnox's), so a lesson cut
@@ -457,10 +484,15 @@ def _write(lesson_id: str, topic: str, depth: str, saved: dict, run) -> None:
                 reason = (f"{len(left)} of {total} steps use simpler wording from Primnox, because "
                           f"the model's own didn't pass its accuracy checks.")
             sources = saved["material"]
+            whole = {**checks.put(service.assemble(out["plan"], sources or None), checks.kept(saved)),
+                     "material": sources, "left": left, "rest": []}
+            if "asked" in saved:
+                whole["asked"] = True
             _update(lesson_id, title=out["plan"]["title"][:120],
                     status=_OUTCOME_STATUS[out["outcome"]], reason=reason,
-                    lesson_json=json.dumps({**service.assemble(out["plan"], sources or None),
-                                            "material": sources, "left": left, "rest": []}))
+                    lesson_json=json.dumps(whole))
+            if not out["unanswered"]:
+                _add_questions(lesson_id, call)
             return
         key = match_built_in(topic)
         # No model to call is a setting to change, said on its own; a local
@@ -505,7 +537,7 @@ def _unwritten(row, lesson: dict | None) -> tuple[dict, dict[int, str]] | None:
     rest, left = lesson.get("rest"), lesson.get("left")
     if rest is None and left is None:
         rest, left = _worked_out(row, lesson, beats) if row["reason"] else ([], {})
-    whole = [b["beat"] for b in beats] + list(rest or [])
+    whole = [checks.without(b["beat"]) for b in beats] + list(rest or [])
     todo = {int(k): why for k, why in (left or {}).items()}
     todo |= {i: generate.SILENT for i in range(len(beats), len(whole))}
     if not todo:
@@ -559,6 +591,16 @@ def _to_finish(row, lesson: dict | None) -> dict | None:
     return {"steps": steps, "missing": missing, "auto": waiting}
 
 
+def _questions(row, lesson: dict | None) -> str | None:
+    """`writing` while the model writes the questions of a lesson that can
+    already be read, `wanted` where the screen should ask for them."""
+    if not _wants_questions(row, lesson):
+        return None
+    if row["id"] in _running:
+        return "writing"
+    return "wanted" if service.now_ms() - _asked_at.get(row["id"], 0) >= RETRY_MS else None
+
+
 def resume(lesson_id: str, *, auto: bool = False, background: bool = True, call=None) -> dict | None:
     """Have the model write what a lesson is still missing. `auto` is the
     screen going on by itself: only where the model was never heard from, and
@@ -579,16 +621,29 @@ def resume(lesson_id: str, *, auto: bool = False, background: bool = True, call=
         if todo is not None and (todo["auto"] or not auto):
             work = _what_is_left(row, lesson, auto, call)
             _update(lesson_id, status="generating", reason=None)
-            if background:
-                threading.Thread(target=work, name=f"primnox2-lesson-{lesson_id}", daemon=True).start()
-                handed_over = True
-            else:
-                work()
+        elif row is not None and todo is None and _questions(row, lesson):
+            work = partial(_only_questions, lesson_id, call)
+        else:
+            work = None
+        if work is not None and background:
+            threading.Thread(target=work, name=f"primnox2-lesson-{lesson_id}", daemon=True).start()
+            handed_over = True
+        elif work is not None:
+            work()
     finally:
         if not handed_over:
             with _running_lock:
                 _running.pop(lesson_id, None)
     return get(lesson_id)
+
+
+def _only_questions(lesson_id: str, call) -> None:
+    try:
+        _add_questions(lesson_id, call)
+    finally:
+        _asked_at[lesson_id] = service.now_ms()
+        with _running_lock:
+            _running.pop(lesson_id, None)
 
 
 def _what_is_left(row, lesson: dict | None, auto: bool, call) -> Callable[[], None]:
@@ -605,7 +660,8 @@ def _what_is_left(row, lesson: dict | None, auto: bool, call) -> Callable[[], No
              "left": {str(i): why for i, why in todo.items() if i < here}}
     return partial(_write, lesson_id, topic, depth, saved,
                    partial(service.continue_plan, topic, plan, only, level=plan["level"], brief=brief,
-                           sources=saved["material"] or None, call=call))
+                           sources=saved["material"] or None, call=call),
+                   call)
 
 
 def _brief(lesson_id: str, course_id: str | None) -> str | None:

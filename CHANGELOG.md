@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Every lesson makes you think.** Lessons that Primnox can compute stop to ask what happens next; the rest (biology,
+  chemistry, history) only talked. Now the model writes a few questions for those too, each just before the step that
+  answers it. A question is used only if its answer is in that step's own words, nothing before gave it away, and the model
+  picks the same answer when asked again without being told it. Older lessons get theirs the next time you open them.
 - **A course lays itself out.** Add a textbook, slides or notes to a Study course and Primnox turns them into a map: every
   topic in order, chapter by chapter, with its pages and what's up next. Before, you had to think of each lesson yourself.
   Start one and it is written from exactly those pages; finish it and the next is offered. With an exam date it says how
