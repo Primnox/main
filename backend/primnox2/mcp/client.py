@@ -147,7 +147,8 @@ class StdioClient(_Base):
             raise McpError(f"could not start {command}: {exc}") from exc
         self._write_lock = threading.Lock()
         threading.Thread(target=self._read_out, name=f"mcp-{name}-out", daemon=True).start()
-        threading.Thread(target=self._read_err, name=f"mcp-{name}-err", daemon=True).start()
+        self._errors = threading.Thread(target=self._read_err, name=f"mcp-{name}-err", daemon=True)
+        self._errors.start()
 
     @property
     def alive(self) -> bool:
@@ -163,6 +164,13 @@ class StdioClient(_Base):
                 raise McpError(f"{self.name} has stopped ({self._why()})") from exc
 
     def _why(self) -> str:
+        # Its last words may still be on their way: the end of its output is seen first when the
+        # machine is busy, and "has stopped (exit 3)" said nothing of the config it couldn't find.
+        try:
+            self.proc.wait(timeout=0.5)
+            self._errors.join(timeout=1.0)
+        except subprocess.TimeoutExpired:
+            pass                    # it still runs, and only doesn't answer
         last = [l for l in self.stderr_tail if l.strip()]
         code = self.proc.poll()
         return (f"exit {code}" if code is not None else "not answering") + (f": {last[-1][:300]}" if last else "")

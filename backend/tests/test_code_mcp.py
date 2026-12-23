@@ -183,6 +183,15 @@ def test_a_server_that_crashes_says_why(tmp_path):
     assert srv.state == "failed" and "cannot find config" in srv.error
 
 
+def test_it_says_why_also_when_its_last_words_come_late(tmp_path, monkeypatch):
+    owner = next(c for c in vars(mcp_client).values() if isinstance(c, type) and "_read_err" in vars(c))
+    read = owner._read_err
+    monkeypatch.setattr(owner, "_read_err", lambda self: (time.sleep(0.3), read(self))[1])
+    mcp._user_file().write_text(json.dumps({"mcpServers": {"bad": _fake("crash")}}))
+    [srv] = mcp.ensure(tmp_path)
+    assert "cannot find config" in srv.error
+
+
 def test_a_missing_program_says_so(tmp_path):
     mcp._user_file().write_text(json.dumps({"mcpServers": {"bad": {"command": "no-such-program-xyz"}}}))
     [srv] = mcp.ensure(tmp_path)
