@@ -34,7 +34,9 @@ youtube-transcript-api
 # Privacy Mirror (privacy/mirror.py) — regex fallback needs nothing extra;
 # the DeBERTa PII model needs the rest of this block.
 torch
-transformers>=4.40.0
+# 5.25: the last known way to make it run a stranger's code was closed there (GHSA-p9cj-vqc4-6qf6). The Mirror
+# loads one pinned model and serves nobody, so none of them reached it.
+transformers>=5.25.0
 sentencepiece
 numpy
 

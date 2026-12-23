@@ -34,4 +34,9 @@ settings on the GPU).
 
 ## Outside the code
 
+- **Tauri 2.11 → 2.13 with updater 2.14.1**, on a Windows machine. GitHub reports a critical hole in `zip` 4.6.1
+  (GHSA-m665-v7pm-7grj), which only the updater uses. It can't be reached from outside: `download` checks our signature
+  before the file is opened, the file stays in memory until it is installed, and the installer is an `.exe`, not a zip. The
+  new version also changes `wry`, `windows` and `webview2-com`, so windows, the native browser and an update need a try
+  by hand first. `glib` 0.18.5 (moderate, Linux only) comes with GTK 3 and has no newer version there. Checked 2026-12-23.
 - Installer size: ONNX models and download on first launch, waiting on the AWS servers.
