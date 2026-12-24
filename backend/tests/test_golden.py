@@ -22,7 +22,7 @@ import re
 from pathlib import Path
 
 import pytest
-from conftest import run_turn, wait_for_turn
+from conftest import run_turn, wait_for_turn, wait_until
 
 from primnox2.assets import service as assets
 from primnox2.chat import turns
@@ -46,6 +46,8 @@ def collapse(kinds: list[str]) -> list[str]:
 
 
 def signature(turn_id: str, conversation_id: str, events) -> dict:
+    # The reply is complete a moment before its job is, and on a busy PC the last event wasn't there yet.
+    wait_until(lambda: any(k in ("job.completed", "job.failed", "job.cancelled") for k in events.kinds(turn_id)), what="the end of the job")
     history = [t for t in turns.get_history(conversation_id) if t["turn_id"] == turn_id]
     assistant = history[0]["assistant_message"] if history else None
     return {
