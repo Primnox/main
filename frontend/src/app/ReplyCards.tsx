@@ -1,6 +1,7 @@
 /* Draws the cards a reply brings (cards.ts). Tiles off the desk: solid colour, ink, one drawing. A theme gives one the
  * shape of what it is (a ticket, a receipt, a page off a calendar), cut from the same flat colour. */
 import { createContext, useContext, useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { wayOf } from '../lib/textDir';
 import { CodeBlock } from './CodeBlock';
 import { apart } from './cardColours';
 import { fontStyle, wear } from './cardFonts';
@@ -44,23 +45,26 @@ function Tile({ card, at, alone }: { card: Card; at: number; alone: boolean }) {
   const busy = card.rows.length + card.list.length + card.bars.length > 0;
   // A plan's rows are sentences: those read from the left, under each other, and want the whole width.
   const long = theme !== 'score' && card.rows.some(([, b]) => b.length > 34);
-  // A poster is its drawing; a postcard's is on the stamp.
-  const art = !!card.drawing && theme !== 'postcard' && !card.bars.length && !(busy && (!alone || theme === 'poster'));
+  // A poster is its drawing; a postcard's is on the stamp; a receipt, a page and a score are full without one.
+  const bare = theme === 'postcard' || theme === 'receipt' || theme === 'page' || theme === 'score';
+  const art = !!card.drawing && !bare && !card.bars.length && !(busy && (!alone || theme === 'poster' || theme === 'note'));
+  const all = [card.title, card.big, card.text, ...card.rows.flat(), ...card.list.map((i) => i.text)].join(' ');
   const style = {
     backgroundColor: colours.card, color: colours.ink, animationDelay: `${at * 60}ms`,
     ...fontStyle(card.font),
     '--pnx-card': colours.card, '--pnx-ink': colours.ink, '--pnx-accent': colours.accent, '--pnx-on-accent': colours.on,
     '--pnx-on-strip': apart(colours.card, colours.accent) >= 4.5 ? colours.card : colours.on,
   } as CSSProperties;
-  // Large where there is something larger under it: a small line then, but for the themes that are headed by it.
-  const heading = card.big && theme !== 'receipt' && theme !== 'poster' ? 'pnx-card-label' : 'pnx-card-title';
+  // A small line over something larger; a receipt is headed by it, and its total is at the foot.
+  const heading = card.big && theme !== 'receipt' ? 'pnx-card-label' : 'pnx-card-title';
   return (
-    <section className="pnx-card" data-theme={theme === 'plain' ? undefined : theme} data-alone={alone || undefined} data-art={art || undefined} data-wide={long || undefined} data-edge={colours.edge || undefined} data-font={font === 'clean' ? undefined : font} aria-label={card.title || card.big || 'Card'} style={style}>
+    <section className="pnx-card" data-theme={theme === 'plain' ? undefined : theme} data-alone={alone || undefined} data-art={art || undefined} data-wide={long || undefined} data-edge={colours.edge || undefined} data-font={font === 'clean' ? undefined : font} data-busy={busy || undefined} data-script={/\p{L}/u.test(all) && !/\p{Script=Latin}/u.test(all) ? 'other' : undefined} aria-label={card.title || card.big || 'Card'} style={style}>
       {art && <Art card={card} at={at} className="pnx-card-art" />}
       {theme === 'postcard' && card.drawing && <Stamp card={card} at={at} />}
-      <div className="pnx-card-words">
+      {/* The tile keeps its sides, its picture on the right; the words run as their language does. */}
+      <div className="pnx-card-words" dir={wayOf(all)}>
         {card.title && <p className={theme === 'page' ? 'pnx-card-strip' : heading}>{card.title}</p>}
-        {card.big && <p className="pnx-card-big">{card.big}</p>}
+        {card.big && <p className="pnx-card-big" style={{ '--w': Math.max(...card.big.split(/\s+/).map((x) => [...x].length)) } as CSSProperties}>{card.big}</p>}
         {card.text && <p className="pnx-card-text">{card.text}</p>}
         {card.rows.length > 0 && (theme === 'score' ? (
           <dl className="pnx-card-score" style={{ '--n': card.rows.length, '--chars': Math.max(2, ...card.rows.map(([, b]) => b.length)) } as CSSProperties}>
@@ -78,7 +82,7 @@ function Tile({ card, at, alone }: { card: Card; at: number; alone: boolean }) {
         )}
         {card.bars.length > 0 && (
           <ul className="pnx-card-bars">
-            {card.bars.map((b, i) => <li key={i}><span>{b.label}</span><i aria-hidden="true"><i style={{ width: `${Math.max(2, (b.value / most) * 100)}%` }} /></i><b>{b.shown}</b></li>)}
+            {card.bars.map((b, i) => <li key={i}><span>{b.label}</span><i aria-hidden="true"><i style={{ width: b.value ? `${Math.max(2, (b.value / most) * 100)}%` : 0 }} /></i><b>{b.shown}</b></li>)}
           </ul>
         )}
         {card.buttons.length > 0 && send && (

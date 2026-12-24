@@ -99,7 +99,7 @@ describe('a card in a reply', () => {
 describe('what a card is shaped like', () => {
   const one = (c: object) => readCards(JSON.stringify({ title: 'x', ...c }))![0];
   it('is a theme it knows, or the plain tile', () => {
-    for (const theme of THEMES) expect(one({ theme, rows: [['A', '3'], ['B', '1']] }).theme).toBe(theme);
+    for (const theme of THEMES) expect(one({ theme, big: '7', rows: [['A', '3'], ['B', '1']] }).theme).toBe(theme);
     for (const theme of [undefined, 'hologram', '<b>', 7]) expect(one({ theme }).theme).toBe('plain');
     expect(one({ theme: 'Ticket' }).theme).toBe('ticket');
   });
@@ -187,6 +187,34 @@ describe('the colours of a card, which are the model\u2019s to choose', () => {
     expect(css).toContain('--pnx-accent: #F2A541');
     expect(css).toMatch(/background-color: rgb\(11, 61, 46\)/);
     expect(show('{"title":"x","colour":"red;background:url(http://x.test)"}').container.innerHTML).not.toContain('x.test');
+  });
+});
+
+describe('odd cards', () => {
+  const card = (c: object) => show(JSON.stringify(c)).container.querySelector<HTMLElement>('.pnx-card')!;
+  it('runs its words as their language does, and keeps the tile as it is', () => {
+    const arabic = card({ title: 'عيد ميلاد ميرا', big: '٣ مارس', theme: 'ticket' });
+    expect(arabic.querySelector('.pnx-card-words')!.getAttribute('dir')).toBe('rtl');
+    expect(arabic.dataset.script).toBe('other');
+    const hindi = card({ title: 'मीरा का जन्मदिन' });
+    expect([hindi.querySelector('.pnx-card-words')!.getAttribute('dir'), hindi.dataset.script]).toEqual(['ltr', 'other']);
+    // Mostly Hindi with a word of ours, figures alone, and nothing but a face: set as ours are.
+    for (const title of ['Meera का जन्मदिन', '₹1,250', '🎉']) expect(card({ title }).dataset.script, title).toBeUndefined();
+  });
+  it('knows its longest word, so a long figure is made to fit and not broken', () => {
+    const w = (big: string) => card({ big }).querySelector<HTMLElement>('.pnx-card-big')!.style.getPropertyValue('--w');
+    expect([w('₹1,23,45,678.90'), w('3 March'), w('👨‍👩‍👧‍👦')]).toEqual(['15', '5', '7']);
+  });
+  it('shows nothing for nothing, and something for a little', () => {
+    const { container } = show(JSON.stringify({ title: 'x', bars: [['Zero', 0], ['Tiny', 0.001], ['Huge', 9e7]] }));
+    expect([...container.querySelectorAll<HTMLElement>('.pnx-card-bars i > i')].map((x) => x.style.width)).toEqual(['0px', '2%', '100%']);
+  });
+  it('draws no picture where the words need the room', () => {
+    const art = (c: object) => !!card({ title: 'x', big: '7', drawing: 'food', ...c }).querySelector('.pnx-card-art');
+    expect([art({}), art({ theme: 'page' }), art({ theme: 'receipt' }), art({ theme: 'note' }), art({ theme: 'note', list: ['a'] })]).toEqual([true, false, false, true, false]);
+  });
+  it('is no page off a calendar without a day on it', () => {
+    expect(card({ title: 'Only a title', theme: 'page' }).dataset.theme).toBeUndefined();
   });
 });
 

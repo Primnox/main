@@ -32,6 +32,18 @@ const script = {
       { title: 'Palolem, in the off season', theme: 'postcard', drawing: 'weather', text: 'Warm sea, empty huts, rain most afternoons.', rows: [['Get there', '2 hours by bus']] },
     ].map(fence).join('\n\n'),
   ),
+  // What a model writes on a bad day: too long, one endless word, other scripts, all of it at once.
+  'Show me odd ones': bot(
+    ['ticket', 'receipt', 'note', 'page', 'poster', 'score', 'postcard', undefined]
+      .flatMap((theme) => [
+        { theme, title: 'A very long title that a model wrote because nobody told it to keep things short', big: '₹1,23,45,678.90', drawing: 'travel', text: 'It kept going on and on.', rows: [['A label that is long too', 'and a value that is a whole sentence by itself'], ['Short', '1']], buttons: ['A long button that says a whole sentence to press', 'No'] },
+        { theme, title: 'Donaudampfschifffahrtsgesellschaftskapitänsmütze', big: 'Donaudampfschifffahrtsgesell', rows: [['Donaudampfschifffahrt', 'Donaudampfschifffahrtsgesellschaft']] },
+        { theme, title: 'عيد ميلاد ميرا', big: '٣ مارس', drawing: 'people', text: 'يوم الأربعاء هذه المرة.', rows: [['أين', 'بانجي']], list: [{ text: 'إحضار الكعكة', done: false }], buttons: ['ذكرني'] },
+        { theme, title: 'मीरा का जन्मदिन बहुत जल्द आने वाला है', big: '३ मार्च', drawing: 'people', rows: [['कहाँ', 'पणजी']] },
+      ])
+      .map(fence)
+      .join('\n\n'),
+  ),
 };
 
 const { defaultBrowserType: _, ...iphone } = devices['iPhone 15'];
@@ -55,7 +67,7 @@ for (const [name, use] of [['desk', { viewport: { width: 1280, height: 860 } }],
         await p.waitForTimeout(500);
       }
       let n = 0;
-      for (const q of ['When should I leave for my flight?', 'Plan my Saturday', 'How did I do in my exams?', 'Show me the themes']) {
+      for (const q of ['When should I leave for my flight?', 'Plan my Saturday', 'How did I do in my exams?', 'Show me the themes', 'Show me odd ones']) {
         await p.setViewportSize({ width: 1280, height: 860 });
         await app.newChat();
         await app.ask(q);

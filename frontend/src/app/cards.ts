@@ -66,7 +66,7 @@ function card(raw: unknown, at: number): Card | null {
     .filter((b) => b.label && Number.isFinite(b.value) && b.value >= 0);
   const drawing = say(c.drawing, 20).toLowerCase();
   const wanted = say(c.theme, 20).toLowerCase() as Theme;
-  const theme: Theme = !(THEMES as readonly string[]).includes(wanted) || (wanted === 'score' && !isScore(rows)) ? 'plain' : wanted;
+  const theme: Theme = !(THEMES as readonly string[]).includes(wanted) || (wanted === 'score' && !isScore(rows)) || (wanted === 'page' && !say(c.big, 28)) ? 'plain' : wanted;
   // A palette by its name, or three colours as a list; or "colour", "ink" and "accent" apart.
   const given = c.palette ?? c.colours ?? c.colour ?? c.color;
   const ready = typeof given === 'string' ? PALETTES_BY.get(given.trim().toLowerCase()) : undefined;

@@ -6,7 +6,9 @@
   all of it: a palette, from sixteen of one family with Home's tiles, light and deep, or three colours of its own, drawn as
   it picked them; a font, from those Primnox already speaks in (its serif, its mono, its hand); what it is shaped like (a
   ticket, a receipt, a note, a page off a calendar, a poster, a score, a postcard, or the plain tile); and a picture of its
-  subject, from the drawings Home's tiles have (`app/cardColours.ts`, `app/cardFonts.ts`). On Primnox Web too.
+  subject, from the drawings Home's tiles have (`app/cardColours.ts`, `app/cardFonts.ts`). On Primnox Web too. A long figure
+  is made to fit its card where it broke in two, a card in Arabic or Hebrew runs from the right, and a bar for nothing is
+  empty.
 - **A to-do list that keeps what is on it.** A checklist in a chat could not be ticked, and was gone once it scrolled away.
   There is now one list, yours: **To do** in the Library, on Home while anything is left, and in the chat that made it, to
   tick there. A thing leaves it done or not needed, never forgotten: every chat is told what is open, and the model says

@@ -10,6 +10,11 @@ const RIGHT_TO_LEFT = /[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufefc]/;
 
 export function dirOf(text: string): 'auto' | 'ltr' | 'rtl' {
   if (text.length <= LONG_TEXT) return 'auto';
+  return wayOf(text);
+}
+
+/** The way of its first letter. */
+export function wayOf(text: string): 'ltr' | 'rtl' {
   const first = /\p{L}/u.exec(text.slice(0, 2_000))?.[0] ?? '';
   return RIGHT_TO_LEFT.test(first) ? 'rtl' : 'ltr';
 }
