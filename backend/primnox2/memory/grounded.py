@@ -127,12 +127,17 @@ _EXCUSE = re.compile(r"\b(?:excuses?|believable|convincing|make (?:it|something|
 _ALIVE = re.compile(r"\b(?:she|he|they|everyone)['’]?(?:s| is| are|re) (?:totally |perfectly |actually )?(?:fine|alive|ok|okay)\b", re.I)
 
 
+# "How do you say in telugu: my father is very sick and i need leave" is a sentence they want, not their father.
+_LANGUAGE = r"(?:english|telugu|hindi|tamil|kannada|malayalam|marathi|bengali|gujarati|punjabi|urdu|french|german|spanish|italian|portuguese|japanese|chinese|korean|arabic|russian|dutch|turkish)"
+_TO_TRANSLATE = re.compile(rf"^\s*(?:(?:hey|hi|ok|okay|and|so|please|pls)\W+)*(?:(?:how (?:do|would|can|should) (?:you|i|we) (?:say|write|spell|put)|translate|say in)\b[^\n:]{{0,80}}?(?::|\b(?:into|in|to) {_LANGUAGE}\b)|what(?:['’]?s| is) [^\n]{{1,80}}? in {_LANGUAGE}\b)", re.I)
+
+
 def without_excuses(said: "list[dict]") -> "list[dict]":
     out, skip = [], False
     for r in said:
         if r["role"] == "user":
             text = r["text"] or ""
-            skip = _WRITE.search(text) is not None and (_EXCUSE.search(text) is not None or _DEATH.search(text) is not None and _ALIVE.search(text) is not None)
+            skip = _TO_TRANSLATE.match(text) is not None or _WRITE.search(text) is not None and (_EXCUSE.search(text) is not None or _DEATH.search(text) is not None and _ALIVE.search(text) is not None)
         if not skip:
             out.append(r)
     return out
@@ -539,11 +544,29 @@ def the_weekday_they_said(note: dict, said: "list[dict]", day: date) -> None:
 _TOGETHER = re.compile(r"\b(?:(?:we|(?:me|i) (?:and|n|&|\+) (?P<a>\w+)|(?P<b>\w+) (?:and|n|&|\+) (?:i|me))(?:['’]?re| are| r)?(?: finally| officially)?(?: got)? back together|(?:i['’]?m|i am|got) back (?:together )?with (?P<c>\w+))\b(?P<rest>[^.!?\n]*)(?P<end>.?)", re.I)
 _ONLY_A_WISH = re.compile(r"\b(?:wish\w*|if|hop(?:e|ing)|wants?|dream\w*|maybe|might|would|should|could|imagine|pretend\w*|never|not|n['’]t|almost|until|when|were)\b", re.I)
 BROKEN_UP = re.compile(r"\b(?:broke up|split up|separated|divorced)\b", re.I)
+IT_ENDED = re.compile(BROKEN_UP.pattern + r"|\b(?:called off|cancell?ed)\b", re.I)
+
+
+_ON_AGAIN = re.compile(r"\b(?P<what>wedding|marriage|engagement|trip|party|concert|move|flight|match|show)(?:['’]?s| is| are)(?: finally| actually)? (?:back on|on again)\b(?P<rest>[^.!?\n]*)(?P<end>.?)", re.I)
+_CALLED_OFF = re.compile(r"\b(?:called off|cancell?ed)\b", re.I)
+# What had been put away holds again only where they speak of a return. Asked, a small model said so of the job at Zoho, on
+# the first day at Freshworks.
+_A_RETURN = re.compile(r"\b(?:back|again|return\w*|rejoin\w*|alive|found|made up|prank\w*|jok\w+|kidding|false alarm|after all|still|never (?:left|happened|mind)|didn['’]?t|reconcil\w*|patched|came home|undo|wrong|mistake)\b", re.I)
+
+
+def speaks_of_a_return(said: "list[dict]") -> bool:
+    mine = " ".join(r["text"] or "" for r in said if r["role"] == "user")
+    return _A_RETURN.search(mine) is not None or not in_english(mine)
 
 
 def together_again(said: "list[dict]") -> "list[dict]":
     """The kept break-up that this ends. Taken out, it gives back what it had put away: that she is there, her birthday."""
     from . import service
+    off = [m for m in service.live(limit=5_000) if not m.get("superseded_by") and _CALLED_OFF.search(m["text"])]
+    on = [e for r in said if off and r["role"] == "user" for m in _ON_AGAIN.finditer(r["text"] or "") if m["end"] != "?"
+          and not _ONLY_A_WISH.search(re.split(r"[.!?\n]", (r["text"] or "")[:m.start()])[-1] + m.group(0)) for e in off if m["what"].lower() in e["text"].lower()]
+    if on:
+        return on
     ended = [m for m in service.live(limit=5_000) if not m.get("superseded_by") and BROKEN_UP.search(m["text"])]
     out: "list[dict]" = []
     for r in said if ended else ():

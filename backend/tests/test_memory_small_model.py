@@ -69,6 +69,35 @@ def test_together_again_whatever_the_model_makes_of_it(said):
     assert sorted(facts()) == ["Has a girlfriend named Riya.", "Riya's birthday is on 2 January."] and lines() == []
 
 
+def _put_away(olds, now):
+    from primnox2.chat import turns
+    for f in olds:
+        memory.remember(f)
+    rows = [m for m in memory.live() if m["text"] in olds and not m["superseded_by"]]
+    lately._change([{"facts": rows, "said": "it is over", "now": now}], [{"role": "user", "text": "it is over", "created_at": 1_798_000_000_000}], turns.create_conversation()["id"])
+    assert facts() == [now]
+
+
+def test_the_wedding_is_back_on(small):
+    _put_away(["Wedding is on 14 February 2027 at Lake Hall with 300 guests."], "Called off the wedding on 20 December 2026.")
+    lately.read(chat("the wedding is back on!! same date, same place"), call=Model(note("Called off the wedding on 20 December 2026."), changed=[{"facts": ["m1"], "said": "Called off the wedding.", "now": "Called off the wedding on 20 December 2026."}]))
+    assert facts() == ["Wedding is on 14 February 2027 at Lake Hall with 300 guests."] and lines() == []
+
+
+def test_a_new_job_brings_the_old_one_back_to_nobody(small):
+    was = "Was a designer at Zoho until 1 December 2026, when the team was laid off."
+    _put_away(["Works at Zoho as a designer.", "Manager at Zoho is named Anil."], was)
+    lately.read(chat("first day at freshworks today, everyone is so nice"), call=Model(changed=[{"facts": ["m1"], "said": "first day at freshworks today", "now": "Works at Freshworks since 24 December 2026."}]))
+    assert not any("Works at Zoho" in f or "Anil" in f for f in facts()) and any("Freshworks" in f for f in facts())
+
+
+@pytest.mark.parametrize("said", ["how do you say in telugu: my father is very sick and i need leave", "translate into german: my wife left me", "what's 'my dad died' in hindi?"])
+def test_a_sentence_to_translate_is_not_about_them(said):
+    model = Model(note("Father is very sick.", tender=True))
+    lately.read(chat(said), call=model)
+    assert lines() == [] and not model.asked
+
+
 @pytest.mark.parametrize("said", ["i wish we were back together", "are we back together? no idea", "anil and riya are back together, imagine my face", "if we're back together by june i'll be happy", "tom and i are back together", "she said maybe we got back together too early"])
 def test_but_not_on_a_wish_a_question_or_somebody_else(said):
     _broken_up()

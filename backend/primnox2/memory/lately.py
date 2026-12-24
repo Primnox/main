@@ -400,7 +400,7 @@ def _checked(notes: "list[dict]", changes: object, over: object, said: "list[dic
                if isinstance(c, dict) and isinstance(c.get("now"), str) and (old := _pick(c.get("facts"), facts))]
     ended = [m for m in _pick(over or [], facts) if all(m is not f for c in changes for f in c["facts"])][:MOST_CHANGES]
     # "Riya and I are back together!": what a break-up had put away, her birthday and what she loves, may hold again.
-    put_away = [(c, r) for c in changes for m in c["facts"] for r in _put_away_by(m["id"])][:8]
+    put_away = [(c, r) for c in changes for m in c["facts"] for r in _put_away_by(m["id"])][:8] if grounded.speaks_of_a_return(said) else []
     lines = [(n, n["text"]) for n in notes if n["text"] != VEILED] + [(m, f"{m['text']} (over?)") for m in ended] \
         + [(c, f"{c['now']} (Known before: {' '.join(m['text'] for m in c['facts'])})") for c in changes] \
         + [(r, f"{r['text']} (again?)") for _c, r in put_away]
@@ -519,7 +519,7 @@ def read(conversation_id: str, *, call=None) -> int:
         lost = grounded.no_longer_expecting(said)
         have = rows()
         names = {f"n{i + 1}": r for i, r in enumerate(have)}
-        over: "set[str]" = {r["id"] for r in have if again and grounded.BROKEN_UP.search(r["text"])}
+        over: "set[str]" = {r["id"] for r in have if again and grounded.IT_ENDED.search(r["text"])}
         facts = _facts(said)
         known_names = kept_out.names_in([r["text"] for r in have] + [m["text"] for m in facts.values()])
         if _worth_it(said, known_names):
@@ -544,8 +544,8 @@ def read(conversation_id: str, *, call=None) -> int:
                 if isinstance(line, dict) and isinstance(line.get(key), str):
                     grounded.as_they_said(line, key, said, seen, day, f"{notes}\n{known}", datetime.fromtimestamp(said[-1]["created_at"] / 1000).hour)
             kept = [n for n in (_vetted(n, day, known_names) for n in (data.get("notes") or [])[:PER_CHAT]) if n and not grounded.dead_wrong(n["text"], said, [m["text"] for m in facts.values()]) and not grounded.nobody_said_so(n["text"], said) and not grounded.somebody_elses(n["text"], said)]
-            data["changed"] = [c for c in data.get("changed") or [] if not (again and isinstance(c, dict) and grounded.BROKEN_UP.search(str(c.get("now"))))]
-            kept, changes, ended = _checked([n for n in kept if not (again and grounded.BROKEN_UP.search(n["text"]))], data["changed"], data.get("over"), said, facts, call)
+            data["changed"] = [c for c in data.get("changed") or [] if not (again and isinstance(c, dict) and grounded.IT_ENDED.search(str(c.get("now"))))]
+            kept, changes, ended = _checked([n for n in kept if not (again and grounded.IT_ENDED.search(n["text"]))], data["changed"], data.get("over"), said, facts, call)
             over |= {r["id"] for r in _pick(data.get("over") or [], names) + _pick([n["replaces"] for n in kept], names)}
             # What memory has for good is no news. But what it took the place of goes: "Back together with Riya" was known,
             # and "Broke up with Riya; it's over" stayed (2026-12-24).
