@@ -36,12 +36,18 @@ _PUT_DOWN = re.compile(r"\bput (?:him|her|it|them|[^\W\d_]+) (?:down|to sleep)\b
 _ANIMAL = re.compile(r"\b(?:dogs?|cats?|pupp(?:y|ies)|kittens?|pets?|parrot|birds?|rabbits?|hamsters?|horses?|vet)\b", re.I)
 
 
+_A_STORY = re.compile(r"\b(?:watch(?:ed|ing)|movies?|films?|episodes?|seasons?|series|netflix|cinema|theatre|books?|novels?|chapters?|games?|anime|manga|characters?|pixar|marvel)\b", re.I)
+
+
 def dead_wrong(text: str, said: "list[dict]", known: "list[str]" = ()) -> bool:
     """Does this say that somebody died, where the person said that they are gone, or nothing like it at all? `known`: what
     is known of them, by which a name is a cat's."""
     if _DEATH.search(text) is None:
         return False
     mine = "\n".join(r["text"] or "" for r in said if r["role"] == "user")
+    if _A_STORY.search(mine) and not _ANIMAL.search(text) and not re.search(rf"\b(?:{_THEIRS}|colleague|boss|teacher|neighbou?r)s?\b", text, re.I) \
+            and kept_out.names_in([text], anywhere=True).isdisjoint(kept_out.names_in(list(known))):
+        return True                                 # "Ellie died in the first ten minutes": of a film
     if _DEATH_SAID.search(mine) or _PUT_DOWN.search(mine) and any(_ANIMAL.search(t) for t in (text, mine, *known)):
         return False
     if _ONLY_GONE.search(mine) and _DEATH_HINTED.search(mine):

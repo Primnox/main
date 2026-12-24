@@ -111,6 +111,14 @@ def test_a_cat_that_was_put_down(small):
     assert sorted(facts()) == [f"Had a cat named Miso, who died in {MONTH}.", "Has a daughter named Asha."]
 
 
+@pytest.mark.parametrize("said, wrote, kept", [("watched up last night. ellie dies in the first ten minutes, i sobbed", "Ellie died in the first ten minutes.", False), ("i was watching a movie when they called. grandpa died", "Grandfather died on 24 December.", True),
+                                               ("kiran died last night. we were watching the match", "Kiran died last night.", True), ("chapter 9 of the novel and tom is dead, i'm not ok", "Tom died.", False)])
+def test_who_dies_in_a_film(said, wrote, kept):
+    memory.remember("Has a friend named Kiran.")
+    lately.read(chat(said), call=Model(note(wrote, tender=True)))
+    assert lines() == ([wrote] if kept else [])
+
+
 @pytest.mark.parametrize("said", ["finally put asha to sleep, she cried for an hour", "put her to sleep and now it's quiet. my daughter asha is two", "asha is away at her grandma's, the house is so quiet", "i'm so tired. asha had a fever all night"])
 def test_a_daughter_put_to_sleep_is_asleep(small, said):
     memory.remember("Has a daughter named Asha.")
