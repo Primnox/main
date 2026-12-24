@@ -82,7 +82,7 @@ def another_language(text: str) -> bool:
 _CLAIMS = tuple((re.compile(what, re.I), re.compile(by, re.I)) for what, by in (
     (r"\b(?:broke up|split up|separated|divorced|no longer (?:with|together)|ended (?:the|their) relationship)\b",
      r"\b(?:bro(?:ke|k|ken|kn|kne)|break(?:s|ing|-?up|ups)?|split\w*|over|done|through|left|leav\w+|divorc\w*|separat\w*|dump\w*|end(?:ed|s|ing)?|finish\w*|ex|single|cheat\w*|moved out|keys?|not together|apart|walked out|goodbye|lost (?:him|her)|without (?:him|her)|gone|alone|quits?|terminamos|rompimos|dej[óo]|separ\w*|schluss|getrennt|trenn\w*|rompu|quitt\w*|vidipoy\w*)\b|[\U0001F494]"),
-    (r"\b(?:laid off|(?:was|were|got) (?:fired|let go|dismissed)|lost (?:their|the|his|her) job|no longer works?|quit (?:their|the)|resigned|(?:was an? [\w ]{2,40}|worked) (?:at|for) .*\buntil)\b",
+    (r"\b(?:laid off|(?:was|were|got) (?:fired|let go|dismissed)|lost (?:their|the|his|her) job|no longer works?|quit (?:their|the)|resigned|(?:was an? [\w ]{2,40}|worked) (?:at|for) [A-Z]\w+)\b",
      r"\b(?:laid|lay-?offs?|fir(?:ed|ing)|sack\w*|let (?:me|us|him|her|them|go)|quit\w*|resign\w*|left|leav\w+|last day|retir\w*|new job|job|join\w*|start\w*|no longer|unemploy\w*|contract\w*|redundan\w*|notice|switch\w*|offer\w*|clos(?:ed|ing)|shut\w*|bankrupt\w*|over|done|end(?:ed|s)?|despid\w*|echaron|renunci\w*|k[üu]ndig\w*|gek[üu]ndigt|vir[ée]\w*|licenci\w*|demit\w*|naukri|udyog\w*)\b"),
     (r"\b(?:engaged|got married|married (?:to|on|in)|proposed)\b", r"\b(?:engag\w*|marr\w*|wed\w*|propos\w*|said yes|ring|fianc\w*|husband|wife|bride|groom|knot|knee|compromet\w*|verlobt\w*|heirat\w*|casa\w*|mari[ée]\w*|pelli|shaadi|nikah)\b|[\U0001F48D]")))
 # Words that show that it isn't English, of the languages one hears most: then nothing is refused for want of English words.
@@ -372,13 +372,15 @@ def with_the_month(now: str, quote: str, day: date) -> str:
     if re.search(r"\b(?:19|20)\d\d\b", now) or not _JUST_NOW.search(quote):
         return now
     month = _month(quote, day)
+    if ". " in now:
+        return now
     if re.search(r"\bdied\.?$", now):
         return f"{now.rstrip('.')} in {month}."
     return f"{now.rstrip('.')} until {month}." if re.match(r"(?:Was an? |Worked |Lived )", now) and " until" not in now else now
 
 
 # "Sam got laid off today, i feel awful for him" ended the person's own job (a 4B model, 2026-12-24).
-_AN_EVENT = re.compile(r"\b(?:laid off|fired|sacked|let go|quit(?:s|ting)?|resign(?:ed|s|ing)?|lost (?:his|her|their|the|a|my|our)? ?job|retir(?:ed|es|ing)|promoted|hired|(?:got|found|starts?|started) (?:a|the|his|her|their) (?:new )?job|mov(?:ed|ing|es)|shifted|sold|"
+_AN_EVENT = re.compile(r"\b(?:laid off|fired|sacked|let go|quit(?:s|ting)?|resign(?:ed|s|ing)?|lost (?:his|her|their|the|a|my|our)? ?job|retir(?:ed|es|ing)|promoted|hired|(?:got|found|starts?|started) (?:a|the|his|her|their) (?:new )?job|(?:last|first|final) day|farewell|mov(?:ed|ing|es)|shifted|sold|"
                        r"engaged|married|divorced|broke up|split up|separated|died|passed away|is no more)\b", re.I)
 _WHO_DID = re.compile(r"(?P<who>\b(?:(?:my|his|her|their|our|the) (?:\w+ )?)?[^\W\d_]+)(?:['’]s)?\s+(?:(?:just|finally|also|really|actually|already|has|have|had|got|get|gets|is|was|were|been|be|are|today|yesterday|now|they|then)\s+)*$", re.I)
 _OURS_TOO = re.compile(r"\b(?:i|we|me|us|team|everyone|everybody|all|both|company|office|department|floor|half)$", re.I)
@@ -403,7 +405,7 @@ def _by_another(quote: str, event: "re.Match[str]", old: str) -> bool:
     return theirs.isdisjoint(kept_out._with_kin(kept_out._words(old)))
 
 
-_NOT_WHO = frozenset("so and but ok okay then well today yesterday tonight now finally just got been this morning week month night last hey god omg wow lol yes yeah no not never news guess what it its that he she they him her them".split())
+_NOT_WHO = frozenset("my our the a so and but ok okay then well today yesterday tonight now finally just got been this morning week month night last hey god omg wow lol yes yeah no not never news guess what it its that he she they him her them".split())
 
 
 def ends_it(old: str, now: str, quote: str) -> bool:
