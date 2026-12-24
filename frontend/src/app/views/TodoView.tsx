@@ -8,6 +8,8 @@ import { api, errorText, type Todo, type Todos } from '../../lib/crs';
 import { isComposing } from '../../lib/keys';
 import { CouldntLoad } from '../CouldntLoad';
 import { EmptyState, Page, PageHeader } from '../PageChrome';
+import { useDressed } from '../liquid/Painted';
+import { ThreadList } from '../todo/ThreadList';
 
 const useStyles = makeStyles({
   add: {
@@ -43,10 +45,16 @@ export function TodoView({ onOpenChat }: { onOpenChat?: (id: string) => void }) 
   const [error, setError] = useState<string | null>(null);
   const [unread, setUnread] = useState<string | null>(null);
   const box = useRef<HTMLTextAreaElement>(null);
+  /* Poured and Liquid have a layout of their own (todo/ThreadList.tsx), which shows a tick before it is answered. */
+  const dressed = useDressed();
+  const [left, setLeft] = useState(0);
+  const stamp = useRef(0);
 
   const load = useCallback(async () => {
+    const at = stamp.current;
     try {
-      setAll(await api.todos());
+      const got = await api.todos();
+      if (at === stamp.current) setAll(got);
       setUnread(null);
     } catch (e) {
       setUnread(errorText(e));
@@ -80,9 +88,30 @@ export function TodoView({ onOpenChat }: { onOpenChat?: (id: string) => void }) 
   };
   const set = (t: Todo, state: Todo['state']) => void run(() => api.changeTodo(t.id, { state }));
 
+  const settledList = (of: Todos, putBack: (t: Todo) => void) =>
+    of.settled.length > 0 ? (
+      <>
+        <h2 className={styles.head}>In the last two weeks</h2>
+        <ul className={styles.list} aria-label="Done or dropped">
+          {of.settled.map((t) => (
+            <li key={t.id} className={mergeClasses(styles.row, styles.quiet)}>
+              <button type="button" className={styles.tick} aria-label={`Put back: ${t.text}`} title="Put it back" onClick={() => putBack(t)}>
+                <i className={mergeClasses(styles.ring, t.state === 'done' ? styles.ringDone : styles.ringOff)} aria-hidden="true">{t.state === 'done' ? <PnxCheckCircleFilled /> : null}</i>
+                <span className={styles.words}>
+                  <span className={mergeClasses(styles.text, styles.over)}>{t.text}</span>
+                  <span className={styles.why}>{t.state === 'done' ? 'Done' : `Not needed${t.why ? `: ${t.why}` : ''}`}, {ago(t.changed_at)}</span>
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </>
+    ) : null;
+  const count = dressed ? left : all?.open.length;
+
   return (
     <Page width="narrow">
-      <PageHeader title="To do" meta={all?.open.length ? `${all.open.length} left` : undefined} description="It stays here until it is done or dropped. Primnox adds to it when you ask, in any chat." />
+      <PageHeader title="To do" meta={all && count ? `${count} left` : undefined} description="It stays here until it is done or dropped. Primnox adds to it when you ask, in any chat." />
       <div className={mergeClasses('pnx-remember', styles.add)}>
         <Textarea
           ref={box}
@@ -104,7 +133,9 @@ export function TodoView({ onOpenChat }: { onOpenChat?: (id: string) => void }) 
       </div>
       {error && <MessageBar intent="error" layout="multiline" className={styles.message}><MessageBarBody>{error}</MessageBarBody></MessageBar>}
       {unread && <CouldntLoad what="your to-do list" error={unread} retry={() => void load()} />}
-      {all === null ? (unread ? null : <SkeletonRows rows={3} flat label="Reading your list…" />) : (
+      {all === null ? (unread ? null : <SkeletonRows rows={3} flat label="Reading your list…" />) : dressed ? (
+        <ThreadList all={all} setAll={setAll} stamp={stamp} onOpenChat={onOpenChat} settled={settledList} onLeft={setLeft} />
+      ) : (
         <>
           {all.open.length === 0 && (
             <EmptyState scene="notes" title={all.settled.length ? 'All done' : 'Nothing to do'}>
@@ -125,24 +156,7 @@ export function TodoView({ onOpenChat }: { onOpenChat?: (id: string) => void }) 
               </li>
             ))}
           </ul>
-          {all.settled.length > 0 && (
-            <>
-              <h2 className={styles.head}>In the last two weeks</h2>
-              <ul className={styles.list} aria-label="Done or dropped">
-                {all.settled.map((t) => (
-                  <li key={t.id} className={mergeClasses(styles.row, styles.quiet)}>
-                    <button type="button" className={styles.tick} aria-label={`Put back: ${t.text}`} title="Put it back" onClick={() => set(t, 'open')}>
-                      <i className={mergeClasses(styles.ring, t.state === 'done' ? styles.ringDone : styles.ringOff)} aria-hidden="true">{t.state === 'done' ? <PnxCheckCircleFilled /> : null}</i>
-                      <span className={styles.words}>
-                        <span className={mergeClasses(styles.text, styles.over)}>{t.text}</span>
-                        <span className={styles.why}>{t.state === 'done' ? 'Done' : `Not needed${t.why ? `: ${t.why}` : ''}`}, {ago(t.changed_at)}</span>
-                      </span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
+          {settledList(all, (t) => set(t, 'open'))}
         </>
       )}
     </Page>

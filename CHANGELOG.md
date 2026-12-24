@@ -27,6 +27,11 @@
 - **What Primnox knows, as circles.** In Poured and Liquid, Memory shows you in the middle and round you each person, place
   and thing it knows about, by name and with what they are to you, larger where it knows more. Press one and the liquid
   reaches out to it, with what it knows beside it to change or forget. List shows the plain list.
+- **To do, on a thread.** In Poured and Liquid each thing left to do is a bead. Tick it and it lets go and runs down into a
+  pool that stands higher the more you finished this week; Undo brings it back. It shows at once, and comes back up and says
+  why if it can't be saved.
+- **Every part of the Library in a narrow window.** Calendar, To do and Lessons were off the side of a phone or a narrow
+  window, and the row didn't scroll. It does, in every style, and so do Memory's tabs.
 - **Tiles that went blank.** A tile that went out of sight and came back quickly could stay empty, and all of them were lost
   when the graphics driver restarted. They draw themselves again, or are flat with their words.
 - **Smaller things with it.** Styles pressed quickly end on the last one, and another open window follows. A printed chat has

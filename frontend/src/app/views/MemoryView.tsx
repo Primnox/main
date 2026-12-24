@@ -78,7 +78,8 @@ const useStyles = makeStyles({
     ':focus-within': { boxShadow: 'inset 0 0 0 2px var(--pnx-desk-up)' },
   },
   addBox: { flex: 1, minWidth: 0, '& textarea': { fontSize: '16px', lineHeight: '22px', minHeight: '22px', padding: '9px 8px' } },
-  tabs: { marginBottom: tokens.spacingVerticalL },
+  // The third ran off the side of a phone.
+  tabs: { marginBottom: tokens.spacingVerticalL, maxWidth: '100%', overflowX: 'auto', scrollbarWidth: 'none' },
   message: { marginBottom: tokens.spacingVerticalM },
   organised: {
     display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXS,
@@ -283,7 +284,7 @@ export function MemoryView() {
     </Card>
   );
   const tabs = (
-    <TabList selectedValue={tab} onTabSelect={(_, d) => setTab(d.value as MemoryTab)} className={styles.tabs}>
+    <TabList selectedValue={tab} onTabSelect={(_, d) => setTab(d.value as MemoryTab)} className={mergeClasses('pnx-fade-x', styles.tabs)}>
       <Tab value="memories">About you</Tab>
       <Tab value="observed">Seen in your files</Tab>
       <Tab value="graph">How it connects</Tab>

@@ -90,13 +90,19 @@ const LIBRARY_TABS: { view: RailView; label: string }[] = ([
   { view: 'study', label: 'Lessons' },
 ] as { view: RailView; label: string }[]).filter((t) => !IS_WEB || t.view === 'library');
 
-function LibraryTabs({ active, onSelect }: { active: RailView; onSelect: (view: RailView) => void }) {
+export function LibraryTabs({ active, onSelect }: { active: RailView; onSelect: (view: RailView) => void }) {
+  const row = useRef<HTMLDivElement>(null);
+  // In a narrow window the one that is open may be off the side: opened from Search or the desk, it was.
+  useEffect(() => { row.current?.querySelector('[aria-selected="true"]')?.scrollIntoView?.({ block: 'nearest', inline: 'center' }); }, [active]);
   if (LIBRARY_TABS.length < 2) return null;
   return (
     <TabList
+      ref={row}
+      className="pnx-fade-x"
       selectedValue={active}
       onTabSelect={(_, d) => onSelect(d.value as RailView)}
-      style={{ padding: '10px 28px 0', flex: 'none' }}
+      // Seven don't fit a phone or a narrow window, and the last three could not be got to.
+      style={{ padding: '10px 28px 0', flex: 'none', overflowX: 'auto', scrollbarWidth: 'none' }}
       aria-label="Library"
     >
       {LIBRARY_TABS.map((x) => (

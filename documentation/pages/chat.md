@@ -79,7 +79,7 @@ Copying the reply, saving the chat, a search and a Word document give you the sa
 - **Poured** gives the work to the drop: it grows and reaches out to what it is using (your memory, past chats, the web), then pours the answer out.
 - **Liquid** is the same in glossy liquid with light in it. Point at a tile or tap a card and it ripples.
 
-In Poured and Liquid, Calendar opens on your week as a wave, higher on fuller days. Press a day or an event to open it, or choose Month. [Memory](memory.html) puts you in the middle, with a circle round you for each person, place and thing it knows about.
+In Poured and Liquid, Calendar opens on your week as a wave, higher on fuller days. Press a day or an event to open it, or choose Month. [Memory](memory.html) puts you in the middle, with a circle round you for each person, place and thing it knows about. To do hangs what is left on a thread: tick something and it runs down into a pool that rises with what you finished this week, and Undo brings it back up.
 
 It is the same app with the same words, and you can go back at any time. A computer without the graphics for it stays flat, and Reduce motion keeps everything still.
 
