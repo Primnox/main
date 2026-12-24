@@ -24,6 +24,7 @@ import { EASY_FONTS, readEasyFont, readEasyReading, setEasyFont, setEasyReading,
 import { NotificationsSection } from '../settings/NotificationsSection';
 import { InstallSection } from '../../web/InstallSection';
 import { CommandsSection } from '../settings/CommandsSection';
+import { CardsSection } from '../settings/CardsSection';
 import { InstructionsSection } from '../settings/InstructionsSection';
 import { PagesSection } from '../settings/PagesSection';
 import { WellbeingSection } from '../settings/WellbeingSection';
@@ -743,6 +744,7 @@ export function SettingsView({
                   ))}
                 </div>
               </Section>
+              <CardsSection />
               <Section
                 title="Easier reading"
                 lead="A wider font with more space between letters and words."

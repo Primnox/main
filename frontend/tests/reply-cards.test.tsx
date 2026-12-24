@@ -2,14 +2,14 @@ import { readFileSync } from 'node:fs';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { FluentProvider, webLightTheme } from '@fluentui/react-components';
 import { describe, expect, it, vi } from 'vitest';
-import { apart, hex, NIGHT, palette, PALETTES, PAPER } from '../src/app/cardColours';
+import { apart, CALM, hex, LOUD, NIGHT, palette, PALETTES, PAPER } from '../src/app/cardColours';
 import { FONT_NAMES, fontStyle } from '../src/app/cardFonts';
-import { cardsAsText, isCardJson, MAX_CARDS, readCards, THEMES } from '../src/app/cards';
+import { cardsAsText, isCardJson, MAX_CARDS, PATTERNS, readCards, THEMES } from '../src/app/cards';
 import { markdownToPlain } from '../src/app/plainText';
 import { ReplyCards, SayContext } from '../src/app/ReplyCards';
 import { speakable } from '../src/app/speech';
 import { COLOURS, INK } from '../src/app/desk/colours';
-import { CARDS_PROMPT } from '../src/web/cardsPrompt';
+import * as said from '../src/web/cardsPrompt';
 
 const dentist = JSON.stringify({ title: 'Dentist', big: 'Fri 10:00', colour: 'amber', drawing: 'calendar', rows: [['Where', 'MG Road']], list: [{ text: 'Bring the form', done: false }], buttons: ['Move it to 11', 'What should I bring?'] });
 const show = (source: string, streaming = false, say?: (t: string) => void) =>
@@ -112,13 +112,34 @@ describe('what a card is shaped like', () => {
     expect(one({ theme: 'score', rows: [['A', '3'], ['B', '1']] })).toMatchObject({ colours: { card: NIGHT, ink: PAPER }, drawing: null });
     expect(one({ theme: 'receipt', colour: '#0B3D2E' }).colours.card).toBe('#0B3D2E');
   });
-  it('knows every theme, palette, font and drawing the model is told of, and tells it of every one', () => {
-    const told = (from: string, to: string) => CARDS_PROMPT.slice(CARDS_PROMPT.indexOf(from) + from.length, CARDS_PROMPT.indexOf(to));
+  it('knows every theme, palette, font, pattern and drawing the model is told of, and tells it of every one', () => {
+    const told = (all: string, from: string, to: string) => { expect(all).toContain(from); return all.slice(all.indexOf(from) + from.length, all.indexOf(to, all.indexOf(from))); };
     const names = (s: string) => s.replace(/\([^)]*\)/g, '').split(/,| or /).map((x) => x.trim()).filter(Boolean);
-    expect(names(told('theme, when one suits:', '; palette,'))).toEqual([...THEMES]);
-    expect(names(told('each card: one of', ' (or your own').replace('deep ones,', ''))).toEqual(Object.keys(PALETTES));
-    expect(names(told('; font:', '; drawing,')).flatMap((x) => FONT_NAMES.filter((f) => x.startsWith(`${f} `)))).toEqual(FONT_NAMES);
-    for (const d of names(told('of the subject:', '. Most card'))) expect(one({ drawing: d }).drawing, d).toBe(d === 'none' ? null : d);
+    const [calm, loud, free] = ['calm', 'loud', 'surprise'].map(said.cardsPrompt);
+    for (const all of [calm, loud, free]) {
+      expect(names(told(all, 'theme, when one suits:', all === free ? '; and dress' : '; palette,'))).toEqual([...THEMES]);
+      for (const d of names(told(all, 'of the subject:', '. Most card'))) expect(one({ drawing: d }).drawing, d).toBe(d === 'none' ? null : d);
+    }
+    expect(names(told(calm, 'each card: one of', ' (or your own').replace('deep ones,', ''))).toEqual(Object.keys(CALM));
+    expect(names(told(loud, 'each card: one of', ' (or your own'))).toEqual(Object.keys(LOUD));
+    for (const n of Object.keys(PALETTES)) expect(one({ palette: n }).colours, n).toMatchObject({ card: PALETTES[n][0].toUpperCase(), ink: PALETTES[n][1].toUpperCase(), accent: PALETTES[n][2].toUpperCase() });
+    expect(Object.keys(CALM).filter((n) => n in LOUD)).toEqual([]);
+    // Calm keeps to the app's own faces and flat tiles.
+    expect(names(told(calm, '; font:', '; drawing,')).flatMap((x) => FONT_NAMES.filter((f) => x.startsWith(`${f} `)))).toEqual(['clean', 'editorial', 'mono', 'handwritten']);
+    expect(calm).not.toContain('pattern');
+    for (const all of [loud, free]) {
+      for (const f of names(told(all, 'font, for the feel:', '; pattern'))) expect(one({ font: f }).font, f).toBe(f);
+      const patterns = told(all, '; pattern behind it,', all === loud ? '; drawing' : '. Choose');
+      expect(names(patterns.slice(patterns.indexOf(':') + 1))).toEqual([...PATTERNS]);
+    }
+  });
+  it('draws a pattern behind the words, but where there are lines already', () => {
+    for (const p of PATTERNS) expect(one({ pattern: p }).pattern).toBe(p);
+    expect([one({ pattern: 'sunburst' }).pattern, one({ pattern: 'Polka dots' }).pattern, one({ pattern: 'url(x)' }).pattern, one({}).pattern]).toEqual(['rays', 'dots', null, null]);
+    expect((['note', 'postcard', 'receipt', 'ticket'] as const).map((theme) => one({ theme, pattern: 'dots' }).pattern)).toEqual([null, null, null, 'dots']);
+    const { container } = show(JSON.stringify({ title: 'x', pattern: 'waves' }));
+    expect(container.querySelector('.pnx-card-pattern')).toMatchObject({ dataset: { pattern: 'waves' } });
+    expect(container.querySelector('.pnx-card-pattern')!.getAttribute('aria-hidden')).toBe('true');
   });
   it.each(THEMES)('draws a %s with everything on it, and nothing on it', (theme) => {
     const { container } = show(JSON.stringify({ theme, title: 'Dinner', big: '₹1,800', text: 'For three.', rows: [['Thali', '₹960'], ['Fry', '₹540']], list: [{ text: 'Pay Ravi', done: true }], bars: [['Food', 3]], buttons: ['Split it'], drawing: 'food' }), false, () => undefined);
@@ -150,7 +171,7 @@ describe('the colours of a card, which are the model\u2019s to choose', () => {
   it('has palettes ready to wear, each of which can be read', () => {
     for (const [name, [card, ink, accent]] of Object.entries(PALETTES)) {
       expect(apart(card, ink), `${name}: words`).toBeGreaterThan(5.5);
-      expect(apart(card, accent), `${name}: accent`).toBeGreaterThan(4);
+      expect(apart(card, accent), `${name}: accent`).toBeGreaterThan(name in CALM ? 4 : 2.9);
     }
     const as = (c: object) => readCards(JSON.stringify({ title: 'x', ...c }))![0].colours;
     const [card, ink, accent] = PALETTES.pine;
@@ -159,11 +180,11 @@ describe('the colours of a card, which are the model\u2019s to choose', () => {
     expect(as({ palette: 'navy' }).card).toBe('#1B2A52');
     expect(as({ palette: 'constructor' }).card).toBe(COLOURS[0]);
   });
-  it('keeps them one family: nothing louder than the desk\u2019s own five', () => {
+  it('keeps the calm ones one family: nothing louder than the desk\u2019s own five', () => {
     // How far a colour is from grey, as a share of the most it could be at its lightness.
     const loud = (c: string) => { const v = [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)); return (Math.max(...v) - Math.min(...v)) / 255; };
     const most = Math.max(...COLOURS.map(loud));
-    for (const [name, [card]] of Object.entries(PALETTES)) expect(loud(card), name).toBeLessThanOrEqual(most);
+    for (const [name, [card]] of Object.entries(CALM)) expect(loud(card), name).toBeLessThanOrEqual(most);
   });
   it('leaves them exactly as they were picked, whatever they are', () => {
     for (const [card, ink, accent] of [['#0B3D2E', '#F4E9CD', '#F2A541'], ['#FF5A36', '#FFF3E2', '#2B0F0A'], ['#FFFFFF', '#FFFFFF', '#FFFFCC'], ['#808080', '#7F7F7F', '#818181'], ['#000000', '#000000', '#000000']])
@@ -238,6 +259,7 @@ describe('the fonts of a card', () => {
 });
 
 it('the web says what the desktop says', () => {
-  const py = /PROMPT = """([\s\S]*?)"""/.exec(readFileSync('../backend/primnox2/context/cards.py', 'utf8').replace(/\r\n/g, '\n'))![1];
-  expect(CARDS_PROMPT.trim()).toBe(py);
+  const py = readFileSync('../backend/primnox2/context/cards.py', 'utf8').replace(/\r\n/g, '\n');
+  for (const name of ['ABOUT', 'CALM', 'LOUD', 'SURPRISE', 'REST'] as const) expect(said[name], name).toBe(new RegExp(`^${name} = """([\\s\\S]*?)"""`, 'm').exec(py)![1]);
+  expect([said.cardsPrompt('off'), said.cardsPrompt(undefined)]).toEqual(['', said.cardsPrompt('calm')]);
 });

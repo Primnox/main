@@ -45,6 +45,7 @@ Open Settings with <kbd>Ctrl</kbd> <kbd>,</kbd> or from your name at the foot of
 | **Background** | How dark the dark look is. Pure black is the default. Follows the day is black at night, cool in the morning and warm by evening. |
 | **Density** | How much room there is between things. Text keeps its size. |
 | **Text size** | How big the words in a chat are. |
+| **Cards** | How the [cards](chat.html#cards) in a reply look. Calm is the default: soft colours, like the rest of Primnox. Loud is bright, with big fonts and patterns. Surprise me makes up a new look every time. No cards leaves just words. Primnox designs each card inside the look you pick. |
 | **Easier reading** | A clearer font with more space: Atkinson Hyperlegible, OpenDyslexic or Verdana. |
 | **Response font** | Sets replies in a serif font. |
 | **Motion** | Less movement. Your system's own setting is followed as well. |

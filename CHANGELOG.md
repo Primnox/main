@@ -11,6 +11,10 @@
   empty. What a model means is taken from how it writes it: "boarding pass" is a ticket, "₹12k" is 12,000, stars round a
   word are not shown (`app/cardWords.ts`). And cards follow Settings › Appearance › Text size, which they ignored. Cards in
   a list appear one by one as they are written, and one that was cut off keeps what it had.
+- **You pick how cards look, and the model designs inside it.** Settings › Appearance › Cards shows the same dinner four ways:
+  Calm (as above, and how it starts), Loud (twenty bright palettes, eight more fonts), Surprise me (colours, font and pattern
+  of the model's own for every card) and No cards. Loud and Surprise me can put a pattern behind the words: dots, stripes,
+  checks, a grid, waves, sun rays, confetti or stars. On Primnox Web too (`context/cards.py`, `settings/CardsSection.tsx`).
 - **A card is its words wherever a tile can't go.** A saved chat, Copy as Markdown, a search result, a Word document and
   the terminal showed `{"title": "Dentist", "big": …}`. They say "Dentist: Fri 10:00" and the rest (`cardsInWords`,
   `context/cards.py`), and a search for "title" no longer finds every chat with a card in it.

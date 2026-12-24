@@ -648,6 +648,8 @@ main h1:is(.fui-Title1, .fui-Title2, .fui-Title3) { font-size: 40px; line-height
 .pnx-card-stamp > .pnx-card-stamped { inset: 13px; width: calc(100% - 26px); height: calc(100% - 26px); }
 .pnx-card[data-theme='postcard']:not([data-alone]) .pnx-card-stamp { width: 90px; height: 72px; }
 .pnx-card[data-theme='postcard']:has(.pnx-card-stamp) :is(.pnx-card-title, .pnx-card-label, .pnx-card-big) { margin-right: 92px; }
+/* What comes after them starts below it, however small the font sets them. */
+.pnx-card[data-theme='postcard']:has(.pnx-card-stamp) .pnx-card-label + .pnx-card-big { min-height: 44px; }
 @container pnx-cards (min-width: 461px) {
   .pnx-card[data-theme='postcard'][data-alone] { min-height: 240px; background-image: linear-gradient(color-mix(in srgb, var(--pnx-ink) 26%, transparent) 0 0), repeating-linear-gradient(transparent 0 28px, color-mix(in srgb, var(--pnx-ink) 26%, transparent) 28px 30px); background-size: 2px calc(100% - 64px), 27% 90px; background-position: 63% 50%, calc(100% - 30px) calc(100% - 34px); background-repeat: no-repeat; }
   .pnx-card[data-theme='postcard'][data-alone] .pnx-card-words { max-width: 57%; }
@@ -677,10 +679,24 @@ main h1:is(.fui-Title1, .fui-Title2, .fui-Title3) { font-size: 40px; line-height
   /* A faint picture behind a table is in its way. */
   .pnx-card[data-alone][data-busy] .pnx-card-art { display: none; }
 }
-.pnx-card.pnx-card .pnx-card-words .pnx-card-big { font-size: max(19px, min(var(--size), var(--room) / (var(--w, 1) * 0.57))); }
+.pnx-card.pnx-card .pnx-card-words .pnx-card-big { font-size: max(19px, min(var(--size), var(--room) / (var(--w, 1) * var(--pnx-wide, 0.57)))); }
 .pnx-card[data-theme='receipt'] .pnx-card-big:only-child { border: 0; padding: 0; }
 /* Drawing letters together is for ours: others join, or carry marks over their heads. */
-.pnx-card[data-script='other'] :is(.pnx-card-title, .pnx-card-big, .pnx-card-strip, .pnx-card-score dd) { letter-spacing: 0; line-height: 1.25; }
+.pnx-card.pnx-card.pnx-card[data-script='other'] :is(.pnx-card-title, .pnx-card-big, .pnx-card-strip, .pnx-card-score dd) { letter-spacing: 0; line-height: 1.25; }
+
+/* A pattern behind it (app/cards.ts, PATTERNS): one shape in the card's accent, faint where the words are and stronger
+   towards the far corner, so it is seen and never read through. */
+.pnx-card-pattern { position: absolute; inset: 0; z-index: -1; background: var(--pnx-accent); opacity: calc(var(--strong, 0.34) * var(--quiet, 1)); -webkit-mask: var(--shape), linear-gradient(118deg, rgb(0 0 0 / 0.16) 30%, #000 82%); mask: var(--shape), linear-gradient(118deg, rgb(0 0 0 / 0.16) 30%, #000 82%); -webkit-mask-composite: source-in; mask-composite: intersect; }
+.pnx-card-pattern[data-pattern='dots'] { --shape: radial-gradient(circle, #000 4.5px, #0000 5px) 0 0 / 22px 22px; }
+.pnx-card-pattern[data-pattern='stripes'] { --shape: repeating-linear-gradient(118deg, #000 0 12px, #0000 12.6px 34px); }
+.pnx-card-pattern[data-pattern='checks'] { --shape: repeating-conic-gradient(#000 0 25%, #0000 0 50%) 0 0 / 52px 52px; --strong: 0.16; }
+.pnx-card-pattern[data-pattern='grid'] { --shape: linear-gradient(#000 2px, #0000 2.5px) 0 0 / 30px 30px, linear-gradient(90deg, #000 2px, #0000 2.5px) 0 0 / 30px 30px; -webkit-mask-composite: source-over, source-in; mask-composite: add, intersect; }
+.pnx-card-pattern[data-pattern='waves'] { --shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='24'%3E%3Cpath d='M-30 12q15 12 30 0t30 0t30 0t30 0' fill='none' stroke='%23000' stroke-width='5'/%3E%3C/svg%3E") 0 0 / 60px 24px; }
+.pnx-card-pattern[data-pattern='rays'] { --shape: repeating-conic-gradient(from 3deg at 82% 88%, #000 0 9deg, #0000 9.4deg 18deg); --strong: 0.26; }
+.pnx-card-pattern[data-pattern='confetti'] { --shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='116' height='116'%3E%3Cg fill='%23000'%3E%3Crect x='8' y='14' width='16' height='6' rx='2' transform='rotate%2828 16 17%29'/%3E%3Ccircle cx='58' cy='20' r='5'/%3E%3Crect x='88' y='40' width='16' height='6' rx='2' transform='rotate%28-42 96 43%29'/%3E%3Cpath d='M30 58l10 3-7 8z'/%3E%3Crect x='60' y='66' width='16' height='6' rx='2' transform='rotate%2874 68 69%29'/%3E%3Ccircle cx='14' cy='92' r='4.5'/%3E%3Crect x='40' y='100' width='16' height='6' rx='2' transform='rotate%28-16 48 103%29'/%3E%3Cpath d='M92 92l11 2-6 9z'/%3E%3C/g%3E%3C/svg%3E"); --strong: 0.6; }
+.pnx-card-pattern[data-pattern='stars'] { --shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='112' height='112'%3E%3Cpath d='M24 9Q24 24 39 24Q24 24 24 39Q24 24 9 24Q24 24 24 9zM76 42Q76 62 96 62Q76 62 76 82Q76 62 56 62Q76 62 76 42zM30 83Q30 92 39 92Q30 92 30 101Q30 92 21 92Q30 92 30 83zM92 7Q92 14 99 14Q92 14 92 21Q92 14 85 14Q92 14 92 7z'/%3E%3C/svg%3E"); --strong: 0.5; }
+/* Fainter still behind a table. */
+.pnx-card[data-busy] { --quiet: 0.55; }
 
 /* A font pair (app/cardFonts.ts): one for what is large, one for the rest, each set to look its size beside the others. */
 .pnx-card[data-font] { font-family: var(--pnx-body); }

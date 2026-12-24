@@ -53,6 +53,8 @@ ENV_KEYS = {
     # The person's own "/" commands, as a JSON list of {name, text}. The
     # composer reads them; nothing in the engine does.
     "chat.commands": "PRIMNOX2_CHAT_COMMANDS",
+    # How the cards in a reply are dressed; context/cards.py tells the model.
+    "chat.cards": "PRIMNOX2_CHAT_CARDS",
 }
 INSTRUCTIONS_MAX = 4000
 # Under Windows' 32,767 characters for one environment variable.
@@ -109,6 +111,7 @@ ALLOWED = {
     "assets.version_retention": {"keep", "history"},
     # How hard the model thinks about a chat reply. Code sessions keep their own.
     "chat.effort": {"auto", "low", "medium", "high"},
+    "chat.cards": {"calm", "loud", "surprise", "off"},
 }
 
 SECRET_KEYS = {"provider.api_key"}

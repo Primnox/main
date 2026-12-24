@@ -35,6 +35,10 @@ describe('while it is written', () => {
     rerender(reply(text));
     expect([tiles(), ghosts()]).toEqual([['A', 'B', 'C'], 0]);
   });
+  it('makes no room for a ninth, which is not shown', () => {
+    render(reply(`\`\`\`cards\n[${Array.from({ length: 8 }, (_, i) => `{"title": "${i}"}, `).join('')}{"title": "ni`, true));
+    expect([tiles().length, ghosts()]).toEqual([8, 0]);
+  });
   it('knows a list in "cards" and cards one after another', () => {
     expect(cardsSoFar('{"cards": [{"title": "A"}, {"ti')).toEqual({ whole: '{"cards": [{"title": "A"}]}', more: true });
     expect(cardsSoFar('{"title": "A"}\n{"title": "B')).toEqual({ whole: '{"title": "A"}', more: true });

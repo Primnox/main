@@ -324,7 +324,10 @@ def build(
 
     system_text = system_prompt or _default_system()
     if system_prompt is None and bundle.budget >= cards.MIN_BUDGET:
-        system_text += "\n\n" + cards.PROMPT
+        from ..settings import service as settings_service
+
+        if about_cards := cards.prompt(str(settings_service.get(cards.SETTING, "calm") or "calm")):
+            system_text += "\n\n" + about_cards
     # Everything the caller will actually put in front of the model, costed
     # here rather than bolted on afterwards. The tool grammar (~2,530 tokens)
     # and any inlined skill bodies (up to `skills.inline_budget_chars`, ~9,100

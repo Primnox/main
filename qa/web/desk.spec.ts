@@ -280,6 +280,24 @@ test('in Code, a card’s button is a message and never a command, and what is h
   expect(existsSync(path.join(folder, 'gone.txt'))).toBe(false);
 });
 
+test('the look of cards is picked from cards, and kept', async ({ page: p, request }) => {
+  const kept = async () => (await (await request.get('http://127.0.0.1:4199/settings')).json()).stored['chat.cards'];
+  const looks = p.getByRole('radiogroup', { name: 'Cards' });
+  const appearance = async () => { await p.keyboard.press('Control+,'); await p.getByRole('tab', { name: 'Appearance' }).click(); await looks.scrollIntoViewIfNeeded(); };
+  await open(p);
+  await appearance();
+  await expect(looks.getByRole('radio', { name: /^Calm/ })).toBeChecked();
+  await looks.getByRole('radio', { name: /^Loud/ }).click();
+  await expect.poll(kept).toBe('loud');
+  await snap(p, 'cards-look');
+  await p.reload();
+  await expect(box(p)).toBeEnabled({ timeout: 60_000 });
+  await appearance();
+  await expect(looks.getByRole('radio', { name: /^Loud/ })).toBeChecked();
+  await looks.getByRole('radio', { name: /^Calm/ }).click();
+  await expect.poll(kept).toBe('calm');
+});
+
 /* A search result, a saved chat and the clipboard showed {"title": "Dentist", "big": ...}. */
 test('a card is its words in a search and on the clipboard, and its button waits for what is being typed', async ({ page: p, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);

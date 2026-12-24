@@ -5,7 +5,7 @@ import { wayOf } from '../lib/textDir';
 import { CodeBlock } from './CodeBlock';
 import { apart } from './cardColours';
 import { fontStyle, wear } from './cardFonts';
-import { cardsAsText, cardsSoFar, readCards, type Card } from './cards';
+import { cardsAsText, cardsSoFar, MAX_CARDS, readCards, type Card } from './cards';
 import { COLOURS, INK } from './desk/colours';
 import { DeskArt } from './desk/DeskArt';
 import { Motif, MOTIF_NAMES, type MotifName } from './desk/Motif';
@@ -62,6 +62,7 @@ const Tile = memo(function Tile({ card, at, alone }: { card: Card; at: number; a
   const heading = card.big && theme !== 'receipt' ? 'pnx-card-label' : 'pnx-card-title';
   return (
     <section className="pnx-card" data-theme={theme === 'plain' ? undefined : theme} data-alone={alone || undefined} data-art={art || undefined} data-wide={long || undefined} data-edge={colours.edge || undefined} data-font={font === 'clean' ? undefined : font} data-busy={busy || undefined} data-script={/\p{L}/u.test(all) && !/\p{Script=Latin}/u.test(all) ? 'other' : undefined} aria-label={card.title || card.big || 'Card'} style={style}>
+      {card.pattern && <span className="pnx-card-pattern" data-pattern={card.pattern} aria-hidden="true" />}
       {art && <Art card={card} at={at} className="pnx-card-art" />}
       {theme === 'postcard' && card.drawing && <Stamp card={card} at={at} />}
       {/* The tile keeps its sides, its picture on the right; the words run as their language does. */}
@@ -118,7 +119,7 @@ export function ReplyCards({ source, streaming }: { source: string; streaming: b
   const so = useMemo(() => (streaming ? cardsSoFar(source) : null), [source, streaming]);
   const whole = streaming ? so?.whole ?? '' : source;
   const cards = useMemo(() => (whole ? readCards(whole) : null), [whole]);
-  const more = streaming && (!cards || !!so?.more);
+  const more = streaming && (!cards || (!!so?.more && cards.length < MAX_CARDS));
   // Written and unreadable: its words are there.
   if (!cards && !more) return <CodeBlock language="json" code={cardsAsText(source)} />;
   const many = (cards?.length ?? 0) + (more ? 1 : 0) > 1;

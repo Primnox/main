@@ -3,7 +3,7 @@
  * no HTML, link or script in a card, and a button sends exactly the words on it. */
 import { hex, NIGHT, palette, PALETTES, type Palette } from './cardColours';
 import { FONT_NAMES, type FontName } from './cardFonts';
-import { drawingOf, fontOf, many, obj, paletteOf, pick, readBar, readItem, readRow, say, themeOf } from './cardWords';
+import { drawingOf, fontOf, many, obj, paletteOf, patternOf, pick, readBar, readItem, readRow, say, themeOf } from './cardWords';
 import { COLOURS } from './desk/colours';
 import { MOTIF_NAMES, type MotifName } from './desk/Motif';
 import { SCENE_NAMES, type SceneName } from './desk/Scene';
@@ -12,6 +12,10 @@ import { SCENE_NAMES, type SceneName } from './desk/Scene';
 export const THEMES = ['ticket', 'receipt', 'note', 'page', 'poster', 'score', 'postcard'] as const;
 export type Theme = (typeof THEMES)[number] | 'plain';
 
+/* What can lie behind the words. Not on a note, a receipt or a postcard, which have lines of their own. */
+export const PATTERNS = ['dots', 'stripes', 'checks', 'grid', 'waves', 'rays', 'confetti', 'stars'] as const;
+export type Pattern = (typeof PATTERNS)[number];
+
 export type Card = {
   title: string;
   theme: Theme;
@@ -19,6 +23,8 @@ export type Card = {
   colours: Palette;
   font: FontName;
   drawing: SceneName | MotifName | 'lines' | null;
+  /** Behind the words, in the accent (styles/desk.css). */
+  pattern: Pattern | null;
   big: string;
   text: string;
   rows: [string, string][];
@@ -68,6 +74,7 @@ function card(raw: unknown, at: number): Card | null {
     // A note is written by hand unless something else is asked for.
     font: fontOf(c.font, FONT_NAMES) ?? (theme === 'note' ? 'handwritten' : 'clean'),
     drawing: drawing === 'none' ? null : drawing === 'lines' ? 'lines' : drawingOf(drawing, DRAWN) ?? (BARE.includes(theme) ? null : 'lines'),
+    pattern: theme === 'note' || theme === 'postcard' || theme === 'receipt' ? null : patternOf(c.pattern, PATTERNS),
     big,
     text: say(c.text ?? c.description ?? c.subtitle, 400),
     rows,
@@ -142,7 +149,7 @@ function loose(source: string): unknown {
   }
 }
 
-const FIELDS = new Set(['theme', 'title', 'big', 'text', 'rows', 'list', 'bars', 'buttons', 'colour', 'color', 'ink', 'accent', 'background', 'colours', 'palette', 'font', 'drawing', 'heading', 'description', 'subtitle', 'items']);
+const FIELDS = new Set(['theme', 'title', 'big', 'text', 'rows', 'list', 'bars', 'buttons', 'colour', 'color', 'ink', 'accent', 'background', 'colours', 'palette', 'font', 'drawing', 'pattern', 'heading', 'description', 'subtitle', 'items']);
 /** Whether a ```json block is really a card: some models write the right thing under the usual name. */
 export function isCardJson(source: string): boolean {
   if (!/"(?:cards|drawing|colou?r|buttons|big)"\s*:/.test(source)) return false;

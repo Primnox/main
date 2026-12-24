@@ -58,7 +58,16 @@ Primnox asks when it needs to: to run something, or because your request could m
 
 ## Cards
 
-When an answer is better seen than read (a time, an amount, next steps, a few choices), Primnox designs a card for it: what it says, its colours, its font, its drawing, its buttons, and what it is shaped like. A booking can be a ticket, a bill a receipt, a list a note, a date a page off a calendar; there are posters, scores and postcards too. The model picks what suits, and you can ask: "show that as a receipt", "make it dark green and gold", "in the serif". It has palettes and fonts that sit with the rest of Primnox, and can use any colours of its own. Pressing a button sends those words as your next message; if you were typing, they join what is in the box instead. In a Code session too a button only ever sends a message: it can't run a command.
+When an answer is better seen than read (a time, an amount, next steps, a few choices), Primnox designs a card for it: what it says, its colours, its font, its drawing, its buttons, and what it is shaped like. A booking can be a ticket, a bill a receipt, a list a note, a date a page off a calendar; there are posters, scores and postcards too. You pick the look in **Settings › Appearance › Cards**, and the model designs inside it:
+
+- **Calm** has soft colours, like the rest of Primnox. This is how it starts.
+- **Loud** has bright colours, big fonts and patterns such as sun rays and confetti.
+- **Surprise me** makes up colours, a font and a pattern for each card, so no two look alike.
+- **No cards** leaves just words.
+
+Cards already in your chats keep the look they had. With any of the first three you can still ask for something else in a chat: "show that as a receipt", "make it dark green and gold", "louder".
+
+Pressing a button sends those words as your next message; if you were typing, they join what is in the box instead. In a Code session too a button only ever sends a message: it can't run a command.
 
 Copying the reply, saving the chat, a search and a Word document give you the same thing in plain words. A model with a small context window (under 12,000 tokens) goes without cards.
 

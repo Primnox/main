@@ -95,4 +95,6 @@ function named<T extends string>(v: unknown, of: readonly T[], also: Map<string,
 export const themeOf = <T extends string>(v: unknown, of: readonly T[]) => named(v, of, THEME);
 export const drawingOf = <T extends string>(v: unknown, of: readonly T[]) => named(v, of, DRAWING);
 export const fontOf = <T extends string>(v: unknown, of: readonly T[]) => named(v, of, FONT);
+const PATTERN = ALSO({ dots: 'dot,polka dots,polka,halftone', stripes: 'stripe,striped,lines,diagonal', checks: 'check,checked,checkered,checkerboard,gingham,plaid', grid: 'graph paper,squares', waves: 'wave,wavy,water', rays: 'ray,sunburst,sun rays,burst', confetti: 'sprinkles,party', stars: 'star,starry,sparkles' });
+export const patternOf = <T extends string>(v: unknown, of: readonly T[]) => named(v, of, PATTERN);
 export const paletteOf = <T extends string>(v: unknown, of: readonly T[]) => named(v, of, new Map());

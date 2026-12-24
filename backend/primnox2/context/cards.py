@@ -10,10 +10,29 @@ import ast
 import json
 import re
 
-# About 300 tokens on every turn, so a model with a small window goes without.
+# About 450 tokens on every turn, so a model with a small window goes without.
 MIN_BUDGET = 12_000
 
-PROMPT = """Cards: when the heart of a reply is something to glance at or act on, design a card for it: a time, an amount, a score, a plan, a checklist, a pick or recommendation (the pick itself is big), a few options or ideas (a card each), things compared. Write a ```cards fence holding one JSON object, or a list of 2 to 6 of them. You decide whether it helps and what goes on it. Every field is optional: title; big (a few characters to read from across the room, like "Fri 10:00"); text (one sentence); rows [["Where", "MG Road"]]; list ["..."] or [{"text": "...", "done": false}]; bars [["Food", 8000, "₹8,000"]]; buttons (up to 4, each a short message the user could send you next, like "Move it to 11"); theme, when one suits: ticket (a booking, a trip, an event), receipt (a bill, a split; big is the total), note (a list to keep), page (a date; big is the day), poster (one big idea, a quote, a cheer), score (2 to 4 short figures side by side, as rows) or postcard (a place); palette, to suit the mood, a different one for each card: one of teal, lavender, bone, amber, clay, rose, sky, sage, sand, paper, or deep ones, pine, dusk, cocoa, wine, moss, night (or your own when the subject has its colours, ["#card", "#ink", "#accent"], flat and muted to sit with these, ink easy to read on card); font: clean for most, editorial for a place, a quote or something fine, mono for a receipt or figures, handwritten for a note; drawing, of the subject: travel, food, money, music, health, fitness, shopping, weather, home, work, people, study, writing, code, games, sleep, idea, calendar, files, graph, lines or none. Most card replies need no other words; add a sentence only for what isn't on the card, and never repeat in words what it shows. Keep a row to a few words when you can. No card for an explanation, a piece of writing, code, small talk or a plain one-line answer. No button for something you can't do."""
+# How a card is dressed is the person's to say (Settings > Appearance > Cards), and the model designs inside it. What
+# they ask for in a chat still wins.
+ABOUT = """Cards: when the heart of a reply is something to glance at or act on, design a card for it: a time, an amount, a score, a plan, a checklist, a pick or recommendation (the pick itself is big), a few options or ideas (a card each), things compared. Write a ```cards fence holding one JSON object, or a list of 2 to 6 of them. You decide whether it helps and what goes on it. Every field is optional: title; big (a few characters to read from across the room, like "Fri 10:00"); text (one sentence); rows [["Where", "MG Road"]]; list ["..."] or [{"text": "...", "done": false}]; bars [["Food", 8000, "₹8,000"]]; buttons (up to 4, each a short message the user could send you next, like "Move it to 11"); theme, when one suits: ticket (a booking, a trip, an event), receipt (a bill, a split; big is the total), note (a list to keep), page (a date; big is the day), poster (one big idea, a quote, a cheer), score (2 to 4 short figures side by side, as rows) or postcard (a place); """
+
+CALM = """palette, to suit the mood, a different one for each card: one of teal, lavender, bone, amber, clay, rose, sky, sage, sand, paper, or deep ones, pine, dusk, cocoa, wine, moss, night (or your own when the subject has its colours, ["#card", "#ink", "#accent"], flat and muted to sit with these, ink easy to read on card); font: clean for most, editorial for a place, a quote or something fine, mono for a receipt or figures, handwritten for a note; """
+
+LOUD = """palette, bright, a different one for each card: one of night train, mango, deep sea, forest, beetroot, monsoon, newsprint, mint, sunset, lilac, chilli, olive, espresso, bubblegum, marigold, pink city, ice, terminal, neon, brick (or your own as bold, ["#card", "#ink", "#accent"], ink easy to read on card); font, for the feel: clean, editorial, storybook, elegant, sporty, festive, playful, techy, typewriter, handwritten, arcade; pattern behind it, on about every other card: dots, stripes, checks, grid, waves, rays, confetti, stars; """
+
+SURPRISE = """and dress each card as its own small poster, so that no two look alike: palette, three colours of your own from the subject itself, ["#card", "#ink", "#accent"], any at all, ink easy to read on card; font, for the feel: clean, editorial, storybook, elegant, sporty, festive, playful, techy, typewriter, handwritten, arcade; pattern behind it, when it adds something: dots, stripes, checks, grid, waves, rays, confetti, stars. Choose the shape, colours, font, pattern and drawing as one idea, and one nobody would expect; """
+
+REST = """drawing, of the subject: travel, food, money, music, health, fitness, shopping, weather, home, work, people, study, writing, code, games, sleep, idea, calendar, files, graph, lines or none. Most card replies need no other words; add a sentence only for what isn't on the card, and never repeat in words what it shows. Keep a row to a few words when you can. No card for an explanation, a piece of writing, code, small talk or a plain one-line answer. No button for something you can't do."""
+
+LOOKS = {"calm": CALM, "loud": LOUD, "surprise": SURPRISE}
+SETTING = "chat.cards"
+
+
+def prompt(look: str = "calm") -> str:
+    """What to say about cards for the look the person picked; nothing when they want none."""
+    return "" if look == "off" else ABOUT + LOOKS.get(look, CALM) + REST
+
 
 _NAMED = re.compile(r"(?:primnox-)?cards?$", re.I)
 _FENCE = re.compile(r"^[ \t]*(```+|~~~+)[ \t]*([\w-]*)[^\n]*\n(.*?)(?:^[ \t]*\1[`~]*[ \t]*$|\Z)", re.S | re.M)
@@ -22,7 +41,7 @@ _OPENED = re.compile(r"^([ \t]*```+)[ \t]*((?:primnox-)?cards?)[ \t]*(?=[\[{])",
 _CLOSED = re.compile(r"^([ \t]*```+(?:primnox-)?cards?[ \t]*\n(?:(?!\n[ \t]*```)[^`])*[}\]])[ \t]*(```+)", re.I | re.M)
 _MAYBE = re.compile(r"cards?\b|\"(?:cards|big|drawing|buttons)\"", re.I)
 _FIELDS = {"theme", "title", "big", "text", "rows", "list", "bars", "buttons", "colour", "color", "ink", "accent",
-           "background", "colours", "palette", "font", "drawing", "heading", "description", "subtitle", "items"}
+           "background", "colours", "palette", "font", "drawing", "pattern", "heading", "description", "subtitle", "items"}
 _LABELS = ("label", "name", "item", "key", "title", "what", "heading", "day", "time")
 _VALUES = ("shown", "value", "price", "amount", "text", "detail", "details", "description", "total", "cost", "count")
 
