@@ -12,12 +12,14 @@ import { useThemeMode } from '@primnox/ui';
 import { prefersReducedMotion } from '../../lib/motionPrefs';
 import { useAppStyle } from '../appStyle';
 import { canPour, polish } from './engine';
+import { useGround } from './ground';
 
 export type Paint = (pen: CanvasRenderingContext2D, w: number, h: number, t: number) => void;
 
 /** Whether the app is in Poured or Liquid, and this computer can draw it. Flat screens keep their own layout. */
 export function useDressed(): 'poured' | 'liquid' | null {
   const style = useAppStyle();
+  useGround();
   return style !== 'flat' && canPour() ? style : null;
 }
 
@@ -28,6 +30,7 @@ const STILL = 2.4;
 export function Painted({ paint, live = false, depth = 16, className, style }: { paint: Paint; live?: boolean; /** How far in from its edge a shape goes on rising, in pixels. */ depth?: number; className?: string; style?: CSSProperties }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const way = useDressed();
+  const ground = useGround();
   const day = useThemeMode().effectiveMode === 'light';
   useEffect(() => {
     const to = ref.current;
@@ -81,7 +84,7 @@ export function Painted({ paint, live = false, depth = 16, className, style }: {
       sized.disconnect();
       seen.disconnect();
     };
-  }, [paint, live, depth, way, day]);
+  }, [paint, live, depth, way, day, ground]);
   if (!way) return null;
   return <canvas ref={ref} aria-hidden="true" className={className} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none', ...style }} />;
 }

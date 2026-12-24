@@ -1,6 +1,7 @@
 /* Draws cards poured or in liquid (shader.ts). One WebGL canvas for the whole app, copied into each card's own: a page
  * may have sixteen of the first, and a chat has more cards than that. A card is drawn once and then costs nothing. It
  * moves only while it is being poured, and for a moment when it is touched. */
+import { newGround } from './ground';
 import { FRAGMENT, POLISH, SOFTEN, THINKING, VERTEX } from './shader';
 
 const SOURCES = { slab: FRAGMENT, thinking: THINKING, soften: SOFTEN, polish: POLISH };
@@ -34,7 +35,38 @@ type Program = { program: WebGLProgram; u: Record<string, WebGLUniformLocation |
 type Gl = { canvas: HTMLCanvasElement; g: WebGL2RenderingContext; made: Partial<Record<Kind, Program | null>>; soft?: { of: WebGLTexture; a: WebGLTexture; b: WebGLTexture; fa: WebGLFramebuffer; fb: WebGLFramebuffer; w: number; h: number; fine: boolean } };
 let gl: Gl | null | undefined;
 
+/* A driver that restarts takes everything with it, and may not give anything new at once. So it is asked again a few
+ * times, a little later each time, and everything that has a picture is told (ground.ts). One that goes again and again
+ * is left alone: things are flat until the app is opened again. */
+const AGAIN = [150, 1000, 4000];
+const LOSSES = 3;
+const WITHIN = 120_000;
+let losses: number[] = [];
+let waiting = false;
+function lost() {
+  gl = undefined;
+  waiting = true;
+  const now = performance.now();
+  losses = [...losses.filter((t) => now - t < WITHIN), now];
+  if (losses.length > LOSSES) {
+    waiting = false;
+    gl = null;
+    newGround();
+    return;
+  }
+  const ask = (i: number) => window.setTimeout(() => {
+    waiting = false;
+    gl = undefined;
+    if (!start() && i + 1 < AGAIN.length) {
+      waiting = true;
+      ask(i + 1);
+    } else newGround();
+  }, AGAIN[i]);
+  ask(0);
+}
+
 function start(): Gl | null {
+  if (waiting) return null;
   if (gl !== undefined) return gl;
   gl = null;
   try {
@@ -45,8 +77,8 @@ function start(): Gl | null {
     g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW);
     g.enableVertexAttribArray(0);
     g.vertexAttribPointer(0, 2, g.FLOAT, false, 0, 0);
-    // A driver that restarts takes everything with it: begin again with the next thing that is drawn.
-    canvas.addEventListener('webglcontextlost', () => { gl = undefined; });
+    // Once each: a canvas that was given up may say so again.
+    canvas.addEventListener('webglcontextlost', () => { if (gl?.canvas === canvas) lost(); }, { once: true });
     gl = { canvas, g, made: {} };
     if (!programOf(gl, 'slab')) gl = null;
   } catch {

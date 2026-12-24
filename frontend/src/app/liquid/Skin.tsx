@@ -7,6 +7,7 @@ import { useAppStyle } from '../appStyle';
 import type { Palette } from '../cardColours';
 import { lightness } from '../cardColours';
 import { above, canPour, liquid, POUR, SIDE, type Skin } from './engine';
+import { useGround } from './ground';
 
 type Made = {
   way: 'poured' | 'liquid';
@@ -26,6 +27,7 @@ function Slab({ way, colour, light = '#FFFFFF', side, top, drop, wobble, seed, p
   const day = useThemeMode().effectiveMode === 'light';
   const { palette } = usePalette();
   const brand = getPalette(palette).main;
+  const ground = useGround();
   // When it began, and not whether it has: set up twice at the start (React does, to check), or given another colour
   // half way, it carries on. As a yes or no, no card was ever poured in development.
   const born = useRef<number | null>(null);
@@ -34,6 +36,8 @@ function Slab({ way, colour, light = '#FFFFFF', side, top, drop, wobble, seed, p
     const card = to?.parentElement;
     if (!to || !card) return undefined;
     if (!canPour()) {
+      // It had a picture, if the driver went while it was there: nothing of it is left behind the flat one.
+      to.width = 0;
       card.dataset.plain = 'true';
       return () => { delete card.dataset.plain; };
     }
@@ -84,7 +88,7 @@ function Slab({ way, colour, light = '#FFFFFF', side, top, drop, wobble, seed, p
       settled();
       delete card.dataset.way;
     };
-  }, [way, colour, light, day, brand, drop, side, top, wobble, seed, stirs]); // eslint-disable-line react-hooks/exhaustive-deps -- `pour` is only asked once
+  }, [way, colour, light, day, brand, drop, side, top, wobble, seed, stirs, ground]); // eslint-disable-line react-hooks/exhaustive-deps -- `pour` is only asked once
   return <canvas ref={ref} className="pnx-card-skin" aria-hidden="true" style={style} />;
 }
 
