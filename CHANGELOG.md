@@ -3,11 +3,10 @@
 ## Unreleased
 
 - **Cards look like what they are about.** A card in a reply was one shape, in five colours and one font. The model now picks
-  all of it: a palette, from twenty made for it (night train, mango, deep sea, terminal…) or three colours of its own, drawn
-  as it picked them; one of eleven font pairs (elegant, sporty, festive, typewriter, arcade…); what it is shaped like (a
+  all of it: a palette, from sixteen of one family with Home's tiles, light and deep, or three colours of its own, drawn as
+  it picked them; a font, from those Primnox already speaks in (its serif, its mono, its hand); what it is shaped like (a
   ticket, a receipt, a note, a page off a calendar, a poster, a score, a postcard, or the plain tile); and a picture of its
-  subject, from the drawings Home's tiles have. The fonts ship with the app and load when a card first wears one
-  (`app/cardColours.ts`, `app/cardFonts.ts`). On Primnox Web too.
+  subject, from the drawings Home's tiles have (`app/cardColours.ts`, `app/cardFonts.ts`). On Primnox Web too.
 - **A to-do list that keeps what is on it.** A checklist in a chat could not be ticked, and was gone once it scrolled away.
   There is now one list, yours: **To do** in the Library, on Home while anything is left, and in the chat that made it, to
   tick there. A thing leaves it done or not needed, never forgotten: every chat is told what is open, and the model says

@@ -116,8 +116,8 @@ describe('what a card is shaped like', () => {
     const told = (from: string, to: string) => CARDS_PROMPT.slice(CARDS_PROMPT.indexOf(from) + from.length, CARDS_PROMPT.indexOf(to));
     const names = (s: string) => s.replace(/\([^)]*\)/g, '').split(/,| or /).map((x) => x.trim()).filter(Boolean);
     expect(names(told('theme, when one suits:', '; palette,'))).toEqual([...THEMES]);
-    expect(names(told('each card: one of', ', or your own'))).toEqual(Object.keys(PALETTES));
-    expect(names(told('for the feel:', '; drawing,'))).toEqual(FONT_NAMES);
+    expect(names(told('each card: one of', ' (or your own').replace('deep ones,', ''))).toEqual(Object.keys(PALETTES));
+    expect(names(told('; font:', '; drawing,')).flatMap((x) => FONT_NAMES.filter((f) => x.startsWith(`${f} `)))).toEqual(FONT_NAMES);
     for (const d of names(told('of the subject:', '. Most card'))) expect(one({ drawing: d }).drawing, d).toBe(d === 'none' ? null : d);
   });
   it.each(THEMES)('draws a %s with everything on it, and nothing on it', (theme) => {
@@ -150,14 +150,20 @@ describe('the colours of a card, which are the model\u2019s to choose', () => {
   it('has palettes ready to wear, each of which can be read', () => {
     for (const [name, [card, ink, accent]] of Object.entries(PALETTES)) {
       expect(apart(card, ink), `${name}: words`).toBeGreaterThan(5.5);
-      expect(apart(card, accent), `${name}: accent`).toBeGreaterThan(2.7);
+      expect(apart(card, accent), `${name}: accent`).toBeGreaterThan(4);
     }
     const as = (c: object) => readCards(JSON.stringify({ title: 'x', ...c }))![0].colours;
-    const [card, ink, accent] = PALETTES['deep sea'];
-    for (const c of [{ palette: 'deep sea' }, { palette: ' Deep Sea ' }, { colour: 'deep sea' }]) expect(as(c)).toMatchObject({ card, ink, accent });
+    const [card, ink, accent] = PALETTES.pine;
+    for (const c of [{ palette: 'pine' }, { palette: ' Pine ' }, { colour: 'pine' }]) expect(as(c)).toMatchObject({ card, ink, accent });
     // A name that is no palette may still be a colour, and nonsense is neither.
     expect(as({ palette: 'navy' }).card).toBe('#1B2A52');
     expect(as({ palette: 'constructor' }).card).toBe(COLOURS[0]);
+  });
+  it('keeps them one family: nothing louder than the desk\u2019s own five', () => {
+    // How far a colour is from grey, as a share of the most it could be at its lightness.
+    const loud = (c: string) => { const v = [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)); return (Math.max(...v) - Math.min(...v)) / 255; };
+    const most = Math.max(...COLOURS.map(loud));
+    for (const [name, [card]] of Object.entries(PALETTES)) expect(loud(card), name).toBeLessThanOrEqual(most);
   });
   it('leaves them exactly as they were picked, whatever they are', () => {
     for (const [card, ink, accent] of [['#0B3D2E', '#F4E9CD', '#F2A541'], ['#FF5A36', '#FFF3E2', '#2B0F0A'], ['#FFFFFF', '#FFFFFF', '#FFFFCC'], ['#808080', '#7F7F7F', '#818181'], ['#000000', '#000000', '#000000']])
@@ -195,10 +201,10 @@ describe('the fonts of a card', () => {
     expect(fontStyle('clean')).toEqual({});
   });
   it('is worn by the card', () => {
-    const { container } = show(JSON.stringify({ title: 'High score', big: '48,200', font: 'arcade' }));
+    const { container } = show(JSON.stringify({ title: 'High score', big: '48,200', font: 'mono' }));
     const card = container.querySelector('.pnx-card')!;
-    expect(card.getAttribute('data-font')).toBe('arcade');
-    expect(card.getAttribute('style')).toContain('Press Start 2P');
+    expect(card.getAttribute('data-font')).toBe('mono');
+    expect(card.getAttribute('style')).toContain('Geist Mono');
     expect(show(dentist).container.querySelector('.pnx-card')!.hasAttribute('data-font')).toBe(false);
   });
 });
