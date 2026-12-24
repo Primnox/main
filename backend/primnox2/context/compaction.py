@@ -325,11 +325,13 @@ def compact(conversation_id: str, budget: int, *, call: Callable | None = None,
     try:
         with gateway.without_thinking():
             result = call([{"role": "system", "content": SYSTEM}, {"role": "user", "content": asked}],
-                          SCHEMA, max_tokens=length, timeout_s=120.0)
+                          SCHEMA, max_tokens=length, timeout_s=120.0, background=True)
     except Exception:
         log.warning("summarising %s did not finish", conversation_id, exc_info=True)
         _give_it_a_rest(conversation_id)
         return None
+    if getattr(result, "unanswered", None) == "later":
+        return None                                 # it gave way to a reply, after which this is asked again
     data = getattr(result, "data", None)
     text = _once(str(data.get("summary") or "").strip()) if isinstance(data, dict) else ""
     if not text or _is_none(text):

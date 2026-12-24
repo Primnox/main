@@ -209,7 +209,7 @@ def design(conversation_id: str, *, call: Callable | None = None) -> dict | None
         asked = f"User: {question[:QUESTION_EXCERPT]}\n\nAssistant: {reply[:REPLY_EXCERPT]}"
         result = call([{"role": "system", "content": SYSTEM}, {"role": "user", "content": asked}],
                       {"type": "object", "properties": {"tile": SCHEMA}, "required": ["tile"]},
-                      max_tokens=160, timeout_s=60.0)
+                      max_tokens=160, timeout_s=60.0, background=True)
         data = getattr(result, "data", None)
         tile = clean(data.get("tile") if isinstance(data, dict) else None)
         if tile is None:

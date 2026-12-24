@@ -21,14 +21,18 @@ on the outcome, not catch it.
 """
 from __future__ import annotations
 
+import http.client
 import json
 import logging
 import re
+import socket
+import threading
 import time
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
 from typing import Callable
+from urllib.parse import urlsplit
 
 from . import gateway, spend
 
@@ -52,7 +56,8 @@ class JsonResult:
     attempts: int
     duration_ms: int
     model: str | None = None
-    # Why nothing came back at all: "limit" (today's money is spent) or "error".
+    # Why nothing came back at all: "limit" (today's money is spent), "error", or "later": a reply was wanted meanwhile,
+    # and this can be asked again.
     # None when the model answered, even if the answer was no use.
     unanswered: str | None = None
 
@@ -69,6 +74,54 @@ def _http_post(url: str, payload: dict, timeout: float) -> dict:
             return json.loads(resp.read())
     except urllib.error.HTTPError as e:
         raise HttpError(e.code, e.read().decode("utf-8", "replace")) from e
+
+
+class SteppedAside(Exception):
+    """Somebody wrote: their reply goes first."""
+
+
+# What nobody waits for may take its time on a slow PC. A summary needed three minutes on four cores without a graphics
+# card, was cut off after two, and so a long chat with a local model never had one (2026-12-24).
+BACKGROUND_S = 900.0
+
+
+def _post_and_step_aside(url: str, payload: dict, timeout: float) -> dict:
+    """_http_post for work in the background: given up as soon as a reply waits for the model. With one slot, the next
+    message stood behind a summary or the reading of a chat for as long as that took. Ollama, llama.cpp and LM Studio stop
+    writing when the connection closes."""
+    from . import local_slots
+    at = urlsplit(url)
+    conn = (http.client.HTTPSConnection if at.scheme == "https" else http.client.HTTPConnection)(at.hostname or "127.0.0.1", at.port, timeout=timeout)
+    got: dict = {}
+    done = threading.Event()
+
+    def ask() -> None:
+        try:
+            conn.request("POST", at.path, json.dumps(payload).encode("utf-8"), {"Content-Type": "application/json"})
+            reply = conn.getresponse()
+            got["status"], got["body"] = reply.status, reply.read()
+        except Exception as e:                      # noqa: BLE001 - told to the one who asked, below
+            got["error"] = e
+        finally:
+            done.set()
+
+    threading.Thread(target=ask, name="primnox2-background-ask", daemon=True).start()
+    try:
+        while not done.wait(0.25):
+            if local_slots.GATE.person_waits():
+                if conn.sock is not None:
+                    try:
+                        conn.sock.shutdown(socket.SHUT_RDWR)
+                    except OSError:
+                        pass
+                raise SteppedAside()
+    finally:
+        conn.close()
+    if (error := got.get("error")) is not None:
+        raise error if isinstance(error, OSError) else OSError(str(error))
+    if got["status"] >= 400:
+        raise HttpError(got["status"], got["body"].decode("utf-8", "replace"))
+    return json.loads(got["body"])
 
 
 def _parse(text: str, schema: dict | None = None) -> dict | None:
@@ -203,7 +256,8 @@ def complete_json(messages: list[dict], schema: dict, *, model: str | None = Non
                   base_url: str | None = None, max_tokens: int = 1024,
                   timeout_s: float = 180.0,
                   post: Callable[[str, dict, float], dict] | None = None,
-                  allow_cloud: bool = False) -> JsonResult:
+                  allow_cloud: bool = False, background: bool = False) -> JsonResult:
+    """`background`: nobody waits for this one. On this PC it gets longer, and gives way to a reply."""
     started = time.monotonic()
     target = _target(model, base_url)
     if allow_cloud and target == CLOUD_IS_ACTIVE:
@@ -211,6 +265,8 @@ def complete_json(messages: list[dict], schema: dict, *, model: str | None = Non
     if isinstance(target, str):
         return JsonResult(None, target, "", 0, 0, model)
     root, model = target
+    if background:
+        post, timeout_s = post or _post_and_step_aside, max(timeout_s, BACKGROUND_S)
     post = post or _http_post
     from ..settings import tunables
     payload = {
@@ -225,6 +281,8 @@ def complete_json(messages: list[dict], schema: dict, *, model: str | None = Non
             from . import local_slots
             with local_slots.slot():
                 reply = _ask_local(post, root, payload, timeout_s)
+        except SteppedAside:
+            return JsonResult(None, "Put off: a reply was wanted.", raw, attempt, _ms(started), model, "later")
         except HttpError as e:
             return JsonResult(None, f"The local model returned an error ({e.status}).", raw,
                               attempt, _ms(started), model, "error")

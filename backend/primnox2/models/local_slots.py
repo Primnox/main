@@ -64,6 +64,7 @@ class Gate:
         self._capacity = capacity_of
         self._cv = threading.Condition()
         self._busy = 0
+        self._people = 0            # replies somebody waits for, in the line right now
         self._line: list[int] = []
         self._next = 0
         self._held = threading.local()
@@ -73,12 +74,17 @@ class Gate:
             self._held.stack = []
         return self._held.stack
 
-    def acquire(self, on_wait: OnWait | None = None, *, reentrant: bool = False) -> None:
+    def person_waits(self) -> bool:
+        """Is a reply in the line? What works in the background steps aside for it (models/oneshot.py)."""
+        with self._cv:
+            return self._people > 0
+
+    def acquire(self, on_wait: OnWait | None = None, *, reentrant: bool = False, person: bool = False) -> None:
         stack = self._stack()
         if reentrant and stack:
             stack.append(True)          # nested: no new slot, nothing to free later
             return
-        waited = False
+        waited = counted = False
         with self._cv:
             ticket = self._next
             self._next += 1
@@ -92,12 +98,16 @@ class Gate:
                     # Replies that must finish before this one starts.
                     ahead = max(1, self._busy - cap + 1 + place)
                     waited = True
+                    if person and not counted:
+                        self._people += 1
+                        counted = True
                     if on_wait is not None and on_wait(ahead) is False:
                         raise Abandoned()
                     self._cv.wait(WAIT_POLL_S)
                 self._busy += 1
             finally:
                 self._line.remove(ticket)
+                self._people -= counted
                 self._cv.notify_all()
         stack.append(False)
         if waited and on_wait is not None:
@@ -139,7 +149,7 @@ class slot:
 def gated(open_stream: Callable[[], Iterator[str]], on_wait: OnWait | None = None) -> Iterator[str]:
     """A provider stream that holds one local slot from before its request is
     sent until its last token (or until the caller closes it)."""
-    GATE.acquire(on_wait)
+    GATE.acquire(on_wait, person=True)
     try:
         yield from open_stream()
     finally:

@@ -128,7 +128,7 @@ def name_conversation(conversation_id: str, question: str, reply: str, *,
         system, schema = _asks(expected is not None, want_tile)
         asked = f"User: {question[:QUESTION_EXCERPT]}\n\nAssistant: {reply[:REPLY_EXCERPT]}"
         result = call([{"role": "system", "content": system}, {"role": "user", "content": asked}],
-                      schema, max_tokens=200 if want_tile else 60, timeout_s=60.0)
+                      schema, max_tokens=200 if want_tile else 60, timeout_s=60.0, background=True)
         data = getattr(result, "data", None)
         data = data if isinstance(data, dict) else {}
         if want_tile:

@@ -412,7 +412,9 @@ def _checked(notes: "list[dict]", changes: object, over: object, said: "list[dic
     with gateway.without_thinking():                # it is told to think in "really", and somebody may be waiting (`settle`)
         result = call([{"role": "system", "content": CHECK},
                        {"role": "user", "content": f"The chat, last written in on {_nice(day)} {day.year}:\n{_script(said)}\n\nWritten down:\n" + "\n".join(f"{k}. {text}" for k, (_, text) in named.items())}],
-                      CHECKED, max_tokens=300, timeout_s=60.0)
+                      CHECKED, max_tokens=300, timeout_s=60.0, background=True)
+    if getattr(result, "unanswered", None) == "later":
+        raise _Later
     data = getattr(result, "data", None)
     if not isinstance(data, dict) or not isinstance(data.get("lines"), list):
         return notes, [], []
@@ -497,6 +499,10 @@ def _change(changes: "list[dict]", said: "list[dict]", conversation_id: str, kno
     return done
 
 
+class _Later(Exception):
+    """A model on this PC gave way to a reply (models/oneshot.py)."""
+
+
 def read(conversation_id: str, *, call=None) -> int:
     """Read what is new in a chat and keep what is going on. Returns how many lines it left. Never raises."""
     from ..settings import tunables
@@ -536,7 +542,9 @@ def read(conversation_id: str, *, call=None) -> int:
             known = "\n".join(f"{n} {m['text']}" for n, m in facts.items()) or "(none)"
             result = call([{"role": "system", "content": SYSTEM.replace("{never}", _NEVER_AT_ALL if tunables.get("memory.sensitive") else _NEVER)},
                            {"role": "user", "content": f"Notes so far:\n{notes}\n\nKnown facts:\n{known}\n\nThe chat, last written in on {_when(said[-1]['created_at'])}:\n{_script(said)}"}],
-                          SCHEMA, max_tokens=700, timeout_s=120.0)
+                          SCHEMA, max_tokens=700, timeout_s=120.0, background=True)
+            if getattr(result, "unanswered", None) == "later":
+                raise _Later
             data = getattr(result, "data", None)
             if not isinstance(data, dict):
                 grounded.not_so_any_more(again + lost)
@@ -576,6 +584,9 @@ def read(conversation_id: str, *, call=None) -> int:
                       (conversation_id, conversation_id, PER_CHAT + 1))
             c.execute("DELETE FROM memory_lately WHERE id NOT IN (SELECT id FROM memory_lately ORDER BY said_ms DESC, id DESC LIMIT ?)", (MOST,))
         return len(kept)
+    except _Later:
+        soon(conversation_id)                       # somebody wrote, and their reply went first
+        return 0
     except Exception:                               # noqa: BLE001
         log.warning("reading what is going on in %s", conversation_id, exc_info=True)
         return 0
