@@ -583,6 +583,9 @@ class _Session:
                 f"the new memory does not name {owners}, whose slot it would change, so {ref} stays. "
                 "If it really is about them, it will say so; otherwise file it in the right folder.")
         from . import service
+        from ..cognition import side_by_side
+        if side_by_side.somebody_else(self.new["text"], old["text"]):
+            return self._refuse(f"{ref} is about somebody else than the new memory; both stay")
         if service._is_safety_fact(old["text"]):
             sure = _tunable("memory.llm_verify_confidence")
             verdict = _review(head.state(old, self.new))

@@ -34,6 +34,7 @@ from functools import lru_cache
 import re
 from typing import Callable
 
+from . import side_by_side as _side
 from . import topics as _topics
 
 # A reversal reuses almost none of the original's words — "prefers Python"
@@ -209,6 +210,8 @@ def _opening(text: str):
     raw = m.group(1).split()
     if raw[0] in _NOT_SUBJECT:
         return None
+    if raw[0].lower().replace("’", "'") in _side.OPENS:
+        return ("verb",)
     words = [re.sub(r"['’]s$", "", w) for w in raw]
     rest = [re.sub(r"[^\w'’]+$", "", w).lower() for w in text.strip()[m.end(1):].split()]
     follower = next((w for w in rest if w not in _ADVERB), "")
@@ -635,7 +638,7 @@ def _by_meaning(new_text, new_topic, candidates, semantic, floor) -> str | None:
     for c in candidates:
         old, old_topic = c["text"], c.get("topic")
         if (is_refinement(new_text, old) or different_scopes(new_text, old)
-                or different_subjects(new_text, old) or _topics.is_episode(old)
+                or different_subjects(new_text, old) or _topics.is_episode(old) or _side.somebody_else(new_text, old)
                 or _topics.is_multi_valued(old_topic) or _parallel(new_text, old)
                 or (actor(old) != new_actor and not same_person(new_text, old))
                 or not (worded or _renumbered(new_text, old))):
@@ -659,7 +662,7 @@ def may_replace(new_text: str, c: dict, *, new_topic: str | None = None, guard_a
     a slot the lexicon already told apart, and a fact that can hurt if forgotten
     (unless the new statement names that very item and stops it)."""
     old, old_topic = c["text"], c.get("topic")
-    if (_ADDITIVE.search(new_text) or _ADDITION.search(new_text)
+    if (_ADDITIVE.search(new_text) or _ADDITION.search(new_text) or _side.somebody_else(new_text, old)
             or _topics.is_episode(new_text) or _topics.is_episode(old)
             or _topics.is_multi_valued(new_topic) or _topics.is_multi_valued(old_topic)
             or (new_topic and old_topic)
@@ -808,6 +811,9 @@ def resolve(
     superseded: list[str] = []
     for c in candidates:
         old = c["text"]
+        if new_kind != "event" and _side.one_place(new_text, old):
+            superseded.append(c["id"])
+            continue
 
         # Fast reject. Each way a candidate can be superseded below needs one
         # of: the same attribute slot, the same topic, a similarity at or above
@@ -870,6 +876,10 @@ def resolve(
             continue
 
         if not replaces(c, old, score):
+            continue
+
+        # Two of a kind: a second daughter, a job on Saturdays, a singer and a car.
+        if _side.both_hold(new_text, old, new_topic, c.get("topic")):
             continue
 
         # A fact that can hurt if forgotten is retired only by a statement that

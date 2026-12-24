@@ -316,3 +316,15 @@ def test_forget_him_altogether_does_not_lift_the_wish():
 def test_and_other_wishes_are_none_of_these(fact):
     memory.remember(fact)
     assert kept_out.silenced() == set()
+
+
+@pytest.mark.parametrize("text, found", [("Prefers not to hear about Taylor Swift.", {"taylor"}), ("Kiran Rao is their ex.", {"kiran"}), ("Lives in New Delhi with Aunt Leela.", {"delhi", "leela"}), ("Works with Dr Weber and Jean-Luc.", {"weber", "jean"}),
+                                         ("Friends are Anil, Meera and Tom.", {"anil", "meera", "tom"}), ("Named their bakery Crumb.", {"crumb"}), ("Lives alone.", set())])
+def test_the_names_in_a_line(text, found):
+    assert kept_out.names_in([text]) == found
+
+
+def test_tired_of_a_singer_and_still_driving_the_car():
+    for t in ("Drives a red Swift.", "Has tickets for Taylor Swift on 12 March.", "Prefers not to hear about Taylor Swift."):
+        memory.remember(t)
+    assert "Drives a red Swift." in shown() and "tickets" not in shown()

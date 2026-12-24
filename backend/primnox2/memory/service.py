@@ -667,6 +667,9 @@ def drain_verifications() -> None:
     verifier.drain()
 
 
+_refiled: "set[str]" = set()
+
+
 def backfill_topics() -> int:
     """Classify memories written before topics existed. Idempotent and cheap.
 
@@ -678,6 +681,12 @@ def backfill_topics() -> int:
     """
     conn = db.connect()
     rows = conn.execute("SELECT id, text FROM memories WHERE topic IS NULL").fetchall()
+    # Once per start, all of them: the words a topic goes by change ("Ruby" was a programming language), and what they
+    # were filed under is stored.
+    if (path := str(db._db_path)) not in _refiled:
+        _refiled.add(path)
+        rows = [r for r in conn.execute("SELECT id, text, topic, kind FROM memories").fetchall()
+                if r["topic"] is None or memory_topics.classify(r["text"]) != (r["topic"] or None, r["kind"])]
     if not rows:
         return 0
     updates = []
@@ -687,6 +696,37 @@ def backfill_topics() -> int:
     with db.tx() as c:
         c.executemany("UPDATE memories SET topic=?, kind=? WHERE id=?", updates)
     return len(updates)
+
+
+def bring_back() -> list[dict]:
+    """What the word rules had put away and today's would leave: it stands again. Run once (`app.py`).
+
+    "Has a daughter named Mira" had retired "Has a daughter named Asha" (cognition/side_by_side.py), and with no model to
+    look again nobody put her back. Only what the rules did by themselves, and only what lasts: who there is in a life,
+    what keeps them safe, their work and home. "Is learning the piano" may well be over by now. Each is in the log of the
+    Memory screen, with an Undo."""
+    from ..cognition import side_by_side
+    from . import folders
+    back: list[dict] = []
+    with db.write_lock:
+        conn = db.connect()
+        judged = {(r["memory_id"], (json.loads(r["detail"] or "{}")).get("new_id")) for r in conn.execute("SELECT memory_id, detail FROM memory_actions WHERE op = 'replace'")}
+        judged |= {(r["old_id"], r["new_id"]) for r in conn.execute("SELECT old_id, new_id FROM memory_verifications WHERE applied = 1")}
+        standing = {r["text"].casefold() for r in _active_rows()}
+        kept_from = kept_out.names_kept_out()
+        for r in conn.execute("SELECT o.id, o.text, n.id AS new_id, n.text AS new_text FROM memories o JOIN memories n ON n.id = o.superseded_by"
+                              " WHERE o.deleted_at IS NULL AND n.deleted_at IS NULL ORDER BY o.created_at, o.rowid").fetchall():
+            old, new = r["text"], r["new_text"]
+            if (r["id"], r["new_id"]) in judged or old.casefold() in standing or kept_out.about(old, kept_from):
+                continue
+            if not (_is_core(old) or _is_safety_fact(old) or side_by_side.somebody(old)):
+                continue
+            if side_by_side.both_hold(new, old, memory_topics.topic_of(new), memory_topics.topic_of(old)) and not side_by_side.one_place(new, old):
+                back.append(dict(r))
+    for r in back:
+        apply_head(r["new_id"], r["new_text"], [], [{"id": r["id"], "text": r["text"]}])
+        folders.log("keep", actor="rules", memory_id=r["id"], detail={"new_id": r["new_id"], "old_text": r["text"]})
+    return back
 
 
 def recheck_conflicts(*, apply: bool = False) -> list[dict]:

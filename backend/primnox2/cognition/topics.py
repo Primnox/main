@@ -30,6 +30,15 @@ from __future__ import annotations
 import re
 from functools import lru_cache
 
+# Swift is a car and a singer, Ruby a daughter, a python a pet, Cursor somebody's dog: such a word names a tool only right
+# after what one does with a tool, and not as part of a name ("Swift Dzire"). "Drives a red Swift" had retired "Has a
+# daughter named Ruby": two programming languages (2026-12-24).
+_TOOL = (r"\b(?:uses?|using|used|prefers?|preferred|likes?|loves?|hates?|enjoys?|knows?|learn(?:s|ing|ed)?|writes?|writing|wrote|codes?(?: mostly)? in|coding in|programs in|works? in|working in|switch(?:ed|ing|es)(?: back)? to|moved(?: back)? to|"
+         r"moving to|migrat(?:ed|ing) to|went back to|picked up|picking up|started(?: with| using| learning)?|dropp(?:ed|ing)|ditched|quit|stopped (?:using|writing)|gave up|no longer uses?|teaches|studies|studying|instead of|rather than|and|or|over|than|with|"
+         r"editor is(?: now)?|(?:mostly|mainly|now|also|only|just|still) (?:use|uses|write|writes|prefers?|codes in|in)|into|good at|new to|fluent in|written in|writes mostly|write mostly|on)")
+_ONLY = r"(?![-\w]| (?-i:[A-Z])| (?:ring|rings|jewell?ery|car|dzire|street|road|nagar|concert|tickets?|songs?|album|snakes?|skin|remover|stains?|island|beans?|roses?)\b)"
+
+
 # Ordered: the first topic whose pattern matches wins, so a narrower noun
 # ("job queue") must come before a product that could mean either ("redis").
 # Patterns are matched on the lowercased text, as whole words or phrases.
@@ -49,28 +58,29 @@ _TOPICS: list[tuple[str, re.Pattern]] = [(name, re.compile(pat, re.I)) for name,
                    r"(?:daily|twice(?:\s+a\s+day)?|once\s+a\s+day|every\s+(?:morning|day|night|evening)|"
                    r"before\s+(?:meals|bed)|after\s+(?:meals|food)|at\s+(?:night|bedtime)|with\s+food)\b"),
     ("queue",     r"\b(?:job |task |message )?queue\b"),
-    ("database",  r"\bdatabase\b|\bpostgres(?:ql)?\b|\bmysql\b|\bsqlite\b|\bmongo(?:db)?\b|\bmariadb\b"),
-    ("editor",    r"\beditors?\b|\bide\b|\bvs ?code\b|\bvscode\b|\bneovim\b|\bvim\b|\bhelix\b|"
-                  r"\bemacs\b|\bsublime\b|\bintellij\b|\bpycharm\b|\bzed\b|\bcursor\b"),
-    ("theme",     r"\bdark mode\b|\blight mode\b|\bdark theme\b|\blight theme\b|\btheme\b|\bcolou?r scheme\b"),
-    ("notes",     r"\bnotes?\b|\bnotion\b|\bobsidian\b|\bevernote\b|\blogseq\b|\bmarkdown\b"),
-    ("standup",   r"\bstand-?ups?\b"),
-    ("soda",      r"\bsoda\b|\bcola\b|\bfizzy\b|\bsoft drinks?\b"),
-    ("coffee",    r"\bcoffee\b|\bespresso\b|\blatte\b|\bflat whites?\b|\bcappuccinos?\b|\bcortados?\b|"
-                  r"\bamericanos?\b|\bmochas?\b|\bmacchiatos?\b|\bcold brew\b|\btea\b"),
-    ("language",  r"\b(?:python|rust|golang|typescript|javascript|kotlin|swift|ruby|php|java|scala|"
-                  r"haskell|elixir|clojure|c\+\+|c#)\b|\bprogramming language\b|\bcode in\b|\bwrites? \w+ daily\b"),
-    ("residence", r"\b(?:i|we) (?:live|moved|relocated)\b.{0,12}\b(?:in|to)\b|^(?:moved|relocated) (?:back )?(?:to|into)\b|"
+    ("database",  r"\bdatabase\b(?! (?:admin\w*|engineer\w*|develop\w*|architects?|courses?|class(?:es)?|exams?|teachers?|company))|\bpostgres(?:ql)?\b|\bmysql\b|\bsqlite\b|\bmongo(?:db)?\b|\bmariadb\b"),
+    ("editor",    rf"\b(?:my|our|their|main|text|code|default|favou?rite|preferred|new|current|markdown|as an?) editors?\b|^editor\b|\bas (?:my|their|an|the) (?:main )?editor\b|\bide\b|\bvs ?code\b|\bvscode\b|\bneovim\b|\bvim\b|"
+                  rf"\bemacs\b|\bintellij\b|\bpycharm\b|\bsublime text\b|{_TOOL} (?:helix|sublime|zed|cursor)\b{_ONLY}|\b(?:helix|zed|cursor)\b (?:is|as) (?:my|their|the) (?:\w+ )?editor\b"),
+    ("theme",     r"\b(?:dark|light|night) (?:mode|theme)\b|\b(?:editor|app|desktop|ui|colou?r|system) theme\b|^(?:my |their )?theme\b|\bcolou?r scheme\b"),
+    ("notes",     rf"\b(?:for|tak(?:e|es|ing)|keeps?|keeping|write|writes|my|their) (?:[\w-]+ )?notes\b|\bnote-?taking\b|\bnotes? app\b|^notes\b|{_TOOL} (?:notion|obsidian)\b{_ONLY}|\b(?:evernote|logseq|markdown)\b"),
+    ("standup",   r"(?<!does )(?<!do )(?<!doing )(?<!performs )(?<!performing )\bstand-?ups?\b(?![ -](?:comed\w*|comics?|shows?|gigs?|sets?|acts?|routines?|desks?))"),
+    ("soda",      r"\bsoda\b(?! (?:water|bread))|\bcola\b|\bfizzy\b|\bsoft drinks?\b"),
+    ("coffee",    r"^(?!.*\b(?:sells?|selling|runs?|owns?|opened|grows?|trades?|serves?|roasts?|imports?|exports?|spilled|barista|named|called)\b).*\b(?:coffee|espresso|latte|flat whites?|cappuccinos?|cortados?|americanos?|mochas?|macchiatos?|cold brew|tea)\b"
+                  r"(?![ -](?:shops?|houses?|tables?|estates?|gardens?|farms?|plantations?|makers?|machines?|cups?|mugs?|business|stalls?|company|part(?:y|ies)|sets?|leaves|dates?))"),
+    ("language",  rf"\b(?:golang|typescript|javascript|kotlin|php|haskell|clojure)\b(?!['’]s)|(?:\bc\+\+|\bc#)|\bprogramming language\b|\bcode in\b|\bwrites? \w+ daily\b|"
+                  rf"{_TOOL} (?:python|rust|swift|ruby|java|scala|elixir|go(?= (?:for|at|in|on|as|now|instead|daily|every|mostly|and|or)\b|\W*$))\b{_ONLY}|\b(?:python|rust|swift|ruby|java|scala|elixir)\b(?= (?:code|coding|develop\w*|programm\w*|scripts?|"
+                  r"projects?|backend|engineer\w*|apps?|services?|over|is (?:my|their|the) (?:\w+ )?language)\b)|\blanguage is (?:python|rust|swift|ruby|java|scala|elixir|go)\b"),
+    ("residence", r"^(?!sold\b|used to\b|lived\b).*(?:\b(?:i|we) (?:live|moved|relocated)\b.{0,12}\b(?:in|to)\b|^(?:moved|relocated) (?:back )?(?:to|into)\b|"
                   r"\b(?:he|she|they|(?:my|our) (?:sister|brother|mother|mum|mom|father|dad|son|daughter|"
                   r"wife|husband|partner|parents|friend|cousin|aunt|uncle)(?: \w+)?) (?:just )?(?:moved|relocated) (?:back )?to"
                   r"\b|"
                   r"\blives in\b|\bbased in\b|\bmy (?:city|home ?town)\b|"
                   r"\b(?:our|my) (?:house|home|flat|apartment)\b(?! office)|"
-                  r"\b(?:rent|rented|renting|own|owns|bought|buy|sold)(?: [\w-]+){0,3} (?:house|flat(?! white)|apartment|condo)\b"),
+                  r"\b(?:rent|rented|renting|own|owns|bought|buy|sold)(?: [\w-]+){0,3} (?:house|flat(?! white)|apartment|condo)\b)"),
     ("commute",   r"\bcommut(?:e|es|ing)\b|\b(?:metro|tram|subway|train|bus|bike|cycles?|cycling|drives?|walks?)\b"
                   r"(?:.{0,20})\b(?:to|into) (?:the |my )?(?:office|work|school|campus|uni|university|college)\b|"
                   r"\bto the office\b|\bget(?:s|ting)? to (?:the |my )?(?:office|work|school|campus|uni|university|college)\b|"
-                  r"\b(?:takes?|taking|rides?|riding) (?:the |a )?(?:metro|tram|subway|train|bus|bike)\b"),
+                  r"\b(?:takes?|taking|rides?|riding) (?:the |a )?(?:metro|tram|subway|train|bus|bike)\b(?! to (?!(?:the )?(?:office|work|school|campus|uni|university|college|town|city)\b))"),
     ("employer",  r"\bworks? (?:at|for)\b|\bmy (?:company|employer) is\b"),
     ("pet",       r"\b(?:dogs?|cats?|puppy|puppies|kitten|pets?|hamster|rabbit|parrot)\b"),
     ("interest",  r"\b(?:loves?|enjoys?)\b|\b(?:i|we|they|he|she) likes?\b|\bhobb(?:y|ies)\b|\binterested in\b"),
@@ -169,7 +179,10 @@ def topic_of(text: str) -> str | None:
 # `topic_of`, where "live" or "home" would misfile ordinary statements.
 _QUERY_ALIASES: dict[str, str] = {
     "language": "language", "languages": "language", "programming": "language",
-    "editor": "editor", "ide": "editor",
+    # Names of more than a tool: in a question they may well mean it.
+    **dict.fromkeys("python rust swift ruby java scala elixir".split(), "language"), **dict.fromkeys("helix zed cursor sublime".split(), "editor"),
+    "notion": "notes", "obsidian": "notes",
+    "editor": "editor", "ide": "editor", "editors": "editor",
     "theme": "theme", "mode": "theme", "appearance": "theme",
     "commute": "commute", "commuting": "commute", "travel": "commute",
     "coffee": "coffee", "tea": "coffee",

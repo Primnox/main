@@ -29,7 +29,7 @@ _NO_NAME = frozenset("""about and anything are colour color dad dog cat every ev
     lives works studies likes loves hates prefers wants uses plays speaks drives goes eats drinks owns runs keeps needs takes plans enjoys wears reads watches sleeps moved left turned turns broke went going being been were used
     born married single engaged divorced vegetarian vegan allergic birthday wedding anniversary meeting project password phone email address city country school college university office company team manager doctor teacher flight trip
     exam interview house flat car bike money rent salary hotel ticket party gift number code account family children kids baby partner parents father neighbour neighbor roommate colleague lately today tomorrow yesterday week weekend month year
-    morning evening night monday tuesday wednesday thursday friday saturday sunday january february march april june july august september october november december jan feb mar apr jun jul aug sep sept oct nov dec mon tue tues wed thu thur thurs fri sat sun nothing there these those then than because""".split())
+    morning evening night new old north south east west upper lower great big little mr mrs ms miss dr prof sir saint san los las monday tuesday wednesday thursday friday saturday sunday january february march april june july august september october november december jan feb mar apr jun jul aug sep sept oct nov dec mon tue tues wed thu thur thurs fri sat sun nothing there these those then than because""".split())
 
 
 def _words(text: str) -> "set[str]":
@@ -39,17 +39,27 @@ def _words(text: str) -> "set[str]":
 _OF_SOMEBODY = re.compile(r"(?:['’]s\b|,| (?:is|was|has|had|and|the|lives|works|died|loves|likes|hates|moved|left|wants|got|broke|will|went|comes|plays|speaks|studies|turns|quit|called|said|gave|sells|teaches)\b)")
 
 
-def names_in(texts: "list[str]") -> "set[str]":
+def names_in(texts: "list[str]", anywhere: bool = False) -> "set[str]":
     """Who and what is called by a name in these lines, in small letters: words with a capital that don't owe it to the
-    beginning of a sentence. There one counts before "is", "has" or "'s" ("Tejal is", "Riya's brother")."""
+    beginning of a sentence. There one counts before "is", "has" or "'s" ("Tejal is", "Riya's brother"), or `anywhere`,
+    in something as short as "Kiran". Of a name of two words the first: nobody who is tired of Taylor Swift has
+    "Drives a red Swift" taken out."""
     out = set()
     for t in texts:
+        last = 0                    # where the last word of a name ended
         for m in _WORD.finditer(t or ""):
             word, before = m.group(0), t[:m.start()].rstrip()
-            if word[0].isupper() and word.lower() not in _NO_NAME and word.lower() not in _KIN \
-                    and (before and before[-1] not in ".!?;:•\n" or _OF_SOMEBODY.match(t[m.end():])):
-                out.add(word.lower())
+            if not word[0].isupper() or word.lower() in _NO_NAME or word.lower() in _KIN:
+                continue
+            second = last and t[last:m.start()].strip(" -") == ""
+            if second or anywhere or before and before[-1] not in ".!?;:•\n" or _OF_SOMEBODY.match(t[m.end():]) or _GOES_ON.match(t[m.end():]):
+                last = m.end()
+                if not second:
+                    out.add(word.lower())
     return out
+
+
+_GOES_ON = re.compile(r"[ -][A-Z][^\W\d_]+(?:['’]s\b|,| (?:is|was|has|had|and|lives|works|died|loves|likes|moved|left|called|said)\b)")          # "Kiran Rao is"
 
 
 # "Don't save this", and meant about the talk. Narrower than what leaves a chat without notes (lately.DONT_KEEP):
@@ -116,6 +126,11 @@ def _somebody(word: str) -> bool:
     says = re.compile(rf"\b(?:me (?:and|n|&)|with|and|my (?:{'|'.join(_KIN)}|friend|best friend)) {w}\b(?! the\b)|\b{w} (?:and (?:i|me)|n me|broke up|said|told|called|texted|cheated|is my|was my|hates|loves|left me|died|passed away)\b", re.I)
     rows = db.connect().execute("SELECT text FROM messages WHERE role = 'user' AND text LIKE ? ORDER BY created_at DESC LIMIT 50", (f"%{word}%",))
     return any(says.search(r["text"]) for r in rows)
+
+
+def names_kept_out() -> "set[str]":
+    """All of them: what was forgotten and what is never to be mentioned."""
+    return {r["what"] for r in db.connect().execute("SELECT what FROM memory_kept_out WHERE kind != 'chat'")}
 
 
 def silenced(said: str = "") -> "set[str]":
@@ -230,7 +245,7 @@ def names(query: str, facts: "list[str]") -> "list[str]":
     """The names in what somebody asked for: written with a capital there or in a fact, or written of before as of a
     person. A script without capitals can't say so: there a word that a fact has too is one."""
     asked = _words(query) - _NO_NAME - set(_KIN)
-    named = names_in(facts) | {w.lower() for w in _WORD.findall(query) if w[0].isupper()}
+    named = names_in(facts) | names_in([query], anywhere=True)
     plain = {w for w in asked if w.upper() == w.lower() and any(w in f for f in facts)}
     return sorted(asked & named | plain | {w for w in asked - named - plain if _somebody(w)})
 

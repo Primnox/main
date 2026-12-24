@@ -202,6 +202,20 @@ _loop: asyncio.AbstractEventLoop | None = None
 _push_sub_id: int | None = None
 
 
+def _bring_back_memories() -> None:
+    from .memory import service as memory_service
+    try:
+        if settings_service.all_settings().get("memory.brought_back"):
+            return
+        back = memory_service.bring_back()
+        with db.tx() as c:
+            c.execute("INSERT INTO settings (key,value,updated_at) VALUES ('memory.brought_back','true',?) ON CONFLICT(key) DO NOTHING", (memory_service.now_ms(),))
+        if back:
+            print(f"[boot] memories brought back: {len(back)}")
+    except Exception:                               # noqa: BLE001 - next start, then
+        logging.getLogger("primnox2.boot").warning("could not look over the replaced memories", exc_info=True)
+
+
 @app.on_event("startup")
 async def _startup() -> None:
     global _loop
@@ -265,6 +279,9 @@ async def _startup() -> None:
     swept["assets_failed"] = assets.sweep_on_boot()
     if any(swept.values()):
         print(f"[boot] swept interrupted work: {swept}")
+
+    # Off the startup path, and once: a second daughter had retired the first.
+    threading.Thread(target=_bring_back_memories, name="primnox2-memory-back", daemon=True).start()
 
     global _push_sub_id
     _push_sub_id = bus.subscribe(_push_to_clients)
@@ -2461,7 +2478,7 @@ def recently_organised(days: int = 7, limit: int = 50) -> dict:
     with whether it can still be undone. Declared before /memories/{id}."""
     from .memory import folders
     since = memory.now_ms() - max(1, min(days, 90)) * 86_400_000
-    rows = [a for a in folders.actions() if a["actor"] == "agent" and a["ts"] >= since]
+    rows = [a for a in folders.actions() if a["actor"] in ("agent", "rules") and a["ts"] >= since]
     rows = rows[::-1][:max(1, min(limit, 200))]
 
     def text_of(mid: str | None) -> str:
@@ -2477,6 +2494,8 @@ def recently_organised(days: int = 7, limit: int = 50) -> dict:
         d, op = a["detail"], a["op"]
         if op == "replace":
             said = f"Replaced \u201c{d.get('old_text', '')}\u201d with \u201c{text_of(d.get('new_id'))}\u201d"
+        elif op == "keep" and a["actor"] == "rules":
+            said = f"Brought back \u201c{d.get('old_text', '')}\u201d, which \u201c{text_of(d.get('new_id'))}\u201d had replaced by mistake"
         elif op == "keep":
             said = f"Kept \u201c{d.get('old_text', '')}\u201d next to \u201c{text_of(d.get('new_id'))}\u201d"
         elif op == "file":
