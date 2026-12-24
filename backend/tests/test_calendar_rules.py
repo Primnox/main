@@ -256,7 +256,8 @@ def test_a_model_lists_changes_and_deletes_one_day():
     listed = runtime.execute("calendar_events", {"from": "2026-12-28", "to": "2027-01-10"}, CTX)["output"]
     assert "@2026-12-30]" in listed and "@2027-01-06]" in listed and "repeats every week" in listed
     assert "reminder 10 minutes" not in listed, "the usual one is not worth a line each"
-    eid = listed.split("[")[1].split("]")[0]
+    # By its name: another file's calendar, read by its link, may have something that day too.
+    eid = next(line for line in listed.splitlines() if "Yoga" in line).split("[")[1].split("]")[0]
     assert "this one (the others stay)" in registry.get("calendar_delete").prompt({"event_id": eid})
     assert runtime.execute("calendar_delete", {"event_id": f"[{eid}]"}, CTX)["status"] == "success"
     assert days("2026-12-28", "2027-01-10") == ["2027-01-06T07:00"]

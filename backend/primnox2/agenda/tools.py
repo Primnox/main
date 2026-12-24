@@ -11,7 +11,7 @@ from __future__ import annotations
 from datetime import timedelta
 
 from ..tools.registry import LOW, MEDIUM, ToolContext, ToolSpec, register
-from . import doing, rules, service
+from . import doing, plain, rules, service
 
 
 def _fmt(event: dict, *, full: bool = False) -> str:
@@ -52,8 +52,10 @@ def _events(args: dict, ctx: ToolContext) -> dict:
         today = service.local_now().replace(hour=0, minute=0, second=0, microsecond=0)
         start = (service.parse(args.get("from"), field="from")
                  or (today - timedelta(days=SEARCH_BACK_DAYS) if searching else today))
-        end = (service.parse(args.get("to"), field="to")
-               or (today + timedelta(days=SEARCH_AHEAD_DAYS) if searching else start + timedelta(days=7)))
+        last = service.read(args.get("to"), field="to")
+        # A day with no time is that whole day: "from Friday to Sunday" left Sunday out, and somebody was told it was free.
+        end = ((last[0] if last[2] else last[0] + timedelta(days=1)) if last
+               else today + timedelta(days=SEARCH_AHEAD_DAYS) if searching else start + timedelta(days=7))
     except service.EventError as exc:
         return {"status": "error", "summary": str(exc), "output": str(exc)}
     if end <= start:
@@ -69,16 +71,40 @@ def _events(args: dict, ctx: ToolContext) -> dict:
     lines += [f"{one['name']} may be out of date: {one['error']}" for one in result["links"] if one["error"]]
     events = result["events"]
     lines += [_fmt(e) for e in events] or ["No events."]
-    return {"status": "success", "summary": f"{len(events)} events", "output": "\n".join(lines)}
+    due, late, undated = _to_do(start, end, today, query)
+    lines += due
+    summary = f"{len(events)} {'event' if len(events) == 1 else 'events'}"
+    if due:
+        summary += f", {len(due) - 1} to do"
+    if late:
+        lines += late
+    if undated and not searching:
+        lines.append(f"{undated} more on the to-do list {'has' if undated == 1 else 'have'} no date (todo lists them).")
+    return {"status": "success", "summary": summary, "output": "\n".join(lines)}
+
+
+def _to_do(start, end, today, query: str) -> "tuple[list[str], list[str], int]":
+    """What is on the to-do list for those days, what is late, and how many have no date. "What do I have this week?" is
+    one question: asked of a real model on 2026-12-24, it listed the events, said "that's all", and three things to do
+    by the 30th were not in the answer."""
+    from ..todos import service as todos
+
+    lo, hi, day = (int(t.timestamp() * 1000) for t in (start, end, today))
+    left = [t for t in todos.open_() if query.lower() in t["text"].lower()]
+    due = [t for t in left if t["due"] is not None and max(lo, day) <= t["due"] < hi]
+    late = [t for t in left if t["due"] is not None and t["due"] < day and lo <= day < hi]
+    return (["To do by then (the to-do list; change these with todo):", *todos.lines(due).splitlines()] if due else [],
+            ["Late, still to do:", *todos.lines(late).splitlines()] if late else [],
+            sum(t["due"] is None for t in left))
 
 
 register(ToolSpec(
     name="calendar_events", danger=LOW, handler=_events,
-    description="List calendar events in a date range — Primnox's calendar, and the user's others if connected. "
-                "Also tells you today's date and time.",
+    description="What the user has on in a date range: events from Primnox's calendar and their others if connected, and what "
+                "is due on their to-do list. Also tells you today's date and time.",
     parameters={
         "from": {"type": "string", "required": False, "description": "ISO date or date-time; default today."},
-        "to": {"type": "string", "required": False, "description": "ISO date or date-time; default a week after from."},
+        "to": {"type": "string", "required": False, "description": "The last day, or a date-time; default a week after from."},
         "query": {"type": "string", "required": False,
                   "description": ("Only events whose text contains this. With no from/to, a query "
                                   "searches the past month and the coming year.")},
@@ -117,11 +143,30 @@ RULE_PARAMETERS = {
 }
 
 
+def _same(args: dict) -> "dict | None":
+    """One of that name at that time that is there already: a reply that broke off after it was added is asked for again,
+    and a model may send a call twice."""
+    got = service.read(args.get("start"), field="start", hint=str(args.get("title") or ""))
+    if got is None:
+        return None
+    title, day = " ".join(str(args.get("title") or "").split()).casefold(), got[0].replace(hour=0, minute=0)
+    for e in service.combined(day, day + timedelta(days=1), None)["events"]:
+        if e["source"] == "local" and e["title"].casefold() == title and (
+                e["all_day"] if not got[2] else not e["all_day"] and service.parse(e["start"]) == got[0]):
+            return e
+    return None
+
+
 def _add(args: dict, ctx: ToolContext) -> dict:
     try:
+        there = _same(args)
+        if there is not None:
+            return {"status": "success", "summary": f"{there['title']} is there already", "said": plain.event(there, "Already on your calendar"),
+                    "output": "That is on the calendar already, so nothing was added. To change it, use calendar_update:\n"
+                              + _fmt(there, full=True)}
         event = service.create(
             str(args.get("title") or ""), args.get("start"), args.get("end"),
-            all_day=bool(args.get("all_day")), location=args.get("location"), notes=args.get("notes"),
+            all_day=_yes(args.get("all_day")), location=args.get("location"), notes=args.get("notes"),
             origin_turn_id=ctx.turn_id, **{k: args.get(k) for k in RULE_ARGS},
         )
     except service.EventError as exc:
@@ -133,14 +178,16 @@ def _add(args: dict, ctx: ToolContext) -> dict:
         # that happened is legitimate) but the reply has to say it is past.
         past = ("\nThis start time is already in the past. Tell the user so, and ask whether they meant a "
                 "future date or just want it logged.")
-    return {"status": "success", "summary": f"added {event['title']}",
+    return {"status": "success", "summary": f"added {event['title']}", "said": plain.event(event, "Added to your calendar"),
             "output": "Added to the Primnox calendar:\n" + _fmt(event, full=True) + past + _reach(event)}
 
 
 register(ToolSpec(
     name="calendar_add", danger=LOW, persistent=True, handler=_add,
     description=("Add an event or a reminder to the Primnox calendar, once or repeating. Times without an offset are the "
-                 "user's local time. Primnox reminds the user before it starts."),
+                 "user's local time. Primnox reminds the user before it starts. When the user mentions something of their own "
+                 "that is settled and has a day (a flight, an exam, an appointment), add it without being asked and say so in "
+                 "a few words; not what is only an idea, a question or somebody else's."),
     parameters={
         "title": {"type": "string", "required": True},
         "start": {"type": "string", "required": True,
@@ -163,10 +210,11 @@ def _task_when(args: dict) -> "tuple[dict, str]":
     if not prompt:
         raise service.EventError("Say what Primnox is to do then, in prompt.")
     said = str(args.get("start") or "").strip()
-    start = service.parse(said, field="start")
-    if start is None:
+    got = service.read(said, field="start", hint=prompt)
+    if got is None:
         raise service.EventError("Say when, in start.")
-    if len(said) == 10 and said[4:5] == "-":
+    start, _, timed = got
+    if not timed:
         raise service.EventError("Say what time of day too, in start: 2026-09-15T08:00.")
     try:
         repeat = rules.clean_repeat(args.get("repeat"))
@@ -204,7 +252,7 @@ def _task(args: dict, ctx: ToolContext) -> dict:
                                origin_turn_id=ctx.turn_id, **made)
     except service.EventError as exc:
         return {"status": "error", "summary": str(exc), "output": f"{exc} Nothing was scheduled."}
-    return {"status": "success", "summary": f"scheduled {event['title']}",
+    return {"status": "success", "summary": f"scheduled {event['title']}", "said": plain.event(event, "Scheduled"),
             "output": f"Scheduled, {words}:\n{_fmt(event)}\nIt runs in this chat while Primnox is open on this computer. If "
                       "Primnox is closed then, it runs once when it next opens. It is in the calendar, where the user can "
                       "change or stop it. Don't do the task now unless they asked for that too."}
@@ -239,6 +287,11 @@ register(ToolSpec(
 ))
 
 
+def _yes(value) -> bool:
+    """A model that writes its calls as text sends "false" as often as false, and the word is not nothing."""
+    return value.strip().lower() in ("true", "yes", "1") if isinstance(value, str) else bool(value)
+
+
 def _event_id(args: dict) -> str:
     """The id as calendar_events printed it, without what surrounds it there.
     Measured 2026-11-24 (RV-038): the listing shows "- [cal_…] Sat 28 Nov …"
@@ -265,12 +318,13 @@ def _update(args: dict, ctx: ToolContext) -> dict:
     if refused:
         return refused
     try:
-        event = service.update(_event_id(args), **{k: args.get(k) for k in
-                                                         ("title", "start", "end", "all_day", "location", "notes", *RULE_ARGS)},
-                               all=bool(args.get("all")))
+        event = service.update(_event_id(args), **{k: args.get(k) for k in ("title", "start", "end", "location", "notes", *RULE_ARGS)},
+                               all_day=None if args.get("all_day") in (None, "") else _yes(args["all_day"]),
+                               all=_yes(args.get("all")))
     except service.EventError as exc:
         return {"status": "error", "summary": str(exc), "output": f"{exc} Nothing was changed."}
-    return {"status": "success", "summary": f"updated {event['title']}", "output": "Updated:\n" + _fmt(event, full=True)}
+    return {"status": "success", "summary": f"updated {event['title']}", "said": plain.event(event, "Changed in your calendar"),
+            "output": "Updated:\n" + _fmt(event, full=True)}
 
 
 register(ToolSpec(
@@ -302,17 +356,18 @@ def _delete(args: dict, ctx: ToolContext) -> dict:
     if refused:
         return refused
     try:
-        event = service.delete(_event_id(args), all=bool(args.get("all")))
+        event = service.delete(_event_id(args), all=_yes(args.get("all")))
     except service.EventError as exc:
         return {"status": "error", "summary": str(exc), "output": str(exc)}
-    return {"status": "success", "summary": f"deleted {event['title']}", "output": "Deleted:\n" + _fmt(event)}
+    return {"status": "success", "summary": f"deleted {event['title']}", "said": plain.event(event, "Taken off your calendar", reminds=False),
+            "output": "Deleted:\n" + _fmt(event)}
 
 
 def _delete_prompt(args: dict) -> str:
     event = service.get(_event_id(args))
     if event is None:
         return f"Delete calendar event {args.get('event_id')!r}? (It doesn't seem to exist.)"
-    which = "this event" if not event["repeat"] else "every one of these" if args.get("all") or "@" not in event["id"] else "this one (the others stay)"
+    which = "this event" if not event["repeat"] else "every one of these" if _yes(args.get("all")) or "@" not in event["id"] else "this one (the others stay)"
     return f"Delete {which} from the Primnox calendar?\n\n{_fmt(event)[2:]}"
 
 

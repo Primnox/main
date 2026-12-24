@@ -135,7 +135,8 @@ event; it runs while Primnox is open; Google, Outlook and Apple calendars show
 too, read-only: press "Show that calendar here" and paste the calendar's private
 link), To do (one list across chats: things stay until done or not needed; say
 "put it on my to-do list", or "done with …" in any chat; "Book the van tomorrow
-5pm" has a time, and pops up then), Lessons
+5pm" has a time, and pops up then; every chat knows the list and the coming
+week's events, so "meera says 9 is better" moves the dinner), Lessons
 (step-by-step lessons that open from a chat).
 
 ## Settings

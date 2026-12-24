@@ -1937,6 +1937,11 @@ def format_result(result: dict, *, reading: bool = False, request: str | None = 
             "If the task needs another step, send the next <tool ...> block "
             "now. Do not write a result you were not given: only the Summary "
             "above actually happened.")
+        # A real model (GLM 5.3, 2026-12-24) had finished, found nothing here for that, and copied this note out as its
+        # answer: three times of three.
+        lines.append(
+            "If it is finished, tell the user the outcome in your own words, in a sentence or two, in the language "
+            "they write in. They don't see this note: never repeat it, or an id in [brackets].")
     if result.get("result_ref"):
         lines.append(f'Full output stored as asset {result["result_ref"]}.')
     if output:

@@ -871,14 +871,15 @@ def _personal_block(budget: int) -> str:
 
 
 def _todo_block(conversation_id: str) -> str:
-    """What is open on the person's to-do list. Not in a Code session, which has its own steps to keep, nor in a
+    """What is open on the person's to-do list, and on their calendar this week. Not in a Code session, which has its own steps to keep, nor in a
     chat that is told nothing about the person."""
+    from ..agenda import service as agenda
     from ..coding import sessions
     from ..todos import service as todos
     try:
         if _memory_off(conversation_id) or sessions.folder_for(conversation_id) is not None:
             return ""
-        return todos.prompt()
+        return "\n\n".join(x for x in (todos.prompt(), agenda.prompt()) if x)
     except Exception:                                        # noqa: BLE001: a reply without it, not no reply
         return ""
 
@@ -913,7 +914,8 @@ def _default_system() -> str:
         # sentences and pronunciation, a LinkedIn post got three takeaways and
         # a closing offer, under the older "keep replies short" wording.
         "You are Primnox, a local-first assistant. Be direct: match the length "
-        "of your reply to the weight of the ask. A one-line question gets a "
+        # GLM 5.3 answered "remind me to call the bank tomorrow at 5" in Chinese (2026-12-24).
+        "of your reply to the weight of the ask, in the language the user writes in. A one-line question gets a "
         "one-line answer; asked for one example, give one; asked what a word "
         "means, give the meaning and at most one example. Finished work gets "
         "a short report of what changed and what's left, never a replay of the "

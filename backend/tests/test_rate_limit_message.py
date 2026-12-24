@@ -69,3 +69,27 @@ def test_a_model_paused_by_a_rate_limit_says_so_plainly(monkeypatch):
                               "is holding off for about 13 minutes. It will try again by itself; pick another "
                               "model in Settings to keep going now.")
     assert "org_" not in scheduler._classify(err.value)[1]
+
+
+def test_a_model_paused_for_want_of_credit_says_so_plainly(monkeypatch):
+    """A free allowance used up (2026-12-24): the pause message ended `Payment Required {"error":{"message":"Top up … "billi.`"""
+    import types
+
+    import pytest
+
+    from primnox2.models import gateway, health
+    p = gateway.OpenAICompatProvider("https://api.example.com/v1", "k", "glm-5.3", False, True, kind="cloud")
+    monkeypatch.setattr(gateway.routing, "chain", lambda *a, **k: iter([gateway.routing.Candidate(label="active", provider=p, model="glm-5.3")]))
+    monkeypatch.setattr(health, "is_open", lambda key: True)
+    monkeypatch.setattr(health, "opens_in_s", lambda key: 593.0)
+
+    def said(last_error: str) -> str:
+        monkeypatch.setattr(health, "circuit", lambda key: types.SimpleNamespace(last_error=last_error, reason="other", state="open"))
+        with pytest.raises(gateway.ProviderBenched) as err:
+            list(gateway.stream_completion([{"role": "user", "content": "hi"}]))
+        return str(err.value)
+
+    assert said('Payment Required {"error":{"message":"Top up at least $7 in total to unlock"}}') == (
+        "The account behind glm-5.3 is out of credit or has used up its allowance, so Primnox is holding off for about "
+        "10 minutes. Top it up with the provider, or pick another model in Settings to keep going now.")
+    assert "{" not in said('Bad Gateway {"error":{"message":"upstream"}}')

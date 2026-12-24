@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from ..tools.registry import LOW, ToolContext, ToolSpec, register
+from ..agenda import plain
 from . import service
 
 
@@ -44,9 +45,12 @@ def _todo(args: dict, ctx: ToolContext) -> dict:
                     + ". Use the number.")
     if not said and args.get("add"):
         said.append("All of that is on the list already.")
+    if not said:
+        said.append("Only listed: nothing was changed.")          # a model took the listing for the doing (scheduler._todo_claim)
     said.append(f"Open now ({len(left)}):\n{service.lines(left)}" if left else "Nothing is left on the list.")
+    told = {"said": plain.todos(changed, {t["id"] for t in added})} if changed else {}
     summary = f"{len(changed)} changed" if changed else f"{len(left)} open"
-    return {"status": "error" if unknown and not changed else "success", "summary": summary, "output": "\n".join(said),
+    return {"status": "error" if unknown and not changed else "success", "summary": summary, "output": "\n".join(said), **told,
             "todos": [{"id": t["id"], "text": t["text"], "state": t["state"], **({"why": t["why"]} if t["why"] else {}),
                        **({"due": t["due"], "all_day": t["all_day"]} if t["due"] is not None else {})} for t in changed]}
 
@@ -54,12 +58,12 @@ def _todo(args: dict, ctx: ToolContext) -> dict:
 register(ToolSpec(
     name="todo", danger=LOW, persistent=True, handler=_todo,
     description=("The user's own to-do list, which lasts across chats. Use it for things the user will do: when they ask for "
-                 "a to-do list, give you something to remember to do, or say one is done. With no arguments it lists what "
+                 "a to-do list, say what they have to do, or say one is done. With no arguments it lists what "
                  "is open. One can have a time it has to be done by, and the user is told when it comes. What happens at a time "
-                 "(a dinner, a class) is calendar_add. Not for your own steps, or facts to remember."),
+                 "(a dinner, a class) is calendar_add; never put one thing in both. Not for your own steps, or facts to remember."),
     parameters={
         "add": {"type": "array", "required": False, "items": {"type": "object"},
-                "description": "Things to do, each short and starting with a verb, with due only when the user said when: "
+                "description": "Things to do, each short and starting with a verb, with due when the user said when, in their own words if unsure: "
                                "[{\"text\": \"Call the bank\", \"due\": \"2026-03-06T17:00\"}, {\"text\": \"Buy boxes\"}]."},
         "done": {"type": "array", "required": False, "items": {"type": "string"}, "description": "Those that are done, by number: [\"#12\"]."},
         "due": {"type": "array", "required": False, "items": {"type": "object"},

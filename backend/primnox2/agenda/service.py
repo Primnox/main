@@ -22,7 +22,7 @@ from datetime import date, datetime, timedelta
 
 from ..ids import new_id
 from ..storage import db
-from . import doing, links, rules
+from . import doing, links, rules, when
 
 log = logging.getLogger("primnox2.agenda")
 
@@ -43,104 +43,43 @@ def local_now() -> datetime:
 
 
 # ── time parsing ─────────────────────────────────────────────────────────────
-def parse(value: str | int | float | None, *, field: str = "time") -> datetime | None:
-    """An ISO date or date-time (or epoch ms) as an aware local datetime."""
+def read(value: str | int | float | None, *, field: str = "time", hint: str = "") -> "tuple[datetime, bool, bool] | None":
+    """When `value` is, as an aware local datetime, and whether it said a day and whether it said a time of day.
+    An ISO date or date-time, epoch ms, or the person's own words (when.py). `hint`: what it is the time of."""
     if value in (None, ""):
         return None
     if isinstance(value, (int, float)):
-        return datetime.fromtimestamp(value / 1000).astimezone()
+        return datetime.fromtimestamp(value / 1000).astimezone(), True, True
     text = str(value).strip().replace("Z", "+00:00")
-    if len(text) == 10:
+    if re.fullmatch(r"\d{4}-\d\d-\d\d", text):
         try:
             d = date.fromisoformat(text)
         except ValueError as exc:
-            natural = _natural(text, field=field)   # "monday 9am" is ten characters too
-            if natural is not None:
-                return natural
             raise EventError(f"{field} {value!r} isn't a date like 2026-09-15.") from exc
-        return datetime(d.year, d.month, d.day).astimezone()
+        return datetime(d.year, d.month, d.day).astimezone(), True, False
     try:
-        dt = datetime.fromisoformat(text.replace(" ", "T", 1))
-    except ValueError as exc:
-        natural = _natural(text, field=field)
-        if natural is not None:
-            return natural
-        raise EventError(f"{field} {value!r} isn't a date and time like 2026-09-15T15:00.") from exc
-    return dt.astimezone()          # a naive time is taken as local; an aware one converted to it
+        # a naive time is taken as local; an aware one converted to it
+        return datetime.fromisoformat(text.replace(" ", "T", 1)).astimezone(), True, True
+    except ValueError:
+        pass
+    now = local_now()
+    try:
+        said = when.read(str(value), now, hint)
+    except when.Unclear as exc:
+        raise EventError(f"{field}: {exc}") from exc
+    if said is None:
+        raise EventError(f"{field} {value!r} isn't a date and time like 2026-09-15T15:00.")
+    minutes = said.minutes or 0
+    # Only a time: the next time the clock says so.
+    day = said.day or now.date() + timedelta(days=int(minutes <= now.hour * 60 + now.minute))
+    return (datetime(day.year, day.month, day.day, minutes // 60, minutes % 60).astimezone(),
+            said.day is not None, said.minutes is not None)
 
 
-# Everyday dates, read here on the user's computer. Measured 2026-11-24
-# (RV-038): with the Privacy Mirror on, "add my dbms viva on friday 28 november
-# at 10am" reached the cloud model as "... on §DATE_1§ at 10am". It cannot turn
-# a placeholder into 2026-11-28, so it passed "§DATE_1§T10:00", which was
-# rehydrated to "friday 28 novemberT10:00" and refused, and the turn ended
-# asking the user for the date twice. Understanding the user's own words here
-# lets the model pass the placeholder through without ever seeing the date.
-_MONTHS = {m: i for i, names in enumerate(
-    [("jan", "january"), ("feb", "february"), ("mar", "march"), ("apr", "april"), ("may",),
-     ("jun", "june"), ("jul", "july"), ("aug", "august"), ("sep", "sept", "september"),
-     ("oct", "october"), ("nov", "november"), ("dec", "december")], 1) for m in names}
-_WEEKDAYS = {d: i for i, names in enumerate(
-    [("mon", "monday"), ("tue", "tues", "tuesday"), ("wed", "wednesday"), ("thu", "thur", "thurs", "thursday"),
-     ("fri", "friday"), ("sat", "saturday"), ("sun", "sunday")]) for d in names}
-_MONTH_ALT = "|".join(sorted(_MONTHS, key=len, reverse=True))
-_TIME_RE = re.compile(r"(?:\bat\s+|t)?(\d{1,2})(?::(\d{2}))?\s*(am|pm|a\.m\.|p\.m\.)?\s*$", re.I)
-_DAY_MONTH_RE = re.compile(rf"\b(\d{{1,2}})(?:st|nd|rd|th)?\s+(?:of\s+)?({_MONTH_ALT})\.?(?:,?\s+(\d{{4}}))?\b", re.I)
-_MONTH_DAY_RE = re.compile(rf"\b({_MONTH_ALT})\.?\s+(\d{{1,2}})(?:st|nd|rd|th)?(?:,?\s+(\d{{4}}))?\b", re.I)
-
-
-def _natural(text: str, *, field: str) -> "datetime | None":
-    """'friday 28 november', '28 nov 2026', 'tomorrow 10am', 'next monday
-    at 7:30 pm' as an aware local datetime, or None if it is none of these."""
-    low = " ".join(text.lower().replace(",", " ").split())
-    hour = minute = None
-    m = _TIME_RE.search(low)
-    if m and (m.group(3) or m.group(2) or low[max(0, m.start()):m.start() + 1] == "t" or " at " in f" {low} "):
-        h, mi, ap = int(m.group(1)), int(m.group(2) or 0), (m.group(3) or "").replace(".", "")
-        if ap == "pm" and h < 12:
-            h += 12
-        if ap == "am" and h == 12:
-            h = 0
-        if h <= 23 and mi <= 59:
-            hour, minute = h, mi
-            low = low[:m.start()].strip()
-    today = local_now().date()
-    day: "date | None" = None
-    dm, md = _DAY_MONTH_RE.search(low), _MONTH_DAY_RE.search(low)
-    if dm or md:
-        d_s, mon_s, y_s = (dm.group(1), dm.group(2), dm.group(3)) if dm else (md.group(2), md.group(1), md.group(3))
-        year = int(y_s) if y_s else today.year
-        try:
-            day = date(year, _MONTHS[mon_s.lower().rstrip(".")], int(d_s))
-        except ValueError as exc:
-            raise EventError(f"{field}: {int(d_s)} {mon_s.title()} doesn't exist. Which date did you mean?") from exc
-        if not y_s and day < today:
-            try:
-                day = day.replace(year=year + 1)
-            except ValueError:
-                pass
-    elif re.search(r"\bday after tomorrow\b", low):
-        day = today + timedelta(days=2)
-    elif re.search(r"\btomorrow\b|\btmrw\b", low):
-        day = today + timedelta(days=1)
-    elif re.search(r"\btoday\b|\btonight\b", low):
-        day = today
-    else:
-        wd = next((_WEEKDAYS[w] for w in re.findall(r"[a-z]+", low) if w in _WEEKDAYS), None)
-        if wd is not None:
-            ahead = (wd - today.weekday()) % 7
-            if re.search(r"\bnext\b", low):
-                ahead = ahead or 7
-            elif ahead == 0:
-                # Today's own weekday means today while the time is still
-                # ahead ("tue 5pm" said on a Tuesday morning), else next week.
-                now = local_now()
-                later_today = hour is not None and (hour, minute or 0) > (now.hour, now.minute)
-                ahead = 0 if later_today else 7
-            day = today + timedelta(days=ahead)
-    if day is None:
-        return None
-    return datetime(day.year, day.month, day.day, hour or 0, minute or 0).astimezone()
+def parse(value: str | int | float | None, *, field: str = "time", hint: str = "") -> datetime | None:
+    """`read`, for whoever only needs the moment: a day alone is its midnight."""
+    got = read(value, field=field, hint=hint)
+    return got[0] if got else None
 
 
 def _ms(dt: datetime) -> int:
@@ -149,6 +88,34 @@ def _ms(dt: datetime) -> int:
 
 def _local(ms: int) -> datetime:
     return datetime.fromtimestamp(ms / 1000).astimezone()
+
+
+def _finish(value, begin: datetime, timed: bool) -> "tuple[datetime, bool] | None":
+    """The end, and whether a time was said. "10pm" is that of the day it starts, or of the night after."""
+    got = read(value, field="end")
+    if got is None:
+        return None
+    end, on_a_day, at_a_time = got
+    if not on_a_day:
+        end = _wall(end, begin.date())
+        if end <= begin:
+            end = _wall(end, begin.date() + timedelta(days=1))
+    if timed and not at_a_time and end.date() == begin.date():
+        return None                                         # "Friday 8pm", ending "Friday": nothing said of how long
+    return end, at_a_time
+
+
+def _moved(value, was: datetime, all_day: bool, hint: str = "") -> "tuple[datetime, bool]":
+    """A new start for something that has one, and whether a time was said. "9pm" keeps its day and "Saturday" its time:
+    moved to a bare "Saturday", an eight o'clock dinner went to midnight."""
+    got = read(value, field="start", hint=hint)
+    assert got is not None
+    begin, on_a_day, at_a_time = got
+    if not on_a_day:
+        begin = _wall(begin, was.date())
+    elif not at_a_time and not all_day:
+        begin = _wall(was, begin.date())
+    return begin, at_a_time
 
 
 def _midnight(d: date) -> datetime:
@@ -263,12 +230,16 @@ def create(title: str, start, end=None, *, all_day: bool = False, location: str 
     title = (title or "").strip()
     if not title:
         raise EventError("An event needs a title.")
-    begin = parse(start, field="start")
-    if begin is None:
+    got = read(start, field="start", hint=title)
+    if got is None:
         raise EventError("An event needs a start.")
-    if not all_day and isinstance(start, str) and len(start.strip()) == 10 and end in (None, ""):
+    begin, _, timed = got
+    # A day and no time is all day. Until 2026-12-24 that was any start ten characters long: "friday 8pm" is ten, and a
+    # dinner lost its time, while "friday 10pm" kept it.
+    finish = _finish(end, begin, timed and not all_day)
+    if not all_day and not timed and (finish is None or not finish[1]):
         all_day = True
-    starts, ends = _span(begin, parse(end, field="end"), all_day)
+    starts, ends = _span(begin, finish[0] if finish else None, all_day)
     changes, prompt = _rule_changes(more), _prompt(ask)
     if prompt and "remind_minutes" not in changes:
         changes["remind_minutes"] = rules.NEVER          # it says when it is ready
@@ -308,12 +279,16 @@ def update(event_id: str, *, all: bool = False, **changes) -> dict:
     if given("start") or given("end") or all_day != was_all_day:
         old_start = _local(row["starts_at"])
         old_end = _midnight(last_day(row["ends_at"])) if was_all_day else _local(row["ends_at"])
-        begin = parse(changes.get("start"), field="start") if given("start") else old_start
-        finish = parse(changes["end"], field="end") if given("end") else None
+        here = _local(occurrence) if occurrence is not None else old_start
+        begin, at_a_time = _moved(changes["start"], here, all_day, row["title"]) if given("start") else (old_start, False)
+        if at_a_time and was_all_day and changes.get("all_day") is None:
+            all_day = False                                 # "make it 5pm", of something that was all day
+            old_end = old_start + DEFAULT_DURATION
+        got = _finish(changes["end"], begin if given("start") else here, not all_day) if given("end") else None
+        finish = got[0] if got else None
         if occurrence is not None:
             # "Move them all to four", said of the 30th: the series goes by as much as the 30th did. Taking the
             # 30th's own date would have dropped every one before it.
-            here = _local(occurrence)
             by = (begin.date() - here.date()).days if given("start") else 0
             back = timedelta(days=(here.date() - old_start.date()).days)
             if given("start"):
@@ -356,8 +331,8 @@ def update(event_id: str, *, all: bool = False, **changes) -> dict:
     return get(row["id"]) or {}
 
 
-def _wall(when: datetime, day: date) -> datetime:
-    return datetime(day.year, day.month, day.day, when.hour, when.minute).astimezone()
+def _wall(at: datetime, day: date) -> datetime:
+    return datetime(day.year, day.month, day.day, at.hour, at.minute).astimezone()
 
 
 def _skip(c, row: dict, rule: dict, occurrence: int) -> None:
@@ -371,9 +346,14 @@ def _update_one(row: dict, rule: dict, occurrence: int, changes: dict) -> dict:
     merged = {k: changes[k] if changes.get(k) is not None else now[k]
               for k in ("title", "start", "end", "all_day", "location", "notes", "remind_minutes")}
     merged["start"], merged["end"] = merged["start"] or now["start"], merged["end"] or now["end"]
-    if changes.get("start") not in (None, "") and changes.get("end") in (None, ""):
-        length = parse(now["end"]) - parse(now["start"])
-        merged["end"] = (parse(changes["start"], field="start") + length).isoformat()
+    if changes.get("start") not in (None, ""):
+        was, length = parse(now["start"]), parse(now["end"]) - parse(now["start"])
+        begin, at_a_time = _moved(changes["start"], was, bool(merged["all_day"]), str(merged["title"]))
+        if at_a_time and now["all_day"] and changes.get("all_day") is None:
+            merged["all_day"], length = False, DEFAULT_DURATION
+        merged["start"] = begin.date().isoformat() if merged["all_day"] else begin.isoformat()
+        if changes.get("end") in (None, ""):
+            merged["end"] = (begin + length).isoformat()
     if changes.get("remind_minutes") in (None, "") and now["remind_minutes"] is None:
         merged["remind_minutes"] = rules.NEVER
     merged["ask"] = changes["ask"] if changes.get("ask") is not None else now["ask"]
@@ -513,6 +493,37 @@ def combined(start: datetime, end: datetime, query: str | None = None) -> dict:
     events += _said_in(links.between(start, end), query)
     events.sort(key=lambda e: (_sort_key(e["start"]), e["title"]))
     return {"events": events, "google": google_state, "links": links.all_()}
+
+
+COMING_DAYS, COMING_SHOWN = 7, 8
+
+
+def prompt() -> str:
+    """What is on in the coming week, for every chat, as the to-do list is (todos/service.prompt). Without it a new chat
+    said "I don't have a dinner event on your calendar" to "cancel dinner", and had not looked (2026-12-24). From this
+    computer only: Google's are fetched, so they are named and not waited for."""
+    from ..integrations import google
+
+    now = local_now()
+    events = [e for e in in_range(now, now + timedelta(days=COMING_DAYS)) + links.between(now, now + timedelta(days=COMING_DAYS))]
+    events.sort(key=lambda e: (_sort_key(e["start"]), e["title"]))
+    lines, seen = [], set()
+    for e in events:
+        again = f" ({rules.REPEATS[e['repeat']]})" if e.get("repeat") else ""
+        one = (e["title"], again) if again else e["id"]     # one that comes every day is one line, not seven
+        if one in seen:
+            continue
+        seen.add(one)
+        at = parse(e["start"])
+        lines.append(f"- {at:%a} {at.day} {at:%b}{'' if e['all_day'] else f' {at:%H:%M}'} {e['title']}"
+                     + (f", at {e['location']}" if e.get("location") else "") + again)
+    elsewhere = " The user's Google Calendar is not in this: calendar_events reads it too." if google.calendar_ready() else ""
+    if not lines:
+        return ""
+    more = f"\n- and {len(lines) - COMING_SHOWN} more" if len(lines) > COMING_SHOWN else ""
+    return ("On the user's calendar in the next seven days:\n" + "\n".join(lines[:COMING_SHOWN]) + more + "\n"
+            "calendar_events has the rest, and the id that changing or deleting one needs." + elsewhere +
+            " Don't bring these up unless they bear on what is asked.")
 
 
 def _sort_key(value: str) -> float:

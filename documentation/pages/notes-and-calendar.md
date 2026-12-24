@@ -13,6 +13,8 @@ Make me a to-do list for moving house.
 Put calling the bank on my to-do list.
 ```
 
+You don't have to name the list. "I need to buy boxes, tell the landlord, and return the keys by the 30th" puts three things on it, and "done with the boxes" ticks one.
+
 Your list is under **Library › To do**, and on Home while anything is left. What Primnox puts on it shows in the chat too, to tick right there.
 
 Say when, and it has a time: "Book the van tomorrow 5pm", "Pay the rent 1 January". What was understood is shown before it is added, and **Keep the words as they are** leaves it in the name instead. What is due comes first in the list, and when it comes Primnox says so on top of whatever is open: press **Done** there, or **Again in 10 minutes**. One due on a day is said at nine that morning. It stands on its day in the calendar too, outlined, with **Done** beside it. A chat can give one a time, or another.
@@ -41,7 +43,11 @@ Or say it in a chat:
 
 ```text
 Put the dentist in on Friday at 4, and remind me what else is on that day.
+Dinner with Meera Friday 8pm at Ritz.
+What do I have this week?
 ```
+
+Then talk about it as you would to a person: "Meera says 9 is better" moves the dinner, "cancel dinner" takes it off. Every chat knows what is on in the next seven days, and "what do I have this week?" counts what is due on your to-do list too. An event you mention in passing, such as a flight or an exam, may be added as well: Primnox says so when it does.
 
 Deleting an event asks first, if you have [set Primnox to ask](settings.html#advanced).
 

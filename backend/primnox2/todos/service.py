@@ -49,24 +49,22 @@ def _row(r) -> dict:
 
 
 # ── by when ──────────────────────────────────────────────────────────────────
-_CLOCK = re.compile(r"\d[:.]\d\d|\b\d{1,2}\s*[ap]\.?m\b|\b(?:noon|midnight)\b|\dT\d", re.I)
 
 
-def _when(value) -> tuple[int, bool] | None:
-    """"2026-12-25T17:00", "2026-12-25" or "friday 5pm" as when it is due, and whether that is only a day."""
+def _when(value, hint: str = "") -> tuple[int, bool] | None:
+    """"2026-12-25T17:00", "2026-12-25", "by the 30th" or "friday 5pm" as when it is due, and whether that is only a day."""
     from ..agenda import service as agenda
 
     text = str(value or "").strip()
     if not text:
         return None
     try:
-        at = agenda.parse(text, field="due")
+        got = agenda.read(text, field="due", hint=hint)
     except agenda.EventError as exc:
         raise TodoError(str(exc)) from None
-    if at is None:
+    if got is None:
         return None
-    day = not _CLOCK.search(text) and (at.hour, at.minute) == (0, 0)
-    return int(at.timestamp() * 1000), day
+    return int(got[0].timestamp() * 1000), not got[2]
 
 
 def _alert(due_at: int, all_day: bool) -> int | None:
@@ -131,7 +129,7 @@ def add(texts, conversation_id: str | None = None) -> list[dict]:
     have = {t["text"].casefold() for t in open_()}
     new = []
     for text in texts or []:
-        due = _when(text.get("due")) if isinstance(text, dict) else None
+        due = _when(text.get("due"), str(text.get("text") or "")) if isinstance(text, dict) else None
         text = _clean(text.get("text") if isinstance(text, dict) else text)
         if text and text.casefold() not in have:
             have.add(text.casefold())
@@ -164,7 +162,7 @@ def change(todo_id: int, *, state: str | None = None, text: str | None = None, w
         if not text:
             raise TodoError("Type what there is to do.")
     state = state or row["state"]
-    by = _when(due) if due else None
+    by = _when(due, text or row["text"]) if due else None
     why = _clean(why)[:200] or None if state == "dropped" else None
     with db.tx() as c:
         c.execute("UPDATE todos SET text=?, state=?, why=?, changed_at=? WHERE id=?",

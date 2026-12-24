@@ -33,6 +33,13 @@
 - **A new event in one line.** Type "Dinner with Meera at Ritz Friday 8pm" and the day, the time, the place and how often are
   worked out as you type and shown before it is kept. "Tell me the news every morning at 8" has Primnox do it. Every box
   is still there, behind Change the details. Read on this computer, with no model.
+- **To-dos and events by asking, tried with real models.** GLM 5.3 and DeepSeek were told what people say, and what went
+  wrong was mended. Everyday words for when are read as they are meant: "by the 30th" was refused and the to-do had no
+  date, "friday 8pm" became an all-day event and "tomorrow at 5" five in the morning (`agenda/when.py`). A reply that says a
+  to-do is done when nothing was ticked is sent back to do it, and says so if it still isn't. The app's own note to the
+  model is never shown as its answer, and a model that gives out after the event is made no longer leaves an error with a
+  Retry that made it twice. Every chat knows your coming week, "what do I have this week?" includes what is due, and
+  "cancel dinner" looks before it says there is none.
 - **To-dos with a time.** Type "Book the van tomorrow 5pm" and it is due then: what was read is shown before it is kept,
   what is due comes first, it stands on its day in the calendar with a way to tick it, and when it comes Primnox says so on top of whatever is open, with Done there and then. A chat
   can set or change the time too, and what is due today is on Home by name.

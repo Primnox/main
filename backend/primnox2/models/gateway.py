@@ -2282,7 +2282,13 @@ def stream_completion(messages: list[dict], usage: dict | None = None,
                     f"{'daily ' if daily else ''}rate limit, so Primnox is holding off for about "
                     f"{human_wait(first.get('opens_in_s') or 0)}. It will try again by itself; "
                     "pick another model in Settings to keep going now.")
-            why = ((first.get("error") or "").strip().splitlines() or [""])[0][:160]
+            if any(k in said for k in ("payment required", "402", "insufficient", "out of credit", "quota", "billing", "top up")):
+                # As above: `Payment Required {"error":{"message":"Top up at least…` was shown, cut in the middle of a word.
+                raise ProviderBenched(
+                    f"The account behind {first['model']} is out of credit or has used up its allowance, so Primnox is "
+                    f"holding off for about {human_wait(first.get('opens_in_s') or 0)}. Top it up with the provider, or "
+                    "pick another model in Settings to keep going now.")
+            why = ((first.get("error") or "").strip().splitlines() or [""])[0].split("{")[0].strip()[:160]
             raise ProviderBenched(
                 f"{first['provider']} ({first['model']}) is paused for about "
                 f"{max(1, round(first.get('opens_in_s') or 0))}s after repeated failures"
