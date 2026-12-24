@@ -2,11 +2,11 @@ import { readFileSync } from 'node:fs';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { FluentProvider, webLightTheme } from '@fluentui/react-components';
 import { describe, expect, it, vi } from 'vitest';
-import { cardsAsText, isCardJson, MAX_CARDS, readCards } from '../src/app/cards';
+import { CARD_COLOURS, cardsAsText, isCardJson, MAX_CARDS, NIGHT, PAPER, readCards, THEMES } from '../src/app/cards';
 import { markdownToPlain } from '../src/app/plainText';
 import { ReplyCards, SayContext } from '../src/app/ReplyCards';
 import { speakable } from '../src/app/speech';
-import { COLOURS } from '../src/app/desk/colours';
+import { COLOURS, INK } from '../src/app/desk/colours';
 import { CARDS_PROMPT } from '../src/web/cardsPrompt';
 
 const dentist = JSON.stringify({ title: 'Dentist', big: 'Fri 10:00', colour: 'amber', drawing: 'calendar', rows: [['Where', 'MG Road']], list: [{ text: 'Bring the form', done: false }], buttons: ['Move it to 11', 'What should I bring?'] });
@@ -91,6 +91,47 @@ describe('a card in a reply', () => {
     unmount();
     const { container } = show('{"title":"Den');
     expect(container.textContent).toContain('"title"');
+  });
+});
+
+describe('what a card is shaped like', () => {
+  const one = (c: object) => readCards(JSON.stringify({ title: 'x', ...c }))![0];
+  it('is a theme it knows, or the plain tile', () => {
+    for (const theme of THEMES) expect(one({ theme, rows: [['A', '3'], ['B', '1']] }).theme).toBe(theme);
+    for (const theme of [undefined, 'hologram', '<b>', 7]) expect(one({ theme }).theme).toBe('plain');
+    expect(one({ theme: 'Ticket' }).theme).toBe('ticket');
+  });
+  it('is a score only when its figures fit side by side', () => {
+    expect(one({ theme: 'score', rows: [['Goa', '3']] }).theme).toBe('plain');
+    expect(one({ theme: 'score', rows: [['A', '1'], ['B', '2'], ['C', '3'], ['D', '4'], ['E', '5']] }).theme).toBe('plain');
+    expect(one({ theme: 'score', rows: [['Goa', 'a long sentence about it'], ['B', '1']] }).theme).toBe('plain');
+  });
+  it('wears a colour of its own unless one is asked for', () => {
+    expect(one({ theme: 'score', rows: [['A', '3'], ['B', '1']] })).toMatchObject({ colour: NIGHT, dark: true, drawing: null });
+    expect(one({ theme: 'receipt', colour: 'moss' })).toMatchObject({ colour: CARD_COLOURS.moss, dark: false });
+    expect([one({ colour: 'pink' }).colour, one({ colour: 'black' }).dark]).toEqual([CARD_COLOURS.rose, true]);
+  });
+  it('can be read: every colour is at least 6:1 under its words', () => {
+    const light = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((n, v, i) => n + v * [0.2126, 0.7152, 0.0722][i], 0);
+    const ratio = (a: string, b: string) => { const [x, y] = [light(a), light(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+    for (const [name, c] of Object.entries(CARD_COLOURS)) expect(ratio(c, c === NIGHT ? PAPER : INK), name).toBeGreaterThan(6);
+  });
+  it('knows every theme, colour and drawing the model is told of', () => {
+    const told = (from: string, to: string) => CARDS_PROMPT.slice(CARDS_PROMPT.indexOf(from) + from.length, CARDS_PROMPT.indexOf(to));
+    const names = (s: string) => s.replace(/\([^)]*\)/g, '').split(/,| or /).map((x) => x.trim()).filter(Boolean);
+    expect(names(told('theme, when one suits:', '; colour,'))).toEqual([...THEMES]);
+    expect(names(told('to suit the mood:', '; drawing,'))).toEqual(Object.keys(CARD_COLOURS));
+    for (const d of names(told('of the subject:', '. Most card'))) expect(one({ drawing: d }).drawing, d).toBe(d === 'none' ? null : d);
+  });
+  it.each(THEMES)('draws a %s with everything on it, and nothing on it', (theme) => {
+    const { container } = show(JSON.stringify({ theme, title: 'Dinner', big: '₹1,800', text: 'For three.', rows: [['Thali', '₹960'], ['Fry', '₹540']], list: [{ text: 'Pay Ravi', done: true }], bars: [['Food', 3]], buttons: ['Split it'], drawing: 'food' }), false, () => undefined);
+    const card = container.querySelector('.pnx-card')!;
+    expect(card.getAttribute('data-theme')).toBe(theme);
+    for (const said of ['Dinner', '₹1,800', 'For three.', 'Thali', '₹960', 'Pay Ravi', 'Split it']) expect(card.textContent).toContain(said);
+    expect(show(JSON.stringify({ theme, title: 'Only this' })).container.textContent).toContain('Only this');
+  });
+  it('is said the same in words whatever its shape', () => {
+    expect(cardsAsText(JSON.stringify({ theme: 'receipt', title: 'Dinner', big: '₹1,800', rows: [['Thali', '₹960']] }))).toBe('Dinner: ₹1,800\nThali: ₹960');
   });
 });
 

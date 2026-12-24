@@ -420,7 +420,7 @@ main h1:is(.fui-Title1, .fui-Title2, .fui-Title3) { font-size: 40px; line-height
 .pnx-card:not([data-alone]) .pnx-card-big { font-size: clamp(30px, 6cqi, 42px); }
 .pnx-card-text { font-size: 16px; line-height: 1.42; font-weight: 500; text-wrap: pretty; }
 .pnx-card-rows { margin: 4px 0 0; display: grid; }
-.pnx-card-rows > div { display: flex; justify-content: space-between; gap: 18px; padding: 8px 0; border-top: 2px solid rgba(12, 12, 20, 0.14); font-size: 16px; line-height: 1.35; }
+.pnx-card-rows > div { display: flex; justify-content: space-between; gap: 18px; padding: 8px 0; border-top: 2px solid color-mix(in srgb, var(--pnx-ink) 14%, transparent); font-size: 16px; line-height: 1.35; }
 .pnx-card-rows dt { font-weight: 500; }
 .pnx-card-rows dd { margin: 0; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
 .pnx-card-list, .pnx-card-bars { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 8px; font-size: 16px; line-height: 1.4; font-weight: 500; }
@@ -429,16 +429,16 @@ main h1:is(.fui-Title1, .fui-Title2, .fui-Title3) { font-size: 40px; line-height
 .pnx-card-list li[data-done='false']::before { background: none; box-shadow: inset 0 0 0 3px var(--pnx-ink); }
 .pnx-card-list li[data-done='true'] { text-decoration: line-through; opacity: 0.72; }
 .pnx-card-bars li { display: grid; grid-template-columns: minmax(70px, auto) 1fr auto; align-items: center; gap: 12px; }
-.pnx-card-bars li > i { height: 18px; border-radius: 9px; background: rgba(12, 12, 20, 0.12); overflow: hidden; }
+.pnx-card-bars li > i { height: 18px; border-radius: 9px; background: color-mix(in srgb, var(--pnx-ink) 12%, transparent); overflow: hidden; }
 .pnx-card-bars li > i > i { display: block; height: 100%; border-radius: 9px; background: var(--pnx-ink); transform-origin: 0 50%; animation: pnx-bar-in 800ms 200ms var(--pnx-ease-out) both; }
 @keyframes pnx-bar-in { from { transform: scaleX(0); } }
 .pnx-card-bars b { font-variant-numeric: tabular-nums; }
 .pnx-card-do { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 10px; }
-.pnx-card-do button { border: 0; border-radius: 99px; min-height: 38px; padding: 8px 16px; font: inherit; font-size: 15px; font-weight: 600; text-align: left; cursor: pointer; background: var(--pnx-ink); color: #fff; transition: background-color 160ms, transform 300ms var(--pnx-ease-spring); }
-.pnx-card-do button:hover:not(:disabled) { background: #2a2a38; }
+.pnx-card-do button { border: 0; border-radius: 99px; min-height: 38px; padding: 8px 16px; font: inherit; font-size: 15px; font-weight: 600; text-align: left; cursor: pointer; background: var(--pnx-ink); color: var(--pnx-on-ink, #fff); transition: background-color 160ms, transform 300ms var(--pnx-ease-spring); }
+.pnx-card-do button:hover:not(:disabled) { background: color-mix(in srgb, var(--pnx-ink) 86%, var(--pnx-card)); }
 .pnx-card-do button:active { transform: scale(0.96); }
 .pnx-card-do button:focus-visible { outline: 3px solid var(--pnx-ink); outline-offset: 2px; }
-.pnx-card-do button:disabled:not([data-sent]) { background: rgba(12, 12, 20, 0.14); color: var(--pnx-ink); cursor: default; }
+.pnx-card-do button:disabled:not([data-sent]) { background: color-mix(in srgb, var(--pnx-ink) 14%, transparent); color: var(--pnx-ink); cursor: default; }
 .pnx-card-ghost { background: var(--pnx-desk); animation: pnx-ghost 1.4s ease-in-out infinite; }
 @keyframes pnx-ghost { 50% { background: var(--pnx-desk-up); } }
 .pnx-hidden-words { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -555,3 +555,100 @@ main h1:is(.fui-Title1, .fui-Title2, .fui-Title3) { font-size: 40px; line-height
 .pnx-listed-many li:not([data-state='open']) span { color: var(--colorNeutralForeground3); text-decoration: line-through; }
 .pnx-listed-many + .pnx-kept-one { margin-top: 8px; }
 @media (prefers-reduced-motion: reduce) { .pnx-listed-many { animation: none; } }
+
+/* ── What a card is shaped like (app/cards.ts, THEMES) ────────────────────
+   Cut from the tile's own flat colour, with its ink. Each still reads top to bottom as plain words. */
+
+/* A ticket: a stub torn along the dashes, with the picture on it. */
+.pnx-card[data-theme='ticket'] { --hole: 12px; border-radius: 18px; -webkit-mask: radial-gradient(circle var(--hole) at 0 50%, #0000 96%, #000) 0 0 / 51% 100% no-repeat, radial-gradient(circle var(--hole) at 100% 50%, #0000 96%, #000) 100% 0 / 51% 100% no-repeat; mask: radial-gradient(circle var(--hole) at 0 50%, #0000 96%, #000) 0 0 / 51% 100% no-repeat, radial-gradient(circle var(--hole) at 100% 50%, #0000 96%, #000) 100% 0 / 51% 100% no-repeat; }
+@container pnx-cards (min-width: 461px) {
+  .pnx-card[data-theme='ticket'][data-alone] { --stub: 68%; min-height: 190px; -webkit-mask: radial-gradient(circle var(--hole) at var(--stub) 0, #0000 96%, #000) 0 0 / 100% 51% no-repeat, radial-gradient(circle var(--hole) at var(--stub) 100%, #0000 96%, #000) 0 100% / 100% 51% no-repeat; mask: radial-gradient(circle var(--hole) at var(--stub) 0, #0000 96%, #000) 0 0 / 100% 51% no-repeat, radial-gradient(circle var(--hole) at var(--stub) 100%, #0000 96%, #000) 0 100% / 100% 51% no-repeat; }
+  .pnx-card[data-theme='ticket'][data-alone]::after { content: ''; position: absolute; left: var(--stub); top: 22px; bottom: 22px; border-left: 3px dashed color-mix(in srgb, var(--pnx-ink) 38%, transparent); translate: -50% 0; }
+  /* No picture asked for: a stub still has its bars. */
+  .pnx-card[data-theme='ticket'][data-alone]:not([data-art])::before { content: ''; position: absolute; right: 7%; top: 50%; width: 19%; height: 46%; translate: 0 -50%; background: linear-gradient(90deg, var(--pnx-ink) 0 6%, transparent 0 11%, var(--pnx-ink) 0 14%, transparent 0 22%, var(--pnx-ink) 0 31%, transparent 0 35%, var(--pnx-ink) 0 38%, transparent 0 47%, var(--pnx-ink) 0 53%, transparent 0 57%, var(--pnx-ink) 0 60%, transparent 0 66%, var(--pnx-ink) 0 75%, transparent 0 81%, var(--pnx-ink) 0 84%, transparent 0 93%, var(--pnx-ink) 0); }
+  .pnx-card[data-theme='ticket'][data-alone] .pnx-card-words { max-width: calc(66% - 20px); }
+  .pnx-card[data-theme='ticket'][data-alone] .pnx-card-art { width: 27%; height: 74%; right: 2.5%; bottom: 13%; }
+}
+
+/* A receipt: narrow, dotted across to the figures, the total under a rule, torn along the bottom. */
+.pnx-card[data-theme='receipt'] { border-radius: 14px 14px 0 0; padding-bottom: 38px; -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 18px 100%; mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 18px 100%; }
+.pnx-card[data-theme='receipt'][data-alone] { width: 100%; max-width: 430px; }
+.pnx-card[data-theme='receipt'][data-alone] .pnx-card-words { max-width: none; }
+.pnx-card[data-theme='receipt'] .pnx-card-title { font-size: 26px; padding-bottom: 6px; }
+.pnx-card[data-theme='receipt'] .pnx-card-rows:not([data-long]) > div { padding: 5px 0; border: 0; gap: 0; background: radial-gradient(circle, color-mix(in srgb, var(--pnx-ink) 45%, transparent) 1.1px, transparent 1.6px) 0 calc(100% - 11px) / 7px 3px repeat-x; }
+.pnx-card[data-theme='receipt'] .pnx-card-rows:not([data-long]) :is(dt, dd) { background: var(--pnx-card); }
+.pnx-card[data-theme='receipt'] .pnx-card-rows:not([data-long]) dt { padding-right: 8px; }
+.pnx-card[data-theme='receipt'] .pnx-card-rows:not([data-long]) dd { padding-left: 8px; }
+.pnx-card[data-theme='receipt'] .pnx-card-big { order: 1; padding-top: 12px; border-top: 4px solid var(--pnx-ink); text-align: right; font-size: clamp(34px, 9cqi, 46px); }
+.pnx-card[data-theme='receipt'] .pnx-card-do { order: 2; margin-top: 0; }
+.pnx-card[data-theme='receipt'] .pnx-card-art { display: none; }
+
+/* A note: ruled, its corner turned up, in the hand of the notes beside a chat. */
+.pnx-card[data-theme='note'] { border-radius: 6px; padding-right: 34px; background-image: repeating-linear-gradient(transparent 0 33px, color-mix(in srgb, var(--pnx-ink) 13%, transparent) 33px 35px); background-position: 0 24px; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 38px), calc(100% - 38px) 100%, 0 100%); rotate: -0.6deg; }
+.pnx-card[data-theme='note'][data-alone] { width: 100%; max-width: 470px; }
+.pnx-card[data-theme='note']:nth-child(even) { rotate: 0.7deg; }
+.pnx-card[data-theme='note']::after { content: ''; position: absolute; right: 0; bottom: 0; width: 38px; height: 38px; border-radius: 8px 0 0; background: color-mix(in srgb, var(--pnx-ink) 24%, var(--pnx-card)); }
+.pnx-card[data-theme='note'] :is(.pnx-card-title, .pnx-card-list, .pnx-card-text) { font-family: 'Patrick Hand', var(--fontFamilyBase); letter-spacing: 0; }
+.pnx-card[data-theme='note'] .pnx-card-title { font-size: 32px; line-height: 35px; font-weight: 400; }
+.pnx-card[data-theme='note'] .pnx-card-text { font-size: 21px; line-height: 35px; font-weight: 400; }
+.pnx-card[data-theme='note'] .pnx-card-list { margin: 0; gap: 0; font-size: 22px; line-height: 35px; font-weight: 400; }
+.pnx-card[data-theme='note'] .pnx-card-list li { padding-left: 34px; }
+.pnx-card[data-theme='note'] .pnx-card-list li::before { left: 0; top: 7px; width: 20px; height: 20px; border-radius: 5px; background: none; box-shadow: inset 0 0 0 2.5px var(--pnx-ink); }
+.pnx-card[data-theme='note'] .pnx-card-list li:not([data-done])::before { left: 6px; top: 13px; width: 9px; height: 9px; border-radius: 50%; background: var(--pnx-ink); box-shadow: none; }
+.pnx-card[data-theme='note'] .pnx-card-list li[data-done='true']::after { content: ''; position: absolute; left: 7px; top: 8px; width: 6px; height: 12px; border: solid var(--pnx-ink); border-width: 0 3px 3px 0; rotate: 40deg; }
+html[data-pnx-reading='easy'] .pnx-card[data-theme='note'] :is(.pnx-card-title, .pnx-card-list, .pnx-card-text) { font-family: var(--fontFamilyBase); font-size: 18px; }
+
+/* A page off a calendar: what it is on the strip, the day as large as it goes. */
+.pnx-card[data-theme='page'] { border-radius: 20px; }
+.pnx-card[data-theme='page'][data-alone] { width: 100%; max-width: 400px; }
+.pnx-card[data-theme='page'] .pnx-card-words { max-width: none; align-items: center; text-align: center; }
+.pnx-card[data-theme='page'] .pnx-card-words > :is(dl, ul, .pnx-card-do) { align-self: stretch; text-align: left; }
+.pnx-card[data-theme='page'] .pnx-card-do { justify-content: center; }
+.pnx-card-strip { position: relative; align-self: stretch; margin: -22px -24px 12px !important; padding: 13px 44px 12px; background: var(--pnx-ink); color: var(--pnx-card); font-size: 18px; line-height: 1.25; font-weight: 700; letter-spacing: -0.02em; }
+.pnx-card-strip::before, .pnx-card-strip::after { content: ''; position: absolute; top: 50%; width: 11px; height: 11px; border-radius: 50%; background: var(--pnx-card); translate: 0 -50%; }
+.pnx-card-strip::before { left: 20px; }
+.pnx-card-strip::after { right: 20px; }
+.pnx-card[data-theme='page'] .pnx-card-big { font-size: clamp(44px, 15cqi, 84px); line-height: 0.98; }
+.pnx-card[data-theme='page'] .pnx-card-art { display: none; }
+
+/* A poster: a few words as large as they go, over their picture. */
+.pnx-card[data-theme='poster'][data-alone] { min-height: 360px; }
+.pnx-card[data-theme='poster'][data-art] .pnx-card-words { max-width: none; }
+.pnx-card[data-theme='poster'] :is(.pnx-card-title, .pnx-card-big) { font-size: clamp(34px, 9.4cqi, 72px); line-height: 0.95; letter-spacing: -0.056em; text-wrap: balance; }
+.pnx-card[data-theme='poster']:not([data-alone]) :is(.pnx-card-title, .pnx-card-big) { font-size: clamp(30px, 6cqi, 44px); }
+.pnx-card[data-theme='poster'] .pnx-card-text { max-width: 34ch; font-size: 18px; }
+.pnx-card[data-theme='poster'][data-alone] .pnx-card-art { width: 56%; height: 58%; right: 1%; bottom: 1%; }
+
+/* A score: the figures side by side, as large as the longest allows. */
+.pnx-card[data-theme='score'] .pnx-card-words { max-width: none; align-items: center; text-align: center; }
+.pnx-card-score { container-type: inline-size; align-self: stretch; margin: 4px 0; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
+.pnx-card-score > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 6px; padding: 4px 8px; }
+.pnx-card-score > div + div { border-left: 2px solid color-mix(in srgb, var(--pnx-ink) 22%, transparent); }
+.pnx-card-score dt { font-size: 16px; line-height: 1.25; font-weight: 600; overflow-wrap: anywhere; }
+.pnx-card-score dd { margin: 0; font-size: clamp(20px, calc((100cqi / var(--n) - 26px) / (var(--chars) * 0.6)), 84px); line-height: 1; font-weight: 700; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pnx-card[data-theme='score'] .pnx-card-do { justify-content: center; }
+.pnx-card[data-theme='score'] .pnx-card-art { display: none; }
+
+/* A postcard: a stamp, a line down the middle, and lines for where it goes. */
+.pnx-card[data-theme='postcard'] { border-radius: 16px; padding: 30px 32px; }
+.pnx-card[data-theme='postcard']::before { content: ''; position: absolute; inset: 10px; border: 2px solid color-mix(in srgb, var(--pnx-ink) 26%, transparent); border-radius: 9px; pointer-events: none; }
+.pnx-card-stamp { position: absolute; z-index: 1; top: 26px; right: 28px; width: 130px; height: 104px; rotate: 3deg; }
+.pnx-card-stamp > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pnx-card-stamp > .pnx-card-stamped { inset: 13px; width: calc(100% - 26px); height: calc(100% - 26px); }
+.pnx-card[data-theme='postcard']:has(.pnx-card-stamp) .pnx-card-title { padding-right: 132px; }
+@container pnx-cards (min-width: 461px) {
+  .pnx-card[data-theme='postcard'][data-alone] { min-height: 240px; background-image: linear-gradient(color-mix(in srgb, var(--pnx-ink) 26%, transparent) 0 0), repeating-linear-gradient(transparent 0 28px, color-mix(in srgb, var(--pnx-ink) 26%, transparent) 28px 30px); background-size: 2px calc(100% - 64px), 27% 90px; background-position: 63% 50%, calc(100% - 30px) calc(100% - 34px); background-repeat: no-repeat; }
+  .pnx-card[data-theme='postcard'][data-alone] .pnx-card-words { max-width: 57%; }
+  .pnx-card[data-theme='postcard'][data-alone] .pnx-card-title { padding-right: 0; }
+}
+@container pnx-cards (max-width: 460px) {
+  .pnx-card[data-theme='postcard'] { padding: 26px 26px; }
+  .pnx-card-stamp { top: 22px; right: 22px; width: 90px; height: 72px; }
+  .pnx-card[data-theme='postcard']:has(.pnx-card-stamp) .pnx-card-title { padding-right: 88px; }
+  .pnx-card-strip { margin: -18px -20px 10px !important; }
+  .pnx-card[data-theme='note'] { padding-right: 30px; }
+  .pnx-card[data-theme='poster'][data-alone] { min-height: 340px; }
+  .pnx-card[data-theme='poster'][data-alone] .pnx-card-art { display: block; opacity: 1; width: 78%; height: 46%; }
+}
+/* Colours of the person's own choosing leave a cut-out shape no edge: a plain box is better than none. */
+@media (forced-colors: active) { .pnx-card[data-theme] { -webkit-mask: none; mask: none; clip-path: none; } }

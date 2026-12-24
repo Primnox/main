@@ -1,35 +1,69 @@
-/* Draws the cards a reply brings (cards.ts). Tiles off the desk: solid colour, ink, one drawing. */
-import { createContext, useContext, useMemo, useState } from 'react';
+/* Draws the cards a reply brings (cards.ts). Tiles off the desk: solid colour, ink, one drawing. A theme gives one the
+ * shape of what it is (a ticket, a receipt, a page off a calendar), cut from the same flat colour. */
+import { createContext, useContext, useMemo, useState, type CSSProperties } from 'react';
 import { CodeBlock } from './CodeBlock';
-import { cardsAsText, readCards, type Card } from './cards';
+import { CARD_COLOURS, cardsAsText, NIGHT, PAPER, readCards, type Card } from './cards';
 import { INK } from './desk/colours';
 import { DeskArt } from './desk/DeskArt';
-import { Scene } from './desk/Scene';
+import { Motif, MOTIF_NAMES, type MotifName } from './desk/Motif';
+import { Scene, type SceneName } from './desk/Scene';
 
 /** Sends what a card's button says as your next message. Absent where nothing can be sent. */
 export const SayContext = createContext<((text: string) => void | Promise<unknown>) | null>(null);
+
+/** The picture on a card: of its subject, of a part of the app, or lines. */
+function Art({ card, at, className }: { card: Card; at: number; className: string }) {
+  if (!card.drawing) return null;
+  if (card.drawing === 'lines') return <DeskArt className={className} seed={card.title + card.big} drawn={at} />;
+  if ((MOTIF_NAMES as string[]).includes(card.drawing)) return <Motif name={card.drawing as MotifName} className={className} />;
+  return <Scene name={card.drawing as SceneName} className={className} />;
+}
+
+/** A stamp on a postcard, in a colour that isn't the card's. Its edge is a row of holes in the card's own colour. */
+function Stamp({ card, at }: { card: Card; at: number }) {
+  const hues = Object.values(CARD_COLOURS).filter((c) => c !== card.colour && c !== NIGHT);
+  return (
+    <span className="pnx-card-stamp" style={{ backgroundColor: hues[(card.title.length + at) % hues.length], color: INK }} aria-hidden="true">
+      <Art card={card} at={at} className="pnx-card-stamped" />
+      <svg viewBox="0 0 130 104" preserveAspectRatio="none"><rect x="0" y="0" width="130" height="104" fill="none" stroke="var(--pnx-card)" strokeWidth="9" strokeLinecap="round" strokeDasharray="0 13" /></svg>
+    </span>
+  );
+}
 
 function Tile({ card, at, alone }: { card: Card; at: number; alone: boolean }) {
   const send = useContext(SayContext);
   const [sent, setSent] = useState<string | null>(null);
   const most = Math.max(...card.bars.map((b) => b.value), 1e-9);
+  const { theme } = card;
   // Words and drawing share a tile only when the words leave it room.
   const busy = card.rows.length + card.list.length + card.bars.length > 0;
   // A plan's rows are sentences: those read from the left, under each other, and want the whole width.
-  const long = card.rows.some(([, b]) => b.length > 34);
-  const art = card.drawing && !card.bars.length && !(busy && !alone);
+  const long = theme !== 'score' && card.rows.some(([, b]) => b.length > 34);
+  // A poster is its drawing; a postcard's is on the stamp.
+  const art = !!card.drawing && theme !== 'postcard' && !card.bars.length && !(busy && (!alone || theme === 'poster'));
+  const style = {
+    backgroundColor: card.colour, color: 'var(--pnx-ink)', animationDelay: `${at * 60}ms`,
+    '--pnx-card': card.colour, '--pnx-ink': card.dark ? PAPER : INK, '--pnx-on-ink': card.dark ? INK : '#ffffff',
+  } as CSSProperties;
+  // Large where there is something larger under it: a small line then, but for the themes that are headed by it.
+  const heading = card.big && theme !== 'receipt' && theme !== 'poster' ? 'pnx-card-label' : 'pnx-card-title';
   return (
-    <section className="pnx-card" data-alone={alone || undefined} data-art={art || undefined} data-wide={long || undefined} aria-label={card.title || card.big || 'Card'} style={{ backgroundColor: card.colour, color: INK, animationDelay: `${at * 60}ms` }}>
-      {art && (card.drawing === 'lines' ? <DeskArt className="pnx-card-art" seed={card.title + card.big} drawn={at} /> : <Scene name={card.drawing!} className="pnx-card-art" />)}
+    <section className="pnx-card" data-theme={theme === 'plain' ? undefined : theme} data-alone={alone || undefined} data-art={art || undefined} data-wide={long || undefined} aria-label={card.title || card.big || 'Card'} style={style}>
+      {art && <Art card={card} at={at} className="pnx-card-art" />}
+      {theme === 'postcard' && card.drawing && <Stamp card={card} at={at} />}
       <div className="pnx-card-words">
-        {card.title && <p className={card.big ? 'pnx-card-label' : 'pnx-card-title'}>{card.title}</p>}
+        {card.title && <p className={theme === 'page' ? 'pnx-card-strip' : heading}>{card.title}</p>}
         {card.big && <p className="pnx-card-big">{card.big}</p>}
         {card.text && <p className="pnx-card-text">{card.text}</p>}
-        {card.rows.length > 0 && (
+        {card.rows.length > 0 && (theme === 'score' ? (
+          <dl className="pnx-card-score" style={{ '--n': card.rows.length, '--chars': Math.max(2, ...card.rows.map(([, b]) => b.length)) } as CSSProperties}>
+            {card.rows.map(([a, b], i) => <div key={i}><dt>{a}</dt><dd>{b}</dd></div>)}
+          </dl>
+        ) : (
           <dl className="pnx-card-rows" data-long={long || undefined}>
             {card.rows.map(([a, b], i) => <div key={i}><dt>{a}</dt><dd>{b}</dd></div>)}
           </dl>
-        )}
+        ))}
         {card.list.length > 0 && (
           <ul className="pnx-card-list">
             {card.list.map((it, i) => <li key={i} data-done={it.done}>{it.done !== undefined && <span className="pnx-hidden-words">{it.done ? 'Done: ' : 'To do: '}</span>}{it.text}</li>)}

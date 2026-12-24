@@ -2,12 +2,20 @@
  * or press, and writes it as a ```cards fence of JSON; this reads what it wrote. Data only: there is
  * no HTML, link or script in a card, and a button sends exactly the words on it. */
 import { COLOURS } from './desk/colours';
+import { MOTIF_NAMES, type MotifName } from './desk/Motif';
 import { SCENE_NAMES, type SceneName } from './desk/Scene';
+
+/* What a card is shaped like. The model picks one that suits what is on it, or none. */
+export const THEMES = ['ticket', 'receipt', 'note', 'page', 'poster', 'score', 'postcard'] as const;
+export type Theme = (typeof THEMES)[number] | 'plain';
 
 export type Card = {
   title: string;
+  theme: Theme;
   colour: string;
-  drawing: SceneName | 'lines' | null;
+  /** Light words on a dark tile, and not ink on a light one. */
+  dark: boolean;
+  drawing: SceneName | MotifName | 'lines' | null;
   big: string;
   text: string;
   rows: [string, string][];
@@ -17,7 +25,22 @@ export type Card = {
 };
 
 export const MAX_CARDS = 8;
-const HUES: Record<string, string> = { teal: COLOURS[0], green: COLOURS[0], lavender: COLOURS[1], purple: COLOURS[1], blue: COLOURS[1], bone: COLOURS[2], white: COLOURS[2], grey: COLOURS[2], amber: COLOURS[3], yellow: COLOURS[3], orange: COLOURS[3], clay: COLOURS[4], red: COLOURS[4], pink: COLOURS[4] };
+/** The desk's five, and four that are only a card's: a tile's colour is kept by its place in COLOURS. Each is at least
+ *  6:1 under its ink (tests/reply-cards.test.tsx). */
+export const NIGHT = '#262633';
+export const PAPER = '#F6F3EA';
+const [TEAL, LAVENDER, BONE, AMBER, CLAY] = COLOURS;
+const ROSE = '#EDA6BC', SKY = '#8CC0EC', MOSS = '#ABC56E';
+export const CARD_COLOURS: Record<string, string> = { teal: TEAL, lavender: LAVENDER, bone: BONE, amber: AMBER, clay: CLAY, rose: ROSE, sky: SKY, moss: MOSS, ink: NIGHT };
+const HUES: Record<string, string> = {
+  ...CARD_COLOURS, turquoise: TEAL, purple: LAVENDER, violet: LAVENDER, white: BONE, grey: BONE, gray: BONE, cream: BONE, yellow: AMBER, orange: AMBER, gold: AMBER, red: CLAY, coral: CLAY,
+  pink: ROSE, blue: SKY, green: MOSS, olive: MOSS, black: NIGHT, dark: NIGHT, night: NIGHT,
+};
+/* What a theme wears when the model names no colour, and whether it wants a drawing nobody asked for. */
+const WEARS: Partial<Record<Theme, string>> = { receipt: BONE, note: AMBER, page: BONE, score: NIGHT, postcard: SKY };
+const BARE: readonly Theme[] = ['receipt', 'note', 'page', 'score'];
+/** Results side by side: two to four, each short enough to be large. Anything else is a table, and drawn as one. */
+const isScore = (rows: readonly [string, string][]) => rows.length > 1 && rows.length < 5 && rows.every(([a, b]) => b && b.length <= 9 && a.length <= 24);
 
 const obj = (v: unknown): Record<string, unknown> | null => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : null);
 /** One line of text. Cut at a word, and shown as cut: a model's long line ended "(Haleem is R". */
@@ -48,10 +71,15 @@ function card(raw: unknown, at: number): Card | null {
     })
     .filter((b) => b.label && Number.isFinite(b.value) && b.value >= 0);
   const drawing = say(c.drawing, 20).toLowerCase();
+  const wanted = say(c.theme, 20).toLowerCase() as Theme;
+  const theme: Theme = !(THEMES as readonly string[]).includes(wanted) || (wanted === 'score' && !isScore(rows)) ? 'plain' : wanted;
+  const colour = HUES[say(c.colour ?? c.color, 20).toLowerCase()] ?? WEARS[wanted] ?? COLOURS[at % COLOURS.length];
   const made: Card = {
     title: say(c.title, 90),
-    colour: HUES[say(c.colour ?? c.color, 20).toLowerCase()] ?? COLOURS[at % COLOURS.length],
-    drawing: drawing === 'none' ? null : SCENE_NAMES.includes(drawing as SceneName) ? (drawing as SceneName) : 'lines',
+    theme,
+    colour,
+    dark: colour === NIGHT,
+    drawing: drawing === 'none' ? null : ([...SCENE_NAMES, ...MOTIF_NAMES] as string[]).includes(drawing) ? (drawing as SceneName | MotifName) : BARE.includes(theme) && drawing !== 'lines' ? null : 'lines',
     big: say(c.big, 28),
     text: say(c.text, 400),
     rows,
@@ -126,7 +154,7 @@ function loose(source: string): unknown {
   }
 }
 
-const FIELDS = new Set(['title', 'big', 'text', 'rows', 'list', 'bars', 'buttons', 'colour', 'color', 'drawing']);
+const FIELDS = new Set(['theme', 'title', 'big', 'text', 'rows', 'list', 'bars', 'buttons', 'colour', 'color', 'drawing']);
 /** Whether a ```json block is really a card: some models write the right thing under the usual name. */
 export function isCardJson(source: string): boolean {
   if (!/"(?:cards|drawing|colou?r|buttons|big)"\s*:/.test(source)) return false;

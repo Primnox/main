@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Cards come in themes.** A card in a reply was one shape in five colours. The model can now make it a ticket, a receipt, a
+  note, a page off a calendar, a poster, a score or a postcard, in nine colours with a dark one, with a picture of its
+  subject (food, travel, music and sixteen more, the ones Home's tiles have). On Primnox Web too.
 - **A to-do list that keeps what is on it.** A checklist in a chat could not be ticked, and was gone once it scrolled away.
   There is now one list, yours: **To do** in the Library, on Home while anything is left, and in the chat that made it, to
   tick there. A thing leaves it done or not needed, never forgotten: every chat is told what is open, and the model says
