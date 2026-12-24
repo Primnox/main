@@ -26,6 +26,7 @@ import win32gui
 from PIL import ImageChops
 
 from ..assets import service as assets
+from ..chat import ephemeral
 from ..computer import actions, cua_driver, failures, input_watch, presence, shapes, targets, tree, vision
 from . import computer as computer_tools
 from .registry import HIGH, ToolContext, ToolSpec, register
@@ -320,17 +321,19 @@ def _draw(args: dict, ctx: ToolContext) -> dict:
                 confirmed, total = confirmed + seen, total + len(marks)
                 report.append(f"{step.words}: {seen} of {len(marks)} checked on the canvas")
 
-            stored = assets.ingest_bytes(vision.to_png(after), "Paint drawing.png", source="screenshot",
-                                         conversation_id=ctx.conversation_id, turn_id=ctx.turn_id)
+            picture = None
+            if not ephemeral.is_incognito(ctx.conversation_id):
+                picture = assets.ingest_bytes(vision.to_png(after), "Paint drawing.png", source="screenshot",
+                                              conversation_id=ctx.conversation_id, turn_id=ctx.turn_id)["id"]
             summary = (f"drew {', '.join(s.words for s in steps)} in Paint — "
                        f"{confirmed} of {total} marks confirmed on the canvas")
             if spills:
                 return {**computer_tools._fail(
                     f"{summary}, but {' '.join(spills)} Tell the user plainly; do not call the "
-                    "drawing finished.", failures.POSTCONDITION_FAILED), "result_ref": stored["id"]}
+                    "drawing finished.", failures.POSTCONDITION_FAILED), "result_ref": picture}
             return computer_tools._ok(
-                summary, "\n".join(report) + "\n\nA picture of the canvas is attached for the user.",
-                result_ref=stored["id"])
+                summary, "\n".join(report) + ("\n\nA picture of the canvas is attached for the user." if picture else ""),
+                result_ref=picture)
         finally:
             if placement is not None:
                 win32gui.SetWindowPlacement(target.hwnd, placement)

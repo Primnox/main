@@ -70,21 +70,6 @@ export function QueuedLoader({ scale = 1 }: { scale?: number }) {
   );
 }
 
-/** G1b · Gathering context: drops arrive one at a time and the core squashes as each lands. */
-export function GatherLoader({ scale = 0.7 }: { scale?: number }) {
-  const [id, svg] = useGoo();
-  return (
-    <Box w={34} h={34} scale={scale} className="pnx-ld-gather" style={{ filter: `url(#${id})` }}>
-      {svg}
-      <i className="dot core" />
-      <i className="dot orb" />
-      <i className="dot orb" />
-      <i className="dot orb" />
-      <i className="dot orb" />
-    </Box>
-  );
-}
-
 /** T4 · Thinking: a drop falls, squashes on impact, and rings spread. */
 export function ThinkLoader({ scale = 0.8 }: { scale?: number }) {
   return (

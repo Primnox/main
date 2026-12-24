@@ -31,12 +31,16 @@ Early results in a turn are cheap and stay verbatim. Once a turn has
 accumulated enough tool output to be worth worrying about, everything after
 that point is compact. No message is ever touched twice.
 
-NOTHING IS LOST. Every compact observation names the asset holding the full
-result, and `read_asset` fetches it. The model trades having everything in
-front of it for having to ask — which is the same trade a person makes with a
-filing cabinet.
+NOTHING IS LOST. Every compact observation has a handle, and `read_result`
+fetches the whole text for as long as the turn runs (tools/results.py). The
+model trades having everything in front of it for having to ask — which is the
+same trade a person makes with a filing cabinet.
 """
 from __future__ import annotations
+
+import re
+
+from . import results
 
 # When a turn's accumulated tool output crosses this, later results are
 # appended compact. Deliberately not zero: at one and two steps the measured
@@ -51,11 +55,6 @@ COMPACT_AFTER_TOKENS = 1200
 OBSERVATION_TOKENS = 120
 
 
-def _estimate(text: str) -> int:
-    from ..context.service import estimate_tokens
-    return estimate_tokens(text)
-
-
 class Ledger:
     """One turn's tool output, and the decision of what to send for each.
 
@@ -66,9 +65,9 @@ class Ledger:
     """
 
     def __init__(self, *, threshold: int = COMPACT_AFTER_TOKENS,
-                 session: str | None = None) -> None:
+                 turn: str | None = None) -> None:
         self.threshold = threshold
-        self.session = session
+        self.turn = turn
         self.accumulated = 0
         self.count = 0
         # What was compacted, so a turn can say so and a benchmark can check
@@ -96,7 +95,7 @@ class Ledger:
         subject to compaction, so the stub could not be redeemed either.
         """
         self.count += 1
-        cost = _estimate(formatted)
+        cost = results.estimate_tokens(formatted)
 
         # Store first, threshold second. The store is what gives a result
         # somewhere to point, and asking it AFTER deciding not to compact
@@ -129,12 +128,12 @@ class Ledger:
             return formatted
 
         observation = self.observe(result)
-        self.accumulated += _estimate(observation)
+        self.accumulated += results.estimate_tokens(observation)
         self.compacted.append(f"R{self.count}")
         return observation
 
     def _store(self, result: dict) -> str | None:
-        """Put the full output in the result store and return its handle.
+        """Keep the full output for this turn and return its handle.
 
         The asset path this used to depend on answers a different question.
         `_store_output` promotes output above the inline cap so a 200k-line
@@ -144,25 +143,14 @@ class Ledger:
         to a result the model can no longer see, which is what a handle in a
         compacted transcript is.
 
-        So the store is asked for every result, at any size, and a failure
-        here means this result simply is not compacted — never that it is
-        compacted into nothing.
+        So every result is kept, at any size.
         """
         output = result.get("output")
         if not isinstance(output, str) or not output.strip():
             return None
-        try:
-            from v2 import result_store
-
-            stored = result_store.put(
-                result.get("tool", "tool"), output, session=self.session,
-                budget_tokens=OBSERVATION_TOKENS,
-            )
-        except Exception:
-            return None
-        result["result_id"] = stored["result_id"]
-        result["result_observation"] = stored["observation"]
-        return stored["result_id"]
+        result["result_id"], result["result_observation"] = results.keep(
+            self.turn, result.get("tool", "tool"), output, budget_tokens=OBSERVATION_TOKENS)
+        return result["result_id"]
 
     def observe(self, result: dict) -> str:
         """A result reduced to what the next decision needs.
@@ -231,6 +219,34 @@ class Ledger:
         if len(shaped) > room:
             shaped = shaped[:room] + "…"
         return f"{head}\n{shaped}"
+
+
+_SIMPLE = re.compile(
+    r"^\s*(what|who|where|when|which)\s+(is|are|was|does|do)\b|^\s*(define|explain)\b", re.I
+)
+_MULTI_STEP = re.compile(
+    r"\brefactor\b|\bmigrate\b|\brewrite\b|\bacross the (codebase|repo|project)\b"
+    r"|\bevery (file|module|test)\b|\ball the (files|modules|tests)\b|\bend[- ]to[- ]end\b"
+    r"|\bthen\b.*\band\b",
+    re.I,
+)
+_ACTION = re.compile(
+    r"\b(run|deploy|install|delete|create|write|send|commit|push|fix|rename|update|implement)\b",
+    re.I,
+)
+
+
+def steps_for(question: str) -> int:
+    """How many tool steps a question looks like it needs: 1, 2, 4 or 8. Low when in doubt: too low costs one result's tokens, too high costs
+    the difference between one step and eight on every request."""
+    text = (question or "").strip()
+    if not text:
+        return 1
+    if _MULTI_STEP.search(text):
+        return 8
+    if _ACTION.search(text):
+        return 4     # planned, done and checked
+    return 1 if _SIMPLE.match(text) else 2
 
 
 def strategy(predicted_steps: int) -> dict:

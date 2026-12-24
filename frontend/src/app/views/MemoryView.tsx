@@ -31,13 +31,12 @@ import { saveArtifact } from '../artifactMeta';
 import { api, type MemoryList, type MemoryRow, type OrganisedAction, errorText } from '../../lib/crs';
 import { CouldntLoad } from '../CouldntLoad';
 import { EmptyState, Page, PageHeader } from '../PageChrome';
-import { FactList } from '../knowledge/FactList';
 import { KnowledgeGraph } from '../knowledge/KnowledgeGraph';
 import { Forgotten } from './Forgotten';
 import { KnowsYou } from './KnowsYou';
 import { isComposing } from '../../lib/keys';
 
-type MemoryTab = 'memories' | 'observed' | 'graph';
+type MemoryTab = 'memories' | 'graph';
 
 const useStyles = makeStyles({
   headerSpacer: { flex: 1 },
@@ -272,9 +271,7 @@ export function MemoryView() {
         description={
           tab === 'memories'
             ? "What Primnox remembers about you across conversations. Edit anything that's wrong; forget anything you'd rather it didn't keep."
-            : tab === 'observed'
-              ? "Recorded from files, tools and repositories rather than from you — each with where it came from, so a guess isn't mistaken for something seen."
-              : 'How what Primnox knows connects: memories, decisions, documents, and any folders you have indexed.'
+            : 'How what Primnox knows connects: memories, decisions, documents, and any folders you have indexed.'
         }
       />
 
@@ -332,11 +329,9 @@ export function MemoryView() {
 
       <TabList selectedValue={tab} onTabSelect={(_, d) => setTab(d.value as MemoryTab)} className={styles.tabs}>
         <Tab value="memories">Memories</Tab>
-        <Tab value="observed">Observed</Tab>
         <Tab value="graph">Knowledge graph</Tab>
       </TabList>
 
-      {tab === 'observed' && <FactList />}
       {tab === 'graph' && <KnowledgeGraph />}
 
       {tab === 'memories' && (

@@ -10,22 +10,9 @@ in the store permanently, and `render_for_prompt()` injects both into every
 future turn with no indication either one is stale. The model receives a
 user who apparently prefers two different languages at once.
 
-`v2/world_model.py` already solves this for observed Facts — slot-based and
-similarity-based conflict detection, `is_stronger()` confidence comparison,
-`on_conflict` modes. This module is the same PATTERN, not the same storage:
-`memories` (explicit, user-told facts, in `primnox.db`) and `facts`
-(observed, in a separate `primnox_v2.db`) stay two different tables on
-purpose — see that module's own docstring for why "the user told me" and
-"I worked this out" are different claims. What's ported here is the
-judgement, not the schema: a supersession decision is the same reasoning
-either way.
-
-`remember()` is always treated as an explicit correction (`on_conflict` is
-not exposed as a parameter, unlike `world_model.remember()`) — a user
-actively saying "remember that X" about something similar to what's already
-stored is a deliberate update far more often than a weak, uncertain new
-belief, which is the case `world_model.py`'s "auto" mode exists to hedge
-against for facts the SYSTEM inferred on its own.
+`remember()` is always treated as an explicit correction — a user actively
+saying "remember that X" about something similar to what's already stored is
+a deliberate update far more often than a weak, uncertain new belief.
 """
 from __future__ import annotations
 

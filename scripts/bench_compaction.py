@@ -68,13 +68,11 @@ def setup() -> tuple[str, str]:
     from primnox2 import paths
     from primnox2.chat import turns
     from primnox2.storage import db
-    from v2 import store
 
     root = pathlib.Path(tempfile.mkdtemp(prefix="primnox-compaction"))
     paths.configure(root)
     db.configure(root / "primnox.db")
     db.init()
-    store.configure(root / "primnox_v2.db")
 
     conversation = turns.create_conversation("compaction bench")
     turn = turns.create_turn(conversation["id"], QUESTION)
@@ -177,22 +175,21 @@ def prepared(ctx: _Ctx) -> list[tuple[dict, str]]:
 def regimes(rows) -> dict[str, tuple[list[str], str]]:
     """The three transcripts, built ONCE.
 
-    Once matters. `result_store.put` deduplicates on content, so calling this
-    twice would make the second pass resolve every result to "identical to
-    res_… already retrieved" and report a saving that only exists because the
-    benchmark ran itself twice.
+    Once matters, and so does a turn for each ledger: a result seen twice in
+    one turn becomes "identical to res_… already retrieved", a saving that
+    would only exist because the benchmark ran itself twice.
     """
     from primnox2.tools import observations
 
     # The threshold that ships as the default: the first ~1,200 tokens of tool
     # output are kept verbatim, so the first large result of a turn is exempt.
     held = observations.Ledger(threshold=observations.COMPACT_AFTER_TOKENS,
-                               session="bench-held")
+                               turn="bench-held")
     held_contents = [held.record(text, dict(result)) for result, text in rows]
 
     # The same ledger with the threshold dropped, which is what `strategy()`
     # now selects for a turn predicted to run long.
-    eager = observations.Ledger(threshold=0, session="bench-eager")
+    eager = observations.Ledger(threshold=0, turn="bench-eager")
     eager_contents = [eager.record(text, dict(result)) for result, text in rows]
 
     return {

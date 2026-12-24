@@ -26,6 +26,7 @@ from urllib.parse import urlencode
 
 import httpx
 
+from ..chat import ephemeral
 from ..tools.registry import LOW, ToolContext, ToolSpec, register
 from . import catalog, net, store
 from .text import cap, html_to_text, when
@@ -336,6 +337,14 @@ def _drive_read(args: dict, ctx: ToolContext) -> dict:
         return {"status": "success", "summary": name, "output": cap(data.decode("utf-8", "replace"))}
     from ..assets import service as assets
 
+    if ephemeral.is_incognito(ctx.conversation_id):
+        text = assets.text_without_keeping(data, name)
+        if not text:
+            return {"status": "error", "summary": "not in an incognito chat",
+                    "output": f"{name} can only be read once it is saved, and an incognito chat keeps no files. "
+                              "Ask for it in an ordinary chat."}
+        return {"status": "success", "summary": name,
+                "output": cap(f"{name}, read and not saved: an incognito chat keeps no files.\n\n{text}")}
     asset = assets.ingest_bytes(data, name, source="tool_output", conversation_id=ctx.conversation_id, turn_id=ctx.turn_id)
     return {"status": "success", "summary": f"{name} saved as a file",
             "output": f"{name} was downloaded from Drive and saved as asset {asset['id']}. Its text is extracted in the "

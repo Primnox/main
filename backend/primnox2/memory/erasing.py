@@ -73,29 +73,24 @@ def erase(ids: "list[str] | None" = None) -> int:
     gone, now = {r["id"] for r in rows}, service.now_ms()
     kept = [m for r in rows if len(m := service._stems(r["text"], drop_stop=True) - kept_out._FORM) >= 2]
     sealed = [json.dumps(sorted(marks_of(m))) for m in kept]
-    with db.write_lock:
-        conn.execute("PRAGMA secure_delete = ON")          # the bytes too, not only the row
-        try:
-            with db.tx() as c:
-                after = {r["id"]: r["superseded_by"] for r in rows}
-                for old in gone:                        # what stood before it goes on to what came after
-                    then, seen = after[old], {old}
-                    while then in gone and then not in seen:
-                        seen.add(then)
-                        then = after[then]
-                    c.execute("UPDATE memories SET superseded_by = ? WHERE superseded_by = ?", (None if then in gone else then, old))
-                folders = {r["folder_id"] for i in gone for r in c.execute("SELECT folder_id FROM memory_filing WHERE memory_id = ?", (i,))}
-                for i in gone:
-                    c.execute("DELETE FROM memory_verifications WHERE new_id = ? OR old_id = ?", (i, i))
-                    c.execute("DELETE FROM memory_actions WHERE memory_id = ? OR detail LIKE ?", (i, f'%"{i}"%'))
-                    c.execute("DELETE FROM memories WHERE id = ?", (i,))
-                for f in folders:                       # "Kiran", with nothing about him in it
-                    if c.execute("SELECT 1 FROM memory_filing WHERE folder_id = ? LIMIT 1", (f,)).fetchone() is None and c.execute("SELECT 1 FROM memory_folders WHERE id = ? AND type != 'speaker'", (f,)).fetchone():
-                        c.execute("DELETE FROM memory_actions WHERE folder_id = ?", (f,))
-                        c.execute("DELETE FROM memory_folders WHERE id = ?", (f,))
-                c.executemany("INSERT INTO memory_erased (marks, at_ms) VALUES (?, ?)", [(m, now) for m in sealed])
-        finally:
-            conn.execute("PRAGMA secure_delete = OFF")
+    with db.wiping(), db.tx() as c:                    # the bytes too, not only the row
+        after = {r["id"]: r["superseded_by"] for r in rows}
+        for old in gone:                        # what stood before it goes on to what came after
+            then, seen = after[old], {old}
+            while then in gone and then not in seen:
+                seen.add(then)
+                then = after[then]
+            c.execute("UPDATE memories SET superseded_by = ? WHERE superseded_by = ?", (None if then in gone else then, old))
+        folders = {r["folder_id"] for i in gone for r in c.execute("SELECT folder_id FROM memory_filing WHERE memory_id = ?", (i,))}
+        for i in gone:
+            c.execute("DELETE FROM memory_verifications WHERE new_id = ? OR old_id = ?", (i, i))
+            c.execute("DELETE FROM memory_actions WHERE memory_id = ? OR detail LIKE ?", (i, f'%"{i}"%'))
+            c.execute("DELETE FROM memories WHERE id = ?", (i,))
+        for f in folders:                       # "Kiran", with nothing about him in it
+            if c.execute("SELECT 1 FROM memory_filing WHERE folder_id = ? LIMIT 1", (f,)).fetchone() is None and c.execute("SELECT 1 FROM memory_folders WHERE id = ? AND type != 'speaker'", (f,)).fetchone():
+                c.execute("DELETE FROM memory_actions WHERE folder_id = ?", (f,))
+                c.execute("DELETE FROM memory_folders WHERE id = ?", (f,))
+        c.executemany("INSERT INTO memory_erased (marks, at_ms) VALUES (?, ?)", [(m, now) for m in sealed])
     return len(gone)
 
 

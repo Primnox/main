@@ -26,7 +26,7 @@ from ..models import gateway, local_slots, spend
 from ..privacy import kept as mirror_kept
 from ..privacy.mirror import OwnWords
 from ..skills import loader as skills
-from ..tools import ahead, native_calls, observations
+from ..tools import ahead, native_calls, observations, results as tool_results
 from ..tools.registry import READING_TOOLS, SIGHT_TOOLS, get as get_tool
 from ..storage import db
 from . import steering
@@ -55,27 +55,6 @@ ASSET_WAIT_S = 120
 CHATS_AT_ONCE = 8
 # Reading files and building indexes is work for this computer's processor, so not more of that than before.
 BACKGROUND_AT_ONCE = 3
-
-
-def _predicted_steps(question: str) -> int:
-    """How many tool steps this question looks like it needs.
-
-    Only used to decide where compaction starts, so being wrong is cheap in
-    both directions: predicting short on a long turn costs the first result's
-    tokens, and predicting long on a short one costs an observation instead of
-    a body, recoverable with `read_result`.
-
-    Because it is cheap to be wrong, it is not worth being unavailable. The
-    predictor lives in the V2 substrate, and if that cannot be imported the
-    answer is 1 — which selects the behaviour this had before there was a
-    predictor at all.
-    """
-    try:
-        from v2 import step_budget
-
-        return step_budget.predict(question or "")
-    except Exception:
-        return 1
 
 
 def _splice_preamble(system_content: str, old_preamble: str, new_preamble: str) -> str:
@@ -590,10 +569,10 @@ class Scheduler:
         # So the threshold is dropped to zero when the turn is predicted long
         # enough for accumulation to be the problem, which is the decision
         # `strategy()` already encodes and nothing had been asking it for.
-        turn_strategy = observations.strategy(_predicted_steps(payload["text"]))
+        turn_strategy = observations.strategy(observations.steps_for(payload["text"]))
         ledger = observations.Ledger(
             threshold=0 if turn_strategy["compact"] else observations.COMPACT_AFTER_TOKENS,
-            session=conversation_id)
+            turn=turn_id)
         _routing_log.debug("turn %s compaction: %s", turn_id, turn_strategy["why"])
         sandbox_made: list[str] = []
 
@@ -2618,6 +2597,7 @@ def _run_chat_taking_notes(self: Scheduler, job: dict) -> None:
             broker.forget_turn(turn_id)
         except Exception:                               # noqa: BLE001 — cleanup only
             pass
+        tool_results.forget(turn_id)                    # what the tools read is needed no longer
         missed = steering.close(turn_id)
         if missed:
             try:

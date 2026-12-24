@@ -6,6 +6,7 @@ files they cannot without ATTACH and a shared journal.
 """
 from __future__ import annotations
 
+import contextlib
 import json
 import sqlite3
 import threading
@@ -206,6 +207,19 @@ def open(path: str | Path, key: bytes | None = None, *, timeout: float = 10):
 def _lower(text):
     """SQLite's own LOWER leaves every letter outside English as it is (chat/words.py)."""
     return text.lower() if isinstance(text, str) else text
+
+
+@contextlib.contextmanager
+def wiping():
+    """What is deleted inside is written over in the file as well. SQLite only drops a row: its words stay on the disk
+    until something else happens to need the space, for anybody who looks at the file and not at the table."""
+    conn = connect()
+    with write_lock:
+        conn.execute("PRAGMA secure_delete = ON")
+        try:
+            yield
+        finally:
+            conn.execute("PRAGMA secure_delete = OFF")
 
 
 class tx:

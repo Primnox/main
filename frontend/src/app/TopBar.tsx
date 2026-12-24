@@ -23,7 +23,6 @@ import { PnxChevronDown20,
 import { IS_WEB } from '../lib/platform';
 import { NameDialog } from './NameDialog';
 import { useOverflowTooltip } from './OverflowTooltip';
-import { TaskIndicator } from './TaskIndicator';
 import { useElementWidth } from './useWidth';
 
 const useStyles = makeStyles({
@@ -220,7 +219,6 @@ export function TopBar({
         </MenuPopover>
       </Menu>}
 
-      <TaskIndicator />
       {memoryOff && !incognito && (
         <Tooltip content="Nothing from this chat is saved to Memory or used in another chat, and saved memories aren't used in it." relationship="description">
           <span className={styles.memoryOff}>Memory off</span>

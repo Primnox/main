@@ -41,23 +41,6 @@
 @keyframes pnx-ld-q-a { 0%, 100% { transform: translate(0, 0) scale(1); } 25% { transform: translate(4px, -2px) scale(.9); } 50% { transform: translate(6px, 1px) scale(1.05); } 75% { transform: translate(2px, 2px) scale(.95); } }
 @keyframes pnx-ld-q-b { 0%, 100% { transform: translate(0, 0) scale(.9); } 25% { transform: translate(-3px, 2px) scale(1.05); } 50% { transform: translate(-6px, -1px) scale(.95); } 75% { transform: translate(-2px, -2px) scale(1.08); } }
 
-/* ── G1b · Gathering context: sticky gather ─────────────────────────────── */
-.pnx-ld-gather { width: 34px; height: 34px; }
-.pnx-ld-gather .core { left: 11px; top: 11px; width: 12px; height: 12px; animation: pnx-ld-g-c .6s var(--ld-spring) -.12s infinite; }
-.pnx-ld-gather .orb { left: 14px; top: 14px; width: 6px; height: 6px; background: var(--ld-3); opacity: 0; animation: pnx-ld-g-o 2.4s cubic-bezier(.55,0,.35,1) infinite; }
-.pnx-ld-gather .orb:nth-child(2) { --a: 15deg; --s: 1; }
-.pnx-ld-gather .orb:nth-child(3) { --a: 118deg; --s: .75; animation-delay: .6s; }
-.pnx-ld-gather .orb:nth-child(4) { --a: 196deg; --s: 1.15; animation-delay: 1.2s; }
-.pnx-ld-gather .orb:nth-child(5) { --a: 287deg; --s: .85; animation-delay: 1.8s; }
-@keyframes pnx-ld-g-o {
-  0% { transform: rotate(var(--a)) translateX(18px) scale(calc(var(--s) * .4)); opacity: 0; }
-  18% { opacity: 1; }
-  62% { transform: rotate(calc(var(--a) + 60deg)) translateX(8px) scale(var(--s)); opacity: 1; }
-  78% { transform: rotate(calc(var(--a) + 78deg)) translateX(2px) scale(calc(var(--s) * .8), calc(var(--s) * 1.25)); opacity: 1; }
-  84%, 100% { transform: rotate(calc(var(--a) + 82deg)) translateX(0) scale(0); opacity: 0; }
-}
-@keyframes pnx-ld-g-c { 0%, 100% { transform: scale(1); } 30% { transform: scale(1.16, .88); } 60% { transform: scale(.95, 1.06); } }
-
 /* ── T4 · Thinking: a drop falls, squashes, and rings spread ────────────── */
 .pnx-ld-think { width: 26px; height: 26px; }
 .pnx-ld-think .drop { position: absolute; left: 10px; top: 10px; width: 6px; height: 6px; border-radius: 50%; background: var(--ld-1); animation: pnx-ld-t-d 2.2s cubic-bezier(.5,0,.75,0) infinite; }
@@ -272,7 +255,7 @@
   .pnx-busy-jelly, .pnx-busy-edge::before {
     animation: none !important;
   }
-  .pnx-ld-gather .orb, .pnx-ld-think b { opacity: 0; }
+  .pnx-ld-think b { opacity: 0; }
   .pnx-ld-draw .ink { stroke-dashoffset: 0; }
   .pnx-ld-draw .pen { opacity: 0; }
   .pnx-ld-draw .fill i { top: 40%; }

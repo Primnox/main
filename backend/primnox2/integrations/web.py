@@ -18,6 +18,7 @@ import re
 import time
 from urllib.parse import urlsplit
 
+from ..chat import ephemeral
 from ..settings import models as settings_store
 from ..tools.registry import LOW, ToolContext, ToolSpec, register
 from . import catalog, net, reach, store
@@ -262,6 +263,15 @@ def _fetch_url(args: dict, ctx: ToolContext) -> dict:
         name = final.rstrip("/").rsplit("/", 1)[-1] or "download.pdf"
         if not name.lower().endswith(".pdf"):
             name += ".pdf"
+        if ephemeral.is_incognito(ctx.conversation_id):
+            text = _focus(assets.text_without_keeping(body, name), "", url, args.get("find"))
+            if not text:
+                return {"status": "error", "summary": f"no text in {name}", "links": link,
+                        "output": f"{name} has no text that can be read: it may be a scan. An incognito chat keeps no files, "
+                                  "so it wasn't saved either."}
+            return {"status": "success", "summary": f"read {name}", "links": link,
+                    "output": _capped(f"An incognito chat keeps no files, so {name} was read and not saved. "
+                                      f"Its text:\n\n{text}")}
         asset = assets.ingest_bytes(body, name, source="tool_output",
                                     conversation_id=ctx.conversation_id, turn_id=ctx.turn_id)
         # Extraction runs in the background. Most PDFs a user asks to read

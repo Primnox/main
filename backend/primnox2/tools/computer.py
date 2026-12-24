@@ -773,7 +773,7 @@ def _control_window(args: dict, ctx: ToolContext) -> dict:
 
         return _ok(f"{verb} {target.label()}",
                    _bounded("\n".join(body),
-                            f"{target.label()} controls.txt", ctx),
+                            "control_window-output.txt", ctx),
                    session_id=active.id)
 
     return _guard(run)
@@ -1045,7 +1045,7 @@ def _read_window(args: dict, ctx: ToolContext) -> dict:
                        " Describe the window from the element list above — do "
                        "not claim to have seen anything in the image that the "
                        "list does not support."))
-            except vision.CaptureError as exc:
+            except (vision.CaptureError, assets.NotKept) as exc:
                 # The capture failing is not the read failing — the tree is
                 # the reliable half and is already in hand. Unless there is no
                 # tree either, in which case the advice just given (work from
@@ -1089,7 +1089,7 @@ def _read_window(args: dict, ctx: ToolContext) -> dict:
                       if active.reads_since_action >= READS_BEFORE_NUDGE else ""))
         return _ok(summary,
                    _bounded("\n".join(body),
-                            f"{snapshot.title or 'window'} tree.txt", ctx),
+                            "read_window-output.txt", ctx),
                    result_ref=ref)
 
     return _guard(run, verb='read', ctx=ctx, args=args)
@@ -1504,7 +1504,7 @@ def _read_page(args: dict, ctx: ToolContext) -> dict:
                 "read_window shows those."]
         return _ok(f"read {len(snapshot.elements)} page elements from "
                    f"{snapshot.title}",
-                   _bounded("\n".join(body), "page.txt", ctx))
+                   _bounded("\n".join(body), "read_page-output.txt", ctx))
 
     return _guard(run)
 
@@ -1529,7 +1529,7 @@ def _page_text_result(page, needle: str, ctx: ToolContext, active) -> dict:
         lines.append("\nPage text:\n" + page.text)
         summary = f"read {len(page.text)} characters and {len(page.headings)} headings from {page.title}"
     body = _fenced("\n".join(lines), source=f"the web page {page.title}", active=active)
-    return _ok(summary, _bounded(body, "page.txt", ctx))
+    return _ok(summary, _bounded(body, "read_page-output.txt", ctx))
 
 
 def _found(snapshot, needle: str, *, only: bool) -> str:
@@ -1703,7 +1703,7 @@ def _wait_for(args: dict, ctx: ToolContext) -> dict:
         body = [outcome.sentence(predicate),
                 _tree_or_delta(active, snapshot, only=True, full=False)]
         return _ok(outcome.sentence(predicate),
-                   _bounded("\n".join(body), "after waiting.txt", ctx))
+                   _bounded("\n".join(body), "wait_for-output.txt", ctx))
 
     return _guard(run)
 
@@ -2217,7 +2217,7 @@ def _run_steps(args: dict, ctx: ToolContext) -> dict:
         active.settle(announced, "done", announced["description"],
                       f"all {len(parsed)} steps ran")
         return _ok(f"ran {len(parsed)} steps on {active.target.title}",
-                   _bounded("\n".join(lines), "batch.txt", ctx))
+                   _bounded("\n".join(lines), "run_steps-output.txt", ctx))
 
     return _guard(run)
 

@@ -529,7 +529,7 @@ def delete_conversation(conversation_id: str) -> dict:
     Assets do NOT: a document survives the conversation that produced it
     (§2.1), and `turn_assets` cascading away leaves the asset itself intact.
     That is deliberate — deleting a chat should not silently destroy the report
-    it generated.
+    it generated. What a tool read, kept for the model, is no document and goes.
     """
     # The conversation's own graph goes too. The database rows would cascade
     # from the conversation row anyway; this also clears the in-memory copy, and
@@ -543,12 +543,15 @@ def delete_conversation(conversation_id: str) -> dict:
     if ephemeral.is_incognito(conversation_id):
         ephemeral.forget_conversation(conversation_id)
         return {"id": conversation_id, "deleted": True}
-    with db.tx() as c:
+    from ..assets import service as assets
+    scratch = assets.scratch_of(conversation_id)
+    with db.wiping(), db.tx() as c:
         cur = c.execute("DELETE FROM conversations WHERE id = ?", (conversation_id,))
         if cur.rowcount == 0:
             raise KeyError(conversation_id)
         c.execute("DELETE FROM conversation_memory_off WHERE conversation_id = ?", (conversation_id,))
         c.execute("DELETE FROM conversation_tiles WHERE conversation_id = ?", (conversation_id,))
+    assets.drop_scratch(scratch)
     return {"id": conversation_id, "deleted": True}
 
 

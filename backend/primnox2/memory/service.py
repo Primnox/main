@@ -303,10 +303,8 @@ def _file(text: str, category: str, provenance: str, conversation_id: str | None
     # sentences do not score as similar enough to be one restatement. Left
     # alone, both memories sit in the store and both get injected into
     # every future prompt with no indication either one is current. See
-    # cognition/conflict.py for why `remember()` always supersedes rather
-    # than the softer "auto" mode `v2/world_model.py` uses for inferred
-    # facts: this call is always an explicit user statement, not a weak
-    # guess to hedge against.
+    # cognition/conflict.py for why `remember()` always supersedes: this call
+    # is always an explicit user statement, not a weak guess to hedge against.
     vector, semantic, sims = _semantic_supersession(text, active_memories)
     conflict = memory_conflict.resolve(
         text, active_memories, similarity=_similarity, duplicate_threshold=threshold,

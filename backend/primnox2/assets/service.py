@@ -23,6 +23,7 @@ import time
 from pathlib import Path
 
 from .. import paths
+from ..chat import ephemeral
 from ..ids import ASSET, new_id
 from ..kernel import scheduler
 from ..kernel.events import bus
@@ -62,6 +63,10 @@ def kind_for(name: str) -> str:
 
 
 # ── Ingestion ────────────────────────────────────────────────────────────────
+class NotKept(RuntimeError):
+    """An incognito chat keeps no files."""
+
+
 def ingest_bytes(
     data: bytes,
     original_name: str,
@@ -75,6 +80,11 @@ def ingest_bytes(
     The expensive half — extraction, chunking — is an `asset.ingest` job, so
     this stays fast enough to call from a request handler.
     """
+    # Before anything is written (CRS §11.2.4). Until 2026-12-24 the file and its row were there by the time
+    # `attach` found no such turn: a long page, a PDF from the web and a picture of a window stayed behind.
+    if ephemeral.is_incognito(conversation_id):
+        raise NotKept("an incognito chat keeps no files or pictures")
+
     sha = hashlib.sha256(data).hexdigest()
 
     existing = db.connect().execute(
@@ -161,7 +171,13 @@ def _decode_text(raw: bytes) -> tuple[str, dict]:
     return text, {}
 
 
-def _extract_text(path: Path, kind: str) -> tuple[str | None, dict]:
+def text_without_keeping(data: bytes, name: str) -> str:
+    """What a PDF or a text file says, for a chat that keeps no files; "" for any other kind."""
+    kind = kind_for(name)
+    return (_extract_text(data, kind)[0] or "") if kind == "pdf" or kind in _TEXTUAL else ""
+
+
+def _extract_text(path: "Path | bytes", kind: str) -> tuple[str | None, dict]:
     """Return (text, metadata). `None` text means "needs OCR", not "empty".
 
     That distinction is the whole point of this function. V1 collapsed them and
@@ -172,7 +188,7 @@ def _extract_text(path: Path, kind: str) -> tuple[str | None, dict]:
 
     if kind in _TEXTUAL:
         try:
-            return _decode_text(path.read_bytes())
+            return _decode_text(path if isinstance(path, bytes) else path.read_bytes())
         except OSError as exc:
             return None, {"error": str(exc)}
 
@@ -182,7 +198,7 @@ def _extract_text(path: Path, kind: str) -> tuple[str | None, dict]:
         except ImportError:
             return None, {"ocr_required": True, "reason": "no pdf extractor installed"}
         try:
-            reader = PdfReader(str(path))
+            reader = PdfReader(io.BytesIO(path) if isinstance(path, bytes) else str(path))
             pages = [(p.extract_text() or "") for p in reader.pages]
             meta["page_count"] = len(pages)
             text = "\n\n".join(pages).strip()
@@ -614,7 +630,7 @@ def delete(asset_id: str) -> bool:
         " SELECT 1 FROM study_course_sources WHERE asset_id=? LIMIT 1", (asset_id, asset_id)).fetchone()
     if referenced is not None:
         return False
-    with db.tx() as c:
+    with db.wiping(), db.tx() as c:
         c.execute("DELETE FROM asset_chunks WHERE asset_id=?", (asset_id,))
         c.execute("DELETE FROM assets WHERE id=?", (asset_id,))
     try:
@@ -622,6 +638,32 @@ def delete(asset_id: str) -> bool:
     except OSError:
         pass  # DB row is gone either way; a stray file on disk is the safe side to fail on
     return True
+
+
+# A long tool result, kept for the model to read back ("web_search-output.txt"). The Library leaves these out, by the
+# same name (frontend lib/crs.ts `isScratch`).
+_SCRATCH = re.compile(r"[a-z0-9_]+-output\.txt")
+
+
+def scratch_of(conversation_id: str) -> list[str]:
+    return [r["id"] for r in db.connect().execute(
+        "SELECT DISTINCT a.id, a.original_name FROM assets a JOIN turn_assets ta ON ta.asset_id = a.id"
+        "  JOIN turns t ON t.id = ta.turn_id WHERE t.conversation_id = ? AND a.source = 'tool_output'",
+        (conversation_id,)) if _SCRATCH.fullmatch(r["original_name"] or "")]
+
+
+def drop_scratch(ids: "list[str]") -> int:
+    """These go with the last chat that used them. Until 2026-12-24 they outlived it, where nobody could see them."""
+    return sum(delete(i) for i in ids)
+
+
+def drop_left_scratch() -> int:
+    """The ones whose chat is gone already, or was incognito. Ten minutes old at least: a new one is filed under its
+    turn a moment after it is written."""
+    return drop_scratch([r["id"] for r in db.connect().execute(
+        "SELECT id, original_name FROM assets a WHERE source = 'tool_output' AND created_at < ?"
+        "   AND NOT EXISTS (SELECT 1 FROM turn_assets ta WHERE ta.asset_id = a.id)",
+        (now_ms() - 600_000,)).fetchall() if _SCRATCH.fullmatch(r["original_name"] or "")])
 
 
 def list_assets(limit: int = 200) -> list[dict]:

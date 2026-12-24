@@ -466,8 +466,7 @@ export class WebBackend {
       revoke_url: '',
     }));
 
-    // Background jobs and the tool catalogue are desktop features: empty here.
-    this.on('GET', '/tasks', () => ({ tasks: [] }));
+    // The tool catalogue is a desktop feature: empty here.
     this.on('GET', '/tools', () => ({ tools: [] }));
     this.on('GET', '/turns/{id}/executions', () => ({ executions: [] }));
     this.on('GET', '/models/health', () => ({ circuits: [], chain: [], attempts_allowed: 1 }));

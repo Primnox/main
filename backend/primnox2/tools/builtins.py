@@ -20,6 +20,7 @@ from ..knowledge import graph as knowledge, live as live_graph
 from ..sandbox import manager, permissions as sandbox_permissions
 from ..storage import db
 from ..workspaces import service as workspaces
+from . import results
 from .registry import HIGH, LOW, MEDIUM, ToolContext, ToolSpec, register
 
 # What the model is shown inline. The full output is stored as an asset and
@@ -419,68 +420,57 @@ register(ToolSpec(
 def _read_result(args: dict, ctx: ToolContext) -> dict:
     """Fetch back a tool result the transcript only carries an observation of.
 
-    This is the half of compaction that makes it compaction. The result store
-    replaces a large result with a summary and a `res_…` handle, and that
-    trade is only honest if the handle can be redeemed — without this tool the
-    detail is not deferred, it is gone, and the model is left reasoning about
-    a summary it cannot check.
+    This is the half of compaction that makes it compaction: a large result
+    is replaced with a summary and a `res_…` handle, and that trade is only
+    honest if the handle can be redeemed — without this tool the detail is not
+    deferred, it is gone, and the model is left reasoning about a summary it
+    cannot check.
 
     Three ways in, because "read it all back" is the worst of them. `find`
     pulls the matching lines and their neighbours, `lines` takes the head, and
     only a bare call returns the whole body. A model that read every result
-    back in full would pay for each one twice and land above where it started,
-    which is what `result_store.sufficiency()` exists to detect.
+    back in full would pay for each one twice and land above where it started.
     """
-    from v2 import result_store
-
     result_id = (args.get("result_id") or "").strip()
     if not result_id:
         return {"status": "error", "summary": "a result id is required",
                 "output": "Pass the res_… id from the observation."}
 
-    info = result_store.info(result_id)
-    if info is None and _asset_named(result_id, ctx) is not None:
+    text = results.whole(ctx.turn_id, result_id)
+    if text is None and _asset_named(result_id, ctx) is not None:
         # A saved output's file name, not a res_ handle: read the file.
         return _read_asset({"asset_id": result_id}, ctx)
-    if info is None:
+    if text is None:
         return {"status": "error", "summary": "no such result",
-                "output": f"{result_id} is not in the result store. It may "
-                          f"belong to an older session that has been pruned."}
+                "output": f"{result_id} isn't a result of this reply. Results are kept until the "
+                          f"reply they were read for is finished: run the tool again."}
 
-    if info.get("sensitivity") == "secret":
-        # The store withholds these from the observation on purpose; a tool
-        # any model can call is not the authorised path back to them.
-        return {"status": "error", "summary": "withheld",
-                "output": f"{result_id} holds a secret value and is not "
-                          f"readable here."}
-
+    count = text.count("\n") + 1
     query = (args.get("find") or "").strip()
     if query:
-        found = result_store.section(result_id, query)
-        if not found or not found["matches"]:
+        matches, found = results.matching(text, query)
+        if not matches:
             return {"status": "success",
                     "summary": f"no lines matching {query!r}",
                     "output": f"{result_id} has no line matching {query!r}. "
-                              f"It holds {info['line_count']} lines; call "
+                              f"It holds {count} lines; call "
                               f"without `find` to read it."}
         return {"status": "success",
-                "summary": f"{found['matches']} matching lines",
-                "output": _clip(found["text"])}
+                "summary": f"{matches} matching lines",
+                "output": _clip(found)}
 
     if args.get("lines"):
         try:
-            count = int(args["lines"])
+            wanted = int(args["lines"])
         except (TypeError, ValueError):
             return {"status": "error", "summary": "lines must be a number",
                     "output": ""}
-        text = result_store.head(result_id, count) or ""
-        return {"status": "success", "summary": f"first {count} lines",
-                "output": _clip(text)}
+        return {"status": "success", "summary": f"first {wanted} lines",
+                "output": _clip("\n".join(text.splitlines()[:wanted]))}
 
-    text = result_store.get(result_id) or ""
     return {"status": "success",
-            "summary": f"{info['content_tokens']} tokens, "
-                       f"{info['line_count']} lines",
+            "summary": f"{results.estimate_tokens(text)} tokens, "
+                       f"{count} lines",
             "output": _clip(text)}
 
 
