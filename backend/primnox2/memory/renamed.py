@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import logging
 import re
+from difflib import SequenceMatcher
 
 from ..cognition import side_by_side as side
 from ..storage import db
@@ -116,9 +117,15 @@ _BY_WHAT = frozenset("bus train car bike foot metro auto cab taxi plane flight s
 _IS_MY = re.compile(r"\b(?:she|he|they|who)(?:['’]?s| is| are) (?:now |actually |still )?(?:my|our) (?P<who>[a-z]+)\b|\b(?:is|has) (?:now )?(?:my|our) (?P<who2>daughter|son|brother|sister|wife|husband|girlfriend|boyfriend|niece|nephew|aunt|uncle) now\b", re.I)
 
 
-def heard(text: str) -> int:
+def _spelled_alike(a: str, b: str) -> bool:
+    """Aisha and Ayesha. Not Priya and Riya."""
+    return a[0].lower() == b[0].lower() and SequenceMatcher(None, a.lower(), b.lower()).ratio() >= 0.7
+
+
+def heard(text: str, reply_before: str = "") -> int:
     """ "Rohan is Riya now, she's my daughter", as they say it: put right before the answer is written. Only of somebody who is
-    known by the first name, and by a name that nobody known has."""
+    known by the first name, and by a name that nobody known has. `reply_before`: what Primnox had just said: "it's Ayesha, not
+    Aisha" corrects that. Said of a colleague, "her name is Riya, not Priya" had renamed the sister."""
     if not text or len(text) > 1_000 or not re.search(r"\bnot\b|\bname|\bnow\b|\bcall|\bgoes by|\bknown as\b|\binstead of\b", text, re.I):
         return 0
     if _SAID.search(text) is None:
@@ -138,6 +145,9 @@ def heard(text: str) -> int:
         said_of = side._SAME.get(which.group(1).lower(), which.group(1).lower()) if which else None
         was = said_of if said_of in those else next(iter(those)) if len(those) == 1 else None
         if was is None:
+            continue
+        # "It's Ayesha, not Aisha" says a name, and not whose: hers only where they say who, or Primnox had just written it so.
+        if m["b3"] and said_of != was and not re.search(r"\bnow\b", m.group(0), re.I) and not (_spelled_alike(before, now) and re.search(rf"\b{re.escape(before)}\b", reply_before, re.I)) and not re.search(rf"\bmy (?:\w+ )?{re.escape(was)}\b", text, re.I):
             continue
         name, said = those[was], _IS_MY.search(text)
         mine = side._SAME.get((said["who"] or said["who2"]).lower(), (said["who"] or said["who2"]).lower()) if said else None

@@ -71,3 +71,14 @@ def test_a_model_that_tidies_up_by_itself_gets_no_further_than_the_nearest(fresh
         memory.remember(f)
     forget("what a day", "Kiran")
     assert len([m for m in memory.live()]) >= len(KIRAN) - 5
+
+
+@pytest.mark.parametrize("said, gone", [
+    ("forget that kiran owes me money", ["Kiran owes them 2,000 rupees"]), ("forget kiran's birthday", ["Kiran's birthday is on 4 March"]), ("forget where kiran lives", ["Friend Kiran lives in Pune"]), ("can you forget what i said about kiran and the money", ["Kiran owes them 2,000 rupees"]),
+    ("please forget kiran", KIRAN), ("forget everything about my friend kiran from pune", KIRAN), ("forget kiran, he was a terrible friend", KIRAN), ("kiran? forget him. forget everything about kiran", KIRAN)])
+def test_their_own_words_say_how_much_where_a_model_says_only_who(fresh, said, gone):
+    """Of "forget that kiran owes me money" a model made "Kiran", and all of him would have gone."""
+    for f in KIRAN:
+        memory.remember(f)
+    forget(said, "Kiran")
+    assert {m["text"] for m in memory.live()} == set(KIRAN) - set(gone)

@@ -13,6 +13,7 @@ only where it plainly is one place with another value in it, and `both_hold` say
 from __future__ import annotations
 
 import re
+from datetime import date
 from functools import lru_cache
 
 # ── how a memory begins ──────────────────────────────────────────────────────
@@ -92,6 +93,25 @@ def somebody(text: str) -> "tuple[str, str] | None":
 def names_given(text: str) -> "set[str]":
     """The words that are somebody's or something's name here, and mean nothing else: Ginger the cat isn't ginger."""
     return {w.lower() for r in (_GIVEN, _SOMEBODY) for m in r.finditer(text) for w in re.findall(rf"{_LETTER}+", m.group("name"))}
+
+
+# ── long ago ─────────────────────────────────────────────────────────────────
+_THAT_YEAR = re.compile(r"(?<!since )(?<!since early )(?<!since late )\b(?:in|on|until|till|during|of|around|by|before)\s+(?:(?:early|late|mid|the|\d{1,2}(?:st|nd|rd|th)?|january|february|march|april|may|june|july|august|september|october|november|december|spring|summer|autumn|winter)[ -]+)*(?P<y>(?:19|20)\d\d)\b", re.I)
+_AS_A_CHILD = re.compile(r"\b(?:as an? (?:child|kid|teenager|student|baby)|when (?:they|he|she|i) (?:was|were) (?:a |an |\d|young|small|little)|in (?:their|his|her) (?:childhood|teens|twenties)|years ago|back in (?:school|college)|in primary school)\b", re.I)
+_TOLD_AS_NOW = re.compile(r"^(?:(?:the )?user |they )?(?:now |currently |still )?(?:is|are|am|has|have|(?!was\b|gives? birth)\w+[^s\W]s)\b", re.I)
+
+
+def _today() -> date:
+    return date.today()
+
+
+def long_ago(text: str) -> bool:
+    """ "Visited Japan in 2015", "Learned the piano as a child": it happened, and says nothing about what is so now. Not "Lives in
+    Delhi since 2010"."""
+    if _TOLD_AS_NOW.match(text):
+        return False
+    years = [int(m["y"]) for m in _THAT_YEAR.finditer(text)]
+    return bool(years) and max(years) < _today().year - 1 or _AS_A_CHILD.search(text) is not None
 
 
 # ── the same one, under another name ─────────────────────────────────────────
@@ -211,6 +231,8 @@ def _only_a_number(new: str, old: str) -> bool:
 def both_hold(new: str, old: str, new_topic: "str | None" = None, old_topic: "str | None" = None) -> bool:
     """May the word rules of conflict.py not retire `old` for `new`, because both can be so?"""
     one, two = somebody(new), somebody(old)
+    if long_ago(new) and not long_ago(old):
+        return True                                 # "Moved to Delhi in 2010", and living in Pune
     if FOR_A_WHILE.search(new) and not FOR_A_WHILE.search(old) and not re.search(r"\b(?:was|were|worked|lived|studied|used to|had)\b", new, re.I):
         return True                                 # "Gave up coffee for Lent"
     if somebody_else(new, old) or _MORE.search(new) or two and two != one and not _is_one(two[0]) and _introduces(old):
@@ -364,6 +386,8 @@ def _stem(verb: str) -> str:
 
 def one_place(new: str, old: str) -> bool:
     """Is it plainly one thing with another value: "Is 29 years old", "Is 30 years old"?"""
+    if long_ago(new) and not long_ago(old):
+        return False
     if same_one(new, old) and not _SEVERAL.search(old) and (_introduces(new) and _introduces(old) or _leads(new) and _leads(old) and [_WHO_FIRST.sub("", t).lower() for t in (new,)] == [_WHO_FIRST.sub("", t).lower() for t in (old,)]):
         return True
     if _taken_up_again(new, old):

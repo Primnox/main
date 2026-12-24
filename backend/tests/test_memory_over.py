@@ -6,10 +6,11 @@ at Zoho" (2026-12-24)."""
 from __future__ import annotations
 
 import time
+from datetime import date
 
 import pytest
 
-from primnox2.cognition import over
+from primnox2.cognition import over, side_by_side
 from primnox2.memory import service as memory
 from test_memory_lately import fresh  # noqa: F401 - a fixture
 
@@ -74,6 +75,12 @@ STAYS = [
     ("Wakes up at 6", "Woke up at 11 on Sunday"), ("Sister Priya is single", "Is single")]
 
 
+@pytest.fixture(autouse=True)
+def christmas(monkeypatch):
+    """The dates in here are meant from there."""
+    monkeypatch.setattr(side_by_side, "_today", lambda: date(2026, 12, 24))
+
+
 def left():
     return {m["text"].rstrip(".") for m in memory.live() if not m.get("superseded_by")}
 
@@ -104,3 +111,21 @@ def test_ten_thousand_memories_are_no_wait():
         for row in rows:
             over.ends(new, row)
     assert time.monotonic() - began < 6
+
+
+@pytest.mark.parametrize("old, new", [
+    ("Studies at IIT Madras", "Finished school in 2019"), ("Studies at IIT Madras", "Graduated from high school"), ("Is doing a PhD", "Finished their bachelor's degree"), ("Plans to visit Japan", "Visited Japan in 2015"), ("Wants to learn the piano", "Learned the piano as a child"), ("Works at Zoho", "Is fired up about the new year"),
+    ("Works at Zoho", "Resigned to the fact that prices go up"), ("Works at Zoho", "Was laid off from Infosys in 2015"), ("Works at Zoho", "Lost their first job in 2012"), ("Is looking for a flat in Pune", "Found a flat in Pune in 2015"), ("Is married to Meera", "Got married in 2015"), ("Is learning to drive", "Got their driving licence in the US in 2010"),
+    ("Is reading Dune", "Finished Dune in 2010"), ("Is training for the Mumbai marathon", "Ran the Mumbai marathon in 2018"), ("Lives in Pune", "Moved to Delhi in 2010"), ("Has a dog named Bruno", "Gave away the dog bed"), ("Drives a red Swift", "Sold the old Swift in 2015"), ("Lives in Pune", "Lived in Goa as a child")])
+def test_what_was_long_ago_ends_nothing(fresh, old, new):
+    """ "Visited Japan in 2015" had ended "Plans to visit Japan", with the first of these rules."""
+    memory.remember(old)
+    memory.remember(new)
+    assert old in left()
+
+
+@pytest.mark.parametrize("old, new", [("Lives in Pune", "Lives in Delhi since 2010"), ("Works at Zoho", "Works at Google since 2019"), ("Wants a dog", "Has a dog named Bruno"), ("Studies at IIT Madras", "Graduated from college in May 2026")])
+def test_what_is_so_since_then_does(fresh, old, new):
+    memory.remember(old)
+    memory.remember(new)
+    assert old not in left()

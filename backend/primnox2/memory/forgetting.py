@@ -29,6 +29,15 @@ _IS_ABOUT = tuple((re.compile(asks, re.I), re.compile(of, re.I)) for asks, of in
 _EVERYBODY = frozenset({"everyone", "everybody", "anyone", "anybody", "nobody"})
 
 
+# "Forget kiran", "forget everything about my friend kiran", "forget him": all of him. Xyz stands for whoever it is.
+_HIMSELF = re.compile(r"\b(?:forget|delete|remove|erase|clear|wipe|drop|scrub|bhool\w*|hata\w*|marchipo\w*)\b(?: (?:about|everything|anything|all|every fact|whatever|what(?:ever)? (?:i|you)(?: have|['’]ve)? (?:said|told|know)(?: you)?|of|on|you know|that you know|concerning|regarding))* (?:my |the |our )?(?:(?!that |how |when |where |why |if |what |whether |all )\w+ )?Xyz\b(?!['’]s| and (?:the|his|her|their|that|how|what))", re.I)
+_SMALL = frozenset("ok okay he she they him her was were is terrible awful good bad anymore anyway never always really very because cause cuz since bro man dude thanks thank want need can could would will you me us so too also".split())
+
+
+def _without_kin(said: str, people: "set[str]") -> str:
+    return re.sub(rf"\b(?:{'|'.join(sorted(map(re.escape, people), key=len, reverse=True))})\b", "Xyz", leave_alone.plain(said), flags=re.I) if people else said
+
+
 def _content(text: str) -> "set[str]":
     return {re.sub(r"['’]s?$", "", w) for w in re.findall(r"[^\W_][\w'’-]*", leave_alone.plain(text).lower())} - _ASIDE
 
@@ -64,6 +73,13 @@ def meant(query: str, said: str, rows: "list[dict]") -> "tuple[list[dict], set[s
             return [], set()                            # which of the two?
     people = named | ({w for k in keys for w in leave_alone.words_for(k)} if kin_asked or named & of_kin and keys else set())
     rest = {w for w in asked if w not in leave_alone.KIN and w not in leave_alone.GROUPS and w not in named and w not in {"friend", "friends", "colleague", "neighbour", "neighbor"}}
+    if people and not rest and not _HIMSELF.search(_without_kin(said, people)):
+        # "Forget that kiran owes me money", of which a model made "Kiran": what they said themselves says how much.
+        rest = {w for w in _content(said) if w not in leave_alone.KIN and w not in leave_alone.GROUPS and w not in people and w not in _SMALL and not re.fullmatch(rf"(?:{side._MANY}|{side._ONE})s?", w)} | ({"lives"} if re.search(r"\bwhere\b.*\bliv", said, re.I) else set())
+        speaks = lambda r: any(_found(w, _content(r["text"])) or leave_alone.touches("~" + w, r["text"]) for w in rest)          # noqa: E731
+        if going := [r for r in rows if kept_out.about(r["text"], people) and not _anothers(r["text"], named, keys) and speaks(r)]:
+            return going, set()
+        rest = set()
     if people:
         going = [r for r in rows if kept_out.about(r["text"], people) and not _anothers(r["text"], named, keys)]
         if rest:

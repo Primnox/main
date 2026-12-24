@@ -105,7 +105,9 @@ class TestBackendCrash:
                 conn = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True, timeout=5)
                 try:
                     row = conn.execute("SELECT status FROM turns WHERE id=?", (turn_id,)).fetchone()
-                    streaming = bool(row and row[0] == "streaming")
+                    # With a first word stored: on a busy PC the status says so a moment earlier.
+                    streaming = bool(row and row[0] == "streaming") and conn.execute(
+                        "SELECT 1 FROM events WHERE turn_id=? AND kind='token' LIMIT 1", (turn_id,)).fetchone() is not None
                 finally:
                     conn.close()
                 time.sleep(0.1)

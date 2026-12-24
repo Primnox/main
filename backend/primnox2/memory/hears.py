@@ -25,6 +25,6 @@ def person(conversation_id: "str | None", turn_id: str, text: str = "", button: 
     if kept_out.asked(text):
         kept_out.chat(conversation_id)
     kept_out.heard(text, _before(conversation_id, turn_id) if text else [])
-    renamed.heard(text)
+    renamed.heard(text, turns.reply_before(turn_id) if text else "")
     if text:
         lately.soon(conversation_id)            # now, and again when the reply is there: it may never come

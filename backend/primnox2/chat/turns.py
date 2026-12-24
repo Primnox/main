@@ -177,12 +177,17 @@ def create_conversation(title: str = "New Chat", incognito: bool = False,
             "created_at": ts, "updated_at": ts}
 
 
-def message_before(turn_id: str) -> str:
+def message_before(turn_id: str, role: str = "user") -> str:
     """What the person wrote just before this message, in the same chat, or nothing."""
     row = db.connect().execute(
         "SELECT m.text FROM turns t JOIN turns b ON b.conversation_id = t.conversation_id AND b.seq_in_conversation < t.seq_in_conversation"
-        " JOIN messages m ON m.turn_id = b.id AND m.role = 'user' WHERE t.id = ? ORDER BY b.seq_in_conversation DESC LIMIT 1", (turn_id,)).fetchone()
+        " JOIN messages m ON m.turn_id = b.id AND m.role = ? WHERE t.id = ? ORDER BY b.seq_in_conversation DESC LIMIT 1", (role, turn_id)).fetchone()
     return (row["text"] or "") if row else ""
+
+
+def reply_before(turn_id: str) -> str:
+    """What Primnox had answered just before this message, or nothing."""
+    return message_before(turn_id, "assistant")
 
 
 def memory_is_off(conversation_id: str | None) -> bool:

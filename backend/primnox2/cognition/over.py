@@ -109,6 +109,9 @@ def _came_true(now: str, was: str) -> bool:
     verb, what = m["verb"].lower(), _things(m["what"])
     if not what:
         return False
+    if verb in {"a", "an", "another", "some", "the", "new"}:            # "Wants a dog"
+        got = _GOT.match(now) or re.match(r"(?:has|have) (?P<what>.+?)(?: (?:named|called) .*)?$", now, re.I)
+        return got is not None and _same(_things(_what(got)), what, m["what"])
     if verb in _VISIT and (n := _WENT.match(now)) or verb in _BUY and (n := _GOT.match(now)) or verb in {"move", "live", "relocate", "settle"} and (n := _MOVED.match(now)) or verb in {"run", "take", "pass", "finish", "complete"} and (n := _TRIED.match(now)):
         return _same(_things(_what(n)) - {"in"}, what - {"in"}, m["what"])
     did, denied, _, rest = side._parts(now)
@@ -121,8 +124,8 @@ _NEW_JOB = re.compile(rf"^(?:has |have )?(?:just |recently |finally |now )?(?:(?
                       rf"|(?:started|began) (?:work|working|(?:a|the|their) (?:new )?(?:job|position|role)) (?:at|with|for) (?P<b>{_N})|(?:got|has|took|landed|found|started|accepted) (?:a|the|their) new (?:job|position|role)\b.*|(?:got|was|been|is) hired (?:by|at) (?P<c>{_N})"
                       rf"|(?:moved|switched|went) from (?P<from>{_N}) to (?P<d>{_N})|(?:switched|changed) jobs?\b.*|(?:now works?|works? now) (?:at|for) (?P<e>{_N}))\b", re.I)
 _SIDE_JOB = re.compile(r"\b(?:part[- ]time|weekends?|side|second|extra|evening|night|freelance\w*|volunteer\w*|also|on (?:mon|tues|wednes|thurs|fri|satur|sun)days?|summer|intern\w*|gym|club|course|class|school|college|university|band|team|choir|group)\b", re.I)
-_LEFT = re.compile(rf"^(?:has |have |was |got |is )?(?:just |recently |finally )?(?:left|quit|resigned from|laid off (?:from|by|at)|fired (?:from|by)|let go (?:from|by)|retired from|dismissed (?:from|by)|no longer (?:works? )?(?:at|for)|stopped working (?:at|for)|done (?:at|with)) (?:their job (?:at|with) )?(?P<where>{_N})|\b(?:after|since) (?:leaving|quitting|losing (?:the|their) job at|being laid off (?:from|by)|resigning from) (?P<where2>{_N})", re.I)
-_NO_JOB = re.compile(r"^(?:is |are |has been |was |got |has |have )?(?:just |recently |currently |now )?(?:unemployed|jobless|out of work|between jobs|retired|laid off|fired|lost (?:their|the|his|her) job|quit (?:their|the|his|her) job|resigned|without a job)\b(?! (?:from|by|at) )", re.I)
+_LEFT = re.compile(rf"^(?:has |have |was |got |is )?(?:just |recently |finally )?(?:left|quit|resigned from|laid off (?:from|by|at)|fired (?:from|by)|let go (?:from|by)|retired from|dismissed (?:from|by)|no longer (?:works? )?(?:at|for)|stopped working (?:at|for)|done (?:at|with)) (?:their job (?:at|with) )?(?P<where>{_N})(?!\s+(?:office|campus|building|early|late|every|at \d))|\b(?:after|since) (?:leaving|quitting|losing (?:the|their) job at|being laid off (?:from|by)|resigning from) (?P<where2>{_N})", re.I)
+_NO_JOB = re.compile(r"^(?:is |are |has been |was |got |has |have )?(?:just |recently |currently |now )?(?:unemployed|jobless|out of work|between jobs|retired|laid off|fired|lost (?:their|the|his|her) job|quit (?:their|the|his|her) job|resigned|without a job)\b(?! (?:from|by|at|up|to|for) )", re.I)
 _SEEKING = re.compile(r"^(?:is |are )?(?:currently |still )?(?:(?:looking|searching|hunting) for|applying for|in search of|in need of) (?:an? |the )?(?:new |better |first )?(?:jobs?|work|position)\b|^(?:is |are )?(?:currently |still )?(?:unemployed|jobless|out of work|between jobs|job[- ]hunting)\b", re.I)
 _STUDIES = re.compile(r"^(?:studies|studying|is studying|is an? (?:[\w-]+ ){0,3}?student|is in (?:(?:the|their) )?(?:\w+ )?(?:year|semester|class|grade)\b|is doing (?:an?|their) (?:\w+ )?(?:degree|masters|phd|mba|bachelor\w*)|attends|goes to (?:college|school|university))(?P<rest>.*)$", re.I)
 _GRADUATED = re.compile(r"^(?:has |have |is )?(?:just |recently |finally )?(?:graduated|a graduate|(?:finished|completed|done with) (?:their )?(?:college|school|university|studies|degree|masters?|phd|mba|bachelor\w*|course at)|dropped out|got (?:their|the|a) degree)\b(?P<rest>.*)$", re.I)
@@ -132,6 +135,9 @@ _AWAY = re.compile(r"^(?:is |are )?(?:currently |still )?(?:on|taking) (?:an? |t
 _BACK = re.compile(r"^(?:is |are |has )?(?:just |recently )?(?:back (?:at|to|in) (?:work|the office|school|college)|returned to work|started working again|back from (?:leave|vacation|holiday|sabbatical|(?:parental|maternity|paternity|sick) leave))\b", re.I)
 _DRIVE = re.compile(r"^(?:is )?learning (?:how )?to drive\b|^(?:is )?taking driving lessons\b|^wants to (?:learn to drive|get (?:a|their) driv\w+ licen[cs]e)\b", re.I)
 _CAN_DRIVE = re.compile(r"\b(?:got|has|received|passed)\b.*\bdriv\w+ (?:licen[cs]e|test|exam)\b", re.I)
+
+
+_LEVELS = tuple(re.compile(p, re.I) for p in (r"\bschool\b|\b(?:10|12)th\b|\b(?:class|grade|standard) \d|\bboards?\b", r"\bbachelor\w*|\bundergrad\w*|\bb\.? ?(?:a|sc|tech|com|e)\b", r"\bmasters?\b|\bm\.? ?(?:a|sc|tech|com)\b|\bmba\b", r"\bph\.?d\b|\bdoctorate\b"))
 
 
 def _names(m: "re.Match[str] | None", *groups: str) -> "frozenset[str]":
@@ -161,6 +167,8 @@ def _study(now: str, was: str) -> bool:
     studies, done = _STUDIES.match(was), _GRADUATED.match(now)
     if not (studies and done):
         return False
+    if any(level.search(done.string) and not level.search(studies.string) for level in _LEVELS):
+        return False                                    # school is over, and college isn't
     here, there = ({w.lower() for w in re.findall(r"\b[A-Z][\w.&-]*", _DATE.sub("", m["rest"]))} for m in (studies, done))
     return not here or not there or here <= there or there <= here
 
@@ -174,7 +182,7 @@ def _news(new: str) -> "tuple[str, tuple[str, ...], bool]":
     """(whose, what it says in parts, can any of it end something that is under way). ("", (), False) for a wish, for what is
     only so for a while, and for what didn't happen."""
     whose, now = _read(new)
-    if side._MORE.search(new) or _WISH.match(now) and not re.match(r"(?:is|are) trying\b", now, re.I):
+    if side._MORE.search(new) or side.long_ago(now[:1].upper() + now[1:]) or _WISH.match(now) and not re.match(r"(?:is|are) trying\b", now, re.I):
         return whose, (), False
     parts = tuple(p for p in _CLAUSE.split(now) if not side.FOR_A_WHILE.search(_DATE.sub("", p)) and (not side._NOT.search(p) or re.match(r"no longer\b", p, re.I) or _ANSWERED.search(p)))
     return whose, parts, any(how.search(p) for how in _ENDERS for p in parts)

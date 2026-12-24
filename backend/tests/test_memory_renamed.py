@@ -50,7 +50,7 @@ def test_each_change_has_an_undo(life):
 def test_a_wrong_spelling_is_put_right_everywhere(fresh):
     for f in ("Has a daughter named Aisha", "Daughter Aisha is 3 years old", "Aisha loves drums"):
         memory.remember(f)
-    assert renamed.heard("it's ayesha not aisha") == 3 and left() == {"Has a daughter named Ayesha", "Daughter Ayesha is 3 years old", "Ayesha loves drums"}
+    assert renamed.heard("it's ayesha not aisha", "Aisha turns 4 soon, doesn't she?") == 3 and left() == {"Has a daughter named Ayesha", "Daughter Ayesha is 3 years old", "Ayesha loves drums"}
 
 
 def test_the_same_name_and_another_word(fresh):
@@ -110,3 +110,11 @@ def test_another_one_is_not_a_new_name(fresh, new, old):
     memory.remember(old)
     memory.remember(new)
     assert old in left()
+
+
+@pytest.mark.parametrize("said, reply, renames", [("no, her name is riya, not priya. she's in accounts", "Shall I write to Priya?", False), ("it's kiran not karan who broke it", "Karan broke the window?", False), ("it's ayesha not aisha", "", False), ("my daughter's name is ayesha, not aisha", "", True), ("it's ayesha, not aisha", "Aisha will love that.", True)])
+def test_a_name_put_right_is_theirs_only_when_it_is_plain_whose(fresh, said, reply, renames):
+    """Said of a colleague, "her name is riya, not priya" had renamed the sister."""
+    for f in ("Has a daughter named Aisha", "Has a sister named Priya", "Friend Karan lives in Pune", "Has a friend named Kiran"):
+        memory.remember(f)
+    assert bool(renamed.heard(said, reply)) is renames
