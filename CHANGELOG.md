@@ -51,6 +51,8 @@
   when the graphics driver restarted. They draw themselves again, or are flat with their words.
 - **Code at work.** In Poured and Liquid the task list of a running request is beads on a thread: one that is done sends a
   drop down to the next. Without a list, the large drop reaches out to what it is reading or running, as in a chat.
+- **Search puts what you are looking for first.** Typing "b" had Export all chats under Enter, ahead of everything that
+  begins with one. A command comes first only when its own name is being typed.
 - **On a phone, a search box with room to type.** Beside two buttons, in Files, it had shrunk to nothing.
 - **Smaller things with it.** In Poured and Liquid the chosen tab in the Library slides across as one pill, and in Liquid
   main buttons have light on them. A notice no longer lies over Undo. Styles pressed quickly end on the last one, and another open window follows. A printed chat has

@@ -63,3 +63,15 @@ it('has one pill for Library’s tabs, which comes across from the one before', 
   render(<PrimnoxFluentProvider><LibraryTabs active={'notes' as never} onSelect={() => undefined} /></PrimnoxFluentProvider>);
   expect(pill()).toHaveLength(0);
 });
+
+it('has a command first only when its name is being typed', () => {
+  const run = vi.fn();
+  render(<PrimnoxFluentProvider><GlobalSearch open onClose={() => undefined} conversations={[{ id: 'c1', title: 'Bread prices' }]} recent={[]} folders={[]} commands={[{ id: 'x', label: 'Export all chats', words: 'backup download' , run }, { id: 'n', label: 'New chat', run }]} onOpenConversation={() => undefined} onOpenDocument={() => undefined} onNavigate={() => undefined} /></PrimnoxFluentProvider>);
+  const type = (value: string) => { fireEvent.change(screen.getByPlaceholderText(/^Search/), { target: { value } }); return screen.queryAllByRole('option').map((o) => o.textContent!.replace(/Command$/, '')); };
+  // One letter is of a hundred things, and the hidden words of a command are looked in from three.
+  expect(type('b')).toEqual(['Bread prices']);
+  expect(type('e')).toEqual(['Bread prices', 'Export all chats', 'New chat']);
+  expect(type('back')).toEqual(['Export all chats']);
+  expect(type('exp')[0]).toBe('Export all chats');
+  expect(type('ea')[0]).toBe('Bread prices');
+});

@@ -346,23 +346,28 @@ export function GlobalSearch({
           ]
         : null;
     const has = matcher(query);
+    /* A command is first only when its own name is being typed. By any letter in it, or in the words it can also be found
+       by, "b" had Export all chats under Enter, before the chats and the things to do that begin with one. */
+    const named = commands
+      .map((c) => ({ c, at: new RegExp(`(?:^|\\s)${q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`).test(c.label.toLowerCase()) ? 0 : has(c.label) ? 1 : q.length > 2 && has(c.words) ? 2 : 3 }))
+      .filter(({ at }) => at < 3)
+      .sort((x, y) => x.at - y.at);
+    const first = q.length > 1 && named[0]?.at === 0;
+    const does: Group = {
+      label: 'Commands',
+      items: named.slice(0, PER_GROUP).map(({ c }) => ({
+        key: `cmd:${c.id}`,
+        icon: <PnxFlash fontSize={16} />,
+        text: c.label,
+        meta: 'Command',
+        run: () => {
+          close();
+          c.run();
+        },
+      })),
+    };
     return [
-      {
-        label: 'Commands',
-        items: commands
-          .filter((c) => has(c.label) || has(c.words))
-          .slice(0, PER_GROUP)
-          .map((c) => ({
-            key: `cmd:${c.id}`,
-            icon: <PnxFlash fontSize={16} />,
-            text: c.label,
-            meta: 'Command',
-            run: () => {
-              close();
-              c.run();
-            },
-          })),
-      },
+      ...(first ? [does] : []),
       {
         label: 'Chats',
         items: [
@@ -483,6 +488,7 @@ export function GlobalSearch({
           },
         })),
       },
+      ...(first ? [] : [does]),
       {
         // Matched here, from the settings index: settings live in the app,
         // not the backend, so nothing to wait for.

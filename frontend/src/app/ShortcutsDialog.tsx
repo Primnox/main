@@ -116,7 +116,7 @@ export function ShortcutsDialog({ open, onClose }: { open: boolean; onClose: () 
                           {recording === it.id ? (
                             <Caption1 className={s.listening} role="status">Press the new keys… (Esc to cancel)</Caption1>
                           ) : bindingFor(it.id) ? (
-                            keysFor(bindingFor(it.id)!, mac).map((k) => <kbd key={k} className={s.kbd}>{k}</kbd>)
+                            keysFor(bindingFor(it.id)!, mac).map((k, n) => <kbd key={n} className={s.kbd}>{k}</kbd>)
                           ) : (
                             <Caption1 className={s.off}>Off</Caption1>
                           )}
@@ -141,8 +141,9 @@ export function ShortcutsDialog({ open, onClose }: { open: boolean; onClose: () 
                         {it.keys.map((combo, i) => (
                           <span key={i} className={s.keys}>
                             {i > 0 && <span className={s.or}>or</span>}
-                            {keysFor(combo, mac).map((k) => (
-                              <kbd key={k} className={s.kbd}>
+                            {/* Not by the key's own name: twice Esc is two of them. */}
+                            {keysFor(combo, mac).map((k, n) => (
+                              <kbd key={n} className={s.kbd}>
                                 {k}
                               </kbd>
                             ))}
