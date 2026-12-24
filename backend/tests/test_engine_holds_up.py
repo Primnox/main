@@ -145,7 +145,7 @@ def test_background_work_leaves_room_for_replies():
 
     def slow(self, job):
         running.append(job["id"])
-        hold.wait(10)
+        hold.wait(60)                                   # let go below; ten seconds were over before the reply on a busy PC
         self._finish(job["id"], "completed")
     sched.HANDLERS["maintenance.bench"] = slow
     try:

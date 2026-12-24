@@ -40,7 +40,7 @@ def test_nothing_of_it_is_left(client, scripted, monkeypatch, caplog):
     scripted(f'Fine, {SECRET}.', f'<tool name="ask_user">\n{{"question": "Which {SECRET}?", "options": ["One", "Two"]}}\n</tool>', f"Then two, {SECRET}.",
              f'<tool name="remember">\n{{"text": "Likes {SECRET}."}}\n</tool>', "I can't save that here.", f"Shorter, {SECRET}.")
     monkeypatch.setattr(compaction, "due", lambda *a, **k: True)
-    before = everything()
+    before, there_already = everything(), set(threading.enumerate())            # another test's may still be idle
     cid = client.post("/conversations", json={"incognito": True}).json()
     cid = cid.get("id") or cid["conversation_id"]
     say = lambda text: client.post(f"/conversations/{cid}/turns", json={"text": text}).json()["turn_id"]        # noqa: E731
@@ -56,7 +56,7 @@ def test_nothing_of_it_is_left(client, scripted, monkeypatch, caplog):
     wait_for_turn(client.post(f"/turns/{asks}/retry", json={"text": f"never mention my sister, {SECRET}"}).json()["turn_id"])
     client.get(f"/conversations/{cid}/history")
     lately.read(cid, call=lambda *a, **k: pytest.fail("an incognito chat was read"))
-    wait_until(lambda: not [t for t in threading.enumerate() if t.name in ("primnox2-compact", "primnox2-lately")], what="what goes on after a reply")
+    wait_until(lambda: not [t for t in threading.enumerate() if t.name in ("primnox2-compact", "primnox2-lately") and t not in there_already], what="what goes on after a reply")
     time.sleep(0.3)
     after = everything()
     for table in after:
