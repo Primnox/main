@@ -104,8 +104,15 @@ def somebody_else(new: str, old: str) -> bool:
         return one is None or one[0] != two[0] or one[1] != two[1]
     if one and two and one[1] != two[1]:
         return not (_is_one(one[0]) and _is_one(two[0]) and (one[0] == two[0] or _couple(one[0]) and _couple(two[0])))
-    # "Friend Asha lives in Pune", and what they do themselves
+    # "Friend Asha lives in Pune", and what they do themselves. Not "Father Ramesh lives in Pune" and "Father's birthday is on ...".
+    if one and two is None and _begins_with(old, one[0]) or two and one is None and _begins_with(new, two[0]):
+        return False
     return (one is None) != (two is None) and (_leads(new) or _leads(old)) and not (_introduces(new) or _introduces(old))
+
+
+def _begins_with(text: str, who: str) -> bool:
+    first = re.match(r"(?:(?:my|our|their|his|her|the)\s+)?([a-z]+)", text.strip(), re.I)
+    return first is not None and _SAME.get(first.group(1).lower(), first.group(1).lower()) == who
 
 
 def _is_said_of(name: str, text: str) -> bool:

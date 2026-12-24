@@ -423,7 +423,7 @@ def _checked(notes: "list[dict]", changes: object, over: object, said: "list[dic
     # A model on this PC is often a small one, which sees what happened and then talks itself out of it.
     small = getattr(result, "error", None) is None and oneshot.active_is_local()
     right = lambda c: verdict.get(id(c)) is True or small and grounded.plainly(c, said)          # noqa: E731
-    return [n for n in notes if verdict.get(id(n)) is not False], [c for c in changes if right(c)], [m for m in ended if verdict.get(id(m)) is True]
+    return [n for n in notes if verdict.get(id(n)) is not False or small and grounded.in_their_words(n["text"], said)], [c for c in changes if right(c)], [m for m in ended if verdict.get(id(m)) is True]
 
 
 def _put_away_by(memory_id: str) -> "list[dict]":
@@ -431,6 +431,11 @@ def _put_away_by(memory_id: str) -> "list[dict]":
     from . import folders, service
     return [{"text": m["text"], "action": a["id"]} for a in folders.actions() if a["op"] == "replace" and a["undone_at"] is None and a["detail"].get("said")
             and a["detail"].get("new_id") == memory_id and (m := service.get(a["memory_id"])) and not m["deleted_at"]]
+
+
+def oneshot_is_local() -> bool:
+    from ..models import oneshot
+    return oneshot.active_is_local()
 
 
 def _same_words(now: str, old: "list[dict]") -> bool:
@@ -452,7 +457,7 @@ def _change(changes: "list[dict]", said: "list[dict]", conversation_id: str, kno
     for change in changes:
         quote = grounded.their_words(change, said)
         old = [m for m in change["facts"][:8] if quote and grounded.ends_it(m["text"], change["now"], quote)]
-        if not old:
+        if not old or grounded.in_jest(quote, said) and oneshot_is_local() and quote != change["now"]:
             continue
         if _same_words(change["now"], old) or grounded.nobody_said_so(change["now"], said):
             # It gave a fact back, or made of "she said yes!!!" that they broke up. What happened is plain enough.
@@ -537,7 +542,7 @@ def read(conversation_id: str, *, call=None) -> int:
             seen = set(grounded.WORDS.findall(" ".join([*(r["text"] or "" for r in said), notes, known]).lower()))
             for line, key in [(n, "text") for n in data.get("notes") or []] + [(c, "now") for c in data.get("changed") or []]:
                 if isinstance(line, dict) and isinstance(line.get(key), str):
-                    grounded.as_they_said(line, key, said, seen, day, f"{notes}\n{known}")
+                    grounded.as_they_said(line, key, said, seen, day, f"{notes}\n{known}", datetime.fromtimestamp(said[-1]["created_at"] / 1000).hour)
             kept = [n for n in (_vetted(n, day, known_names) for n in (data.get("notes") or [])[:PER_CHAT]) if n and not grounded.dead_wrong(n["text"], said, [m["text"] for m in facts.values()]) and not grounded.nobody_said_so(n["text"], said) and not grounded.somebody_elses(n["text"], said)]
             data["changed"] = [c for c in data.get("changed") or [] if not (again and isinstance(c, dict) and grounded.BROKEN_UP.search(str(c.get("now"))))]
             kept, changes, ended = _checked([n for n in kept if not (again and grounded.BROKEN_UP.search(n["text"]))], data["changed"], data.get("over"), said, facts, call)
@@ -550,6 +555,8 @@ def read(conversation_id: str, *, call=None) -> int:
                 return 0                            # deleted while it was read: nothing lasting comes of it either
             _keep_safe(data.get("safety"), conversation_id, said)
             _change(changes, said, conversation_id, known_names)
+            if oneshot_is_local() and (died := grounded.said_that_they_died(said, [m for m in service.live(limit=5_000) if not m.get("superseded_by") and not service._is_safety_fact(m["text"])], day)):
+                _change([{"facts": died[0], "said": died[1], "now": died[1]}], [*said, {"role": "user", "text": died[1], "created_at": said[-1]["created_at"]}], conversation_id, known_names)
             for m in ended:                         # with nothing in its place. The Memory screen can put it back
                 service.forget(m["id"])
         grounded.not_so_any_more(again + lost)

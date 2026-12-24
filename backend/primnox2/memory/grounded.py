@@ -215,6 +215,27 @@ _PLAINLY = tuple((re.compile(of, re.I), re.compile(by, re.I)) for of, by in (
 _UNREAL = re.compile(r"\b(?:games?|gta|sims|novel|story|stories|movie|film|series|episode|dream(?:t|ed|s)?|lyrics|song|joke|joking|jk|kidding|prank|pretend\w*|imagine|if|almost|nearly|might|maybe|could|would|should|wish|test|testing|character|chapter)\b|[\U0001F602\U0001F923]", re.I)
 
 
+_A_JOKE = re.compile(r"\b(?:hilarious|funny|lol|lmao|rofl|ha(?:ha)+h?|he(?:he)+|jk|jokes?|joking|kidding|prank\w*)\b|[\U0001F602\U0001F923\U0001F61C\U0001F606]", re.I)
+
+
+def in_jest(quote: str, said: "list[dict]") -> bool:
+    """ "riya texted me 'i'm leaving you' and then 'for work, back at 6'. she's hilarious". For a small model that can't tell."""
+    return any(_A_JOKE.search(r["text"] or "") for r in said if r["role"] == "user" and quote.lower()[:40] in (r["text"] or "").lower())
+
+
+def in_their_words(text: str, said: "list[dict]") -> bool:
+    """Is a note as good as copied from one message about themselves? Then a small model's second thoughts don't count: "exam
+    tomorrow at 9 and i can't sleep" was right, and dropped."""
+    mine = {w for w in WORDS.findall(text.lower()) if len(w) > 3}
+    for r in said:
+        t = r["text"] or ""
+        if r["role"] == "user" and "?" not in t and not _UNREAL.search(t) and not re.search(r"[\"“”‘]|\b(?:says?|said|told|translate|write|draft|asked)\b|:", t) and re.search(r"\b(?:i|i['’]?m|my|we|our|me)\b", t, re.I):
+            theirs = set(WORDS.findall(t.lower()))
+            if mine and len(mine & theirs) >= 0.6 * len(mine):
+                return True
+    return False
+
+
 _BY_ANOTHER = re.compile(r"\b(?:he|she|they|who|(?:my|his|her|our|the) (?!swift|car|bike|phone|laptop|house|flat)\w+|(?!i\b|we\b|just\b|finally\b|and\b|then\b|have\b|ve\b|today\b|so\b|ok\b|yesterday\b)[a-z]+)(?: has| have| just)? (?:sold|stole|crashed|wrecked|totall?ed|gave away)\b|\b(?:sold|crashed|wrecked|totall?ed) (?:his|her|their)\b", re.I)
 
 
@@ -238,6 +259,35 @@ def plainly(change: dict, said: "list[dict]") -> bool:
 
 
 _GLADLY = re.compile(r"\b(?:said yes|(?:got|are|we['’]?re|i['’]?m|am) (?:finally )?engaged|(?:got|are|we['’]?re) (?:finally )?married)\b", re.I)
+
+
+# "My dad died", "maa ammamma chanipoyindi": the person's own, by the word before, and the verb that says it.
+_DIED = r"(?:died|passed away|passed on|expired|is no more|chanipo\w*|mar ga?y\w*|guzar ga?y\w*|muri[óo]|ha muerto|est mort\w*|ist (?:\w+ )?gestorben|morreu|è mort[oa])"
+_MINE_DIED = re.compile(rf"\b(?:my|our|maa|naa|mera|meri|mere|hamare|hamari|mi|mein|meine|mon|ma|minha|meu|mia|mio)\s+(?:[^\W\d_]+\s+){{0,2}}?(?P<who>[^\W\d_]+)\b(?:\s+[^\W\d_]+){{0,4}}?\s+(?:just\s+|has\s+|have\s+)*{_DIED}\b", re.I)
+_LONG_AGO = re.compile(r"\b(?:ago|years?|when i was|(?:19|20)\d\d|childhood|long time|back then|almost|nearly|thought|dream\w*|if|afraid|scared|would|could|might|happen\w*|character|movie|film|game|novel|story)\b", re.I)
+
+
+def said_that_they_died(said: "list[dict]", standing: "list[dict]", day: date) -> "tuple[list[dict], str] | None":
+    """(the facts that this ends, the sentence in their place), where somebody close died in as many words: a small model on
+    this PC reads no Telugu in English letters, and grandmother's birthday would have been wished the next week."""
+    for r in said:
+        for m in _MINE_DIED.finditer((r["text"] or "")[:4_000]) if r["role"] == "user" else ():
+            who = m["who"].lower()
+            key = kept_out._KIN.get(who)
+            sentence = re.split(r"[.!?\n]", (r["text"] or "")[:m.start()])[-1] + m.group(0) + re.split(r"[.!?\n]", (r["text"] or "")[m.end():])[0]
+            if key is None and not _ANIMAL.fullmatch(who) or _LONG_AGO.search(sentence):
+                continue
+            words = {w for w in kept_out._KIN if kept_out._KIN[w] == key} if key else {who}
+            if key and side_by_side._couple(key):
+                words |= {key}
+            of_them = [f for f in standing if (w := WORDS.findall(kept_out.leave_alone.plain(f["text"]).lower())) and (w[0] in words or w[0] in {"has", "have"} and len(w) > 2 and w[2] in words) and not re.search(r"\bdied\b", f["text"])]
+            if not of_them:
+                continue
+            named = next((n for f in of_them if (n := side_by_side.somebody(f["text"]))), None)
+            name = " " + " ".join(w.capitalize() for w in named[1].split()) if named else ""
+            called = {"dad": "Father", "mom": "Mother", "grandma": "Grandmother", "grandpa": "Grandfather"}.get(key or "", (key or who).capitalize())
+            return of_them, f"{called}{name} died in {_month(r['text'] or '', day)}."
+    return None
 
 
 def what_is_so_now(old: "list[dict]", quote: str, day: date) -> "str | None":
@@ -338,7 +388,8 @@ def _by_another(quote: str, event: "re.Match[str]", old: str) -> bool:
     who = _WHO_DID.search(before)
     if who is None or _OURS_TOO.search(who["who"]) or who["who"].lower() in _NOT_WHO:
         return False
-    theirs = kept_out._with_kin(kept_out._words(who["who"])) - {"my", "his", "her", "their", "our", "the"}
+    # "Father Ramesh died": he is both.
+    theirs = kept_out._with_kin(kept_out._words(" ".join(before[:who.end("who")].split()[-3:]))) - {"my", "his", "her", "their", "our", "the"}
     return theirs.isdisjoint(kept_out._with_kin(kept_out._words(old)))
 
 
@@ -373,6 +424,54 @@ def the_day_they_said(note: dict, key: str, said: "list[dict]", known: str = "")
             note[key] = note[key].replace(m.group(0), re.sub(rf"\b{day}(?=\b|st|nd|rd|th)", str(right), m.group(0)), 1)
             if isinstance(note.get("when"), str) and re.fullmatch(rf"\d{{4}}-{[x[:3].lower() for x in _MONTHS].index(month) + 1:02d}-{day:02d}", note["when"]):
                 note["when"] = note["when"][:8] + f"{right:02d}"
+
+
+_FEW = {"a": 1, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7}
+_A_REL = re.compile(r"\b(?:the )?(?P<two>day after tomorrow)\b|\b(?P<one>tomorrow|tmrw|tmr|tmw)\b|\b(?P<now>tonight|today|this evening|this afternoon)\b|\b(?:at |by )?(?:the )?(?P<end>end of (?:the|this) month)\b|\bin (?P<n>\d{1,2}|two|three|four|five|six|seven) days\b|\bin (?P<w>a|one|two|three) weeks?\b", re.I)
+
+
+def _meant_day(m: "re.Match[str]", day: date, hour: int) -> date:
+    if m["two"]:
+        return day + timedelta(days=2)
+    if m["one"]:
+        return day if hour < 5 else day + timedelta(days=1)          # at half past one "tomorrow" has begun
+    if m["now"]:
+        return day
+    if m["end"]:
+        return (day.replace(day=28) + timedelta(days=4)).replace(day=1) - timedelta(days=1)
+    n = m["n"] or m["w"]
+    return day + timedelta(days=(int(n) if n.isdigit() else _FEW[n.lower()]) * (7 if m["w"] else 1))
+
+
+def the_day_it_means(note: dict, said: "list[dict]", day: date, hour: int) -> None:
+    """ "Exam tomorrow at 9", with the date of today: a day later both are wrong. The day is worked out here, and written."""
+    if rel := _A_REL.search(note["text"]):
+        on = _meant_day(rel, day, hour)
+        if not rel["end"]:                  # "at the end of the month" can be read a week later, "tomorrow" can't
+            note["text"] = f"{note['text'][:rel.start()]}on {on.day} {_MONTHS[on.month - 1]}{note['text'][rel.end():]}"
+        note["when"] = on.isoformat()
+        return
+    words = {w for w in WORDS.findall(note["text"].lower()) if len(w) > 3}
+    for r in said:
+        text = r["text"] or ""
+        rels = list(_A_REL.finditer(text))
+        # They named one day, and it isn't the one that was written down with it.
+        if r["role"] == "user" and len(rels) == 1 and not rels[0]["now"] and words & set(WORDS.findall(text.lower())) and not _A_DAY.search(text) and not _A_DAY.search(note["text"]) \
+                and not re.search(rf"\b(?:{'|'.join(_WEEKDAYS)})\b", f"{text} {note['text']}", re.I):
+            note["when"] = _meant_day(rels[0], day, hour).isoformat()
+            return
+
+
+_I_AM = ((re.compile(r"[,;.]?\s*\bi['’]?m (?:so |literally |actually )*(?:dying|dead|gonna die|going to die)\b(?: here| inside)?", re.I), ""), (re.compile(r"(?:(?<=^)|(?<=[.!?] ))i['’]?(?:m| am)\b ", re.I), "Is "), (re.compile(r"(?:(?<=^)|(?<=[.!?] ))i(?:['’]ve| have)\b ", re.I), "Has "),
+         (re.compile(r"(?:(?<=^)|(?<=[.!?] ))i (?P<v>\w)", re.I), lambda m: m["v"].upper()), (re.compile(r"\b(and|but|so|because) i['’]?m\b", re.I), r"\1 is"), (re.compile(r"\b(and|but) i (?=\w)", re.I), r"\1 "), (re.compile(r"\bi['’]?m\b", re.I), "they're"), (re.compile(r"\bi\b(?!['’.])", re.I), "they"))
+
+
+def in_the_third_person(text: str) -> str:
+    """The notes are written without a subject. "Results come out the day after tomorrow, i'm dying" was kept as it was
+    said, for the next chat to read."""
+    for i, theirs in _I_AM:
+        text = i.sub(theirs, text)
+    return text
 
 
 _SECRET = re.compile(r"\b(?:do(?:n['’]?t| not)|never) (?:you )?(?:ever )?tell (?:my )?(?P<who>[^\W\d_]+)|\bmy (?P<who2>[^\W\d_]+) (?:does(?:n['’]?t| not)|must(?:n['’]?t| not)|can(?:['’]?t|not)) (?:know|find out)|\b(?:have|has)(?:n['’]?t| not) told (?:my )?(?P<who3>[^\W\d_]+)|\b(?:it['’]?s|its) (?:a|gonna be a) (?:surprise|secret)\b", re.I)
@@ -463,10 +562,13 @@ def not_yet(now: str, quote: str) -> bool:
     return _PLANNED.search(now) is not None or _AN_IF.search(quote) is not None
 
 
-def as_they_said(line: dict, key: str, said: "list[dict]", seen: "set[str]", day: date, known: str = "") -> None:
+def as_they_said(line: dict, key: str, said: "list[dict]", seen: "set[str]", day: date, known: str = "", hour: int = 12) -> None:
     """One line of the model's, put right where the person's words say otherwise."""
     line[key] = re.sub(r"\b(?:my|our)\b", "their", not_in_the_future(not_our_example(line[key], seen), day))
     the_day_they_said(line, key, said, known)
     if key == "text":
+        line[key] = re.sub(r"(?:(?<=^)|(?<=[.!?]\s))[^.!?]*\?+\s*", "", line[key]).strip()          # a question is no note
+        the_day_it_means(line, said, day, hour)
+        line[key] = in_the_third_person(line[key])
         the_weekday_they_said(line, said, day)
         still_a_secret(line, said)

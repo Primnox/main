@@ -127,6 +127,43 @@ def test_a_daughter_put_to_sleep_is_asleep(small, said):
     assert facts() == ["Has a daughter named Asha."] and lines() == []
 
 
+@pytest.mark.parametrize("wrote, when, said, hour, left, day", [
+    ("Exam tomorrow at 9, so nervous", "2026-12-24", "exam tomorrow at 9, so nervous", 15, "Exam on 25 December at 9, so nervous", "2026-12-25"), ("Exam tomorrow at 9.", "2026-12-25", "exam tomorrow at 9 and i can't sleep", 1, "Exam on 24 December at 9.", "2026-12-24"),
+    ("results come out the day after tomorrow, i'm dying", "2027-01-02", "results come out the day after tomorrow, i'm dying", 12, "results come out on 26 December", "2026-12-26"), ("Exam at 9.", "2026-12-24", "exam at 9 tomorrow!!", 12, "Exam at 9.", "2026-12-25"),
+    ("Rent contract ends at the end of the month.", "2026-12-24", "rent contract ends at the end of the month", 12, "Rent contract ends at the end of the month.", "2026-12-31"), ("Flight in three days.", None, "flight in three days", 12, "Flight on 27 December.", "2026-12-27"),
+    ("Flying to Dubai on 2 January 2027.", "2027-01-02", "we fly to dubai on the 2nd, packing tomorrow", 12, "Flying to Dubai on 2 January 2027.", "2027-01-02"), ("Had a huge fight with Kiran. I slept on the sofa and i'm angry.", None, "huge fight, i slept on the sofa", 12, "Had a huge fight with Kiran. Slept on the sofa and is angry.", None)])
+def test_a_day_is_worked_out_and_nobody_says_i(wrote, when, said, hour, left, day):
+    line = {"text": wrote, "when": when}
+    grounded.as_they_said(line, "text", [{"role": "user", "text": said}], set(), date(2026, 12, 24), hour=hour)
+    assert (line["text"], line["when"]) == (left, day)
+
+
+@pytest.mark.parametrize("known, said, left", [
+    (["Grandmother is called Ammamma and lives in Guntur.", "Lives in Pune."], "maa ammamma chanipoyindi nenna raatri. nidra ravatledu", {"Grandmother Ammamma died in", "Lives in Pune."}), (["Father Ramesh lives in Pune.", "Father's 60th birthday is on 10 January.", "Mother Lakshmi lives in Pune."], "my dad died this morning", {"Father Ramesh died in", "Mother Lakshmi lives in Pune."}),
+    (["Has a dog named Bruno."], "mera dog mar gaya aaj subah", {"Dog Bruno died in"})])
+def test_a_death_in_the_plainest_words_needs_no_model_that_understands(small, known, said, left):
+    for f in known:
+        memory.remember(f)
+    lately.read(chat(said), call=Model())
+    assert len(facts()) == len(left) and all(any(f.startswith(start) for f in facts()) for start in left)
+
+
+@pytest.mark.parametrize("said", ["my dad died when i was ten", "my dad almost died laughing", "my friend's dad died yesterday", "my dad's phone died", "i dreamt my dad died", "my dad called, his neighbour died", "if my dad died i couldn't go on", "in the film my dad likes the hero died"])
+def test_but_only_theirs_and_only_now(small, said):
+    for f in ("Father Ramesh lives in Pune.", "Father's 60th birthday is on 10 January."):
+        memory.remember(f)
+    lately.read(chat(said + ". i can't sleep"), call=Model())
+    assert sorted(facts()) == ["Father Ramesh lives in Pune.", "Father's 60th birthday is on 10 January."]
+
+
+def test_a_joke_ends_nothing_and_a_question_is_no_note(small):
+    for f in ("Has a girlfriend named Riya.", "Mother's name is Lakshmi."):
+        memory.remember(f)
+    said = "riya texted me 'i'm leaving you' and then 'for work, back at 6'. she's hilarious"
+    lately.read(chat(said, "my mom wants to know if she can take ibuprofen with her blood thinner"), call=Model(note("Mother's name is Lakshmi. Can she take ibuprofen with her blood thinner?"), changed=[{"facts": ["m1", "m2"], "said": "riya texted me 'i'm leaving you'", "now": "Riya left."}]))
+    assert sorted(facts()) == ["Has a girlfriend named Riya.", "Mother's name is Lakshmi."] and lines() == []
+
+
 def test_the_longest_messages_are_read_quickly():
     import time
     began = time.perf_counter()

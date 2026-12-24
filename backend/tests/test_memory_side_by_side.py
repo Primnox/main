@@ -212,6 +212,8 @@ def test_nor_may_a_model_say_so(new, old):
 
 
 def test_but_a_model_may_say_that_she_has_moved():
+    assert not side_by_side.somebody_else("Father Ramesh died in December 2026.", "Father's 60th birthday is on 10 January.")
+    assert side_by_side.somebody_else("Father Ramesh died in December 2026.", "Mother's birthday is on 10 January.")
     assert not side_by_side.somebody_else("Asha lives in Delhi.", "Sister Asha lives in Pune.")
     assert not side_by_side.somebody_else("Has a girlfriend named Tara.", "Has a girlfriend named Riya.")
 
