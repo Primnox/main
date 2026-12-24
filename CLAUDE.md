@@ -13,7 +13,6 @@ macOS build but lack some pieces (desktop control, terminal, the Windows sandbox
 | `packages/ui/` | Shared components (`@primnox/ui`), imported from source. Includes the icon family in `src/icons/`. |
 | `backend/primnox2/` | The service: `app.py` routes, `kernel/scheduler.py` turns and failures, `context/` the prompt, `models/` providers and routing, `memory/`, `tools/`, `sandbox/`, `artifacts/`, `coding/` (Code sessions), `integrations/`, `account/` (sign-in, encrypted backup). `backend/sdl/` makes a synthetic life to test memory with. |
 | `backend/tests/` | pytest. `frontend/tests/`, `packages/ui/tests/`: vitest. |
-| `scripts/brain/` | Primnox's own small model: `lessons/` (made-up lives), `exam.py`, `train/`, and the door to the training machine. No sentence of the exam goes into the lessons (`tests/test_brain_*.py`). |
 | `design-system/` | The icon family: `icons/FAMILY.md` is its contract, `icons/specimen/` its drawings and generators. |
 | `documentation/` | The documentation site: `pages/*.md`, built by `build.mjs`. Tools, settings, shortcuts, commands, tuning and routes are written from the code (`reference.py`, `build.mjs`); a new tool or setting needs words in `tool_words.py` or `settings-words.json`. |
 | `docs/` | Specs, audits and `todo.md`, the one list of what is open. `docs/claude-parity.md` maps the Claude-app research to Primnox. A finished plan or tracker goes: git keeps it. `.planning/` holds the specs code cites. |

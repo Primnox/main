@@ -1,6 +1,6 @@
 """What was right and was refused all the same.
 
-6,000 made-up lives, whose right answer is known because they were made up (scripts/brain/lessons), were put through the
+6,000 made-up lives, whose right answer is known because they were made up, were put through the
 checks of memory/grounded.py on 2026-12-24: 257 lost a right line, whichever model had written it. Each kind is here, and
 beside it a misreading that must still be stopped."""
 from __future__ import annotations

@@ -394,7 +394,7 @@ def _pick(names: object, lines: "dict[str, dict]") -> "list[dict]":
     return found
 
 
-# What the model is asked, both times. Primnox's own model learns from these very words (scripts/brain/lessons).
+# What the model is asked, both times.
 def _noted(names: "dict[str, dict]") -> str:
     return "\n".join(f"{n} [{_nice(_day(r['said_ms']))}] {r['text']}" for n, r in names.items()) or "(none)"
 
