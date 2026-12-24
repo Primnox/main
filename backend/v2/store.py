@@ -1,18 +1,15 @@
-"""Shared SQLite storage for the V2 substrate.
+"""Shared SQLite storage for this package.
 
-Every V2 subsystem that persists anything lands in one database file
-(`primnox_v2.db`, alongside V1's `memory.db` and `chat.db` in the app data
-directory). One file rather than one per subsystem, because the whole point
-of the world model is that a memory, an event, a tool result and a task can
-reference each other — cross-database joins and cross-database transactions
-are not worth the isolation.
+Everything here that persists lands in one database file (`primnox_v2.db` in
+the app data directory). One file rather than one per subsystem, because a
+fact, a tool result and a task can reference each other — cross-database
+joins and cross-database transactions are not worth the isolation.
 
 Three things this module is responsible for:
 
 1. **Connections.** One connection per thread per database, kept open and
-   reused. `memory.py` learned this the hard way: reconnecting (plus
-   re-running `PRAGMA journal_mode=WAL`) on every call was a measurable cost
-   at scale. SQLite connections are not safe to share across threads by
+   reused: reconnecting (plus re-running `PRAGMA journal_mode=WAL`) on every
+   call was a measurable cost at scale. SQLite connections are not safe to share across threads by
    default, so `threading.local()` gives each thread its own without a lock.
 
 2. **Schema.** Subsystems declare their own DDL and call
@@ -146,7 +143,7 @@ def close_all() -> None:
 def ensure_schema(name: str, statements: list[str]) -> None:
     """Apply a subsystem's DDL once per process per database.
 
-    `name` identifies the subsystem ("world_model", "episodes", ...).
+    `name` identifies the subsystem ("world_model", "task_state", ...).
     `statements` must all be idempotent (`IF NOT EXISTS`) so that a second
     process, or a database that already has the tables, is a no-op.
     """

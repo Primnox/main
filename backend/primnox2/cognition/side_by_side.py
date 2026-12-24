@@ -90,11 +90,6 @@ def somebody(text: str) -> "tuple[str, str] | None":
     return ("ex-" if m.group("ex") else "") + _SAME.get(who, who), m.group("name").lower()
 
 
-def names_given(text: str) -> "set[str]":
-    """The words that are somebody's or something's name here, and mean nothing else: Ginger the cat isn't ginger."""
-    return {w.lower() for r in (_GIVEN, _SOMEBODY) for m in r.finditer(text) for w in re.findall(rf"{_LETTER}+", m.group("name"))}
-
-
 # ── long ago ─────────────────────────────────────────────────────────────────
 _THAT_YEAR = re.compile(r"(?<!since )(?<!since early )(?<!since late )\b(?:in|on|until|till|during|of|around|by|before)\s+(?:(?:early|late|mid|the|\d{1,2}(?:st|nd|rd|th)?|january|february|march|april|may|june|july|august|september|october|november|december|spring|summer|autumn|winter)[ -]+)*(?P<y>(?:19|20)\d\d)\b", re.I)
 _AS_A_CHILD = re.compile(r"\b(?:as an? (?:child|kid|teenager|student|baby)|when (?:they|he|she|i) (?:was|were) (?:a |an |\d|young|small|little)|in (?:their|his|her) (?:childhood|teens|twenties)|years ago|back in (?:school|college)|in primary school)\b", re.I)

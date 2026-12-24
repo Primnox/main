@@ -2,7 +2,7 @@
 
 This is the "common language" of V2. A vector search can retrieve text that
 mentions `router.py`. The world model can say that `router.py` belongs to
-the Primnox project, was modified during a task, is imported by `brain.py`,
+the Primnox project, was modified during a task, is imported by `app.py`,
 and that the user stated on Tuesday that this project uses pnpm — and, for
 every one of those, where the belief came from and whether it is still
 current.
@@ -15,8 +15,7 @@ Three record types live here:
   file twice updates one row instead of creating two.
 * **Relationships** — typed, directed edges between entities.
 * **Facts** — durable semantic ("this project uses pnpm") and procedural
-  ("deploys go through scripts/release.sh") memory. Episodic memory, which
-  is about *when things happened*, lives in `episodes.py` instead.
+  ("deploys go through scripts/release.sh") memory.
 
 All three carry the same metadata spine, because the architecture requires
 every durable belief to be able to answer "why do you believe this?":
@@ -471,17 +470,6 @@ def find_entities(
         f"SELECT * FROM entities {where} ORDER BY observed_at DESC LIMIT ?", params
     ).fetchall()
     return [_row_to_dict(r) for r in rows]
-
-
-def confirm_entity(entity: str, at: str | None = None) -> bool:
-    """Record that the entity was seen again without changing anything else."""
-    _init()
-    now = at or store.utc_now()
-    with store.transaction() as conn:
-        cur = conn.execute(
-            "UPDATE entities SET last_confirmed = ?, valid_until = NULL WHERE id = ?", (now, entity)
-        )
-    return cur.rowcount > 0
 
 
 def expire_entity(entity: str, *, at: str | None = None, superseded_by: str | None = None) -> bool:

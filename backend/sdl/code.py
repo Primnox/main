@@ -221,10 +221,6 @@ def todos(world: World, count: int = 400) -> list[dict]:
     return out
 
 
-def first_introducer(world: World, feature: str) -> dict | None:
-    return next((f for f in world.features if f["name"] == feature), None)
-
-
 def feature_vocabulary_is_disjoint() -> bool:
     """No filler message may contain a feature name.
 

@@ -135,22 +135,6 @@ class ToolSpec:
                 errors.append(f"unknown argument {key!r}")
         return errors
 
-    def to_json_schema(self) -> dict:
-        """OpenAI-shaped function schema, for adapters that want one."""
-        props = {}
-        for name, meta in self.parameters.items():
-            props[name] = {"type": meta.get("type", "string"),
-                           "description": meta.get("description", "")}
-        return {
-            "type": "function",
-            "function": {
-                "name": self.name,
-                "description": self.description,
-                "parameters": {"type": "object", "properties": props,
-                               "required": self.required()},
-            },
-        }
-
     def to_grammar_line(self) -> str:
         """How this tool is described to a model using the emulated protocol.
 
@@ -399,5 +383,3 @@ def describe_for_prompt(*, exclude_persistent: bool = False,
         if shortlist:
             specs = shortlist
     return "\n".join(s.to_grammar_line() for s in specs)
-
-

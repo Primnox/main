@@ -62,8 +62,7 @@ def test_secret_facts_stay_opt_in(client):
     Note what the flag actually gates. SENSITIVITY_LEVELS runs public → normal
     → sensitive → secret, and current_facts() excludes only 'secret' when
     include_sensitive is False. So the parameter is named for the level below
-    the one it filters. That is the module's established semantic — v2/context.py
-    and every other caller depend on it — so the route passes it through
+    the one it filters. That is the module's established semantic, so the route passes it through
     unchanged rather than quietly redefining it at the HTTP boundary. The
     boundary is pinned here so a future change to it fails loudly.
     """

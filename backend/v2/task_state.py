@@ -401,17 +401,6 @@ def learn(task_id: str, fact: str) -> dict | None:
     return get(task_id)
 
 
-def set_next(task_id: str, actions: list[str]) -> dict | None:
-    """Replace the candidate next actions."""
-    _init()
-    with store.transaction() as conn:
-        conn.execute(
-            "UPDATE tasks SET next_actions = ?, updated_at = ? WHERE id = ?",
-            (json.dumps(list(actions)), _touch_stamp(conn), task_id),
-        )
-    return get(task_id)
-
-
 def retarget(
     task_id: str,
     *,

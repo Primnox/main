@@ -158,15 +158,3 @@ def build(world: World, budget: int = 900) -> dict:
 
     return {"events": events, "series": kept,
             "dropped": [s.id for s in world.series if s not in kept]}
-
-
-def series_ending_at(kept: list[Series], event_kind: str) -> list[Series]:
-    return [s for s in kept if s.ended_by == event_kind]
-
-
-def series_starting_at(kept: list[Series], event_kind: str) -> list[Series]:
-    return [s for s in kept if s.started_by == event_kind]
-
-
-def active_series(kept: list[Series], month: int) -> list[Series]:
-    return [s for s in kept if s.runs_in(month)]
