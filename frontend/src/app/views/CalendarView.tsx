@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import {
   Body1,
   Button,
@@ -17,6 +17,8 @@ import {
   MessageBarActions,
   MessageBarBody,
   Switch,
+  Tab,
+  TabList,
   Text,
   Textarea,
   Title2,
@@ -35,9 +37,15 @@ import { OtherCalendars } from '../OtherCalendars';
 import { api, type CalendarEvent, type CalendarLink, type CalendarEventInput, type Repeat, errorText } from '../../lib/crs';
 import { CouldntLoad } from '../CouldntLoad';
 import { isComposing } from '../../lib/keys';
+import { scrollBehavior } from '../../lib/motionPrefs';
+import { useDressed } from '../liquid/Painted';
+import { DAY_MS, addDays, dateKey, dayFmt, describeWhen, monthDayFmt, parseWhen, shortDayFmt, soon, span, startOfDay, timeFmt, timeKey, weekdayFmt } from '../calendar/dates';
+import { weekLabel, weekSays, weekStart } from '../calendar/week';
+import { WeekWave } from '../calendar/WeekWave';
+
+export { soon };
 
 const MAX_CHIPS = 3;
-const DAY_MS = 86_400_000;
 
 const useStyles = makeStyles({
   root: { display: 'flex', height: '100%', minHeight: 0 },
@@ -150,6 +158,19 @@ const useStyles = makeStyles({
     borderLeft: 'none',
     borderTop: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke1}`,
   },
+  /* The week (Poured and Liquid) is as wide as there is, and the day goes under it, side by side in it. */
+  mainWeek: { flex: 'none', overflowY: 'visible' },
+  sideWeek: {
+    display: 'grid',
+    gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 250px), 1fr))',
+    borderTop: 'none',
+    backgroundColor: 'transparent',
+    padding: `0 ${tokens.spacingHorizontalXXL} ${tokens.spacingHorizontalXXL} 40px`,
+    outline: 'none',
+    '& > :first-child': { gridColumn: '1 / -1' },
+  },
+  sideWeekStacked: { padding: `0 ${tokens.spacingHorizontalL} ${tokens.spacingHorizontalL}` },
+  nothingWeek: { gridColumn: '1 / -1' },
   sideHead: { display: 'flex', alignItems: 'center', justifyContent: 'space-between' },
   sideDate: { display: 'flex', flexDirection: 'column', minWidth: 0 },
   sideWeekday: { color: tokens.colorNeutralForeground3 },
@@ -193,46 +214,6 @@ const useStyles = makeStyles({
   notes: { whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' },
 });
 
-/* ── dates ─────────────────────────────────────────────────────────────── */
-const pad = (n: number) => String(n).padStart(2, '0');
-const dateKey = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-const timeKey = (d: Date) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
-const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
-const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
-
-/** A date-only string is a local calendar day, not UTC midnight. */
-function parseWhen(value: string): Date {
-  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
-    const [y, m, d] = value.split('-').map(Number);
-    return new Date(y, m - 1, d);
-  }
-  return new Date(value);
-}
-
-/** [start, end) in real time — an all-day event runs to the midnight after its last day. */
-function span(e: CalendarEvent): [number, number] {
-  const start = parseWhen(e.start).getTime();
-  const end = e.all_day ? addDays(parseWhen(e.end), 1).getTime() : parseWhen(e.end).getTime();
-  return [start, Math.max(end, start + 1)];
-}
-
-const timeFmt = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
-const dayFmt = new Intl.DateTimeFormat(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
-const weekdayFmt = new Intl.DateTimeFormat(undefined, { weekday: 'long' });
-const monthDayFmt = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'long' });
-const shortDayFmt = new Intl.DateTimeFormat(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
-
-function describeWhen(e: CalendarEvent): string {
-  const start = parseWhen(e.start);
-  const end = parseWhen(e.end);
-  if (e.all_day) {
-    return dateKey(start) === dateKey(end) ? 'All day' : `${shortDayFmt.format(start)} – ${shortDayFmt.format(end)}`;
-  }
-  return dateKey(start) === dateKey(end)
-    ? `${timeFmt.format(start)} – ${timeFmt.format(end)}`
-    : `${shortDayFmt.format(start)} ${timeFmt.format(start)} – ${shortDayFmt.format(end)} ${timeFmt.format(end)}`;
-}
-
 const REPEATS: [Repeat | 'never', string][] = [
   ['never', 'Never'], ['daily', 'Every day'], ['weekdays', 'Every weekday'], ['weekly', 'Every week'],
   ['fortnightly', 'Every two weeks'], ['monthly', 'Every month'], ['yearly', 'Every year'],
@@ -251,16 +232,6 @@ export function reminderChoices(allDay: boolean, has: number): [number, string][
 
 const daily = (e: CalendarEvent) => e.repeat === 'daily' || e.repeat === 'weekdays';
 
-/** How far off it is, in words: "In 40 minutes", "In 2 hr 30 min", "Now". */
-export function soon(start: number, now: number): string {
-  const mins = Math.ceil((start - now) / 60_000);
-  if (mins <= 0) return 'Now';
-  if (mins < 60) return `In ${mins} ${mins === 1 ? 'minute' : 'minutes'}`;
-  const hours = Math.floor(mins / 60);
-  const rest = mins % 60;
-  return rest < 5 ? `In ${hours} ${hours === 1 ? 'hour' : 'hours'}` : `In ${hours} hr ${rest} min`;
-}
-
 /* The calendar: Primnox's own events, and beside them the person's other calendars: by the link each gives out
  * (OtherCalendars.tsx), or Google's when it is connected.
  *
@@ -272,12 +243,36 @@ export function soon(start: number, now: number): string {
  */
 const CALENDAR_SIDE_MIN = 720;
 
+/* The week or the month, as it was left. Only Poured and Liquid have the two. */
+const VIEW_KEY = 'primnox.calendarView';
+type View = 'week' | 'month';
+const readView = (): View => {
+  try { return localStorage.getItem(VIEW_KEY) === 'month' ? 'month' : 'week'; } catch { return 'week'; }
+};
+
+/** The time, asked for again each minute while `on`: left open over midnight the week went on calling yesterday today. */
+function useNow(on: boolean): number {
+  const [, again] = useReducer((n: number) => n + 1, 0);
+  useEffect(() => {
+    if (!on) return undefined;
+    let t = 0;
+    const wait = () => { t = window.setTimeout(() => { again(); wait(); }, 60_050 - (Date.now() % 60_000)); };
+    wait();
+    return () => window.clearTimeout(t);
+  }, [on]);
+  return Date.now();
+}
+
 export function CalendarView({ onConnectGoogle, openAt }: { onConnectGoogle?: () => void; /** The day to show, and `n` to show it again. */ openAt?: { start: string; n: number } | null }) {
   const styles = useStyles();
   const rootRef = useRef<HTMLDivElement>(null);
   // Under this the day panel goes below the month instead of beside it.
   const stacked = useElementWidth(rootRef) < CALENDAR_SIDE_MIN;
-  const today = startOfDay(new Date());
+  const way = useDressed();
+  const [view, setView] = useState<View>(readView);
+  const inWeek = !!way && view === 'week';
+  const now = useNow(inWeek);
+  const today = startOfDay(new Date(now));
   const [cursor, setCursor] = useState(() => new Date(today.getFullYear(), today.getMonth(), 1));
   const [selected, setSelected] = useState<Date>(today);
   useEffect(() => {
@@ -291,6 +286,8 @@ export function CalendarView({ onConnectGoogle, openAt }: { onConnectGoogle?: ()
   const [links, setLinks] = useState<CalendarLink[]>([]);
   const [adding, setAdding] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
+  /** The first of the 42 days `events` is about: until a week is among them, what is on it isn't known. */
+  const [have, setHave] = useState<Date | null>(null);
   const [editing, setEditing] = useState<{ event: CalendarEvent | null; day: Date } | null>(null);
 
   /* Six rows from the Sunday on or before the 1st: every month fits, and the
@@ -298,14 +295,20 @@ export function CalendarView({ onConnectGoogle, openAt }: { onConnectGoogle?: ()
   const gridStart = useMemo(() => addDays(cursor, -cursor.getDay()), [cursor]);
   const days = useMemo(() => Array.from({ length: 42 }, (_, i) => addDays(gridStart, i)), [gridStart]);
 
+  /* An answer about days since left for others is let go: a slow one put December's events under January. */
+  const wanted = useRef(gridStart);
+  wanted.current = gridStart;
   const load = useCallback(async () => {
     try {
       const d = await api.calendarEvents(gridStart, addDays(gridStart, 42));
+      if (wanted.current.getTime() !== gridStart.getTime()) return;
       setEvents(d.events ?? []);
+      setHave(gridStart);
       setGoogle(d.google ?? null);
       setLinks(d.links ?? []);
       setLoadError(null);
     } catch (e) {
+      if (wanted.current.getTime() !== gridStart.getTime()) return;
       setEvents((prev) => prev ?? []);
       setLoadError(errorText(e));
     }
@@ -341,24 +344,61 @@ export function CalendarView({ onConnectGoogle, openAt }: { onConnectGoogle?: ()
     setCursor(new Date(today.getFullYear(), today.getMonth(), 1));
     setSelected(today);
   };
+
+  /* The week shown is the one the picked day is in, and the month goes along, since that is what is loaded. */
+  const pick = (day: Date) => {
+    setSelected(day);
+    setCursor((c) => (c.getFullYear() === day.getFullYear() && c.getMonth() === day.getMonth() ? c : new Date(day.getFullYear(), day.getMonth(), 1)));
+  };
+  const from = weekStart(selected);
+  const week = Array.from({ length: 7 }, (_, i) => { const date = addDays(from, i); return { date, events: byDay.get(dateKey(date)) ?? [] }; });
+  const known = !!have && have <= from && addDays(from, 7) <= addDays(have, 42);
+  const whole = !google?.error && !links.some((l) => l.error);
+  const said = known ? weekSays(week, now, whole) : { head: 'Your week', rest: loadError ? 'It couldn’t be loaded.' : '' };
+  /* This day of the week before or after, or today when that is the week today is in. */
+  const moveWeek = (delta: number) => {
+    const to = addDays(selected, delta * 7);
+    pick(dateKey(weekStart(to)) === dateKey(weekStart(today)) ? today : to);
+  };
+  const show = (next: View) => {
+    // Months away from the day that was picked: the week is one of the month being looked at.
+    if (next === 'week' && (selected < gridStart || selected >= addDays(gridStart, 42))) pick(today.getMonth() === cursor.getMonth() && today.getFullYear() === cursor.getFullYear() ? today : cursor);
+    if (next === 'month') pick(selected);
+    setView(next);
+    try { localStorage.setItem(VIEW_KEY, next); } catch { /* until the window closes */ }
+  };
+  /* Left open on today, it goes on being today after midnight. */
+  const todayKey = dateKey(today);
+  const wasToday = useRef(todayKey);
+  useEffect(() => {
+    const was = wasToday.current;
+    wasToday.current = todayKey;
+    if (inWeek && was !== todayKey && dateKey(selected) === was) pick(startOfDay(new Date()));
+  }, [todayKey]); // eslint-disable-line react-hooks/exhaustive-deps -- only when the day turns
+  const sideRef = useRef<HTMLElement>(null);
   const selectedEvents = byDay.get(dateKey(selected)) ?? [];
-  const now = Date.now();
   /** Today's next thing with a time, or the one going on. */
   const upNext = dateKey(selected) === dateKey(today) ? selectedEvents.find((e) => !e.all_day && span(e)[1] > now) : undefined;
 
   return (
-    <div ref={rootRef} className={mergeClasses(styles.root, stacked && styles.rootStacked)}>
-      <div className={mergeClasses(styles.main, stacked && styles.mainStacked)}>
+    <div ref={rootRef} className={mergeClasses(styles.root, (stacked || inWeek) && styles.rootStacked)}>
+      <div className={mergeClasses(styles.main, inWeek && styles.mainWeek, stacked && styles.mainStacked)}>
         <div className={mergeClasses(styles.header, stacked && styles.headerStacked)}>
-          <Tooltip content="Previous month" relationship="label">
-            <Button appearance="subtle" icon={<PnxChevronLeft />} onClick={() => move(-1)} />
+          <Tooltip content={inWeek ? 'Previous week' : 'Previous month'} relationship="label">
+            <Button appearance="subtle" icon={<PnxChevronLeft />} onClick={() => (inWeek ? moveWeek(-1) : move(-1))} />
           </Tooltip>
-          <Tooltip content="Next month" relationship="label">
-            <Button appearance="subtle" icon={<PnxChevronRight />} onClick={() => move(1)} />
+          <Tooltip content={inWeek ? 'Next week' : 'Next month'} relationship="label">
+            <Button appearance="subtle" icon={<PnxChevronRight />} onClick={() => (inWeek ? moveWeek(1) : move(1))} />
           </Tooltip>
-          <Title2 className={styles.label}>{label}</Title2>
-          {events === null && <GooSpinner size="tiny" />}
+          <Title2 className={styles.label} aria-live={inWeek ? 'polite' : undefined}>{inWeek ? weekLabel(from) : label}</Title2>
+          {(events === null || (inWeek && !known && !loadError)) && <GooSpinner size="tiny" />}
           <div className={styles.spacer} />
+          {way && (
+            <TabList size="small" className="pnx-week-switch" aria-label="Show the calendar by" selectedValue={view} onTabSelect={(_, d) => show(d.value as View)}>
+              <Tab value="week">Week</Tab>
+              <Tab value="month">Month</Tab>
+            </TabList>
+          )}
           <Button appearance="outline" onClick={goToday}>
             Today
           </Button>
@@ -388,6 +428,28 @@ export function CalendarView({ onConnectGoogle, openAt }: { onConnectGoogle?: ()
         )}
         {adding && <OtherCalendars links={links} onChanged={() => void load()} onClose={() => setAdding(false)} onConnectGoogle={google?.connected ? undefined : onConnectGoogle} />}
 
+        {inWeek && way ? (
+          <WeekWave
+            week={week}
+            way={way}
+            known={known}
+            said={said}
+            today={todayKey}
+            selected={dateKey(selected)}
+            now={now}
+            onDay={pick}
+            onNew={(day) => setEditing({ event: null, day })}
+            onEvent={(event, day) => {
+              pick(day);
+              setEditing({ event, day });
+            }}
+            onMore={(day) => {
+              pick(day);
+              sideRef.current?.focus({ preventScroll: true });
+              sideRef.current?.scrollIntoView({ block: 'start', behavior: scrollBehavior() });
+            }}
+          />
+        ) : (
         <div className={styles.grid}>
           {dow.map((d) => (
             <div key={d} className={styles.dow}>
@@ -433,9 +495,10 @@ export function CalendarView({ onConnectGoogle, openAt }: { onConnectGoogle?: ()
             );
           })}
         </div>
+        )}
       </div>
 
-      <aside className={mergeClasses('pnx-stagger', styles.side, stacked && styles.sideStacked)} aria-label="Selected day">
+      <aside ref={sideRef} tabIndex={inWeek ? -1 : undefined} className={mergeClasses('pnx-stagger', styles.side, (stacked || inWeek) && styles.sideStacked, inWeek && styles.sideWeek, inWeek && stacked && styles.sideWeekStacked)} aria-label="Selected day">
         <div className={styles.sideHead}>
           {/* Weekday above the date: "Saturday, December 5" in one title
               wrapped in the side panel and left the 5 alone on a line. */}
@@ -447,8 +510,8 @@ export function CalendarView({ onConnectGoogle, openAt }: { onConnectGoogle?: ()
             <Button appearance="subtle" icon={<PnxAdd />} onClick={() => setEditing({ event: null, day: selected })} />
           </Tooltip>
         </div>
-        {selectedEvents.length === 0 && !loadError && (
-          <div className={styles.nothing}>
+        {selectedEvents.length === 0 && !loadError && (!inWeek || known) && (
+          <div className={mergeClasses(styles.nothing, inWeek && styles.nothingWeek)}>
             <EmptyState scene="calendar" compact title="Nothing scheduled." action={<Button onClick={() => setEditing({ event: null, day: selected })}>Add an event</Button>} />
           </div>
         )}
