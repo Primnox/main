@@ -19,6 +19,9 @@ vec3 room(vec3 d) {
 }
 `;
 
+/** The same room for a drawing of many colours: what were given to it are worked out for each pixel. */
+const ROOM_OF = `vec3 L, D;\n${ROOM}`;
+
 export const FRAGMENT = `#version 300 es
 precision highp float;
 out vec4 o;
@@ -158,4 +161,37 @@ void main() {
     c = c * (1. - F * .8) + room(reflect(vec3(0., 0., -1.), N)) * (F * .55 + .17);
   }
   c = pow(clamp(c, 0., 1.), vec3(1. / 2.2)); o = vec4(c * in_, in_);
+}`;
+
+/* Any flat drawing, made glossy (engine.ts polish()): its shape is softened, and how deep in the softened shape a pixel
+ * is says how thick the liquid is there. Two passes for the softening, then the same light as everything else. */
+export const SOFTEN = `#version 300 es
+precision highp float;
+out vec4 o;
+uniform sampler2D I; uniform vec2 E, V; uniform float N; // the picture, one pixel of this one, a step along it, and how many
+void main() {
+  vec2 at = gl_FragCoord.xy * E; float sum = 0., all = 0.;
+  for (float i = -12.; i <= 12.; i++) { float w = exp(-i * i / 60.); sum += texture(I, at + V * i * N / 12.).a * w; all += w; }
+  o = vec4(0., 0., 0., sum / all);
+}`;
+export const POLISH = `#version 300 es
+precision highp float;
+out vec4 o;
+uniform sampler2D I, H;  // the drawing, and its softened shape
+uniform vec2 R; uniform float S, Z, G;
+${JOIN}
+${ROOM_OF}
+float up(vec2 at) { float t = clamp((texture(H, at).a - .5) * 2.05, 0., 1.); return Z * sqrt(1. - (1. - t) * (1. - t)); }
+void main() {
+  vec2 at = gl_FragCoord.xy / (R * S), e = 1. / R; vec4 flat_ = texture(I, at);
+float under = G * .28 * smoothstep(.02, .5, texture(H, at + vec2(0., 3. * e.y)).a) * (1. - flat_.a);
+  if (flat_.a <= .003) { o = vec4(0., 0., 0., under); return; }
+  vec3 m = pow(flat_.rgb / flat_.a, vec3(2.2)); D = m * .22; L = mix(m, vec3(1.), .5);
+  float z = up(at); vec2 g = vec2(up(at + vec2(e.x, 0.)) - up(at - vec2(e.x, 0.)), up(at + vec2(0., e.y)) - up(at - vec2(0., e.y))) * .5;
+  vec3 N = normalize(vec3(-g, 1.)); float nv = N.z, F = .04 + .96 * pow(1. - nv, 5.);
+  float lit = dot(N, normalize(vec3(-.42, .74, .62))), t = z / Z, rim = 1. - smoothstep(.55, 1., t);
+  vec3 c = mix(m * mix(.93, 1.04, at.y), mix(D, L, smoothstep(-.25, 1., lit)), rim * .72);
+  c += L * .16 * pow(1. - nv, 2.);
+  c = c * (1. - F * .8) + room(reflect(vec3(0., 0., -1.), N)) * (F * .55 + .14);
+  o = vec4(pow(clamp(c, 0., 1.), vec3(1. / 2.2)), 1.) * flat_.a + vec4(0., 0., 0., under);
 }`;

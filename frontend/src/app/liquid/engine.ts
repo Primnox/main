@@ -1,7 +1,9 @@
 /* Draws cards poured or in liquid (shader.ts). One WebGL canvas for the whole app, copied into each card's own: a page
  * may have sixteen of the first, and a chat has more cards than that. A card is drawn once and then costs nothing. It
  * moves only while it is being poured, and for a moment when it is touched. */
-import { FRAGMENT, THINKING, VERTEX } from './shader';
+import { FRAGMENT, POLISH, SOFTEN, THINKING, VERTEX } from './shader';
+
+const SOURCES = { slab: FRAGMENT, thinking: THINKING, soften: SOFTEN, polish: POLISH };
 
 export type Skin = {
   /** The slab in CSS pixels, the room round it, the room above it, and the drop's radius: 0 for none. */
@@ -24,10 +26,12 @@ const blend = (a: number[], b: number[], t: number) => a.map((v, i) => v + (b[i]
 const NAMES = {
   slab: ['R', 'S', 'B', 'Q', 'K', 'T', 'W', 'L', 'M', 'D', 'G', 'P', 'A'],
   thinking: ['R', 'S', 'T', 'G', 'Q', 'X', 'H', 'L', 'M', 'D', 'P'],
+  soften: ['I', 'E', 'V', 'N'],
+  polish: ['I', 'H', 'R', 'S', 'Z', 'G'],
 } as const;
 type Kind = keyof typeof NAMES;
 type Program = { program: WebGLProgram; u: Record<string, WebGLUniformLocation | null> };
-type Gl = { canvas: HTMLCanvasElement; g: WebGL2RenderingContext; made: Partial<Record<Kind, Program | null>> };
+type Gl = { canvas: HTMLCanvasElement; g: WebGL2RenderingContext; made: Partial<Record<Kind, Program | null>>; soft?: { of: WebGLTexture; a: WebGLTexture; b: WebGLTexture; fa: WebGLFramebuffer; fb: WebGLFramebuffer; w: number; h: number; fine: boolean } };
 let gl: Gl | null | undefined;
 
 function start(): Gl | null {
@@ -58,7 +62,7 @@ function programOf(it: Gl, kind: Kind): Program | null {
   it.made[kind] = null;
   const { g } = it;
   const program = g.createProgram()!;
-  for (const [type, source] of [[g.VERTEX_SHADER, VERTEX], [g.FRAGMENT_SHADER, kind === 'slab' ? FRAGMENT : THINKING]] as const) {
+  for (const [type, source] of [[g.VERTEX_SHADER, VERTEX], [g.FRAGMENT_SHADER, SOURCES[kind]]] as const) {
     const sh = g.createShader(type)!;
     g.shaderSource(sh, source);
     g.compileShader(sh);
@@ -127,6 +131,81 @@ function draw(card: Live, now: number, still: boolean): boolean {
     g.uniform1f(u.G, skin.day ? 1 : 0);
     g.uniform4f(u.P, ...(linear(skin.brand) as [number, number, number]), skin.lit ? 0 : 1);
   });
+}
+
+function texture(g: WebGL2RenderingContext): WebGLTexture {
+  const t = g.createTexture()!;
+  g.bindTexture(g.TEXTURE_2D, t);
+  for (const [k, v] of [[g.TEXTURE_MIN_FILTER, g.LINEAR], [g.TEXTURE_MAG_FILTER, g.LINEAR], [g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE]] as const) g.texParameteri(g.TEXTURE_2D, k, v);
+  return t;
+}
+/** `drawn`, a flat picture W by H CSS pixels on a clear ground, into `to` as if it were poured of liquid. `depth` is how
+ *  far in from its edge it goes on rising. False where it can't be done: show the flat one. */
+export function polish(drawn: HTMLCanvasElement, to: HTMLCanvasElement, W: number, H: number, depth: number, day: boolean): boolean {
+  const it = start();
+  const [soften, light] = it && !it.g.isContextLost() ? [programOf(it, 'soften'), programOf(it, 'polish')] : [null, null];
+  const [w, h] = [drawn.width, drawn.height];
+  if (!it || !soften || !light || w < 2 || h < 2 || w > 4096 || h > 4096) return false;
+  const { g, canvas } = it;
+  // Half the size is plenty for something soft, and fine steps matter more there than small ones: eight bits showed as rings.
+  const [sw, sh] = [Math.ceil(w / 2), Math.ceil(h / 2)];
+  if (!it.soft) {
+    const fine = !!g.getExtension('EXT_color_buffer_float') && !!g.getExtension('OES_texture_float_linear');
+    it.soft = { of: texture(g), a: texture(g), b: texture(g), fa: g.createFramebuffer()!, fb: g.createFramebuffer()!, w: 0, h: 0, fine };
+  }
+  const soft = it.soft;
+  if (soft.w !== sw || soft.h !== sh) {
+    const { fine } = soft;
+    for (const [t, f] of [[soft.a, soft.fa], [soft.b, soft.fb]] as const) {
+      g.bindTexture(g.TEXTURE_2D, t);
+      g.texImage2D(g.TEXTURE_2D, 0, fine ? g.RGBA16F : g.RGBA8, sw, sh, 0, g.RGBA, fine ? g.HALF_FLOAT : g.UNSIGNED_BYTE, null);
+      g.bindFramebuffer(g.FRAMEBUFFER, f);
+      g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.TEXTURE_2D, t, 0);
+    }
+    soft.w = sw;
+    soft.h = sh;
+  }
+  g.activeTexture(g.TEXTURE0);
+  g.bindTexture(g.TEXTURE_2D, soft.of);
+  g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL, true);
+  g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+  g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, drawn);
+  g.useProgram(soften.program);
+  g.uniform1i(soften.u.I, 0);
+  g.uniform1f(soften.u.N, (depth * w) / W);
+  g.uniform2f(soften.u.E, 1 / sw, 1 / sh);
+  g.viewport(0, 0, sw, sh);
+  for (const [from, into, dx, dy] of [[soft.of, soft.fa, 1 / w, 0], [soft.a, soft.fb, 0, 1 / h]] as const) {
+    g.bindFramebuffer(g.FRAMEBUFFER, into);
+    g.bindTexture(g.TEXTURE_2D, from);
+    g.uniform2f(soften.u.V, dx, dy);
+    g.drawArrays(g.TRIANGLES, 0, 3);
+  }
+  g.bindFramebuffer(g.FRAMEBUFFER, null);
+  if (canvas.width < w) canvas.width = w;
+  if (canvas.height < h) canvas.height = h;
+  g.viewport(0, 0, w, h);
+  g.clearColor(0, 0, 0, 0);
+  g.clear(g.COLOR_BUFFER_BIT);
+  g.useProgram(light.program);
+  g.activeTexture(g.TEXTURE1);
+  g.bindTexture(g.TEXTURE_2D, soft.b);
+  g.activeTexture(g.TEXTURE0);
+  g.bindTexture(g.TEXTURE_2D, soft.of);
+  g.uniform1i(light.u.I, 0);
+  g.uniform1i(light.u.H, 1);
+  g.uniform2f(light.u.R, W, H);
+  g.uniform1f(light.u.S, w / W);
+  g.uniform1f(light.u.Z, depth);
+  g.uniform1f(light.u.G, day ? 1 : 0);
+  g.drawArrays(g.TRIANGLES, 0, 3);
+  const pen = to.getContext('2d');
+  if (!pen) return false;
+  if (to.width !== w) to.width = w;
+  if (to.height !== h) to.height = h;
+  pen.clearRect(0, 0, w, h);
+  pen.drawImage(canvas, 0, canvas.height - h, w, h, 0, 0, w, h);
+  return true;
 }
 
 /** What the drop reaches for: where it is, from the middle, and how far it has been reached. */
