@@ -819,25 +819,28 @@ def _forget_memory(args: dict, ctx: ToolContext) -> dict:
     # version of it, not just the current one.
     hits = memory.search(query, limit=int(args.get("limit") or 5), include_superseded=True)
     # Whatever memory holds: it isn't brought up from what is going on lately, nor from an old chat.
-    from ..memory import kept_out
+    from ..memory import forgetting, kept_out
     from ..chat.turns import _user_text_of
-    asked = ctx.turn_id and kept_out.wants_gone(_user_text_of(ctx.turn_id))
-    names = kept_out.forgotten(query, [h["text"] for h in hits if _shares_words(query, h.get("text") or "")]) if asked else []
-    if not hits:
+    said = (_user_text_of(ctx.turn_id) or "") if ctx.turn_id else ""
+    asked = kept_out.wants_gone(said)
+    # Asked for by the person: all that is known of whoever or whatever they mean (memory/forgetting.py), and not the five
+    # nearest that share a word. A model that tidies up by itself gets no further than those.
+    matching, people = forgetting.meant(query, said, memory.live(limit=5_000)) if asked else ([h for h in hits if _shares_words(query, h.get("text") or "")], set())
+    names = kept_out.forgotten(query, [h["text"] for h in matching], people) if asked else []
+    if not hits and not matching:
         return {"status": "success", "summary": f"forgot {query}" if names else "nothing matched",
                 "output": f"No stored fact matches {query!r}." + (" It won't be brought up from earlier chats either." if names else "")}
     # Measured 2026-11-24 (ST-013, EV-028 twice): "forget my hostel room" also
     # removed the locker number, and another forget took "Favourite colour is
     # teal". search() ranks by meaning and always returns its top few, so every
     # near neighbour was deleted. Only facts that share the query's own words go.
-    matching = [h for h in hits if _shares_words(query, h.get("text") or "")]
     if not matching:
         closest = "\n".join(f"- {h['text']}" for h in hits[:3])
         return {"status": "success", "summary": "nothing clearly matched",
                 "output": (f"No stored fact clearly matches {query!r}, so nothing was forgotten. "
                            f"Closest saved facts:\n{closest}\nIf one of these is meant, call forget_memory "
                            "again with words from that fact; otherwise tell the user nothing matched.")}
-    forgotten = [h["text"] for h in matching if memory.forget(h["id"])]
+    forgotten = [h["text"] for h in matching if (kept := forgetting.without(h["text"], people)) and not h.get("superseded_by") and memory.update(h["id"], kept) or memory.forget(h["id"])]
     if forgotten and not asked and all(kept_out.wish(t) for t in forgotten):
         kept_out.no_longer_wished(" ".join(forgotten))          # "you can talk about dad again", in any language
     if not forgotten:

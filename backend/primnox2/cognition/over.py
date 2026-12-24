@@ -22,11 +22,14 @@ _DATE = re.compile(r"(?:,? (?:in|on|by|since|from|until|till|around|at the (?:en
 _FILLER = frozenset("the a an their his her my our own new another first finally just whole entire old that this it to of for and with about exam exams test tests book film movie show results result renovation renovations repair repairs work".split())
 
 
+_WHOSE = re.compile(rf"^(?i:(?:my|our|their|his|her)\s+)?(?P<who>(?i:{side._ONE}|{side._MANY}))(?:\s+(?P<name>{side._NAME}))?['’]s?\s+(?=[a-z])")
+
+
 @lru_cache(maxsize=65_536)
 def _read(text: str) -> "tuple[str, str]":
     """(whose life it is about, what it says): ("asha", "is preparing for her board exams"). "" for the person themselves."""
     t = re.sub(r"[.!\s]+$", "", text.strip())
-    if m := side._WHO_FIRST.match(t):
+    if m := side._WHO_FIRST.match(t) or _WHOSE.match(t):
         return (m["name"] or m["who"]).lower().split()[0], t[m.end():]
     if (m := re.match(r"([A-Z][^\W\d_]+)(?:['’]s)? (?=[a-z])", t)) and m.group(1).lower() not in side.OPENS and not m.group(1).lower().endswith(("ed", "ing")) and m.group(1).lower() not in _SAYS:
         return m.group(1).lower(), t[m.end():]
@@ -37,6 +40,8 @@ def _read(text: str) -> "tuple[str, str]":
 # Words a memory begins with that are no name, beside side_by_side.OPENS.
 _SAYS = frozenset("""read ran took sat wrote found won spent sent built drew fell felt flew forgot heard held hid hit hurt knew laid led lit meant paid put rang rode rose said sang saw shook shot slept spoke stood stole swam taught thought threw told
     understood woke began bit blew chose cut dug drank drove ate did kept let set shut spread swept wore wound became came went broke caught sought fought brought
+    name phone birthday address age weight height rent salary favourite favorite lucky blood shoe hostel locker flight train bus meeting interview appointment wifi password email home work office bike laptop computer gym school college class course
+    project team deadline goal plan diet medicine allergy hobby hobbies best first last only both most some no never always recently currently usually sometimes every each one two three due date money savings body skin hair eyes health dream company business
     kitchen loan visa baby broken wedding exam trip flat house car job surgery operation birthday mother father the they user has was runs studies reads rents owns adopts applies attends subscribes""".split())
 
 

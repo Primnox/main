@@ -14,6 +14,7 @@ import time
 from functools import cache
 from typing import Callable
 
+from ..cognition import topics
 from ..storage import db
 from . import leave_alone
 
@@ -38,20 +39,61 @@ def _words(text: str) -> "set[str]":
 
 
 _KIN = leave_alone.KIN
-# Names that are words too. "Never mention rose again" had hidden "Likes rose tea": of these only the one with a capital, or
-# in a chat without any capitals the one who does something.
+# Names that are words too. "Never mention rose again" had hidden "Likes rose tea", and "never mention will again" was over
+# with "i will go tomorrow", as every one of 104 such wishes was with an everyday sentence (2026-12-24). Of these only the
+# name counts: by its capital, and written small where somebody is spoken of.
 _WORDS_TOO = frozenset("""rose hope grace will mark joy sunny angel dawn faith summer autumn lily daisy violet iris ivy olive pearl ruby jade amber crystal melody harmony chance chase grant bill jack art sky rain storm robin jay
     dean duke earl king prince queen baron wade pat sue frank ginger pepper honey sugar candy cookie coco mocha latte shadow lucky happy blue bear tiger buddy champ rocky sandy misty rusty copper snow star may april june august
-    charity patience destiny reed glen heath cliff miles rich simba biscuit penny holly heather hazel basil victor sunday monday""".split())
-_ONE_OF_THEM = r"\b(?:with|and|me n|my \w+|met|love|miss|told|called|texted|saw|hates?|ask(?:ed)?|dear) %s\b|\b%s(?:['’]s\b| (?:is|was|said|told|called|texted|left|died|passed|broke|cheated|and (?:i|me)|loves|hates|came|went|moved|got|has|will)\b)"
+    charity patience destiny reed glen heath cliff miles rich simba biscuit penny holly heather hazel basil victor sunday monday dev ram max min river ocean forest baby prem sagar kiran_ page sage kit pip ash scout ranger hunter carter
+    cooper mason taylor baker cook drew rob nick josh trace trip skip gene ray guy van ken don dot dash bug pixel echo nova luna mercury phoenix raven wolf lion fox bandit oreo peanut toffee fudge muffin waffle cocoa cinnamon spice
+    asha shanti khushi jyoti pinky sweety princess major captain doctor justice liberty honor merit true love heaven eden sunshine moon winter spring clay stone rock flint slate wood brook lane ford dale field marsh banks""".replace("kiran_ ", "").split())
+_ALSO_MONTHS, _ALSO_TOOLS = frozenset("april may june august".split()), frozenset("ruby swift dart julia crystal pascal ada".split())
+_A_MONTH = (re.compile(r"(?:\b(?:in|by|since|until|till|from|of|last|next|this|every|each|early|late|mid|during|before|after|around|to|through|for|start of|end of|beginning of)[ -]|\d(?:st|nd|rd|th)? )$", re.I), re.compile(r"^,? ?\d|^ (?:to|until|through|and|or) (?:january|february|march|april|may|june|july|august|september|october|november|december)\b", re.I))
+_DOES_SO = r"(?:is (?:my|coming|sick|ill|mad|angry|sad|upset|here|back|home|pregnant|late|gone|fine|ok|okay|dead|in (?:hospital|town)|not|so|too|married|engaged|getting|leaving|moving)|was (?:my|here|there|so|not|sick|mad|angry|crying|late|with)|has (?:a|an|been|left|not|never|her|his|two)|had (?:a|an|her|his)|" \
+           r"will (?:come|be|call|not|never|love|hate|like|kill)|and (?:i|me|my)|n me|(?:said|says|told|tells|called|calls|texted|texts|asked|asks|left|died|passed away|broke up|cheated|loves|hates|came|went|moved|got|wants|wanted|likes|liked|thinks|knows|needs|gave|cried|yelled|kissed|hugged|married|proposed|doesn['’]?t|didn['’]?t|isn['’]?t|won['’]?t|can['’]?t) (?!in\b|on\b|at\b|up\b|down\b|off\b|out of\b))"
+_ONE_OF_THEM = r"\b(?:with|me n|me and|(?:my|our) (?!own\b|new\b|old\b|last\b|first\b|next\b|favou?rite\b|best\b(?! friend))(?:best )?\w+|met|meet|told|tell|called|call|texted|(?<!the )(?<!this )(?<!my )(?<!a )text|saw|ask(?:ed)?|dear|give|gave|invite[d]?|visit(?:ed|ing)?|kiss(?:ed)?|hug(?:ged)?|marry|dating|date|forgive|trust|hurt|named|and) %s\b(?! (?:of|the|a|an|server|tea|oil|powder|milk|juice|water|sauce|syrup|cake|number|code|words?|time|day|today|tomorrow)\b)" \
+               r"|\bhow(?:['’]?s| is| was| are) %s(?= (?:doing|feeling|holding up|these days|now|today|getting on|coping)\b|\W*$)|\b(?:where|who)(?:['’]?s| is| was) %s\b(?=\W*$| (?:now|today|going|living|working|from)\b)|\b%s(?:['’]s (?:birthday|name|wedding|number|house|flat|mom|mum|dad|mother|father|party|exam|present|gift|boyfriend|girlfriend|husband|wife|kids?|baby|phone|job|address)\b|s (?:birthday|wedding)\b| " + _DOES_SO + ")"
+
+
+# "With grace", "gave hope": of these only what is said of somebody.
+_WITH_IT = frozenset("hope grace joy faith patience love charity justice honor honour merit melody harmony destiny chance will art spice true liberty".split())
+
+
+def _somebody_there(word: str, text: str) -> bool:
+    around = _ONE_OF_THEM.replace("%s", re.escape(word))
+    if word in _WITH_IT:
+        around = around.replace("(?:with|me n|", "(?:me n|", 1).replace("|give|gave|", "|", 1).replace("|trust|hurt|named|and)", "|named)", 1) + r"|\bwhat\b.*\b(?:give|get|buy|tell|ask) %s\W*$" % re.escape(word)
+    return re.search(around, text) is not None
 
 
 def _as_a_name(word: str, text: str) -> bool:
-    if text == text.lower():
-        return re.search(_ONE_OF_THEM % (re.escape(word), re.escape(word)), text) is not None
-    return word in names_in([text])
+    """Is it the name there, and not the word: "with April", and not "in April"?"""
+    w = re.escape(word)
+    if text.islower() or text == text.lower():
+        return _somebody_there(word, text)
+    for m in re.finditer(rf"\b{w}\b", text, re.I):
+        said, before, after = m.group(0), text[:m.start()], text[m.end():]
+        if said.islower():
+            if _somebody_there(word, text.lower()):
+                return True
+            continue
+        if said.isupper() and not text.isupper():
+            continue                                    # RAM, the ASHA programme
+        if word in _ALSO_MONTHS and (_A_MONTH[0].search(before) or _A_MONTH[1].match(after)):
+            continue
+        if word in _ALSO_TOOLS and topics.topic_of(text) == "language":
+            continue
+        begins = not before.strip() or before.rstrip()[-1] in ".!?;:•\n"
+        last = re.search(r"([^\W\d_]+)[ -]$", before)
+        if last and last.group(1)[0].isupper() and not re.match(r"\W*$|.*[.!?;:]\s*$", before[:last.start()]) and last.group(1).lower() not in _KIN and last.group(1).lower() not in _TITLES:
+            continue                                    # Stephen King, the Little Prince
+        if begins and not (_OF_SOMEBODY.match(after) or _GOES_ON.match(after)):
+            continue
+        return True
+    return False
 
 
+_TITLES = frozenset("mr mrs ms miss dr prof friend colleague neighbour neighbor teacher boss roommate dog cat uncle aunt".split())
 _OF_SOMEBODY = re.compile(r"(?:['’]s\b|,| (?:is|was|has|had|and|the|lives|works|died|loves|likes|hates|moved|left|wants|got|broke|will|went|comes|plays|speaks|studies|turns|quit|called|said|gave|sells|teaches)\b)")
 
 
@@ -228,13 +270,13 @@ def silenced(said: str = "") -> "set[str]":
         return hushed
     # "Dad", "father" and "Ramesh" are one: named by any of them, he is spoken of. And by "my parents", where it was them
     # who weren't to be mentioned.
-    mine, named = _words(said), set()
+    named = set()
     asked_for = {k for g in leave_alone.groups_in(said) & hushed for k in leave_alone.GROUPS[g].split()}
     for key in keys:
         all_of_him = leave_alone.words_for(key) | called[key]
-        if all_of_him & mine or key in asked_for or leave_alone.speak_of_theirs(key, said):                   # not by "gifts for my family"
+        if about(said, all_of_him - {"family"}) and not leave_alone.speaks_of(key, said) or key in asked_for or leave_alone.speak_of_theirs(key, said):                   # not by "gifts for my family"
             named |= all_of_him
-    return {w for w in hushed - named if w not in mine and not about(said, {w})}
+    return {w for w in hushed - named if not about(said, {w})}
 
 
 def speaking_of(conversation_id: "str | None", turn_id: "str | None", text: str) -> str:
@@ -399,16 +441,17 @@ def names(query: str, facts: "list[str]") -> "list[str]":
     """The names in what somebody asked for: written with a capital there or in a fact, or written of before as of a
     person. A script without capitals can't say so: there a word that a fact has too is one."""
     first = names_in([query], anywhere=True)            # of "Taylor Swift" the first
-    asked = _words(query) - {w.lower() for w in _WORD.findall(query) if w[0].isupper()} - _NO_NAME - set(_KIN) | first
+    asked = _words(query) - {w.lower() for w in _WORD.findall(query) if w[0].isupper()} - (_NO_NAME - _WORDS_TOO) - set(_KIN) | first
     named = names_in(facts) | first
     plain = {w for w in asked if w.upper() == w.lower() and any(w in f for f in facts)}
     return sorted(asked & named | plain | {w for w in asked - named - plain if _somebody(w)})
 
 
-def forgotten(query: str, facts: "list[str]" = ()) -> "list[str]":
-    """They asked to forget `query`, and these facts went for it. Returns the names that aren't brought up any more."""
+def forgotten(query: str, facts: "list[str]" = (), people: "set[str]" = frozenset()) -> "list[str]":
+    """They asked to forget `query`, and these facts went for it; `people`: who that is ("my ex"). Returns the names that
+    aren't brought up any more."""
     from . import lately
-    found = names(query, [*facts, *(r["text"] for r in lately.rows())])
+    found = sorted({*names(query, [*facts, *(r["text"] for r in lately.rows())]), *people} - set(_KIN))
     _keep("word", found)
     lately.forget_about(found)
     return found

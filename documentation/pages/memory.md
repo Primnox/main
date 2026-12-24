@@ -17,6 +17,8 @@ Or open **Memory** and add, change or delete facts yourself. Each one says where
 
 When a reply saves something, a line under it says what: **Remembered**: Lives in Pune. Press **Forget** beside it to take it out at once, or **Remembered** to open Memory.
 
+Name a person and all that is known of them goes; say "my wife's birthday", "my weight" or "where I work" and only that does. If two people share a name, say which: "my boss Rahul". It can be put back on the Memory screen.
+
 "Forget everything about Kiran" also holds for your old chats: they stay in your list, but Primnox no longer brings him up from them. Say "don't save this" in a chat, and nothing of that chat is used in another one.
 
 "Never mention my dad again" works too, without his name, and for things as well: "the wedding", "my weight", "my old job". Primnox keeps what it knows, and doesn't bring it up by itself, not even in a list of gifts for the family. Speak of him yourself and it answers. In the same way an old name you no longer use is not said again.

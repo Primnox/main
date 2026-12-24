@@ -37,6 +37,10 @@
 - **A Code session no longer gets your private life.** Code goes to a hosted model without the Privacy Mirror, and what
   Primnox remembers went along: "fix the bug in f()" sent a break-up, an allergy and a weight. It gets how you work and
   what your message is about now, and can look up the rest when you ask.
+- **"Forget everything about Kiran" means everything.** It took the five nearest facts and left the rest. "Forget my weight",
+  "my ex" and "where I work" are understood too, "forget my boss Rahul" leaves the brother of that name, and "forget April"
+  the exam in April.
+- **Names that are words.** "Never mention Will again" was over with "I will go tomorrow", and with April the month went too.
 - **What is over is over.** "Found a flat", "finished Dune", "graduated" and "joined Google as a designer" left "is looking for a
   flat", the book, the studies and the old job standing beside them, wherever no large model tidied up: 41 of 44 such
   things. And a wish no longer ends anything: "wants to work at Google" had ended "works at Zoho".
