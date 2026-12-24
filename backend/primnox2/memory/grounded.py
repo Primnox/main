@@ -209,11 +209,16 @@ def plainly(change: dict, said: "list[dict]") -> bool:
     return False
 
 
+_GLADLY = re.compile(r"\b(?:said yes|(?:got|are|we['’]?re|i['’]?m|am) (?:finally )?engaged|(?:got|are|we['’]?re) (?:finally )?married)\b", re.I)
+
+
 def what_is_so_now(old: "list[dict]", quote: str, day: date) -> "str | None":
     """The sentence that takes their place, where the model gave one of them back: what was known, and that it is over."""
     for m in old:
         text = m["text"].rstrip(" .")
         who = side_by_side.somebody(m["text"])
+        if who and side_by_side._couple(who[0]) and (glad := _GLADLY.search(quote)):
+            return f"Is {'married' if glad.group(0).lower().endswith('married') else 'engaged'} to {' '.join(w.capitalize() for w in who[1].split())} since {_month(quote, day)}."
         if who and side_by_side._couple(who[0]) and _PLAINLY[0][1].search(quote):
             return f"Was with {' '.join(w.capitalize() for w in who[1].split())}; they broke up in {_month(quote, day)}."
         if _PLAINLY[1][1].search(quote) and (job := re.match(r"Works (at|for|as) (.+)$", text)):
@@ -282,8 +287,32 @@ def with_the_month(now: str, quote: str, day: date) -> str:
     return f"{now.rstrip('.')} until {month}." if re.match(r"(?:Was an? |Worked |Lived )", now) and " until" not in now else now
 
 
+# "Sam got laid off today, i feel awful for him" ended the person's own job (a 4B model, 2026-12-24).
+_AN_EVENT = re.compile(r"\b(?:laid off|fired|sacked|let go|quit(?:s|ting)?|resign(?:ed|s|ing)?|lost (?:his|her|their|the|a|my|our)? ?job|retir(?:ed|es|ing)|promoted|hired|(?:got|found|starts?|started) (?:a|the|his|her|their) (?:new )?job|mov(?:ed|ing|es)|shifted|sold|"
+                       r"engaged|married|divorced|broke up|split up|separated|died|passed away|is no more)\b", re.I)
+_WHO_DID = re.compile(r"(?P<who>\b(?:(?:my|his|her|their|our|the) (?:\w+ )?)?[^\W\d_]+)(?:['’]s)?\s+(?:(?:just|finally|also|really|actually|already|has|have|had|got|get|gets|is|was|were|been|be|are|today|yesterday|now|they|then)\s+)*$", re.I)
+_OURS_TOO = re.compile(r"\b(?:i|we|me|us|team|everyone|everybody|all|both|company|office|department|floor|half)$", re.I)
+
+
+def another_did(quote: str, old: str) -> bool:
+    """Is what is told somebody else's: neither the person's, nor of whom this fact speaks?"""
+    event = _AN_EVENT.search(quote)
+    if event is None or re.match(r"\s*(?:with |from |on )?(?:me|us)\b", quote[event.end():], re.I) or re.search(r"\b(?:and (?:i|me)|(?:me|i) (?:and|n|&) \w+|we|i)\b[^.,;!?]{0,25}$", quote[:event.start()], re.I):
+        return False
+    who = _WHO_DID.search(quote[:event.start()])
+    if who is None or _OURS_TOO.search(who["who"]) or who["who"].lower() in _NOT_WHO:
+        return False
+    theirs = kept_out._with_kin(kept_out._words(who["who"])) - {"my", "his", "her", "their", "our", "the"}
+    return theirs.isdisjoint(kept_out._with_kin(kept_out._words(old)))
+
+
+_NOT_WHO = frozenset("so and but ok okay then well today yesterday tonight now finally just got been this morning week month night last hey god omg wow lol yes yeah no not never news guess what it its that he she they him her them".split())
+
+
 def ends_it(old: str, now: str, quote: str) -> bool:
     """Is what happened of the kind that can end this fact?"""
+    if another_did(quote, old):
+        return False
     if side_by_side.somebody_else(now, old):
         return False                                # "Sister Lakshmi lives in Guntur", and "Lives in Delhi now"
     kinds = [by for of, by in _ENDS if of.search(old)]

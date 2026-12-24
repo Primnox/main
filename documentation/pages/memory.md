@@ -75,7 +75,7 @@ Two of a kind both stay: a second daughter, two friends at the same company, one
 - **For one chat:** switch memory off before the first message. Nothing of it is saved, and other chats don't find it either.
 - **For a while:** pause it under Memory. What is there is kept, but not used or added to.
 - **One part of it:** the switches beside **How you like your answers** and **Lately**.
-- **Altogether:** delete everything under Memory.
+- **Altogether:** delete everything under Memory. What you asked never to be brought up stays on its list until you take it back.
 
 ## Past chats
 

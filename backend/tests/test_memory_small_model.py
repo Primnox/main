@@ -93,6 +93,22 @@ def test_a_ring_for_the_anniversary_ends_no_marriage():
     assert lines() == ["Got a ring for Meera for their anniversary on 3 Jan 2027. Doesn't want their wife to know."] and lately.rows()[0]["when_day"] == "2027-01-03"
 
 
+@pytest.mark.parametrize("said, old, other", [
+    ("sam got laid off today, i feel awful for him", "Works at Zoho as a designer.", True), ("sam got laid off today", "Friend Sam works at Zoho.", False), ("i got laid off today", "Works at Zoho as a designer.", False), ("got laid off. whole team gone", "Works at Zoho as a designer.", False),
+    ("the whole team got laid off", "Works at Zoho as a designer.", False), ("zoho fired me", "Works at Zoho as a designer.", False), ("they let me go", "Works at Zoho as a designer.", False), ("my sister moved to delhi", "Lives in Pune.", True), ("my sister moved to delhi", "Sister Asha lives in Pune.", False),
+    ("we moved to delhi", "Lives in Pune.", False), ("my dad died this morning", "Father's 60th birthday is on 10 January.", False), ("bruno died", "Has a dog named Bruno.", False), ("anil and his wife got divorced", "Is married to Meera.", True), ("riya broke up with me", "Has a girlfriend named Riya.", False),
+    ("riya and i broke up", "Has a girlfriend named Riya.", False), ("my brother just sold his swift", "Drives a red Swift.", True), ("finally sold the swift", "Drives a red Swift.", False), ("so today i quit my job", "Works at Zoho as a designer.", False)])
+def test_whose_news_it_is(said, old, other):
+    assert grounded.another_did(said, old) is other
+
+
+def test_a_mood_beside_a_fact_is_no_change():
+    memory.remember("Works at Zoho as a designer.")
+    said = "had a nightmare that they fired me and my boss laughed. still shaking"
+    lately.read(chat(said), call=Reads("Zoho", said, "Works at Zoho as a designer. Still shaking from a nightmare about being fired."))
+    assert facts() == ["Works at Zoho as a designer."]
+
+
 @pytest.mark.parametrize("old, said, now, ends", [
     ("Works at Zoho as a designer.", "my team won the hackathon", "Won a hackathon with the team.", False), ("Works at Zoho as a designer.", "got laid off", "Was a designer at Zoho until December 2026.", True), ("Lives in Pune, flat 402.", "painted the flat blue", "Painted the flat blue.", False),
     ("Lives in Pune, flat 402.", "shifted to koti yesterday", "Lives in Koti.", True), ("Has a dog named Bruno.", "bruno learned to roll over", "Bruno can roll over.", False), ("Has a cat named Miso.", "miso is back!!! he was in the neighbour's garage all night", "Cat Miso is back home after a night in the neighbour's garage.", False), ("Has a dog named Bruno.", "bruno chanipoyadu", "Had a dog named Bruno, who died in December 2026.", True),
@@ -155,8 +171,8 @@ def test_it_gives_the_fact_back_instead_of_their_words(known, said, now, left):
 @pytest.mark.parametrize("said, wrote", [("SHE SAID YES!!! riya said yes!!!", "Was with Riya; they broke up."), ("riya made me breakfast, best morning ever", "Was with Riya; they broke up in December 2026."), ("riya and i had the best day at the beach", "Is engaged to Riya.")])
 def test_a_yes_is_no_break_up(small, said, wrote):
     memory.remember("Has a girlfriend named Riya.")
-    lately.read(chat(said), call=Model(note(wrote, tender=True), changed=[{"facts": ["m1"], "said": said, "now": wrote}]))
-    assert facts() == ["Has a girlfriend named Riya."] and lines() == []
+    lately.read(chat(said), call=Model(note(wrote, tender=True), note("Has a girlfriend named Riya."), changed=[{"facts": ["m1"], "said": said, "now": wrote}]))
+    assert facts() == [f"Is engaged to Riya since {MONTH}." if "YES" in said else "Has a girlfriend named Riya."] and lines() == []
 
 
 @pytest.mark.parametrize("said, wrote", [("riya walked out on me last night", "Was with Riya; they broke up in December 2026."), ("me and riya are quits", "Was with Riya; they broke up in December 2026."), ("Riya ile dün gece ayrıldık, çok kötüyüm", "Was with Riya; they broke up in December 2026."),

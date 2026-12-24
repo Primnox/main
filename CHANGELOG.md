@@ -32,6 +32,8 @@
 - **LM Studio and llama.cpp do all of it.** Long chats were never summarised there, chats had no titles, and nothing was
   learned from them, because Primnox asked in a way only Ollama understands. It also checks what a small model makes of a
   chat: your neighbour's dog ended yours, and an excuse for the boss was a death in the family.
+- **A provider you removed stays removed.** Removed, or changed, while its list of models was still loading, it was back a
+  moment later as it had been.
 - **After an error it knows what you had asked.** "So?" was answered with "what would you like to know?". And Retry doesn't
   ask again what you had answered on a card.
 - **Your answer to a question counts.** What you answered on a question card, or added while Primnox was working, was gone with

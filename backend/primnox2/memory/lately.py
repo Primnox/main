@@ -308,6 +308,8 @@ def _known_for_good(text: str) -> bool:
     """Memory has it already, as what lasts: "Goes to the gym on Tuesdays and Fridays"."""
     from . import service
     mine = service._stems(text, drop_stop=True)
+    if any(grounded.WORDS.findall(text.lower()) == grounded.WORDS.findall(m["text"].lower()) for m in service.live(limit=5_000)):
+        return True
     return any(len(mine & service._row_stems(m["text"])) >= max(3, 0.7 * len(mine)) for m in service.live(limit=1_000) if not m.get("superseded_by"))
 
 
@@ -451,11 +453,15 @@ def _change(changes: "list[dict]", said: "list[dict]", conversation_id: str, kno
         old = [m for m in change["facts"][:8] if quote and grounded.ends_it(m["text"], change["now"], quote)]
         if not old:
             continue
-        if _same_words(change["now"], old):
+        if _same_words(change["now"], old) or grounded.nobody_said_so(change["now"], said):
+            # It gave a fact back, or made of "she said yes!!!" that they broke up. What happened is plain enough.
             change["now"] = grounded.what_is_so_now(old, quote, day) or change["now"]
             old += grounded.what_hangs_on_it(old, quote, [m for m in service.live(limit=5_000) if not m.get("superseded_by") and not service._is_safety_fact(m["text"])])
         now = with_capitals(right_year(grounded.with_the_month(grounded.with_the_name(" ".join(change["now"].split()), old, quote, day), quote, day), day), known)
         now = now if sensitive else _without_the_illness(now)
+        # "Works at Zoho as a designer. Still shaking from a nightmare": it goes on, with a mood beside it.
+        if any(now.lower().startswith(m["text"].lower().rstrip(". ") + ". ") for m in old):
+            continue
         if not 8 <= len(now) <= LONGEST or grounded.not_yet(now, quote) or grounded.dead_wrong(now, said) or grounded.nobody_said_so(now, said) or grounded.somebody_elses(now, said, [m["text"] for m in old]):
             continue
         if now.lower().startswith("going through something hard") or not sensitive and (never_save.sensitive_topic(now) or _HEALTH.search(now)):
