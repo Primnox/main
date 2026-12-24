@@ -260,9 +260,9 @@ def test_a_deleted_chat_is_gone_from_the_disk_with_its_long_results(scripted, a_
 def test_what_is_wiped_is_written_over_in_the_file():
     """SQLite drops the row and leaves its words lying in the file. A deleted chat and a forgotten fact are wiped."""
     c = db.connect()
-    there = {}
-    for how in (contextlib.nullcontext, db.wiping):
-        word = f"quince-{how.__name__}"
+
+    def lies_there(how, n: int) -> bool:
+        word = f"quince-{how.__name__}-{n}-"
         with db.tx() as t:
             t.execute("CREATE TABLE IF NOT EXISTS wipe_try (x TEXT)")
             t.execute("INSERT INTO wipe_try VALUES (?)", (word * 3,))
@@ -270,10 +270,14 @@ def test_what_is_wiped_is_written_over_in_the_file():
         with how(), db.tx() as t:
             t.execute("DELETE FROM wipe_try")
         c.execute("PRAGMA wal_checkpoint(TRUNCATE)")
-        there[how.__name__] = bool(_on_disk(word))
-    with db.tx() as t:
-        t.execute("DROP TABLE wipe_try")
-    assert there == {"nullcontext": True, "wiping": False}
+        return bool(_on_disk(word))
+    try:
+        assert not any([lies_there(db.wiping, n) for n in range(5)])
+        # And that is the wiping: left alone, they lie there, unless something else is written over them in that moment.
+        assert any(lies_there(contextlib.nullcontext, n) for n in range(5))
+    finally:
+        with db.tx() as t:
+            t.execute("DROP TABLE wipe_try")
 
 
 def test_a_long_result_two_chats_share_goes_with_the_last(scripted, a_tool):
