@@ -219,7 +219,10 @@ test('the folded sidebar opens with every row where its icon was', async ({ page
     const peek = p.getByTestId('rail-peek');
     await expect(peek).toBeVisible();
     await peek.evaluate((e) => Promise.all(e.getAnimations({ subtree: true }).filter((a) => a.effect?.getComputedTiming().iterations !== Infinity).map((a) => a.finished)));
-    const under = await p.evaluate(([px, py]) => { const b = document.elementFromPoint(px, py)?.closest('button'); const r = b?.getBoundingClientRect(); return { says: b?.textContent ?? '', off: r ? Math.abs(r.top + r.height / 2 - py) : 99 }; }, [x, y] as const);
+    // On a cold start it is there a moment before its rows are: what is under the pointer is asked for again until it is a row.
+    const look = () => p.evaluate(([px, py]) => { const b = document.elementFromPoint(px, py)?.closest('button'); const r = b?.getBoundingClientRect(); return { says: b?.textContent ?? '', off: r ? Math.abs(r.top + r.height / 2 - py) : 99 }; }, [x, y] as const);
+    await expect.poll(async () => (await look()).says, { message: `under the pointer that aimed at ${name}`, timeout: 2000 }).not.toBe('');
+    const under = await look();
     expect(under.says, `under the pointer that aimed at ${name}`).toContain(name);
     expect(under.off, `${name} moved`).toBeLessThanOrEqual(1);
   }

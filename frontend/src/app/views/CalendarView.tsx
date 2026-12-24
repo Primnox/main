@@ -220,7 +220,8 @@ const useStyles = makeStyles({
   nothing: { display: 'block' },
   byHand: { alignSelf: 'flex-start' },
   form: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalM },
-  pair: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: tokens.spacingHorizontalM },
+  // Under each other where two don't fit: a date and a time beside it ran off a small phone.
+  pair: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 142px), 1fr))', gap: tokens.spacingHorizontalM, '& .fui-Input': { minWidth: 0, width: '100%' } },
   readOnly: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalS },
   notes: { whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' },
 });
@@ -818,6 +819,7 @@ function EventDialog({
                   })()}
                   location={location}
                   ask={!!ask.trim()}
+                  small={byHand}
                   chips={[
                     ask.trim() ? `Primnox: ${ask.trim()}` : '',
                     repeat === 'never' ? '' : `${REPEATS.find(([r]) => r === repeat)?.[1]}${until ? ` until ${monthDayFmt.format(parseWhen(until))}` : ''}`,
