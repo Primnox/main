@@ -26,9 +26,11 @@ WORDS = re.compile(r"[^\W_]+")
 
 @pytest.fixture(scope="module")
 def lessons(tmp_path_factory):
+    before = db._db_path
     db.configure(tmp_path_factory.mktemp("lessons") / "empty.db")
     db.init()
-    return [x for seed in range(1200) for x in make.lesson(seed)[0]]
+    yield [x for seed in range(1200) for x in make.lesson(seed)[0]]
+    db.configure(before)                        # the tests after this one have theirs
 
 
 def _words(text: str) -> "list[str]":

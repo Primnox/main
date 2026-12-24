@@ -33,19 +33,26 @@ python scripts/brain/door.py state
 
 ## The exam
 
-`exam.py` puts a model through chats written by hand for the two rounds of memory edge cases of December 2026
-(`exam/reads.json`), in Primnox's own code, and gives two marks: what the model wrote down by itself, and what a person ends
-up with after the app's checks. No chat, name or turn of phrase of the exam stands in the lessons
-(`backend/tests/test_brain_lessons.py`).
+`exam.py` puts a model through two subjects, in Primnox's own code:
+
+- **reads**: a chat is read for memory. 138 chats written by hand for the two rounds of memory edge cases of December 2026
+  (`exam/reads.json`), with two marks: what the model wrote down by itself, and what a person ends up with after the app's
+  checks.
+- **moves**: what it does first with a message: saves it, looks it up, works it out, or just answers. 79 messages
+  (`exam/moves.json`), asked with the short instructions a window of 8k gets and with the full ones.
+
+No chat, name or turn of phrase of the exam stands in the lessons (`backend/tests/test_brain_lessons.py`, `test_brain_moves.py`).
 
 ```bash
 python scripts/brain/exam.py --url http://127.0.0.1:11434 --model gemma4:e2b --out scores.json
 ```
 
-| model | in the app | alone | |
-|---|---|---|---|
-| Gemma 4 E2B, 4 bits | 34 of 46 | 27 of 40 | every third chat, 2026-12-24 |
-| DeepSeek V4.1 Flash | 88 of 90 | | the first 90 chats, by the scripts the exam was made from |
+| model, 2026-12-24 | reads, in the app | reads, alone | moves, short | moves, full |
+|---|---|---|---|---|
+| Gemma 4 E2B, 4 bits | 34 of 46 (every third chat) | 27 of 40 | 56 of 79 | 43 of 79 |
+| DeepSeek V4.1 Flash | 88 of 90 (the first 90 chats) | | | |
+
+Before the app understood its way of writing a call, Gemma's 56 were 46.
 
 ## The lessons
 
@@ -55,11 +62,21 @@ first and put right. The right answer is worked out with it, so it is known, and
 well. That found 257 right lines in 5,950 lives that Primnox itself refused.
 
 ```bash
-python scripts/brain/lessons/make.py --lives 12000 --out lessons.jsonl
+python scripts/brain/lessons/make.py --lives 9000 --out reads.jsonl
+python scripts/brain/lessons/make_moves.py --chats 4500 --out moves.jsonl
 ```
+
+`moves.py` has the first moves of a chat, `asking.py` builds the question for them as the app sends it, and sums are worked
+out by running the code the answer calls for.
 
 ## The training
 
 `train/run.sh` is what the machine does: the exam as the model comes, the lessons (`train/train.py`, a small set of added
 weights on the language layers), the exam again, and one 4-bit file that runs on a normal PC (`train/to_file.sh`).
-`train.py --tiny` tries the code on any PC with next to no weights.
+`train.py --tiny` tries the code on any PC with next to no weights, and `TRY=1` the whole of `run.sh`. `train/send.sh` packs
+it all and starts a machine through the door:
+
+```bash
+LESSONS="reads.jsonl moves.jsonl" bash scripts/brain/train/send.sh round1 ml.g6.xlarge 6 BASE=google/gemma-4-E2B-it ROUNDS=1.5
+python scripts/brain/door.py job primnox-round1
+```

@@ -30,9 +30,12 @@ def lessons(tmp_path_factory):
         patch.setattr(where, what, getattr(where, what))        # asking.home() takes these over: put back at the end
     for name in ("PRIMNOX2_HOME", "PRIMNOX_HOME", "HF_HUB_OFFLINE", "TQDM_DISABLE"):
         patch.setenv(name, str(tmp_path_factory.mktemp("home")) if "HOME" in name else "1")
+    from primnox2.storage import db
+    before = db._db_path
     asking.home()
     yield [(seed, x) for seed in range(260) for x in make_moves.lesson(seed)[0]]
     patch.undo()
+    db.configure(before)                        # the tests after this one have theirs
 
 
 def _words(text: str) -> "list[str]":

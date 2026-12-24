@@ -21,9 +21,16 @@ nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader ||
 nproc; free -g | sed -n 2p; df -h "$WORK" | tail -1
 tar xzf "$CODE/primnox.tgz" -C "$WORK" || fail "the code didn't unpack"
 
-step "what it needs"
-python -m pip install -q "transformers==5.27.1" "peft==0.22.0" "accelerate==1.16.0" "huggingface_hub>=1.0" || fail "pip"
-python -m venv "$WORK/serve" && "$WORK/serve/bin/pip" install -q "vllm==0.35.0" freezegun || echo "vllm isn't there: no exam on this machine"
+# TRY=1: the same steps with next to nothing in the model and nothing installed, to try this script on any PC.
+TINY=()
+if [ "${TRY:-}" = 1 ]; then
+  TINY=(--tiny)
+else
+  step "what it needs"
+  python -m pip install -q "transformers==5.27.1" "peft==0.22.0" "accelerate==1.16.0" "huggingface_hub>=1.0" || fail "pip"
+  # The exam has a server of its own, which brings its own torch. psutil and httpx are what the app's tools ask for.
+  python -m venv "$WORK/serve" && "$WORK/serve/bin/pip" install -q "vllm==0.35.0" freezegun psutil httpx || echo "vllm isn't there: no exam on this machine"
+fi
 
 exam() { # <model folder or name> <what to call it>
   [ -x "$WORK/serve/bin/vllm" ] || return 0
@@ -36,7 +43,7 @@ exam() { # <model folder or name> <what to call it>
     kill -0 $pid 2>/dev/null || { echo "the server stopped:"; tail -20 "$KEEP/serve-$2.txt"; return 0; }
     sleep 3
   done
-  "$WORK/serve/bin/python" "$WORK/scripts/brain/exam.py" --url http://127.0.0.1:8000 --model brain --workers 6 --out "$KEEP/exam-$2.json" | tee "$KEEP/exam-$2.txt" | tail -1
+  "$WORK/serve/bin/python" "$WORK/scripts/brain/exam.py" --url http://127.0.0.1:8000 --model brain --workers 6 --out "$KEEP/exam-$2.json" | tee "$KEEP/exam-$2.txt" | tail -3
   kill $pid; wait $pid 2>/dev/null
   sleep 5
 }
@@ -46,7 +53,7 @@ exam() { # <model folder or name> <what to call it>
 
 step "learning from $(cat "$CODE"/*.jsonl | wc -l) lessons"
 python "$WORK/scripts/brain/train/train.py" --base "$BASE" --lessons "$CODE"/*.jsonl --out "$WORK/round" --rounds "${ROUNDS:-2}" --rate "${RATE:-2e-4}" --rank "${RANK:-32}" \
-  --room "${ROOM:-16000}" --hours "${HOURS:-0}" || fail "the training stopped"
+  --room "${ROOM:-16000}" --hours "${HOURS:-0}" "${TINY[@]}" || fail "the training stopped"
 cp -R "$WORK/round/learnt" "$KEEP/"
 
 exam "$WORK/round/whole" after
