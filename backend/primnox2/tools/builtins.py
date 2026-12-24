@@ -678,7 +678,7 @@ def _recall_memory(args: dict, ctx: ToolContext) -> dict:
     if not hits:
         # "Who is Divya?", an hour after "my sister Divya is getting married": nothing was in memory, and the model
         # said so without a look at the chat that has it (2026-12-23). So the look comes with the answer.
-        n, said = (0, "") if as_of or _no_past_chats(ctx) else _past_chats(args.get("query") or "", ctx, most=3)
+        n, said = (0, "") if as_of else _past_chats(args.get("query") or "", ctx, most=3)
         if n == -2:
             return _LEFT_ALONE
         return {"status": "success", "summary": "nothing known" + (f", {n} earlier chat(s)" if n > 0 else ""),
@@ -1097,6 +1097,7 @@ def _ask_user(args: dict, ctx: ToolContext) -> dict:
         turn_id=ctx.turn_id, conversation_id=ctx.conversation_id,
         should_cancel=ctx.should_cancel,
     )
+    from ..chat import told
 
     if choice == ANSWER_CANCELLED:
         return {"status": "error", "summary": "cancelled",
@@ -1107,6 +1108,7 @@ def _ask_user(args: dict, ctx: ToolContext) -> dict:
     if choice == ANSWER_TEXT:
         words = broker.answer_text(request_id)
         if words:
+            told.answered(ctx.turn_id, question, words)
             # Their words, quoted, and nothing added: the model reads what they
             # said, not a paraphrase that could already be a guess.
             return {"status": "success", "summary": "answered in their own words",
@@ -1114,6 +1116,7 @@ def _ask_user(args: dict, ctx: ToolContext) -> dict:
                               f"words: \"{words}\". Go by this; if it is still unclear, "
                               "ask again rather than guess."}
     if choice in (ANSWER_UNCLEAR, ANSWER_TEXT):
+        told.answered(ctx.turn_id, question, f"None of these ({', '.join(labels)})")
         return {"status": "success", "summary": "none of these",
                 "output": "The user rejected all the options. Do not pick one "
                           "anyway — ask a different question or say what is "
@@ -1123,6 +1126,7 @@ def _ask_user(args: dict, ctx: ToolContext) -> dict:
     if picked is None:
         return {"status": "error", "summary": "no usable answer",
                 "output": _NO_ANSWER}
+    told.answered(ctx.turn_id, question, picked)
     return {"status": "success", "summary": f"answered: {picked}",
             "output": f"The user chose: {picked}"}
 
@@ -1176,17 +1180,29 @@ def _no_past_chats(ctx: ToolContext) -> "dict | None":
 
 
 def _past_chats(query: str, ctx: ToolContext, **kw) -> "tuple[int, str]":
-    """Inside a project, only that project's chats; outside one, only plain chats."""
+    """Inside a project, only that project's chats; outside one, only plain chats. And first the part of this very
+    chat that no longer fits: moved to a small model, it was looked for in memory, in other chats and in files, and
+    "nothing mentions a caterer" was the answer to somebody who had given her number (2026-12-24)."""
     from ..chat import past, turns
-    return past.look(query, scope=turns.folder_of(ctx.conversation_id), here=ctx.conversation_id, **kw)
+    from ..context.service import first_sent
+    before = first_sent(ctx.conversation_id)
+    mine = past.in_this_chat(ctx.conversation_id, query, before) if before is not None else ""
+    n, said = (0, "") if _no_past_chats(ctx) is not None else past.look(
+        query, scope=turns.folder_of(ctx.conversation_id), here=ctx.conversation_id, **kw)
+    if not mine:
+        return n, said
+    return 1 + max(0, n), _SAID_HERE + mine + (f"\n\n{said}" if n > 0 else "")
+
+
+_SAID_HERE = "From earlier in this very chat, no longer shown above, in the order it was said; where they differ, the last one holds:\n"
 
 
 def _search_past_chats(args: dict, ctx: ToolContext) -> dict:
     """Find earlier conversations about something, with the lines that say most of it."""
-    if (no := _no_past_chats(ctx)) is not None:
-        return no
     query = (args.get("query") or "").strip()
     n, text = _past_chats(query, ctx)
+    if n <= 0 and (no := _no_past_chats(ctx)) is not None:
+        return no
     if n == -2:
         return _LEFT_ALONE
     if n < 0:
@@ -1228,14 +1244,19 @@ def _recall_conversation(args: dict, ctx: ToolContext) -> dict:
         return {"status": "success", "summary": f"{len(g.nodes)} tracked",
                 "output": text or "Nothing tracked in this conversation yet."}
 
+    from ..chat import past
+    from ..context.service import first_sent
+    said = past.in_this_chat(ctx.conversation_id, query, first_sent(ctx.conversation_id))
     hits = g.recall(query)
-    if not hits:
+    if not hits and not said:
         return {"status": "success", "summary": "no matches",
-                "output": f"Nothing matching {query!r} has come up in this conversation."}
+                "output": f"Nothing with these words was said earlier in this conversation: {query!r}. Other words may find it."}
     lines = [f"{h['label']} ({h['kind']}, mentioned {h['mentions']}x, "
              f"turns {h['first_turn']}-{h['last_turn']})" for h in hits]
-    return {"status": "success", "summary": f"{len(hits)} match(es)",
-            "output": "\n".join(lines)}
+    return {"status": "success", "summary": f"{len(hits) or said.count(chr(10)) + 1} match(es)",
+            "output": "\n\n".join(x for x in (
+                said and _SAID_HERE + said,
+                hits and "What it was about:\n" + "\n".join(lines)) if x)}
 
 
 register(ToolSpec(
@@ -1254,8 +1275,8 @@ register(ToolSpec(
     # tool at all). Not a recall failure; a self-correction that doesn't
     # always finish before the model commits to a tool call. See
     # .primnox/construction/predictions.md, 2026-09-13.
-    description=("Recall what THIS CONVERSATION has established — decisions "
-                 "taken, entities and files discussed. Not for facts about "
+    description=("Recall what THIS CONVERSATION has established — what was "
+                 "said, decisions taken, entities and files discussed. Not for facts about "
                  "the user themselves; recall_memory holds those. Use for "
                  "'the option we picked earlier' or 'that file from before' "
                  "when it is NOT already visible above. If a message you can "

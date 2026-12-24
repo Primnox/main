@@ -2551,6 +2551,20 @@ function fromBlocks(blocks: any[], turn: Turn): Partial<Turn> {
   };
 }
 
+/* What the person said while the reply was being made (backend chat/told.py): the answer to a question on a card,
+   or a note sent while it worked. A reopened chat had lost both. */
+function saidMeanwhile(r: any): Partial<Turn> {
+  const said: any[] = Array.isArray(r.said) ? r.said : [];
+  const asked = said.filter((s) => s?.question != null);
+  const notes = said.filter((s) => s && s.question == null);
+  return {
+    ...(asked.length ? { questions: asked.map((s, i) => ({
+      id: `${r.turn_id}:q${i}`, question: String(s.question), options: [], answered: '__text__', answeredText: String(s.text ?? ''),
+    })) } : {}),
+    ...(notes.length ? { notes: notes.map((s, i) => ({ id: `${r.turn_id}:n${i}`, text: String(s.text ?? ''), status: 'delivered' as const })) } : {}),
+  };
+}
+
 function turnFromHistory(r: any): Turn {
   return ({
     ...emptyTurn(r.turn_id, r.user_message?.text ?? '', r.user_message?.created_at ?? 0),
@@ -2588,5 +2602,6 @@ function turnFromHistory(r: any): Turn {
           auto: false, resolved: null,
         }]
       : [],
+    ...saidMeanwhile(r),
   });
 }

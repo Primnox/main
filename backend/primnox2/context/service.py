@@ -19,15 +19,16 @@ module has the seam for them rather than a pretence that they exist.
 from __future__ import annotations
 
 import re
+import time
 from dataclasses import dataclass, field
 
 from ..assets import service as assets
-from ..chat import ephemeral
+from ..chat import ephemeral, told
 from ..cognition import moment
-from ..memory import lately, likes
+from ..memory import lately, likes, mentions
 from ..models import gateway
 from ..storage import db
-from . import cards
+from . import cards, days
 
 # Every number below is a DECLARED TUNABLE (settings/tunables.py), resolved per
 # call: environment, then stored setting, then default. They are read through
@@ -245,11 +246,12 @@ def _history_rows(conversation_id: str, history_limit: int) -> list[dict]:
             assistant = turn.get("assistant_message")
             if turn["status"] not in ("completed", "cancelled") or not assistant or turn["turn_id"] in gone:
                 continue
-            out.append({"role": "assistant", "text": assistant["text"],
+            at = turn.get("created_at") or (turn.get("user_message") or {}).get("created_at")
+            out.append({"role": "assistant", "text": assistant["text"], "at": at,
                         "seq_in_conversation": turn["seq"]})
             user = turn.get("user_message")
             if user:
-                out.append({"role": "user", "text": user["text"],
+                out.append({"role": "user", "text": user["text"] + told.below(turn.get("said")), "at": at,
                             "seq_in_conversation": turn["seq"]})
         return out[:history_limit * 2]
 
@@ -259,7 +261,7 @@ def _history_rows(conversation_id: str, history_limit: int) -> list[dict]:
     ).fetchall()])
     skip = f" AND t.id NOT IN ({','.join('?' * len(gone))})" if gone else ""
     rows = [dict(r) for r in db.connect().execute(
-        "SELECT m.id AS message_id, m.role, m.text, t.seq_in_conversation, t.id AS turn_id"
+        f"SELECT m.id AS message_id, m.role, {told.TEXT} AS text, t.seq_in_conversation, t.id AS turn_id, t.created_at AS at"
         "  FROM messages m JOIN turns t ON t.id = m.turn_id"
         " WHERE t.conversation_id = ? AND t.status IN ('completed','cancelled')"
         "   AND EXISTS (SELECT 1 FROM messages a"
@@ -442,7 +444,18 @@ def build(
     # Room is kept for it before history is chosen, so history fits beside it;
     # it is only sent if some turn was in fact left out.
     from . import compaction
+    sent_at, unmarked = _say_when(rows), user_text
+    if sent_at:                       # this message too begins a sitting: it is another day, or hours later
+        user_text = f"{sent_at}\n{user_text}"
+        spent += estimate_tokens(sent_at)
     bundle.room = max(0, bundle.budget - spent)
+    # Room for the line that says what isn't shown, when not everything will be: the history takes all there is.
+    held = UNSEEN_TOKENS if bundle.room >= 8 * UNSEEN_TOKENS and sum(estimate_tokens(r["text"]) for r in rows) > bundle.room else 0
+    # And in a small window for a few lines of that part, looked for here: a model with 4k tokens has no tools to look
+    # with, and one that has them on 8k or 16k is seldom one that thinks of it.
+    lines_room = min(FOUND_TOKENS, bundle.room // 6) if held and bundle.budget < LOOKS_ITSELF and not mentions.small_talk(unmarked) else 0
+    held += lines_room
+    spent += held
     least = min(HISTORY_CUT_MIN_TOKENS, max(150, bundle.room // 4))      # of a message that is sent in part
     summary = compaction.usable(conversation_id)
     summary_block = ""
@@ -451,9 +464,10 @@ def build(
         # In half of the room at most, so the last things said still fit beside it. It was half of the window, which on
         # 16k tokens the instructions and tools had already taken: the summary was written, and never sent.
         newest = [r for r in rows if r["seq_in_conversation"] == rows[0]["seq_in_conversation"]] if rows else []
-        needs = min(sum(estimate_tokens(r["text"]) for r in newest), _question_cost(rows[0], rows) + least) if rows else 0
+        # And a few more: a message is cut by an estimate, and one token too many left the whole exchange out.
+        needs = min(sum(estimate_tokens(r["text"]) for r in newest), _question_cost(rows[0], rows) + least) + 8 if rows else 0
         # One that wouldn't fit without a summary either is no reason to have none.
-        summary_block = compaction.fitting(summary, bundle.room, needs if needs <= bundle.room else 0)
+        summary_block = compaction.fitting(summary, bundle.room - held, needs if needs <= bundle.room - held else 0)
         summary_cost = estimate_tokens(summary_block)
         spent += summary_cost
 
@@ -513,8 +527,8 @@ def build(
     bundle.dropped_turns = len(all_turns - seen_turns)
     bundle.included_turns = len(seen_turns)
 
+    oldest_sent = min(seen_turns) if seen_turns else None
     if summary_block:
-        oldest_sent = min(seen_turns) if seen_turns else None
         if oldest_sent is not None and oldest_sent <= summary["first_seq"]:
             summary_block = ""            # everything fitted: no need for it
             spent -= summary_cost
@@ -522,6 +536,28 @@ def build(
             bundle.summarized_turns = summary["turns"]
             if oldest_sent is not None and summary["through_seq"] < oldest_sent - 1:
                 bundle.notes.append("summary ends before the oldest turn sent")
+    # What the model can't see it is told of, and where to look for it. It said "you never told me that" of what was
+    # said forty messages before, and after a change to a smaller model that was nearly all of the chat.
+    from ..tools.runtime import NO_TOOLS_WINDOW
+    looks = bundle.budget >= NO_TOOLS_WINDOW
+    missing = sorted(t for t in all_turns - seen_turns if not summary_block or t > summary["through_seq"])
+    spent -= held
+    unseen = compaction.left_out(missing, bool(summary_block), looks) if bundle.dropped_turns else ""
+    if unseen and spent + estimate_tokens(unseen) > bundle.budget:
+        unseen = ""
+    spent += estimate_tokens(unseen) if unseen else 0
+    found = ""
+    if bundle.dropped_turns and lines_room and oldest_sent is not None:
+        from ..chat import past
+        found = past.in_this_chat(conversation_id, unmarked, oldest_sent, most=5)
+        while found and estimate_tokens(FOUND.format(found)) > lines_room:
+            found = found.rpartition("\n")[0]
+        spent += estimate_tokens(FOUND.format(found)) if found else 0
+    _first_sent.pop(conversation_id, None)
+    if bundle.dropped_turns:
+        _first_sent[conversation_id] = oldest_sent if oldest_sent is not None else 1 << 60
+        while len(_first_sent) > 500:
+            _first_sent.pop(next(iter(_first_sent)))
 
     # Reversing restores chronological order. The selection walked backwards to
     # keep the most recent context under budget; the model must still receive
@@ -546,17 +582,61 @@ def build(
         messages.append({"role": "system", "content": files_block})
     if summary_block:
         messages.append({"role": "system", "content": summary_block})
+    if unseen:
+        messages.append({"role": "system", "content": unseen})
     messages.extend({"role": m["role"], "content": m["content"]} for m in selected)
     bundle.earlier = [(m["id"], m["content"]) for m in selected if m["id"]]
     # With this message, not with the system prompt: a line that comes and goes there would have a local
     # model read the whole chat again.
-    aside = moment.note(user_text, said_before) if read_moment else ""
-    messages.append({"role": "user", "content": user_text + (moment.FROM_PRIMNOX.format(aside) if aside else ""),
+    aside = moment.note(unmarked, said_before) if read_moment else ""
+    # The lines that were looked up go there too: what was read of the history stays read, and a local model's
+    # template may take no other system message once the talk has begun.
+    messages.append({"role": "user", "content": user_text + (FOUND.format(found) if found else "") + (moment.FROM_PRIMNOX.format(aside) if aside else ""),
                      **({"images": pictures} if pictures else {})})
 
     bundle.messages = messages
     bundle.tokens = spent
     return bundle
+
+
+LOOKS_ITSELF, FOUND_TOKENS = 40_000, 320
+FOUND = ("\n\n[Looked up by Primnox, not written by the user: lines from the part of this conversation that isn't shown, perhaps to do "
+         "with this message. In the order they were said: where they differ, the last one holds. Leave out what doesn't matter.\n{}]")
+UNSEEN_TOKENS = 75              # of "Turns 1 to 40 of this conversation no longer fit …" (compaction.left_out)
+# The first turn sent of a chat that no longer fits: recall_conversation finds what comes before it (chat/past.py).
+_first_sent: "dict[str, int]" = {}
+
+
+def first_sent(conversation_id: "str | None") -> "int | None":
+    """None while the whole chat is sent."""
+    return _first_sent.get(conversation_id or "")
+
+
+def wont_fit(conversation_id: "str | None", budget: int) -> bool:
+    """Before a request is put together: will part of the chat be left out? By its length, so that the first message
+    after a change to a smaller model has the tool that finds it."""
+    if not conversation_id or ephemeral.is_incognito(conversation_id):
+        return False
+    if first_sent(conversation_id) is not None:
+        return True
+    row = db.connect().execute("SELECT SUM(LENGTH(m.text)) FROM messages m JOIN turns t ON t.id = m.turn_id WHERE t.conversation_id = ?", (conversation_id,)).fetchone()
+    return (row[0] or 0) / 4 > budget / 2
+
+
+def _say_when(rows: "list[dict]") -> str:
+    """Mark the first message of each sitting with when it was sent (context/days.py), and return the mark for the
+    message that is being sent now, "" when it goes on from the last one."""
+    times = {r["seq_in_conversation"]: r["at"] for r in rows if r.get("at")}
+    order = sorted(times)
+    now = int(time.time() * 1000)
+    begins = days.sittings([times[s] for s in order] + [now])
+    if len(begins) < 2:
+        return ""
+    first = {order[i] for i in begins if i < len(order)}
+    for r in rows:
+        if r["role"] == "user" and r["seq_in_conversation"] in first:
+            r["text"] = f"{days.mark(times[r['seq_in_conversation']])}\n{r['text']}"
+    return days.mark(now) if len(order) in begins else ""
 
 
 def _said_before(conversation_id: str) -> list[str]:

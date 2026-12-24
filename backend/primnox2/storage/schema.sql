@@ -157,6 +157,17 @@ CREATE TABLE IF NOT EXISTS messages (
 );
 
 CREATE INDEX IF NOT EXISTS idx_messages_turn ON messages(turn_id);
+
+-- What the person said while a turn ran, besides the message it began with: their answer to a question that was
+-- asked on a card, or a note sent while it worked (question NULL). Read with their message: chat/told.py.
+CREATE TABLE IF NOT EXISTS turn_said (
+    turn_id     TEXT    NOT NULL REFERENCES turns(id) ON DELETE CASCADE,
+    n           INTEGER NOT NULL,
+    question    TEXT,
+    text        TEXT    NOT NULL,
+    created_at  INTEGER NOT NULL,
+    PRIMARY KEY (turn_id, n)
+);
 CREATE INDEX IF NOT EXISTS idx_turns_retry ON turns(retry_of_turn_id) WHERE retry_of_turn_id IS NOT NULL;
 
 -- ── Assets ──────────────────────────────────────────────────────────────────

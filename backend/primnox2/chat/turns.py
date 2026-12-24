@@ -16,7 +16,7 @@ from ..ids import CONV, MSG, TURN, new_id
 from ..kernel.events import bus
 from ..knowledge import live
 from ..storage import db
-from . import ephemeral, words
+from . import ephemeral, told, words
 
 TERMINAL = ("completed", "failed", "cancelled")
 
@@ -275,10 +275,8 @@ def search_conversations(q: str, limit: int = 20) -> list[dict]:
     # One look through the messages, however many words: which chat has which of them.
     # Only a phrase that must be there is worth finding over a line's end: on 40,000 messages it
     # took a third of the time, and the line as typed only decides what comes first.
-    has = ", ".join(f"MAX({words.says('m.text', t, over_lines=n < len(wanted))})" for n, t in enumerate(looked))
-    said = {r[0]: r[1:] for r in map(tuple, db.connect().execute(
-        f"SELECT t.conversation_id, {has} FROM messages m JOIN turns t ON t.id = m.turn_id"
-        "  GROUP BY t.conversation_id", likes))}
+    has = [("MAX", words.says("m.text", t, over_lines=n < len(wanted))) for n, t in enumerate(looked)]
+    said = {r[0]: r[1:] for r in map(tuple, db.connect().execute(told.by_chat(has), likes * 2))}
     found = []
     for r in db.connect().execute("SELECT id, title, archived_at, folder_id FROM conversations"
                                   " ORDER BY updated_at DESC, id DESC"):
@@ -292,10 +290,8 @@ def search_conversations(q: str, limit: int = 20) -> list[dict]:
 
 
 def _said_in(conversation_id: str, q: str, looked: list[str]) -> str:
-    rows = db.connect().execute(
-        "SELECT m.text FROM messages m JOIN turns t ON t.id = m.turn_id WHERE t.conversation_id = ?"
-        f" AND ({' OR '.join(words.says('m.text', t) for t in looked)})"
-        " ORDER BY t.seq_in_conversation", (conversation_id, *map(words.like, looked))).fetchall()
+    rows = db.connect().execute(told.in_chat(" OR ".join(words.says("m.text", t) for t in looked)),
+                                (conversation_id, *map(words.like, looked)) * 2).fetchall()
     return snippet(*words.best_line([r["text"] for r in rows], q)) if rows else ""
 
 
@@ -677,6 +673,8 @@ def get_history(conversation_id: str) -> list[dict]:
         if r["role"] == "assistant" and (cost := _cost(r["usage"])) is not None:
             msg["cost_usd"] = cost
         t["user_message" if r["role"] == "user" else "assistant_message"] = msg
+    for turn_id, more in told.by_turn(conversation_id).items():
+        turns[turn_id]["said"] = more
     return sorted(turns.values(), key=lambda t: t["seq"])
 
 
@@ -790,6 +788,7 @@ def branch_before(turn_id: str, *, including: bool = False) -> str:
             c.execute("INSERT INTO turn_assets (turn_id, asset_id)"
                       " SELECT ?, asset_id FROM turn_assets WHERE turn_id = ?", (tid, old["id"]))
             margin.copy(c, old["id"], tid)
+            told.copy(c, old["id"], tid)
     return new_conv
 
 
@@ -983,7 +982,7 @@ def _user_text_of(turn_id: str) -> str:
         record = ephemeral.turn(turn_id) or {}
         return str((record.get("user_message") or {}).get("text") or "")
     row = db.connect().execute(
-        "SELECT text FROM messages WHERE turn_id = ? AND role = 'user'"
+        f"SELECT {told.TEXT} AS text FROM messages m WHERE turn_id = ? AND role = 'user'"
         " ORDER BY created_at LIMIT 1", (turn_id,)).fetchone()
     return row["text"] if row else ""
 

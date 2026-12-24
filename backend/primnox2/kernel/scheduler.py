@@ -19,7 +19,7 @@ import time
 import traceback
 from contextlib import nullcontext
 
-from ..chat import ephemeral, titles, turns
+from ..chat import ephemeral, titles, told, turns
 from ..ids import JOB, new_id
 from ..models import gateway, local_slots, spend
 from ..privacy import kept as mirror_kept
@@ -1201,6 +1201,7 @@ class Scheduler:
             # result, so the model reads what happened and then the correction.
             notes = steering.take(turn_id)
             for note in notes:
+                told.noted(turn_id, note["text"])
                 bus.emit("turn.note", {"note_id": note["id"], "text": note["text"],
                                        "status": "delivered"},
                          conversation_id=conversation_id, turn_id=turn_id)

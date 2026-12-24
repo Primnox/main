@@ -8,6 +8,9 @@ thrown away when a turn it covers changes.
 """
 from __future__ import annotations
 
+import time
+from datetime import datetime, timedelta
+
 import pytest
 
 from primnox2.chat import turns
@@ -38,15 +41,15 @@ class Model:
 
 
 def seed(cid: str, n: int, size: int = 1400, start: int = 1) -> list[str]:
-    ids = []
+    ids, began = [], int(time.time() * 1000)            # all of it just now: one sitting, without marks (context/days.py)
     for seq in range(start, start + n):
         tid = new_id("turn")
         with db.tx() as c:
             c.execute("INSERT INTO turns (id, conversation_id, seq_in_conversation, status, created_at, completed_at)"
-                      " VALUES (?,?,?,?,?,?)", (tid, cid, seq, "completed", seq, seq))
+                      " VALUES (?,?,?,?,?,?)", (tid, cid, seq, "completed", began + seq, began + seq))
             for role in ("user", "assistant"):
                 c.execute("INSERT INTO messages (id, turn_id, role, text, created_at) VALUES (?,?,?,?,?)",
-                          (new_id("msg"), tid, role, f"{role} {seq} " + "x" * size, seq))
+                          (new_id("msg"), tid, role, f"{role} {seq} " + "x" * size, began + seq))
         ids.append(tid)
     return ids
 
@@ -81,7 +84,7 @@ def test_older_turns_are_summarised_the_recent_ones_stay_whole(cid):
     assert "[Turn 10]" not in m.asked[0], "the newest turns are not summarised"
 
 
-@pytest.mark.parametrize("budget, tokens", [(4000, 900), (100_000, 2000), (786_432, 4000)])
+@pytest.mark.parametrize("budget, tokens", [(4000, 900), (24_576, 1474), (100_000, 4000), (786_432, 4000)])
 def test_a_bigger_model_gets_a_longer_summary(cid, budget, tokens):
     # 900 tokens for every model made 390,000 tokens of chat one page.
     seed(cid, 6, size=budget)
@@ -246,3 +249,157 @@ def test_after_a_real_reply_the_scheduler_asks_for_one(cid, monkeypatch, scripte
     assert wait_for_turn(run_turn(cid, "hello")) == "completed"
     (args, kw), = calls
     assert args[0] == cid and args[2] > 0 and kw["incognito"] is False
+
+
+# ── a chat that goes on over days ────────────────────────────────────────────
+DAY = 86_400_000
+
+
+def said(cid, *turns_, at=None):
+    """[(how many days ago, person, reply)], each at noon."""
+    for seq, (ago, person, reply) in enumerate(turns_, start=1):
+        noon = int(datetime.now().replace(hour=12, minute=0, second=0, microsecond=0).timestamp() * 1000) - ago * DAY + seq * 60_000
+        tid = new_id("turn")
+        with db.tx() as c:
+            c.execute("INSERT INTO turns (id, conversation_id, seq_in_conversation, status, created_at, completed_at) VALUES (?,?,?,?,?,?)",
+                      (tid, cid, seq, "completed", noon, noon))
+            for role, text in (("user", person), ("assistant", reply)):
+                c.execute("INSERT INTO messages (id, turn_id, role, text, created_at) VALUES (?,?,?,?,?)", (new_id("msg"), tid, role, text, noon))
+
+
+def talk(b):
+    return [m["content"] for m in b.messages if m["role"] != "system"]
+
+
+def test_a_chat_taken_up_again_says_when_each_part_was_sent(cid):
+    """ "My rent is due in 10 days", and a week later "how many days?": "10 days", and the calendar entry was moved to
+    the wrong day to match (2026-12-24)."""
+    said(cid, (7, "my rent is due in 10 days", "Noted."), (7, "it is 12000", "Okay."), (3, "remind me to call the landlord", "Will do."))
+    sent = talk(service.build(cid, "how many days until my rent is due?"))
+    then = datetime.now() - timedelta(days=7)
+    assert sent[0] == f"[Sent on {then:%a} {then.day} {then:%B %Y}, 12:01]\nmy rent is due in 10 days"
+    assert sent[2] == "it is 12000", "once for each sitting"
+    assert sent[4].startswith("[Sent on ") and sent[4].endswith("remind me to call the landlord")
+    assert sent[-1].startswith(f"[Sent on {datetime.now():%a} ") and sent[-1].endswith("]\nhow many days until my rent is due?")
+    assert not any(t.startswith("[Sent") for t in sent[1::2]), "never in a reply: it would write one itself"
+
+
+def test_a_chat_of_one_sitting_has_no_marks(cid):
+    seed(cid, 3, size=20)
+    assert not any("[Sent on" in m["content"] for m in service.build(cid, "and now?").messages)
+
+
+def test_the_marks_stay_as_they_were_when_it_goes_on(cid):
+    """What was read of a chat is not read again: the beginning is the same, letter by letter."""
+    said(cid, (5, "one", "ok"), (2, "two", "ok"))
+    first = talk(service.build(cid, "three"))
+    said_now = turns.create_turn(cid, "three")
+    turns.complete(said_now["turn_id"], "ok")
+    second = talk(service.build(cid, "four"))
+    assert second[:4] == first[:4] and second[4] == first[4] and second[-1] == "four"
+
+
+def test_an_incognito_chat_has_them_too(monkeypatch):
+    from primnox2.chat import ephemeral
+    cid = turns.create_conversation("Private", incognito=True)["id"]
+    t = turns.create_turn(cid, "the train leaves in an hour")["turn_id"]
+    turns.complete(t, "Okay.")
+    ephemeral.update_turn(t, created_at=int(time.time() * 1000) - 5 * 3_600_000)
+    sent = talk(service.build(cid, "am i late?"))
+    assert sent[0].startswith("[Sent on ") and sent[-1].startswith("[Sent on ")
+
+
+def test_a_summary_reads_the_days_and_says_of_when_it_is(cid):
+    said(cid, *[(12 - n, f"question {n} " + "and so on " * 70, "as it was " * 70) for n in range(12)])
+    model = Model("The person has an interview on Fri 25 December 2026.")
+    compaction.compact(cid, 4000, call=model)
+    assert model.asked[0].count("[Sent on ") == model.asked[0].count("[Turn ")
+    head = next(t for t in _system_texts(service.build(cid, "q", budget=4000)) if t.startswith("Earlier in this conversation"))
+    assert ", from " in head.split("\n")[0] and str((datetime.now() - timedelta(days=12)).day) in head.split("\n")[0]
+
+
+# ── what the model isn't shown ───────────────────────────────────────────────
+def test_it_is_told_of_turns_that_are_in_neither(cid):
+    """After a change to a smaller model nearly all of a chat was gone, and it said "you never told me that"."""
+    seed(cid, 12)
+    b = service.build(cid, "q", budget=3000)
+    told_so = next(t for t in _system_texts(b) if "never say that something wasn't said" in t)
+    assert told_so.startswith(f"(Turns 1 to {12 - b.included_turns} of this conversation no longer fit")
+
+
+def test_and_where_to_look_for_it(cid):
+    seed(cid, 12)
+    looks = next(t for t in _system_texts(service.build(cid, "q", budget=6000)) if "no longer fit" in t)
+    assert "recall_conversation" in looks
+    without = next(t for t in _system_texts(service.build(cid, "q", budget=3000)) if "no longer fit" in t)
+    assert "recall_conversation" not in without and "you can't see that part any more" in without, "it has no tools there"
+
+
+def test_the_words_themselves_can_be_looked_up(cid):
+    from primnox2.tools import builtins
+    from primnox2.tools.registry import ToolContext
+    said(cid, (4, "booked the hotel: Lotus Inn, booking code LTS-9921", "Noted."), *[(2, f"question {n} " + "x" * 1400, "y" * 1400) for n in range(8)], (0, "the code of the gate is 12", "ok"))
+    service.build(cid, "what was the booking code?", budget=4000)
+    out = builtins._recall_conversation({"query": "booking code"}, ToolContext(conversation_id=cid))
+    assert "LTS-9921" in out["output"] and "in this very chat" in out["output"]
+    assert "gate is 12" not in out["output"], "what it still sees isn't repeated"
+    out = builtins._recall_conversation({"query": "submarine"}, ToolContext(conversation_id=cid))
+    assert "Nothing with these words was said earlier" in out["output"]
+
+
+def test_whichever_way_it_looks_it_finds_what_this_chat_said(cid, monkeypatch):
+    """Moved to a small model it looked in memory, in other chats and in files, and "nothing mentions a caterer" was
+    the answer to somebody who had given her number."""
+    from primnox2.settings import tunables
+    from primnox2.tools import builtins
+    from primnox2.tools.registry import ToolContext
+    said(cid, (4, "the caterer is Swagath, phone 90000 55667", "Noted."), *[(2, f"question {n} " + "and so on " * 140, "as it was " * 140) for n in range(8)])
+    service.build(cid, "what's the caterer's number?", budget=4000)
+    ctx = ToolContext(conversation_id=cid)
+    for out in (builtins._recall_memory({"query": "caterer"}, ctx), builtins._search_past_chats({"query": "caterer phone number"}, ctx), builtins._recall_conversation({"query": "caterer"}, ctx)):
+        assert "90000 55667" in out["output"] and "in this very chat" in out["output"]
+    monkeypatch.setattr(tunables, "get", lambda key, _get=tunables.get: False if key == "chats.search_past" else _get(key))
+    assert "90000 55667" in builtins._search_past_chats({"query": "caterer phone number"}, ctx)["output"], "other chats are off, not this one"
+    assert "switched off" in builtins._search_past_chats({"query": "submarine"}, ctx)["output"]
+
+
+def test_the_first_message_after_a_change_to_a_small_model_has_the_tool_for_it(cid):
+    seed(cid, 12)
+    assert service.first_sent(cid) is None and service.wont_fit(cid, 6000)
+    other = turns.create_conversation("Short")["id"]
+    seed(other, 2, size=30)
+    assert not service.wont_fit(other, 6000) and not service.wont_fit(None, 6000)
+
+
+def test_a_small_window_is_given_the_lines_that_fit_the_message(cid):
+    """With 4k tokens there are no tools, and "I don't have a wedding date, nothing in this conversation mentions one"
+    was the answer to somebody who had given it, and changed it since (2026-12-24)."""
+    said(cid, (5, "the date of the wedding is 14 february", "Noted."), (4, "date changed to 21 february, the hall was double booked", "Changed."),
+         *[(2, f"question {n} " + "and so on " * 60, "as it was " * 60) for n in range(12)])
+    b = service.build(cid, "what's the date of the wedding?", budget=3000)
+    last = b.messages[-1]["content"]
+    assert last.startswith("[Sent on ") and "\nwhat's the date of the wedding?\n\n[Looked up by Primnox, not written by the user" in last
+    assert last.index("14 february") < last.index("21 february") and b.tokens <= 3000
+    assert [m["role"] for m in b.messages[-3:]] == ["user", "assistant", "user"], "a local model's template takes no system message there"
+    for said_now, budget in (("ok thanks", 3000), ("what's the date of the wedding?", 100_000)):
+        assert "Looked up by Primnox" not in service.build(cid, said_now, budget=budget).messages[-1]["content"]
+
+
+def test_far_behind_it_reads_the_beginning_of_each_reply(cid):
+    """Five calls had read 48 of 300 turns, and the date in the summary was the one from before it changed."""
+    said(cid, *[(1, f"fact {n} is {n * 7}", "here is all i know about it " * 60) for n in range(60)])
+    model = Model("S")
+    row = compaction.compact(cid, 6000, call=model)
+    assert row["through_seq"] >= 20 and "fact 3 is 21" in model.asked[0] and "[…]" in model.asked[0]
+    near = turns.create_conversation("Near")["id"]
+    said(near, *[(1, f"fact {n} is {n * 7}", "here is all i know about it " * 60) for n in range(9)])
+    compaction.compact(near, 6000, call=(model := Model("S")))
+    assert "[…]" not in model.asked[0], "one that keeps up reads them whole"
+
+
+def test_dont_save_this_hides_nothing_from_the_chat_itself(cid):
+    from primnox2.chat import past
+    from primnox2.memory import kept_out
+    said(cid, (0, "my locker number is 88, don't save this chat", "Okay."))
+    kept_out.chat(cid)
+    assert "88" in past.in_this_chat(cid, "locker number")

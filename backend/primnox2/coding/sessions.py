@@ -5,7 +5,7 @@ import re
 import time
 from pathlib import Path
 
-from ..chat import turns
+from ..chat import told, turns
 from ..storage import db
 
 
@@ -316,6 +316,7 @@ def fork(conversation_id: str, up_to_turn_id: str | None = None) -> dict:
                           " VALUES (?,?,?,?,?,?,?,?,?)",
                           (new_id("msg"), tid, m["role"], m["text"], m["model_text"], m["partial"], m["blocks"],
                            m["usage"], m["created_at"]))
+            told.copy(c, t["id"], tid)
         for rule in command_rules(conversation_id):
             c.execute("INSERT OR IGNORE INTO code_command_rules (conversation_id, prefix, created_at) VALUES (?,?,?)",
                       (new_conv, rule, int(time.time() * 1000)))

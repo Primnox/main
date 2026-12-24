@@ -115,12 +115,13 @@ def hides(conversation_id: str, text: str) -> bool:
     return loaded()(conversation_id, text)
 
 
-def loaded() -> "Callable[[str, str], bool]":
-    """hides(), for many lines at once: what was forgotten is looked up here, once."""
+def loaded(here: str = "") -> "Callable[[str, str], bool]":
+    """hides(), for many lines at once: what was forgotten is looked up here, once. `here`: a chat that is looked
+    into from itself, where "don't save this" keeps nothing from it."""
     from . import service
     conn = db.connect()
     rows = conn.execute("SELECT what, kind, at_ms FROM memory_kept_out").fetchall()
-    chats, names = {r["what"] for r in rows if r["kind"] == "chat"}, {r["what"]: r["at_ms"] for r in rows if r["kind"] == "word"}
+    chats, names = {r["what"] for r in rows if r["kind"] == "chat"} - {here}, {r["what"]: r["at_ms"] for r in rows if r["kind"] == "word"}
     # A fact taken out on the Memory screen, or one without a name in it: what says the same.
     facts = [f for m in conn.execute("SELECT text FROM memories WHERE deleted_at IS NOT NULL ORDER BY deleted_at DESC LIMIT 300")
              if len(f := service._stems(m["text"], drop_stop=True) - _FORM) >= 2]

@@ -15,7 +15,7 @@ import re
 from datetime import date, datetime, timedelta
 
 from ..storage import db
-from . import words as W
+from . import told, words as W
 
 CHATS = 8
 LINES = (6, 3, 3)                   # of the best three chats; one of each of the others
@@ -100,11 +100,9 @@ def _chats(look: "list[str]", scope: "str | None", here: "str | None", span: "tu
     """Every chat with any of the words, the one with the most and the rarest of them first, then the newest. How
     often counts a little: else the chat about it came after the one that had only asked where it was."""
     conn = db.connect()
-    has = "".join(f", SUM({W.says('m.text', w)})" for w in look)
+    has = [("MIN", "m.created_at"), ("MAX", "m.created_at"), *(("SUM", W.says("m.text", w)) for w in look)]
     said = {r[0]: r for r in map(tuple, conn.execute(
-        f"SELECT t.conversation_id, MIN(m.created_at), MAX(m.created_at){has} FROM messages m JOIN turns t ON t.id = m.turn_id"
-        + (" WHERE m.created_at >= ? AND m.created_at < ?" if span else "") + " GROUP BY t.conversation_id",
-        [*map(W.like, look), *(span or ())]))}
+        told.by_chat(has, "m.created_at >= ? AND m.created_at < ?" if span else ""), [*map(W.like, look), *(span or ())] * 2))}
     out = []
     for r in conn.execute("SELECT id, title, folder_id, updated_at FROM conversations"):
         if r["id"] == here or r["folder_id"] != scope or (span and r["id"] not in said):
@@ -120,9 +118,11 @@ def _chats(look: "list[str]", scope: "str | None", here: "str | None", span: "tu
 def _lines(chat: dict, look: "list[str]", most: int, span: "tuple[int, int] | None", hidden, whole: int = 0) -> "tuple[list[tuple], list[tuple]]":
     """((number, role, piece) that say most of it, how the chat ended), both in the order said."""
     rows = [(n, r["role"], " ".join((r["text"] or "").split()), r["created_at"], r["turn_id"]) for n, r in enumerate(db.connect().execute(
-        "SELECT m.role, m.text, m.created_at, m.turn_id FROM messages m JOIN turns t ON t.id = m.turn_id WHERE t.conversation_id = ?"
-        " AND m.role IN ('user', 'assistant') ORDER BY t.seq_in_conversation, m.role = 'assistant', m.created_at", (chat["id"],)))]
-    rows = [r for r in rows if r[2] and (span is None or span[0] <= r[3] < span[1])]
+        told.in_chat(), (chat["id"],) * 2))]
+    return _pick([r for r in rows if r[2] and (span is None or span[0] <= r[3] < span[1])], look, most, hidden, whole)
+
+
+def _pick(rows: "list[tuple]", look: "list[str]", most: int, hidden, whole: int = 0) -> "tuple[list[tuple], list[tuple]]":
     # "Who knows about the job?": the line with the job in it says mom doesn't, and the next one that dad does.
     if sum(min(len(r[2]), 2 * WIDTH) for r in rows) <= whole:
         # Without a line that may not be brought up goes what was replied to it, which can say as much without the name.
@@ -173,6 +173,29 @@ def _around(text: str, there: "list[str]", needle: str) -> str:
     if start + WIDTH < len(text):
         piece = piece.rsplit(" ", 1)[0] + "…"
     return ("…" if start else "") + piece
+
+
+def in_this_chat(conversation_id: str, query: str, before: "int | None" = None, today: "date | None" = None, most: int = 8) -> str:
+    """The lines about it from this very chat, "" when there are none. `before`: the first turn the model still sees.
+    A summary keeps what matters and the words are still here: asked for the booking code the model said that none
+    had come up, since only the names and topics of a chat were looked through (2026-12-24)."""
+    from ..context.service import _history_rows
+    from ..memory import kept_out
+    span, rest = day_in(query, today)
+    terms = wanted(rest)
+    if not terms and span is None:
+        return ""
+    hides = kept_out.loaded(here=conversation_id)
+    rows = [(n, r["role"], " ".join((r["text"] or "").split()), r.get("at") or 0, r["seq_in_conversation"])
+            for n, r in enumerate(reversed(_history_rows(conversation_id, 1_000_000)))]
+    # Within a turn they come the reply first, newest first: turned round, the message comes before it.
+    rows = [r for r in rows if r[2] and (before is None or r[4] < before) and (span is None or span[0] <= r[3] < span[1])]
+    lines, _ = _pick(rows, terms, most, lambda text: hides(conversation_id, text), 0)
+    days, out, day = {r[0]: day_name(r[3], today) for r in rows}, [], ""
+    for n, role, piece in lines:
+        out.append(f"- {'The user' if role == 'user' else 'You'}{'' if days[n] == day else f' ({days[n]})'}: {piece}")
+        day = days[n]
+    return "\n".join(out)
 
 
 def look(query: str, *, scope: "str | None" = None, here: "str | None" = None, today: "date | None" = None, most: int = CHATS) -> "tuple[int, str]":

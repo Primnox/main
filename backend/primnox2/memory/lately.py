@@ -30,6 +30,7 @@ import threading
 import time
 from datetime import date, datetime, timedelta
 
+from ..chat import told
 from ..ids import new_id
 from ..storage import db
 from . import kept_out
@@ -121,7 +122,7 @@ def _said(conversation_id: str, after: int) -> "tuple[list[dict], int]":
     """What was said since that turn, oldest first, and the last turn there is. The person's own words also where
     the reply to them failed or was stopped: "my exam is next Thursday" was lost with a reply that never came."""
     rows = [dict(r) for r in db.connect().execute(
-        "SELECT t.seq_in_conversation AS seq, m.role, m.text, m.created_at FROM turns t JOIN messages m ON m.turn_id = t.id"
+        f"SELECT t.seq_in_conversation AS seq, m.role, {told.TEXT} AS text, m.created_at FROM turns t JOIN messages m ON m.turn_id = t.id"
         " WHERE t.conversation_id = ? AND t.seq_in_conversation > ? AND m.role IN ('user','assistant')"
         " AND (t.status = 'completed' OR m.role = 'user' AND t.status IN ('failed','cancelled'))"
         " ORDER BY t.seq_in_conversation, CASE m.role WHEN 'user' THEN 0 ELSE 1 END", (conversation_id, after))]

@@ -336,9 +336,10 @@ def _left_out(conversation_id: "str | None", user_text: "str | None", incognito:
 
 def _exchanges(conversation_id: str) -> "list[tuple[str, str]]":
     """Each thing the person said in this chat with the reply just before it."""
+    from ..chat import told
     from ..storage import db
     rows = db.connect().execute(
-        "SELECT m.role, m.text FROM messages m JOIN turns t ON t.id = m.turn_id WHERE t.conversation_id = ?"
+        f"SELECT m.role, {told.TEXT} FROM messages m JOIN turns t ON t.id = m.turn_id WHERE t.conversation_id = ?"
         " ORDER BY t.seq_in_conversation, CASE m.role WHEN 'user' THEN 0 ELSE 1 END", (conversation_id,)).fetchall()
     out, before = [], ""
     for r in rows:
@@ -480,7 +481,9 @@ def _small_prompt(conversation_id: "str | None", user_text: "str | None", incogn
                 f"it takes a model with a larger window. Never say you did, saved or looked up something.\n\n{day}")
     from ..cognition.tool_domain import families
     wanted = families([(user_text or "", next(iter(_last_exchange(conversation_id)), "") if conversation_id else "")])
-    names = SMALL_TOOLS.union(*(_SMALL_FAMILIES.get(f, frozenset()) for f in wanted))
+    from ..context.service import wont_fit
+    names = SMALL_TOOLS.union(*(_SMALL_FAMILIES.get(f, frozenset()) for f in wanted),
+                              {"recall_conversation"} if wont_fit(conversation_id, budget) else ())
     keeps = not incognito and "remember" not in (_memory_tools_if_off(conversation_id) or ())
     return (
         ("This chat is incognito: nothing from it is saved to memory.\n\n" if incognito else "")

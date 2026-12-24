@@ -24,17 +24,18 @@ import threading
 import time
 from typing import Callable
 
-from ..chat import ephemeral
+from ..chat import ephemeral, told
 from ..storage import db
+from . import days
 
 log = logging.getLogger(__name__)
 
-# A summary's length, in tokens: 2% of what the model holds, between these. It was 900 for
+# A summary's length, in tokens: a share of what the model holds, between these. It was 900 for
 # every model. On one that holds a million, 390,000 tokens of chat became a page, and a
 # cloud model, which isn't held to a number, wrote on and lost its end: what was still open.
 SUMMARY_LEAST = 900
 SUMMARY_MOST = 4000
-SUMMARY_SHARE = 0.02
+SUMMARY_SHARE = 0.06            # 0.02 gave a 32k model 900 tokens, and forty facts of a wedding are 1,500
 # Turns this recent stay whole: the summary is for what has stopped fitting.
 KEEP_SHARE = 0.5
 # Most of the window a single summarising call may read.
@@ -50,11 +51,13 @@ SYSTEM = (
     "Keep: what the person wants and why, how they asked to be answered from then on, decisions made, facts, "
     "names and who each is to them, what they are going through, what they can't have or do, numbers, file paths, code "
     "identifiers and commands that matter, what was tried and failed, and what is still open. "
-    "Where something changed, write only how it is now. Drop greetings, repetition and anything later superseded. "
+    "Where something changed, write only how it is now. When each part was sent stands before it: write every day as its "
+    "date (\"tomorrow\", sent on Thu 24 December 2026, is Fri 25 December), since this is read on later days. Drop greetings, repetition and anything later superseded. "
     # The end is what is cut when it comes out too long, and cooking tips stood before a changed flight number.
     "Begin with how they asked to be answered and what the talk began with, then what matters most to them, and end with "
     "the rest. What the assistant explained from general knowledge needs only its topic, a few words: it can explain it "
-    "again. Write plain prose or short lists, "
+    "again. Questions that were answered and are done, and have nothing to do with the rest, are one short phrase all "
+    "together (\"and many general questions\"), never a list. Write plain prose or short lists, "
     "in the conversation's language, as a record (\"The person asked…\", \"It was decided…\"). "
     "Never add anything that was not said."
 )
@@ -76,8 +79,12 @@ def _tune_at() -> float:
 
 
 def _turn_rows(conversation_id: str, through: int | None = None) -> list[dict]:
-    """Finished turns with a reply, oldest first: {seq, user, assistant}."""
-    sql = ("SELECT t.seq_in_conversation AS seq, m.role, m.text FROM messages m JOIN turns t ON t.id = m.turn_id"
+    """Finished turns with a reply, oldest first: {seq, user, assistant, at}. As the model has them (context/service.py):
+    without those a Retry or an edit has replaced, or the summary goes on saying what the person took back."""
+    from .service import _replaced
+    gone = _replaced([(r["id"], r["retry_of_turn_id"], r["status"]) for r in db.connect().execute(
+        "SELECT id, retry_of_turn_id, status FROM turns WHERE conversation_id = ?", (conversation_id,))])
+    sql = (f"SELECT t.id AS turn_id, t.seq_in_conversation AS seq, t.created_at, m.role, {told.TEXT} AS text FROM messages m JOIN turns t ON t.id = m.turn_id"
            " WHERE t.conversation_id = ? AND t.status IN ('completed','cancelled')"
            "   AND EXISTS (SELECT 1 FROM messages a WHERE a.turn_id = t.id AND a.role = 'assistant')")
     args: list = [conversation_id]
@@ -87,7 +94,9 @@ def _turn_rows(conversation_id: str, through: int | None = None) -> list[dict]:
     sql += " ORDER BY t.seq_in_conversation, CASE m.role WHEN 'user' THEN 0 ELSE 1 END"
     turns: dict[int, dict] = {}
     for r in db.connect().execute(sql, args).fetchall():
-        t = turns.setdefault(r["seq"], {"seq": r["seq"], "user": "", "assistant": ""})
+        if r["turn_id"] in gone:
+            continue
+        t = turns.setdefault(r["seq"], {"seq": r["seq"], "user": "", "assistant": "", "at": r["created_at"] or 0})
         t[r["role"]] = r["text"] or ""
     return list(turns.values())
 
@@ -120,11 +129,12 @@ def usable(conversation_id: str) -> dict | None:
     s = stored(conversation_id)
     if s is None:
         return None
-    if _fingerprint(_turn_rows(conversation_id, s["through_seq"])) != s["fingerprint"]:
+    covered = _turn_rows(conversation_id, s["through_seq"])
+    if _fingerprint(covered) != s["fingerprint"]:
         log.info("summary of %s no longer matches its turns; dropped", conversation_id)
         forget(conversation_id)
         return None
-    return s
+    return {**s, "written": days.span(covered[0]["at"], covered[-1]["at"])} if covered else s
 
 
 def due(tokens: int, budget: int, dropped: int, room: int | None = None) -> bool:
@@ -137,8 +147,26 @@ def due(tokens: int, budget: int, dropped: int, room: int | None = None) -> bool
     return dropped > 0 or tokens >= at * budget
 
 
-def _render(t: dict) -> str:
-    return f"[Turn {t['seq']}]\nPerson: {t['user'].strip()}\nAssistant: {t['assistant'].strip()}"
+def _render(t: dict, when: str = "") -> str:
+    return f"{when and when + chr(10)}[Turn {t['seq']}]\nPerson: {t['user'].strip()}\nAssistant: {t['assistant'].strip()}"
+
+
+def _shorter(t: dict) -> dict:
+    user, reply = t["user"], t["assistant"]
+    return {**t, "user": user if len(user) <= 1_500 else user[:900] + "\n[…]\n" + user[-500:], "assistant": reply if len(reply) <= 400 else reply[:300] + " […]"}
+
+
+def left_out(missing: "list[int]", summarised: bool, looks: bool) -> str:
+    """What the model is told of the turns it isn't sent. `missing`: those no summary has either."""
+    if not missing and not looks:
+        return ""
+    where = "look for it with recall_conversation" if looks else "say that you can't see that part any more"
+    if not missing:
+        return "(When the exact words, a number or a name from then matter and aren't above, " + where + ".)"
+    which = f"Turn {missing[0]} of this conversation" if len(missing) == 1 else f"Turns {missing[0]} to {missing[-1]} of this conversation"
+    return (f"({which} no longer fit{'s' if len(missing) == 1 else ''} and {'is' if len(missing) == 1 else 'are'} not shown"
+            + (", nor in the summary: what it says may have changed since. " if summarised else ". ")
+            + f"Don't guess what was said there, and never say that something wasn't said: {where}.)")
 
 
 def _length(budget: int, room: int | None = None) -> int:
@@ -166,7 +194,8 @@ def fitting(summary: dict, room: int, last: int = 0) -> str:
     sent (2026-12-23). What matters least is at its end. `last`: the tokens the last exchange needs, which comes first."""
     from .service import estimate_tokens
     head = (f"Earlier in this conversation (turns {summary['first_seq']} to {summary['through_seq']}, "
-            "summarised because they no longer fit; the person's own words are not shown):\n")
+            + (f"{summary['written']}, " if summary.get("written") else "")
+            + "summarised because they no longer fit; the person's own words are not shown):\n")
     most, text = _most(room), summary["text"]
     most = min(most, room - last)
     if most < 200:
@@ -217,10 +246,14 @@ def compact(conversation_id: str, budget: int, *, call: Callable | None = None,
     prev_text = prev["text"] if prev else ""
     # Read as many of them as fit; the rest are taken next time.
     allowance = int(READ_SHARE * budget) - estimate_tokens(SYSTEM) - estimate_tokens(prev_text)
+    # Far behind (a chat moved to a small model, a supplier that hung): the person's words, and of each reply the
+    # beginning. Five calls had read 48 of 300 turns, and the date in the summary was the one from before it changed.
+    behind = sum(estimate_tokens(t["user"]) + estimate_tokens(t["assistant"]) for t in older) > 2 * allowance
     chunk: list[str] = []
     through = None
+    begins = {older[i]["seq"] for i in days.sittings([t.get("at") or 0 for t in older]) if older[i].get("at")}
     for t in older:
-        piece = _render(t)
+        piece = _render(_shorter(t) if behind else t, days.mark(t["at"]) if t["seq"] in begins else "")
         cost = estimate_tokens(piece)
         if chunk and cost > allowance:
             break
@@ -270,7 +303,7 @@ def compact(conversation_id: str, budget: int, *, call: Callable | None = None,
     if _fingerprint(_turn_rows(conversation_id, through)) != _fingerprint(covered):
         log.info("turns of %s changed while summarising; not stored", conversation_id)
         return None
-    if prev and stored(conversation_id) != prev:
+    if prev and stored(conversation_id) != {k: v for k, v in prev.items() if k != "written"}:
         return None
     first = covered[0]["seq"] if covered else through
     row = {"first_seq": first, "through_seq": through, "text": text,
