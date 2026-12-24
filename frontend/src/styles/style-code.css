@@ -1,1 +1,11 @@
 /* Poured and Liquid (code). Selectors start at html[data-pnx-style] or a class only this screen has; flat is left as it is. */
+
+/* What Code asks before it runs something. A command that could destroy something had "Run" as the one dark button on the
+   tile, and in Liquid the glossiest: there it is a button like the others, and none of them shine. */
+html[data-pnx-style] .fui-FluentProvider .pnx-approve[data-way][data-danger] > div:last-child > .fui-Button { background: rgb(12 12 20 / 0.12); color: var(--pnx-ink); box-shadow: inset 0 0 0 1.5px rgb(12 12 20 / 0.5); }
+html[data-pnx-style] .fui-FluentProvider .pnx-approve[data-way][data-danger] > div:last-child > .fui-Button:hover { background: rgb(12 12 20 / 0.22); color: var(--pnx-ink); }
+/* All of the command is there to read before saying yes: it ran off the side of its box, in 12px. A diff keeps its lines. */
+html[data-pnx-style] .pnx-approve[data-way] pre[aria-label='Output'] { font-size: 14px; line-height: 1.5; }
+html[data-pnx-style] .pnx-approve[data-way] pre[aria-label='Output'] > div { white-space: pre-wrap; overflow-wrap: anywhere; padding-right: 48px; }
+/* The shine and the edge above take the place of Fluent's own focus ring, which is a shadow too. As on a card's buttons. */
+html[data-pnx-style] .fui-FluentProvider .pnx-approve[data-way] > div:last-child > .fui-Button:is(:focus-visible, [data-fui-focus-visible]) { outline: 3px solid var(--pnx-ink); outline-offset: 2px; }
