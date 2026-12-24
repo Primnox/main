@@ -145,8 +145,8 @@ _TO_TRANSLATE = re.compile(rf"^\s*(?:(?:hey|hi|ok|okay|and|so|please|pls)\W+)*(?
 
 # "Pretend you're the interviewer. I'd say: I left Zoho because I wanted to grow" had ended the job at Zoho, looked at twice (a
 # 4B model, 2026-12-24). What is said in a play isn't so, until they step out of it.
-_A_PLAY = re.compile(r"^\W*(?:(?:ok|okay|hey|hi|hello|now|so|please|pls|can|could|we|you|let['’]?s|i want to|i['’]?d like to|i wanna|for this chat)\b\W*)*(?:do (?:a |some )?)?(?:role[- ]?play\w*|pretend\w*|act (?:as|like)|play (?:the|a) (?:role|part|game) of|simulate|mock (?:interview|trial|call|conversation)|"
-                     r"(?:practi[sc]e|rehearse)\b.{0,40}\b(?:interview|speech|conversation|talk|call|pitch|breaking up|asking|telling)|imagine (?:you|we|that you|that we)\b|be (?:my|the|an?) (?:interviewer|boss|mom|mum|dad|teacher|therapist|customer|client|girlfriend|boyfriend|wife|husband|date|opponent)\b)"
+_A_PLAY = re.compile(r"^\W*(?:(?:ok|okay|hey|hi|hello|now|so|please|pls|can|could|we|you|let['’]?s|i want to|i['’]?d like to|i wanna|for this chat)\b\W*)*(?:do (?:a |some )?)?(?:role[- ]?play\w*|pretend (?:(?:that )?(?:you|we|i['’]?m|i am|this is|it['’]?s)\b(?! (?:didn['’]?t|don['’]?t|never|love|care))|to be\b)|act (?:as|like) (?:my|an?|the|you['’]?re|you are)\b|play (?:the|a) (?:role|part|game) of|simulate|mock (?:interview|trial|call|conversation)|"
+                     r"(?:practi[sc]e|rehearse)\b.{0,40}\b(?:interview|speech|conversation|talk|call|pitch|breaking up|asking|telling)|imagine (?:that )?(?:you|we)(?:['’]?re| are) (?:an?|the|my|on|at)\b|be (?:my|the|an?) (?:interviewer|boss|mom|mum|dad|teacher|therapist|customer|client|girlfriend|boyfriend|wife|husband|date|opponent)\b)"
                      r"|^\W*(?:from now on )?you(?:['’]?re| are) (?:now )?(?:an?|the|my) [\w ]{2,40}(?:[,.;]| and) ?(?:and )?(?:i|we)(?:['’]?m| am|['’]?ll| will)\b", re.I)
 _OUT_OF_IT = re.compile(r"\b(?:stop|enough|pause|out of character|ooc|thank(?:s| you)|that (?:helped|was (?:good|great|fun|helpful))|for real|in real life|irl|the real (?:one|interview|thing|conversation)|seriously now|no more role|end (?:the |of )?(?:role|scene|game|interview)|let['’]?s end)\b|^\W*\((?!\()", re.I)
 
@@ -167,8 +167,8 @@ def without_plays(said: "list[dict]") -> "list[dict]":
 
 
 # "I died three times on that boss, my base got raided and I lost everything" had ended "Works at Zoho" (2026-12-24).
-_PLAYED = re.compile(r"\b(?:respawn\w*|(?:got |was |been )?raided|my base|loot\w*|level(?:led|ed)? up|level \d+|xp|noobs?|pvp|pve|headshots?|squad wipe\w*|clan wars?|guild|side quests?|quests?|dungeons?|mana|k/?d ratio|valorant|minecraft|fortnite|pubg|bgmi|gta|roblox|clash (?:of clans|royale)|elden ring|dark souls|genshin|fifa|"
-                     r"call of duty|warzone|skyrim|(?:the )?sims|zelda|pok[eé]mon|dota|league of legends|csgo|counter[- ]?strike|chess\.com|ps5|xbox|nintendo|save file|checkpoints?|(?:final|that|the|this|every|last) boss(?! (?:said|told|called|fired|is|was|wants|asked|quit|left))|boss fight|died (?:\w+ )?times|(?:keep|kept) dying|ranked|lobby|nerf\w*|"
+_PLAYED = re.compile(r"\b(?:respawn\w*|(?:got |was |been )?raided|my base|loot(?:ed|s|ing)?|level(?:led|ed)? up|level \d+|xp|noobs?|pvp|pve|headshots?|squad wipe\w*|clan wars?|side quests?|dungeons?|k/?d ratio|valorant|minecraft|fortnite|pubg|bgmi|gta|roblox|clash (?:of clans|royale)|elden ring|dark souls|genshin|fifa|"
+                     r"call of duty|warzone|skyrim|(?:the )?sims|zelda|pok[eé]mon|dota|league of legends|csgo|counter[- ]?strike|chess\.com|ps5|xbox|nintendo|save file|checkpoints?|(?:final|that|the|this|every|last) boss(?! (?:said|told|called|fired|is|was|wants|asked|quit|left))|boss fight|i (?:just |already |have |['’]ve )?died (?:\w+ )?times|i (?:keep|kept) dying|ranked (?:match|game|play)\w*|nerf\w*|"
                      r"lost (?:\d+|the|another|my) (?:match|round|streak|save|rank)|(?:we|they|i) (?:lost|won) by \d+)\b", re.I)
 
 
@@ -185,7 +185,7 @@ def without_games(said: "list[dict]") -> "list[dict]":
     return out
 
 
-_REAL_LIFE = re.compile(rf"\b(?:my (?!base|team|squad|character|clan|guild|rank|main|build|village|world|island|kingdom|army|save)\w+|exams?|interview|hospital|doctor|office|work|salary|rent|birthday|wedding|{'|'.join(('mom', 'dad', 'wife', 'husband', 'girlfriend', 'boyfriend', 'sister', 'brother'))})\b", re.I)
+_REAL_LIFE = re.compile(rf"\b(?:my (?!base|team|squad|character|clan|guild|rank|main|build|village|world|island|kingdom|army|save)\w+|exams?|interviews?|hospitals?|doctors?|nurses?|surgery|ambulance|icu|cpr|heart|office|work|jobs?|school|college|house|flat|salary|rent|birthday|wedding|funeral|love|relationship|feel\w*|sad|cry\w*|cried|lonely|scared|{'|'.join(('mom', 'dad', 'wife', 'husband', 'girlfriend', 'boyfriend', 'sister', 'brother'))})\b", re.I)
 
 
 # "Check my essay: 'Last summer my grandfather died and I moved to Canada'" had them living in Canada (a 4B model, 2026-12-24).
@@ -193,12 +193,16 @@ _AN_ESSAY = re.compile(r"^\W*(?:(?:hey|hi|ok|okay|and|so|please|pls|can|could|wo
                        r"[^\n:\"“'‘]{0,80}?\b(?:essay|story|poem|homework|assignment|composition|article|blog(?: post)?|chapter|paragraph|scene|script|screenplay|novel|caption|lyrics|song|fable|fairy ?tale|dialogue|monologue|speech|case study|report|thesis|abstract)\b[^\n:\"“'‘]{0,60}[:\n\"“'‘]", re.I)
 
 
+# "Write a speech for my dad's funeral: he died on Monday" is about him.
+_FOR_REAL = re.compile(r"\bmy (?!essay|story|poem|homework|assignment|composition|article|blog|chapter|paragraph|scene|script|screenplay|novel|caption|lyrics|song|speech|case|report|thesis|abstract|dialogue|monologue|short|english|class|school|college|first|new|own|second|final)\w+|\b(?:funeral|eulogy|obituary|memorial|wedding|vows|farewell|our)\b", re.I)
+
+
 def without_excuses(said: "list[dict]") -> "list[dict]":
     out, skip = [], False
     for r in said:
         if r["role"] == "user":
             text = r["text"] or ""
-            skip = _TO_TRANSLATE.match(text) is not None or _AN_ESSAY.match(text) is not None or _WRITE.search(text) is not None and (_EXCUSE.search(text) is not None or _DEATH.search(text) is not None and _ALIVE.search(text) is not None)
+            skip = _TO_TRANSLATE.match(text) is not None or (essay := _AN_ESSAY.match(text)) is not None and _FOR_REAL.search(essay.group(0)) is None or _WRITE.search(text) is not None and (_EXCUSE.search(text) is not None or _DEATH.search(text) is not None and _ALIVE.search(text) is not None)
         if not skip:
             out.append(r)
     return out
@@ -480,6 +484,13 @@ def _by_another(quote: str, event: "re.Match[str]", old: str) -> bool:
 _NOT_WHO = frozenset("my our the a so and but ok okay then well today yesterday tonight now finally just got been this morning week month night last hey god omg wow lol yes yeah no not never news guess what it its that he she they him her them".split())
 
 
+_OCCASIONS = frozenset("wedding engagement exam interview flight trip house flat job project meeting party concert appointment".split())
+
+
+def _nouns(text: str) -> "set[str]":
+    return {w for w in WORDS.findall(text.lower()) if w in _OCCASIONS or len(w) > 3 and w not in kept_out._KIN and w not in _NOT_WHO and w not in kept_out._NO_NAME and not kept_out._DOES.match(w)}
+
+
 def about_another(now: str, old: str) -> bool:
     """Is `now` about somebody `old` doesn't speak of? "Friend's girlfriend cheated on him" had taken the place of "Has a
     girlfriend named Riya" (2026-12-24)."""
@@ -487,6 +498,8 @@ def about_another(now: str, old: str) -> bool:
     if whose == "" or whose in _NOT_WHO:
         return False
     # "Father Ramesh died": he is both.
+    if who is None and re.match(r"[^\W\d_]+", now).group(0).lower() not in kept_out._KIN and _nouns(now) & _nouns(old):
+        return False                                    # "Riya called off the wedding", and "Wedding is on 14 February"
     called = {whose} | ({who[0], who[1].split()[0]} if who and whose in who[1].split() + [who[0]] else set())
     return not kept_out._with_kin(called) & kept_out._with_kin(kept_out._words(old))
 

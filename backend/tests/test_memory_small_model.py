@@ -483,3 +483,16 @@ def test_what_happened_to_another_takes_no_place_of_theirs(now, old, another):
                                           ("write an essay about losing my dad last year", True), ("check my email to my boss: i can't come, my father died", True), ("my essay is due on monday and i'm so nervous", True), ("finish my report by friday or i lose my job", True)])
 def test_an_essay_isnt_their_life(text, theirs):
     assert (left_of(grounded.without_excuses(rows_of(text))) != []) is theirs
+
+
+@pytest.mark.parametrize("text", ["pretend nothing happened? that's what he wants. he hit me yesterday", "act as if nothing happened, he says", "imagine you love someone and he just leaves", "pretending to be fine is so tiring", "imagine you're in my place: he hit me", "he died 3 times on the table, the doctors brought him back", "waiting in the lobby. he's late. i think it's over",
+                                  "write a speech for my dad's funeral: he died on monday", "write a poem for our anniversary: ten years with riya", "we lost the final by 3 runs and i feel terrible", "help me write my wedding vows: i met her in 2015"])
+def test_none_of_this_is_a_game_or_a_play(text):
+    """Each was dropped by the first of these guards, or could have been: the chat would have gone unread."""
+    said = rows_of(text, "i can't stop shaking")
+    assert len(left_of(grounded.without_games(grounded.without_plays(grounded.without_excuses(said))))) == 2
+
+
+@pytest.mark.parametrize("now, old, another", [("Riya called off the wedding on 24 December 2026.", "Wedding is on 14 February.", False), ("Meera moved out of the flat.", "Shares a flat in Pune with Meera.", False), ("Sister's wedding was called off.", "Wedding is on 14 February.", True), ("Kiran lost his job.", "Works at Zoho as a designer.", True)])
+def test_what_somebody_did_to_them(now, old, another):
+    assert grounded.about_another(now, old) is another
