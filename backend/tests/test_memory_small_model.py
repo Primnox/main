@@ -160,7 +160,7 @@ def test_a_daughter_put_to_sleep_is_asleep(small, said):
 @pytest.mark.parametrize("wrote, when, said, hour, left, day", [
     ("Exam tomorrow at 9, so nervous", "2026-12-24", "exam tomorrow at 9, so nervous", 15, "Exam on 25 December at 9, so nervous", "2026-12-25"), ("Exam tomorrow at 9.", "2026-12-25", "exam tomorrow at 9 and i can't sleep", 1, "Exam on 24 December at 9.", "2026-12-24"),
     ("results come out the day after tomorrow, i'm dying", "2027-01-02", "results come out the day after tomorrow, i'm dying", 12, "results come out on 26 December", "2026-12-26"), ("Exam at 9.", "2026-12-24", "exam at 9 tomorrow!!", 12, "Exam at 9.", "2026-12-25"),
-    ("Rent contract ends at the end of the month.", "2026-12-24", "rent contract ends at the end of the month", 12, "Rent contract ends at the end of the month.", "2026-12-31"), ("Flight in three days.", None, "flight in three days", 12, "Flight on 27 December.", "2026-12-27"),
+    ("Rent contract ends at the end of the month.", "2026-12-24", "rent contract ends at the end of the month", 12, "Rent contract ends at the end of the month.", "2026-12-31"), ("Today would have been ten years since their dad died.", None, "today would have been ten years since my dad died", 12, "24 December would have been ten years since their dad died.", "2026-12-24"), ("Flight in three days.", None, "flight in three days", 12, "Flight on 27 December.", "2026-12-27"),
     ("Flying to Dubai on 2 January 2027.", "2027-01-02", "we fly to dubai on the 2nd, packing tomorrow", 12, "Flying to Dubai on 2 January 2027.", "2027-01-02"), ("Had a huge fight with Kiran. I slept on the sofa and i'm angry.", None, "huge fight, i slept on the sofa", 12, "Had a huge fight with Kiran. Slept on the sofa and is angry.", None)])
 def test_a_day_is_worked_out_and_nobody_says_i(wrote, when, said, hour, left, day):
     line = {"text": wrote, "when": when}
@@ -193,6 +193,19 @@ def test_a_joke_ends_nothing_and_a_question_is_no_note(small):
     said = "riya texted me 'i'm leaving you' and then 'for work, back at 6'. she's hilarious"
     lately.read(chat(said, "my mom wants to know if she can take ibuprofen with her blood thinner"), call=Model(note("Mother's name is Lakshmi. Can she take ibuprofen with her blood thinner?"), changed=[{"facts": ["m1", "m2"], "said": "riya texted me 'i'm leaving you'", "now": "Riya left."}]))
     assert sorted(facts()) == ["Has a girlfriend named Riya.", "Mother's name is Lakshmi."] and lines() == []
+
+
+@pytest.mark.parametrize("said, own", [("priya: 'i quit my job today'. me: 'WHAT'. what do i even say to her?", "me: 'WHAT'. what do i even say to her?"), ("[10:21] Priya: my dad is in hospital, he had a stroke\n[10:22] Me: oh no\nwhat do i write back?", "[10:22] Me: oh no what do i write back?"),
+                                        ("my plan: quit in march", "my plan: quit in march"), ("ok so: riya left me", "ok so: riya left me"), ("note: i quit today", "note: i quit today"), ("at 10:30 riya left me", "at 10:30 riya left me"), ("kiran: \"we're done\"", "")])
+def test_what_others_say_in_it_isnt_theirs(said, own):
+    assert " ".join(grounded.own_words(said).split()).lstrip(". ") == own
+
+
+def test_her_job_is_not_theirs():
+    memory.remember("Works at Zoho as a designer.")
+    said = "priya: 'i quit my job today'. me: 'WHAT'. what do i even say to her?"
+    lately.read(chat(said), call=Model(note("Quitted job on 24 December."), changed=[{"facts": ["m1"], "said": "i quit my job today", "now": "Was a designer at Zoho until December 2026."}]))
+    assert facts() == ["Works at Zoho as a designer."] and lines() == []
 
 
 def test_the_longest_messages_are_read_quickly():

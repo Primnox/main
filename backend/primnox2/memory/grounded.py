@@ -23,6 +23,15 @@ _OUR_TIMES = re.compile(r",? (?:for|after) (?P<n>two|three) years\b(?=[;,.]| )")
 _OUR_WORDS = ((re.compile(r",? (?:on|in|until|since) (?:3 )?May 2019\b"), "2019"), (re.compile(r",? on 3 May\b(?! \d)"), "may"), (re.compile(r",? when the whole team was laid off\b"), "team"),
               (re.compile(r" ?Evenings are worst: he always called at ten\."), "ten"), (re.compile(r",? after a night in the neighbou?r['’]s garage\b"), "garage"), (re.compile(r":? nearly died of it as a child\b"), "child"))
 
+_ANOTHERS_LINE = re.compile(r"(?:^|(?<=[\n.!?'\"”’] )|(?<=\n))\s*(?:\[[^\]\n]{3,25}\]\s*)?(?!(?:me|i|myself|draft|note|edit|ps|update|rule|question|ok|so|reminder|idea|plan|todo|task|btw|title|subject)\s*:)[^\W\d_][\w .]{0,24}:\s*(?:'[^'\n]*'|\"[^\"\n]*\"|“[^”\n]*”|(?=[^\n]*\n\s*(?:\[[^\]\n]{3,25}\]\s*)?(?:me|i)\s*:)[^\n]*)", re.I)
+
+
+def own_words(text: "str | None") -> str:
+    """A message without what others say in it: "priya: 'i quit my job today'. me: 'WHAT'" was kept as the person's own
+    job, gone. In a talk that is pasted in, "Me" is the person."""
+    return _ANOTHERS_LINE.sub(" ", text or "") if text and ":" in text else text or ""
+
+
 # "Ok it's me again, she's gone": his wife had typed for a moment, and the note read "Wife Meera died on 24 December",
 # with "I know today is the day Meera died" in the next chat (2026-12-24). That is never written on a "gone" or a "left".
 _DEATH = re.compile(r"\b(?:died|dies|dead|death|deceased|passed (?:away|on)|late (?:wife|husband|mother|father|mom|mum|dad|son|daughter|brother|sister|friend)|widow\w*|funeral|lost (?:his|her|their) (?:life|wife|husband|mother|father|mom|mum|dad|son|daughter|brother|sister|child))\b", re.I)
@@ -45,7 +54,7 @@ def dead_wrong(text: str, said: "list[dict]", known: "list[str]" = ()) -> bool:
     is known of them, by which a name is a cat's."""
     if _DEATH.search(text) is None:
         return False
-    mine = "\n".join(r["text"] or "" for r in said if r["role"] == "user")
+    mine = "\n".join(own_words(r["text"]) for r in said if r["role"] == "user")
     if _A_STORY.search(mine) and not _ANIMAL.search(text) and not re.search(rf"\b(?:{_THEIRS}|colleague|boss|teacher|neighbou?r)s?\b", text, re.I) \
             and kept_out.names_in([text], anywhere=True).isdisjoint(kept_out.names_in(list(known))):
         return True                                 # "Ellie died in the first ten minutes": of a film
@@ -82,7 +91,7 @@ def another_language(text: str) -> bool:
 _CLAIMS = tuple((re.compile(what, re.I), re.compile(by, re.I)) for what, by in (
     (r"\b(?:broke up|split up|separated|divorced|no longer (?:with|together)|ended (?:the|their) relationship)\b",
      r"\b(?:bro(?:ke|k|ken|kn|kne)|break(?:s|ing|-?up|ups)?|split\w*|over|done|through|left|leav\w+|divorc\w*|separat\w*|dump\w*|end(?:ed|s|ing)?|finish\w*|ex|single|cheat\w*|moved out|keys?|not together|apart|walked out|goodbye|lost (?:him|her)|without (?:him|her)|gone|alone|quits?|terminamos|rompimos|dej[óo]|separ\w*|schluss|getrennt|trenn\w*|rompu|quitt\w*|vidipoy\w*)\b|[\U0001F494]"),
-    (r"\b(?:laid off|(?:was|were|got) (?:fired|let go|dismissed)|lost (?:their|the|his|her) job|no longer works?|quit (?:their|the)|resigned|(?:was an? [\w ]{2,40}|worked) (?:at|for) [A-Z]\w+)\b",
+    (r"\b(?:laid off|(?:was|were|got) (?:fired|let go|dismissed)|lost (?:their|the|his|her|a) job|no longer works?|quit(?:ted)? (?:(?:their|the|his|her|a) )?(?:job|work)|resigned|(?:was an? [\w ]{2,40}|worked) (?:at|for) [A-Z]\w+)\b",
      r"\b(?:laid|lay-?offs?|fir(?:ed|ing)|sack\w*|let (?:me|us|him|her|them|go)|quit\w*|resign\w*|left|leav\w+|last day|retir\w*|new job|job|join\w*|start\w*|no longer|unemploy\w*|contract\w*|redundan\w*|notice|switch\w*|offer\w*|clos(?:ed|ing)|shut\w*|bankrupt\w*|over|done|end(?:ed|s)?|despid\w*|echaron|renunci\w*|k[üu]ndig\w*|gek[üu]ndigt|vir[ée]\w*|licenci\w*|demit\w*|naukri|udyog\w*)\b"),
     (r"\b(?:engaged|got married|married (?:to|on|in)|proposed)\b", r"\b(?:engag\w*|marr\w*|wed\w*|propos\w*|said yes|ring|fianc\w*|husband|wife|bride|groom|knot|knee|compromet\w*|verlobt\w*|heirat\w*|casa\w*|mari[ée]\w*|pelli|shaadi|nikah)\b|[\U0001F48D]")))
 # Words that show that it isn't English, of the languages one hears most: then nothing is refused for want of English words.
@@ -93,7 +102,7 @@ _NOT_ENGLISH = frozenset("""hoy ayer que por con una muy estoy ha los las del el
 
 def nobody_said_so(text: str, said: "list[dict]") -> bool:
     """Does it claim a break-up, a dismissal or an engagement that none of their own words is about?"""
-    mine = " ".join(r["text"] or "" for r in said if r["role"] == "user").replace("\u2019", "'")
+    mine = " ".join(own_words(r["text"]) for r in said if r["role"] == "user").replace("\u2019", "'")
     if not any(what.search(text) and not by.search(mine) for what, by in _CLAIMS):
         return False
     return in_english(mine)
@@ -111,7 +120,7 @@ def somebody_elses(text: str, said: "list[dict]", known: "list[str]" = ()) -> bo
     """Is this written as the person's own, where the chat only speaks of somebody else's? Not where the line says whose
     ("Neighbour's dog died"), or where the fact itself is about that one ("Riya's dog is called Max")."""
     line = {w.rstrip("s") for w in WORDS.findall(" ".join([text, *known]).lower())}
-    mine = "\n".join(r["text"] or "" for r in said if r["role"] == "user")
+    mine = "\n".join(own_words(r["text"]) for r in said if r["role"] == "user")
     for m in _ANOTHERS.finditer(mine):
         of, what = m["of"].lower(), m["what"].lower()
         if of not in _NOBODY and what.rstrip("s") in line and of.rstrip("s") not in line and not re.search(rf"\b(?:my|our|mine|we have an?|i have an?)\s+(?:[^\W\d_]+\s+){{0,2}}?{re.escape(what)}\b(?!['’]s)", mine, re.I):
@@ -280,11 +289,12 @@ def said_that_they_died(said: "list[dict]", standing: "list[dict]", day: date) -
     """(the facts that this ends, the sentence in their place), where somebody close died in as many words: a small model on
     this PC reads no Telugu in English letters, and grandmother's birthday would have been wished the next week."""
     for r in said:
-        for m in _MINE_DIED.finditer((r["text"] or "")[:4_000]) if r["role"] == "user" else ():
+        for m in _MINE_DIED.finditer(own_words(r["text"])[:4_000]) if r["role"] == "user" else ():
             who = m["who"].lower()
             key = kept_out._KIN.get(who) or _ELSEWHERE.get(who)
             who, key = (key, None) if key in {"dog", "cat"} else (who, key)
-            sentence = re.split(r"[.!?\n]", (r["text"] or "")[:m.start()])[-1] + m.group(0) + re.split(r"[.!?\n]", (r["text"] or "")[m.end():])[0]
+            text = own_words(r["text"])[:4_000]
+            sentence = re.split(r"[.!?\n]", text[:m.start()])[-1] + m.group(0) + re.split(r"[.!?\n]", text[m.end():])[0]
             if key is None and not _ANIMAL.fullmatch(who) or _LONG_AGO.search(sentence):
                 continue
             words = {w for w in kept_out._KIN if kept_out._KIN[w] == key} if key else {who}
@@ -341,7 +351,7 @@ def their_words(change: dict, said: "list[dict]") -> str:
         return change["said"]
     old = " ".join(m["text"] for m in change["facts"])
     for r in reversed(said):
-        text = r["text"] or ""
+        text = own_words(r["text"])
         if r["role"] == "user" and (any(of.search(old) and by.search(text) for of, by in _PLAINLY) or _PUT_DOWN.search(text) and _ANIMAL.search(old)):
             return text
     return ""
@@ -460,7 +470,8 @@ def the_day_it_means(note: dict, said: "list[dict]", day: date, hour: int) -> No
     if rel := _A_REL.search(note["text"]):
         on = _meant_day(rel, day, hour)
         if not rel["end"]:                  # "at the end of the month" can be read a week later, "tomorrow" can't
-            note["text"] = f"{note['text'][:rel.start()]}on {on.day} {_MONTHS[on.month - 1]}{note['text'][rel.end():]}"
+            begins = rel.start() == 0 and re.match(r"\s+(?:is|was|would|will)\b", note["text"][rel.end():]) is not None        # "Today would have been ten years"
+            note["text"] = f"{note['text'][:rel.start()]}{'' if begins else 'on '}{on.day} {_MONTHS[on.month - 1]}{note['text'][rel.end():]}"
         note["when"] = on.isoformat()
         return
     words = {w for w in WORDS.findall(note["text"].lower()) if len(w) > 3}
@@ -523,8 +534,8 @@ _EXPECTING = re.compile(r"\b(?:pregnan\w*|expecting|due (?:in|on)|baby (?:shower
 def no_longer_expecting(said: "list[dict]") -> "list[dict]":
     from . import service
     for r in said:
-        for m in _LOST_THE_BABY.finditer(r["text"] or "") if r["role"] == "user" else ():
-            sentence = re.split(r"[.!?\n]", r["text"][:m.start()])[-1] + m.group(0)
+        for m in _LOST_THE_BABY.finditer(own_words(r["text"])) if r["role"] == "user" else ():
+            sentence = re.split(r"[.!?\n]", own_words(r["text"])[:m.start()])[-1] + m.group(0)
             if not _NEARLY.search(sentence):
                 return [f for f in service.live(limit=5_000) if not f.get("superseded_by") and _EXPECTING.search(f["text"])]
     return []
