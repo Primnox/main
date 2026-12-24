@@ -152,6 +152,19 @@ def test_with_no_such_message_it_stays_as_it_was(said):
     assert facts() == ["Father's 60th birthday is on 10 January."]
 
 
+@pytest.mark.parametrize("said, fact, kept", [
+    ("dentist tomorrow, i'm so scared of the needle", "Is allergic to penicillin: nearly died of it as a child.", False), ("nearly died from penicillin when i was five haha", "Is allergic to penicillin: nearly died of it as a child.", True),
+    ("i can't have peanuts, my throat closes", "Is allergic to peanuts.", True), ("soy alérgico a la penicilina, casi me muero", "Is allergic to penicillin.", True), ("నాకు వేరుశెనగ పడదు, గొంతు వాచిపోతుంది", "Is allergic to peanuts.", True),
+    ("నాకు వేరుశెనగ పడదు, గొంతు వాచిపోతుంది", "Is allergic to penicillin.", False), ("i ate shrimp and my face is a balloon 🎈", "Is allergic to shrimp.", True), ("i'm allergic to mondays", "Is allergic to nuts.", False)])
+def test_an_allergy_is_one_they_spoke_of(said, fact, kept):
+    from types import SimpleNamespace
+
+    def model(messages, schema, **kw):
+        return SimpleNamespace(data={"notes": [], "over": [], "changed": [], "safety": [fact]}, ok=True)
+    lately.read(chat(said + ". my mother is worried about me"), call=model)
+    assert (len(facts()) == 1) is kept
+
+
 @pytest.mark.parametrize("wrote, when, said, left, day", [
     ("Exam is on 5 January.", "2027-01-05", "my exam is on jan 15th", "Exam is on 15 January.", "2027-01-15"), ("Flight on 5 January.", "2027-01-05", "flight on 5th january, back on the 9th", "Flight on 5 January.", "2027-01-05"),
     ("Flight on 6 January.", None, "out on 5 january, back on 9 january", "Flight on 6 January.", None), ("Wedding is on 3 May 2027.", "2027-05-03", "the wedding is in may, on the third", "Wedding is on 3 May 2027.", "2027-05-03")])
@@ -196,7 +209,8 @@ def test_nor_a_name_or_a_day():
     ("Had a dog named Bruno, who died on 3 May 2019.", "bruno died", "Had a dog named Bruno, who died."), ("Had a dog named Bruno, who died on 3 May 2019.", "bruno died in may 2019", "Had a dog named Bruno, who died on 3 May 2019."),
     ("Was a designer at Zoho until 23 December 2026, when the whole team was laid off.", "yesterday they fired me designer zoho", "Was a designer at Zoho until 23 December 2026."),
     ("Was a designer at Zoho until 3 May 2019, when the whole team was laid off.", "zoho let the team go", "Was a designer at Zoho, when the whole team was laid off."),
-    ("Broke up with Kiran on 3 May after two years. Evenings are worst: he always called at ten.", "kiran left me", "Broke up with Kiran."), ("Was with Riya for three years; they broke up in May 2019.", "riya", "Was with Riya; they broke up.")])
+    ("Broke up with Kiran on 3 May after two years. Evenings are worst: he always called at ten.", "kiran left me", "Broke up with Kiran."), ("Was with Riya for three years; they broke up in May 2019.", "riya", "Was with Riya; they broke up."),
+    ("Sister Divya is back home after a night in the neighbour's garage.", "divya left early back home already", "Sister Divya is back home."), ("Cat Miso is back home after a night in the neighbour's garage.", "miso in the neighbour s garage", "Cat Miso is back home after a night in the neighbour's garage.")])
 def test_what_the_examples_say_goes(line, seen, left):
     assert grounded.not_our_example(line, set(seen.split())) == left
 

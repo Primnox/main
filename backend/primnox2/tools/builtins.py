@@ -1120,6 +1120,8 @@ def _ask_user(args: dict, ctx: ToolContext) -> dict:
         words = broker.answer_text(request_id)
         if words:
             told.answered(ctx.turn_id, question, words)
+            from ..memory import hears
+            hears.person(ctx.conversation_id, ctx.turn_id, words)
             # Their words, quoted, and nothing added: the model reads what they
             # said, not a paraphrase that could already be a guess.
             return {"status": "success", "summary": "answered in their own words",

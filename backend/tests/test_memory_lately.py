@@ -9,7 +9,7 @@ import pytest
 
 from primnox2.chat import turns
 from primnox2.context import service as context
-from primnox2.memory import lately, mentions, service as memory
+from primnox2.memory import hears, lately, mentions, service as memory
 from primnox2.settings import tunables
 from primnox2.storage import db
 
@@ -285,15 +285,14 @@ def test_what_they_said_counts_though_the_reply_never_came():
 
 
 def test_it_is_read_soon_after_they_wrote_whatever_becomes_of_the_reply(monkeypatch):
-    from primnox2 import app as app_module
     due = []
     monkeypatch.setattr(lately, "soon", lambda cid, incognito=False: due.append(cid))
     cid = turns.create_conversation()["id"]
-    app_module._notice_person(cid, turns.create_turn(cid, "my exam is on friday")["turn_id"], "my exam is on friday")
+    hears.person(cid, turns.create_turn(cid, "my exam is on friday")["turn_id"], "my exam is on friday")
     off = turns.create_conversation(memory_off=True)["id"]
-    app_module._notice_person(off, turns.create_turn(off, "my exam is on friday")["turn_id"], "my exam is on friday")
+    hears.person(off, turns.create_turn(off, "my exam is on friday")["turn_id"], "my exam is on friday")
     inc = turns.create_conversation(incognito=True)["id"]
-    app_module._notice_person(inc, "turn_x", "my exam is on friday")
+    hears.person(inc, "turn_x", "my exam is on friday")
     assert due == [cid]
 
 

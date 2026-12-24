@@ -7,7 +7,7 @@ from types import SimpleNamespace
 import pytest
 
 from primnox2.chat import turns
-from primnox2.memory import kept_out, lately, service as memory
+from primnox2.memory import hears, kept_out, lately, service as memory
 from primnox2.storage import db
 from primnox2.tools import builtins
 from primnox2.tools.registry import ToolContext
@@ -109,10 +109,9 @@ def test_dont_save_this_holds_for_the_whole_chat():
 def test_over_http_it_is_heard_at_once(client=None):
     from fastapi.testclient import TestClient
 
-    from primnox2 import app as app_module
     cid = turns.create_conversation()["id"]
     turn = turns.create_turn(cid, "don't save this anywhere, but i'm quitting in january")
-    app_module._notice_person(cid, turn["turn_id"], "don't save this anywhere, but i'm quitting in january")
+    hears.person(cid, turn["turn_id"], "don't save this anywhere, but i'm quitting in january")
     assert kept_out.hides(cid, "anything") and TestClient
 
 

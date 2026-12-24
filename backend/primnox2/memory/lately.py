@@ -323,12 +323,12 @@ def _known_for_good(text: str) -> bool:
     return any(len(mine & service._row_stems(m["text"])) >= max(3, 0.7 * len(mine)) for m in service.live(limit=1_000) if not m.get("superseded_by"))
 
 
-def _keep_safe(facts: object, conversation_id: str) -> None:
+def _keep_safe(facts: object, conversation_id: str, said: "list[dict]") -> None:
     """An allergy or a bad reaction of theirs, to memory, where the ones already there are not said twice."""
     from . import service
     for fact in (facts if isinstance(facts, list) else [])[:3]:
         try:
-            if isinstance(fact, str) and service._is_safety_fact(fact):
+            if isinstance(fact, str) and service._is_safety_fact(fact) and grounded.allergy_was_said(fact, said):
                 service.remember(fact, provenance=service.INFERRED, conversation_id=conversation_id)
         except ValueError:                          # refused: too long, a directive, paused
             log.info("a safety fact was not kept")
@@ -540,7 +540,7 @@ def read(conversation_id: str, *, call=None) -> int:
             over |= {r["id"] for r in have if r["text"] == VEILED} if any(n["text"] == VEILED for n in kept) else set()     # said once
             if db.connect().execute("SELECT 1 FROM conversations WHERE id = ?", (conversation_id,)).fetchone() is None:
                 return 0                            # deleted while it was read: nothing lasting comes of it either
-            _keep_safe(data.get("safety"), conversation_id)
+            _keep_safe(data.get("safety"), conversation_id, said)
             _change(changes, said, conversation_id, known_names)
             for m in ended:                         # with nothing in its place. The Memory screen can put it back
                 service.forget(m["id"])

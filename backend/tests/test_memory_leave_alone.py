@@ -160,6 +160,42 @@ def test_what_goes_on_lately_is_left_out_too():
     assert "operation" not in text and "moving flats" in text and "operation" in lately.prompt(said="how do i help my dad?")
 
 
+def test_it_is_heard_in_the_middle_of_the_work_and_on_a_card_too(monkeypatch):
+    from primnox2.chat import turns
+    from primnox2.kernel import steering
+    from primnox2.memory import likes
+    from primnox2.tools import builtins
+    from primnox2.tools.permissions import ANSWER_TEXT, broker
+    from primnox2.tools.registry import ToolContext
+    from fastapi.testclient import TestClient
+
+    from primnox2.app import app
+    for f in LIFE:
+        memory.remember(f)
+    cid = new()
+    works = turn(cid, "plan a dinner for the family")
+    monkeypatch.setattr(steering, "add", lambda turn_id, text: {"id": "n1", "text": text})
+    assert TestClient(app).post(f"/turns/{works}/notes", json={"text": "and never mention my dad again. from now on keep it short"}).status_code == 200
+    assert "Ramesh" not in shown() and likes.prompt()
+    monkeypatch.setattr(broker, "ask", lambda **k: ANSWER_TEXT)
+    monkeypatch.setattr(broker, "answer_text", lambda _: "the second one. and don't save this, ok?")
+    builtins._ask_user({"question": "Which one?", "options": ["One", "Two"]}, ToolContext(conversation_id=cid, turn_id=works))
+    assert kept_out.loaded()(cid, "anything")
+    turns.fail(works, "internal", "x", True)
+
+
+def test_a_database_from_before_there_were_such_wishes(tmp_path):
+    from primnox2.storage import db
+    db.configure(tmp_path / "before.db")
+    conn = db.connect()
+    conn.execute("CREATE TABLE memory_kept_out (what TEXT PRIMARY KEY, kind TEXT NOT NULL CHECK (kind IN ('word', 'chat')), at_ms INTEGER NOT NULL)")
+    conn.execute("INSERT INTO memory_kept_out VALUES ('kiran', 'word', 1)")
+    db.init()
+    db.init()
+    kept_out.heard("never mention my dad again")
+    assert "dad" in kept_out.silenced() and "kiran" in kept_out.names_kept_out()
+
+
 # ── on the Memory screen ─────────────────────────────────────────────────────
 def test_each_wish_is_listed_in_their_words_and_can_be_taken_back(monkeypatch):
     from fastapi.testclient import TestClient

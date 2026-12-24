@@ -20,7 +20,7 @@ LONGEST = 220                   # of one line
 OUR_NAMES = frozenset("tom divya anil miso priya bruno zoho riya".split())
 _OUR_TIMES = re.compile(r",? (?:for|after) (?P<n>two|three) years\b(?=[;,.]| )")
 _OUR_WORDS = ((re.compile(r",? (?:on|in|until|since) (?:3 )?May 2019\b"), "2019"), (re.compile(r",? on 3 May\b(?! \d)"), "may"), (re.compile(r",? when the whole team was laid off\b"), "team"),
-              (re.compile(r" ?Evenings are worst: he always called at ten\."), "ten"))
+              (re.compile(r" ?Evenings are worst: he always called at ten\."), "ten"), (re.compile(r",? after a night in the neighbou?r['’]s garage\b"), "garage"), (re.compile(r":? nearly died of it as a child\b"), "child"))
 
 # "Ok it's me again, she's gone": his wife had typed for a moment, and the note read "Wife Meera died on 24 December",
 # with "I know today is the day Meera died" in the next chat (2026-12-24). That is never written on a "gone" or a "left".
@@ -85,6 +85,20 @@ def not_our_example(text: str, seen: "set[str]") -> str:
     for ours, word in _OUR_WORDS:
         text = text if word in seen else ours.sub("", text)
     return _OUR_TIMES.sub(lambda m: m.group(0) if m["n"] in seen or {"two": "2", "three": "3"}[m["n"]] in seen or m["n"] == "two" and "couple" in seen else "", text)
+
+
+_OF_AN_ALLERGY = frozenset("is are has have had allergic allergy allergies severe severely bad badly reaction reactions intolerant intolerance to of and or the a an it as child kid nearly almost died from with food foods medicine medicines drug drugs any all avoid avoids"
+                           " cannot can not t eat take must never causes caused gets got when after swells swelling rash hives anaphylaxis anaphylactic breathing hospital".split())
+
+
+def allergy_was_said(fact: str, said: "list[dict]") -> bool:
+    """Is what they are allergic to in their own words? "Is allergic to penicillin" stands in our instructions as an example,
+    and a small model copies from those. In another script nobody here can look: then only our own example is refused."""
+    mine = " ".join(r["text"] or "" for r in said if r["role"] == "user").lower()
+    what = [w for w in WORDS.findall(fact.lower()) if w not in _OF_AN_ALLERGY and len(w) > 2]
+    if any(w[:4] in mine for w in what):
+        return True
+    return re.search(r"[^\x00-\u024f\u1e00-\u1eff\u2000-\u2bff\U0001f000-\U0001ffff]", mine) is not None and ("penicillin" not in fact.lower() or re.search(r"పెని|పెన్|पेनि|பென|ಪೆನ|പെന|পেনি|ペニ|青霉|盘尼|بنسل|пениц", mine) is not None)
 
 
 def said_so(quote: object, said: "list[dict]") -> bool:

@@ -289,6 +289,7 @@ def init() -> None:
                 )
 
     conn.executescript(SCHEMA_PATH.read_text(encoding="utf-8"))
+    _wider_checks(conn)
 
     if current < SCHEMA_VERSION:
         with tx() as c:
@@ -296,6 +297,19 @@ def init() -> None:
                 "INSERT OR REPLACE INTO schema_migrations (version, name, applied_at) VALUES (?,?,?)",
                 (SCHEMA_VERSION, "current", int(time.time() * 1000)),
             )
+
+
+def _wider_checks(conn: sqlite3.Connection) -> None:
+    """A table made by a build that was never released, from before one of its values was allowed. SQLite can't change a
+    CHECK in place, and every "never mention my dad again" would have ended in an error there. A no-op anywhere else."""
+    old = conn.execute("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'memory_kept_out'").fetchone()
+    if old is None or "'hush'" in old["sql"]:
+        return
+    with tx() as c:
+        c.execute("ALTER TABLE memory_kept_out RENAME TO memory_kept_out_before")
+        c.execute(old["sql"].replace("('word', 'chat')", "('word', 'hush', 'chat')"))
+        c.execute("INSERT INTO memory_kept_out SELECT what, kind, at_ms FROM memory_kept_out_before")
+        c.execute("DROP TABLE memory_kept_out_before")
 
 
 def _m002_split_thinking_and_namespace_jobs(conn: sqlite3.Connection) -> None:

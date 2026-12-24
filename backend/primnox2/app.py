@@ -38,7 +38,7 @@ from .knowledge import facts
 from .knowledge import flowchart
 from .knowledge import importer as knowledge_importer
 from .knowledge import service as knowledge_service   # noqa: F401 — registers memory.graph_build
-from .memory import service as memory
+from .memory import hears, service as memory
 from .models import spend
 from .settings import cli_connections
 from .settings import models as model_profiles
@@ -1085,7 +1085,7 @@ async def create_turn(conversation_id: str, request: Request) -> dict:
     # provider (`routing.head_candidate_for()`), never a 400.
     raw_profile = body.get("model_profile")
     model_profile = (raw_profile.strip() or None) if isinstance(raw_profile, str) else None
-    _notice_person(conversation_id, turn["turn_id"], text)
+    hears.person(conversation_id, turn["turn_id"], text)
     scheduler.enqueue(turn["turn_id"], "chat.reply",
                       {"conversation_id": conversation_id, "text": text, "person": True,
                        "model_profile": model_profile})
@@ -1164,22 +1164,8 @@ async def steer_turn(turn_id: str, request: Request) -> dict:
         raise HTTPException(status_code=409, detail="That reply has finished; send this as a new message.")
     bus.emit("turn.note", {"note_id": note["id"], "text": note["text"], "status": "pending"},
              conversation_id=turns.conversation_of(turn_id), turn_id=turn_id)
+    hears.person(turns.conversation_of(turn_id), turn_id, text)
     return {"ok": True, "note_id": note["id"]}
-
-
-def _notice_person(conversation_id: str, turn_id: str, text: str = "", button: "str | None" = None) -> None:
-    """What this shows of how they like to be answered (memory/likes.py), before the reply is written, so
-    that "from now on keep it short" holds from this one on. Not in a chat that keeps nothing. And "don't
-    save this" is heard here, at once (memory/kept_out.py)."""
-    from .memory import kept_out, lately, likes
-    if turns.memory_is_off(conversation_id):
-        return
-    likes.notice(text, turns.message_before(turn_id) if text else "", button=button, chat=conversation_id)
-    if kept_out.asked(text):
-        kept_out.chat(conversation_id)
-    kept_out.heard(text)
-    if text:
-        lately.soon(conversation_id)            # now, and again when the reply is there: it may never come
 
 
 def _carry_attachments(old_turn_id: str, new_turn_id: str) -> None:
@@ -1202,7 +1188,7 @@ async def branch_turn(turn_id: str, request: Request) -> dict:
         raise HTTPException(status_code=400, detail=str(exc))
     turn = turns.create_turn(conversation_id, text)
     _carry_attachments(turn_id, turn["turn_id"])
-    _notice_person(conversation_id, turn["turn_id"], text)
+    hears.person(conversation_id, turn["turn_id"], text)
     scheduler.enqueue(turn["turn_id"], "chat.reply",
                       {"conversation_id": conversation_id, "text": text, "person": True,
                        "model_profile": turns.model_profile_of_turn(turn_id)})
@@ -1259,9 +1245,9 @@ async def retry_turn(turn_id: str, request: Request = None) -> dict:
     _carry_attachments(turn_id, turn["turn_id"])
 
     if isinstance(body, dict) and isinstance(body.get("adjust"), str):
-        _notice_person(turn["conversation_id"], turn["turn_id"], button=body["adjust"])
+        hears.person(turn["conversation_id"], turn["turn_id"], button=body["adjust"])
     if edited:                                      # what is changed is said, like any message: "never mention my dad"
-        _notice_person(turn["conversation_id"], turn["turn_id"], edited)
+        hears.person(turn["conversation_id"], turn["turn_id"], edited)
 
     # The new turn already knows both of these. Reading them back out of the
     # table instead meant retrying an incognito turn found no row, raised, and
