@@ -1,12 +1,26 @@
 /* A chat as one Markdown file, to keep or share. What was said, not the
  * machinery: tool calls and thinking stay out. */
 
-type ExportTurn = { userText: string; assistantText: string };
+type ExportTurn = {
+  userText: string; assistantText: string;
+  questions?: ReadonlyArray<{ question: string; answered?: string | null; answeredText?: string | null; options?: ReadonlyArray<{ id: string; label: string }> }>;
+  notes?: ReadonlyArray<{ text: string }>;
+};
+
+/* What was asked on a card and answered, and what the person added while it worked: said too, so it belongs in there. */
+function saidMeanwhile(t: ExportTurn): string[] {
+  const answers = (t.questions ?? []).flatMap((q) => {
+    const answer = q.answeredText || q.options?.find((o) => o.id === q.answered)?.label;
+    return answer ? [`> Primnox asked: ${q.question}\n>\n> You: ${answer}`] : [];
+  });
+  return [...answers, ...(t.notes ?? []).map((n) => `> You, while it worked: ${n.text}`)];
+}
 
 export function chatAsMarkdown(title: string, turns: ReadonlyArray<ExportTurn>): string {
   const parts = [`# ${title.trim() || 'Chat'}`];
   for (const t of turns) {
     if (t.userText.trim()) parts.push(`## You\n\n${t.userText.trim()}`);
+    parts.push(...saidMeanwhile(t));
     if (t.assistantText.trim()) parts.push(`## Primnox\n\n${t.assistantText.trim()}`);
   }
   return `${parts.join('\n\n')}\n`;

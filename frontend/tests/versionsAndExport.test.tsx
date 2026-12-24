@@ -73,5 +73,8 @@ describe('a retried reply', () => {
 describe('exporting a chat', () => {
   it('writes both sides as Markdown', () => {
     expect(chatAsMarkdown('My chat', [turn('t1')])).toBe('# My chat\n\n## You\n\nthe question\n\n## Primnox\n\nanswer t1\n');
+    // An answer on a question card, and a note sent meanwhile, were said too.
+    const asked = { ...turn('t1'), questions: [{ id: 'q', question: 'Which job?', options: [{ id: 'opt0', label: 'Front desk' }], answered: 'opt0' }, { id: 'r', question: 'When?', options: [], answered: '__text__', answeredText: 'on monday' }, { id: 's', question: 'Never answered?', options: [], answered: null }], notes: [{ id: 'n', text: 'in english', status: 'delivered' as const }] };
+    expect(chatAsMarkdown('My chat', [asked])).toBe('# My chat\n\n## You\n\nthe question\n\n> Primnox asked: Which job?\n>\n> You: Front desk\n\n> Primnox asked: When?\n>\n> You: on monday\n\n> You, while it worked: in english\n\n## Primnox\n\nanswer t1\n');
   });
 });
