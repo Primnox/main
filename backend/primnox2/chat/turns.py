@@ -789,6 +789,8 @@ def branch_before(turn_id: str, *, including: bool = False) -> str:
                       " SELECT ?, asset_id FROM turn_assets WHERE turn_id = ?", (tid, old["id"]))
             margin.copy(c, old["id"], tid)
             told.copy(c, old["id"], tid)
+    from ..memory import lately
+    lately.copied(new_conv, len(keep))
     return new_conv
 
 

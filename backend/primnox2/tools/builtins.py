@@ -557,7 +557,10 @@ def _remember(args: dict, ctx: ToolContext) -> dict:
     if ctx.rehydrate is not None:
         text = ctx.rehydrate(text)
     from ..memory.right_year import right_year
-    text = _of_the_person(right_year(text), ctx)
+    # Typed as "riya", a name comes back from the Mirror as "riya", and kept so it isn't known for one: "forget riya"
+    # looks for the words a fact writes with a capital.
+    from ..memory.capitals import with_capitals
+    text = with_capitals(_of_the_person(right_year(text), ctx), [n for n in ctx.names if n.islower()])
 
     # Incognito exists to leave no trace. Writing a permanent fact out of a
     # conversation that is never written to disk would be the one thing it

@@ -406,6 +406,12 @@ def test_with_nothing_to_write_down_there_is_no_second_call():
     assert len(model.asked) == 1 and model.checked == []
 
 
+def test_a_sentence_sent_in_pieces_is_one():
+    memory.remember("Has a girlfriend named Riya.")
+    lately.read(chat("hey", "so", "riya", "she", "left me", "today"), call=Reads("Riya", "riya she left me today", "Was with Riya until 24 December 2026."))
+    assert facts() == ["Was with Riya until 24 December 2026."]
+
+
 def test_their_words_in_another_language_count_as_much():
     memory.remember("Mother Lakshmi's birthday is on 3 January.")
     lately.read(chat("అమ్మ చనిపోయింది నిన్న రాత్రి"), call=Reads("Lakshmi", "అమ్మ చనిపోయింది", "Mother Lakshmi died on 23 December 2026."))
@@ -534,6 +540,51 @@ def test_things_that_happened_are_read(said):
     model = Model()
     lately.read(chat(said), call=model)
     assert len(model.asked) == 1
+
+
+@pytest.mark.parametrize("said", ["me n riya brok up", "💔", "riya 💔", "divorced.", "me despidieron hoy, no lo puedo creer", "ma mère est morte hier soir", "ich habe den job bekommen", "నాన్న చనిపోయారు", "我和她分手了",
+                                  "昨日犬が死んだ", "ich habe den job bekommen, am 7. januar fange ich an", "nenu job vadilesa", "i lsot my jbo", "nobody even called me", "i can't do this without her"])
+def test_not_only_in_good_english(said):
+    model = Model()
+    lately.read(chat(said), call=model)
+    assert len(model.asked) == 1
+
+
+@pytest.mark.parametrize("said", ["i get an error in this function", "my code prints the list twice", "i need the table with two columns", "gracias", "नमस्ते", "¿qué tiempo hace en madrid?", "https://example.com/i-am-sad", "ok cool", "fixed login page",
+                                  "k", "lol", "i think the button should be blue"])
+def test_and_not_everything_with_an_i_in_it(said):
+    model = Model()
+    lately.read(chat(said), call=model)
+    assert model.asked == []
+
+
+def test_somebody_pouring_their_heart_out_in_one_message_is_read():
+    """Six thousand letters were taken for a pasted page, and of a long one only the first lines were read."""
+    long = "i don't even know where to begin with all of this. " + "i keep thinking about it and i can't sleep and my head is full of it all the time. " * 70 + "my sister divya moved out on 20 december and we don't talk. " + "i just sit in my room and i wait. " * 30 + "that's it."
+    model = Model()
+    lately.read(chat(long), call=model)
+    asked = model.asked[0].split("PERSON: ")[1].split("\n")[0]
+    assert "divya moved out on 20 december" in asked and asked.startswith("i don't even know where to begin") and asked.endswith("that's it.") and len(asked) <= 1_900
+    page = "The committee met and the drainage of the lower field was discussed by those present at some length without a result. " * 60
+    assert lately.read(chat(page), call=(model := Model())) == 0 and model.asked == [], "a pasted page is not"
+
+
+def test_without_a_full_stop_too():
+    text = "so " + "and then i went there and i waited and " * 60 + "she left me on friday " + "and i walked home and " * 40
+    asked = lately._gist(" ".join(text.split()), 1_800)
+    assert "she left me on friday" in asked and len(asked) <= 1_800
+
+
+def test_a_chat_continued_from_an_older_message_is_not_read_again():
+    """ "My girlfriend riya", from before the break-up, was news again in the copy."""
+    cid = chat("my girlfriend riya is coming over")
+    last = turns.create_turn(cid, "what should we cook?")["turn_id"]
+    turns.complete(last, "Pasta.")
+    new = turns.branch_before(last)
+    model = Model()
+    assert lately.read(new, call=model) == 0 and model.asked == []
+    lately.read(chat("she said yes!!! i proposed tonight", cid=new), call=model)
+    assert "girlfriend riya is coming over" not in model.asked[0] and "she said yes" in model.asked[0]
 
 
 @pytest.mark.parametrize("said", ["fix the bug where the cart is lost on reload", "write a story where the dog comes back", "what happens when a company has failed?", "make it better", "try again",

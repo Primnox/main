@@ -34,6 +34,7 @@ from ..chat import told
 from ..ids import new_id
 from ..storage import db
 from . import kept_out
+from .capitals import with_capitals
 from .right_year import right_day, right_year
 from . import directives, never_save
 
@@ -64,7 +65,7 @@ text: one or two plain sentences, 200 characters at most, in English, without a 
 when: the day it happens, for something with a day. Work it out from the date of the chat; written after midnight by somebody who hasn't slept yet, "tomorrow" is the day that has just begun. Otherwise null.
 tender: true when it hurts.
 replaces: the note this one is the newer version of. When something in a note has come to its end (somebody lost is back, a fight is made up, the results are in, somebody is home from hospital), write how it ended and let that replace it: "Cat Miso is back home after a night in the neighbour's garage." over: notes and known facts that are finished or no longer true and need no word on how they ended.
-changed: when something in "Known facts" is over or different from now on, because the person says that it happened: a job lost or left, somebody or a pet died, a break-up or divorce, a wedding called off, a move. Also when a newer known fact says so already: the older ones that no longer hold have to go, and now is that newer fact, copied. facts: every known fact it touches, also what hangs on it (for a dog that died: that they have it, its birthday, what it eats). said: the person's own words that say it, copied. now: ONE sentence in their place that is true from now on, in the style of the facts, with the day: "Had a dog named Bruno, who died on 23 December 2026." "Was a designer at Zoho until 24 December 2026, when the whole team was laid off." "Was with Riya for three years; they broke up in December 2026." Never the illness somebody died of. Not for a bad day, a wish, a plan, a joke, a dream, a fight or making up. Usually [].
+changed: when something in "Known facts" is over or different from now on, because the person says that it happened: a job lost or left, somebody or a pet died, a break-up or divorce, a wedding called off, a move. Also when a newer known fact says so already: the older ones that no longer hold have to go, and now is that newer fact, copied. facts: every known fact it touches, also what hangs on it (for a dog that died: that they have it, its birthday, what it eats). said: the person's own words that say it, copied. now: ONE sentence in their place that is true from now on, in the style of the facts, with the day: "Had a dog named Bruno, who died on 23 December 2026." "Was a designer at Zoho until 24 December 2026, when the whole team was laid off." "Was with Riya for three years; they broke up in December 2026." Never the illness somebody died of, nor what will not happen any more ("his birthday will not come"). Not for a bad day, a wish, a plan, a joke, a dream, a fight or making up. Usually [].
 safety: only allergies and bad reactions to a food or a medicine that THE PERSON has themselves, however they said it, also in passing, as a joke or from long ago ("nearly died from penicillin when I was five"). One sentence each: "Is allergic to penicillin: nearly died of it as a child." Almost always []."""
 # What isn't kept unless the person has turned "Remember sensitive topics" on, and what never is.
 _NEVER = ("Never write down: health conditions or treatment, a pregnancy or its loss, thoughts of harming themselves, religion, politics, sexuality, crimes, immigration status, passwords, or any number of a card, account or document. "
@@ -177,12 +178,38 @@ _DATE = re.compile(r"\b(?:\d{1,2}(?:st|nd|rd|th)?(?: of)? (?:jan|feb|mar|apr|may
                    r"(?:on|by|until|till|before|from) the \d{1,2}(?:st|nd|rd|th)|in (?:\d{1,2}|two|three|four|five|a few|a couple of) (?:days|weeks|months)|(?:mon|tues|wednes|thurs|fri|satur|sun)day)\b", re.I)
 
 
+# The words above are English and spelled right. "Me n riya brok up", "me despidieron hoy" and a broken heart with nothing
+# beside it were not read at all (2026-12-24).
+_SIGNS = re.compile("[\U0001F494\u26B0\U0001FAA6\U0001F48D\U0001F476\U0001F930\U0001F393]")        # a broken heart, a coffin, a gravestone, a ring, a baby, a belly, a hat
+_ONE_WORD = frozenset("divorced fired sacked dumped engaged married pregnant failed passed selected rejected promoted hired widowed single evicted robbed".split())
+_WORK = re.compile(r"\b(?:errors?|exceptions?|bugs?|functions?|code|files?|folders?|scripts?|tests?|api|server|database|python|javascript|typescript|react|css|html|json|sql|git|commits?|branch|builds?|deploy|docker|npm|import|class|variables?|"
+                   r"tables?|columns?|rows?|query|app|pages?|buttons?|screen|slides?|documents?|pdf|excel|spreadsheet|images?|logo|essay|paragraphs?|sentences?|words?|text|list|version|laptop|phone|wifi|browser|recipe)\b|[{}<>;=]{2,}|\w\(\)|https?://", re.I)
+_ENGLISH = frozenset("""the a an is are was were i i'm im i've i'll my me we our you your he she it it's its they them this that that's these those to of and in on at for with from by have has had not no yes do does did don't be been
+    so just but or if as what how why when who can will would should there here up out all more some any one thanks thank ok okay good nice cool great better sure please hi hello hey again now new""".split())
+
+
+def _another_language(text: str) -> bool:
+    letters = [c for c in text if c.isalpha()]
+    if sum(ord(c) > 0x24F for c in letters) > len(letters) / 2:
+        return len(letters) >= 5
+    words = re.findall(r"[^\W\d_]+(?:['’][^\W\d_]+)?", text.lower().replace("’", "'"))
+    return len(words) >= 3 and sum(w in _ENGLISH for w in words) <= 0.2 * len(words)       # "am 7. Januar" has an "am"
+
+
 def _tells(text: str, names: "set[str]") -> bool:
-    """A statement about something that happened, about a day, or about somebody there is a note or a fact on."""
+    """A statement about something that happened, about a day, about somebody there is a note or a fact on, or about
+    themselves and not their work."""
+    text = text.strip()
     words = text.split()
-    if not 2 <= len(words) <= 80 or text.rstrip().endswith("?") or _REQUEST.match(text.strip()):
+    if _SIGNS.search(text) and "?" not in text:
+        return True
+    if not 1 <= len(words) <= 80 or text.endswith(("?", "？", "؟")) or _REQUEST.match(text):
         return False
-    return any(p.search(text) for p in (_HAPPENED, _DATE, _SOON)) or bool(names & {w.lower() for w in _NAME.findall(text)})
+    if len(words) == 1 and not _another_language(text):
+        return text.lower().strip(".!…") in _ONE_WORD
+    if any(p.search(text) for p in (_HAPPENED, _DATE, _SOON)) or names & {w.lower() for w in _NAME.findall(text)}:
+        return True
+    return _WORK.search(text) is None and (len(words) >= 3 and _FIRST.search(text) is not None or _another_language(text))
 
 
 _NAME = re.compile(r"[^\W\d_]{3,}")
@@ -199,8 +226,9 @@ _DAYS = frozenset("jan feb mar apr may jun jul aug sep oct nov dec january febru
 
 
 def _worth_it(rows: "list[dict]", names: "set[str]" = frozenset()) -> bool:
-    mine = [r["text"] or "" for r in rows if r["role"] == "user"]
-    return any(len(t) <= 4_000 and (_LIFE.search(t) and (_FIRST.search(t) or _SOON.search(t) and "?" not in t) or _tells(t, names)) for t in mine)
+    mine = [re.sub(r"https?://\S+", " ", r["text"] or "") for r in rows if r["role"] == "user"]
+    # A long one is a pasted page, or somebody pouring their heart out: the second says "I" and "me" all along.
+    return any((len(t) <= 4_000 or len(_FIRST.findall(t)) >= 0.04 * len(t.split())) and (_LIFE.search(t) and (_FIRST.search(t) or _SOON.search(t) and "?" not in t) or _tells(t, names)) for t in mine)
 
 
 def _when(ms: int) -> str:
@@ -209,11 +237,29 @@ def _when(ms: int) -> str:
     return f"{_nice(day)} {day.year}" + (f", {at:%H:%M} at night" if at.hour < 5 else "")
 
 
+def _gist(text: str, limit: int) -> str:
+    """A long message, no longer than that: how it begins and ends, and the sentences in which something happens."""
+    if len(text) <= limit:
+        return text
+    pieces = re.split(r"(?<=[.!?…।])\s+", text)
+    if max(map(len, pieces)) > 400:                 # written without a full stop
+        pieces = re.findall(r"\S.{0,180}(?=\s|$)", text)
+    says = [2 * len(_HAPPENED.findall(p)) + 2 * len(_DATE.findall(p)) + len(_LIFE.findall(p)) for p in pieces]
+    keep, size = set(), 0
+    for i in [0, len(pieces) - 1, 1, *sorted(range(len(pieces)), key=lambda i: -says[i])]:
+        if 0 <= i < len(pieces) and i not in keep and size + len(pieces[i]) + 3 <= limit:
+            keep.add(i)
+            size += len(pieces[i]) + 3
+    out = [("" if not n or i - 1 in keep else "… ") + pieces[i] for n, i in enumerate(sorted(keep))]
+    return " ".join(out) or text[:limit]
+
+
 def _script(rows: "list[dict]") -> str:
     """The chat for the model: their words whole, the answers cut short, and the newest of it when it is long."""
     lines, last = [], None
     for r in rows:
-        text, limit = " ".join((r["text"] or "").split()), 1_200 if r["role"] == "user" else 160
+        text, limit = " ".join((r["text"] or "").split()), 1_800 if r["role"] == "user" else 160
+        text = _gist(text, limit) if r["role"] == "user" else text
         if (when := _when(r["created_at"]).split(",")[0]) != last:
             lines.append(f"--- {_when(r['created_at'])} ---")
             last = when
@@ -257,12 +303,12 @@ def _dead_wrong(text: str, said: "list[dict]") -> bool:
     return _ONLY_GONE.search(mine) is not None and _DEATH_SAID.search(mine) is None
 
 
-def _vetted(note: object, said: date) -> "dict | None":
+def _vetted(note: object, said: date, known: "set[str]" = frozenset()) -> "dict | None":
     """One line of the model's, if it may be kept."""
     from ..settings import tunables
     if not isinstance(note, dict) or not isinstance(note.get("text"), str):
         return None
-    text = kept_out.without_old_names(" ".join(note["text"].split()))
+    text = kept_out.without_old_names(with_capitals(" ".join(note["text"].split()), known))
     if not 8 <= len(text) <= LONGEST or never_save.reason(text) or directives.is_directive(text):
         return None
     if text.lower().startswith("going through something hard"):
@@ -319,8 +365,10 @@ def _keep_safe(facts: object, conversation_id: str) -> None:
 def _said_so(quote: object, said: "list[dict]") -> bool:
     """Are these the person's own words, in one of their messages? Nothing they have is ended by a model's guess."""
     words = _WORDS.findall(quote.lower()) if isinstance(quote, str) else []
-    theirs = [set(_WORDS.findall((r["text"] or "").lower())) for r in said if r["role"] == "user"]
-    return bool(words) and any(sum(w in have for w in words) >= 0.7 * len(words) for have in theirs)
+    theirs = [r["text"] or "" for r in said if r["role"] == "user"]
+    # Or in a few that belong together: "riya", "she", "left me", "today", sent one after the other.
+    theirs += [" ".join(theirs[i:i + 6]) for i in range(len(theirs)) if sum(map(len, theirs[i:i + 6])) < 300]
+    return bool(words) and any(sum(w in have for w in words) >= 0.7 * len(words) for have in (set(_WORDS.findall(t.lower())) for t in theirs))
 
 
 _WORDS = re.compile(r"[^\W_]+")
@@ -385,7 +433,7 @@ def _put_away_by(memory_id: str) -> "list[dict]":
             and a["detail"].get("new_id") == memory_id and (m := service.get(a["memory_id"])) and not m["deleted_at"]]
 
 
-def _change(changes: "list[dict]", said: "list[dict]", conversation_id: str) -> int:
+def _change(changes: "list[dict]", said: "list[dict]", conversation_id: str, known: "set[str]" = frozenset()) -> int:
     """What the chat shows to be over: the old facts give way to one sentence that is true now. The morning after her dog
     died, "hey" was answered with "Bruno's birthday is today, isn't it?": both stood in memory, and only a note that
     fades knew that he was gone (2026-12-24). On the Memory screen each has an Undo."""
@@ -394,7 +442,7 @@ def _change(changes: "list[dict]", said: "list[dict]", conversation_id: str) -> 
     day, done, sensitive = _day(said[-1]["created_at"]), 0, tunables.get("memory.sensitive")
     for change in changes:
         old = change["facts"][:8]
-        now = right_year(" ".join(change["now"].split()), day)
+        now = with_capitals(right_year(" ".join(change["now"].split()), day), known)
         now = now if sensitive else _without_the_illness(now)
         if not 8 <= len(now) <= LONGEST or not _said_so(change.get("said"), said) or _dead_wrong(now, said):
             continue
@@ -445,7 +493,8 @@ def read(conversation_id: str, *, call=None) -> int:
         names = {f"n{i + 1}": r for i, r in enumerate(have)}
         over: "set[str]" = set()
         facts = _facts(said)
-        if _worth_it(said, _names([r["text"] for r in have] + [m["text"] for m in facts.values()])):
+        known_names = _names([r["text"] for r in have] + [m["text"] for m in facts.values()])
+        if _worth_it(said, known_names):
             if call is None:
                 from ..models import oneshot
                 call = oneshot.for_conversation(conversation_id)
@@ -458,7 +507,7 @@ def read(conversation_id: str, *, call=None) -> int:
             data = getattr(result, "data", None)
             if not isinstance(data, dict):
                 return 0                            # tried again when the chat goes on
-            kept = [n for n in (_vetted(n, day) for n in (data.get("notes") or [])[:PER_CHAT]) if n and not _dead_wrong(n["text"], said)]
+            kept = [n for n in (_vetted(n, day, known_names) for n in (data.get("notes") or [])[:PER_CHAT]) if n and not _dead_wrong(n["text"], said)]
             kept, changes, ended = _checked(kept, data.get("changed"), data.get("over"), said, facts, call)
             over = {r["id"] for r in _pick(data.get("over") or [], names) + _pick([n["replaces"] for n in kept], names)}
             # What memory has for good is no news. But what it took the place of goes: "Back together with Riya" was known,
@@ -466,7 +515,7 @@ def read(conversation_id: str, *, call=None) -> int:
             kept = [n for n in kept if not _known_for_good(n["text"])]
             over |= {r["id"] for r in have if r["text"] == VEILED} if any(n["text"] == VEILED for n in kept) else set()     # said once
             _keep_safe(data.get("safety"), conversation_id)
-            _change(changes, said, conversation_id)
+            _change(changes, said, conversation_id, known_names)
             for m in ended:                         # with nothing in its place. The Memory screen can put it back
                 service.forget(m["id"])
         at = said[-1]["created_at"]
@@ -562,6 +611,13 @@ def settle(conversation_id: str, wait: float = WAIT_S) -> None:
     with _lock:
         while _reading - {conversation_id} and (left := until - time.monotonic()) > 0:
             _lock.wait(left)
+
+
+def copied(conversation_id: str, turns_: int) -> None:
+    """A chat was continued as a new one, with its first turns copied (an older message was edited). They were read in
+    the chat they come from, or will be: read again as news, "my girlfriend riya" from before would undo the break-up."""
+    with db.tx() as c:
+        c.execute("INSERT INTO memory_lately_read VALUES (?, ?) ON CONFLICT(conversation_id) DO UPDATE SET through_seq = excluded.through_seq", (conversation_id, turns_))
 
 
 def catch_up() -> None:

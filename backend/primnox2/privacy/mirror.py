@@ -824,6 +824,7 @@ _DANGLING_PLACEHOLDER_RE = re.compile(r"§[A-Z][A-Z0-9_]*$")
 # can legitimately sit inside a longer run of digits, and rejecting those for
 # not aligning to a word boundary would be a leak.
 _NAME_LABELS = {"FIRSTNAME", "LASTNAME", "MIDDLENAME"}
+NAMES_OF = frozenset(_NAME_LABELS | {"CITY", "STATE"})      # people and places: written with a capital where they are kept
 _PLACE_LABELS = {"CITY", "STATE", "COUNTY", "STREET"}
 
 
