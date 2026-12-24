@@ -21,6 +21,12 @@
   Home, the head of a chat, cards, Code's start, Skills, empty screens, questions and reminders all take it, and the model
   puts the answer itself on a card, large. Drawn by the graphics card once and then still (`app/liquid/`); a computer that
   can't stays flat, and Reduce motion leaves out what moves.
+- **Your week as a wave.** In Poured and Liquid, Calendar opens on the week: higher on fuller days, the drop at rest on today,
+  events standing in it, and one sentence worked out from them. Week or Month, remembered. Search there shows each result by
+  a bead of its own colour, and in every style the arrow keys keep the chosen row in sight.
+- **Smaller things with it.** Styles pressed quickly end on the last one, and another open window follows. A printed chat has
+  its cards as dark words in a box. In Poured and Liquid a command that could delete something is shown whole, and Run is
+  no bolder than the other buttons.
 - **A card is its words wherever a tile can't go.** A saved chat, Copy as Markdown, a search result, a Word document and
   the terminal showed `{"title": "Dentist", "big": …}`. They say "Dentist: Fri 10:00" and the rest (`cardsInWords`,
   `context/cards.py`), and a search for "title" no longer finds every chat with a card in it.

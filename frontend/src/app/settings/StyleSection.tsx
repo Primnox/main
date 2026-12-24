@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Caption1, Text, makeStyles, mergeClasses } from '@fluentui/react-components';
 import { PnxCheck } from '@primnox/ui';
-import { api, errorText } from '../../lib/crs';
-import { APP_STYLES, readStyle, showStyle, STYLE_KEY, StyleContext, useAppStyle, type AppStyle } from '../appStyle';
+import { errorText } from '../../lib/crs';
+import { APP_STYLES, pickStyle, readKept, StyleContext, useAppStyle, type AppStyle } from '../appStyle';
 import { CouldntLoad } from '../CouldntLoad';
 import { ReplyCards } from '../ReplyCards';
 import { useLookStyles } from './CardsSection';
@@ -32,8 +32,8 @@ export function StyleSection() {
   const [failed, setFailed] = useState<string | null>(null);
   const load = useCallback(() => {
     let live = true;
-    api.settings()
-      .then((r) => { if (live) { showStyle(readStyle(r.stored?.[STYLE_KEY])); setRead(true); setUnread(null); } })
+    readKept()
+      .then(() => { if (live) { setRead(true); setUnread(null); } })
       .catch((e) => live && setUnread(errorText(e)));
     return () => { live = false; };
   }, []);
@@ -42,13 +42,10 @@ export function StyleSection() {
   const choose = async (next: AppStyle) => {
     setPresses((n) => n + 1);
     if (next === style) return;
-    showStyle(next);
     setFailed(null);
     try {
-      const r = await api.writeSettings({ [STYLE_KEY]: next });
-      if (r.rejected?.[STYLE_KEY]) throw new Error(r.rejected[STYLE_KEY]);
+      await pickStyle(next);
     } catch (e) {
-      showStyle(style);
       setFailed(`That wasn\u2019t saved. ${errorText(e, 'Try again.')}`);
     }
   };

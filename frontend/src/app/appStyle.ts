@@ -32,12 +32,53 @@ export function showStyle(style: AppStyle) {
   try { localStorage.setItem(HERE, style); } catch { /* until the window closes */ }
   listeners.forEach((f) => f());
 }
+let presses = 0;
+let sending: Promise<void> | null = null;
+let wanted: AppStyle | null = null;
+/** What is kept with the settings, on the screen. An answer asked for before a press is older than the press, and is dropped. */
+export async function readKept() {
+  const at = sending ? -1 : presses;
+  const r = await api.settings();
+  if (at === presses) showStyle(readStyle(r.stored?.[STYLE_KEY]));
+}
+/** Picked: on the screen at once, and kept. One write at a time, and only the last press after it: three sent together
+ * could land in any order, and a slow refusal of the first put the screen back over the third. */
+export function pickStyle(next: AppStyle): Promise<void> {
+  const before = here();
+  presses++;
+  wanted = next;
+  showStyle(next);
+  return (sending ??= keep(before));
+}
+async function keep(kept: AppStyle) {
+  try {
+    while (wanted) {
+      const next = wanted;
+      wanted = null;
+      try {
+        const r = await api.writeSettings({ [STYLE_KEY]: next });
+        if (r.rejected?.[STYLE_KEY]) throw new Error(r.rejected[STYLE_KEY]);
+        kept = next;
+      } catch (e) {
+        if (wanted) continue; // Pressed again since: that one decides.
+        showStyle(kept);
+        throw e;
+      }
+    }
+  } finally { sending = null; }
+}
+// Another window of the app: what is picked there is picked here too. Not while this one is keeping its own.
+if (typeof window !== 'undefined') window.addEventListener('storage', (e) => {
+  if (e.key !== HERE || !e.newValue || sending) return;
+  presses++;
+  showStyle(readStyle(e.newValue));
+});
 const listen = (f: () => void) => {
   listeners.add(f);
   // Once, with the first tile there is: it may have been picked on another screen of the same account.
   if (!asked) {
     asked = true;
-    api.settings().then((r) => showStyle(readStyle(r.stored?.[STYLE_KEY])), () => { asked = false; });
+    readKept().catch(() => { asked = false; });
   }
   return () => void listeners.delete(f);
 };
