@@ -124,4 +124,5 @@ PRIMNOX2_HOME=<empty dir> PYTHONPATH=$PWD venv/Scripts/python.exe ../scripts/dri
 venv/Scripts/python.exe ../scripts/drift_chat_l3/l3.py report
 ```
 
-The report is written to `results/report.md`.
+The report is written to `results/report.md`. The runs it is made from (`results/run-*.jsonl`) stay on your computer; those
+behind the reports here are in the history (`git show 8703989c:scripts/drift_chat_l3/results/run-A.jsonl`).

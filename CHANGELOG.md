@@ -409,7 +409,7 @@ GPT-5.6 Luna and Gemini 4 Hydrogen through OpenRouter.
 
 ### How Primnox talks to a model, brought level with Claude Code (2026-12-21)
 
-Compared line by line with Claude Code (`docs/claude-code-parity.md`), the gaps were underneath the screens:
+Compared line by line with Claude Code, the gaps were underneath the screens:
 
 - **Native tool calls.** A cloud model is now sent the tools in the request on every step and calls them
   in its own format; they were sent only as a retry after a silent reply, and every call was otherwise
@@ -450,7 +450,6 @@ written for a model that can see its slides, and here nothing renders. Decks are
 and the kit lays it out, sizes the type to fit, and says which words are too long. The default look is
 Primnox's own Desk: black slides, solid teal, periwinkle, bone, amber and clay tiles, big bold type. A look the
 user describes becomes its own theme, and Paper, Boardroom, Midnight and Mono are there for something plain.
-Samples are in `docs/deck-kit-samples/`.
 
 The skill now opens with the steps in order: who the deck is for, an outline of one point per slide with
 titles that say the point, a slide type for each, build, check what the kit and the review report, and a
@@ -704,7 +703,7 @@ no summary. The chat's own model writes it now, by the route its replies take (`
 
 ### 102 bugs fixed (2026-12-18, 2026-12-19)
 
-Each is listed in `docs/bug-hunt.md`. The ones you will notice:
+The ones you will notice:
 
 - **The context window follows the model.** A reply on another model is sized for that model's window, and Code's
   context meter changes when you switch models.
@@ -733,7 +732,7 @@ Each is listed in `docs/bug-hunt.md`. The ones you will notice:
 
 ### Code looks like the rest of Primnox (2026-12-18)
 
-A sweep through Code fixed 106 issues, each listed in `docs/code-ui-sweep.md`. The ones you will notice:
+A sweep through Code fixed 106 issues. The ones you will notice:
 
 - **A session opens on its desk colour**, with its name as the cover when the first request is a long brief, and
   that brief formatted and folded instead of raw markdown.

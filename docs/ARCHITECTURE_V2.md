@@ -1,19 +1,20 @@
 # Primnox V2 — Architecture
 
-> Status: proposal. Supersedes the implicit V1 architecture described at the
-> bottom of this document. Written against the codebase as of 2026-08-14
-> (branch `claude/remove-electron`).
+> Written on 2026-08-14, before 2.0 was built, and kept for the reasons behind it: code comments cite it as "ARCH §4.1".
+> What Primnox does today is in [How a reply is made](../documentation/pages/architecture.md). Three things came out
+> differently. Tools are called through the provider's own tool calling where it has one, and §5.3 is the way for the
+> rest. Pictures go to models that can see, and §5.4 is for those that can't. Most of the ambient layer (§6) was V1's and
+> wasn't carried over.
 
 **Companion documents**
 
 | Document | Role |
 |---|---|
 | [CONVERSATION_RUNTIME_SPEC.md](CONVERSATION_RUNTIME_SPEC.md) | **Normative.** The contracts every subsystem implements. Where it and this document disagree, it wins. |
-| [schema/primnox_v2.sql](schema/primnox_v2.sql) | Executable DDL, constraint-tested |
-| [schema/primnox_v2_erd.md](schema/primnox_v2_erd.md) | Entity relationships and delete behaviour |
+| [`schema.sql`](../backend/primnox2/storage/schema.sql) | The tables as they are |
 
-This document is the *rationale*: why the design is shaped this way, and how
-to get there from V1. The spec is the *contract*.
+This document is the *rationale*: why the design is shaped this way. The spec
+is the *contract*.
 
 ---
 
@@ -580,8 +581,7 @@ appdata/vault/            encrypted secrets (unchanged)
 appdata/assets/           content-addressed blobs
 ```
 
-Full DDL: [schema/primnox_v2.sql](schema/primnox_v2.sql). Relationships and
-delete behaviour: [schema/primnox_v2_erd.md](schema/primnox_v2_erd.md).
+Full DDL: [`backend/primnox2/storage/schema.sql`](../backend/primnox2/storage/schema.sql).
 
 The reason is correctness, not tidiness: **a turn status change and its event
 append must be atomic.** Across two SQLite files they cannot be, without
@@ -659,108 +659,3 @@ chat concern and not a brain-internals concern.
 This matters more in V2 than V1, because the Context Bundle now aggregates
 asset text, workspace contents, and retrieved memory — considerably more
 surface than V1's single prompt. One gate, one place, one audit point.
-
----
-
-## 9. Migration
-
-Every stage ships independently and leaves the app working. No big bang.
-
-### Stage 0 — Schema + spec
-Land `primnox.db` alongside the existing databases, with the migration runner
-and the required PRAGMAs. Backfill `chat.db` → `conversations`/`turns`/
-`messages` (each V1 message pair becomes one completed turn). Nothing reads
-from it yet. Adopt CRS/1.0 as the governing contract.
-
-### Stage 1 — Identity (no UX change)
-Add `Turn`, add the event envelope, assign `turn_id` + `sequence` to every
-existing broadcast. Frontend routes by id instead of appending to one global
-buffer. **Deletes:** cross-window token bleed, lost replies, overwritten
-replies.
-
-### Stage 2 — Jobs + cancellation
-Introduce the job table and scheduler. `POST /turns` returns before work
-starts. `DELETE /turns/{id}` works. **Deletes:** the unstoppable Enter-spam
-queue.
-
-### Stage 3 — Per-turn status
-Remove the global `state` scalar. Queue becomes visible. Errors become
-`turn.failed` with a retry affordance. **Deletes:** raw Python exceptions
-rendered as assistant messages.
-
-### Stage 4 — Asset service
-File parsing moves out of the HTTP handler into ingest jobs. Chat receives
-`asset_id` only.
-
-### Stage 5 — Workspaces
-Generated code/docs leave message bodies. Versioned edits.
-
-### Stage 6 — Model Capability Layer
-Formalize the existing ad-hoc probing. Emulated tool calling for local models.
-
-### Stage 7 — Ambient separation + context service
-Ambient gets its own scope. Context assembly leaves the chat path.
-
-Stages 1–3 are where essentially all current user-visible pain lives, and they
-are prerequisites for everything after.
-
-### Module fate
-
-| V1 | V2 |
-|---|---|
-| `core.py` `_process_input_locked` | `chat/turns.py` + `kernel/scheduler.py` |
-| `core.py` background worker | `kernel/scheduler.py` (maintenance jobs) |
-| `core.py` feed/proactive wiring | `ambient/` |
-| `server.py` broadcast | `kernel/events.py` + `gateway/websocket.py` |
-| `server.py` file extraction | `assets/ingest.py` |
-| `brain.py` provider adapters | `models/providers/` |
-| `brain.py` tool loop | `tools/runtime.py` |
-| `brain.py` privacy wrapper | `models/gateway.py` |
-| `brain.py` `_rejects_tools` etc. | `models/capabilities.py` |
-| `skills/skill_router.py` | `kernel/router.py` + `tools/skills/` |
-| `usePrimnox.ts` (37KB, all state) | `stores/` (conversation, turns, ambient) + thin socket client |
-
-`core.py` does not survive as a file. Neither does the single 37KB hook.
-
----
-
-## 10. What V1 got right — keep it
-
-Not everything needs replacing, and the V2 rewrite must not lose:
-
-- **Loopback-only binding** with the WS origin allowlist (`server.py:213`).
-  The cross-site WebSocket hijack guard is subtle and correct.
-- **Privacy Mirror** as a mechanism — scrub at the cloud boundary, rehydrate
-  the stream.
-- **`memory.db` corruption recovery** — restore from vault, else move aside.
-- **Context-overflow handling** — `_drop_oldest_turn` / `_context_too_long`.
-- **The local-provider circuit breaker** and Groq model rotation.
-- **`_explain_api_error`** — mapping provider errors to actionable text. In V2
-  it populates `turn.failed.message` instead of faking an assistant reply.
-- **Tauri's stale-port reclaim** (`backend.rs`) — unglamorous, saves real pain.
-- **Vault + mnemonic backup.**
-
----
-
-## Appendix A — V1 for reference
-
-Two processes: Tauri/WebView2 frontend, FastAPI backend on 127.0.0.1:4009,
-spawned as a child process by `src-tauri/src/backend.rs`.
-
-`POST /message` hands to `BackgroundTasks`, returns `{"status":"ok"}` with no
-id. `core.handle_text_input` takes a per-session mutex held across the entire
-pipeline: reminder intercept → skill routing (blocking model call) → memory
-search → context assembly → `think_stream` → block extraction → persistence.
-Post-exchange memory extraction and auto-titling run in a detached thread —
-three upstream calls per message in total.
-
-`broadcast(type, data)` fans out to every connected socket. ~45 event types.
-`token` carries `{"text"}` only — no session, no message id, no sequence — and
-the client appends to a single global buffer. `state` is a global scalar.
-Errors are broadcast as `message` events from "Primnox".
-
-Storage: `chat.db` (folders/sessions/messages), `memory.db` (memories/notes/
-tasks/events), `settings.json`, `memory.db.vault`, rotating local backups.
-
-The consequences are all one consequence: **the unit of work is a function
-call**, so nothing can be named, cancelled, resumed, or attributed.

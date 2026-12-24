@@ -142,7 +142,10 @@ graphify-out/
 # lives in the contract comment in v2/frontend/index.html, which IS tracked.
 .impeccable/
 
-# Orchestrator run artefacts: worker output awaiting merge review.
+# What a test run against the real app or a real model writes. The reports worth keeping are committed by hand.
+scripts/cua_scenarios/results/
+scripts/drift_chat_l3/results/*.jsonl
+# The tool is gone, its output may still lie in an older checkout.
 scripts/orchestrator/runs/
 
 # Build artefacts. These rules are anchored at the repository root and
