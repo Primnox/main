@@ -1,1 +1,37 @@
 /* Poured and Liquid (settings). Selectors start at html[data-pnx-style] or a class only this screen has; flat is left as it is. */
+
+/* ── Colour: a drop for each (app/settings/ColourDrops.tsx) ─────────────────
+   Five in a row and five under them. All ten names are there to be read, which they couldn't be under ten drops in one
+   row. Every drop has the room the large one needs, so the one that grows moves nothing. */
+.pnx-swatches-room { container: pnx-swatches / inline-size; }
+.pnx-swatches { --room: 148px; --glow: 236px; position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); row-gap: 4px; margin: -20px -24px 0; padding: 40px 24px 20px; }
+.pnx-swatch { position: relative; box-sizing: border-box; min-width: 0; margin: 0; padding: 0 0 10px; display: flex; flex-direction: column; align-items: center; border: 0; border-radius: 24px; background: none; color: var(--colorNeutralForeground2); font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.pnx-swatch:focus-visible { outline: 2px solid var(--colorStrokeFocus2); outline-offset: -2px; }
+.pnx-swatch-room { display: block; width: 100%; height: var(--room); flex: none; }
+.pnx-swatch-name { display: inline-flex; align-items: center; justify-content: center; gap: 5px; height: 26px; font-size: 15px; font-weight: 600; line-height: 26px; letter-spacing: -0.01em; white-space: nowrap; }
+.pnx-swatch:hover { color: var(--colorNeutralForeground1); }
+.pnx-swatch[aria-checked='true'] { color: var(--colorNeutralForeground1); }
+.pnx-swatch[aria-checked='true'] .pnx-swatch-name { font-size: 18px; font-weight: 700; letter-spacing: -0.025em; }
+/* Its light on what is round it, behind the drops. The canvas can't have it: in Liquid whatever is painted there is made of liquid. */
+.pnx-swatch::before { content: ''; position: absolute; z-index: -1; left: 50%; top: calc(var(--room) / 2); width: var(--glow); height: var(--glow); translate: -50% -50%; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--drop) 52%, transparent) 26%, color-mix(in srgb, var(--drop) 20%, transparent) 46%, transparent 70%); opacity: 0; transition: opacity 600ms var(--pnx-ease-out); pointer-events: none; }
+.pnx-swatch[aria-checked='true']::before { opacity: 1; }
+/* Cut soft at the sides, where it would have made the page scroll sideways. */
+.pnx-swatches { overflow: hidden; -webkit-mask: linear-gradient(to right, #0000, #000 24px calc(100% - 24px), #0000), linear-gradient(#0000, #000 20px calc(100% - 20px), #0000); -webkit-mask-composite: source-in; mask: linear-gradient(to right, #0000, #000 24px calc(100% - 24px), #0000), linear-gradient(#0000, #000 20px calc(100% - 20px), #0000); mask-composite: intersect; }
+/* Only so the system's picker opens beside the drop it is for. */
+.pnx-swatch-picker { position: absolute; inset: 0; grid-area: 2 / 5; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; opacity: 0; pointer-events: none; }
+.pnx-swatches-room + .fui-Caption1.fui-Caption1 { font-size: 14px; line-height: 20px; text-align: center; }
+/* On a phone, three, four and three: each sits between two of the row above. */
+@container pnx-swatches (max-width: 559px) {
+  .pnx-swatches { --room: 98px; --glow: 170px; grid-template-columns: repeat(8, minmax(0, 1fr)); margin-inline: -16px; padding-inline: 16px; row-gap: 6px; }
+  .pnx-swatch { grid-column: span 2; }
+  .pnx-swatch:is(:nth-of-type(1), :nth-of-type(8)) { grid-column: 2 / span 2; }
+  .pnx-swatch-picker { grid-area: 3 / 6 / auto / span 2; }
+  .pnx-swatch-name { font-size: 14px; }
+  .pnx-swatch[aria-checked='true'] .pnx-swatch-name { font-size: 16px; gap: 3px; }
+}
+@media (forced-colors: active) {
+  .pnx-swatch::before { display: none; }
+  .pnx-swatch[aria-checked='true'] { outline: 2px solid Highlight; outline-offset: -2px; }
+}
+@media (prefers-reduced-motion: reduce) { .pnx-swatch::before { transition: none; } }
+html[data-pnx-motion='reduced'] .pnx-swatch::before { transition: none; }

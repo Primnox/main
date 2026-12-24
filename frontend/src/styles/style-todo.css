@@ -1,23 +1,23 @@
 /* Poured and Liquid (todo). Selectors start at html[data-pnx-style] or a class only this screen has; flat is left as it is.
-   What is left to do hangs on a thread of liquid (app/todo). A bead is as large as .pnx-bead is here: the drawing asks. */
+   What is left to do hangs on a thread of liquid (app/todo). A bead is as large as .pnx-hung-bead is here: the drawing asks. */
 .pnx-hang { --rail: 64px; position: relative; margin-top: 4px; }
 .pnx-hang-rail { position: absolute; inset-inline-start: 0; width: var(--rail); pointer-events: none; }
 .pnx-hang > ul { margin: 0; padding: 0; list-style: none; }
 .pnx-hung { display: grid; grid-template-rows: 1fr; }
 .pnx-hung-in { min-height: 0; display: flex; align-items: flex-start; gap: 8px; }
 .pnx-hung label { flex: 1; min-width: 0; display: grid; grid-template-columns: var(--rail) minmax(0, 1fr); align-items: start; padding: 11px 0; border-radius: 16px; cursor: pointer; }
-.pnx-bead { position: relative; justify-self: center; display: grid; place-items: center; width: 24px; height: 24px; margin-top: calc((28px * var(--pnx-text, 1) - 24px) / 2); }
-.pnx-bead input { appearance: none; position: absolute; inset: -10px; margin: 0; border-radius: 50%; cursor: pointer; }
-.pnx-hung label:hover .pnx-bead::after { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #3fb8ae; }
+.pnx-hung-bead { position: relative; justify-self: center; display: grid; place-items: center; width: 24px; height: 24px; margin-top: calc((28px * var(--pnx-text, 1) - 24px) / 2); }
+.pnx-hung-bead input { appearance: none; position: absolute; inset: -10px; margin: 0; border-radius: 50%; cursor: pointer; }
+.pnx-hung label:hover .pnx-hung-bead::after { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #3fb8ae; }
 .pnx-hung label:has(input:focus-visible) { outline: 2px solid var(--colorStrokeFocus2); outline-offset: -2px; }
-.pnx-bead input:focus-visible { outline: none; }
-.pnx-bead input { scroll-margin-block: 80px 170px; }
+.pnx-hung-bead input:focus-visible { outline: none; }
+.pnx-hung-bead input { scroll-margin-block: 80px 170px; }
 .pnx-hung-words { margin: 0; color: var(--colorNeutralForeground1); font-size: calc(21px * var(--pnx-text, 1)); line-height: calc(28px * var(--pnx-text, 1)); font-weight: 600; letter-spacing: -0.02em; overflow-wrap: anywhere; }
 .pnx-hang[dir='rtl'] .pnx-hung-words { text-align: right; }
 .pnx-hang[dir='ltr'] .pnx-hung-words { text-align: left; }
 .pnx-hung[data-first] .pnx-hung-words { font-size: calc(28px * var(--pnx-text, 1)); line-height: calc(34px * var(--pnx-text, 1)); font-weight: 700; letter-spacing: -0.035em; }
-.pnx-hung[data-first] .pnx-bead { width: 32px; height: 32px; margin-top: calc((34px * var(--pnx-text, 1) - 32px) / 2); }
-.pnx-hung[data-first] .pnx-bead::before { content: ''; position: absolute; inset: -22px; border-radius: 50%; background: radial-gradient(circle, rgb(63 184 174 / 0.34), rgb(63 184 174 / 0) 68%); pointer-events: none; }
+.pnx-hung[data-first] .pnx-hung-bead { width: 32px; height: 32px; margin-top: calc((34px * var(--pnx-text, 1) - 32px) / 2); }
+.pnx-hung[data-first] .pnx-hung-bead::before { content: ''; position: absolute; inset: -22px; border-radius: 50%; background: radial-gradient(circle, rgb(63 184 174 / 0.34), rgb(63 184 174 / 0) 68%); pointer-events: none; }
 .pnx-hung[data-gone] .pnx-hung-words { color: var(--colorNeutralForeground3); text-decoration: line-through; }
 .pnx-hung[data-closing] { grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 260ms var(--pnx-ease-out), opacity 180ms; }
 .pnx-hung[data-closing] .pnx-hung-in { overflow: hidden; }
@@ -50,12 +50,12 @@
   .pnx-hung-acts { padding: 0 0 8px var(--rail); }
   .pnx-hang[dir='rtl'] .pnx-hung-acts { padding: 0 var(--rail) 8px 0; }
   .pnx-hung[data-first] .pnx-hung-words { font-size: calc(24px * var(--pnx-text, 1)); line-height: calc(30px * var(--pnx-text, 1)); }
-  .pnx-hung[data-first] .pnx-bead { margin-top: calc((30px * var(--pnx-text, 1) - 32px) / 2); }
+  .pnx-hung[data-first] .pnx-hung-bead { margin-top: calc((30px * var(--pnx-text, 1) - 32px) / 2); }
   .pnx-pool-words { padding-inline-end: 16px; }
 }
 @media (prefers-reduced-motion: reduce) { .pnx-hung[data-closing], .pnx-hung-acts { transition: none; } }
 @media (forced-colors: active) {
   .pnx-hang-rail, .pnx-pool canvas { display: none; }
-  .pnx-bead input { appearance: auto; inset: 0; }
+  .pnx-hung-bead input { appearance: auto; inset: 0; }
   .pnx-pool-words { padding-top: 18px; border: 2px solid CanvasText; border-radius: 24px; background: Canvas; }
 }

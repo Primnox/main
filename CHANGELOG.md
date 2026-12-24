@@ -30,6 +30,8 @@
 - **To do, on a thread.** In Poured and Liquid each thing left to do is a bead. Tick it and it lets go and runs down into a
   pool that stands higher the more you finished this week; Undo brings it back. It shows at once, and comes back up and says
   why if it can't be saved.
+- **Colours as drops.** In Poured and Liquid, Settings › Appearance › Colour is ten drops; the one you press grows, and the
+  app takes its colour.
 - **Every part of the Library in a narrow window.** Calendar, To do and Lessons were off the side of a phone or a narrow
   window, and the row didn't scroll. It does, in every style, and so do Memory's tabs.
 - **Tiles that went blank.** A tile that went out of sight and came back quickly could stay empty, and all of them were lost

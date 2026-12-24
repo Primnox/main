@@ -37,7 +37,7 @@ const Row = memo(function Row({ t, state, first, back, closing, tick, openChat }
     <li className="pnx-hung" data-first={first || undefined} data-gone={gone ? state : undefined} data-back={back || undefined} data-closing={closing || undefined}>
       <div className="pnx-hung-in">
         <label>
-          <span className="pnx-bead" data-bead={t.id}>
+          <span className="pnx-hung-bead" data-bead={t.id}>
             <input
               ref={box}
               type="checkbox"
@@ -245,7 +245,7 @@ export function ThreadList({ all, setAll, stamp, onOpenChat, settled, onLeft }: 
         </ul>
         {never && (
           <div className="pnx-hung pnx-hung-none" data-first role="status">
-            <span className="pnx-bead" data-bead={0} />
+            <span className="pnx-hung-bead" data-bead={0} />
             <div>
               <p className="pnx-hung-words">Nothing to do</p>
               <p className="pnx-hung-more">Add something above, or say it in a chat: “Put calling the bank on my to-do list.”</p>
