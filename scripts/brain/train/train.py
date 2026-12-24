@@ -56,19 +56,31 @@ def batches(lessons: "list[tuple[list[int], list[int]]]", room: int, r: random.R
     return out
 
 
+def _marked(head, cap: "float | None", hidden: torch.Tensor, wanted: torch.Tensor) -> torch.Tensor:
+    logits = head(hidden).float()
+    if cap:                                     # Gemma keeps its scores within these bounds
+        logits = torch.tanh(logits / cap) * cap
+    return torch.nn.functional.cross_entropy(logits, wanted, reduction="sum")
+
+
 def loss_of(model, group: "list[tuple[list[int], list[int]]]", pad: int, device) -> "tuple[torch.Tensor, int]":
-    """The marks on the answers. Filled up on the left, so that all answers end at the same place and only the last few
-    places are worked out in full: with 262,144 words to choose from, that is what takes the memory."""
-    width, most = max(len(q) + len(a) for q, a in group), max(len(a) for _, a in group)
-    ids = torch.full((len(group), width), pad)
-    seen, wanted = torch.zeros((len(group), width), dtype=torch.long), torch.full((len(group), most), -100)
+    """The marks on the answers. The scores over all 262,144 words are worked out only where an answer stands, 256 places at
+    a time: for whole lessons at once they would take more memory than the model."""
+    from torch.utils.checkpoint import checkpoint
+    width = max(len(q) + len(a) for q, a in group)
+    ids, seen = torch.full((len(group), width), pad), torch.zeros((len(group), width), dtype=torch.long)
+    rows, places, wanted = [], [], []
     for i, (q, a) in enumerate(group):
-        both = torch.tensor(q + a)
-        ids[i, -len(both):], seen[i, -len(both):], wanted[i, -len(a):] = both, 1, torch.tensor(a)
-    out = model(input_ids=ids.to(device), attention_mask=seen.to(device), logits_to_keep=most + 1, use_cache=False)
-    logits, wanted = out.logits[:, :-1].float(), wanted.to(device)
-    total = torch.nn.functional.cross_entropy(logits.reshape(-1, logits.shape[-1]), wanted.reshape(-1), ignore_index=-100, reduction="sum")
-    return total, int((wanted != -100).sum())
+        ids[i, :len(q) + len(a)], seen[i, :len(q) + len(a)] = torch.tensor(q + a), 1
+        rows += [i] * len(a)
+        places += range(len(q) - 1, len(q) + len(a) - 1)        # each word is foretold by the place before it
+        wanted += a
+    whole = model.get_base_model() if hasattr(model, "get_base_model") else model
+    hidden = whole.model(input_ids=ids.to(device), attention_mask=seen.to(device), use_cache=False).last_hidden_state
+    hidden, wanted = hidden[torch.tensor(rows, device=device), torch.tensor(places, device=device)], torch.tensor(wanted, device=device)
+    cap = getattr(whole.config.get_text_config(), "final_logit_softcapping", None)
+    total = sum(checkpoint(_marked, whole.lm_head, cap, h, w, use_reentrant=False) for h, w in zip(hidden.split(256), wanted.split(256)))
+    return total, len(wanted)
 
 
 def load(base: str, tiny: bool):
@@ -81,7 +93,7 @@ def load(base: str, tiny: bool):
         t = whole["text_config"]
         t.update(num_hidden_layers=4, hidden_size=64, intermediate_size=128, num_attention_heads=2, head_dim=32)
         if whole["model_type"].startswith("gemma"):
-            t.update(layer_types=["sliding_attention", "full_attention"] * 2, num_kv_shared_layers=2, hidden_size_per_layer_input=8, global_head_dim=32)
+            t.update(layer_types=["sliding_attention", "full_attention"] * 2, num_kv_shared_layers=2, hidden_size_per_layer_input=8, global_head_dim=64)
             whole.update(vision_config=None, audio_config=None)
         else:
             t.update(layer_types=t["layer_types"][:4], num_key_value_heads=1, linear_num_key_heads=2, linear_num_value_heads=2, linear_key_head_dim=32, linear_value_head_dim=32)
@@ -90,8 +102,11 @@ def load(base: str, tiny: bool):
         small = tempfile.mkdtemp()
         (Path(small) / "config.json").write_text(json.dumps(whole), encoding="utf-8")
         torch.manual_seed(0)
-        return tok, AutoModelForImageTextToText.from_config(AutoConfig.from_pretrained(small))
-    return tok, AutoModelForImageTextToText.from_pretrained(base, dtype=torch.bfloat16, device_map="cuda", attn_implementation="sdpa")
+        return tok, AutoModelForImageTextToText.from_config(AutoConfig.from_pretrained(small)), whole
+    from huggingface_hub import hf_hub_download
+    with open(Path(base) / "config.json" if Path(base).is_dir() else hf_hub_download(base, "config.json"), encoding="utf-8") as f:
+        whole = json.load(f)
+    return tok, AutoModelForImageTextToText.from_pretrained(base, dtype=torch.bfloat16, device_map="cuda", attn_implementation="sdpa"), whole
 
 
 def main() -> None:
@@ -110,7 +125,7 @@ def main() -> None:
     a = ap.parse_args()
     from peft import LoraConfig, get_peft_model
     r, device = random.Random(0), "cpu" if a.tiny else "cuda"
-    tok, model = load(a.base, a.tiny)
+    tok, model, described = load(a.base, a.tiny)
     parts = sorted({n.split(".")[-1] for n, m in model.named_modules() if isinstance(m, torch.nn.Linear) and "language_model" in n and not re.search(r"lm_head|embed|per_layer|altup|laurel|router", n)})
     where = "|".join(map(re.escape, parts))
     model = get_peft_model(model, LoraConfig(r=a.rank, lora_alpha=a.rank, lora_dropout=0.0, target_modules=rf".*language_model.*\.(?:{where})(?<!per_layer_gate)$"))
@@ -166,6 +181,9 @@ def main() -> None:
     whole = model.merge_and_unload()
     whole.save_pretrained(out / "whole", max_shard_size="4GB")
     tok.save_pretrained(out / "whole")
+    # The build hasn't changed, so it is described as its makers did: transformers 5.27 writes Gemma 4 down layer by layer,
+    # and the server that holds the exam brings an older one.
+    (out / "whole" / "config.json").write_text(json.dumps(described, indent=1), encoding="utf-8")
     print("saved", flush=True)
 
 

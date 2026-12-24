@@ -87,7 +87,7 @@ def _person(r: random.Random, kind: str, taken: set) -> dict:
 
 def _fill(text: str, c: dict) -> str:
     """The slots, but for {who}: whether there is a name to say is known only when all the rest is written."""
-    return re.sub(r"\{(\w+)\}", lambda m: str(c[m[1]]) if m[1] not in ("who", "Who") else m[0], text)
+    return re.sub(r"\{([A-Za-z]\w*)\}", lambda m: str(c[m[1]]) if m[1] not in ("who", "Who") else m[0], text)
 
 
 def slots(r: random.Random, s: Scene) -> dict:

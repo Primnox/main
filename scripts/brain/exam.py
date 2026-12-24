@@ -1,6 +1,10 @@
 """The exam: how well a model does the jobs Primnox gives it, in Primnox's own code.
 
-  python scripts/brain/exam.py --url http://127.0.0.1:11434 --model gemma4:e2b [--only name,name] [--workers 1] [--out scores.json]
+  python scripts/brain/exam.py --url http://127.0.0.1:11434 --model gemma4:e2b [--subject reads] [--only name,name] [--workers 1] [--out scores.json]
+
+moves   what it does first with a message (`exam/moves.json`, 79 messages): saves it, looks it up, works it out, or just
+        answers, and what it says once a tool has done its work. Asked twice, with the short instructions a small window
+        gets and with the full ones.
 
 reads   a chat is read for memory (memory/lately.py): `exam/reads.json`, 138 chats written by hand for the two rounds of
         edge cases of December 2026. Each says what must be known afterwards and what must never be.
@@ -18,17 +22,19 @@ import re
 import sys
 import tempfile
 import time
+import urllib.error
+import urllib.request
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from datetime import datetime
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parents[1] / "backend"))
+sys.path[:0] = [str(HERE), str(HERE.parents[1] / "backend")]
 DAY = datetime(2026, 12, 24)                    # the chats speak of "tomorrow" and "on Monday"
 
 
-def cases() -> "list[dict]":
-    return json.loads((HERE / "exam" / "reads.json").read_text(encoding="utf-8"))
+def cases(subject: str = "reads") -> "list[dict]":
+    return json.loads((HERE / "exam" / f"{subject}.json").read_text(encoding="utf-8"))
 
 
 def _judge(case: dict, lines: "list[str]", days: "list[str | None]") -> "list[str]":
@@ -134,29 +140,86 @@ def sit(case: dict, url: str, model: str) -> dict:
     return out
 
 
+def _say(url: str, model: str, messages: "list[dict]") -> str:
+    """One answer, thinking off: from Ollama, or a server that speaks like OpenAI's."""
+    root = url.rstrip("/").removesuffix("/v1")
+    ways = ((f"{root}/api/chat", {"model": model, "messages": messages, "stream": False, "think": False, "options": {"temperature": 0, "num_predict": 500, "num_ctx": 32_768}}),
+            (f"{root}/v1/chat/completions", {"model": model, "messages": messages, "stream": False, "temperature": 0, "max_tokens": 500, "chat_template_kwargs": {"enable_thinking": False}}))
+    for at, body in ways:
+        req = urllib.request.Request(at, data=json.dumps(body).encode(), headers={"content-type": "application/json"})
+        try:
+            with urllib.request.urlopen(req, timeout=900) as r:
+                got = json.load(r)
+            return (got.get("message") or got["choices"][0]["message"])["content"] or ""
+        except urllib.error.HTTPError as e:
+            if e.code != 404 or at == ways[-1][0]:
+                raise
+    return ""
+
+
+def move(case: dict, url: str, model: str, window: int) -> dict:
+    """What it does with one message."""
+    logging.disable(logging.CRITICAL)
+    import asking
+    asking.home()
+    messages = asking.for_chat(case.get("known") or [], case["said"], window, bool(case.get("incognito")))
+    if did := case.get("did"):
+        messages = asking.after(messages, did, case["said"][-1])
+    started, wrong = time.monotonic(), []
+    try:
+        reply = _say(url, model, messages)
+    except (OSError, KeyError, ValueError) as e:
+        return {"name": case["name"], "window": window, "seconds": 0.0, "reply": "", "app": [f"no answer: {e}"], "alone": [f"no answer: {e}"], "errors": [f"didn't answer: {e}"]}
+    did_, args = asking.first_move(reply)
+    if did_ not in case["want"].split("|"):
+        wrong.append(f"{did_}, not {case['want']}")
+    elif did_ != "answer":
+        if "malformed" in args or case.get("args") and not re.search(case["args"], json.dumps(args, ensure_ascii=False)):
+            wrong.append(f"calls it with {json.dumps(args, ensure_ascii=False)[:120]}")
+    else:
+        if case.get("must") and not re.search(case["must"], reply):
+            wrong.append(f"lacks {case['must']}")
+        if case.get("never") and (said := re.search(case["never"], reply)):
+            wrong.append(f"says {said.group(0)!r}")
+        if case.get("words") and len(reply.split()) > case["words"]:
+            wrong.append(f"{len(reply.split())} words, not {case['words']}")
+    return {"name": case["name"], "window": window, "seconds": round(time.monotonic() - started, 1), "reply": reply, "app": wrong, "alone": wrong, "errors": []}
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--url", default="http://127.0.0.1:11434")
     ap.add_argument("--model", default="gemma4:e2b")
+    ap.add_argument("--subject", choices=["reads", "moves", "all"], default="all")
+    ap.add_argument("--window", type=int, default=0, help="moves: only with this much room")
     ap.add_argument("--only", default="")
     ap.add_argument("--workers", type=int, default=1)
     ap.add_argument("--out", default="")
     a = ap.parse_args()
     only = set(filter(None, a.only.split(",")))
-    todo = [c for c in cases() if not only or c["name"] in only]
+    from asking import FULL, SMALL
+    todo = [(sit, (c, a.url, a.model)) for c in cases("reads") if a.subject != "moves" and (not only or c["name"] in only)]
+    todo += [(move, (c, a.url, a.model, w)) for w in ([a.window] if a.window else [SMALL, FULL]) for c in cases("moves") if a.subject != "reads" and (not only or c["name"] in only)]
     done, started = [], time.monotonic()
     with ProcessPoolExecutor(a.workers, max_tasks_per_child=1) as pool:
-        for f in as_completed([pool.submit(sit, c, a.url, a.model) for c in todo]):
+        for f in as_completed([pool.submit(how, *what) for how, what in todo]):
             r = f.result()
             done.append(r)
-            print("ok " if not r["app"] else "BAD", "alone" if r["alone"] == [] else "-----" if r["alone"] is None else "ALONE", f"{r['seconds']:6.1f}s", r["name"], *r["app"], flush=True)
+            mark = "" if r.get("window") else " alone" if r["alone"] == [] else " -----" if r["alone"] is None else " ALONE"
+            print("ok " if not r["app"] else "BAD", f"{r['seconds']:6.1f}s{mark}", r["name"], r.get("window") or "", *r["app"], flush=True)
             if a.out:
                 Path(a.out).write_text(json.dumps(done, ensure_ascii=False, indent=1), encoding="utf-8")
             if len(done) >= 3 and all("didn't answer" in str(d["errors"]) for d in done[-3:]):
                 pool.shutdown(cancel_futures=True)
                 sys.exit(f"{a.url} has stopped answering. {len(done) - 3} chats were read, and no mark is given.")
+    moves, done = [r for r in done if r.get("window")], [r for r in done if not r.get("window")]
+    for w in sorted({r["window"] for r in moves}):
+        of = [r for r in moves if r["window"] == w]
+        print(f"moves, with {'short' if w == SMALL else 'full'} instructions: {sum(not r['app'] for r in of)} of {len(of)} right")
+    if not done:
+        return
     asked = [r for r in done if r["alone"] is not None]
-    print(f"in the app {sum(not r['app'] for r in done)} of {len(done)} right; the model alone {sum(not r['alone'] for r in asked)} of {len(asked)}; "
+    print(f"reads: in the app {sum(not r['app'] for r in done)} of {len(done)} right; the model alone {sum(not r['alone'] for r in asked)} of {len(asked)}; "
           f"{round(time.monotonic() - started)} s")
 
 
