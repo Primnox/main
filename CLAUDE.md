@@ -84,8 +84,16 @@ install folders, `C:\` paths or `bubblewrap`. Anything else failing is real.
   click change it, and one chat never settles anything. Nothing from incognito or with memory off. "Forget X" and "don't save this"
   hold for old chats too, and "never mention X" by code, not by asking the model (`memory/kept_out.py`). A lasting fact ends only
   on the person's own quoted words, after a second look, with an Undo (`lately._checked`, `_change`); that somebody died is
-  never read out of "gone" or "left". Somebody who sounds as if they don't want to go on gets no style notes at all
+  never read out of "gone" or "left". No model's reading of a chat counts on its word alone: `memory/grounded.py` holds it against
+  the person's own words (a small local model needs that most), and `tests/test_memory_reads.py` replays 79 good answers that have
+  to come through unchanged. Somebody who sounds as if they don't want to go on gets no style notes at all
   (`cognition/moment.py` `low`).
+- **Nobody takes another's place** (`cognition/side_by_side.py`): a second daughter, friend or allergy retires none that is known,
+  whoever judges it, and a word with two meanings (Ruby, Swift) is a tool only where one uses a tool.
+- **What is off stays off, what is local stays local**: a chat with memory off is never found or read, also as a copy, moved, or left
+  over from a project; a chat held with a model on this PC is not read by a hosted one later (`oneshot.stays_here`). "Never mention X"
+  takes an order for good (`memory/leave_alone.py`) and is listed on the Memory screen.
+- **A person's message goes first** on a local model: background work passes `background=True` and gives way (`models/oneshot.py`).
 - **A chat's own words** (`chat/told.py`): whoever reads a chat (the prompt, `context/compaction.py`, memory, search) reads the
   answers given on question cards and the notes sent meanwhile too, through `told.TEXT` or `told.in_chat`, never bare `messages.text`.
 - **Permissions**: tools marked `always_ask` (control a window, launch an app, run a Code
