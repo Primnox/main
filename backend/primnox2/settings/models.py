@@ -332,28 +332,30 @@ def _migrate_catalogue(saved: list[dict]) -> list[dict]:
     if _read(MIGRATION_KEY, False):
         return saved
 
-    active = active_name()
-    kept, dropped = [], []
-    for row in saved:
-        name = row.get("name", "")
-        if name in RETIRED_SEEDS and name != active and not has_key(name):
-            dropped.append(name)
-            continue
-        kept.append(row)
+    # The keychain is asked first, which can take a while. Then, with the list as it is by now: a provider added
+    # in the meantime was written over (2026-12-24).
+    keyless = {row.get("name", "") for row in saved if row.get("name") in RETIRED_SEEDS and not has_key(row["name"])}
+    with _one_at_a_time:
+        saved = _read(PROFILES_KEY, saved)
+        if _read(MIGRATION_KEY, False):
+            return saved
+        active = active_name()
+        dropped = [row["name"] for row in saved if row.get("name") in keyless and row["name"] != active]
+        kept = [row for row in saved if row.get("name") not in dropped]
 
-    have = {r.get("name") for r in kept}
-    added = [entry for entry in _seed()
-             if entry["name"] in NEW_SEEDS and entry["name"] not in have]
-    kept.extend(added)
+        have = {r.get("name") for r in kept}
+        added = [entry for entry in _seed()
+                 if entry["name"] in NEW_SEEDS and entry["name"] not in have]
+        kept.extend(added)
 
-    if dropped or added:
-        import logging
-        logging.getLogger("primnox2.routing").info(
-            "catalogue migration: removed %s, added %s",
-            ", ".join(dropped) or "nothing", ", ".join(a["name"] for a in added) or "nothing")
-        _write(PROFILES_KEY, kept)
-    _write(MIGRATION_KEY, True)
-    return kept
+        if dropped or added:
+            import logging
+            logging.getLogger("primnox2.routing").info(
+                "catalogue migration: removed %s, added %s",
+                ", ".join(dropped) or "nothing", ", ".join(a["name"] for a in added) or "nothing")
+            _write(PROFILES_KEY, kept)
+        _write(MIGRATION_KEY, True)
+        return kept
 
 
 def profiles() -> list[dict]:
@@ -371,17 +373,22 @@ def profiles() -> list[dict]:
             if row.get("kind") == "ollama":
                 row["models"] = installed
                 row["model"] = installed[0]
-    _write(PROFILES_KEY, saved)
+    with _one_at_a_time:
+        # Asking Ollama took seconds, and somebody else may have made the list by now, or added to it: whoever set up
+        # their provider in the first moments found it gone (2026-12-24).
+        if (meanwhile := _read(PROFILES_KEY, None)) is not None:
+            return _migrate_catalogue(meanwhile)
+        _write(PROFILES_KEY, saved)
 
-    # A first run lands on the gateway rather than on the echo provider. The
-    # seeding used to leave nothing active, so a fresh install answered every
-    # message with "point Settings at a real provider" while a perfectly good
-    # route sat configured beside it.
-    if _read(ACTIVE_KEY, None) is None:
-        primary = next((row for row in saved if row["name"] == primary_name()), None)
-        if primary is not None:
-            _write(ACTIVE_KEY, primary["name"])
-    return saved
+        # A first run lands on the gateway rather than on the echo provider. The
+        # seeding used to leave nothing active, so a fresh install answered every
+        # message with "point Settings at a real provider" while a perfectly good
+        # route sat configured beside it.
+        if _read(ACTIVE_KEY, None) is None:
+            primary = next((row for row in saved if row["name"] == primary_name()), None)
+            if primary is not None:
+                _write(ACTIVE_KEY, primary["name"])
+        return saved
 
 
 def active_name() -> str | None:

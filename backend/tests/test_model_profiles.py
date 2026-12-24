@@ -459,3 +459,50 @@ def test_the_address_in_settings_leaves_the_key_behind_too(client, tmp_path, mon
     assert env.read_text().split() == ["OTHER=1"]       # or the next start would pair the two
     r = client.patch("/settings", json={"settings": {"provider.base_url": "https://new.example.test/v1"}, "api_key": "sk-new"})
     assert r.json()["api_key_present"] and os.environ["PRIMNOX_API_KEY"] == "sk-new"
+
+
+# ── the first minute ─────────────────────────────────────────────────────────
+def _meanwhile(monkeypatch, where, work):
+    """`models.profiles()` on another thread, held up at `where` while `work` is done here."""
+    import threading
+    there, go, real, first = threading.Event(), threading.Event(), getattr(models, where), []
+
+    def slow(*a, **k):
+        if threading.current_thread().name == "first-look" and not first:
+            first.append(1)
+            there.set()
+            go.wait(20)
+        return real(*a, **k)
+    monkeypatch.setattr(models, where, slow)
+    thread = threading.Thread(target=models.profiles, name="first-look", daemon=True)
+    thread.start()
+    assert there.wait(20)
+    helper = threading.Thread(target=work, daemon=True)
+    helper.start()
+    helper.join(1.5)                # done at once, or waiting for its turn
+    go.set()
+    thread.join(20)
+    helper.join(20)
+    return [p["name"] for p in models.profiles()]
+
+
+def test_a_provider_added_while_the_first_list_is_made_stays(monkeypatch):
+    """The first list is written after Ollama was asked, which takes seconds where it isn't there. Whoever added theirs in the
+    meantime found it gone (2026-12-24)."""
+    names = _meanwhile(monkeypatch, "ollama_status", lambda: models.save({"name": "Temp", "base_url": "https://mine.test", "api_type": "openai", "model": "m"}))
+    assert "Temp" in names and "Ollama" in " ".join(names)
+
+
+def test_nor_is_one_lost_to_the_new_catalogue(monkeypatch):
+    """The list of an older Primnox is brought in line once, and a key is looked up for each."""
+    models._write(models.PROFILES_KEY, [{"name": "Groq", "base_url": "https://groq.test", "api_type": "openai", "model": "x", "models": []}])
+    names = _meanwhile(monkeypatch, "has_key", lambda: models.save({"name": "Temp", "base_url": "https://mine.test", "api_type": "openai", "model": "m"}))
+    assert "Temp" in names
+
+
+def test_one_chosen_meanwhile_stays_chosen(monkeypatch):
+    def mine():
+        models.save({"name": "Temp", "base_url": "https://mine.test", "api_type": "openai", "model": "m"})
+        models.activate("Temp")
+    _meanwhile(monkeypatch, "ollama_status", mine)
+    assert models.active_name() == "Temp"

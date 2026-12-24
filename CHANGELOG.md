@@ -39,6 +39,8 @@
   what your message is about now, and can look up the rest when you ask.
 - **What you forget is erased.** It was only marked: its words stayed in the database and in every backup for good, and there
   was no list of it to put anything back from. Now Memory lists it for 30 days, with a way back and one to erase it at once.
+- **A provider added in the first moments stays.** The very first list of providers is made after asking for Ollama, which takes
+  seconds, and was then written over one that somebody had just set up.
 - **Somebody else at your keyboard is a guest.** "Hi, this is his sister, using his laptop": what she writes isn't learned as
   yours, and nothing Primnox remembers about you is in what answers her, until you're back or another chat is opened.
 - **A page or a file can't write into your memory.** What stands only in somebody's CV, an e-mail or on a web page, and not in
