@@ -348,3 +348,13 @@ def test_a_drive_file_is_read_and_not_saved_or_said_to_need_saving(incognito, mo
         assert (SECRET in said["output"]) == (name == "letter.pdf")
         assert "keeps no files" in said["output"]
     assert _on_disk(SECRET) == []
+
+
+def test_the_old_file_goes_even_when_memory_cannot_be_looked_over(old_file, monkeypatch):
+    from primnox2 import app
+    from primnox2.memory import service as memory
+    at, c = old_file
+    c.close()
+    monkeypatch.setattr(memory, "backfill_topics", lambda: 1 / 0)
+    app._bring_back_memories()
+    assert not at.exists()

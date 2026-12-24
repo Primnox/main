@@ -204,13 +204,13 @@ _push_sub_id: int | None = None
 
 def _bring_back_memories() -> None:
     from .memory import service as memory_service
+    from .tools import results
+    results.erase_old_file()                            # what tools read, from before it was kept in memory only
     try:
+        assets.drop_left_scratch()                      # and the long results of chats that are gone
         memory_service.backfill_topics()                # the words a topic goes by change; not at the first thing remembered
         from .memory import erasing
         erasing.clear_out()                             # what was forgotten a month ago
-        from .tools import results
-        results.erase_old_file()                        # what tools read, from before it was kept in memory only
-        assets.drop_left_scratch()                      # and the long results of chats that are gone
         if settings_service.all_settings().get("memory.brought_back"):
             return
         back = memory_service.bring_back()
