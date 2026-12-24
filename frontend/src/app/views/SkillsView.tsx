@@ -9,6 +9,7 @@ import { CouldntLoad } from '../CouldntLoad';
 import { Dialog } from '../Dialog';
 import { COLOURS, INK } from '../desk/colours';
 import { DeskArt } from '../desk/DeskArt';
+import { seedOf, TileSkin } from '../liquid/Skin';
 import { MarkdownMessage } from '../MarkdownMessage';
 import { Page, PageHeader } from '../PageChrome';
 import { SkillsSection } from '../settings/SkillsSection';
@@ -172,6 +173,7 @@ export function SkillsView({ onTry }: { /** Puts a message in a new chat's box, 
           {list.map((s, i) => (
             <li key={s.name}>
               <button type="button" className="pnx-tile pnx-skill" data-off={!s.on || undefined} style={s.on ? { backgroundColor: hue(s), color: INK } : undefined} onClick={() => void show(s.name)}>
+                {s.on && <TileSkin colour={hue(s)} seed={seedOf(s.name)} stirs />}
                 {s.on && <DeskArt seed={s.name} drawn={i} />}
                 <span className="pnx-tile-title">{s.title}</span>
                 <span className="pnx-skill-about">{s.on ? s.description : 'Off'}</span>
@@ -198,6 +200,7 @@ export function SkillsView({ onTry }: { /** Puts a message in a new chat's box, 
       {open ? (
         <section className="pnx-draft" aria-label={open.name ? 'Change a skill' : 'Your new skill'}>
           <div className="pnx-draft-head" style={{ backgroundColor: TEAL, color: INK }}>
+            <TileSkin colour={TEAL} seed={4} />
             <DeskArt seed={open.name ?? open.draft.title} drawn={0} />
             <input className="pnx-draft-title" value={open.draft.title} maxLength={60} aria-label="Skill name" onChange={(e) => set({ title: e.target.value })} />
             <input className="pnx-draft-about" value={open.draft.description} maxLength={160} aria-label="What it does" onChange={(e) => set({ description: e.target.value })} />
@@ -249,6 +252,7 @@ export function SkillsView({ onTry }: { /** Puts a message in a new chat's box, 
             void design(ask);
           }}
         >
+          <TileSkin colour={PERI} seed={6} />
           <DeskArt key={busy ? 'busy' : 'still'} seed="new-skill" drawn={1} />
           <label className="pnx-skill-q" htmlFor="skill-ask">What should Primnox get good at?</label>
           <textarea

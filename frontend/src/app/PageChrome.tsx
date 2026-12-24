@@ -11,6 +11,7 @@ import { Body1, Caption1, Subtitle1, Title2, makeStyles, mergeClasses, tokens } 
  *
  * Built from Fluent tokens only; nothing here sets a colour of its own. */
 import { INK } from './desk/colours';
+import { TileSkin } from './liquid/Skin';
 import { Scene, sceneColour, type SceneName } from './desk/Scene';
 
 const useStyles = makeStyles({
@@ -135,6 +136,7 @@ export function EmptyState({
   if (scene) {
     return (
       <div className="pnx-empty" data-compact={compact || undefined} style={{ backgroundColor: sceneColour(scene), color: INK, '--pnx-thing': sceneColour(scene) } as CSSProperties} role="status">
+        <TileSkin colour={sceneColour(scene)} seed={3} />
         <div className="pnx-empty-words">
           <p className="pnx-empty-title">{title}</p>
           {children && <p className="pnx-empty-body">{children}</p>}

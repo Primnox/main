@@ -698,9 +698,9 @@ main h1:is(.fui-Title1, .fui-Title2, .fui-Title3) { font-size: 40px; line-height
 /* Fainter still behind a table. */
 .pnx-card[data-busy] { --quiet: 0.55; }
 
-/* Three side by side have no room for a drawing beside a button: it goes above it. */
+/* Three side by side have no room for a drawing beside a button: it gets a row of its own above it. */
 @container pnx-cards (min-width: 461px) {
-  .pnx-cards:has(> :nth-child(3)) > .pnx-card[data-art]:has(.pnx-card-do):not([data-theme='poster']) { min-height: 290px; }
+  .pnx-cards:has(> :nth-child(3)) > .pnx-card[data-art]:has(.pnx-card-do):not([data-theme='poster']) .pnx-card-do { padding-top: 96px; }
   .pnx-cards:has(> :nth-child(3)) > .pnx-card[data-art]:has(.pnx-card-do):not([data-theme='poster']) .pnx-card-art { bottom: 72px; height: 84px; }
 }
 
@@ -721,6 +721,45 @@ main h1:is(.fui-Title1, .fui-Title2, .fui-Title3) { font-size: 40px; line-height
 .pnx-card-ghost.pnx-card-ghost[data-way] { background: var(--pnx-desk) !important; animation: pnx-ghost 1.4s ease-in-out infinite; }
 /* The words come up where it has got to (app/liquid says how far): by the clock they were there before it, in the dark. */
 .pnx-card[data-pouring] > :is(.pnx-card-words, .pnx-card-art, .pnx-card-stamp, .pnx-card-pattern) { filter: opacity(clamp(0, (var(--pour, 0) - 0.8) * 5.5, 1)); }
+/* Every other thing that is one colour (app/liquid/Skin.tsx, TileSkin): Home's tiles, the head of a chat or of a window,
+   an empty screen, a question. The picture is inside it, so the tile keeps its place and its size. */
+:is(.pnx-tile, .pnx-cover, .pnx-empty, .pnx-draft-head, .pnx-skill-ask, .pnx-approve, .pnx-reminder, .pnx-batch-parts > li, .fui-FluentProvider .pnx-window-head.fui-DialogTitle)[data-way] { position: relative; isolation: isolate; background: none !important; box-shadow: none; }
+/* Words and drawings keep off the rim. */
+.pnx-tile[data-way] { padding: 26px 28px; }
+.pnx-slot[data-slot='0'] .pnx-tile[data-way] { padding: 32px 34px; }
+.pnx-slot[data-slot='2'] .pnx-tile[data-way] { padding-block: 18px; }
+.pnx-code-shelf .pnx-tile[data-way] { padding: 20px 20px 18px 22px; gap: 4px; }
+.pnx-code-shelf .pnx-tile[data-way] .pnx-tile-art { height: 46%; }
+.pnx-reminder.pnx-reminder[data-way] { padding: 24px 26px; }
+.pnx-approve[data-way] { padding: 24px 28px; }
+:is(.pnx-tile, .pnx-cover, .pnx-window-head, .pnx-draft-head, .pnx-skill-ask)[data-way] > .pnx-tile-art { clip-path: inset(9px 9px 10px 9px round 18px); }
+/* A file's picture ran off the tile's corner, which is now a rim. */
+.pnx-tile[data-way] .pnx-tile-picture { margin: 10px 12px 12px 12%; overflow: hidden; border-radius: 14px; }
+.pnx-tile[data-way='liquid'] .pnx-tile-pin { background: transparent; }
+
+/* The drop, thinking (app/liquid/ThinkStage.tsx), and what it reaches for. */
+.pnx-think { position: relative; width: 100%; margin: 4px 0 2px; animation: pnx-think-in 420ms var(--pnx-ease-out) both; }
+@keyframes pnx-think-in { from { height: 0; opacity: 0; } }
+.pnx-think canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pnx-think > span { position: absolute; max-width: 23%; display: flex; flex-direction: column; translate: 0 -50%; font-size: 15px; line-height: 1.25; color: var(--colorNeutralForeground1); animation: pnx-think-said 420ms 380ms var(--pnx-ease-out) backwards; }
+@keyframes pnx-think-said { from { opacity: 0; } }
+.pnx-think > span[data-side='left'] { text-align: right; }
+.pnx-think > span[data-side='under'] { translate: -50% 0; max-width: 32%; text-align: center; font-size: 13px; }
+.pnx-think > span b { font-weight: 700; letter-spacing: -0.02em; }
+.pnx-think > span i { font-style: normal; color: var(--colorNeutralForeground3); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+/* What it is doing is said under it, in the middle, as large as it is. */
+.pnx-think + .pnx-work { width: 100%; }
+.pnx-think + .pnx-work .pnx-work-line { justify-content: center; width: 100%; font-size: 18px; }
+.pnx-think + .pnx-work .pnx-live-label { font-weight: 600; letter-spacing: -0.02em; }
+/* One drop at a time: the small one at the foot of the chat has gone up to do this. */
+main:has(.pnx-think) .pnx-chat-drop { visibility: hidden; }
+
+/* Liquid all over: what isn't a tile catches a little of the same light, at its edge only, so words keep their ground. */
+html[data-pnx-style='liquid'] :is(.pnx-rail.fui-NavDrawer, .pnx-panel-card, .pnx-composer:not(.pnx-askbox)) { box-shadow: inset 0 1.5px 1px rgb(255 255 255 / 0.16), inset 0 -2px 3px rgb(0 0 0 / 0.22), inset 0 0 0 1px rgb(255 255 255 / 0.05) !important; }
+html[data-pnx-style='liquid'] :is(.pnx-card-do button, .fui-FluentProvider .pnx-approve .fui-Button) { box-shadow: inset 0 1.5px 1px rgb(255 255 255 / 0.32), inset 0 -2px 3px rgb(0 0 0 / 0.28); }
+html[data-pnx-style] .pnx-mini-tile { border-radius: 50%; }
+html[data-pnx-style='liquid'] .pnx-mini-tile { background-image: radial-gradient(circle at 34% 28%, rgb(255 255 255 / 0.85), rgb(255 255 255 / 0) 46%); }
+
 /* A computer that can't draw it: a plain slab, and a bead on it. */
 .pnx-card.pnx-card[data-way][data-plain] { background: var(--pnx-card) !important; margin-top: 14px; }
 .pnx-card.pnx-card[data-way='liquid'][data-plain] { box-shadow: inset 0 3px 3px rgb(255 255 255 / 0.5), inset 0 -4px 8px rgb(0 0 0 / 0.22), inset 0 0 0 1.5px color-mix(in srgb, var(--pnx-card) 60%, #fff); }

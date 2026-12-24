@@ -44,6 +44,7 @@ import { homeShort } from './paths';
 import { ago } from '../../lib/ago';
 import { COLOURS, INK, dress } from '../desk/colours';
 import { DeskArt } from '../desk/DeskArt';
+import { seedOf, TileSkin } from '../liquid/Skin';
 import { ModelPicker } from '../ModelPicker';
 import { CodeComposer } from './CodeComposer';
 import { Drop } from '../Drop';
@@ -533,6 +534,7 @@ export function StartScreen({
             {fresh && IDEAS.map((idea, i) => (
               <li key={idea.title} className="pnx-slot" style={{ animationDelay: `${i * 45}ms` }}>
                 <button type="button" className="pnx-tile" disabled={busy !== null} style={{ backgroundColor: COLOURS[i], color: INK }} onClick={() => { setFolder(null); setDraft(idea.text); composer.current?.focus(); }}>
+                  <TileSkin colour={COLOURS[i]} seed={2 + i} stirs />
                   <DeskArt seed={idea.title} drawn={i} />
                   <span className="pnx-tile-title">{idea.title}</span>
                   <span className="pnx-tile-line">{idea.line}</span>
@@ -550,6 +552,7 @@ export function StartScreen({
                   style={{ backgroundColor: colours[i], color: INK }}
                   onClick={() => choose(p.folder)}
                 >
+                  <TileSkin colour={colours[i]} seed={seedOf(p.folder)} stirs />
                   <DeskArt seed={`folder:${p.folder}`} drawn={(COLOURS as readonly string[]).indexOf(colours[i])} />
                   <span className="pnx-tile-title">{baseName(p.folder)}</span>
                   <span className="pnx-tile-line">{p.updated_at ? ago(p.updated_at) : 'Not used yet'}</span>

@@ -1410,8 +1410,8 @@ export class WebBackend {
     const searches = isOpenRouter(profile.base_url);
     const system =
       (keeps
-        ? SYSTEM_PROMPT + cardsPrompt(this.store.settings['chat.cards'], this.store.settings['chat.card_way']) + ARTIFACT_PROMPT + artifactContext([...this.store.artifacts.values()].filter((a) => a.conversation_id === cid))
-        : SYSTEM_PROMPT + cardsPrompt(this.store.settings['chat.cards'], this.store.settings['chat.card_way'])) +
+        ? SYSTEM_PROMPT + cardsPrompt(this.store.settings['chat.cards'], this.store.settings['look.style']) + ARTIFACT_PROMPT + artifactContext([...this.store.artifacts.values()].filter((a) => a.conversation_id === cid))
+        : SYSTEM_PROMPT + cardsPrompt(this.store.settings['chat.cards'], this.store.settings['look.style'])) +
       (searches ? webSearchPrompt(new Date()) : '') +
       personal(this.store.settings['chat.instructions']) +
       forProject(conv?.folder_id ? this.store.folders.get(conv.folder_id)?.instructions : '') +

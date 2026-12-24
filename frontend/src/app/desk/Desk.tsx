@@ -13,6 +13,7 @@ import { IS_WEB } from '../../lib/platform';
 import { useMinute } from '../../lib/useMinute';
 import { ArtifactThumb } from '../ArtifactThumb';
 import { useReplyMarks } from '../data/replyMarks';
+import { seedOf, TileSkin } from '../liquid/Skin';
 import { COLOURS, dress, INK, prefer } from './colours';
 import { DeskArt } from './DeskArt';
 import { Motif } from './Motif';
@@ -210,6 +211,7 @@ export function Desk({ onStart, onHint }: { onStart: (text: string) => void; onH
               onFocus={hint ? () => onHint?.(hint) : undefined}
               onBlur={hint ? () => onHint?.(null) : undefined}
             >
+              <TileSkin colour={colours[i]} seed={seedOf(t.key)} stirs />
               {i < 2 && t.file && PICTURED.includes(t.file.kind) ? <Picture thing={t} big={i === 0} /> : <Art thing={t} colour={colours[i]} />}
               <span className="pnx-tile-title" id={`pnx-on-desk-${i}`}>{t.title}</span>
               {t.big ? <Rolling className="pnx-tile-big" text={t.big} /> : t.tile?.big && <span className="pnx-tile-big">{t.tile.big}</span>}

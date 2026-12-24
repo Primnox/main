@@ -4,7 +4,7 @@ import { createContext, memo, useContext, useEffect, useMemo, useState, type CSS
 import { wayOf } from '../lib/textDir';
 import { CodeBlock } from './CodeBlock';
 import { apart } from './cardColours';
-import { useCardWay } from './cardWay';
+import { useAppStyle } from './appStyle';
 import { fontStyle, wear } from './cardFonts';
 import { cardsAsText, cardsSoFar, MAX_CARDS, readCards, type Card } from './cards';
 import { COLOURS, INK } from './desk/colours';
@@ -39,7 +39,7 @@ function Stamp({ card, at }: { card: Card; at: number }) {
 }
 
 const Tile = memo(function Tile({ card, at, alone, fresh }: { card: Card; at: number; alone: boolean; fresh: boolean }) {
-  const way = useCardWay();
+  const way = useAppStyle();
   const send = useContext(SayContext);
   // What was sent stays marked; the other buttons can still be pressed once it has gone.
   const [sent, setSent] = useState<string[]>([]);
@@ -125,7 +125,7 @@ export function ReplyCards({ source, streaming }: { source: string; streaming: b
   const cards = useMemo(() => (whole ? readCards(whole) : null), [whole]);
   // What was seen being written is poured; a chat that is opened has its cards already.
   const [fresh] = useState(streaming);
-  const way = useCardWay();
+  const way = useAppStyle();
   const more = streaming && (!cards || (!!so?.more && cards.length < MAX_CARDS));
   // Written and unreadable: its words are there.
   if (!cards && !more) return <CodeBlock language="json" code={cardsAsText(source)} />;

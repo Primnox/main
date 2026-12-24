@@ -67,6 +67,7 @@ import { HiddenWords } from '../HiddenWords';
 import { askInWords } from '../askInWords';
 import { byItself } from '../../lib/byItself';
 import { StepsDone, WorkLine } from '../WorkLine';
+import { ThinkStage } from '../liquid/ThinkStage';
 import { stepsSaid } from '../../lib/stepsSaid';
 import { FilePreviewDialog, type PreviewTarget } from '../FilePreviewDialog';
 import { fixesPages, worthFixing } from '../../lib/autoFix';
@@ -185,8 +186,10 @@ function PendingStatus({
     ? 'wait'
     : checking !== undefined ? 'gather' : doing ? workKindOf(doing.icon) : status === 'building_context' ? 'gather' : status === 'tool_running' ? 'run' : 'think';
   const steps = toolCalls.filter((c) => stepShown(c));
+  const waits = behindReply || waitingAhead > 0 || status === 'queued';
   return (
     <div className={styles.pending}>
+      {!waits && <ThinkStage used={toolCalls.map((c, i) => ({ key: `${c.name}-${i}`, words: toolWords(c.name, c.status, c.arguments).text, done: c.status !== 'running' }))} />}
       <WorkLine
         mark={<WorkMark kind={kind} />}
         label={label}

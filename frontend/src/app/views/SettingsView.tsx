@@ -25,6 +25,7 @@ import { NotificationsSection } from '../settings/NotificationsSection';
 import { InstallSection } from '../../web/InstallSection';
 import { CommandsSection } from '../settings/CommandsSection';
 import { CardsSection } from '../settings/CardsSection';
+import { StyleSection } from '../settings/StyleSection';
 import { InstructionsSection } from '../settings/InstructionsSection';
 import { PagesSection } from '../settings/PagesSection';
 import { WellbeingSection } from '../settings/WellbeingSection';
@@ -616,6 +617,7 @@ export function SettingsView({
                   </button>
                 ))}
               </div>
+              <StyleSection />
               {/* A section like every other tab's: the page-title size this heading
                   had made Colour read as a second page inside Appearance. */}
               <Section

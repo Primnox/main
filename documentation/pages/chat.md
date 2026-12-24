@@ -65,17 +65,21 @@ When an answer is better seen than read (a time, an amount, next steps, a few ch
 - **Surprise me** makes up colours, a font and a pattern for each card, so no two look alike.
 - **No cards** leaves just words.
 
-You also pick what they are made of, for every card at once, old ones too:
-
-- **Flat** tiles, like the ones on Home. This is how it starts.
-- **Poured**: the drop pours each answer out in front of you.
-- **Liquid**: glossy slabs with light in them. Tap one and it ripples.
-
 Cards already in your chats keep their colours. With any of the first three you can still ask for something else in a chat: "show that as a receipt", "make it dark green and gold", "louder".
 
 Pressing a button sends those words as your next message; if you were typing, they join what is in the box instead. In a Code session too a button only ever sends a message: it can't run a command.
 
 Copying the reply, saving the chat, a search and a Word document give you the same thing in plain words. A model with a small context window (under 12,000 tokens) goes without cards.
+
+## Pick a style
+
+**Settings › Appearance › Style** changes what the whole app is made of: Home, the head of a chat, cards, and what you see while Primnox thinks.
+
+- **Flat** has solid tiles and line drawings. This is how it starts.
+- **Poured** gives the work to the drop: it grows and reaches out to what it is using (your memory, past chats, the web), then pours the answer out.
+- **Liquid** is the same in glossy liquid with light in it. Point at a tile or tap a card and it ripples.
+
+It is the same app with the same words, and you can go back at any time. A computer without the graphics for it stays flat, and Reduce motion keeps everything still.
 
 ## Keep chats in order
 

@@ -282,7 +282,7 @@ test('in Code, a card’s button is a message and never a command, and what is h
 
 test('the look of cards is picked from cards, and kept', async ({ page: p, request }) => {
   const kept = async () => (await (await request.get('http://127.0.0.1:4199/settings')).json()).stored['chat.cards'];
-  const looks = p.getByRole('radiogroup', { name: 'Their colours' });
+  const looks = p.getByRole('radiogroup', { name: 'Cards' });
   const appearance = async () => { await p.keyboard.press('Control+,'); await p.getByRole('tab', { name: 'Appearance' }).click(); await looks.scrollIntoViewIfNeeded(); };
   await open(p);
   await appearance();
@@ -300,7 +300,7 @@ test('the look of cards is picked from cards, and kept', async ({ page: p, reque
 
 test('a card is poured, or liquid, when that is picked: and drawn in its colour', async ({ page: p, request }) => {
   await open(p);
-  const set = async (way: string) => { await request.patch('http://127.0.0.1:4199/settings', { data: { settings: { 'chat.card_way': way } } }); await p.reload(); await expect(box(p)).toBeEnabled({ timeout: 60_000 }); };
+  const set = async (way: string) => { await request.patch('http://127.0.0.1:4199/settings', { data: { settings: { 'look.style': way } } }); await p.reload(); await expect(box(p)).toBeEnabled({ timeout: 60_000 }); };
   await set('liquid');
   await ask(p, `Lunch?\n\n\`\`\`cards\n${JSON.stringify({ title: 'Lunch', big: 'Lemon rice.', text: 'Twenty minutes.', colour: '#3FB8AE' })}\n\`\`\``);
   const card = p.locator('.pnx-card', { hasText: 'Lemon rice.' }).last();

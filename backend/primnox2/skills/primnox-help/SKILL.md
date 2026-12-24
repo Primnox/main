@@ -139,8 +139,8 @@ link), To do (one list across chats: things stay until done or not needed; say
 ## Settings
 
 Account, General, Appearance (theme and accent colour; Lavender is the
-default; Cards: how the cards in a reply look, Calm, Loud, Surprise me or
-No cards, and what they are made of, Flat, Poured or Liquid), Models (choose the provider and model, add a key or a local
+default; Style: what the whole app is made of, Flat, Poured or Liquid; Cards:
+the colours of the cards in a reply, Calm, Loud, Surprise me or No cards), Models (choose the provider and model, add a key or a local
 model), Integrations (connect GitHub, Google for Gmail, Drive and Calendar,
 Notion, Slack, web search; read-only), Tools (Skills at the top: Primnox's
 own, the ones you added with Remove, and Find to add one from a known

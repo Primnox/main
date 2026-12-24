@@ -48,10 +48,10 @@ describe('how a reply is asked for on the web', () => {
 
   it('designs cards in the look you picked, and none when you want none', async () => {
     const t = await start();
-    await t.call('PATCH', '/settings', { settings: { 'chat.card_way': 'liquid' } });
+    await t.call('PATCH', '/settings', { settings: { 'look.style': 'liquid' } });
     await t.ask(await t.chat(), 'hi');
     expect(t.systems.at(-1)).toContain('slab of glossy liquid');
-    await t.call('PATCH', '/settings', { settings: { 'chat.card_way': 'flat' } });
+    await t.call('PATCH', '/settings', { settings: { 'look.style': 'flat' } });
     for (const [look, has, not] of [[undefined, 'lavender', 'mango'], ['loud', 'mango', 'lavender'], ['surprise', 'nobody would expect', 'mango'], ['calm', 'lavender', 'mango'], ['off', 'You', 'Cards: when']] as const) {
       if (look) await t.call('PATCH', '/settings', { settings: { 'chat.cards': look } });
       await t.ask(await t.chat(), 'hi');

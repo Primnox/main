@@ -80,8 +80,9 @@ marks `<html>` for a moment and the motion is left out. Nothing grows from a poi
 | Send swell | `.pnx-send` | 500 ms, spring | Send grows to 1.08 and becomes a glossy drop when there is text | `ComposerActions.tsx` |
 | Composer focus | `.pnx-composer` | ring 500 ms, out | Focus spreads a soft 4 px brand ring | `ChatView.tsx` |
 | Field focus | Fluent inputs, search, dropdowns | 240 ms, out | Focus arrives as a glow that grows | Everywhere |
-| Pour | `app/liquid/engine.ts` | 1.25 s | A drop falls, swells and runs out into the card under it; the words come up where it has got to. Only for a card seen being written | Cards in a reply, when they are Poured or Liquid (Settings › Appearance › Cards) |
-| Ripple | `app/liquid/engine.ts` | 1.5 s | A ring runs through the liquid from where it was touched | Liquid cards |
+| Pour | `app/liquid/engine.ts` | 1.25 s | A drop falls, swells and runs out into the card under it; the words come up where it has got to. Only for a card seen being written | Cards in a reply, when the style is Poured or Liquid (Settings › Appearance › Style) |
+| Drop thinking | `app/liquid/ThinkStage.tsx` | while a reply has no words yet, after 500 ms | The drop, large, sends a thread to each thing it uses and drinks by it; three at most | Chats, in Poured and Liquid |
+| Ripple | `app/liquid/engine.ts` | 1.5 s | A ring runs through the liquid from where it was touched | Cards, and tiles when they are pointed at |
 | Sheen | `.pnx-sheen` | 900 ms, out | A highlight passes over a card on hover | Theme and colour cards in Settings › Appearance |
 | Code fold | Griffel `pre_motion` in `CodeBlock.tsx` | 420 ms, out | Show all / Show less ease the block's height between measured pixel heights, then release the limit so a streaming block can keep growing. Instant under reduced motion | `CodeBlock.tsx` |
 | Shortcut hint | Griffel `hint` in `FluentRail.tsx` | 160 ms, out | The key hint on New chat and Search fades in on hover or keyboard focus and out when the pointer leaves. Instant under reduced motion | `FluentRail.tsx` |

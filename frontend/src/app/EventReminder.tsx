@@ -8,7 +8,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { makeStyles, mergeClasses, tokens, useAnnounce } from '@fluentui/react-components';
 import { api, type EventReminder as Reminder, type TaskReady } from '../lib/crs';
 import { callOver, chime } from '../lib/callOver';
-import { INK } from './desk/colours';
+import { COLOURS, INK } from './desk/colours';
+import { TileSkin } from './liquid/Skin';
 
 const LOOK_MS = 15_000;
 const AGAIN = 10;
@@ -184,7 +185,8 @@ export function EventReminder({ onOpenCalendar, onOpenChat, openChat, onReady }:
   return (
     <section className={styles.host} aria-label="Reminders">
       {due.slice(0, SHOWN).map((r) => (
-        <article key={key(r)} className={styles.card} aria-label={`Reminder: ${r.title}`}>
+        <article key={key(r)} className={mergeClasses('pnx-reminder', styles.card)} aria-label={`Reminder: ${r.title}`}>
+          <TileSkin colour={COLOURS[3]} seed={3} />
           <svg className={styles.art} viewBox="0 0 170 170" fill="none" stroke={INK} aria-hidden="true">
             <circle cx="92" cy="78" r="30" strokeWidth="7" /><circle cx="92" cy="78" r="9" fill={INK} stroke="none" />
             <circle cx="92" cy="78" r="50" strokeWidth="2.5" opacity=".28" /><circle cx="92" cy="78" r="71" strokeWidth="2.5" opacity=".18" />
@@ -202,7 +204,8 @@ export function EventReminder({ onOpenCalendar, onOpenChat, openChat, onReady }:
         </article>
       ))}
       {ready.slice(0, Math.max(1, SHOWN - due.length)).map((t) => (
-        <article key={readyKey(t)} className={mergeClasses(styles.card, t.state === 'failed' ? styles.failed : styles.done)} aria-label={`${t.title}: ${READY[t.state]}`}>
+        <article key={readyKey(t)} className={mergeClasses('pnx-reminder', styles.card, t.state === 'failed' ? styles.failed : styles.done)} aria-label={`${t.title}: ${READY[t.state]}`}>
+          <TileSkin colour={t.state === 'failed' ? COLOURS[4] : COLOURS[0]} seed={5} />
           <span className={styles.when}>{READY[t.state]}</span>
           <span className={styles.title}>{t.title}</span>
           <div className={styles.answers}>

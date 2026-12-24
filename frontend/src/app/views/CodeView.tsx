@@ -3,7 +3,8 @@ import { Cover, wordCount } from '../desk/Cover';
 import { HiddenNote, HiddenWords } from '../HiddenWords';
 import { WorkLine, StepsDone } from '../WorkLine';
 import { stamp } from '../stamp';
-import { colourOf } from '../desk/colours';
+import { COLOURS, colourOf } from '../desk/colours';
+import { TileSkin } from '../liquid/Skin';
 import { useCallback, createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { FinishAnnouncer } from '../finishAnnounce';
 import {
@@ -2184,6 +2185,7 @@ function Session({
             <BatchBoard sessionId={session.id} tick={turns.filter((t) => isFinal(t.status)).length} onOpenSession={onOpenSession} onGrow={keepAtEnd} />
             {last && isCompactTurn(last) && last.status === 'completed' && !running && (
               <div className="pnx-approve pnx-reply-in" data-kind="ready" role="group" aria-label="Summary ready">
+                <TileSkin colour={COLOURS[0]} seed={5} />
                 <div className="pnx-approve-head">
                   <b>Continue in a fresh session?</b>
                 </div>
@@ -2214,6 +2216,7 @@ function Session({
             )}
             {planReady && !running && (
               <div className="pnx-approve pnx-reply-in" data-kind="ready" role="group" aria-label="Plan ready">
+                <TileSkin colour={COLOURS[0]} seed={5} />
                 <div className="pnx-approve-head">
                   <b>Build this plan?</b>
                 </div>
@@ -3166,6 +3169,7 @@ export function PermissionCard({
   const alwaysOption = item.options.find((o) => o.id === 'allow_always');
   return (
     <div className="pnx-approve" data-danger={risk?.level === 'danger' || undefined} role="group" aria-label="Approval needed">
+      <TileSkin colour={risk?.level === 'danger' ? COLOURS[4] : COLOURS[3]} seed={3} />
       <div className="pnx-approve-head">
         <b>{title}</b>
         {item.action === 'code_run' && folder && <span>in {baseName(folder)}</span>}

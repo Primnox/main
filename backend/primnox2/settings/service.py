@@ -55,7 +55,7 @@ ENV_KEYS = {
     "chat.commands": "PRIMNOX2_CHAT_COMMANDS",
     # How the cards in a reply are dressed; context/cards.py tells the model.
     "chat.cards": "PRIMNOX2_CHAT_CARDS",
-    "chat.card_way": "PRIMNOX2_CHAT_CARD_WAY",
+    "look.style": "PRIMNOX2_LOOK_STYLE",
 }
 INSTRUCTIONS_MAX = 4000
 # Under Windows' 32,767 characters for one environment variable.
@@ -113,7 +113,7 @@ ALLOWED = {
     # How hard the model thinks about a chat reply. Code sessions keep their own.
     "chat.effort": {"auto", "low", "medium", "high"},
     "chat.cards": {"calm", "loud", "surprise", "off"},
-    "chat.card_way": {"flat", "poured", "liquid"},
+    "look.style": {"flat", "poured", "liquid"},
 }
 
 SECRET_KEYS = {"provider.api_key"}

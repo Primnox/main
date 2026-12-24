@@ -2,14 +2,13 @@ import { useCallback, useEffect, useState } from 'react';
 import { Caption1, Text, makeStyles, mergeClasses, tokens } from '@fluentui/react-components';
 import { PnxCheck } from '@primnox/ui';
 import { api, errorText } from '../../lib/crs';
-import { CARD_WAYS, readWay, showWay, useCardWay, WAY_KEY, WayContext, type CardWay } from '../cardWay';
 import { CouldntLoad } from '../CouldntLoad';
 import { ReplyCards } from '../ReplyCards';
 import { Section } from './shared';
 
-/* How the cards in a reply look: the person picks what they are made of and how they are coloured, and the model
- * designs each card inside that (context/cards.py, web/cardsPrompt.ts). Each choice is a card as it would come, drawn
- * by what draws them in a chat, so there is nothing to imagine. */
+/* How the cards in a reply are coloured: the person picks, and the model designs each card inside that
+ * (context/cards.py, web/cardsPrompt.ts). Each choice is a card as it would come, drawn by what draws them in a chat,
+ * so there is nothing to imagine. What they are made of is the whole app's (StyleSection.tsx). */
 const KEY = 'chat.cards';
 export const CARD_LOOKS = ['calm', 'loud', 'surprise', 'off'] as const;
 export type CardLook = (typeof CARD_LOOKS)[number];
@@ -21,12 +20,6 @@ const SAYS: Record<CardLook, string> = {
   loud: 'Bright colours, big fonts and patterns.',
   surprise: 'Primnox makes up a new look every time.',
   off: 'Just words.',
-};
-const WAY_LABEL: Record<CardWay, string> = { flat: 'Flat', poured: 'Poured', liquid: 'Liquid' };
-const WAY_SAYS: Record<CardWay, string> = {
-  flat: 'Solid tiles, as on Home.',
-  poured: 'The drop pours each answer out.',
-  liquid: 'Glossy slabs with light in them.',
 };
 /** The same dinner in each. Pressing Surprise me again shows another. */
 const DINNER = { title: 'Dinner at Ritz', big: '₹1,800', drawing: 'food' };
@@ -41,9 +34,7 @@ const shown = (look: CardLook, turn: number) => JSON.stringify({
   ...(look === 'calm' ? { palette: 'teal' } : look === 'loud' ? { palette: 'mango', font: 'festive', pattern: 'rays' } : SURPRISES[turn % SURPRISES.length]),
 });
 
-const useStyles = makeStyles({
-  ways: { gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', '@media (max-width: 700px)': { gridTemplateColumns: 'minmax(0, 1fr)' } },
-  what: { color: tokens.colorNeutralForeground2, fontWeight: tokens.fontWeightSemibold, marginTop: tokens.spacingVerticalS },
+export const useLookStyles = makeStyles({
   looks: { display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: tokens.spacingHorizontalM },
   look: {
     display: 'flex', flexDirection: 'column', gap: '2px', padding: '10px 10px 14px', textAlign: 'start', cursor: 'pointer', color: 'inherit', font: 'inherit',
@@ -64,19 +55,16 @@ const useStyles = makeStyles({
 });
 
 export function CardsSection() {
-  const s = useStyles();
+  const s = useLookStyles();
   const [look, setLook] = useState<CardLook | null>(null);
   const [turn, setTurn] = useState(0);
-  // Counts the presses: the way that is picked shows how its cards arrive.
-  const [poured, setPoured] = useState(0);
-  const way = useCardWay();
   const [unread, setUnread] = useState<string | null>(null);
   const [failed, setFailed] = useState<string | null>(null);
 
   const load = useCallback(() => {
     let live = true;
     api.settings()
-      .then((r) => { if (live) { setLook(readLook(r.stored?.[KEY])); showWay(readWay(r.stored?.[WAY_KEY])); setUnread(null); } })
+      .then((r) => { if (live) { setLook(readLook(r.stored?.[KEY])); setUnread(null); } })
       .catch((e) => live && setUnread(errorText(e)));
     return () => { live = false; };
   }, []);
@@ -100,38 +88,11 @@ export function CardsSection() {
     setLook(next);
     void keep(KEY, next, () => setLook(was));
   };
-  const chooseWay = (next: CardWay) => {
-    setPoured((n) => n + 1);
-    if (next === way) return;
-    showWay(next);
-    void keep(WAY_KEY, next, () => showWay(way));
-  };
-  const wears = look === null || look === 'off' ? 'calm' : look;
 
   return (
-    <Section title="Cards" lead="When an answer is better seen than read, Primnox designs a card for it. Pick how they look, and it designs inside that. In a chat you can still ask for anything.">
+    <Section title="Cards" lead="When an answer is better seen than read, Primnox designs a card for it. Pick their colours, and it designs inside that. In a chat you can still ask for anything.">
       {unread && <CouldntLoad what="how your cards look" error={unread} retry={load} />}
-      {look !== 'off' && (
-        <>
-          <Caption1 className={s.what} id="pnx-card-way">What they are made of</Caption1>
-          <div className={mergeClasses(s.looks, s.ways)} role="radiogroup" aria-labelledby="pnx-card-way">
-            {CARD_WAYS.map((w) => (
-              <button key={w} type="button" role="radio" aria-checked={way === w} aria-label={`${WAY_LABEL[w]}. ${WAY_SAYS[w]}`} disabled={look === null} className={mergeClasses(s.look, way === w && s.active)} onClick={() => chooseWay(w)}>
-                <span aria-hidden="true">
-                  <WayContext.Provider value={w}><ReplyCards key={way === w ? poured : -1} source={shown(wears, turn)} streaming={way === w && poured > 0} /></WayContext.Provider>
-                </span>
-                <span className={s.name}>
-                  <Text weight="semibold">{WAY_LABEL[w]}</Text>
-                  {way === w && <PnxCheck fontSize={16} className="pnx-pop" />}
-                </span>
-                <Caption1 className={s.says}>{WAY_SAYS[w]}</Caption1>
-              </button>
-            ))}
-          </div>
-          <Caption1 className={s.what} id="pnx-card-look">Their colours</Caption1>
-        </>
-      )}
-      <div className={s.looks} role="radiogroup" aria-label="Their colours">
+      <div className={s.looks} role="radiogroup" aria-label="Cards">
         {CARD_LOOKS.map((l) => (
           <button key={l} type="button" role="radio" aria-checked={look === l} aria-label={`${LABEL[l]}. ${SAYS[l]}`} disabled={look === null} className={mergeClasses(s.look, look === l && s.active)} onClick={() => choose(l)}>
             <span aria-hidden="true">
@@ -145,7 +106,7 @@ export function CardsSection() {
           </button>
         ))}
       </div>
-      {failed ? <Caption1 role="alert" className={s.note}>{failed}</Caption1> : <Caption1 className={s.note}>New colours start with your next message, and old cards keep theirs. What they are made of changes everywhere.</Caption1>}
+      {failed ? <Caption1 role="alert" className={s.note}>{failed}</Caption1> : <Caption1 className={s.note}>From your next message. Cards already in your chats stay as they are.</Caption1>}
     </Section>
   );
 }
