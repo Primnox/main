@@ -169,7 +169,8 @@ def test_a_day_is_worked_out_and_nobody_says_i(wrote, when, said, hour, left, da
 
 @pytest.mark.parametrize("known, said, left", [
     (["Grandmother is called Ammamma and lives in Guntur.", "Lives in Pune."], "maa ammamma chanipoyindi nenna raatri. nidra ravatledu", {"Grandmother Ammamma died in", "Lives in Pune."}), (["Father Ramesh lives in Pune.", "Father's 60th birthday is on 10 January.", "Mother Lakshmi lives in Pune."], "my dad died this morning", {"Father Ramesh died in", "Mother Lakshmi lives in Pune."}),
-    (["Has a dog named Bruno."], "mera dog mar gaya aaj subah", {"Dog Bruno died in"})])
+    (["Has a dog named Bruno."], "mera dog mar gaya aaj subah", {"Dog Bruno died in"}), (["Mother's birthday is on 3 January.", "Friend Anna lives in Lyon."], "ma mère est morte hier soir", {"Mother died in", "Friend Anna lives in Lyon."}),
+    (["Has a dog named Rex."], "unser hund ist heute morgen gestorben", {"Dog Rex died in"})])
 def test_a_death_in_the_plainest_words_needs_no_model_that_understands(small, known, said, left):
     for f in known:
         memory.remember(f)

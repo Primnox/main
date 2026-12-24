@@ -267,8 +267,12 @@ _GLADLY = re.compile(r"\b(?:said yes|(?:got|are|we['’]?re|i['’]?m|am) (?:fin
 
 
 # "My dad died", "maa ammamma chanipoyindi": the person's own, by the word before, and the verb that says it.
-_DIED = r"(?:died|passed away|passed on|expired|is no more|chanipo\w*|mar ga?y\w*|guzar ga?y\w*|muri[óo]|ha muerto|est mort\w*|ist (?:\w+ )?gestorben|morreu|è mort[oa])"
-_MINE_DIED = re.compile(rf"\b(?:my|our|maa|naa|mera|meri|mere|hamare|hamari|mi|mein|meine|mon|ma|minha|meu|mia|mio)\s+(?:[^\W\d_]+\s+){{0,2}}?(?P<who>[^\W\d_]+)\b(?:\s+[^\W\d_]+){{0,4}}?\s+(?:just\s+|has\s+|have\s+)*{_DIED}\b", re.I)
+_DIED = r"(?:died|passed away|passed on|expired|is no more|chanipo\w*|mar ga?y\w*|guzar ga?y\w*|muri[óo]|ha muerto|est mort\w*|ist (?:\w+ ){0,3}gestorben|morreu|è mort[oa])"
+_MINE_DIED = re.compile(rf"\b(?:my|our|maa|naa|mera|meri|mere|hamare|hamari|mi|mein|meine|mon|ma|minha|meu|mia|mio|notre|unser|unsere|nuestro|nuestra)\s+(?:[^\W\d_]+\s+){{0,2}}?(?P<who>[^\W\d_]+)\b(?:\s+[^\W\d_]+){{0,4}}?\s+(?:just\s+|has\s+|have\s+)*{_DIED}\b", re.I)
+# Only here: "Anna" and "Mari" are names, and "never mention" is read in English.
+_ELSEWHERE = {w: k for k, ws in {"dad": "père pere vater padre papá pai baba abba appa pappa tata", "mom": "mère mere mutter madre mamá mãe maa mama ammi umma aai", "wife": "femme frau esposa mujer biwi patni moglie bharya", "husband": "mari mann esposo marido marito pati shauhar bhartha",
+                                  "brother": "frère frere bruder hermano irmão bhai fratello thammudu annayya", "sister": "sœur soeur schwester hermana irmã behen behan sorella akka chelli", "grandma": "oma abuela avó nonna daadi naani", "grandpa": "opa abuelo avô nonno daada thatha",
+                                  "son": "fils sohn hijo filho beta figlio koduku", "daughter": "fille tochter hija filha beti figlia kuturu", "dog": "chien hund perro cachorro cane kutta kukka", "cat": "chat katze gato gatto billi pilli"}.items() for w in ws.split()}
 _LONG_AGO = re.compile(r"\b(?:ago|years?|when i was|(?:19|20)\d\d|childhood|long time|back then|almost|nearly|thought|dream\w*|if|afraid|scared|would|could|might|happen\w*|character|movie|film|game|novel|story)\b", re.I)
 
 
@@ -278,7 +282,8 @@ def said_that_they_died(said: "list[dict]", standing: "list[dict]", day: date) -
     for r in said:
         for m in _MINE_DIED.finditer((r["text"] or "")[:4_000]) if r["role"] == "user" else ():
             who = m["who"].lower()
-            key = kept_out._KIN.get(who)
+            key = kept_out._KIN.get(who) or _ELSEWHERE.get(who)
+            who, key = (key, None) if key in {"dog", "cat"} else (who, key)
             sentence = re.split(r"[.!?\n]", (r["text"] or "")[:m.start()])[-1] + m.group(0) + re.split(r"[.!?\n]", (r["text"] or "")[m.end():])[0]
             if key is None and not _ANIMAL.fullmatch(who) or _LONG_AGO.search(sentence):
                 continue
