@@ -43,6 +43,31 @@ export const lightness = (c: string) =>
 export const apart = (a: string, b: string) => { const [x, y] = [lightness(a), lightness(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
 const best = (on: string, of: string[]) => of.reduce((a, b) => (apart(b, on) > apart(a, on) ? b : a));
 
+/** Palettes ready to wear: the card, its words, its accent. Drawn from a place or a thing, so a name says what one is
+ *  for. The model picks one, or writes its own. */
+export const PALETTES: Record<string, readonly [string, string, string]> = {
+  'night train': ['#14213D', '#F5EBDD', '#FCA311'],
+  mango: ['#FFC145', '#3B1F0B', '#C4261D'],
+  'deep sea': ['#053B50', '#E6F4F1', '#64CCC5'],
+  forest: ['#0B3D2E', '#F4E9CD', '#F2A541'],
+  beetroot: ['#5C1A3B', '#FFE3EC', '#FF7FA8'],
+  monsoon: ['#2F4858', '#EAF2F6', '#8FC9E8'],
+  newsprint: ['#F4EEDF', '#23211E', '#C2412A'],
+  mint: ['#BDF0E3', '#0B4F4A', '#D43D2A'],
+  sunset: ['#F95838', '#2B0F0A', '#FFF6E6'],
+  lilac: ['#D9C7FF', '#2C1A5E', '#6A3FD0'],
+  chilli: ['#A81C26', '#FFF0E0', '#FFC94A'],
+  olive: ['#4F5D24', '#FBF6E2', '#E9C46A'],
+  espresso: ['#2E1D16', '#F3E3D0', '#E09A55'],
+  bubblegum: ['#FFC2DA', '#5A0F3C', '#C2185B'],
+  marigold: ['#FFB000', '#2A1A00', '#7A1E48'],
+  'pink city': ['#E8968F', '#3C1114', '#7A1F2B'],
+  ice: ['#DDF1FA', '#0F3350', '#1769C2'],
+  terminal: ['#0E1512', '#DDF5E3', '#4ADE80'],
+  neon: ['#17121F', '#E6FF3C', '#FF4FD0'],
+  brick: ['#9C4122', '#FFF2E4', '#FFD08A'],
+};
+
 export type Palette = {
   card: string;
   /** Its words. */

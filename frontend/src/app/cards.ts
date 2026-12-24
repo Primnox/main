@@ -1,7 +1,8 @@
 /* Cards the model designs in a reply. It decides when an answer is better as something to glance at
  * or press, and writes it as a ```cards fence of JSON; this reads what it wrote. Data only: there is
  * no HTML, link or script in a card, and a button sends exactly the words on it. */
-import { hex, NIGHT, palette, type Palette } from './cardColours';
+import { hex, NIGHT, palette, PALETTES, type Palette } from './cardColours';
+import { readFont, type FontName } from './cardFonts';
 import { COLOURS } from './desk/colours';
 import { MOTIF_NAMES, type MotifName } from './desk/Motif';
 import { SCENE_NAMES, type SceneName } from './desk/Scene';
@@ -15,6 +16,7 @@ export type Card = {
   theme: Theme;
   /** Any the model likes, as it chose them (cardColours.ts). */
   colours: Palette;
+  font: FontName;
   drawing: SceneName | MotifName | 'lines' | null;
   big: string;
   text: string;
@@ -29,6 +31,7 @@ const [, , BONE, AMBER] = COLOURS;
 const SKY = '#8CC0EC';
 /* What a theme wears when the model names no colour, and whether it wants a drawing nobody asked for. */
 const WEARS: Partial<Record<Theme, string>> = { receipt: BONE, note: AMBER, page: BONE, score: NIGHT, postcard: SKY };
+const PALETTES_BY = new Map(Object.entries(PALETTES));
 const BARE: readonly Theme[] = ['receipt', 'note', 'page', 'score'];
 /** Results side by side: two to four, each short enough to be large. Anything else is a table, and drawn as one. */
 const isScore = (rows: readonly [string, string][]) => rows.length > 1 && rows.length < 5 && rows.every(([a, b]) => b && b.length <= 9 && a.length <= 24);
@@ -64,11 +67,13 @@ function card(raw: unknown, at: number): Card | null {
   const drawing = say(c.drawing, 20).toLowerCase();
   const wanted = say(c.theme, 20).toLowerCase() as Theme;
   const theme: Theme = !(THEMES as readonly string[]).includes(wanted) || (wanted === 'score' && !isScore(rows)) ? 'plain' : wanted;
-  // "colour", "ink" and "accent"; or all three together, as a list or by name.
-  const set = Array.isArray(c.colours ?? c.palette) ? ((c.colours ?? c.palette) as unknown[]) : [];
-  const by = obj(c.colours ?? c.palette) ?? {};
+  // A palette by its name, or three colours as a list; or "colour", "ink" and "accent" apart.
+  const given = c.palette ?? c.colours ?? c.colour ?? c.color;
+  const ready = typeof given === 'string' ? PALETTES_BY.get(given.trim().toLowerCase()) : undefined;
+  const set: readonly unknown[] = ready ?? (Array.isArray(given) ? given : []);
+  const by = obj(given) ?? {};
   const colours = palette(
-    hex(c.colour ?? c.color ?? c.background ?? by.card ?? by.colour ?? by.background ?? set[0]) ?? WEARS[wanted] ?? COLOURS[at % COLOURS.length],
+    hex(ready ? set[0] : c.colour ?? c.color ?? c.background ?? by.card ?? by.colour ?? by.background ?? set[0] ?? c.palette) ?? WEARS[wanted] ?? COLOURS[at % COLOURS.length],
     hex(c.ink ?? by.ink ?? by.text ?? set[1]),
     hex(c.accent ?? by.accent ?? set[2]),
   );
@@ -76,6 +81,8 @@ function card(raw: unknown, at: number): Card | null {
     title: say(c.title, 90),
     theme,
     colours,
+    // A note is written by hand unless something else is asked for.
+    font: readFont(c.font) ?? (theme === 'note' ? 'handwritten' : 'clean'),
     drawing: drawing === 'none' ? null : ([...SCENE_NAMES, ...MOTIF_NAMES] as string[]).includes(drawing) ? (drawing as SceneName | MotifName) : BARE.includes(theme) && drawing !== 'lines' ? null : 'lines',
     big: say(c.big, 28),
     text: say(c.text, 400),
@@ -151,7 +158,7 @@ function loose(source: string): unknown {
   }
 }
 
-const FIELDS = new Set(['theme', 'title', 'big', 'text', 'rows', 'list', 'bars', 'buttons', 'colour', 'color', 'ink', 'accent', 'background', 'colours', 'palette', 'drawing']);
+const FIELDS = new Set(['theme', 'title', 'big', 'text', 'rows', 'list', 'bars', 'buttons', 'colour', 'color', 'ink', 'accent', 'background', 'colours', 'palette', 'font', 'drawing']);
 /** Whether a ```json block is really a card: some models write the right thing under the usual name. */
 export function isCardJson(source: string): boolean {
   if (!/"(?:cards|drawing|colou?r|buttons|big)"\s*:/.test(source)) return false;

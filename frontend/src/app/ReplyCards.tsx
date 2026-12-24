@@ -1,8 +1,9 @@
 /* Draws the cards a reply brings (cards.ts). Tiles off the desk: solid colour, ink, one drawing. A theme gives one the
  * shape of what it is (a ticket, a receipt, a page off a calendar), cut from the same flat colour. */
-import { createContext, useContext, useMemo, useState, type CSSProperties } from 'react';
+import { createContext, useContext, useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { CodeBlock } from './CodeBlock';
 import { apart } from './cardColours';
+import { fontStyle, wear } from './cardFonts';
 import { cardsAsText, readCards, type Card } from './cards';
 import { COLOURS, INK } from './desk/colours';
 import { DeskArt } from './desk/DeskArt';
@@ -37,7 +38,8 @@ function Tile({ card, at, alone }: { card: Card; at: number; alone: boolean }) {
   const send = useContext(SayContext);
   const [sent, setSent] = useState<string | null>(null);
   const most = Math.max(...card.bars.map((b) => b.value), 1e-9);
-  const { theme, colours } = card;
+  const { theme, colours, font } = card;
+  useEffect(() => wear(font), [font]);
   // Words and drawing share a tile only when the words leave it room.
   const busy = card.rows.length + card.list.length + card.bars.length > 0;
   // A plan's rows are sentences: those read from the left, under each other, and want the whole width.
@@ -46,13 +48,14 @@ function Tile({ card, at, alone }: { card: Card; at: number; alone: boolean }) {
   const art = !!card.drawing && theme !== 'postcard' && !card.bars.length && !(busy && (!alone || theme === 'poster'));
   const style = {
     backgroundColor: colours.card, color: colours.ink, animationDelay: `${at * 60}ms`,
+    ...fontStyle(card.font),
     '--pnx-card': colours.card, '--pnx-ink': colours.ink, '--pnx-accent': colours.accent, '--pnx-on-accent': colours.on,
     '--pnx-on-strip': apart(colours.card, colours.accent) >= 4.5 ? colours.card : colours.on,
   } as CSSProperties;
   // Large where there is something larger under it: a small line then, but for the themes that are headed by it.
   const heading = card.big && theme !== 'receipt' && theme !== 'poster' ? 'pnx-card-label' : 'pnx-card-title';
   return (
-    <section className="pnx-card" data-theme={theme === 'plain' ? undefined : theme} data-alone={alone || undefined} data-art={art || undefined} data-wide={long || undefined} data-edge={colours.edge || undefined} aria-label={card.title || card.big || 'Card'} style={style}>
+    <section className="pnx-card" data-theme={theme === 'plain' ? undefined : theme} data-alone={alone || undefined} data-art={art || undefined} data-wide={long || undefined} data-edge={colours.edge || undefined} data-font={font === 'clean' ? undefined : font} aria-label={card.title || card.big || 'Card'} style={style}>
       {art && <Art card={card} at={at} className="pnx-card-art" />}
       {theme === 'postcard' && card.drawing && <Stamp card={card} at={at} />}
       <div className="pnx-card-words">
