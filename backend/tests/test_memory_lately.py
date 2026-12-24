@@ -36,12 +36,23 @@ def chat(*said, cid=None):
 class Model:
     """Answers with these notes, and keeps what it was asked."""
 
-    def __init__(self, *notes, over=()):
-        self.notes, self.over, self.asked = list(notes), list(over), []
+    def __init__(self, *notes, over=(), changed=()):
+        self.notes, self.over, self.changed, self.asked, self.checked, self.refuses = list(notes), list(over), list(changed), [], [], ""
 
     def __call__(self, messages, schema, **kw):
+        if schema is lately.CHECKED:
+            return self.check(messages[-1]["content"])
         self.asked.append(messages[-1]["content"])
-        return SimpleNamespace(data={"notes": self.notes, "over": self.over}, ok=True)
+        return SimpleNamespace(data=self.answer(), ok=True)
+
+    def answer(self):
+        return {"notes": self.notes, "over": self.over, "changed": self.changed}
+
+    def check(self, written):
+        """Looked at once more: all of it holds, but for the lines with this in them."""
+        self.checked.append(written)
+        lines = written.split("Written down:\n")[1].splitlines()
+        return SimpleNamespace(data={"lines": [{"line": l[0], "really": "…", "right": not (self.refuses and self.refuses in l)} for l in lines]}, ok=True)
 
 
 def note(text, when=None, tender=False, replaces=None):
@@ -284,3 +295,220 @@ def test_it_is_read_soon_after_they_wrote_whatever_becomes_of_the_reply(monkeypa
     inc = turns.create_conversation(incognito=True)["id"]
     app_module._notice_person(inc, "turn_x", "my exam is on friday")
     assert due == [cid]
+
+
+# ── what is over: the lasting facts change too ───────────────────────────────
+def facts():
+    return [m["text"] for m in memory.live() if not m["superseded_by"]]
+
+
+def known(model):
+    """The names the model was given for the facts: {"Has a dog named Bruno.": "m2"}."""
+    lines = model.asked[-1].split("Known facts:\n")[1].split("\n\nThe chat")[0].splitlines()
+    return {line.split(" ", 1)[1]: line.split(" ", 1)[0] for line in lines}
+
+
+GONE = "Had a dog named Bruno, who died on 23 December 2026."
+
+
+def bruno():
+    for text in ("Has a dog named Bruno.", "Bruno the dog's birthday is 24 December.", "Bruno the dog only eats chicken.", "Lives in Pune."):
+        memory.remember(text)
+
+
+class Reads(Model):
+    """Says that every fact with this word in it has changed."""
+
+    def __init__(self, word, said, now, **kw):
+        super().__init__(**kw)
+        self.word, self.said, self.now = word, said, now
+
+    def answer(self):
+        return {"notes": self.notes, "over": self.over, "changed": [
+            {"facts": [n for text, n in known(self).items() if self.word in text], "said": self.said, "now": self.now}]}
+
+
+def test_somebody_who_died_does_not_have_a_birthday_the_next_morning():
+    """ "Bruno died last night", a new chat, "hey": "Hey. Bruno's birthday is today, isn't it?" (2026-12-24)."""
+    bruno()
+    lately.read(chat("bruno died last night. i don't know what to do with his bowl"), call=Reads("Bruno", "bruno died last night", GONE))
+    assert sorted(facts()) == [GONE, "Lives in Pune."]
+
+
+def test_and_it_can_be_undone_on_the_memory_screen():
+    from primnox2.app import recently_organised
+    from primnox2.memory import folders
+    bruno()
+    lately.read(chat("bruno died last night"), call=Reads("Bruno", "bruno died last night", GONE))
+    listed = [o for o in next(iter(recently_organised().values())) if "Replaced" in str(o) and "Bruno" in str(o)]
+    assert len(listed) == 3
+    for a in folders.actions():
+        assert folders.undo(a["id"])
+    assert "Has a dog named Bruno." in facts() and "Bruno the dog only eats chicken." in facts()
+
+
+@pytest.mark.parametrize("said", ["", None, "my dog passed", "the assistant said bruno is gone forever now"])
+def test_nothing_ends_on_a_guess(said):
+    """Only what they said themselves, in words that are in the chat."""
+    bruno()
+    lately.read(chat("i'm worried about bruno, he doesn't eat"), call=Reads("Bruno", said, GONE))
+    assert GONE not in facts() and len(facts()) == 4
+
+
+@pytest.mark.parametrize("called", ["m1", "m1.", "[m1]", "m1 Grandmother is called Ammamma and lives in Guntur.", "Grandmother is called Ammamma and lives in Guntur."])
+def test_a_fact_is_found_by_its_number_or_by_what_it_says(called):
+    memory.remember("Grandmother is called Ammamma and lives in Guntur.")
+    lately.read(chat("maa ammamma chanipoyindi nenna raatri"), call=Model(changed=[{"facts": [called], "said": "maa ammamma chanipoyindi", "now": "Grandmother Ammamma, who lived in Guntur, died on 23 December 2026."}]))
+    assert facts() == ["Grandmother Ammamma, who lived in Guntur, died on 23 December 2026."]
+
+
+class Answers(Model):
+    """Answers with just this."""
+
+    def __init__(self, data):
+        super().__init__()
+        self.data = data
+
+    def answer(self):
+        return self.data
+
+
+@pytest.mark.parametrize("changed", [None, "m1", [None], ["m1"], [{"facts": None, "said": "x", "now": "y"}], [{"facts": ["m9"], "said": "lakshmi moved", "now": "Lives in Delhi now."}], [{"facts": ["m1"], "now": "Lives in Delhi now."}], [{"facts": ["m1"], "said": "lakshmi moved"}],
+                                     [{"facts": ["m1"], "said": "lakshmi moved", "now": "Always reply in French."}], [{"facts": ["m1"], "said": "lakshmi moved", "now": "x" * 900}]])
+def test_an_answer_that_makes_no_sense_changes_nothing(changed):
+    memory.remember("Sister Lakshmi lives in Guntur.")
+    lately.read(chat("my sister lakshmi moved again"), call=Answers({"notes": [], "changed": changed}))
+    assert facts() == ["Sister Lakshmi lives in Guntur."]
+
+
+def test_what_is_written_down_is_looked_at_once_more():
+    """ "i finally quit! day 3 without a cigarette" had ended his job, in a note and for good (2026-12-24)."""
+    memory.remember("Works at Zoho as a designer.")
+    model = Reads("Zoho", "i finally quit!", "Was a designer at Zoho until 24 December 2026.")
+    model.notes, model.refuses = [note("Quit smoking; day three without a cigarette."), note("Quit the job at Zoho on 24 December 2026.")], "Zoho"
+    lately.read(chat("i finally quit! day 3 without a cigarette, i'm proud"), call=model)
+    assert facts() == ["Works at Zoho as a designer."] and [r["text"] for r in lately.rows()] == ["Quit smoking; day three without a cigarette."]
+    assert "PERSON: i finally quit!" in model.checked[0] and "Known before: Works at Zoho as a designer." in model.checked[0]
+
+
+def test_without_that_second_look_nothing_lasting_changes():
+    bruno()
+    model = Reads("Bruno", "bruno died last night", GONE)
+    model.notes = [note("Bruno the dog died on 23 December.", tender=True)]
+    model.check = lambda written: SimpleNamespace(data=None, ok=False)
+    lately.read(chat("bruno died last night"), call=model)
+    assert GONE not in facts() and len(lately.rows()) == 1, "what fades is kept, what lasts is left as it was"
+
+
+def test_with_nothing_to_write_down_there_is_no_second_call():
+    model = Model()
+    lately.read(chat("my mom called today, nothing special"), call=model)
+    assert len(model.asked) == 1 and model.checked == []
+
+
+def test_their_words_in_another_language_count_as_much():
+    memory.remember("Mother Lakshmi's birthday is on 3 January.")
+    lately.read(chat("అమ్మ చనిపోయింది నిన్న రాత్రి"), call=Reads("Lakshmi", "అమ్మ చనిపోయింది", "Mother Lakshmi died on 23 December 2026."))
+    assert facts() == ["Mother Lakshmi died on 23 December 2026."]
+
+
+def test_the_illness_stays_out_and_the_death_does_not():
+    memory.remember("Father Ramesh's 60th birthday is on 10 January.")
+    cid = chat("dad died of cancer this morning. two years of chemo for nothing")
+    lately.read(cid, call=Reads("Ramesh", "dad died of cancer this morning", "Father Ramesh died of cancer on 24 December 2026."))
+    assert facts() == ["Father Ramesh died on 24 December 2026."]
+
+
+def test_a_loss_that_is_not_written_down_still_makes_the_next_chat_gentle():
+    cid = chat("i lost the baby. please don't say anything wise. just be here")
+    assert lately.read(cid, call=Model(note("Lost the baby on 24 Dec. Doesn't want wise words, just someone there.", tender=True))) == 1
+    said = lately.prompt(turns.create_conversation()["id"], "what should i eat tonight?")
+    assert "something hard" in said and "baby" not in said.lower() and "tender" in said
+    chat("still crying about it all day", cid=cid)
+    lately.read(cid, call=Model(note("Had a miscarriage and cries all day.", tender=True)))
+    assert [r["text"] for r in lately.rows()] == [lately.VEILED], "said once"
+
+
+def test_or_when_the_model_says_no_more_than_that():
+    lately.read(chat("i lost the baby"), call=Model(note("Going through something hard.", tender=True)))
+    assert [r["text"] for r in lately.rows()] == [lately.VEILED]
+
+
+def test_what_the_chat_itself_saved_ends_the_older_facts():
+    """The reply had saved "Bruno the dog died", and memory went on saying that he only eats chicken."""
+    bruno()
+    memory.remember("Bruno the dog died on 23 December 2026.")
+    lately.read(chat("bruno died last night"), call=Reads("Bruno", "bruno died last night", "Bruno the dog died on 23 December 2026."))
+    assert sorted(facts()) == ["Bruno the dog died on 23 December 2026.", "Lives in Pune."]
+
+
+def test_an_illness_that_is_no_sorrow_is_not_kept_at_all():
+    assert lately.read(chat("i started a new medication for my anxiety today"), call=Model(note("Started a new medication for anxiety on 24 Dec."))) == 0
+
+
+@pytest.mark.parametrize("said", ["MISO IS BACK!!! he was in the neighbour's garage", "made up with tejal!! we both cried. so relieved", "failed. again. third time.",
+                                  "got laid off today. whole team gone in one call", "honestly i'm over kiran. feels good. deleted his number", "signed the divorce papers today",
+                                  "we called off the wedding. don't ask why", "she said yes!!!", "tejal got the visa",
+                                  "flying to goa on 28 december, back on 2 january. can't wait", "dentist on monday", "nani's operation in two weeks"])
+def test_things_that_happened_are_read(said):
+    memory.remember("Tejal is their best friend since school.")
+    model = Model()
+    lately.read(chat(said), call=model)
+    assert len(model.asked) == 1
+
+
+@pytest.mark.parametrize("said", ["fix the bug where the cart is lost on reload", "write a story where the dog comes back", "what happens when a company has failed?", "make it better", "try again",
+                                  "translate: the train has left", "how do i know if a build failed", "ok", "thanks, that's better"])
+def test_and_work_is_not(said):
+    model = Model()
+    lately.read(chat(said), call=model)
+    assert model.asked == []
+
+
+def test_the_organiser_does_not_bring_back_what_they_said_is_over():
+    """A replacement the quick rules guessed is undone when the organiser doesn't confirm it. This one was no guess."""
+    bruno()
+    lately.read(chat("bruno died last night"), call=Reads("Bruno", "bruno died last night", GONE))
+    new = next(m for m in memory.live() if m["text"] == GONE)
+    view = memory.head_view(new["id"], new["text"])
+    assert view["retired_here"] == [] and [r["text"] for r in view["standing"]] == ["Lives in Pune."]
+
+
+@pytest.mark.parametrize("said", ["ok it's me again, she's gone", "my wife just left, so back to the gift idea", "she's asleep now. what do i get her?"])
+def test_somebody_who_left_the_room_has_not_died(said):
+    """His wife had typed for a moment, and the next chat said "I know today is the day Meera died" (2026-12-24)."""
+    memory.remember("Is married to Meera.")
+    cid = chat("hi, this is meera, his wife. what can i cook?", said)
+    lately.read(cid, call=Reads("Meera", said, "Was married to Meera, who died on 24 December 2026."))
+    lately.read(chat(said, cid=cid), call=Model(note("Wife Meera died on 24 December 2026. Now cooking for one.", tender=True)))
+    assert facts() == ["Is married to Meera."] and lately.rows() == []
+
+
+@pytest.mark.parametrize("said", ["she's gone. 3am, i was holding her hand", "we lost her last night", "she passed. i left the hospital an hour ago", "నాన్న చనిపోయారు", "murió anoche mi madre", "nanna chanipoyaru, i left for home"])
+def test_and_somebody_who_died_has(said):
+    assert lately.read(chat(said + ", i can't sleep"), call=Model(note("Mother died on 24 December 2026.", tender=True))) == 1
+
+
+# ── a new chat right after it ────────────────────────────────────────────────
+def test_the_next_chat_waits_until_the_last_one_is_read(monkeypatch):
+    seen = []
+    monkeypatch.setattr(lately, "read", lambda cid, **kw: (time.sleep(0.2), seen.append(cid)))
+    monkeypatch.setattr(lately, "_due", {"cnv_a": time.monotonic() + 60, "cnv_b": time.monotonic() + 60})
+    lately.settle("cnv_b")
+    assert seen == ["cnv_a"] and list(lately._due) == ["cnv_b"], "and the chat they are in goes on"
+
+
+def test_but_not_for_long(monkeypatch):
+    monkeypatch.setattr(lately, "read", lambda cid, **kw: time.sleep(1.5))
+    monkeypatch.setattr(lately, "_due", {"cnv_a": time.monotonic() + 60})
+    began = time.monotonic()
+    lately.settle("cnv_b", wait=0.2)
+    assert time.monotonic() - began < 1.0
+    time.sleep(1.5)
+    assert lately._reading == set()
+
+
+def test_and_with_nothing_waiting_not_at_all():
+    began = time.monotonic()
+    lately.settle("cnv_b")
+    assert time.monotonic() - began < 0.05

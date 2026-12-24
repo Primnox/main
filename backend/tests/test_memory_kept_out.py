@@ -29,9 +29,12 @@ def chat(*said):
     return cid
 
 
-def ctx():
+def ctx(said="forget everything about kiran please"):
     cid = turns.create_conversation()["id"]
-    return ToolContext(conversation_id=cid, turn_id=turns.create_turn(cid, "x")["turn_id"])
+    return ToolContext(conversation_id=cid, turn_id=turns.create_turn(cid, said)["turn_id"])
+
+
+NOTHING = "Nothing that may be brought up"
 
 
 def found(query):
@@ -45,7 +48,7 @@ def test_forget_somebody_and_the_old_chats_say_nothing_either():
     assert "Kiran" in found("kiran")
     out = builtins._forget_memory({"query": "Kiran"}, ctx())
     chat("forget everything about Kiran please")
-    assert out["summary"] == "forgot 1" and "No earlier chat" in found("kiran"), "nor the chat that asked for it"
+    assert out["summary"] == "forgot 1" and NOTHING in found("kiran"), "nor the chat that asked for it"
     assert "Tejal" in found("tejal friend")
 
 
@@ -62,7 +65,7 @@ def test_forgetting_also_where_memory_had_nothing():
     lately.read(cid, call=lambda *a, **k: SimpleNamespace(data={"notes": [{"text": "Broke up with Kiran.", "when": None, "tender": True}, {"text": "Divya's wedding is soon.", "when": None, "tender": False}]}))
     out = builtins._forget_memory({"query": "Kiran"}, ctx())
     assert "won't be brought up from earlier chats" in out["output"]
-    assert [r["text"] for r in lately.rows()] == ["Divya's wedding is soon."] and "No earlier chat" in found("kiran broke")
+    assert [r["text"] for r in lately.rows()] == ["Divya's wedding is soon."] and NOTHING in found("kiran broke")
 
 
 def test_talked_about_again_later_it_can_be_found_again(monkeypatch):
@@ -79,7 +82,7 @@ def test_put_back_on_the_memory_screen_it_is_all_back():
     chat("Kiran is my ex")
     m = memory.remember("Kiran is their ex.")
     builtins._forget_memory({"query": "Kiran"}, ctx())
-    assert "No earlier chat" in found("kiran")
+    assert NOTHING in found("kiran")
     memory.restore(m["id"])
     assert "Kiran" in found("kiran")
 
@@ -100,7 +103,7 @@ def test_dont_save_this_holds_for_the_whole_chat():
     cid = chat("don't save this anywhere, but i'm quitting my job in january")
     assert "quitting" in found("quitting january")
     kept_out.chat(cid)
-    assert "No earlier chat" in found("quitting january")
+    assert NOTHING in found("quitting january")
 
 
 def test_over_http_it_is_heard_at_once(client=None):
@@ -126,3 +129,37 @@ def test_a_chat_is_kept_out_when_they_mean_it(said):
     "don't write a novel", "don't write so much", "don't keep that tone", "don't note every step", "never write it in caps"])
 def test_and_not_when_it_is_about_something_else(said):
     assert not kept_out.asked(said)
+
+
+def test_the_model_tidying_up_by_itself_hides_nobody():
+    """Told of a divorce it cleared the anniversary, and "who is Vikram?" was answered with "no chat mentions the name"."""
+    chat("planning our anniversary, me and my husband vikram")
+    memory.remember("Is married to Vikram.")
+    out = builtins._forget_memory({"query": "Vikram"}, ctx("signed the divorce papers today. ten years, done."))
+    assert out["summary"] == "forgot 1" and "husband vikram" in found("vikram")
+
+
+@pytest.mark.parametrize("said", ["forget about kiran", "please never bring up kiran again. not his name, nothing", "don't mention kiran", "stop reminding me of kiran", "delete what you know about kiran", "kiran ko bhool jao", "remove kiran from your memory"])
+def test_what_counts_as_asking(said):
+    assert kept_out.wants_gone(said)
+
+
+@pytest.mark.parametrize("said", ["signed the divorce papers today", "we called off the wedding. don't ask why", "riya and i broke up", "i quit my job", "what do you know about kiran?", "kiran is my best friend"])
+def test_and_what_does_not(said):
+    assert not kept_out.wants_gone(said)
+
+
+def test_never_bring_him_up_again_holds_whatever_the_model_does():
+    chat("me and kiran broke up, he moved to pune", "tejal is in pune too")
+    memory.remember("Was with Kiran for four years.")
+    kept_out.heard("please never bring up kiran again")
+    assert NOTHING in found("kiran") and "kiran" not in found("pune") and "tejal" in found("pune")
+    kept_out.heard("ok you can talk about kiran again, we're friends now")
+    assert "broke up" in found("kiran")
+
+
+@pytest.mark.parametrize("said", ["don't bring up the screenshot tool yet", "don't mention it!", "never talk about yourself so much", "stop talking about the weather", "don't remind me about the meeting at 5", "you can talk about anything"])
+def test_a_ban_is_about_somebody(said):
+    memory.remember("Was with Kiran for four years.")
+    kept_out.heard(said)
+    assert db.connect().execute("SELECT COUNT(*) FROM memory_kept_out").fetchone()[0] == 0

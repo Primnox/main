@@ -1160,6 +1160,7 @@ def _notice_person(conversation_id: str, turn_id: str, text: str = "", button: "
     likes.notice(text, turns.message_before(turn_id) if text else "", button=button, chat=conversation_id)
     if kept_out.asked(text):
         kept_out.chat(conversation_id)
+    kept_out.heard(text)
     if text:
         lately.soon(conversation_id)            # now, and again when the reply is there: it may never come
 

@@ -35,12 +35,14 @@ _AADHAAR = re.compile(r"(?<!\d)[2-9]\d{3}[ -]\d{4}[ -]\d{4}(?!\d)")
 _IBAN = re.compile(r"\b[A-Z]{2}\d{2}(?: ?[A-Z0-9]){11,30}\b|\b(?i:[a-z]{2}\d{2}[a-z0-9]{11,30})\b")
 _LABELLED_NUMBER = re.compile(
     r"\b(?:bank |savings |checking |current )?account (?:number|no\.?|#)|routing (?:number|no\.?)|"
-    r"\bifsc\b|\bsort code\b|\bswift\b|\bcvv\b|\bcard (?:number|no\.?)|"
+    r"\bifsc\b|\bsort code\b|\bswift(?: code| number| no\.?| ?[:=#])|\bcvv\b|\bcard (?:number|no\.?)|"
     r"\bssn\b|social security (?:number|no\.?)|\baadhaar\b|\baadhar\b|\bpan (?:number|card number|no\.?)|"
     r"passport (?:number|no\.?)|driver'?s? licen[cs]e (?:number|no\.?)|national (?:id|insurance)(?: number| no\.?)?|"
     r"tax (?:id|identification number)|\bnino\b",
     re.IGNORECASE)
 _HAS_LONG_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9 -]{5,}")
+# "Sold the red Swift on 24 December 2026" was refused as a bank's SWIFT number, and the car stayed (2026-12-24).
+_A_DAY = re.compile(r"\b\d{1,2}(?:st|nd|rd|th)? (?:jan|feb|mar|apr|may|june?|july?|aug|sep|oct|nov|dec)[a-z]*\.?,?(?: \d{4})?\b|\b(?:jan|feb|mar|apr|may|june?|july?|aug|sep|oct|nov|dec)[a-z]*\.? \d{1,2}(?:st|nd|rd|th)?,?(?: \d{4})?\b", re.IGNORECASE)
 _CRIMINAL = re.compile(
     r"\b(?:criminal (?:history|record)|criminal conviction|convicted of|has a record for|arrest record|"
     r"served time|sentenced to|(?:went|been|sent|goes|going) to (?:prison|jail)|"
@@ -221,7 +223,7 @@ def reason(text: str) -> str | None:
         # A label alone ("I have an Aadhaar card") is fine; the label followed
         # by something that is written like the number is not.
         tail = text[label.end():label.end() + 40]
-        digits = re.sub(r"\D", "", tail)
+        digits = re.sub(r"\D", "", _A_DAY.sub("", tail))
         if len(digits) >= 6 and _HAS_LONG_ID.search(tail.lstrip(" :#-=is")):
             return "an account or ID number"
     if _CRIMINAL.search(text):

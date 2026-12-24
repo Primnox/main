@@ -39,6 +39,36 @@ def asked(text: str) -> bool:
     return len(text or "") <= 4_000 and _ASKED.search(text or "") is not None
 
 
+# In their own words. A model tidies up by itself too: told of a divorce it cleared the anniversary, and that hid the
+# husband's name everywhere, so "who is Vikram?" was answered with "no earlier chat mentions the name" (2026-12-24).
+_GONE = re.compile(
+    r"\b(?:forget|forgot|delete|remove|erase|clear|wipe|drop|scrub|get rid of|un-?learn|bhool (?:ja|jao)|hata (?:do|de)|marchipo\w*|theesey\w*|(?:never|don'?t|dont|do not|stop|not|no more) (?:\w+ ){0,3}?"
+    r"(?:mention\w*|bring(?:ing)? (?:\w+ )?up|talk\w* (?:to me )?about|remind\w* me|remember|keep|save|know))\b|भूल जा|हटा द|मिटा|మర్చిపో|తీసేయ్|తీసెయ్", re.I)
+_LEAVE = re.compile(r"\b(?:never|don'?t|dont|do not|stop|no more) (?:\w+ ){0,2}?(?:mention(?:ing)?|bring(?:ing)? up|talk(?:ing)? (?:to me )?about|remind(?:ing)? me (?:of|about)) ([^.!?\n]{2,60})", re.I)
+_AGAIN = re.compile(r"\b(?:(?:you|u) (?:can|may)|(?:it'?s|its) (?:ok|okay|fine|alright)(?: (?:now|again))? to|feel free to) (?:\w+ ){0,2}?(?:mention|bring up|talk about) ([^.!?\n]{2,60})", re.I)
+_WHO = re.compile(r"\b(?:ex|friend|husband|wife|boyfriend|girlfriend|partner|fianc[eé]e?|dad|father|mom|mum|mother|brother|sister|son|daughter|cousin|uncle|aunt|boss|named|called) ([^\W\d_]{3,})\b", re.I)
+
+
+def wants_gone(text: str) -> bool:
+    """Did the person ask for something to be forgotten, or not to be brought up?"""
+    return _GONE.search(text or "") is not None
+
+
+def heard(text: str) -> None:
+    """ "Never bring up Kiran again", and "you can talk about Kiran again", as they say it, whatever the model makes of it."""
+    if not text or len(text) > 1_000:
+        return
+    if m := _LEAVE.search(text):
+        from . import lately, service
+        said = m.group(1)
+        known = [r["text"] for r in lately.rows()] + [f["text"] for f in service.live(limit=1_000)]
+        found = set(names(said, [*known, said])) | {w.lower() for w in _WHO.findall(said)} - _NO_NAME - {"again", "ever", "anymore", "please"}
+        _keep("word", sorted(found))
+        lately.forget_about(sorted(found))
+    elif m := _AGAIN.search(text):
+        again(m.group(1))
+
+
 def _now() -> int:
     return int(time.time() * 1000)
 

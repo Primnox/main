@@ -9,6 +9,8 @@ from primnox2.memory.never_save import reason
 
 # Keys are in two pieces: a whole one is taken for a real one by whatever scans this repository.
 REFUSED = [
+    'SWIFT code 12345678',
+    'account number 24 1234 5678',
     'My card is 4111 1111 1111 1111',
     'My card is 4111.1111.1111.1111',
     'card 4111–1111–1111–1111',
@@ -74,6 +76,10 @@ REFUSED = [
     'F-1 visa holder',
 ]
 KEPT = [
+    'Sold the red Swift on 24 December 2026; now takes the bus.',
+    'Taylor Swift concert is on 12 March 2027.',
+    'Bought a Swift in March 2024.',
+    'Has to renew the Aadhaar card by 5 January 2027.',
     'I have an Aadhaar card',
     'I pay with a Visa card',
     'My password manager is 1Password',

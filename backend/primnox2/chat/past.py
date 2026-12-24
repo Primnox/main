@@ -176,7 +176,8 @@ def _around(text: str, there: "list[str]", needle: str) -> str:
 
 
 def look(query: str, *, scope: "str | None" = None, here: "str | None" = None, today: "date | None" = None, most: int = CHATS) -> "tuple[int, str]":
-    """(how many chats, the words for the model). (0, "") when there is nothing; (-1, "") when nothing was asked for."""
+    """(how many chats, the words for the model). (0, "") when there is nothing; (-1, "") when nothing was asked for;
+    (-2, "") when there is something, and the person asked for it to be left alone (memory/kept_out.py)."""
     from ..memory import kept_out
     span, rest = day_in(query, today)
     terms = wanted(rest)
@@ -187,16 +188,18 @@ def look(query: str, *, scope: "str | None" = None, here: "str | None" = None, t
     if span and terms:                      # "the trip in march" may be one that is talked about all year
         then = {c["id"] for c, _ in chats}
         chats += [(c, None) for c in _chats(terms, scope, here, None) if c["id"] not in then]
-    parts, shown, hides = [], 0, kept_out.loaded()
+    parts, shown, hides, left_alone = [], 0, kept_out.loaded(), False
     for chat, span in chats[:CHATS * 3]:
         if shown >= most:
             break
         hidden = lambda text, cid=chat["id"]: hides(cid, text)          # noqa: E731 - bound to this chat
         if hidden(""):
+            left_alone = True
             continue
         lines, end = _lines(chat, terms, (LINES[shown] if terms else 3) if shown < len(LINES) else 1, span, hidden, WHOLE[shown] if shown < len(WHOLE) else 0)
         titled = not hidden(chat["title"])
         if not lines and not (titled and any(t in chat["title"].lower() for t in terms)):
+            left_alone = left_alone or bool(chat["hit"])
             continue
         who = {"user": "The user", "assistant": "You"}
         body = [f"   - {who[role]}: {piece}" for _, role, piece in lines] or ["   - (matched on the title)"]
@@ -206,7 +209,7 @@ def look(query: str, *, scope: "str | None" = None, here: "str | None" = None, t
         title = '"%s"' % chat["title"] if titled else "An earlier chat"
         parts.append(f"{shown}. {title} ({day_name(chat['at'], today)})\n" + "\n".join(body))
     if not parts:
-        return 0, ""
+        return (-2 if left_alone else 0), ""
     head = ("Earlier chats, the best match first. In each, only the lines that fit, in the order they were said: where they differ, the last one holds. "
             "For another part of a chat, search again with words from it.\n" if terms else
             "The chats of that time, the newest first, each with some of what was asked. For more of one, search with words from it.\n")

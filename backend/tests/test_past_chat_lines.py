@@ -22,6 +22,7 @@ def fresh(tmp_path):
 def chat(title, *said, days_ago=0, clock=12):
     """`said`: what the person wrote, or (what they wrote, the reply)."""
     cid, at = turns.create_conversation(title)["id"], datetime.combine(date.today() - timedelta(days=days_ago), datetime.min.time()).replace(hour=clock)
+    at = min(at, datetime.now() - timedelta(minutes=5 + len(said)))         # noon today is still to come when it is run at night
     for n, s in enumerate(said):
         you, it = s if isinstance(s, tuple) else (s, "Okay.")
         t = turns.create_turn(cid, you)["turn_id"]
@@ -115,7 +116,7 @@ def test_forgotten_and_not_kept_stay_out_line_by_line():
     text = past.look("pune friend")[1]
     assert "tejal" in text and "kiran" not in text
     kept_out.chat(cid)
-    assert past.look("pune friend") == (0, "")
+    assert past.look("pune friend") == (-2, ""), "there is something, and it is left alone"
 
 
 def test_the_chat_about_it_comes_before_the_one_that_only_asked():

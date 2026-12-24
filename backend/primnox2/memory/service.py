@@ -599,8 +599,13 @@ def head_view(new_id: str, new_text: str) -> dict | None:
         " WHERE deleted_at IS NULL AND id != ? AND (created_at < ? OR (created_at = ? AND rowid < ?))"
         " ORDER BY created_at, rowid",
         (new_id, new["created_at"], new["created_at"], new["rowid"])).fetchall()
+    # What the person said is over (memory/lately.py) is no guess of the rules: unconfirmed, it would come back.
+    from . import folders
+    said_over = folders.said_over(new_id)
     standing, retired_here = [], []
     for r in rows:
+        if r["id"] in said_over:
+            continue
         row = {"id": r["id"], "text": r["text"], "created_at": r["created_at"]}
         successor = _successor(r["superseded_by"], forgotten)
         if successor is None:

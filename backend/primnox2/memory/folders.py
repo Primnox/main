@@ -62,6 +62,11 @@ def actions(memory_id: str | None = None) -> list[dict]:
     return rows
 
 
+def said_over(new_id: str) -> "set[str]":
+    """The memories this one took the place of because the person said so (memory/lately.py), not by a guess."""
+    return {a["memory_id"] for a in actions() if a["op"] == "replace" and a["undone_at"] is None and a["detail"].get("said") and a["detail"].get("new_id") == new_id}
+
+
 # ── Folders ──────────────────────────────────────────────────────────────────
 def folder(folder_id: str) -> dict | None:
     row = db.connect().execute("SELECT * FROM memory_folders WHERE id=? AND deleted_at IS NULL",

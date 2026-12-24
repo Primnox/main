@@ -419,6 +419,9 @@ class Scheduler:
         # tool — but a round trip on the local 7B costs ~8s and carries the
         # tool-loop risk, and a turn that says "make me a deck" does not need
         # to be asked whether it meant it.
+        if payload.get("person") and not incognito and not getattr(context.provider_for(payload.get("model_profile"))[0], "is_local", True):
+            from ..memory import lately
+            lately.settle(conversation_id)          # what they told the chat they just left (memory/lately.py)
         window = context.budget_for_model(payload.get("model_profile"))
         # Not one that would fill a small model's window: a skill can be 10,000 tokens, which 32k holds and 16k doesn't.
         chosen_skills = [s for s in skills.select(payload["text"]) or skills.carried(conversation_id, payload["text"])

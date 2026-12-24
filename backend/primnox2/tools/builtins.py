@@ -516,6 +516,15 @@ _REMEMBER_IMPERATIVE = re.compile(
 )
 
 
+def _of_the_person(text: str, ctx: ToolContext) -> str:
+    """ "My girlfriend Riya" was kept as "His girlfriend Riya": whoever has a girlfriend isn't a he for that."""
+    m = re.match(r"(?:His|Her) ([a-z]+)", text)
+    if m is None or not ctx.turn_id:
+        return text
+    from ..chat.turns import _user_text_of
+    return "Their" + text[3:] if re.search(rf"\bmy (?:\w+ )?{m.group(1)}", _user_text_of(ctx.turn_id), re.I) else text
+
+
 def _remember(args: dict, ctx: ToolContext) -> dict:
     """Save a durable fact about the user, from the conversation.
 
@@ -548,7 +557,7 @@ def _remember(args: dict, ctx: ToolContext) -> dict:
     if ctx.rehydrate is not None:
         text = ctx.rehydrate(text)
     from ..memory.right_year import right_year
-    text = right_year(text)
+    text = _of_the_person(right_year(text), ctx)
 
     # Incognito exists to leave no trace. Writing a permanent fact out of a
     # conversation that is never written to disk would be the one thing it
@@ -670,6 +679,8 @@ def _recall_memory(args: dict, ctx: ToolContext) -> dict:
         # "Who is Divya?", an hour after "my sister Divya is getting married": nothing was in memory, and the model
         # said so without a look at the chat that has it (2026-12-23). So the look comes with the answer.
         n, said = (0, "") if as_of or _no_past_chats(ctx) else _past_chats(args.get("query") or "", ctx, most=3)
+        if n == -2:
+            return _LEFT_ALONE
         return {"status": "success", "summary": "nothing known" + (f", {n} earlier chat(s)" if n > 0 else ""),
                 "output": ("Nothing remembered about that as of " + str(as_of) + "."
                            if as_of else "Nothing remembered about that." + (f" It came up before, though. {said}" if n > 0 else ""))}
@@ -800,7 +811,9 @@ def _forget_memory(args: dict, ctx: ToolContext) -> dict:
     hits = memory.search(query, limit=int(args.get("limit") or 5), include_superseded=True)
     # Whatever memory holds: it isn't brought up from what is going on lately, nor from an old chat.
     from ..memory import kept_out
-    names = kept_out.forgotten(query, [h["text"] for h in hits if _shares_words(query, h.get("text") or "")])
+    from ..chat.turns import _user_text_of
+    asked = ctx.turn_id and kept_out.wants_gone(_user_text_of(ctx.turn_id))
+    names = kept_out.forgotten(query, [h["text"] for h in hits if _shares_words(query, h.get("text") or "")]) if asked else []
     if not hits:
         return {"status": "success", "summary": f"forgot {query}" if names else "nothing matched",
                 "output": f"No stored fact matches {query!r}." + (" It won't be brought up from earlier chats either." if names else "")}
@@ -1140,6 +1153,12 @@ register(ToolSpec(
 ))
 
 
+# "No earlier chat mentions the name" was untrue: they had asked for it not to be brought up.
+_LEFT_ALONE = {"status": "success", "summary": "nothing to bring up",
+               "output": "Nothing that may be brought up: the person asked for this to be forgotten or left alone. Say only that you have "
+                         "nothing on it. Don't claim that no chat mentions it, and don't ask who it is."}
+
+
 def _no_past_chats(ctx: ToolContext) -> "dict | None":
     """Why earlier chats may not be looked into from here, or None."""
     from ..chat import ephemeral
@@ -1168,6 +1187,8 @@ def _search_past_chats(args: dict, ctx: ToolContext) -> dict:
         return no
     query = (args.get("query") or "").strip()
     n, text = _past_chats(query, ctx)
+    if n == -2:
+        return _LEFT_ALONE
     if n < 0:
         return {"status": "error", "summary": "nothing to search for",
                 "output": "Pass a few words naming the topic, such as 'budget laptop', or a day, such as 'yesterday'."}
