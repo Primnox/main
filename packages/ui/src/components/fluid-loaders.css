@@ -76,7 +76,6 @@
 @keyframes pnx-ld-t-r2 { 0%, 50% { transform: scale(.3); opacity: 0; } 52% { opacity: .7; } 100% { transform: scale(1.25); opacity: 0; } }
 
 /* ── W1 · Writing: the caret at the end of the arriving text ────────────── */
-.pnx-ld-caret { display: inline-block; width: 7px; height: 1.05em; margin-left: 2px; vertical-align: -0.16em; border-radius: 4px; background: linear-gradient(var(--ld-3), var(--ld-1)); box-shadow: 0 0 8px var(--ld-soft); animation: pnx-ld-w 0.55s var(--ld-spring) infinite; }
 @keyframes pnx-ld-w { 0%, 100% { transform: scale(1); } 35% { transform: scale(1.35, .7); } 65% { transform: scale(.85, 1.12); } }
 
 /* While a reply streams, MarkdownMessage marks its root .pnx-streaming and the

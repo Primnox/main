@@ -27,19 +27,15 @@ addKey(API, KEY);
 /** A socket to the backend, `path` from its root. */
 export const openSocket = (path: string): WebSocket => new WebSocket(`${API.replace(/^http/, 'ws')}${path}`, socketProtocols(KEY));
 
-/* The conversation vocabulary moved to @primnox/ui, because the components
-   that render it are shared with the web client now and a type cannot live
-   inside the client of one particular backend if two backends render it.
+/* The conversation vocabulary lives in @primnox/ui, with the components that
+   render it.
    Re-exported from here unchanged so that every `import { Turn } from
    '../lib/crs'` in this app still names the same type it always did — the
    declarations left, the import sites did not have to. */
 export type {
   Artifact,
   AssetVersion,
-  /* The package's barrel gives this name to the COMPONENT, so the shape is
-     `AssetVersionsData` there. It has always been `AssetVersions` here and
-     stays that way — the rename is the package's, not this app's. */
-  AssetVersionsData as AssetVersions,
+  AssetVersions,
   ComputerAction,
   ComputerSession,
   ConversationState,
@@ -56,7 +52,7 @@ export type {
 
 /* The four this file itself speaks in — the fold's state, the turns it folds,
    and the two return types below. */
-import type { AssetVersionsData, ConversationState, StudyLesson, StudyStyle, Turn, TurnStatus } from '@primnox/ui';
+import type { AssetVersions, ConversationState, StudyLesson, StudyStyle, Turn, TurnStatus } from '@primnox/ui';
 import { TERMINAL as TERMINAL_STATUS } from '@primnox/ui';
 import { addKey, socketProtocols, takeKey } from './localKey';
 
@@ -1532,7 +1528,7 @@ export const api = {
      empty for anything never regenerated, which is most files — the caller
      draws nothing rather than a one-entry history. `retention` comes back with
      it so Revert is only offered when the bytes are actually still there. */
-  assetVersions: (id: string): Promise<AssetVersionsData> =>
+  assetVersions: (id: string): Promise<AssetVersions> =>
     fetch(`${API}/assets/${id}/versions`).then(json),
   /** A document changed by hand in the viewer, kept as the newest version of it. */
   saveEdited: (id: string, bytes: Uint8Array, name: string): Promise<{ asset_id: string; version: number }> => {

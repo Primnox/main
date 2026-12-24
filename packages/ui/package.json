@@ -13,7 +13,6 @@
     "react-dom": "^18.2.0"
   },
   "devDependencies": {
-    "@base-ui-components/react": "^1.0.0-rc.0",
     "@fluentui/react-components": "^9.74.7",
     "@fluentui/react-icons": "^2.0.341",
     "@tauri-apps/api": "^2.11.1",
@@ -29,8 +28,6 @@
     "motion": "^12.39.0",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
-    "react-markdown": "^8.0.7",
-    "remark-gfm": "^3.0.1",
     "vitest": "^5.1.2"
   },
   "sideEffects": false

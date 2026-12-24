@@ -1,13 +1,16 @@
 import { useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, type Ref } from 'react';
-import { PREVIEW_SANDBOX } from './WebPreview';
 import { stripArtifactLibTags, useArtifactLibScripts } from './artifactLibs';
+
+/** The sandbox every model-written page runs in, small pictures of one included.
+ *  `allow-scripts`, because a page without JavaScript has no transitions and no
+ *  keys. Never add allow-same-origin to it: the two together put the page in its
+ *  own document's origin, from where it can take the sandbox off itself. */
+export const PREVIEW_SANDBOX = 'allow-scripts';
 
 /* A model-written page, run with no way out.
  *
- * WebPreview shows a file Primnox already serves, from a URL, and leaves what
- * the page may DO to the browser. An artifact is stronger medicine: it is
- * written by a model, may be edited by the user's next sentence, and is meant
- * to work offline. So it is handed to the frame as srcDoc with a
+ * It is written by a model, may be edited by the user's next sentence, and is
+ * meant to work offline. So it is handed to the frame as srcDoc with a
  * Content-Security-Policy of its own, which means three independent locks:
  *
  *   1. sandbox="allow-scripts" and never allow-same-origin (see PREVIEW_SANDBOX):

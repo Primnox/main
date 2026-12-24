@@ -33,11 +33,7 @@ export default defineConfig({
       '@fluentui/react-components',
       '@fluentui/react-icons',
       '@tauri-apps/api',
-      '@base-ui-components/react',
-      'lucide-react',
       'motion',
-      'react-markdown',
-      'remark-gfm',
       // Study typesets maths with it, and the chat's markdown does too.
       'katex',
       // The web build imports web/client's sign-in, vault and sync code from

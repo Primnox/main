@@ -14,7 +14,6 @@
     "isolatedModules": true,
     "typeRoots": [
       "../../frontend/node_modules/@types",
-      "../../web/client/node_modules/@types",
       "../../frontend/node_modules"
     ],
     "types": ["vite/client"],
@@ -23,7 +22,7 @@
       "react": ["../../frontend/node_modules/@types/react"],
       "react/jsx-runtime": ["../../frontend/node_modules/@types/react/jsx-runtime"],
       "react-dom": ["../../frontend/node_modules/@types/react-dom"],
-      "*": ["../../frontend/node_modules/*", "../../web/client/node_modules/*"]
+      "*": ["../../frontend/node_modules/*"]
     }
   },
   "include": ["src", "tests", "vitest.config.ts"]

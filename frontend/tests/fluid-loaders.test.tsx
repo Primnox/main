@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { render } from '@testing-library/react';
-import { codeMoodFor, TurnLoader, WaveBar, SkeletonRows } from '@primnox/ui';
+import { codeMoodFor, WaveBar, SkeletonRows } from '@primnox/ui';
 import { readingFacts, type Item, type ToolItem } from '../src/app/code/codeFold';
 
 const tool = (name: string, status: ToolItem['status'], args: Record<string, unknown> = {}): ToolItem => ({
@@ -49,25 +49,6 @@ describe('reading-code mood (the user picked a mood per situation)', () => {
     expect(readingFacts([tool('code_run', 'running', { command: 'ls' })])).toBeNull();
     expect(readingFacts([tool('code_read', 'success', { path: 'a.py' })])).toBeNull();
     expect(readingFacts([])).toBeNull();
-  });
-});
-
-describe('a reply stage has its own loader', () => {
-  const loaderFor = (status: string) =>
-    [...render(<TurnLoader status={status} />).container.querySelectorAll('.pnx-ld')]
-      .flatMap((e) => [...e.classList])
-      .find((c) => c.startsWith('pnx-ld-') && c !== 'pnx-ld-scaled') ?? null;
-
-  it('queued, gathering, thinking and a tool each look different', () => {
-    expect(loaderFor('queued')).toBe('pnx-ld-queued');
-    expect(loaderFor('building_context')).toBe('pnx-ld-gather');
-    expect(loaderFor('thinking')).toBe('pnx-ld-think');
-    expect(loaderFor('tool_running')).toBe('pnx-ld-tool');
-  });
-
-  it('writing and waiting for you draw nothing here (caret and question drop instead)', () => {
-    expect(loaderFor('streaming')).toBeNull();
-    expect(loaderFor('awaiting_input')).toBeNull();
   });
 });
 

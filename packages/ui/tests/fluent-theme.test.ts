@@ -3,7 +3,11 @@
    a test, not wait to be noticed by someone eyeballing the smoke view. */
 import { describe, expect, it } from 'vitest';
 import { createDarkTheme, webDarkTheme, webLightTheme } from '@fluentui/react-components';
-import { primnoxBrandRamp, primnoxDarkTheme, primnoxLightTheme } from '../src/lib/fluent-theme';
+import { primnoxBrandRamp, primnoxTheme } from '../src/lib/fluent-theme';
+import { DEFAULT_PALETTE } from '../src/lib/palettes';
+
+const primnoxDarkTheme = primnoxTheme(DEFAULT_PALETTE, 'dark');
+const primnoxLightTheme = primnoxTheme(DEFAULT_PALETTE, 'light');
 
 const RAMP_STEPS = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130, 140, 150, 160] as const;
 

@@ -157,8 +157,8 @@ if (bad.length) throw new Error(`Links that go nowhere:\n  ${bad.join('\n  ')}`)
 const mark = '<svg class="mark" viewBox="10 0 28 46" aria-hidden="true"><path d="M22 8C22 6.3 20.6 5 18.9 5.4L15.2 6.3C13.8 6.6 12.8 7.9 12.8 9.3L12.8 42.5C12.8 44.6 15.3 45.7 16.8 44.2L21.4 39.6C21.8 39.2 22 38.7 22 38.1Z" fill="currentColor"/><path d="M26 3.6C26 2.1 27.6 1.1 28.9 1.8L34.3 4.6C35.3 5.1 36 6.2 36 7.4L36 24.6C36 25.8 35.3 26.9 34.3 27.4L28.9 30.2C27.6 30.9 26 29.9 26 28.4Z" fill="#8E95E1"/></svg>';
 const out = path.join(here, 'site');
 rmSync(out, { recursive: true, force: true });
-mkdirSync(path.join(out, 'assets/fonts'), { recursive: true });
-for (const f of ['inter-400-normal-latin', 'inter-500-normal-latin', 'inter-600-normal-latin', 'jetbrains-mono-400-normal-latin']) cpSync(path.join(front, 'public/fonts', `${f}.woff2`), path.join(out, 'assets/fonts', `${f}.woff2`));
+mkdirSync(path.join(out, 'assets'), { recursive: true });
+cpSync(path.join(here, 'assets/fonts'), path.join(out, 'assets/fonts'), { recursive: true });
 cpSync(path.join(front, 'public/favicon.svg'), path.join(out, 'assets/favicon.svg'));
 for (const f of ['docs.css', 'docs.js']) cpSync(path.join(here, 'assets', f), path.join(out, 'assets', f));
 if (existsSync(path.join(here, 'assets/img'))) cpSync(path.join(here, 'assets/img'), path.join(out, 'assets/img'), { recursive: true });

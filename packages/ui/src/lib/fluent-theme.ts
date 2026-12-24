@@ -279,6 +279,3 @@ export function primnoxTheme(name: PaletteName, mode: 'light' | 'dark', backdrop
   }
   return theme;
 }
-
-export const primnoxDarkTheme: Theme = primnoxTheme(DEFAULT_PALETTE, 'dark');
-export const primnoxLightTheme: Theme = primnoxTheme(DEFAULT_PALETTE, 'light');

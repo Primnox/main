@@ -96,11 +96,6 @@ export function ThinkLoader({ scale = 0.8 }: { scale?: number }) {
   );
 }
 
-/** W1 · Writing: the soft caret that sits at the end of the arriving text. */
-export function WriteCaret() {
-  return <span className="pnx-ld pnx-ld-caret" aria-hidden="true" />;
-}
-
 /** R1 · Running a tool: a comet orbits the tool's own icon. */
 export function ToolOrbit({ icon, scale = 0.8 }: { icon?: ReactNode; scale?: number }) {
   const [id, svg] = useGoo();
@@ -379,17 +374,4 @@ export function WaveBar({ percent, label }: { percent: number | null; label: str
       <i />
     </span>
   );
-}
-
-/* ── A chat reply's stage ────────────────────────────────────────────────── */
-
-/** The loader for a reply's status, so each stage looks like what it is.
- *  `streaming` and `awaiting_input` have none here: writing shows the caret
- *  at the end of the text, and a question shows the drop on its card. */
-export function TurnLoader({ status }: { status: string }) {
-  if (status === 'queued') return <QueuedLoader />;
-  if (status === 'building_context') return <GatherLoader />;
-  if (status === 'tool_running') return <ToolOrbit scale={0.6} />;
-  if (status === 'streaming' || status === 'awaiting_input') return null;
-  return <ThinkLoader />;
 }

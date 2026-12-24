@@ -4,7 +4,6 @@ import {
   claimTesterKey,
   fetchTesterStatus,
   fetchTesterUsage,
-  hasTesterProfile,
   limitMessage,
   testerKeyError,
   type TesterUsage,
@@ -99,10 +98,5 @@ describe('Primnox beta credit in the browser', () => {
     const f = vi.fn(async () => new Response(JSON.stringify({ error: 'too_many_replacements' }), { status: 429 }));
     await expect(claimTesterKey(deps(f), { replace: true })).rejects.toThrow(testerKeyError('too_many_replacements'));
     expect(testerKeyError('too_many_replacements')).not.toMatch(/429|too_many/);
-  });
-
-  it('knows whether the vault already holds the beta key', () => {
-    expect(hasTesterProfile([{ name: TESTER_PROFILE_NAME, provider: 'openrouter' }])).toBe(true);
-    expect(hasTesterProfile([{ name: 'My OpenRouter', provider: 'openrouter' }])).toBe(false);
   });
 });

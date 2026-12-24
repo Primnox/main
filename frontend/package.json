@@ -20,7 +20,6 @@
   },
   "dependencies": {
     "@babel/standalone": "^8.1.7",
-    "@base-ui-components/react": "^1.0.0-rc.0",
     "@fluentui/react-components": "^9.74.7",
     "@fluentui/react-icons": "^2.0.341",
     "@fontsource/atkinson-hyperlegible-next": "^5.3.1",

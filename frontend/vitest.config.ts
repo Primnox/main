@@ -19,8 +19,7 @@ export default defineConfig({
        bundle); the test runner would otherwise load both, and a hook from one
        React inside the other's renderer throws "reading 'useContext'". */
     // The same list as vite.config.ts: packages/ui has no node_modules of its own.
-    dedupe: ['react', 'react-dom', '@fluentui/react-components', '@fluentui/react-icons', '@tauri-apps/api',
-      '@base-ui-components/react', 'lucide-react', 'motion', 'react-markdown', 'remark-gfm', 'katex'],
+    dedupe: ['react', 'react-dom', '@fluentui/react-components', '@fluentui/react-icons', '@tauri-apps/api', 'motion', 'katex'],
   },
   test: {
     environment: 'jsdom',

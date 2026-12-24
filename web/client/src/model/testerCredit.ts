@@ -38,9 +38,6 @@ const MESSAGES: Record<string, string> = {
 
 export const testerKeyError = (code: string): string => MESSAGES[code] ?? 'Could not get a beta key. Try again later.';
 
-export const hasTesterProfile = (profiles: Array<{ name: string; provider: string }>): boolean =>
-  profiles.some((p) => p.provider === 'openrouter' && p.name === TESTER_PROFILE_NAME);
-
 export async function fetchTesterStatus(deps: TesterCreditDeps): Promise<TesterStatus | null> {
   if (!deps.base) return null;
   const f = deps.fetchImpl ?? fetch;

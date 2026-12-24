@@ -1,7 +1,6 @@
 /* A font that is easier to read, with more room between letters and words.
- * Atkinson Hyperlegible or OpenDyslexic are used when installed on the device;
- * otherwise Verdana, which ships with the system: wide shapes, and b/d/p/q that are hard to
- * mix up. Applied as <html data-pnx-reading="easy">, read by styles/density.css. */
+ * Atkinson Hyperlegible or OpenDyslexic come with the app; Verdana is on the system: wide
+ * shapes, and b/d/p/q that are hard to mix up. Applied as <html data-pnx-reading="easy">, read by styles/density.css. */
 
 const KEY = 'primnox.easyReading';
 

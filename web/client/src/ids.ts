@@ -21,6 +21,3 @@ export type IdPrefix =
 export function newId(prefix: IdPrefix): string {
   return `${prefix}_${uuidv7()}`;
 }
-
-const ID_RE = /^[a-z]{2,5}_[0-9a-f-]{10,}$/i;
-export const looksLikeId = (s: string): boolean => ID_RE.test(s);

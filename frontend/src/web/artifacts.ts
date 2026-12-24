@@ -16,8 +16,6 @@
 
 export type ArtifactKind = 'html' | 'markdown' | 'svg' | 'mermaid' | 'code' | 'sheet' | 'board' | 'slides' | 'design';
 export const KINDS: readonly ArtifactKind[] = ['html', 'markdown', 'svg', 'mermaid', 'code', 'sheet', 'board', 'slides', 'design'];
-/** Edited as they look, kept as JSON. */
-export const JSON_KINDS: readonly string[] = ['sheet', 'board', 'slides', 'design'];
 /** Versions made by hand: one sitting is one version (the desktop's artifacts/service.py save_live). */
 export const BY_HAND: readonly string[] = ['edited by you', 'started by you'];
 export const SITTING_MS = 10 * 60_000;
