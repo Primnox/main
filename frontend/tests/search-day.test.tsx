@@ -18,14 +18,14 @@ it('finds an event and a thing to do, and goes to each', async () => {
   const day = vi.fn(), go = vi.fn();
   const show = () => render(<PrimnoxFluentProvider><GlobalSearch open onClose={() => undefined} conversations={[]} folders={[]} onOpenConversation={vi.fn()} onOpenDocument={vi.fn()} onNavigate={go} onOpenDay={day} /></PrimnoxFluentProvider>);
   show();
-  fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'bank' } });
+  fireEvent.change(screen.getByRole('combobox'), { target: { value: 'bank' } });
   const event = await screen.findByRole('option', { name: /Bank appointment/ });
   expect(event.textContent).toMatch(/MG Road.*Wed.*30/);
   expect(screen.getByRole('option', { name: /You bank with HDFC/ })).toBeInTheDocument();
   expect(screen.getByRole('option', { name: /Call the bank.*Done/ })).toBeInTheDocument();
   fireEvent.click(event);
   expect(day).toHaveBeenCalledWith('2026-12-30');
-  fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'bank' } });
+  fireEvent.change(screen.getByRole('combobox'), { target: { value: 'bank' } });
   fireEvent.click(await screen.findByRole('option', { name: /Call the bank/ }));
   expect(go).toHaveBeenCalledWith('todo');
 });

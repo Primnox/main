@@ -7,7 +7,7 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '@fluentui/react-components';
 import { PnxClock16, PnxUndo16, useThemeMode } from '@primnox/ui';
-import type { Todo, Todos } from '../../lib/crs';
+import { api, errorText, type Todo, type Todos } from '../../lib/crs';
 import { prefersReducedMotion } from '../../lib/motionPrefs';
 import { Painted, useDressed, type Paint } from '../liquid/Painted';
 import { Rail } from './Rail';
@@ -31,8 +31,8 @@ export type ThreadListProps = {
   onLeft: (n: number) => void;
 };
 
-type RowProps = { /** By the minute, for "Today" and "Was due". */ at: number; t: Todo; state: Todo['state']; first: boolean; back: boolean; closing: boolean; tick: (t: Todo, state: Todo['state']) => void; openChat?: (id: string) => void };
-const Row = memo(function Row({ at, t, state, first, back, closing, tick, openChat }: RowProps) {
+type RowProps = { /** By the minute, for "Today" and "Was due". */ at: number; t: Todo; state: Todo['state']; first: boolean; back: boolean; closing: boolean; tick: (t: Todo, state: Todo['state']) => void; openChat?: (id: string) => void; noTime: (t: Todo) => void };
+const Row = memo(function Row({ at, t, state, first, back, closing, tick, openChat, noTime }: RowProps) {
   const gone = state !== 'open';
   const box = useRef<HTMLInputElement>(null);
   return (
@@ -60,6 +60,21 @@ const Row = memo(function Row({ at, t, state, first, back, closing, tick, openCh
         </label>
         {!gone && (
           <span className="pnx-hung-acts">
+            {!!t.due && (
+              <Button
+                className="pnx-todo-do"
+                appearance="subtle"
+                aria-label={`No time: ${t.text}`}
+                title="Take its time away"
+                onClick={() => {
+                  // As with Not needed, below: the button is gone with the time.
+                  box.current?.focus({ preventScroll: true });
+                  noTime(t);
+                }}
+              >
+                No time
+              </Button>
+            )}
             {t.conversation_id && openChat && (
               <Button className="pnx-todo-do" appearance="subtle" aria-label={`Open the chat it came from: ${t.text}`} onClick={() => openChat(t.conversation_id!)}>Its chat</Button>
             )}
@@ -181,6 +196,13 @@ export function ThreadList({ all, setAll, stamp, onOpenChat, settled, onLeft }: 
     });
   }, [change, closeUp, run]);
 
+  const [failed, setFailed] = useState<string | null>(null);
+  const noTime = useCallback((t: Todo) => {
+    setFailed(null);
+    stamp.current += 1;
+    api.changeTodo(t.id, { due: '' }).then((got) => { stamp.current += 1; setAll(got); }, (e) => { stamp.current += 1; setFailed(errorText(e)); });
+  }, [setAll, stamp]);
+
   useLayoutEffect(() => {
     if (goTo.current === null) return;
     const to = list.current?.querySelector<HTMLElement>(`[data-bead="${goTo.current}"] input`);
@@ -235,7 +257,7 @@ export function ThreadList({ all, setAll, stamp, onOpenChat, settled, onLeft }: 
 
   const last = did[did.length - 1];
   const side = useMemo(() => sideOf(rows.map((t) => t.text)), [rows]);
-  const wrong = refused ? saidOf(refused) : null;
+  const wrong = refused ? saidOf(refused) : failed;
   const count = weekSaid(week);
   // Until its row has closed up a thing is in its place on the thread, and not below as well.
   const below = useMemo(() => (held.size ? { ...now, settled: now.settled.filter((t) => !held.has(t.id)) } : now), [now, held]);
@@ -246,7 +268,7 @@ export function ThreadList({ all, setAll, stamp, onOpenChat, settled, onLeft }: 
         <Rail beads={beads} runs={runs} moving={moving} poolTop={poolTop} />
         <ul ref={list} aria-label="To do">
           {rows.map((t, i) => (
-            <Row key={t.id} at={t.due ? minute : 0} t={t} state={stateOf(t)} first={i === 0} back={back.has(t.id)} closing={closing && !open.has(t.id)} tick={tick} openChat={onOpenChat} />
+            <Row key={t.id} at={t.due ? minute : 0} t={t} state={stateOf(t)} first={i === 0} back={back.has(t.id)} closing={closing && !open.has(t.id)} tick={tick} openChat={onOpenChat} noTime={noTime} />
           ))}
         </ul>
         {never && (

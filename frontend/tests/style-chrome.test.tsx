@@ -36,7 +36,7 @@ it('a chat wears the colour it was given, and one without is grey', () => {
 it('the keys bring the chosen row into view, and a resting pointer does not take it back', () => {
   const into = vi.spyOn(Element.prototype, 'scrollIntoView');
   show();
-  const box = screen.getByRole('searchbox');
+  const box = screen.getByRole('combobox');
   for (let i = 0; i < 11; i++) fireEvent.keyDown(box, { key: 'ArrowDown' });
   expect(chosen()).toBe('Chat 11');
   expect(into).toHaveBeenCalled();

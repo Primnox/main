@@ -286,7 +286,7 @@ describe('search', () => {
       </PrimnoxFluentProvider>,
     );
     expect(screen.getByRole('dialog', { name: 'Search' })).toBeInTheDocument();
-    const box = screen.getByRole('searchbox', { name: /Search chats/ });
+    const box = screen.getByRole('combobox', { name: /Search chats/ });
     await userEvent.type(box, 'fushimi');
     // The matched word is marked, so the snippet spans several elements: read it whole.
     const snippet = await screen.findByText((_, el) => el?.tagName === 'SPAN' && el.textContent === 'Start at Fushimi Inari');

@@ -37,7 +37,7 @@ it('finds a file by what is in it, and shows the words', async () => {
       <GlobalSearch open onClose={() => {}} conversations={[]} folders={[]} onOpenConversation={() => {}} onOpenDocument={() => {}} onNavigate={() => {}} />
     </PrimnoxFluentProvider>,
   );
-  await userEvent.type(screen.getByRole('searchbox', { name: /Search chats/ }), 'numbat forty');
+  await userEvent.type(screen.getByRole('combobox', { name: /Search chats/ }), 'numbat forty');
   const row = await screen.findByRole('option', { name: /report\.pdf/ });
   expect([...row.querySelectorAll('mark')].map((m) => m.textContent)).toEqual(['forty', 'numbat']);
 });

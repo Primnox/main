@@ -71,6 +71,16 @@ describe.each(['flat', 'liquid'] as const)('the list, in %s', (style) => {
     expect(screen.getByText(/Was due today, 9:00\sAM/)).toBeInTheDocument();
     expect(screen.getByText('Tomorrow')).toBeInTheDocument();
   });
+  it('has its time taken away, and stays', async () => {
+    const list = [make(2, 'Book the van', { due: at(25, 9) })];
+    await open(list);
+    const change = vi.spyOn(api, 'changeTodo').mockResolvedValue({ open: [make(2, 'Book the van')], settled: [] });
+    fireEvent.click(screen.getByRole('button', { name: 'No time: Book the van' }));
+    await waitFor(() => expect(screen.queryByText(/Tomorrow/)).toBeNull());
+    expect(change).toHaveBeenCalledWith(2, { due: '' });
+    expect(screen.getByText('Book the van')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^No time/ })).toBeNull();
+  });
 });
 
 it('is told when it comes, and ticked from there', async () => {

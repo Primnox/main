@@ -562,6 +562,11 @@ export function GlobalSearch({
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   onKeyDown={onKeyDown}
+                  // What it is to a screen reader: a box with a list under it that the arrows go through.
+                  role="combobox"
+                  aria-expanded={flat.length > 0}
+                  aria-haspopup="listbox"
+                  aria-autocomplete="list"
                   aria-controls={flat.length ? listId : undefined}
                   aria-activedescendant={activeItem ? optionId(activeItem.key) : undefined}
                   spellCheck={false}
