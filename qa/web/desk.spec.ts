@@ -372,3 +372,40 @@ test('a reminder pops up by itself, over whatever is open, and OK is the end of 
   const { id } = await made.json();
   await request.delete(`http://127.0.0.1:4199/calendar/events/${id}`);
 });
+
+/* The week took the page down as the window went past the width where it has numbers and no words, and four notes stood as
+   four strips. Neither can be seen without a browser. */
+test('the walls, the shelf, the wave and the thread hold in every width', async ({ page: p, request }) => {
+  test.setTimeout(150_000);
+  const API = 'http://127.0.0.1:4199';
+  const style = (to: string) => request.patch(`${API}/settings`, { data: { settings: { 'look.style': to } } });
+  const said = errors.length;
+  for (const title of ['One', 'Two', 'Three', 'Four']) await request.post(`${API}/workspaces`, { data: { title: `Wide ${title}`, content: 'What it says' } });
+  const start = new Date(new Date().setHours(20, 0, 0, 0)).toISOString();
+  await request.post(`${API}/calendar/events`, { data: { title: 'Late supper', start, end: new Date(Date.parse(start) + 36e5).toISOString() } });
+  await request.post(`${API}/todos`, { data: { text: 'Measure the oven door' } });
+  try {
+    await style('liquid');
+    await open(p);
+    await p.getByRole('button', { name: /^Library/ }).first().click();
+    const there: Record<string, () => ReturnType<Page['locator']>> = {
+      Files: () => p.locator('.pnx-files-stage, .pnx-empty'), Notes: () => p.locator('.pnx-jots-wall'), Projects: () => p.locator('.pnx-wall, .pnx-empty'),
+      Calendar: () => p.locator('.pnx-week'), 'To do': () => p.locator('.pnx-hang'), Lessons: () => p.locator('main h1, main h2'),
+    };
+    for (const [tab, what] of Object.entries(there)) {
+      await p.setViewportSize({ width: 1280, height: 800 });
+      await p.getByRole('tab', { name: tab, exact: true }).first().click();
+      await expect(what().first()).toBeVisible();
+      for (const width of [900, 700, 420, 320, 1000]) {
+        await p.setViewportSize({ width, height: 760 });
+        await p.waitForTimeout(250);
+        await expect(what().first(), `${tab} at ${width}`).toBeVisible();
+        expect(await p.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${tab} at ${width} goes sideways`).toBeLessThanOrEqual(1);
+        if (tab === 'Notes') expect(Math.min(...(await p.locator('.pnx-jot').evaluateAll((e) => e.map((x) => x.clientWidth)))), `a note at ${width}`).toBeGreaterThan(130);
+      }
+    }
+    expect(errors.slice(said)).toEqual([]);
+  } finally {
+    await style('flat');
+  }
+});

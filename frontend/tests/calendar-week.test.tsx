@@ -43,6 +43,14 @@ it('shows a day of 25 by its first few and the way to the rest, and opens an eve
   fireEvent.click(screen.getByRole('button', { name: /^24 no 1,/ }));
   expect(await screen.findByRole('dialog')).toBeInTheDocument();
 });
+it('is the short week in a narrow window, and does not take the page down on the way there', async () => {
+  vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({ width: 300 } as DOMRect);
+  const wrong = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+  await open(at(24, 3));
+  expect(wrong.mock.calls.flat().filter((w) => /Maximum update depth/.test(String(w)))).toEqual([]);
+  expect(screen.getByRole('button', { name: /today, 3 events/ })).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: /^24 no 1,.*at$/ })).toBeNull();
+});
 it('remembers the month', async () => {
   await open([]);
   fireEvent.click(screen.getByRole('tab', { name: 'Month' }));

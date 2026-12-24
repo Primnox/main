@@ -41,6 +41,10 @@ export function WeekWave({ week, way, known, said, today, selected, now, onDay, 
   const words = useElementWidth(box) >= WORDS_MIN * TEXT_SCALE[text];
   const brand = getPalette(usePalette().palette).main;
   const [water, setWater] = useState<Moving | null>(null);
+  /* What was measured last. Asked of the state instead, in an updater that made a new one each time it was run, React ran
+     it again with every drawing while an earlier change was still waiting, and each was another change: the window made
+     narrow enough for the short week took the page down. */
+  const latest = useRef<Moving | null>(null);
 
   const measure = useCallback(() => {
     const el = box.current;
@@ -51,12 +55,12 @@ export function WeekWave({ week, way, known, said, today, selected, now, onDay, 
     });
     const at = [...el.querySelectorAll('.pnx-week-day')].findIndex((day) => day.hasAttribute('data-today'));
     const to: Water = { crests, drop: at < 0 ? null : crests[at].x, r: words ? 27 : 20 };
-    setWater((was) => {
-      if (was && same(was.to, to)) return was;
-      // It moves when what is in it changed, and not when the window did.
-      const moves = was && level(was.to, to) && !prefersReducedMotion();
-      return { to, from: moves ? at_(was) : null, began: performance.now() };
-    });
+    const was = latest.current;
+    if (was && same(was.to, to)) return;
+    // It moves when what is in it changed, and not when the window did.
+    const moves = was && level(was.to, to) && !prefersReducedMotion();
+    latest.current = { to, from: moves ? at_(was) : null, began: performance.now() };
+    setWater(latest.current);
   }, [words]);
   useLayoutEffect(measure);
   useLayoutEffect(() => {
@@ -68,7 +72,10 @@ export function WeekWave({ week, way, known, said, today, selected, now, onDay, 
   const moving = !!water?.from;
   useEffect(() => {
     if (!moving) return undefined;
-    const t = window.setTimeout(() => setWater((w) => w && { ...w, from: null }), SETTLE - (performance.now() - (water?.began ?? 0)));
+    const t = window.setTimeout(() => {
+      if (latest.current) latest.current = { ...latest.current, from: null };
+      setWater(latest.current);
+    }, SETTLE - (performance.now() - (water?.began ?? 0)));
     return () => window.clearTimeout(t);
   }, [water, moving]);
 

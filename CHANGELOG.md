@@ -46,6 +46,9 @@
   window, and the row didn't scroll. It does, in every style, and so do Memory's tabs.
 - **Tiles that went blank.** A tile that went out of sight and came back quickly could stay empty, and all of them were lost
   when the graphics driver restarted. They draw themselves again, or are flat with their words.
+- **Code at work.** In Poured and Liquid the task list of a running request is beads on a thread: one that is done sends a
+  drop down to the next. Without a list, the large drop reaches out to what it is reading or running, as in a chat.
+- **On a phone, a search box with room to type.** Beside two buttons, in Files, it had shrunk to nothing.
 - **Smaller things with it.** In Poured and Liquid the chosen tab in the Library slides across as one pill, and in Liquid
   main buttons have light on them. A notice no longer lies over Undo. Styles pressed quickly end on the last one, and another open window follows. A printed chat has
   its cards as dark words in a box. In Poured and Liquid a command that could delete something is shown whole, and Run is

@@ -37,7 +37,8 @@ const useStyles = makeStyles({
     alignItems: 'center',
     gap: tokens.spacingHorizontalS,
     flexWrap: 'wrap',
-    '@media (max-width: 600px)': { width: '100%', flexWrap: 'nowrap', '& .fui-SearchBox': { flex: 1, minWidth: 0 } },
+    // The box has the row to itself where the others leave it less than this: beside two of them it was nothing at all.
+    '@media (max-width: 600px)': { width: '100%', '& .fui-SearchBox': { flex: '1 1 200px', minWidth: 0 } },
   },
   description: {
     display: 'block',

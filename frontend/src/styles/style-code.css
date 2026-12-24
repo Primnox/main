@@ -9,3 +9,17 @@ html[data-pnx-style] .pnx-approve[data-way] pre[aria-label='Output'] { font-size
 html[data-pnx-style] .pnx-approve[data-way] pre[aria-label='Output'] > div { white-space: pre-wrap; overflow-wrap: anywhere; padding-right: 48px; }
 /* The shine and the edge above take the place of Fluent's own focus ring, which is a shadow too. As on a card's buttons. */
 html[data-pnx-style] .fui-FluentProvider .pnx-approve[data-way] > div:last-child > .fui-Button:is(:focus-visible, [data-fui-focus-visible]) { outline: 3px solid var(--pnx-ink); outline-offset: 2px; }
+
+/* The task list of a request that is being worked on (app/code/TaskThread.tsx): the to-do list's beads, smaller. */
+.pnx-code-tasks { --rail: 42px; margin: 6px 0 2px; }
+.pnx-think ~ .fui-Caption1 { padding: 0; text-align: center; }
+.pnx-code-tasks > ol { margin: 0; padding: 0; list-style: none; }
+.pnx-code-tasks li { position: relative; display: grid; grid-template-columns: var(--rail) minmax(0, 1fr); align-items: center; padding: 6px 0; }
+.pnx-code-tasks .pnx-hung-bead { width: 17px; height: 17px; margin: 0; }
+.pnx-code-tasks li[data-is='active'] .pnx-hung-bead { width: 26px; height: 26px; }
+.pnx-code-tasks li[data-is='active'] .pnx-hung-bead::before { content: ''; position: absolute; inset: -16px; border-radius: 50%; background: radial-gradient(circle, rgb(63 184 174 / 0.34), rgb(63 184 174 / 0) 68%); pointer-events: none; }
+.pnx-code-task { font-size: calc(16px * var(--pnx-text, 1)); line-height: 1.4; color: var(--colorNeutralForeground2); overflow-wrap: anywhere; }
+.pnx-code-tasks li[data-is='active'] .pnx-code-task { font-size: calc(19px * var(--pnx-text, 1)); font-weight: 700; letter-spacing: -0.02em; color: var(--colorNeutralForeground1); }
+.pnx-code-tasks li:is([data-is='done'], [data-is='dropped']) .pnx-code-task { color: var(--colorNeutralForeground3); }
+.pnx-code-tasks li[data-is='dropped'] .pnx-code-task { text-decoration: line-through; }
+@media (forced-colors: active) { .pnx-code-tasks .pnx-hung-bead { border: 2px solid CanvasText; border-radius: 50%; } .pnx-code-tasks li[data-is='done'] .pnx-hung-bead { background: CanvasText; } .pnx-code-tasks li[data-is='active'] .pnx-hung-bead { border-color: Highlight; } }

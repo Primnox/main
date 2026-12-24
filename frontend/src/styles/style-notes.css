@@ -63,15 +63,17 @@
 .pnx-jots-rest .pnx-mini-tile { margin: 0; }
 .pnx-jots-name { font-size: 16px; font-weight: 600; min-width: 0; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
 .pnx-jots-rest .pnx-jot-when { grid-column: 2; font-weight: 400; color: var(--colorNeutralForeground2); }
+/* Said five times over, to count for more than the places above, which know how many there are: with four notes the
+   others kept theirs in twelfths, and were strips. */
 @container pnx-jots (max-width: 780px) {
   .pnx-jots-wall { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .pnx-jots-wall.pnx-jots-wall > * { grid-area: auto; min-height: 180px; }
-  .pnx-jots-wall.pnx-jots-wall > :first-child, .pnx-jots-wall[data-even] > :last-child { grid-column: 1 / -1; }
+  .pnx-jots-wall.pnx-jots-wall.pnx-jots-wall.pnx-jots-wall.pnx-jots-wall > * { grid-area: auto; min-height: 180px; }
+  .pnx-jots-wall.pnx-jots-wall.pnx-jots-wall.pnx-jots-wall.pnx-jots-wall > :first-child, .pnx-jots-wall.pnx-jots-wall.pnx-jots-wall.pnx-jots-wall[data-even] > :last-child { grid-column: 1 / -1; }
 }
 @container pnx-jots (max-width: 560px) {
   .pnx-jots-page { padding: 20px 16px; }
   .pnx-jots-wall { grid-template-columns: minmax(0, 1fr); }
-  .pnx-jots-wall.pnx-jots-wall > * { min-height: 130px; }
+  .pnx-jots-wall.pnx-jots-wall.pnx-jots-wall.pnx-jots-wall.pnx-jots-wall > * { min-height: 130px; }
 }
 @media (prefers-reduced-motion: reduce) { .pnx-jot.pnx-jot { animation: none; transition: none; transform: none; } }
 @media (forced-colors: active) { .pnx-jot, .pnx-jots-rest button { border: 2px solid ButtonText; } }

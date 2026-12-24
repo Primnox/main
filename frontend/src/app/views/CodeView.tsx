@@ -2,6 +2,9 @@ import { createPortal } from 'react-dom';
 import { Cover, wordCount } from '../desk/Cover';
 import { HiddenNote, HiddenWords } from '../HiddenWords';
 import { WorkLine, StepsDone } from '../WorkLine';
+import { useDressed } from '../liquid/Painted';
+import { ThinkStage, type Used } from '../liquid/ThinkStage';
+import { TaskThread } from '../code/TaskThread';
 import { stamp } from '../stamp';
 import { COLOURS, colourOf } from '../desk/colours';
 import { TileSkin } from '../liquid/Skin';
@@ -2398,22 +2401,28 @@ const FRESH_MS = 8000;
 const CONTINUE_PROMPT = 'Continue from where you stopped.';
 const CARRY_ON_PROMPT = 'Go on with what is still open on your list.';
 
+/** How long the large drop is up over it. */
+const STAGE_SECS = 150;
+
 /* The line under a request while Code works, as Claude shows it: a loader,
    what it is doing in words, the time so far, and the task list under it
    (› folds it). Only the words are announced (tracker 2.8): the seconds in a
    status region were read out again every second. */
 
-function LiveLine({ loader, label, secs, tasks }: { loader: JSX.Element; label: string; secs: number; tasks: Task[] }) {
+function LiveLine({ loader, label, secs, tasks, used }: { loader: JSX.Element; label: string; secs: number; tasks: Task[]; /** What it is at, for the drop to reach out to. None while it waits to start. */ used?: Used[] }) {
   const styles = useStyles();
+  const dressed = useDressed();
   const { done, of } = tally(tasks);
   return (
     <div className={styles.live}>
+      {/* As in a chat (ChatView.tsx), where there is no list to look at. A job here can take an hour, and moves for less. */}
+      {dressed && used && !tasks.length && secs < STAGE_SECS && <ThinkStage used={used} />}
       <WorkLine
         mark={loader}
         label={`${label}…`}
         secs={secs}
         note={of ? `${done}/${of}` : undefined}
-        steps={tasks.length ? <div className={styles.liveTasks}><TaskList tasks={tasks} animate /></div> : undefined}
+        steps={!tasks.length ? undefined : dressed ? <TaskThread tasks={tasks} /> : <div className={styles.liveTasks}><TaskList tasks={tasks} animate /></div>}
         stepsName="the task list"
         startOpen
       />
@@ -2673,6 +2682,7 @@ export function TurnBlock({
               label={label}
               secs={secs}
               tasks={turnTasks(turn.items)}
+              used={turn.status === 'queued' ? undefined : turn.items.flatMap((it, i) => { const words = it.k === 'tool' ? toolPhrase(it) : null; return it.k === 'tool' && words ? [{ key: String(i), words, done: it.status !== 'running' }] : []; })}
             />
           );
         })()}
