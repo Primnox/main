@@ -185,12 +185,14 @@ def in_this_chat(conversation_id: str, query: str, before: "int | None" = None, 
     terms = wanted(rest)
     if not terms and span is None:
         return ""
-    hides = kept_out.loaded(here=conversation_id)
+    # In the chat itself nothing is forgotten: a fact taken out of memory still stands above, or in the summary. Only
+    # what is never to be mentioned isn't found, unless they name it themselves.
+    hushed = kept_out.silenced(query)
     rows = [(n, r["role"], " ".join((r["text"] or "").split()), r.get("at") or 0, r["seq_in_conversation"])
             for n, r in enumerate(reversed(_history_rows(conversation_id, 1_000_000)))]
     # Within a turn they come the reply first, newest first: turned round, the message comes before it.
     rows = [r for r in rows if r[2] and (before is None or r[4] < before) and (span is None or span[0] <= r[3] < span[1])]
-    lines, _ = _pick(rows, terms, most, lambda text: hides(conversation_id, text), 0)
+    lines, _ = _pick(rows, terms, most, lambda text: kept_out.about(text, hushed), 0)
     days, out, day = {r[0]: day_name(r[3], today) for r in rows}, [], ""
     for n, role, piece in lines:
         out.append(f"- {'The user' if role == 'user' else 'You'}{'' if days[n] == day else f' ({days[n]})'}: {piece}")

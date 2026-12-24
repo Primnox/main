@@ -1176,9 +1176,27 @@ def stats() -> dict:
     return {"total": total, "forgotten": forgotten, "by_category": by_cat}
 
 
+# What a life stands on: who they are, their work and home, the people and animals around them, what they don't eat.
+_CORE = re.compile(
+    r"^(?:(?:(?:their|full|first|last) )*name\b|(?:is|are) (?:called|named)\b|goes by\b|(?:was )?born\b|birthday\b|is (?:\d+|(?:an? )?(?:vegetarian|vegan|student|native)|married|engaged|single|divorced|widowed|from)\b|works?\b|is (?:an? )?(?:\w+ ){0,3}(?:at|for) [A-Z]|"
+    r"studies (?:at|in)\b|lives?\b|moved to\b|speaks\b|does(?:n['’]t| not) eat\b|never eats\b|"
+    r"has (?:an? |two |three |one )?(?:\w+ )?(?:wife|husband|girlfriend|boyfriend|partner|fianc[eé]e?|sons?|daughters?|kids?|children|brothers?|sisters?|twins?|dogs?|cats?|pets?|mother|father)\b|"
+    r"(?:(?:his|her|their|the) )?(?:wife|husband|girlfriend|boyfriend|partner|fianc[eé]e?|mother|father|mom|mum|dad|son|daughter|brother|sister|boss|manager|dog|cat)\b)", re.I)
+CORE_MOST = 80
+
+
+@lru_cache(maxsize=_MEMO)
+def _is_core(text: str) -> bool:
+    return _CORE.match(text) is not None
+
+
 def _prompt_rows(limit: int) -> list[dict]:
-    """Which memories go in the prompt: every current safety fact, then the
-    newest of the rest until `limit` is reached.
+    """Which memories go in the prompt: every current safety fact, then what a
+    life stands on (`_CORE`), then the newest of the rest until `limit` is reached.
+
+    With 600 facts the name, the work and the wife, told in the first week, had
+    made way for the 200 newest hobbies (2026-12-24). In a small window, where
+    thirty lines are left of the block, they come before those too.
 
     The selection used to be "the newest `limit` rows, then drop the retired
     ones". Two failures followed. Retired rows spent slots, so a store with a
@@ -1195,10 +1213,11 @@ def _prompt_rows(limit: int) -> list[dict]:
     if limit <= 0:
         return []
     safety: list[tuple] = []
+    core: list[tuple] = []
     other: list[tuple] = []
     for r in _active_tuples():
-        (safety if _is_safety_fact(r[1]) else other).append(r)
-    return _as_rows(safety + other[:max(0, limit - len(safety))])
+        (safety if _is_safety_fact(r[1]) else core if len(core) < CORE_MOST and _is_core(r[1]) else other).append(r)
+    return _as_rows(safety + (core + other)[:max(0, limit - len(safety))])
 
 
 def brought_up(said_to_it: str, reply: str) -> None:

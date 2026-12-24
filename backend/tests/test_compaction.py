@@ -454,3 +454,13 @@ def test_going_round_in_circles_is_said_once(cid):
 def test_and_the_new_part_is_what_stays_when_there_is_no_room_for_both():
     text = compaction._with_the_rest("New: the gate code is 4471.", "Anjali marries Karthik in Hyderabad on 21 February with 280 guests, 22 lakhs. " + "They talked about rice and dal for a while. " * 60, 900)
     assert len(text) <= 900 and text.startswith("Anjali marries") and text.endswith("New: the gate code is 4471.")
+
+
+def test_what_was_taken_out_of_memory_is_still_said_in_this_chat(cid):
+    from primnox2.chat import past
+    from primnox2.memory import kept_out, service as memory
+    said(cid, (0, "i live in pune, near the old market", "Noted."), (0, "kiran called me at nine", "And?"))
+    memory.forget(memory.remember("Lives in Pune near the old market.")["id"])
+    assert "old market" in past.in_this_chat(cid, "where do i live, pune?")
+    kept_out.heard("never mention kiran again")
+    assert past.in_this_chat(cid, "who called at nine?") == "" and "nine" in past.in_this_chat(cid, "when did kiran call?")
