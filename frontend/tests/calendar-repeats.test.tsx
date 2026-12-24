@@ -15,7 +15,9 @@ const show = async (e?: CalendarEvent) => {
   render(<PrimnoxFluentProvider><CalendarView /></PrimnoxFluentProvider>);
   if (e) fireEvent.click(await within(screen.getByRole('complementary', { name: 'Selected day' })).findByRole('button', { name: new RegExp(e.title) }));
   else fireEvent.click(screen.getByRole('button', { name: 'New event' }));
-  return screen.findByRole('dialog');
+  const box = await screen.findByRole('dialog');
+  if (!e) fireEvent.click(screen.getByRole('button', { name: 'Change the details' }));
+  return box;
 };
 const pick = async (label: string, option: string) => {
   fireEvent.click(screen.getByRole('combobox', { name: label }));

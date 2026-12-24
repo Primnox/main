@@ -20,6 +20,7 @@ const openForm = async () => {
 describe('event form', () => {
   it('refuses an end before the start and turns Save off', async () => {
     await openForm();
+    await userEvent.click(screen.getByRole('button', { name: 'Change the details' }));
     await userEvent.type(screen.getByRole('textbox', { name: /title/i }), 'Dentist');
     const dates = document.querySelectorAll<HTMLInputElement>('input[type="date"]');
     const [start, end] = [dates[0], dates[1]];

@@ -23,7 +23,19 @@ An [incognito](chat.html#chat-without-keeping-anything) chat, and one with memor
 
 The month shows each event by name. Press a day to see it beside the month, with the times: today, the next thing is the big one, and says how far off it is.
 
-Add events yourself, or say it in a chat:
+Press **New event** and say it in one line, as you would to a person:
+
+```text
+Dinner with Meera at Ritz Friday 8pm
+Dentist tomorrow at 4 for 30 minutes
+Yoga every Tuesday 7am
+Goa trip 3 to 6 January
+Tell me the news every morning at 8
+```
+
+Under the line you see what was understood: the day, the time, how often, where, and what Primnox will do. Enter keeps it. **Change the details** opens every box, filled in; one you change by hand stays as you left it. It is read on your computer, so it works offline and with no model.
+
+Or say it in a chat:
 
 ```text
 Put the dentist in on Friday at 4, and remind me what else is on that day.

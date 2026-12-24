@@ -30,6 +30,9 @@
 - **To do, on a thread.** In Poured and Liquid each thing left to do is a bead. Tick it and it lets go and runs down into a
   pool that stands higher the more you finished this week; Undo brings it back. It shows at once, and comes back up and says
   why if it can't be saved.
+- **A new event in one line.** Type "Dinner with Meera at Ritz Friday 8pm" and the day, the time, the place and how often are
+  worked out as you type and shown before it is kept. "Tell me the news every morning at 8" has Primnox do it. Every box
+  is still there, behind Change the details. Read on this computer, with no model.
 - **Notes and Projects as walls.** In Poured and Liquid each is a wall of tiles in its own colour, the newest largest. A note
   shows how it begins, ticks and lists included, and search finds those words too; a project shows what it is about, drawn.
   Press one and it opens; a chat can be dropped on a project. Older ones are listed under them.

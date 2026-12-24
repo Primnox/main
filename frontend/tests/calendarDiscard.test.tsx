@@ -25,6 +25,7 @@ describe('event form discard guard', () => {
 
   it('asks before discarding typed changes, and Keep editing returns to the form', async () => {
     await openForm();
+    await userEvent.click(screen.getByRole('button', { name: 'Change the details' }));
     await userEvent.type(screen.getByRole('textbox', { name: /title/i }), 'Dentist');
     await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     expect(await screen.findByText('Discard your changes to this event?')).toBeTruthy();

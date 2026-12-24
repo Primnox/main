@@ -42,6 +42,8 @@ import { useDressed } from '../liquid/Painted';
 import { DAY_MS, addDays, dateKey, dayFmt, describeWhen, monthDayFmt, parseWhen, shortDayFmt, soon, span, startOfDay, timeFmt, timeKey, weekdayFmt } from '../calendar/dates';
 import { weekLabel, weekSays, weekStart } from '../calendar/week';
 import { WeekWave } from '../calendar/WeekWave';
+import { EventSaid } from '../calendar/EventSaid';
+import { readSaid } from '../calendar/said';
 
 export { soon };
 
@@ -208,6 +210,7 @@ const useStyles = makeStyles({
   itemMeta: { fontSize: '14px', lineHeight: '19px', opacity: 0.8 },
   empty: { color: tokens.colorNeutralForeground3 },
   nothing: { display: 'block' },
+  byHand: { alignSelf: 'flex-start' },
   form: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalM },
   pair: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: tokens.spacingHorizontalM },
   readOnly: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalS },
@@ -598,6 +601,38 @@ function EventDialog({
   const fields = JSON.stringify([title, allDay, startDate, startTime, endDate, endTime, location, notes, repeat, until, remind, ask]);
   const initialFields = useRef(fields);
   const [discarding, setDiscarding] = useState(false);
+  /* A new one is one line, read as it is typed (calendar/said.ts), and every box is filled in from it. A box that was
+     changed by hand is the person's: what is typed after leaves it alone. */
+  const [said, setSaid] = useState('');
+  const [byHand, setByHand] = useState(!!event);
+  const mine = useRef(new Set<'title' | 'when' | 'repeat' | 'remind' | 'location' | 'ask'>());
+  const hand = (what: 'title' | 'when' | 'repeat' | 'remind' | 'location' | 'ask') => void mine.current.add(what);
+  const say = (text: string) => {
+    setSaid(text);
+    const it = readSaid(text, new Date());
+    const free = (what: 'title' | 'when' | 'repeat' | 'remind' | 'location' | 'ask') => !mine.current.has(what);
+    // No time was said, so none is made up: it is on that day.
+    const whole = it.from === null;
+    if (free('title')) setTitle(it.title);
+    if (free('when')) {
+      const on = it.day ?? day;
+      const clock = (m: number) => `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+      setAllDay(whole);
+      setStartDate(dateKey(on));
+      if (whole) setEndDate(dateKey(it.lastDay ?? on));
+      else {
+        const [from, to] = [it.from!, it.to ?? it.from! + 60];
+        setStartTime(clock(from));
+        setEndTime(clock(to));
+        // Past midnight, it ends the day after.
+        setEndDate(dateKey(it.lastDay ?? addDays(on, to >= 1440 || to <= from ? 1 : 0)));
+      }
+    }
+    if (free('repeat')) { setRepeat(it.repeat ?? 'never'); setUntil(it.until ? dateKey(it.until) : ''); }
+    if (free('remind')) setRemind(it.remind ?? (whole ? 0 : 10));
+    if (free('location')) setLocation(it.location);
+    if (free('ask')) setAsk(it.ask);
+  };
   const requestClose = () => (fields !== initialFields.current && !busy ? setDiscarding(true) : onClose());
 
   if (event && event.source !== 'local') {
@@ -696,6 +731,7 @@ function EventDialog({
      one hour instead of quietly becoming three days long. */
   const changeStartDate = (value: string) => {
     if (!value) return;
+    hand('when');
     const shift = parseWhen(value).getTime() - parseWhen(startDate).getTime();
     setStartDate(value);
     setEndDate((end) => dateKey(new Date(parseWhen(end).getTime() + Math.round(shift / DAY_MS) * DAY_MS)));
@@ -722,12 +758,38 @@ function EventDialog({
                 }
               }}
             >
+              {!event && (
+                <EventSaid
+                  text={said}
+                  onText={say}
+                  title={title}
+                  when={(() => {
+                    const e = { start: allDay ? startDate : `${startDate}T${startTime}`, end: allDay ? endDate : `${endDate}T${endTime}`, all_day: allDay } as CalendarEvent;
+                    // Several days name themselves in describeWhen().
+                    return startDate !== endDate && allDay ? describeWhen(e) : `${dayFmt.format(parseWhen(startDate))}, ${allDay ? 'all day' : ask.trim() ? timeFmt.format(parseWhen(e.start)) : describeWhen(e)}`;
+                  })()}
+                  location={location}
+                  ask={!!ask.trim()}
+                  chips={[
+                    ask.trim() ? `Primnox: ${ask.trim()}` : '',
+                    repeat === 'never' ? '' : `${REPEATS.find(([r]) => r === repeat)?.[1]}${until ? ` until ${monthDayFmt.format(parseWhen(until))}` : ''}`,
+                    ask.trim() || remind === NONE ? '' : `Reminder: ${reminderChoices(allDay, remind).find(([m]) => m === remind)?.[1].toLowerCase()}`,
+                  ].filter(Boolean)}
+                />
+              )}
+              {!event && (
+                <Button appearance="subtle" className={styles.byHand} aria-expanded={byHand} onClick={() => setByHand((v) => !v)}>
+                  {byHand ? 'Hide the details' : 'Change the details'}
+                </Button>
+              )}
+              {byHand && (<>
               <Field label="Title" required>
-                <Input value={title} onChange={(_, d) => setTitle(d.value)} autoFocus />
+                <Input value={title} onChange={(_, d) => { hand('title'); setTitle(d.value); }} autoFocus={!!event} />
               </Field>
               <Switch
                 checked={allDay}
                 onChange={(_, d) => {
+                  hand('when');
                   setAllDay(d.checked);
                   // Ten minutes before a day means nothing, nor "that morning" before a call at three.
                   if (remind !== NONE) setRemind(d.checked ? 0 : 10);
@@ -740,7 +802,7 @@ function EventDialog({
                 </Field>
                 {!allDay && (
                   <Field label="at">
-                    <Input type="time" value={startTime} onChange={(_, d) => setStartTime(d.value)} />
+                    <Input type="time" value={startTime} onChange={(_, d) => { hand('when'); setStartTime(d.value); }} />
                   </Field>
                 )}
                 <Field
@@ -748,11 +810,11 @@ function EventDialog({
                   validationState={endsBeforeStart ? 'error' : 'none'}
                   validationMessage={endsBeforeStart ? 'This is before the start.' : undefined}
                 >
-                  <Input type="date" min={startDate} value={endDate} onChange={(_, d) => setEndDate(d.value)} />
+                  <Input type="date" min={startDate} value={endDate} onChange={(_, d) => { hand('when'); setEndDate(d.value); }} />
                 </Field>
                 {!allDay && (
                   <Field label="at">
-                    <Input type="time" value={endTime} onChange={(_, d) => setEndTime(d.value)} />
+                    <Input type="time" value={endTime} onChange={(_, d) => { hand('when'); setEndTime(d.value); }} />
                   </Field>
                 )}
               </div>
@@ -761,7 +823,7 @@ function EventDialog({
                   <Dropdown
                     value={reminderChoices(allDay, remind).find(([m]) => m === remind)?.[1]}
                     selectedOptions={[String(remind)]}
-                    onOptionSelect={(_, d) => d.optionValue !== undefined && setRemind(Number(d.optionValue))}
+                    onOptionSelect={(_, d) => { if (d.optionValue === undefined) return; hand('remind'); setRemind(Number(d.optionValue)); }}
                   >
                     {reminderChoices(allDay, remind).map(([m, said]) => <Option key={m} value={String(m)}>{said}</Option>)}
                   </Dropdown>
@@ -770,26 +832,27 @@ function EventDialog({
                   <Dropdown
                     value={REPEATS.find(([r]) => r === repeat)?.[1]}
                     selectedOptions={[repeat]}
-                    onOptionSelect={(_, d) => d.optionValue && setRepeat(d.optionValue as Repeat | 'never')}
+                    onOptionSelect={(_, d) => { if (!d.optionValue) return; hand('repeat'); setRepeat(d.optionValue as Repeat | 'never'); }}
                   >
                     {REPEATS.map(([r, said]) => <Option key={r} value={r}>{said}</Option>)}
                   </Dropdown>
                 </Field>
                 {repeat !== 'never' && (
                   <Field label="Until" hint="Leave it empty to go on.">
-                    <Input type="date" min={startDate} value={until} onChange={(_, d) => setUntil(d.value)} />
+                    <Input type="date" min={startDate} value={until} onChange={(_, d) => { hand('repeat'); setUntil(d.value); }} />
                   </Field>
                 )}
               </div>
               <Field label="Let Primnox do something then" hint={ask.trim() ? 'It runs in a chat while Primnox is open, and uses your model each time.' : undefined}>
-                <Textarea value={ask} onChange={(_, d) => setAsk(d.value)} resize="vertical" rows={2} placeholder="What is in the news this morning? Five lines." />
+                <Textarea value={ask} onChange={(_, d) => { hand('ask'); setAsk(d.value); }} resize="vertical" rows={2} placeholder="What is in the news this morning? Five lines." />
               </Field>
               <Field label="Location">
-                <Input value={location} onChange={(_, d) => setLocation(d.value)} />
+                <Input value={location} onChange={(_, d) => { hand('location'); setLocation(d.value); }} />
               </Field>
               <Field label="Notes">
                 <Textarea value={notes} onChange={(_, d) => setNotes(d.value)} resize="vertical" />
               </Field>
+              </>)}
               {error && (
                 <MessageBar intent="error">
                   <MessageBarBody>{error}</MessageBarBody>

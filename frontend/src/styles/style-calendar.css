@@ -1,5 +1,8 @@
 /* Poured and Liquid (calendar). Selectors start at html[data-pnx-style] or a class only this screen has; flat is left as it is. */
 
+/* A new event as it was understood (app/calendar/EventSaid.tsx): the slab is its colour, and its own square was round it. */
+.pnx-event-seen[data-way] { background: none !important; }
+
 /* The week as a wave (app/calendar/WeekWave.tsx). Poured: ink on a card of the colour events have, pills in that colour.
    Liquid: the drop's own liquid on the app's ground, the same pills in it. The canvas is behind; what is here is over it. */
 .pnx-week { --k: var(--pnx-text, 1); --say: var(--pnx-ink); --name: #E0A85C; --name-today: #fff; position: relative; isolation: isolate; container: pnx-week / inline-size; display: flex; flex-direction: column; border-radius: 24px; color: var(--say); }
