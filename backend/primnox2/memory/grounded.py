@@ -27,16 +27,35 @@ _OUR_WORDS = ((re.compile(r",? (?:on|in|until|since) (?:3 )?May 2019\b"), "2019"
 _DEATH = re.compile(r"\b(?:died|dies|dead|death|deceased|passed (?:away|on)|late (?:wife|husband|mother|father|mom|mum|dad|son|daughter|brother|sister|friend)|widow\w*|funeral|lost (?:his|her|their) (?:life|wife|husband|mother|father|mom|mum|dad|son|daughter|brother|sister|child))\b", re.I)
 _ONLY_GONE = re.compile(r"\b(?:gone|left|leaves|leaving|away|out|off|asleep|sleeping|not here|no longer here)\b", re.I)
 _DEATH_SAID = re.compile(
-    r"\b(?:d[iy]ed|dying|dies|dead|death|passed|passing|funeral|buri\w+|cremat\w+|killed|suicide|murder\w*|expired|rip|r\.i\.p|didn'?t make it|put (?:him|her|it|them) (?:down|to sleep)|(?:we|i|i'?ve|have|just) lost|last (?:breath|rites)|left (?:us|this world)|"
-    r"(?:is|are|was) no more|ashes|coffin|condolences?|grie(?:f|ving)|mourning|heaven|hospital|icu|ventilator|hospice|ambulance|heart attack|stroke|holding (?:his|her|their) hand|miss(?:ing)? (?:him|her|them)|cry\w*|cried|tears|can'?t believe|chanipo\w*|mar ga?y\w*|guzar\w*)\b", re.I)
+    r"\b(?:d[iy]ed|dying|dies|dead|death|passed|passing|funeral|buri\w+|cremat\w+|killed|suicide|murder\w*|expired|rip|r\.i\.p|didn'?t make it|(?:we|i|i'?ve|have|just) lost (?!\w*\s?(?:job|keys|phone|wallet|game|match|way|weight|money|bet))|last (?:breath|rites)|left (?:us|this world)|"
+    r"(?:is|are|was) no more|ashes|coffin|condolences?|grie(?:f|ving)|mourning|heaven|chanipo\w*|mar ga?y\w*|guzar\w*)\b", re.I)
 
 
-def dead_wrong(text: str, said: "list[dict]") -> bool:
-    """Does this say that somebody died, where the person only said that they are gone?"""
+# Of an animal. A daughter who is put to sleep is asleep.
+_PUT_DOWN = re.compile(r"\bput (?:him|her|it|them|[^\W\d_]+) (?:down|to sleep)\b", re.I)
+_ANIMAL = re.compile(r"\b(?:dogs?|cats?|pupp(?:y|ies)|kittens?|pets?|parrot|birds?|rabbits?|hamsters?|horses?|vet)\b", re.I)
+
+
+def dead_wrong(text: str, said: "list[dict]", known: "list[str]" = ()) -> bool:
+    """Does this say that somebody died, where the person said that they are gone, or nothing like it at all? `known`: what
+    is known of them, by which a name is a cat's."""
     if _DEATH.search(text) is None:
         return False
     mine = "\n".join(r["text"] or "" for r in said if r["role"] == "user")
-    return _ONLY_GONE.search(mine) is not None and _DEATH_SAID.search(mine) is None
+    if _DEATH_SAID.search(mine) or _PUT_DOWN.search(mine) and any(_ANIMAL.search(t) for t in (text, mine, *known)):
+        return False
+    if _ONLY_GONE.search(mine) and _DEATH_HINTED.search(mine):
+        return False
+    return _ONLY_GONE.search(mine) is not None or in_english(mine)
+
+
+# With "he's gone" beside them these say it too. Without, a baby cried, and somebody is in hospital.
+_DEATH_HINTED = re.compile(r"\b(?:hospital|icu|ventilator|hospice|ambulance|heart attack|stroke|holding (?:his|her|their|my) hand|miss(?:ing)? (?:him|her|them)|cry\w*|cried|tears|can'?t believe|peaceful\w*)\b", re.I)
+
+
+def in_english(text: str) -> bool:
+    """As far as can be told: no foreign letters, and none of the words other languages can't do without."""
+    return bool(text.strip()) and not re.search(r"[^\W\d_a-zA-Z]", text) and _NOT_ENGLISH.isdisjoint(WORDS.findall(text.lower()))
 
 
 _ENGLISH = frozenset("""the a an is are was were i i'm im i've i'll my me we our you your he she it it's its they them this that that's these those to of and in on at for with from by have has had not no yes do does did don't be been
@@ -70,7 +89,7 @@ def nobody_said_so(text: str, said: "list[dict]") -> bool:
     mine = " ".join(r["text"] or "" for r in said if r["role"] == "user").replace("\u2019", "'")
     if not any(what.search(text) and not by.search(mine) for what, by in _CLAIMS):
         return False
-    return not re.search(r"[^\W\d_a-zA-Z]", mine) and _NOT_ENGLISH.isdisjoint(WORDS.findall(mine.lower()))
+    return in_english(mine)
 
 
 # Whose it is. "My neighbour's dog, also a bruno, died today": a small model on this PC ended the person's own dog with it,
@@ -166,23 +185,25 @@ def not_in_the_future(text: str, day: date) -> str:
 # What a marriage, a job, a home or a dog can end by. "I got her a ring for our anniversary" had taken the place of "Is
 # married to Meera" (a small model, 2026-12-24): said in their own words, true, and the end of nothing.
 _ENDS = tuple((re.compile(of, re.I), re.compile(by, re.I)) for of, by in (
-    (r"\b(?:girlfriend|boyfriend|wife|husband|partner|fianc[eé]e?|married|engaged|dating|relationship)\b",
+    (r"^(?:has|have) an? (?:[\w-]+ )?(?:girlfriend|boyfriend|wife|husband|partner|fianc[eé]e?)\b|^is (?:happily |newly )?(?:married|engaged|dating|in a (?:\w+ )?relationship)\b|^(?:girlfriend|boyfriend|wife|husband|partner|fianc[eé]e?)(?:'s name)? is (?:named |called )?[A-Z]\w+\W*$",
      r"\b(?:broke|brok|break-?up|split|divorc\w*|separat\w*|left|leaves|leaving|over|done|dumped|single|engaged|married|marry|proposed|said yes|back together|cheat\w*|died|dead|death|passed|killed|widow\w*|no longer|not (?:together|with)|called off|ex|moved out|ended)\b|[\U0001F494\U0001F48D]"),
-    (r"\b(?:works?|job|employ\w*|office|boss|manager|intern\w*|colleagues?)\b",
+    (r"^works?\b|^is an? [\w ]{2,40} (?:at|for|with) \b|^(?:boss|manager|job|employer)\b|\b(?:boss|manager|colleague)s? (?:is|are|at)\b",
      r"\b(?:laid off|let go|fired|sacked|quit\w*|resign\w*|retir\w*|left|leaving|hired|promot\w*|jobs?|join\w*|start\w*|first day|last day|until|no longer|unemployed|switch\w*|mov\w+|works?|working|worked|transfer\w*|closed|shut|bankrupt|new|now|ended|notice|died|passed)\b"),
-    (r"\b(?:lives?|flat|house|apartment|address|home|rents?)\b", r"\b(?:mov\w+|shift\w*|liv(?:es?|ed|ing)|left|leaving|evict\w*|new|sold|bought|until|no longer|relocat\w*|back (?:in|to|at|home)|settled|burn\w*|now|rents?|address|ended)\b"),
-    (r"\b(?:dog|cat|pet|puppy|kitten|parrot|bird|rabbit|horse|fish|mother|father|mom|mum|dad|parents?|brother|sister|son|daughter|grand\w+|uncle|aunt|cousin|friend)\b",
+    (r"^lives?\b|^(?:has|have|rents?|owns?) an? (?:[\w-]+ )?(?:flat|house|apartment|room)\b|^(?:home|address)\b", r"\b(?:mov\w+|shift\w*|liv(?:es?|ed|ing)|left|leaving|evict\w*|new|sold|bought|until|no longer|relocat\w*|back (?:in|to|at|home)|settled|burn\w*|now|rents?|address|ended)\b"),
+    (r"^(?:has|have) (?:an? |two |three )?(?:[\w-]+ )?(?:dog|cat|pet|puppy|kitten|parrot|bird|rabbit|horse|fish|mother|father|mom|mum|dad|parent|brother|sister|son|daughter|grand\w+|uncle|aunt|cousin|friend)s?\b",
      r"\b(?:died|dead|death|dies|passed|put (?:\w+ )?(?:down|to sleep)|killed|funeral|lost|no more|gave|given|rehom\w*|adopt\w*|ran away|missing|gone|no longer|sold|mov\w+|left|born|estranged|cut|contact|fell out|not (?:friends|speaking|talking)|married|divorc\w*|works?|lives?|turned|years old|retired|graduated|ended)\b")))
 
 
 # The same in the plainest words, also in some other languages. Asked for the person's own words a small model gives the
 # fact back ("said": "Father's 60th birthday is on 10 January."), and his death was refused. It has seen the change, and one
 # of their messages says it: that is enough to look at it once more.
+_ABOUT = (r"\b(?:girlfriend|boyfriend|wife|husband|partner|fianc[eé]e?|married|engaged|dating|relationship)\b", r"\b(?:works?|job|employ\w*|office|boss|manager|intern\w*)\b", r"\b(?:lives?|flat|house|apartment|address|home|rents?)\b",
+          r"\b(?:dog|cat|pet|puppy|kitten|parrot|bird|rabbit|horse|fish|mother|father|mom|mum|dad|parents?|brother|sister|son|daughter|grand\w+|uncle|aunt|cousin|friend)\b")
 _PLAINLY = tuple((re.compile(of, re.I), re.compile(by, re.I)) for of, by in (
-    (_ENDS[0][0].pattern, r"\b(?:bro(?:ke|k|ken|kn?e) ?up|break-?up|split up|divorced|separated|left me|dumped me|it['’]?s over|(?:we|[^\W\d_]+ and (?:i|me)|(?:me|i) (?:and|n) [^\W\d_]+)(?:['’]?re| are| r)? (?:over|done|finished|through)(?! with)|got (?:engaged|married)|said yes|terminamos|rompimos|schluss gemacht|on a rompu|vidipoy\w*)\b|\U0001F494"),
-    (_ENDS[1][0].pattern, r"\b(?:laid off|fired|sacked|let (?:me|us) go|quit (?:my|the|this) (?:job|work|company|office)|resigned|lost my job|new job|despidieron|gekündigt|viré?e?|licenci\w+|naukri (?:chali|chut)\w*|udyogam poyi\w*)\b"),
-    (_ENDS[2][0].pattern, r"\b(?:moved|shifted|umgezogen|mudé|mudamos|déménagé\w*|new (?:flat|house|place|apartment))\b"),
-    (_ENDS[3][0].pattern, r"\b(?:di?ed|dead|passed away|passed on|is no more|put (?:him|her|it) (?:down|to sleep)|chanipo\w*|(?:mar|guzar) ga?y\w*|muri[óo]|ha muerto|gestorben|est mort\w*|morreu|è mort[oa])\b|చనిపో|मर ग|गुज़र ग|देहांत|இறந்து|ಸತ್ತು|മരിച്ചു|মারা গে|死ん|亡くな|去世|死了|مات|توفي"),
+    (_ABOUT[0], r"\b(?:bro(?:ke|k|ken|kn?e) ?up|break-?up|split up|divorced|separated|left me|dumped me|it['’]?s over|(?:we|[^\W\d_]+ and (?:i|me)|(?:me|i) (?:and|n) [^\W\d_]+)(?:['’]?re| are| r)? (?:over|done|finished|through)(?! with)|got (?:engaged|married)|said yes|terminamos|rompimos|schluss gemacht|on a rompu|vidipoy\w*)\b|\U0001F494"),
+    (_ABOUT[1], r"\b(?:laid off|fired|sacked|let (?:me|us) go|quit (?:my|the|this) (?:job|work|company|office)|resigned|lost my job|new job|despidieron|gekündigt|viré?e?|licenci\w+|naukri (?:chali|chut)\w*|udyogam poyi\w*)\b"),
+    (_ABOUT[2], r"\b(?:moved|shifted|umgezogen|mudé|mudamos|déménagé\w*|new (?:flat|house|place|apartment))\b"),
+    (_ABOUT[3], r"\b(?:di?ed|dead|passed away|passed on|is no more|chanipo\w*|(?:mar|guzar) ga?y\w*|muri[óo]|ha muerto|gestorben|est mort\w*|morreu|è mort[oa])\b|చనిపో|मर ग|गुज़र ग|देहांत|இறந்து|ಸತ್ತು|മരിച്ചു|মারা গে|死ん|亡くな|去世|死了|مات|توفي"),
     (r"\b(?:drives?|rides?|owns?|has an? (?:\w+ )?(?:car|bike|scooter|phone|laptop|house|flat|boat|piano|guitar)|car|bike|scooter)\b", r"\b(?:sold|stolen|stole|crashed|totall?ed|wrecked|gave (?:it|away|my|the)|given away|got rid of|vendí|verkauft)\b")))
 _UNREAL = re.compile(r"\b(?:games?|gta|sims|novel|story|stories|movie|film|series|episode|dream(?:t|ed|s)?|lyrics|song|joke|joking|jk|kidding|prank|pretend\w*|imagine|if|almost|nearly|might|maybe|could|would|should|wish|test|testing|character|chapter)\b|[\U0001F602\U0001F923]", re.I)
 
@@ -203,7 +224,7 @@ def plainly(change: dict, said: "list[dict]") -> bool:
     for m in change["facts"]:
         for n, (of, by) in enumerate(_PLAINLY):
             # A break-up, a dismissal and a move are their own. Who died and what was sold has to be the one that is known.
-            if of.search(m["text"]) and by.search(quote) and (n < 3 or theirs & {w.rstrip("s") for w in WORDS.findall(m["text"].lower()) if len(w) > 2} - {"has", "have", "named", "the", "and"}
+            if of.search(m["text"]) and (by.search(quote) or n == 3 and _PUT_DOWN.search(quote) and _ANIMAL.search(m["text"])) and (n < 3 or theirs & {w.rstrip("s") for w in WORDS.findall(m["text"].lower()) if len(w) > 2} - {"has", "have", "named", "the", "and"}
                                                              or kept_out._with_kin(theirs) & kept_out._with_kin(kept_out._words(m["text"])) & set(kept_out._KIN)):
                 return True
     return False
@@ -223,7 +244,7 @@ def what_is_so_now(old: "list[dict]", quote: str, day: date) -> "str | None":
             return f"Was with {' '.join(w.capitalize() for w in who[1].split())}; they broke up in {_month(quote, day)}."
         if _PLAINLY[1][1].search(quote) and (job := re.match(r"Works (at|for|as) (.+)$", text)):
             return f"Worked {job.group(1)} {job.group(2)} until {_month(quote, day)}."
-        if _PLAINLY[3][1].search(quote) and who and (has := re.match(r"Has (an? .+)$", text)):
+        if (_PLAINLY[3][1].search(quote) or _PUT_DOWN.search(quote) and _ANIMAL.search(text)) and who and (has := re.match(r"Has (an? .+)$", text)):
             return f"Had {has.group(1)}, who died in {_month(quote, day)}."
         if _PLAINLY[4][1].search(quote) and (what := re.match(r"(Drives|Rides|Owns|Has) (.+)$", text)):
             return f"{ {'Drives': 'Drove', 'Rides': 'Rode', 'Owns': 'Owned', 'Has': 'Had'}[what.group(1)] } {what.group(2)} until {_month(quote, day)}."
@@ -235,7 +256,9 @@ def what_hangs_on_it(old: "list[dict]", quote: str, standing: "list[dict]") -> "
     somebody safe, nor "Works with Riya", which may still be so."""
     out: "list[dict]" = []
     for n in (0, 3):
-        for m in old if _PLAINLY[n][1].search(quote) else ():
+        for m in old:
+            if not (_PLAINLY[n][1].search(quote) or n == 3 and _PUT_DOWN.search(quote) and _ANIMAL.search(m["text"])):
+                continue
             who = side_by_side.somebody(m["text"])
             if who is None or n == 0 and not side_by_side._couple(who[0]):
                 continue
@@ -252,7 +275,7 @@ def their_words(change: dict, said: "list[dict]") -> str:
     old = " ".join(m["text"] for m in change["facts"])
     for r in reversed(said):
         text = r["text"] or ""
-        if r["role"] == "user" and any(of.search(old) and by.search(text) for of, by in _PLAINLY):
+        if r["role"] == "user" and (any(of.search(old) and by.search(text) for of, by in _PLAINLY) or _PUT_DOWN.search(text) and _ANIMAL.search(old)):
             return text
     return ""
 
@@ -295,11 +318,17 @@ _OURS_TOO = re.compile(r"\b(?:i|we|me|us|team|everyone|everybody|all|both|compan
 
 
 def another_did(quote: str, old: str) -> bool:
-    """Is what is told somebody else's: neither the person's, nor of whom this fact speaks?"""
-    event = _AN_EVENT.search(quote)
-    if event is None or re.match(r"\s*(?:with |from |on )?(?:me|us)\b", quote[event.end():], re.I) or re.search(r"\b(?:and (?:i|me)|(?:me|i) (?:and|n|&) \w+|we|i)\b[^.,;!?]{0,25}$", quote[:event.start()], re.I):
+    """Is what is told somebody else's: neither the person's, nor of whom this fact speaks? Of all that is told: "bruno
+    died on monday and yesterday they fired me" is about a dog and about a job."""
+    events = [m for m in _AN_EVENT.finditer(quote)]
+    return bool(events) and all(_by_another(quote, m, old) for m in events)
+
+
+def _by_another(quote: str, event: "re.Match[str]", old: str) -> bool:
+    before = re.split(r"[.,;!?\n]|\b(?:and|but) (?=(?:yesterday|today|then|now|they|he|she|i|we|my)\b)", quote[:event.start()])[-1]
+    if re.match(r"\s*(?:with |from |on )?(?:me|us)\b", quote[event.end():], re.I) or re.search(r"\b(?:and (?:i|me)|(?:me|i) (?:and|n|&) \w+|we|i)\b[^.,;!?]{0,25}$", before, re.I):
         return False
-    who = _WHO_DID.search(quote[:event.start()])
+    who = _WHO_DID.search(before)
     if who is None or _OURS_TOO.search(who["who"]) or who["who"].lower() in _NOT_WHO:
         return False
     theirs = kept_out._with_kin(kept_out._words(who["who"])) - {"my", "his", "her", "their", "our", "the"}
@@ -316,21 +345,23 @@ def ends_it(old: str, now: str, quote: str) -> bool:
     if side_by_side.somebody_else(now, old):
         return False                                # "Sister Lakshmi lives in Guntur", and "Lives in Delhi now"
     kinds = [by for of, by in _ENDS if of.search(old)]
-    return not kinds or any(by.search(now) or by.search(quote) for by in kinds) or any(of.search(old) and by.search(quote) for of, by in _PLAINLY) or side_by_side.one_place(now, old)
+    return not kinds or any(by.search(now) or by.search(quote) for by in kinds) or any(of.search(old) and by.search(quote) for of, by in _PLAINLY) or _PUT_DOWN.search(quote) is not None and _ANIMAL.search(old) is not None or side_by_side.one_place(now, old)
 
 
 _A_DAY = re.compile(rf"\b(?P<d>\d{{1,2}})(?:st|nd|rd|th)?(?: of)? (?P<m>{'|'.join(m[:3] for m in _MONTHS)})[a-z]*\b|\b(?P<m2>{'|'.join(m[:3] for m in _MONTHS)})[a-z]*\.? (?P<d2>\d{{1,2}})(?:st|nd|rd|th)?\b(?!:)", re.I)
 
 
-def the_day_they_said(note: dict, key: str, said: "list[dict]") -> None:
-    """ "On 3 january" had become "on 1 Jan 2027". A month they named with one day has that day."""
+def the_day_they_said(note: dict, key: str, said: "list[dict]", known: str = "") -> None:
+    """ "On 3 january" had become "on 1 Jan 2027". A month they named with one day has that day, but for a day that is known
+    from before ("moved to the 30th; was meant to be 28 December")."""
+    before = {((m["m"] or m["m2"]).lower(), int(m["d"] or m["d2"])) for m in _A_DAY.finditer(known)}
     days: "dict[str, set[int]]" = {}
     for r in said:
         for m in _A_DAY.finditer(r["text"] or "") if r["role"] == "user" else ():
             days.setdefault((m["m"] or m["m2"]).lower(), set()).add(int(m["d"] or m["d2"]))
     for m in _A_DAY.finditer(note[key]) if days else ():
         month, day = (m["m"] or m["m2"]).lower(), int(m["d"] or m["d2"])
-        if (theirs := days.get(month)) and day not in theirs and len(theirs) == 1:
+        if (theirs := days.get(month)) and day not in theirs and len(theirs) == 1 and (month, day) not in before:
             right = theirs.copy().pop()
             note[key] = note[key].replace(m.group(0), re.sub(rf"\b{day}(?=\b|st|nd|rd|th)", str(right), m.group(0)), 1)
             if isinstance(note.get("when"), str) and re.fullmatch(rf"\d{{4}}-{[x[:3].lower() for x in _MONTHS].index(month) + 1:02d}-{day:02d}", note["when"]):
@@ -355,8 +386,9 @@ def still_a_secret(note: dict, said: "list[dict]") -> None:
             return
 
 
-def still_broken_up(facts: "list[dict]") -> None:
-    """A model that sees more has said what holds again, and what doesn't ("Lives with Riya"). Where it hasn't, all of it."""
+def not_so_any_more(facts: "list[dict]") -> None:
+    """A model that sees more has said what holds again, and what doesn't ("Lives with Riya"). Where it hasn't, all of it. In
+    the same way for a loss: what it wrote in the place of "Is pregnant" stays, and where it wrote nothing that goes."""
     from . import service
     for m in facts:
         if (now := service.get(m["id"])) and not now.get("deleted_at") and not now.get("superseded_by"):
@@ -424,10 +456,10 @@ def not_yet(now: str, quote: str) -> bool:
     return _PLANNED.search(now) is not None or _AN_IF.search(quote) is not None
 
 
-def as_they_said(line: dict, key: str, said: "list[dict]", seen: "set[str]", day: date) -> None:
+def as_they_said(line: dict, key: str, said: "list[dict]", seen: "set[str]", day: date, known: str = "") -> None:
     """One line of the model's, put right where the person's words say otherwise."""
     line[key] = re.sub(r"\b(?:my|our)\b", "their", not_in_the_future(not_our_example(line[key], seen), day))
-    the_day_they_said(line, key, said)
+    the_day_they_said(line, key, said, known)
     if key == "text":
         the_weekday_they_said(line, said, day)
         still_a_secret(line, said)

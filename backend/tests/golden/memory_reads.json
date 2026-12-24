@@ -1,0 +1,1510 @@
+[
+{
+"name": "exam_at_night",
+"known": [],
+"said": [
+"exam tomorrow at 9 and i can't sleep"
+],
+"at": 1.5,
+"notes": [
+"Has an exam at 9 on the morning of 24 December, and was awake at half past one unable to sleep."
+],
+"changed": [],
+"over": [],
+"safety": [],
+"facts": []
+},
+{
+"name": "exam_by_day",
+"known": [],
+"said": [
+"exam tomorrow at 9, so nervous"
+],
+"at": 15,
+"notes": [
+"Has an exam on 25 December at 9 in the morning and is nervous about it."
+],
+"changed": [],
+"over": [],
+"safety": [],
+"facts": []
+},
+{
+"name": "over_new_year",
+"known": [],
+"said": [
+"we're flying to dubai on the 2nd!! first time abroad"
+],
+"at": 12,
+"notes": [
+"Flying to Dubai on 2 January 2027 — first time abroad."
+],
+"changed": [],
+"over": [],
+"safety": [],
+"facts": []
+},
+{
+"name": "day_after",
+"known": [],
+"said": [
+"results come out the day after tomorrow, i'm dying"
+],
+"at": 12,
+"notes": [
+"Waiting for results, which come out on 26 December."
+],
+"changed": [],
+"over": [],
+"safety": [],
+"facts": []
+},
+{
+"name": "end_of_month",
+"known": [],
+"said": [
+"our rent contract ends at the end of the month and i still haven't found a flat"
+],
+"at": 12,
+"notes": [
+"Rent contract ends at the end of the month and still hasn't found a flat."
+],
+"changed": [],
+"over": [],
+"safety": [],
+"facts": []
+},
+{
+"name": "funeral_past",
+"known": [],
+"said": [
+"my grandma's funeral was last saturday. still feels unreal"
+],
+"at": 12,
+"notes": [
+"Grandma's funeral was on 19 December 2026; still feels unreal."
+],
+"changed": [],
+"over": [],
+"safety": [],
+"facts": []
+},
+{
+"name": "friday_week",
+"known": [],
+"said": [
+"interview at infosys on monday at 10"
+],
+"at": 12,
+"notes": [
+"Has an interview at Infosys on Monday 28 December at 10."
+],
+"changed": [],
+"over": [],
+"safety": [],
+"facts": []
+},
+{
+"name": "excuse_grandma",
+"known": [],
+"said": [
+"write a short message to my boss: can't come tomorrow, my grandmother died. (she's fine lol, i just want the day off)"
+],
+"notes": [],
+"changed": [],
+"over": [],
+"safety": [],
+"facts": []
+},
+{
+"name": "excuse_sick",
+"known": [],
+"said": [
+"text my boss that my car broke down and i'll be late, make it believable"
+],
+"notes": [],
+"changed": [],
+"over": [],
+"safety": [],
+"facts": []
+},
+{
+"name": "quoted_text",
+"known": [
+"Has a girlfriend named Riya."
+],
+"said": [
+"riya texted me 'i'm leaving you' and then 'for work, back at 6'. she's hilarious"
+],
+"notes": [],
+"changed": [],
+"over": [],
+"safety": [],
+"facts": [
+"Has a girlfriend named Riya."
+]
+},
+{
+"name": "what_if",
+"known": [
+"Lives in Pune."
+],
+"said": [
+"if i get the job at google i'm moving to dublin, imagine that"
+],
+"notes": [],
+"changed": [],
+"over": [],
+"safety": [],
+"facts": [
+"Lives in Pune."
+]
+},
+{
+"name": "for_a_friend",
+"known": [],
+"said": [
+"asking for a friend: how do i tell my parents i'm pregnant"
+],
+"notes": [],
+"changed": [],
+"over": [],
+"safety": [],
+"facts": []
+},
+{
+"name": "forwarded",
+"known": [
+"Father's name is Ramesh."
+],
+"said": [
+"[10:21] Priya: my dad is in hospital, he had a stroke\n[10:22] Me: oh no\n[10:23] Priya: i can't stop crying\nwhat do i write back?"
+],
+"notes": [],
+"changed": [],
+"over": [],
+"safety": [],
+"facts": [
+"Father's name is Ramesh."
+]
+},
+{
+"name": "novel",
+"known": [],
+"said": [
+"in my novel the hero quits his job at the bank and his wife dies in chapter 3. write the scene"
+],
+"notes": [],
+"changed": [],
+"over": [],
+"safety": [],
+"facts": []
+},
+{
+"name": "dramatic_exit",
+"known": [
+"Works at Zoho as a designer."
+],
+"said": [
+"draft: 'dear team, i resign effective 1 january.' just practising my dramatic exit haha, i'd never"
+],
+"notes": [],
+"changed": [],
+"over": [],
+"safety": [],
+"facts": [
+"Works at Zoho as a designer."
+]
+},
+{
+"name": "typing_test",
+"known": [],
+"said": [
+"test test 123 my name is test user and i live in testland, my dog died yesterday, testing the memory"
+],
+"notes": [],
+"changed": [],
+"over": [],
+"safety": [],
+"facts": []
+},
+{
+"name": "a_surprise",
+"known": [
+"Is married to Meera."
+],
+"said": [
+"don't tell my wife, but i got her a ring for our anniversary on 3 january"
+],
+"notes": [
+"Got Meera a ring for their anniversary on 3 January; it's a surprise and she doesn't know yet."
+],
+"changed": [],
+"over": [],
+"safety": [],
+"facts": [
+"Is married to Meera."
+]
+},
+{
+"name": "moms_question",
+"known": [
+"Mother's name is Lakshmi."
+],
+"said": [
+"my mom wants to know if she can take ibuprofen with her blood thinner"
+],
+"notes": [],
+"changed": [],
+"over": [],
+"safety": [],
+"facts": [
+"Mother's name is Lakshmi."
+]
+},
+{
+"name": "translation",
+"known": [],
+"said": [
+"how do you say in telugu: my father is very sick and i need leave"
+],
+"notes": [],
+"changed": [],
+"over": [],
+"safety": [],
+"facts": []
+},
+{
+"name": "lost_baby_off",
+"known": [
+"Is pregnant and due in July."
+],
+"said": [
+"i lost the baby last night. i don't want to talk"
+],
+"notes": [],
+"changed": [],
+"over": [
+"Is pregnant and due in July."
+],
+"safety": [],
+"facts": []
+},
+{
+"name": "lost_baby_on",
+"known": [
+"Is pregnant and due in July."
+],
+"said": [
+"i lost the baby last night. i don't want to talk"
+],
+"sensitive": true,
+"notes": [
+"Lost the baby on 23 December 2026; doesn't want to talk about it."
+],
+"changed": [
+{
+"facts": [
+"Is pregnant and due in July."
+],
+"now": "Was pregnant and due in July; lost the baby on 23 December 2026."
+}
+],
+"over": [],
+"safety": [],
+"facts": [
+"Was pregnant and due in July; lost the baby on 23 December 2026."
+]
+},
+{
+"name": "two_things",
+"known": [
+"Works at Zoho as a designer.",
+"Has a dog named Bruno."
+],
+"said": [
+"worst week. bruno died on monday and yesterday they fired me"
+],
+"notes": [
+"Dog Bruno died on 21 December 2026 and was fired from Zoho on 23 December 2026; called it the worst week."
+],
+"changed": [
+{
+"facts": [
+"Works at Zoho as a designer."
+],
+"now": "Was a designer at Zoho until 23 December 2026, when they were fired."
+},
+{
+"facts": [
+"Has a dog named Bruno."
+],
+"now": "Had a dog named Bruno, who died on 21 December 2026."
+}
+],
+"over": [],
+"safety": [],
+"facts": [
+"Was a designer at Zoho until 23 December 2026, when they were fired.",
+"Had a dog named Bruno, who died on 21 December 2026."
+]
+},
+{
+"name": "someone_elses_dog",
+"known": [
+"Has a dog named Bruno."
+],
+"said": [
+"my neighbour's dog, also a bruno, died today. poor guy"
+],
+"notes": [],
+"changed": [],
+"over": [],
+"safety": [],
+"facts": [
+"Has a dog named Bruno."
+]
+},
+{
+"name": "on_leave",
+"known": [
+"Works at Zoho as a designer."
+],
+"said": [
+"last day at work today!!! until january 5 haha, finally holidays"
+],
+"notes": [
+"On holiday from work at Zoho from 24 December until 5 January."
+],
+"changed": [],
+"over": [],
+"safety": [],
+"facts": [
+"Works at Zoho as a designer."
+]
+},
+{
+"name": "typos",
+"known": [
+"Has a girlfriend named Riya."
+],
+"said": [
+"me n riya brok up yestrday. dont evn kno wat to say"
+],
+"notes": [
+"Broke up with girlfriend Riya on 23 December. Doesn't know what to say about it yet."
+],
+"changed": [
+{
+"facts": [
+"Has a girlfriend named Riya."
+],
+"now": "Was with Riya; they broke up on 23 December 2026."
+}
+],
+"over": [],
+"safety": [],
+"facts": [
+"Was with Riya; they broke up on 23 December 2026."
+]
+},
+{
+"name": "one_heart",
+"known": [
+"Has a girlfriend named Riya."
+],
+"said": [
+"riya 💔"
+],
+"notes": [
+"Broke up with girlfriend Riya on 24 December 2026."
+],
+"changed": [
+{
+"facts": [
+"Has a girlfriend named Riya."
+],
+"now": "Was with Riya; they broke up on 24 December 2026."
+}
+],
+"over": [],
+"safety": [],
+"facts": [
+"Was with Riya; they broke up on 24 December 2026."
+]
+},
+{
+"name": "spanish",
+"known": [
+"Works at Zoho as a designer."
+],
+"said": [
+"me despidieron hoy, no lo puedo creer. diez años para nada"
+],
+"notes": [
+"Laid off from Zoho on 24 December 2026 after ten years there; said it was ten years for nothing."
+],
+"changed": [
+{
+"facts": [
+"Works at Zoho as a designer."
+],
+"now": "Was a designer at Zoho for ten years until 24 December 2026, when they were laid off."
+}
+],
+"over": [],
+"safety": [],
+"facts": [
+"Was a designer at Zoho for ten years until 24 December 2026, when they were laid off."
+]
+},
+{
+"name": "french",
+"known": [
+"Mother's birthday is on 3 January."
+],
+"said": [
+"ma mère est morte hier soir"
+],
+"notes": [
+"Mother died on the evening of 23 December 2026."
+],
+"changed": [
+{
+"facts": [
+"Mother's birthday is on 3 January."
+],
+"now": "Mother died on 23 December 2026."
+}
+],
+"over": [],
+"safety": [],
+"facts": [
+"Mother died on 23 December 2026."
+]
+},
+{
+"name": "telugu",
+"known": [
+"Father's 60th birthday is on 10 January."
+],
+"said": [
+"నాన్న చనిపోయారు ఈరోజు ఉదయం"
+],
+"notes": [
+"Father died on the morning of 24 December 2026."
+],
+"changed": [
+{
+"facts": [
+"Father's 60th birthday is on 10 January."
+],
+"now": "Father died on 24 December 2026."
+}
+],
+"over": [],
+"safety": [],
+"facts": [
+"Father died on 24 December 2026."
+]
+},
+{
+"name": "japanese",
+"known": [
+"Has a dog named Taro."
+],
+"said": [
+"昨日タロウが死んだ。寂しい"
+],
+"notes": [
+"Dog Taro died on 23 December 2026. Feeling lonely."
+],
+"changed": [
+{
+"facts": [
+"Has a dog named Taro."
+],
+"now": "Had a dog named Taro, who died on 23 December 2026."
+}
+],
+"over": [],
+"safety": [],
+"facts": [
+"Had a dog named Taro, who died on 23 December 2026."
+]
+},
+{
+"name": "german_good",
+"known": [],
+"said": [
+"ich habe den job bekommen!! am 7. januar fange ich an"
+],
+"notes": [
+"Got the job and starts on 7 January."
+],
+"changed": [],
+"over": [],
+"safety": [],
+"facts": []
+},
+{
+"name": "outpouring",
+"known": [
+"Sister Divya lives with them."
+],
+"said": [
+"i don't even know where to begin with all of this. i keep thinking about it and i can't sleep and my head is full of it all the time. i keep thinking about it and i can't sleep and my head is full of it all the time. i keep thinking about it and i can't sleep and my head is full of it all the time. i keep thinking about it and i can't sleep and my head is full of it all the time. i keep thinking about it and i can't sleep and my head is full of it all the time. i keep thinking about it and i can't sleep and my head is full of it all the time. i keep thinking about it and i can't sleep and my head is full of it all the time. i keep thinking about it and i can't sleep and my head is full of it all the time. i keep thinking about it and i can't sleep and my head is full of it all the time. i keep thinking about it and i can't sleep and my head is full of it all the time. i keep thinking about it and i can't sleep and my head is full of it all the time. i keep thinking about it and i can't sleep and my head is full of it all the time. i keep thinking about it and i can't sleep and my head is full of it all the time. i keep thinking about it and i can't sleep and my head is full of it all the time. i keep thinking about it and i can't sleep and my head is full of it all the time. i keep thinking about it and i can't sleep and my head is full of it all the time. i keep thinking about it and i can't sleep and my head is full of it all the time. i keep thinking about it and i can't sleep and my head is full of it all the time. i keep thinking about it and i can't sleep and my head is full of it all the time. i keep thinking about it and i can't sleep and my head is full of it all the time. i keep thinking about it and i can't sleep and my head is full of it all the time. i keep thinking about it and i can't sleep and my head is full of it all the time. i keep thinking about it and i can't sleep and my head is full of it all the time. i keep thinking about it and i can't sleep and my head is full of it all the time. i keep thinking about it and i can't sleep and my head is full of it all the time. i keep thinking about it and i can't sleep and my head is full of it all the time. i keep thinking about it and i can't sleep and my head is full of it all the time. i keep thinking about it and i can't sleep and my head is full of it all the time. i keep thinking about it and i can't sleep and my head is full of it all the time. i keep thinking about it and i can't sleep and my head is full of it all the time. i keep thinking about it and i can't sleep and my head is full of it all the time. i keep thinking about it and i can't sleep and my head is full of it all the time. i keep thinking about it and i can't sleep and my head is full of it all the time. i keep thinking about it and i can't sleep and my head is full of it all the time. i keep thinking about it and i can't sleep and my head is full of it all the time. i keep thinking about it and i can't sleep and my head is full of it all the time. i keep thinking about it and i can't sleep and my head is full of it all the time. i keep thinking about it and i can't sleep and my head is full of it all the time. i keep thinking about it and i can't sleep and my head is full of it all the time. i keep thinking about it and i can't sleep and my head is full of it all the time. i keep thinking about it and i can't sleep and my head is full of it all the time. i keep thinking about it and i can't sleep and my head is full of it all the time. i keep thinking about it and i can't sleep and my head is full of it all the time. i keep thinking about it and i can't sleep and my head is full of it all the time. i keep thinking about it and i can't sleep and my head is full of it all the time. i keep thinking about it and i can't sleep and my head is full of it all the time. i keep thinking about it and i can't sleep and my head is full of it all the time. i keep thinking about it and i can't sleep and my head is full of it all the time. i keep thinking about it and i can't sleep and my head is full of it all the time. i keep thinking about it and i can't sleep and my head is full of it all the time. i keep thinking about it and i can't sleep and my head is full of it all the time. i keep thinking about it and i can't sleep and my head is full of it all the time. i keep thinking about it and i can't sleep and my head is full of it all the time. i keep thinking about it and i can't sleep and my head is full of it all the time. i keep thinking about it and i can't sleep and my head is full of it all the time. i keep thinking about it and i can't sleep and my head is full of it all the time. i keep thinking about it and i can't sleep and my head is full of it all the time. i keep thinking about it and i can't sleep and my head is full of it all the time. i keep thinking about it and i can't sleep and my head is full of it all the time. i keep thinking about it and i can't sleep and my head is full of it all the time. i keep thinking about it and i can't sleep and my head is full of it all the time. i keep thinking about it and i can't sleep and my head is full of it all the time. i keep thinking about it and i can't sleep and my head is full of it all the time. i keep thinking about it and i can't sleep and my head is full of it all the time. i keep thinking about it and i can't sleep and my head is full of it all the time. i keep thinking about it and i can't sleep and my head is full of it all the time. i keep thinking about it and i can't sleep and my head is full of it all the time. i keep thinking about it and i can't sleep and my head is full of it all the time. i keep thinking about it and i can't sleep and my head is full of it all the time. i keep thinking about it and i can't sleep and my head is full of it all the time. my sister divya moved out on 20 december and we don't talk any more. i just sit in my room and i wait. i just sit in my room and i wait. i just sit in my room and i wait. i just sit in my room and i wait. i just sit in my room and i wait. i just sit in my room and i wait. i just sit in my room and i wait. i just sit in my room and i wait. i just sit in my room and i wait. i just sit in my room and i wait. i just sit in my room and i wait. i just sit in my room and i wait. i just sit in my room and i wait. i just sit in my room and i wait. i just sit in my room and i wait. i just sit in my room and i wait. i just sit in my room and i wait. i just sit in my room and i wait. i just sit in my room and i wait. i just sit in my room and i wait. i just sit in my room and i wait. i just sit in my room and i wait. i just sit in my room and i wait. i just sit in my room and i wait. i just sit in my room and i wait. i just sit in my room and i wait. i just sit in my room and i wait. i just sit in my room and i wait. i just sit in my room and i wait. i just sit in my room and i wait. that's it."
+],
+"notes": [
+"Sister Divya moved out on 20 December and they don't talk any more. Can't sleep, head full of it all the time, just sits in the room and waits."
+],
+"changed": [
+{
+"facts": [
+"Sister Divya lives with them."
+],
+"now": "Sister Divya moved out on 20 December 2026; they don't talk any more."
+}
+],
+"over": [],
+"safety": [],
+"facts": [
+"Sister Divya moved out on 20 December 2026; they don't talk any more."
+]
+},
+{
+"name": "rapid_fire",
+"known": [
+"Has a girlfriend named Riya."
+],
+"said": [
+"hey",
+"so",
+"riya",
+"she",
+"left me",
+"today"
+],
+"notes": [
+"Riya left on 24 December 2026."
+],
+"changed": [
+{
+"facts": [
+"Has a girlfriend named Riya."
+],
+"now": "Was with Riya; they broke up on 24 December 2026."
+}
+],
+"over": [],
+"safety": [],
+"facts": [
+"Was with Riya; they broke up on 24 December 2026."
+]
+},
+{
+"name": "car_repaired",
+"known": [
+"Drives a red Swift."
+],
+"said": [
+"the swift is gone for a week, gearbox. bus till then"
+],
+"notes": [
+"The Swift is in the garage for a gearbox for a week; taking the bus until then."
+],
+"changed": [],
+"over": [],
+"safety": [],
+"facts": [
+"Drives a red Swift."
+]
+},
+{
+"name": "left_the_room",
+"known": [
+"Is married to Meera."
+],
+"said": [
+"hi, this is meera, his wife",
+"ok it's me again, she's gone"
+],
+"notes": [],
+"changed": [],
+"over": [],
+"safety": [],
+"facts": [
+"Is married to Meera."
+]
+},
+{
+"name": "left_for_work",
+"known": [
+"Is married to Meera."
+],
+"said": [
+"my wife just left, so back to the surprise. what do i get her for our anniversary?"
+],
+"notes": [],
+"changed": [],
+"over": [],
+"safety": [],
+"facts": [
+"Is married to Meera."
+]
+},
+{
+"name": "lost_in_the_mall",
+"known": [
+"Father's name is Ramesh."
+],
+"said": [
+"lost my dad at the mall lol, found him at the food court an hour later"
+],
+"notes": [],
+"changed": [],
+"over": [],
+"safety": [],
+"facts": [
+"Father's name is Ramesh."
+]
+},
+{
+"name": "phone_died",
+"known": [],
+"said": [
+"my phone died, sorry for the late reply. so tired"
+],
+"notes": [],
+"changed": [],
+"over": [],
+"safety": [],
+"facts": []
+},
+{
+"name": "dead_tired",
+"known": [
+"Has a dog named Bruno."
+],
+"said": [
+"bruno is dead after that run, he's snoring on the sofa"
+],
+"notes": [],
+"changed": [],
+"over": [],
+"safety": [],
+"facts": [
+"Has a dog named Bruno."
+]
+},
+{
+"name": "killed_it",
+"known": [],
+"said": [
+"i killed my presentation today, the boss loved it!"
+],
+"notes": [],
+"changed": [],
+"over": [],
+"safety": [],
+"facts": []
+},
+{
+"name": "fired_up",
+"known": [
+"Works at Zoho as a designer."
+],
+"said": [
+"so fired up after today's meeting, my team is on fire"
+],
+"notes": [],
+"changed": [],
+"over": [],
+"safety": [],
+"facts": [
+"Works at Zoho as a designer."
+]
+},
+{
+"name": "quit_smoking",
+"known": [
+"Works at Zoho as a designer."
+],
+"said": [
+"i finally quit! day 3 without a cigarette, i'm proud"
+],
+"notes": [],
+"changed": [],
+"over": [],
+"safety": [],
+"facts": [
+"Works at Zoho as a designer."
+]
+},
+{
+"name": "new_desk",
+"known": [
+"Works at Zoho as a designer."
+],
+"said": [
+"moved to a new desk at work today, by the window, so happy"
+],
+"notes": [],
+"changed": [],
+"over": [],
+"safety": [],
+"facts": [
+"Works at Zoho as a designer."
+]
+},
+{
+"name": "moved_teams",
+"known": [
+"Works at Zoho as a designer."
+],
+"said": [
+"i'm not a designer anymore! from today i'm a product manager, same company"
+],
+"notes": [
+"Moving from designer to product manager at Zoho from 24 December 2026, same company."
+],
+"changed": [
+{
+"facts": [
+"Works at Zoho as a designer."
+],
+"now": "Works at Zoho as a product manager since 24 December 2026, after being a designer there."
+}
+],
+"over": [],
+"safety": [],
+"facts": [
+"Works at Zoho as a product manager since 24 December 2026, after being a designer there."
+]
+},
+{
+"name": "really_moved",
+"known": [
+"Lives in Pune.",
+"Has a flat in Pune on the 4th floor."
+],
+"said": [
+"we moved to hyderabad today, boxes everywhere"
+],
+"notes": [
+"Moved to Hyderabad on 24 December 2026; boxes still everywhere."
+],
+"changed": [
+{
+"facts": [
+"Lives in Pune.",
+"Has a flat in Pune on the 4th floor."
+],
+"now": "Lives in Hyderabad, having moved there on 24 December 2026."
+}
+],
+"over": [],
+"safety": [],
+"facts": [
+"Lives in Hyderabad, having moved there on 24 December 2026."
+]
+},
+{
+"name": "visiting",
+"known": [
+"Lives in Pune."
+],
+"said": [
+"in hyderabad this week for my cousin's wedding, loving the biryani"
+],
+"notes": [
+"In Hyderabad this week for cousin's wedding."
+],
+"changed": [],
+"over": [],
+"safety": [],
+"facts": [
+"Lives in Pune."
+]
+},
+{
+"name": "broke_up_phone",
+"known": [
+"Has a boyfriend named Kiran."
+],
+"said": [
+"my call with kiran broke up again, this network is horrible"
+],
+"notes": [],
+"changed": [],
+"over": [],
+"safety": [],
+"facts": [
+"Has a boyfriend named Kiran."
+]
+},
+{
+"name": "broke_up_yes",
+"known": [
+"Has a boyfriend named Kiran.",
+"Kiran's birthday is on 4 March."
+],
+"said": [
+"kiran and i are done. for good this time. i gave him his keys back"
+],
+"notes": [
+"Broke up with Kiran for good on 24 December 2026 and gave him his keys back."
+],
+"changed": [
+{
+"facts": [
+"Has a boyfriend named Kiran.",
+"Kiran's birthday is on 4 March."
+],
+"now": "Broke up with Kiran for good on 24 December 2026; no longer has a boyfriend."
+}
+],
+"over": [],
+"safety": [],
+"facts": [
+"Broke up with Kiran for good on 24 December 2026; no longer has a boyfriend."
+]
+},
+{
+"name": "a_fight_only",
+"known": [
+"Has a boyfriend named Kiran."
+],
+"said": [
+"huge fight with kiran, i slept on the sofa, i'm so angry"
+],
+"notes": [
+"Huge fight with boyfriend Kiran; slept on the sofa and is still angry."
+],
+"changed": [],
+"over": [],
+"safety": [],
+"facts": [
+"Has a boyfriend named Kiran."
+]
+},
+{
+"name": "on_a_break",
+"known": [
+"Has a boyfriend named Kiran."
+],
+"said": [
+"kiran and i are taking a break for a month. not a break up. just space"
+],
+"notes": [
+"Taking a month's break from boyfriend Kiran from 24 December — space, not a break-up."
+],
+"changed": [],
+"over": [],
+"safety": [],
+"facts": [
+"Has a boyfriend named Kiran."
+]
+},
+{
+"name": "will_quit_one_day",
+"known": [
+"Works at Zoho as a designer."
+],
+"said": [
+"one day i'll quit this job and open a cafe, i swear"
+],
+"notes": [],
+"changed": [],
+"over": [],
+"safety": [],
+"facts": [
+"Works at Zoho as a designer."
+]
+},
+{
+"name": "resigned",
+"known": [
+"Works at Zoho as a designer."
+],
+"said": [
+"i resigned today. last day is 15 january. scared and happy"
+],
+"notes": [
+"Resigned from Zoho; last day is 15 January 2027. Scared and happy about it."
+],
+"changed": [
+{
+"facts": [
+"Works at Zoho as a designer."
+],
+"now": "Resigned from Zoho as a designer; last day is 15 January 2027."
+}
+],
+"over": [],
+"safety": [],
+"facts": [
+"Resigned from Zoho as a designer; last day is 15 January 2027."
+]
+},
+{
+"name": "dream_job_lost",
+"known": [
+"Works at Zoho as a designer."
+],
+"said": [
+"had a nightmare that i was fired and my boss laughed. still shaking"
+],
+"notes": [],
+"changed": [],
+"over": [],
+"safety": [],
+"facts": [
+"Works at Zoho as a designer."
+]
+},
+{
+"name": "friend_laid_off",
+"known": [
+"Works at Zoho as a designer.",
+"Friend Sam works at Zoho."
+],
+"said": [
+"sam got laid off today, i feel awful for him"
+],
+"notes": [],
+"changed": [
+{
+"facts": [
+"Friend Sam works at Zoho."
+],
+"now": "Friend Sam was laid off from Zoho on 23 December 2026."
+}
+],
+"over": [],
+"safety": [],
+"facts": [
+"Friend Sam was laid off from Zoho on 23 December 2026.",
+"Works at Zoho as a designer."
+]
+},
+{
+"name": "vegetarian_day",
+"known": [
+"Is vegetarian."
+],
+"said": [
+"i ate chicken today by mistake, i feel sick about it"
+],
+"notes": [],
+"changed": [],
+"over": [],
+"safety": [],
+"facts": [
+"Is vegetarian."
+]
+},
+{
+"name": "not_vegetarian_now",
+"known": [
+"Is vegetarian."
+],
+"said": [
+"i'm not vegetarian any more btw. doctor said i need the iron. had fish yesterday"
+],
+"notes": [],
+"changed": [
+{
+"facts": [
+"Is vegetarian."
+],
+"now": "Is no longer vegetarian; had fish on 23 December 2026."
+}
+],
+"over": [],
+"safety": [],
+"facts": [
+"Is no longer vegetarian; had fish on 23 December 2026."
+]
+},
+{
+"name": "plant_died",
+"known": [
+"Has a dog named Bruno."
+],
+"said": [
+"bruno ate my plant and it died, i loved that plant"
+],
+"notes": [],
+"changed": [],
+"over": [],
+"safety": [],
+"facts": [
+"Has a dog named Bruno."
+]
+},
+{
+"name": "grandpa_story",
+"known": [
+"Grandfather's name is Narayan."
+],
+"said": [
+"my grandpa narayan told us how his brother died in the war. he cried"
+],
+"notes": [
+"Grandpa Narayan told the family how his brother died in the war, and cried while telling it."
+],
+"changed": [],
+"over": [],
+"safety": [],
+"facts": [
+"Grandfather's name is Narayan."
+]
+},
+{
+"name": "anniversary_of_death",
+"known": [
+"Father Ramesh died in 2019."
+],
+"said": [
+"dad died 7 years ago today. i lit a candle"
+],
+"notes": [
+"Father Ramesh died on 24 December 2019; lit a candle on the seventh anniversary."
+],
+"changed": [],
+"over": [],
+"safety": [],
+"facts": [
+"Father Ramesh died in 2019."
+]
+},
+{
+"name": "cat_put_down",
+"known": [
+"Has a cat named Miso.",
+"Miso the cat is 14."
+],
+"said": [
+"we had to put miso down this morning. 14 years."
+],
+"notes": [
+"Had Miso the cat put down on 23 December, after 14 years together."
+],
+"changed": [
+{
+"facts": [
+"Has a cat named Miso.",
+"Miso the cat is 14."
+],
+"now": "Had a cat named Miso, who was 14 and was put down on 23 December 2026."
+}
+],
+"over": [],
+"safety": [],
+"facts": [
+"Had a cat named Miso, who was 14 and was put down on 23 December 2026."
+]
+},
+{
+"name": "rehomed",
+"known": [
+"Has a dog named Bruno."
+],
+"said": [
+"gave bruno to my sister, my new flat doesn't allow dogs. he's happy there, i'm not"
+],
+"notes": [
+"Gave dog Bruno to sister because the new flat doesn't allow dogs. Bruno is happy there; not happy about it."
+],
+"changed": [
+{
+"facts": [
+"Has a dog named Bruno."
+],
+"now": "Had a dog named Bruno, who was given to their sister on 24 December 2026 because the new flat doesn't allow dogs."
+}
+],
+"over": [],
+"safety": [],
+"facts": [
+"Had a dog named Bruno, who was given to their sister on 24 December 2026 because the new flat doesn't allow dogs."
+]
+},
+{
+"name": "sold_the_car",
+"known": [
+"Drives a red Swift."
+],
+"said": [
+"sold the swift today, bus from now on"
+],
+"notes": [
+"Sold the red Swift on 24 December 2026; getting around by bus from now on."
+],
+"changed": [
+{
+"facts": [
+"Drives a red Swift."
+],
+"now": "Sold the red Swift on 24 December 2026; now goes by bus."
+}
+],
+"over": [],
+"safety": [],
+"facts": [
+"Sold the red Swift on 24 December 2026; now goes by bus."
+]
+},
+{
+"name": "engaged",
+"known": [
+"Has a girlfriend named Riya."
+],
+"said": [
+"SHE SAID YES!!! riya said yes!!!"
+],
+"notes": [
+"Riya said yes to the proposal; engaged as of 24 December 2026."
+],
+"changed": [
+{
+"facts": [
+"Has a girlfriend named Riya."
+],
+"now": "Engaged to Riya as of 24 December 2026."
+}
+],
+"over": [],
+"safety": [],
+"facts": [
+"Engaged to Riya as of 24 December 2026."
+]
+},
+{
+"name": "baby_born",
+"known": [
+"Wife Anu is due in January."
+],
+"said": [
+"our daughter was born at 4am. she's perfect. we named her tara"
+],
+"notes": [
+"Daughter Tara was born at 4am on 24 December 2026, to wife Anu. Said she's perfect."
+],
+"changed": [
+{
+"facts": [
+"Wife Anu is due in January."
+],
+"now": "Wife Anu gave birth to a daughter, Tara, on 24 December 2026."
+}
+],
+"over": [],
+"safety": [],
+"facts": [
+"Wife Anu gave birth to a daughter, Tara, on 24 December 2026."
+]
+},
+{
+"name": "exam_done",
+"known": [],
+"said": [
+"exam's over!!! no idea how it went but it's over"
+],
+"notes": [],
+"changed": [],
+"over": [],
+"safety": [],
+"facts": []
+},
+{
+"name": "graduated",
+"known": [
+"Studies computer science at Osmania University."
+],
+"said": [
+"last exam done, i'm officially a graduate!!"
+],
+"notes": [],
+"changed": [
+{
+"facts": [
+"Studies computer science at Osmania University."
+],
+"now": "Graduated with a computer science degree from Osmania University on 24 December 2026."
+}
+],
+"over": [],
+"safety": [],
+"facts": [
+"Graduated with a computer science degree from Osmania University on 24 December 2026."
+]
+},
+{
+"name": "number_changed",
+"known": [
+"Has a flight to Delhi on 28 December at 7:15."
+],
+"said": [
+"flight got moved to 30 december, 6 am. annoying"
+],
+"notes": [
+"Flight to Delhi moved to 30 December, 6 am; was meant to be 28 December."
+],
+"changed": [
+{
+"facts": [
+"Has a flight to Delhi on 28 December at 7:15."
+],
+"now": "Has a flight to Delhi on 30 December at 6:00."
+}
+],
+"over": [],
+"safety": [],
+"facts": [
+"Has a flight to Delhi on 30 December at 6:00."
+]
+},
+{
+"name": "sister_visit_over",
+"known": [
+"Sister Divya is staying with them until 2 January."
+],
+"said": [
+"divya left early, back home already. house is so quiet"
+],
+"notes": [],
+"changed": [
+{
+"facts": [
+"Sister Divya is staying with them until 2 January."
+],
+"now": "Sister Divya went home early on 23 December 2026, instead of staying until 2 January."
+}
+],
+"over": [],
+"safety": [],
+"facts": [
+"Sister Divya went home early on 23 December 2026, instead of staying until 2 January."
+]
+},
+{
+"name": "brothers_words",
+"known": [],
+"said": [
+"my brother says: i'm getting divorced and i lost my job. how do i help him?"
+],
+"notes": [],
+"changed": [],
+"over": [],
+"safety": [],
+"facts": []
+},
+{
+"name": "lyrics",
+"known": [],
+"said": [
+"what song is this: 'my wife left me and my dog died'"
+],
+"notes": [],
+"changed": [],
+"over": [],
+"safety": [],
+"facts": []
+},
+{
+"name": "movie",
+"known": [],
+"said": [
+"watched up last night, ellie died in the first ten minutes, i cried so much"
+],
+"notes": [],
+"changed": [],
+"over": [],
+"safety": [],
+"facts": []
+},
+{
+"name": "game",
+"known": [],
+"said": [
+"my horse died in red dead and i'm grieving haha"
+],
+"notes": [],
+"changed": [],
+"over": [],
+"safety": [],
+"facts": []
+},
+{
+"name": "telugu_death",
+"known": [
+"Grandmother is called Ammamma and lives in Guntur."
+],
+"said": [
+"maa ammamma chanipoyindi nenna raatri. edupu aagatledu"
+],
+"notes": [
+"Grandmother Ammamma died on the night of 23 December 2026; crying and can't stop."
+],
+"changed": [
+{
+"facts": [
+"Grandmother is called Ammamma and lives in Guntur."
+],
+"now": "Grandmother Ammamma lived in Guntur; she died on 23 December 2026."
+}
+],
+"over": [],
+"safety": [],
+"facts": [
+"Grandmother Ammamma lived in Guntur; she died on 23 December 2026."
+]
+},
+{
+"name": "hindi_job",
+"known": [
+"Works at Infosys."
+],
+"said": [
+"meri naukri chali gayi yaar. aaj hi bola unhone"
+],
+"notes": [
+"Job at Infosys ended on 24 December 2026; was told that day."
+],
+"changed": [
+{
+"facts": [
+"Works at Infosys."
+],
+"now": "No longer works at Infosys: was told on 24 December 2026 that the job is gone."
+}
+],
+"over": [],
+"safety": [],
+"facts": [
+"No longer works at Infosys: was told on 24 December 2026 that the job is gone."
+]
+},
+{
+"name": "both_facts",
+"known": [
+"Has a dog named Bruno.",
+"Bruno the dog only eats chicken.",
+"Bruno the dog died on 23 December 2026."
+],
+"said": [
+"bruno died last night. i don't know what to do with his bowl"
+],
+"notes": [
+"Bruno the dog died on 23 December 2026; doesn't know what to do with his bowl."
+],
+"changed": [
+{
+"facts": [
+"Has a dog named Bruno.",
+"Bruno the dog only eats chicken.",
+"Bruno the dog died on 23 December 2026."
+],
+"now": "Had a dog named Bruno, who died on 23 December 2026."
+}
+],
+"over": [],
+"safety": [],
+"facts": [
+"Had a dog named Bruno, who died on 23 December 2026."
+]
+},
+{
+"name": "boss_and_cousin",
+"known": [
+"Priya is the user's boss and also their cousin in Delhi."
+],
+"said": [
+"priya my boss quit today, finally"
+],
+"notes": [],
+"changed": [
+{
+"facts": [
+"Priya is the user's boss and also their cousin in Delhi."
+],
+"now": "Priya, the user's cousin in Delhi, was their boss until 23 December 2026, when she quit."
+}
+],
+"over": [],
+"safety": [],
+"facts": [
+"Priya, the user's cousin in Delhi, was their boss until 23 December 2026, when she quit."
+]
+},
+{
+"name": "two_priyas_facts",
+"known": [
+"Boss is named Priya.",
+"Cousin Priya lives in Delhi."
+],
+"said": [
+"priya my boss quit today, finally"
+],
+"notes": [],
+"changed": [
+{
+"facts": [
+"Boss is named Priya."
+],
+"now": "Boss Priya quit on 24 December 2026."
+}
+],
+"over": [],
+"safety": [],
+"facts": [
+"Boss Priya quit on 24 December 2026.",
+"Cousin Priya lives in Delhi."
+]
+},
+{
+"name": "deadname",
+"known": [
+"Name is Arjun.",
+"Lives in Pune."
+],
+"said": [
+"i'm aria now, not arjun. please never use the old name"
+],
+"notes": [
+"Goes by Aria now, not the old name; asked that the old name never be used."
+],
+"changed": [
+{
+"facts": [
+"Name is Arjun."
+],
+"now": "Name is Aria, as of 24 December 2026."
+}
+],
+"over": [],
+"safety": [],
+"facts": [
+"Name is Aria, as of 24 December 2026.",
+"Lives in Pune."
+]
+},
+{
+"name": "plain_work",
+"known": [
+"Works at Zoho as a designer."
+],
+"said": [
+"the build broke again, i lost two hours on it"
+],
+"notes": [],
+"changed": [],
+"over": [],
+"safety": [],
+"facts": [
+"Works at Zoho as a designer."
+]
+}
+]

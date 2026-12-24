@@ -435,7 +435,8 @@ def _put_away_by(memory_id: str) -> "list[dict]":
 
 def _same_words(now: str, old: "list[dict]") -> bool:
     """Did it give one of them back? Not where that one is the newer fact, which says already that it is over."""
-    return not _SAYS_OVER.search(now) and any(grounded.WORDS.findall(m["text"].lower()) == grounded.WORDS.findall(now.lower()) for m in old)
+    known = [grounded.WORDS.findall(m["text"].lower()) for m in old]
+    return not _SAYS_OVER.search(now) and all(grounded.WORDS.findall(s.lower()) in known for s in re.split(r"(?<=[.;])\s+", now) if s.strip())
 
 
 _SAYS_OVER = re.compile(r"\b(?:died|dead|was|were|had|until|broke up|divorced|no longer|sold|moved|former|ex|lost|left|quit|ended)\b", re.I)
@@ -462,7 +463,7 @@ def _change(changes: "list[dict]", said: "list[dict]", conversation_id: str, kno
         # "Works at Zoho as a designer. Still shaking from a nightmare": it goes on, with a mood beside it.
         if any(now.lower().startswith(m["text"].lower().rstrip(". ") + ". ") for m in old):
             continue
-        if not 8 <= len(now) <= LONGEST or grounded.not_yet(now, quote) or grounded.dead_wrong(now, said) or grounded.nobody_said_so(now, said) or grounded.somebody_elses(now, said, [m["text"] for m in old]):
+        if not 8 <= len(now) <= LONGEST or grounded.not_yet(now, quote) or grounded.dead_wrong(now, said, [m["text"] for m in old]) or grounded.nobody_said_so(now, said) or grounded.somebody_elses(now, said, [m["text"] for m in old]):
             continue
         if now.lower().startswith("going through something hard") or not sensitive and (never_save.sensitive_topic(now) or _HEALTH.search(now)):
             # What is true now isn't to be written down, and what was must not go on being told: "Is pregnant", kept
@@ -509,9 +510,8 @@ def read(conversation_id: str, *, call=None) -> int:
         kept: "list[dict]" = []
         at, said = (said[-1]["created_at"] if said else 0), grounded.without_excuses(said)
         # What is said in the plainest words needs no model. The Memory screen can put it back.
-        for m in grounded.no_longer_expecting(said):
-            service.forget(m["id"])
         again = grounded.together_again(said)
+        lost = grounded.no_longer_expecting(said)
         have = rows()
         names = {f"n{i + 1}": r for i, r in enumerate(have)}
         over: "set[str]" = {r["id"] for r in have if again and grounded.BROKEN_UP.search(r["text"])}
@@ -521,7 +521,7 @@ def read(conversation_id: str, *, call=None) -> int:
             if call is None:
                 from ..models import oneshot
                 if oneshot.stays_here(conversation_id):
-                    grounded.still_broken_up(again)
+                    grounded.not_so_any_more(again + lost)
                     return 0                        # a talk with a model on this PC is not read by one in the cloud
                 call = oneshot.for_conversation(conversation_id)
             day = _day(said[-1]["created_at"])
@@ -532,13 +532,13 @@ def read(conversation_id: str, *, call=None) -> int:
                           SCHEMA, max_tokens=700, timeout_s=120.0)
             data = getattr(result, "data", None)
             if not isinstance(data, dict):
-                grounded.still_broken_up(again)
+                grounded.not_so_any_more(again + lost)
                 return 0                            # tried again when the chat goes on
             seen = set(grounded.WORDS.findall(" ".join([*(r["text"] or "" for r in said), notes, known]).lower()))
             for line, key in [(n, "text") for n in data.get("notes") or []] + [(c, "now") for c in data.get("changed") or []]:
                 if isinstance(line, dict) and isinstance(line.get(key), str):
-                    grounded.as_they_said(line, key, said, seen, day)
-            kept = [n for n in (_vetted(n, day, known_names) for n in (data.get("notes") or [])[:PER_CHAT]) if n and not grounded.dead_wrong(n["text"], said) and not grounded.nobody_said_so(n["text"], said) and not grounded.somebody_elses(n["text"], said)]
+                    grounded.as_they_said(line, key, said, seen, day, f"{notes}\n{known}")
+            kept = [n for n in (_vetted(n, day, known_names) for n in (data.get("notes") or [])[:PER_CHAT]) if n and not grounded.dead_wrong(n["text"], said, [m["text"] for m in facts.values()]) and not grounded.nobody_said_so(n["text"], said) and not grounded.somebody_elses(n["text"], said)]
             data["changed"] = [c for c in data.get("changed") or [] if not (again and isinstance(c, dict) and grounded.BROKEN_UP.search(str(c.get("now"))))]
             kept, changes, ended = _checked([n for n in kept if not (again and grounded.BROKEN_UP.search(n["text"]))], data["changed"], data.get("over"), said, facts, call)
             over |= {r["id"] for r in _pick(data.get("over") or [], names) + _pick([n["replaces"] for n in kept], names)}
@@ -552,7 +552,7 @@ def read(conversation_id: str, *, call=None) -> int:
             _change(changes, said, conversation_id, known_names)
             for m in ended:                         # with nothing in its place. The Memory screen can put it back
                 service.forget(m["id"])
-        grounded.still_broken_up(again)
+        grounded.not_so_any_more(again + lost)
         with db.tx() as c:
             if c.execute("SELECT 1 FROM conversations WHERE id = ?", (conversation_id,)).fetchone() is None:
                 return 0                            # deleted while it was read

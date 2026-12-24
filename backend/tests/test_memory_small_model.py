@@ -102,6 +102,23 @@ def test_whose_news_it_is(said, old, other):
     assert grounded.another_did(said, old) is other
 
 
+def test_a_cat_that_was_put_down(small):
+    """It glued the two facts together, and Miso was alive the next morning."""
+    for f in ("Has a cat named Miso.", "Miso the cat is 14.", "Has a daughter named Asha."):
+        memory.remember(f)
+    said = "we had to put miso down this morning. 14 years."
+    lately.read(chat(said), call=Reads("Miso", said, "Miso the cat is 14. Has a cat named Miso."))
+    assert sorted(facts()) == [f"Had a cat named Miso, who died in {MONTH}.", "Has a daughter named Asha."]
+
+
+@pytest.mark.parametrize("said", ["finally put asha to sleep, she cried for an hour", "put her to sleep and now it's quiet. my daughter asha is two", "asha is away at her grandma's, the house is so quiet", "i'm so tired. asha had a fever all night"])
+def test_a_daughter_put_to_sleep_is_asleep(small, said):
+    memory.remember("Has a daughter named Asha.")
+    wrote = "Had a daughter named Asha, who died in December 2026."
+    lately.read(chat(said), call=Model(note("Daughter Asha died.", tender=True), changed=[{"facts": ["m1"], "said": said, "now": wrote}]))
+    assert facts() == ["Has a daughter named Asha."] and lines() == []
+
+
 def test_a_mood_beside_a_fact_is_no_change():
     memory.remember("Works at Zoho as a designer.")
     said = "had a nightmare that they fired me and my boss laughed. still shaking"
@@ -271,7 +288,7 @@ def test_nothing_comes_from_our_own_examples(said, now, kept):
 def test_nor_a_name_or_a_day():
     memory.remember("Works at Infosys.")
     lately.read(chat("got fired today, everyone around me is crying"), call=Model(note("Broke up with Tom on 3 May after two years.", tender=True), changed=[{"facts": ["m1"], "said": "got fired today", "now": "Was a designer at Zoho until December."}]))
-    assert facts() == ["Works at Infosys."] and lines() == []
+    assert facts() == [f"Worked at Infosys until {MONTH}."] and lines() == [], "what they said, and nothing of ours"
 
 
 @pytest.mark.parametrize("line, seen, left", [
