@@ -9,6 +9,7 @@ import argparse
 import contextlib
 import io
 import json
+import os
 import random
 import re
 import sys
@@ -26,7 +27,9 @@ from lessons import moves as M, style  # noqa: E402
 from lessons.make import _more, _others  # noqa: E402
 from lessons.scene import Scene, _fill, a, slots  # noqa: E402
 
-SHARE = {"asked": 12, "told": 14, "known": 7, "task": 6, "plain": 10, "small": 4, "heart": 8, "secret": 4, "forget": 5, "recall": 4, "past": 4, "web": 12, "link": 4, "sum": 10, "sum_again": 1, "pc": 3, "cal": 4, "orders": 2, "incognito": 2}
+# By how many different ones there are: "the capital of new zealand" seventeen times over teaches nothing but itself. What
+# keeps the model as good at everything else is replay.py.
+SHARE = {"asked": 13, "told": 13, "known": 6, "task": 3, "plain": 4, "small": 1.5, "heart": 5, "secret": 3, "forget": 5, "recall": 5, "past": 4, "web": 14, "link": 4, "sum": 12, "sum_again": 1, "pc": 3, "cal": 5, "orders": 1, "incognito": 2}
 AS_IS = {"link", "task", "orders", "sum", "sum_again", "secret"}         # a typo would change what is asked
 CALM = [m for m in M.MOVES if m["kind"] in ("plain", "small", "task")]
 ZONES = ["UTC+00:00", "UTC+05:30", "UTC+01:00", "UTC+02:00", "UTC-05:00", "UTC-08:00", "UTC+09:00", "UTC+08:00"]
@@ -116,6 +119,8 @@ def main() -> None:
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--out", default="moves.jsonl")
     a_ = ap.parse_args()
+    # The app's small encoder looks at each fact. With all cores in every worker they stood in each other's way.
+    os.environ.update(OMP_NUM_THREADS="1", MKL_NUM_THREADS="1")
     first, step = a_.seed * 10_000_000, 200
     with ProcessPoolExecutor(a_.workers) as pool:
         parts = list(pool.map(_some, [range(first + i, first + min(i + step, a_.chats)) for i in range(0, a_.chats, step)]))

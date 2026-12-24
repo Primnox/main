@@ -44,6 +44,10 @@ exam() { # <model folder or name> <what to call it>
     sleep 3
   done
   "$WORK/serve/bin/python" "$WORK/scripts/brain/exam.py" --url http://127.0.0.1:8000 --model brain --workers 6 --out "$KEEP/exam-$2.json" | tee "$KEEP/exam-$2.txt" | tail -3
+  if [ "$2" = before ] && [ -f "$CODE/questions.json" ] && [ "${ONLY:-}" != exam ]; then
+    step "what it can do already, so that it stays"
+    "$WORK/serve/bin/python" "$WORK/scripts/brain/lessons/replay.py" --url http://127.0.0.1:8000 --questions "$CODE/questions.json" --out "$WORK/replay.jsonl"
+  fi
   kill $pid; wait $pid 2>/dev/null
   sleep 5
 }
@@ -51,8 +55,10 @@ exam() { # <model folder or name> <what to call it>
 [ "${SKIP_BASE_EXAM:-}" = 1 ] || exam "$BASE" before
 [ "${ONLY:-}" = exam ] && { echo "done" >"$KEEP/done.txt"; exit 0; }
 
-step "learning from $(cat "$CODE"/*.jsonl | wc -l) lessons"
-python "$WORK/scripts/brain/train/train.py" --base "$BASE" --lessons "$CODE"/*.jsonl --out "$WORK/round" --rounds "${ROUNDS:-2}" --rate "${RATE:-2e-4}" --rank "${RANK:-32}" \
+LESSONS=("$CODE"/*.jsonl)
+[ -s "$WORK/replay.jsonl" ] && LESSONS+=("$WORK/replay.jsonl")
+step "learning from $(cat "${LESSONS[@]}" | wc -l) lessons"
+python "$WORK/scripts/brain/train/train.py" --base "$BASE" --lessons "${LESSONS[@]}" --out "$WORK/round" --rounds "${ROUNDS:-2}" --rate "${RATE:-2e-4}" --rank "${RANK:-32}" \
   --room "${ROOM:-16000}" --hours "${HOURS:-0}" "${TINY[@]}" || fail "the training stopped"
 cp -R "$WORK/round/learnt" "$KEEP/"
 

@@ -73,10 +73,15 @@ out by running the code the answer calls for.
 
 `train/run.sh` is what the machine does: the exam as the model comes, the lessons (`train/train.py`, a small set of added
 weights on the language layers), the exam again, and one 4-bit file that runs on a normal PC (`train/to_file.sh`).
+Before it learns, the model answers some 1,800 everyday questions in nine languages (`lessons/replay.py`, from OpenAssistant
+Conversations 2, Apache 2.0), and its own answers go in beside our lessons: a model that sees nothing but these for hours
+unlearns the rest.
+
 `train.py --tiny` tries the code on any PC with next to no weights, and `TRY=1` the whole of `run.sh`. `train/send.sh` packs
 it all and starts a machine through the door:
 
 ```bash
-LESSONS="reads.jsonl moves.jsonl" bash scripts/brain/train/send.sh round1 ml.g6.xlarge 6 BASE=google/gemma-4-E2B-it ROUNDS=1.5
+python scripts/brain/lessons/replay.py --fetch questions.json
+LESSONS="reads.jsonl moves.jsonl questions.json" bash scripts/brain/train/send.sh round1 ml.g6.xlarge 6 BASE=google/gemma-4-E2B-it ROUNDS=1.5
 python scripts/brain/door.py job primnox-round1
 ```
