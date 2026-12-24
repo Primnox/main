@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import re
 
+LABELS = frozenset({"FIRSTNAME", "LASTNAME", "MIDDLENAME", "CITY", "STATE"})        # what the Mirror calls people and places
 # Names that are words too. "He will go" is not about Will.
 _ALSO_WORDS = frozenset("will may rose mark grace hope joy faith art bill sunny june april august summer autumn dawn eve amber ruby pearl daisy lily ivy olive jasmine heather holly iris violet crystal chance rich frank ernest earnest drew sue pat gene ray dean chase "
                         "van jack nick rob bob don ken guy max miles pierce reading nice mobile bath orange".split())

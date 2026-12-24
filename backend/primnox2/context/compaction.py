@@ -165,7 +165,7 @@ def left_out(missing: "list[int]", summarised: bool, looks: bool) -> str:
     where = "look for it with recall_conversation" if looks else "say that you can't see that part any more"
     if not missing:
         return "(When the exact words, a number or a name from then matter and aren't above, " + where + ".)"
-    which = f"Turn {missing[0]} of this conversation" if len(missing) == 1 else f"Turns {missing[0]} to {missing[-1]} of this conversation"
+    which = f"Message {missing[0]} of this conversation" if len(missing) == 1 else f"Messages {missing[0]} to {missing[-1]} of this conversation"
     return (f"({which} no longer fit{'s' if len(missing) == 1 else ''} and {'is' if len(missing) == 1 else 'are'} not shown"
             + (", nor in the summary: what it says may have changed since. " if summarised else ". ")
             + f"Don't guess what was said there, and never say that something wasn't said: {where}.)")
@@ -234,7 +234,8 @@ def fitting(summary: dict, room: int, last: int = 0) -> str:
     when it was written: one of 1,369 tokens was written after every reply for a room of 2,150, and none ever
     sent (2026-12-23). What matters least is at its end. `last`: the tokens the last exchange needs, which comes first."""
     from .service import estimate_tokens
-    head = (f"Earlier in this conversation (turns {summary['first_seq']} to {summary['through_seq']}, "
+    # Not "turns 1 to 24": that reads as somebody turning 24, and the Privacy Mirror hid the days beside it as birth dates.
+    head = (f"Earlier in this conversation (messages {summary['first_seq']} to {summary['through_seq']}, "
             + (f"{summary['written']}, " if summary.get("written") else "")
             + "summarised because they no longer fit; the person's own words are not shown):\n")
     most, text = _most(room), summary["text"]

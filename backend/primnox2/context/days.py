@@ -35,8 +35,9 @@ def sittings(times: "list[int]") -> "list[int]":
 
 
 def span(first: int, last: int) -> str:
-    """ "from Mon 21 to Wed 23 December 2026", or the one day it was."""
+    """ "from Mon 21 December to Wed 23 December 2026", or the one day it was. "Mon 21" alone is no date to the Privacy
+    Mirror (_is_a_date_of_these_years), and was hidden."""
     a, b = _at(first), _at(last)
     if a.date() == b.date():
         return f"on {nice(last)}"
-    return f"from {a:%a} {a.day}{'' if (a.month, a.year) == (b.month, b.year) else f' {a:%B}' + ('' if a.year == b.year else f' {a.year}')} to {nice(last)}"
+    return f"from {a:%a} {a.day} {a:%B}{'' if a.year == b.year else f' {a.year}'} to {nice(last)}"

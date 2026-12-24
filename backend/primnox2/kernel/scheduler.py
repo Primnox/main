@@ -21,9 +21,10 @@ from contextlib import nullcontext
 
 from ..chat import ephemeral, titles, told, turns
 from ..ids import JOB, new_id
+from ..memory import capitals
 from ..models import gateway, local_slots, spend
 from ..privacy import kept as mirror_kept
-from ..privacy.mirror import NAMES_OF, OwnWords
+from ..privacy.mirror import OwnWords
 from ..skills import loader as skills
 from ..tools import ahead, native_calls, observations
 from ..tools.registry import READING_TOOLS, SIGHT_TOOLS, get as get_tool
@@ -653,7 +654,7 @@ class Scheduler:
                     return text
 
                 ctx.rehydrate = _rehydrate
-                ctx.names = tuple(e["original"] for e in step_scrub_map if e.get("label") in NAMES_OF)
+                ctx.names = tuple(e["original"] for e in step_scrub_map if e.get("label") in capitals.LABELS)
             else:
                 ctx.rehydrate, ctx.names = None, ()
 

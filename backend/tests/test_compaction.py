@@ -200,7 +200,7 @@ def test_the_summary_goes_in_place_of_the_turns_left_out(cid):
     compaction.compact(cid, 4000, call=Model("THE EARLY PART"))
     b = service.build(cid, "next question", budget=4000)
     summary = [t for t in _system_texts(b) if "THE EARLY PART" in t]
-    assert len(summary) == 1 and summary[0].startswith("Earlier in this conversation (turns 1 to")
+    assert len(summary) == 1 and summary[0].startswith("Earlier in this conversation (messages 1 to")
     assert b.dropped_turns > 0 and b.summarized_turns > 0
     # It sits before the history, which stays in order after it.
     i = next(k for k, m in enumerate(b.messages) if "THE EARLY PART" in m["content"])
@@ -247,6 +247,10 @@ def test_after_a_real_reply_the_scheduler_asks_for_one(cid, monkeypatch, scripte
     calls = []
     monkeypatch.setattr(compaction, "schedule", lambda *a, **kw: calls.append((a, kw)) or False)
     assert wait_for_turn(run_turn(cid, "hello")) == "completed"
+    for _ in range(100):                            # after the reply, on the scheduler's thread
+        if calls:
+            break
+        time.sleep(0.02)
     (args, kw), = calls
     assert args[0] == cid and args[2] > 0 and kw["incognito"] is False
 
@@ -324,7 +328,7 @@ def test_it_is_told_of_turns_that_are_in_neither(cid):
     seed(cid, 12)
     b = service.build(cid, "q", budget=3000)
     told_so = next(t for t in _system_texts(b) if "never say that something wasn't said" in t)
-    assert told_so.startswith(f"(Turns 1 to {12 - b.included_turns} of this conversation no longer fit")
+    assert told_so.startswith(f"(Messages 1 to {12 - b.included_turns} of this conversation no longer fit")
 
 
 def test_and_where_to_look_for_it(cid):

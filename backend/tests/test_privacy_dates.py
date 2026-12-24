@@ -45,3 +45,18 @@ def test_a_visa_for_a_country_is_no_card(text):
 @pytest.mark.parametrize("text", ["pay with my visa card", "my visa ending 4242", "visa 4111 1111 1111 1111", "mastercard or visa, which is better", "i have an amex and a visa"])
 def test_and_on_a_line_about_a_card_it_is_one(text):
     assert not mirror._is_unrecognised_card_issuer(text, text.index("visa"), text.index("visa") + 4)
+
+
+def test_when_a_part_of_a_chat_was_written_is_never_hidden():
+    """ "Earlier in this conversation (turns 1 to 24, on Wed 23 December 2026": "turns 24" was read as an age, and the day
+    beside it went out as §DATE_1§ (2026-12-24)."""
+    import re
+    import time
+
+    from primnox2.context import compaction, days
+    now = int(time.time() * 1000)
+    for first in (now, now - 6 * 86_400_000, now - 40 * 86_400_000):
+        head = compaction.fitting({"first_seq": 1, "through_seq": 24, "text": "They plan a trip.", "written": days.span(first, now)}, 4_000)
+        for text in (head, f"{days.mark(first)}\nmy birthday is on 3 march"):
+            found = list(re.finditer(r"(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun) \d{1,2} [A-Z][a-z]+(?: \d{4})?", text.split("\n")[0]))
+            assert found and all(mirror._is_a_date_of_these_years(text, m.start(), m.end()) for m in found), text.split("\n")[0]

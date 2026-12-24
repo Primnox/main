@@ -602,7 +602,7 @@ def build(
 LOOKS_ITSELF, FOUND_TOKENS = 40_000, 320
 FOUND = ("\n\n[Looked up by Primnox, not written by the user: lines from the part of this conversation that isn't shown, perhaps to do "
          "with this message. In the order they were said: where they differ, the last one holds. Leave out what doesn't matter.\n{}]")
-UNSEEN_TOKENS = 75              # of "Turns 1 to 40 of this conversation no longer fit …" (compaction.left_out)
+UNSEEN_TOKENS = 75              # of "Messages 1 to 40 of this conversation no longer fit …" (compaction.left_out)
 # The first turn sent of a chat that no longer fits: recall_conversation finds what comes before it (chat/past.py).
 _first_sent: "dict[str, int]" = {}
 
