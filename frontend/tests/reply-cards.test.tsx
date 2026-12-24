@@ -145,33 +145,18 @@ describe('the colours of a card, which are the model\u2019s to choose', () => {
     expect(as({ colours: { card: '#0B3D2E', ink: '#F4E9CD', accent: '#F2A541' } })).toMatchObject(wanted);
     expect(isCardJson(JSON.stringify({ title: 'x', colour: '#0B3D2E', ink: '#F4E9CD', accent: '#F2A541' }))).toBe(true);
   });
-  it('can be read whatever is picked, and keeps what can be kept', () => {
-    // Every eighth step of each channel for the card, against words and accents that suit it, clash with it or vanish in it.
-    const steps = [0, 51, 102, 128, 153, 204, 255].map((v) => v.toString(16).padStart(2, '0'));
-    let looked = 0;
-    for (const r of steps) for (const g of steps) for (const b of steps) {
-      const card = `#${r}${g}${b}`.toUpperCase();
-      for (const [ink, accent] of [[null, null], [card, card], ['#FFFFFF', '#FF0000'], ['#000000', '#808080'], ['#777777', null], [null, '#FFFF00']] as const) {
-        const p = palette(card, ink, accent);
-        const said = `${card} ${ink} ${accent} -> ${JSON.stringify(p)}`;
-        expect(apart(p.ink, p.card), said).toBeGreaterThanOrEqual(4.5);
-        expect(apart(p.accent, p.card), said).toBeGreaterThanOrEqual(3);
-        expect(apart(p.on, p.accent), said).toBeGreaterThanOrEqual(4.5);
-        for (const c of [p.card, p.ink, p.accent, p.on]) expect(c, said).toMatch(/^#[0-9A-F]{6}$/i);
-        looked++;
-      }
+  it('leaves them exactly as they were picked, whatever they are', () => {
+    for (const [card, ink, accent] of [['#0B3D2E', '#F4E9CD', '#F2A541'], ['#FF5A36', '#FFF3E2', '#2B0F0A'], ['#FFFFFF', '#FFFFFF', '#FFFFCC'], ['#808080', '#7F7F7F', '#818181'], ['#000000', '#000000', '#000000']])
+      expect(palette(card, ink, accent)).toMatchObject({ card, ink, accent });
+  });
+  it('fills in only what was left out, with something that shows', () => {
+    for (const card of ['#FFFFFF', '#FF5A36', '#808080', '#0B3D2E', '#000000']) {
+      const p = palette(card, null, null);
+      expect(p.card).toBe(card);
+      expect(apart(p.ink, card), card).toBeGreaterThan(3.9);
+      expect(p.accent).toBe(p.ink);
     }
-    expect(looked).toBe(2058);
-    expect(palette('#0B3D2E', '#F4E9CD', '#F2A541')).toMatchObject({ card: '#0B3D2E', ink: '#F4E9CD', accent: '#F2A541' });
-    // Cream on orange: its own brown takes the words. Cream on green, nothing else dark enough: a deeper green.
-    expect(palette('#FF5A36', '#FFF3E2', '#2B0F0A')).toMatchObject({ card: '#FF5A36', ink: '#2B0F0A' });
-    expect(palette('#FF5A36', '#FFF3E2', '#2B0F0A').accent).toMatch(/^#FF[EF]/);
-    const green = palette('#7A9E1F', '#FCFBEA', '#2F3E0B');
-    expect(green.ink).toBe('#FCFBEA');
-    expect(apart(green.card, '#7A9E1F')).toBeLessThan(2);
-    // Pale yellow words on white: still yellow, only deep enough to read.
-    const [r, , b] = [1, 3, 5].map((i) => parseInt(palette('#FFFFFF', '#FFF27A', null).ink.slice(i, i + 2), 16));
-    expect(r).toBeGreaterThan(b);
+    expect(palette('#0B3D2E', '#F4E9CD', null).accent).toBe('#F4E9CD');
   });
   it('gives one the colour of the page an edge', () => {
     expect([palette('#000000', null, null).edge, palette('#FFFFFF', null, null).edge, palette('#0B3D2E', null, null).edge]).toEqual([true, true, false]);

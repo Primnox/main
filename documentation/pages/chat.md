@@ -58,7 +58,7 @@ Primnox asks when it needs to: to run something, or because your request could m
 
 ## Cards
 
-When an answer is better seen than read (a time, an amount, next steps, a few choices), Primnox designs a card for it: what it says, its colour, its drawing, its buttons, and what it is shaped like. A booking can be a ticket, a bill a receipt, a list a note, a date a page off a calendar; there are posters, scores and postcards too. The model picks what suits, and you can ask: "show that as a receipt", "make it dark green and gold". Its colours are the model's to choose too, any at all; Primnox only sees to it that the words can be read. Pressing a button sends those words as your next message.
+When an answer is better seen than read (a time, an amount, next steps, a few choices), Primnox designs a card for it: what it says, its colour, its drawing, its buttons, and what it is shaped like. A booking can be a ticket, a bill a receipt, a list a note, a date a page off a calendar; there are posters, scores and postcards too. The model picks what suits, and you can ask: "show that as a receipt", "make it dark green and gold". Its colours are the model's to choose too, any at all, and are shown as it chose them. Pressing a button sends those words as your next message.
 
 Copying the reply gives you the same thing in plain words. A model with a small context window (under 12,000 tokens) goes without cards.
 

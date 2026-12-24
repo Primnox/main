@@ -13,7 +13,7 @@ export type Theme = (typeof THEMES)[number] | 'plain';
 export type Card = {
   title: string;
   theme: Theme;
-  /** Any the model likes, made readable (cardColours.ts). */
+  /** Any the model likes, as it chose them (cardColours.ts). */
   colours: Palette;
   drawing: SceneName | MotifName | 'lines' | null;
   big: string;
