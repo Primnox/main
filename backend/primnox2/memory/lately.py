@@ -401,7 +401,7 @@ def _checked(notes: "list[dict]", changes: object, over: object, said: "list[dic
     more. With no answer the notes stay, which fade, and nothing lasting is changed."""
     changes = [{**c, "facts": old} for c in (changes if isinstance(changes, list) else [])[:MOST_CHANGES]
                if isinstance(c, dict) and isinstance(c.get("now"), str) and (old := _pick(c.get("facts"), facts))]
-    ended = [m for m in _pick(over or [], facts) if all(m is not f for c in changes for f in c["facts"])]
+    ended = [m for m in _pick(over or [], facts) if all(m is not f for c in changes for f in c["facts"])][:MOST_CHANGES]
     # "Riya and I are back together!": what a break-up had put away, her birthday and what she loves, may hold again.
     put_away = [(c, r) for c in changes for m in c["facts"] for r in _put_away_by(m["id"])][:8]
     lines = [(n, n["text"]) for n in notes if n["text"] != VEILED] + [(m, f"{m['text']} (over?)") for m in ended] \
@@ -514,6 +514,8 @@ def read(conversation_id: str, *, call=None) -> int:
             # and "Broke up with Riya; it's over" stayed (2026-12-24).
             kept = [n for n in kept if not _known_for_good(n["text"])]
             over |= {r["id"] for r in have if r["text"] == VEILED} if any(n["text"] == VEILED for n in kept) else set()     # said once
+            if db.connect().execute("SELECT 1 FROM conversations WHERE id = ?", (conversation_id,)).fetchone() is None:
+                return 0                            # deleted while it was read: nothing lasting comes of it either
             _keep_safe(data.get("safety"), conversation_id)
             _change(changes, said, conversation_id, known_names)
             for m in ended:                         # with nothing in its place. The Memory screen can put it back

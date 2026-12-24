@@ -391,6 +391,22 @@ def test_what_is_written_down_is_looked_at_once_more():
     assert "PERSON: i finally quit!" in model.checked[0] and "Known before: Works at Zoho as a designer." in model.checked[0]
 
 
+def test_a_chat_deleted_while_it_is_read_changes_nothing():
+    bruno()
+    cid = chat("bruno died last night")
+    model = Reads("Bruno", "bruno died last night", GONE)
+    answer = model.check
+    model.check = lambda written: (turns.delete_conversation(cid), answer(written))[1]
+    assert lately.read(cid, call=model) == 0 and GONE not in facts() and len(facts()) == 4
+
+
+def test_a_model_that_ends_everything_at_once_ends_little():
+    for n in range(35):
+        memory.remember(f"Has a friend called Name{chr(65 + n % 26)}{n} from town number {n}.")
+    lately.read(chat("i'm done with all of them, everything is over"), call=Model(over=[f"m{i}" for i in range(1, 36)]))
+    assert len(facts()) >= 32
+
+
 def test_without_that_second_look_nothing_lasting_changes():
     bruno()
     model = Reads("Bruno", "bruno died last night", GONE)
