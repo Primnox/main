@@ -115,7 +115,7 @@ def test_a_goal_goes_on_with_the_sessions_model(monkeypatch):
 def test_words_changed_in_an_edit_are_heard_like_any_others(client, monkeypatch):
     """ "Never mention my dad again", written as an edit, went to the model only."""
     heard = []
-    monkeypatch.setattr("primnox2.memory.kept_out.heard", heard.append)
+    monkeypatch.setattr("primnox2.memory.kept_out.heard", lambda text, before=(): heard.append(text))
     cid = chat("hello", "how are you", local=False)
     first, last = [t["turn_id"] for t in turns.get_history(cid)]
     client.post(f"/turns/{last}/retry", json={"text": "never mention my dad again"})
