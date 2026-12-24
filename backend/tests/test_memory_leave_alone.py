@@ -160,6 +160,31 @@ def test_what_goes_on_lately_is_left_out_too():
     assert "operation" not in text and "moving flats" in text and "operation" in lately.prompt(said="how do i help my dad?")
 
 
+@pytest.mark.parametrize("before, said, gone", [
+    (["kiran called again last night, drunk"], "never mention him again", "Kiran"), (["what's for dinner?", "my dad forgot my birthday. again."], "please don't ever bring him up again", "Ramesh"), ([], "my boss yelled at me today. never mention him again.", "Anil"),
+    (["riya left. she took the dog."], "i don't want to hear about her anymore", "Riya")])
+def test_him_is_the_one_they_spoke_of(before, said, gone):
+    from primnox2.memory import hears
+    for f in (*LIFE, "Was with Kiran for four years."):
+        memory.remember(f)
+    cid = new()
+    for text in [*reversed(before), said]:
+        hears.person(cid, turn(cid, text), text)
+    assert gone not in shown() and shown().count("\n- ") >= len(LIFE)
+
+
+@pytest.mark.parametrize("before, said", [(["my dad and kiran were both there"], "never mention him again"), ([], "never mention him again"), (["nice weather"], "never mention them again"), (["kiran called"], "she never mentions him again after that night"),
+                                          (["kiran called"], "don't mention him in the speech"), (["kiran called"], "why do you never mention him?"), (["kiran called"], "don't bring him any food again")])
+def test_but_not_one_of_two_or_nobody(before, said):
+    from primnox2.memory import hears
+    for f in (*LIFE, "Was with Kiran for four years."):
+        memory.remember(f)
+    cid = new()
+    for text in [*before, said]:
+        hears.person(cid, turn(cid, text), text)
+    assert kept_out.silenced() == set()
+
+
 @pytest.mark.parametrize("fact", ["Doesn't want their father mentioned in the speech.", "Does not want to talk about their father today.", "Doesn't want the ring mentioned to their wife.", "Doesn't want their father mentioned in front of the kids."])
 def test_a_wish_the_model_wrote_down_for_one_place_is_none_for_good(fact):
     for f in LIFE:

@@ -131,8 +131,16 @@ def _meant(said: str, known: "list[str]", things: bool = True) -> "set[str]":
     return found or {t for t in [leave_alone.topic(said)] if t and things}
 
 
+# "My boss yelled at me" has nobody called Yelled in it.
+_DOES = re.compile(r"\w+(?:ed|ing|n['’]?t|ly)$|(?:says?|said|tells?|told|calls?|leaves?|left|comes?|came|goes|go|went|dies|got|gets|get|gives?|gave|takes?|took|makes?|made|keeps?|kept|knows?|knew|thinks?|thought|feels?|felt|forgets?|forgot|sees?|saw|hates?|loves?|likes?|"
+                   r"wants?|needs?|hits?|hurts?|cries|drinks?|drank|drunk|eats?|ate|sleeps?|slept|works?|lives?|plays?|runs?|ran|writes?|wrote|reads?|sends?|sent|buys?|bought|pays?|paid|sells?|sold|brings?|brought|breaks?|broke|loses?|lost|finds?|found|does|did|seems?|looks?|might|may|must|"
+                   r"back|there|then|too|both|together|alone|home|out|up|down|over|by|like|always|never|still|also|really|even|only|some|one|two|three|being|very|more|less|sick|mad|angry|sad|happy|fine|dead|gone|here|else)$", re.I)
+
+
 def _somebody(word: str) -> bool:
     """Have they written of `word` as of a person? "Me and kiran broke up", and no line that is kept has his name."""
+    if _DOES.match(word):
+        return False
     w = re.escape(word)
     says = re.compile(rf"\b(?:me (?:and|n|&)|with|and|my (?:{'|'.join(_KIN)}|friend|best friend)) {w}\b(?! the\b)|\b{w} (?:and (?:i|me)|n me|broke up|said|told|called|texted|cheated|is my|was my|hates|loves|left me|died|passed away)\b", re.I)
     rows = db.connect().execute("SELECT text FROM messages WHERE role = 'user' AND text LIKE ? ORDER BY created_at DESC LIMIT 50", (f"%{word}%",))
@@ -248,8 +256,22 @@ def wants_gone(text: str) -> bool:
     return _GONE.search(text or "") is not None
 
 
-def heard(text: str) -> None:
-    """ "Never bring up Kiran again", and "you can talk about Kiran again", as they say it, whatever the model makes of it."""
+def _who_was_meant(said: "list[str]") -> "set[str]":
+    """Him, of "never mention him again": the one person in the newest of these messages that speaks of anybody."""
+    known = _known()
+    there = names_in(known)
+    for text in said:
+        people = [{n for n in leave_alone.names_of(k, known)} - _NO_NAME | leave_alone.words_for(k) for k in leave_alone.relatives(text)]
+        named = {w for w in names_in([text]) | {w for w in _words(text) - _NO_NAME - set(_KIN) if w in there or _somebody(w)} if not any(w in p for p in people)}
+        people += [{n} for n in named]
+        if people:
+            return people[0] if len(people) == 1 else set()
+    return set()
+
+
+def heard(text: str, before: "list[str]" = ()) -> None:
+    """ "Never bring up Kiran again", and "you can talk about Kiran again", as they say it, whatever the model makes of it.
+    `before`: what they wrote just before in this chat, the newest first."""
     if not text or len(text) > 1_000:
         return
     if m := _OLD_NAME.search(text):
@@ -262,6 +284,11 @@ def heard(text: str) -> None:
     if wish_ := leave_alone.wanted(text):
         from . import lately
         found = sorted(_meant(wish_[0], _known(), things=wish_[1]))
+        _keep("hush", found)
+        lately.forget_about(found, tender=True)
+    elif (up_to := leave_alone.of_him(text)) is not None:
+        from . import lately
+        found = sorted(_who_was_meant([up_to, *before]))
         _keep("hush", found)
         lately.forget_about(found, tender=True)
     elif m := _AGAIN.search(text):

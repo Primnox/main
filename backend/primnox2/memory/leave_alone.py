@@ -83,13 +83,17 @@ _NOTHING = re.compile(r"^(?:it|this|that|these|those|them|him|her|he|she|they|yo
 _FOR_GOOD = re.compile(r"\b(?:never|ever|again|any ?more|any longer|no more|not (?:a|one) (?:single )?word|from now on|for good)\b", re.I)
 
 
+def _to_primnox(text: str, m: "re.Match[str]") -> bool:
+    """An order, by what stands before it: not "my friends never talk about", nor "i can't stop talking about"."""
+    before = re.split(r"[.!?\n…]", text[:m.start()])[-1]
+    return _TOLD_YOU.search(before) is not None or _SAID_OF.search(before) is None or _I_DONT_WANT.match(m.group(0)) is not None and re.search(r"\b(?:i|we)(?: really| just)?\W*$", before, re.I) is not None
+
+
 def wanted(text: str) -> "tuple[str, bool] | None":
     """(who or what is never to be brought up any more, in their words: "my dad"; does it hold for a thing too). None when
     nothing of the kind was asked."""
     for m in _ORDER.finditer(text or ""):
-        before = re.split(r"[.!?\n…]", text[:m.start()])[-1]
-        told = _TOLD_YOU.search(before) is not None
-        if not told and _SAID_OF.search(before) and not (_I_DONT_WANT.match(m.group(0)) and re.search(r"\b(?:i|we)(?: really| just)?\W*$", before, re.I)):
+        if not _to_primnox(text, m):
             continue
         said = m.group("a") or m.group("b")
         first = _AND_SO_ON.split(said)[0]
@@ -98,6 +102,17 @@ def wanted(text: str) -> "tuple[str, bool] | None":
         first = re.sub(r"\s+up$", "", first.strip(" '\"“”‘’"))
         if len(first) >= 2:
             return first, _FOR_GOOD.search(m.group(0)) is not None or first.lower().startswith("my ") and not re.search(r"\bremind", m.group(0), re.I)
+    return None
+
+
+def of_him(text: str) -> "str | None":
+    """What stands before "never mention him again", where that is all the name there is; None when nothing like it was asked."""
+    for m in _ORDER.finditer(text or ""):
+        said = m.group("a") or m.group("b")
+        # The rest is read as if his name stood there: "him in the speech" is about the speech.
+        if re.match(r"(?:him|her|them)\b(?!['’]s| \w+ing\b)", said, re.I) and _FOR_GOOD.search(m.group(0)) and _to_primnox(text, m) \
+                and wanted("please " + re.sub(r"(?<=\s)(?:him|her|them)\b", "Xyz", m.group(0), count=1, flags=re.I)):
+            return text[:m.start()]
     return None
 
 
