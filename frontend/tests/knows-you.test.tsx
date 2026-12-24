@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { PrimnoxFluentProvider } from '@primnox/ui';
-import { api, type LatelyLine, type Like } from '../src/lib/crs';
+import { api, type LatelyLine, type Like, type QuietWish } from '../src/lib/crs';
 import { KnowsYou } from '../src/app/views/KnowsYou';
 
 afterEach(() => vi.restoreAllMocks());
@@ -13,9 +13,10 @@ const like = (trait: string, side: string | null, over: Partial<Like> = {}): Lik
 });
 const line: LatelyLine = { id: 'ltl_1', text: 'Interview at Zoho on Friday.', when: '2026-12-25', tender: false, said: Date.UTC(2026, 11, 22), until: Date.UTC(2026, 11, 28), conversation_id: 'c1' };
 
-function show(likes: Like[], lately: LatelyLine[] = [], on = true) {
+function show(likes: Like[], lately: LatelyLine[] = [], on = true, quiet: QuietWish[] = []) {
   vi.spyOn(api, 'likes').mockResolvedValue({ likes, on });
   vi.spyOn(api, 'lately').mockResolvedValue({ lately, on });
+  vi.spyOn(api, 'quiet').mockResolvedValue({ quiet });
   return render(<PrimnoxFluentProvider><KnowsYou /></PrimnoxFluentProvider>);
 }
 
@@ -70,5 +71,22 @@ describe('what is going on lately', () => {
     vi.spyOn(api, 'likes').mockRejectedValue(new Error('404'));
     const { container } = render(<PrimnoxFluentProvider><KnowsYou /></PrimnoxFluentProvider>);
     await waitFor(() => expect(container.querySelector('.fui-Card')).toBeNull());
+  });
+});
+
+describe('what is never brought up', () => {
+  it('is listed as they would say it, and can be taken back', async () => {
+    const again = vi.spyOn(api, 'bringUpAgain').mockResolvedValue({});
+    show([like('length', null)], [], true, [{ id: 1798123456789, text: 'Your dad (Ramesh)', at: Date.UTC(2026, 11, 24) }]);
+    const card = (await screen.findByText('Never brought up')).closest('.fui-Card') as HTMLElement;
+    expect(within(card).getByText('Your dad (Ramesh)')).toBeTruthy();
+    fireEvent.click(within(card).getByRole('button', { name: 'It may be brought up again' }));
+    await waitFor(() => expect(again).toHaveBeenCalledWith(1798123456789));
+  });
+
+  it('takes no room when there is nothing', async () => {
+    show([like('length', null)]);
+    await screen.findByText('How you like your answers');
+    expect(screen.queryByText('Never brought up')).toBeNull();
   });
 });

@@ -158,3 +158,29 @@ def test_what_goes_on_lately_is_left_out_too():
     lately.read(chat("dad's operation is on monday, i can't think of anything else"), call=Model(note("Dad's operation is on Monday.", tender=True), note("Is moving flats next week.")))
     text = lately.prompt(said="plan my week with me")
     assert "operation" not in text and "moving flats" in text and "operation" in lately.prompt(said="how do i help my dad?")
+
+
+# ── on the Memory screen ─────────────────────────────────────────────────────
+def test_each_wish_is_listed_in_their_words_and_can_be_taken_back(monkeypatch):
+    from fastapi.testclient import TestClient
+
+    from primnox2.app import app
+    client, now = TestClient(app), iter(range(1_798_000_000_000, 1_798_000_000_100))
+    monkeypatch.setattr(kept_out, "_now", lambda: next(now))
+    for f in (*LIFE, "Name is Arjun.", "Weighs 98 kg."):
+        memory.remember(f)
+    for said in ("never mention my dad again", "stop bringing up my weight", "never bring up kiran again", "never mention my old job again", "never mention my dad's drinking again", "i'm aria now, not arjun"):
+        chat("me and kiran broke up")
+        kept_out.heard(said)
+    listed = client.get("/memories/quiet").json()["quiet"]
+    assert [q["text"] for q in listed] == ["Your old name", "Your dad's drinking", "Your old job", "Kiran", "Your weight", "Your dad (Ramesh)"]
+    assert client.delete(f"/memories/quiet/{listed[-1]['id']}").json()["removed"] and "Ramesh" in shown() and "98" not in shown()
+    gone = client.delete(f"/memories/quiet/{listed[-1]['id']}")
+    assert gone.status_code == 404 and gone.json()["detail"] == "That line is already gone."
+
+
+def test_taken_back_the_model_isnt_told_to_keep_to_it():
+    memory.remember("Father Ramesh lives in Pune.")
+    memory.remember("Does not want their father mentioned.")
+    assert kept_out.take_back(kept_out.wishes()[0]["id"])
+    assert "Ramesh" in shown() and "mentioned" not in shown()

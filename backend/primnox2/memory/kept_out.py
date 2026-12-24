@@ -139,6 +139,38 @@ def _somebody(word: str) -> bool:
     return any(says.search(r["text"]) for r in rows)
 
 
+OLD_NAME = "~old name"              # beside the name itself, which is written nowhere they would have to read it
+
+
+def wishes() -> "list[dict]":
+    """What is never to be brought up, for the Memory screen, the newest first: one line for what was said at once."""
+    groups: "dict[int, list[str]]" = {}
+    for r in db.connect().execute("SELECT what, at_ms FROM memory_kept_out WHERE kind = 'hush' ORDER BY at_ms DESC, what"):
+        groups.setdefault(r["at_ms"], []).append(r["what"])
+    out = []
+    for at, words in groups.items():
+        kin = sorted({_KIN[w] for w in words if w in _KIN})
+        names_ = [w[0].upper() + w[1:] for w in words if w not in _KIN and w[0] != "~"]
+        things = [leave_alone.in_words(w).replace("their ", "your ") for w in words if w[0] == "~"]
+        text = "your old name" if OLD_NAME in words else " and ".join(f"your {k}" for k in kin) + (f" ({', '.join(names_)})" if kin and names_ else "") if kin else ", ".join(names_ + things)
+        out.append({"id": at, "text": text[:1].upper() + text[1:], "at": at})
+    return out
+
+
+def take_back(wish_id: int) -> bool:
+    """It may be brought up again. A fact that says the wish goes with it: the model would go on keeping to it."""
+    from . import service
+    words = {r["what"] for r in db.connect().execute("SELECT what FROM memory_kept_out WHERE kind = 'hush' AND at_ms = ?", (wish_id,))}
+    if not words:
+        return False
+    for f in service.live(limit=5_000):
+        if not f.get("superseded_by") and wish(f["text"]) and about(f["text"], words):
+            service.forget(f["id"])
+    with db.tx() as c:
+        c.executemany("DELETE FROM memory_kept_out WHERE what = ? AND kind = 'hush'", [(w,) for w in words])
+    return True
+
+
 def names_kept_out() -> "set[str]":
     """All of them: what was forgotten and what is never to be mentioned."""
     return {r["what"] for r in db.connect().execute("SELECT what FROM memory_kept_out WHERE kind != 'chat'")}
@@ -226,7 +258,7 @@ def heard(text: str) -> None:
         said = next((g.lower() for g in m.groups() if g), None)
         old = mine if said is None else mine & {said}
         new = {w.lower() for w in re.findall(r"\b(?:i'?m|i am|(?:my )?name(?:'s| is)(?: now)?|call me) ([^\W\d_]{2,})", text if said is None else text.replace(m.group(0), " ", 1), re.I)}
-        _keep("hush", sorted(old - new))
+        _keep("hush", [*sorted(old - new), OLD_NAME] if old - new else [])
     if wish_ := leave_alone.wanted(text):
         from . import lately
         found = sorted(_meant(wish_[0], _known(), things=wish_[1]))

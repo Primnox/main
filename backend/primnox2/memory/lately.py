@@ -446,10 +446,55 @@ _ENDS = tuple((re.compile(of, re.I), re.compile(by, re.I)) for of, by in (
      r"\b(?:died|dead|death|dies|passed|put (?:\w+ )?(?:down|to sleep)|killed|funeral|lost|no more|gave|given|rehom\w*|adopt\w*|ran away|missing|gone|no longer|sold|mov\w+|left|born|estranged|cut|contact|fell out|not (?:friends|speaking|talking)|married|divorc\w*|works?|lives?|turned|years old|is (?:now )?\w+|now|new|ended|called|named)\b")))
 
 
+# The same in the plainest words, also in some other languages. Asked for the person's own words a small model gives the
+# fact back ("said": "Father's 60th birthday is on 10 January."), and his death was refused. It has seen the change, and one
+# of their messages says it: that is enough to look at it once more.
+_PLAINLY = tuple((re.compile(of, re.I), re.compile(by, re.I)) for of, by in (
+    (_ENDS[0][0].pattern, r"\b(?:bro(?:ke|k|ken|kn?e) ?up|break-?up|split up|divorced|separated|left me|dumped me|it['’]?s over|we['’]?re (?:over|done)|got (?:engaged|married)|said yes|terminamos|rompimos|schluss gemacht|on a rompu|vidipoy\w*)\b|\U0001F494"),
+    (_ENDS[1][0].pattern, r"\b(?:laid off|fired|sacked|let (?:me|us) go|quit|resigned|lost my job|new job|despidieron|gekündigt|viré?e?|licenci\w+|naukri (?:chali|chut)\w*|udyogam poyi\w*)\b"),
+    (_ENDS[2][0].pattern, r"\b(?:moved|shifted|umgezogen|mudé|mudamos|déménagé\w*|new (?:flat|house|place|apartment))\b"),
+    (_ENDS[3][0].pattern, r"\b(?:di?ed|dead|passed away|passed on|is no more|put (?:him|her|it) (?:down|to sleep)|chanipo\w*|(?:mar|guzar) ga?y\w*|muri[óo]|ha muerto|gestorben|est mort\w*|morreu|è mort[oa])\b|చనిపో|मर ग|गुज़र ग|देहांत|இறந்து|ಸತ್ತು|മരിച്ചു|মারা গে|死ん|亡くな|去世|死了|مات|توفي")))
+
+
+def _their_words(change: dict, said: "list[dict]") -> str:
+    """What they said about it: the model's quote, or the message that plainly says it. "" when there is none."""
+    if _said_so(change.get("said"), said):
+        return change["said"]
+    old = " ".join(m["text"] for m in change["facts"])
+    for r in reversed(said):
+        text = r["text"] or ""
+        if r["role"] == "user" and any(of.search(old) and by.search(text) for of, by in _PLAINLY):
+            return text
+    return ""
+
+
+def _with_the_name(now: str, old: "list[dict]", quote: str, day: date) -> str:
+    """For "Not in a relationship.", which says less than what is known, "Was with Riya; they broke up in December 2026"."""
+    who = next((w for m in old if (w := side_by_side.somebody(m["text"])) and side_by_side._couple(w[0])), None)
+    if who is None or who[1].split()[0] in now.lower() or not _PLAINLY[0][1].search(quote) or re.search(r"\b(?:engaged|married|said yes)\b", quote, re.I):
+        return now
+    return f"Was with {' '.join(w.capitalize() for w in who[1].split())}; they broke up in {_MONTHS[day.month - 1]} {day.year}."
+
+
+_JUST_NOW = re.compile(r"\b(?:today|tonight|yesterday|yestrday|last night|this (?:morning|afternoon|evening|week)|just|an hour ago|hoy|ayer|anoche|heute|gestern|aujourd['’]hui|hier|oggi|ieri|hoje|ontem|aaj|kal|ivala|ninna|ee ?roju|nenna)\b|ఈరోజు|ఈ రోజు|నిన్న|आज|कल|今日|昨日|今天|昨天", re.I)
+
+
+def _with_the_month(now: str, quote: str, day: date) -> str:
+    """ "Was a designer at Zoho" of somebody dismissed today: since when belongs to it."""
+    if re.search(r"\b(?:19|20)\d\d\b", now) or not _JUST_NOW.search(quote):
+        return now
+    month = f"{_MONTHS[day.month - 1]} {day.year}"
+    if re.search(r"\bdied\.?$", now):
+        return f"{now.rstrip('.')} in {month}."
+    return f"{now.rstrip('.')} until {month}." if re.match(r"(?:Was an? |Worked |Lived )", now) and " until" not in now else now
+
+
 def _ends_it(old: str, now: str, quote: str) -> bool:
     """Is what happened of the kind that can end this fact?"""
+    if side_by_side.somebody_else(now, old):
+        return False                                # "Sister Lakshmi lives in Guntur", and "Lives in Delhi now"
     kinds = [by for of, by in _ENDS if of.search(old)]
-    return not kinds or any(by.search(now) or by.search(quote) for by in kinds) or side_by_side.one_place(now, old)
+    return not kinds or any(by.search(now) or by.search(quote) for by in kinds) or any(of.search(old) and by.search(quote) for of, by in _PLAINLY) or side_by_side.one_place(now, old)
 
 
 _A_DAY = re.compile(rf"\b(?P<d>\d{{1,2}})(?:st|nd|rd|th)?(?: of)? (?P<m>{'|'.join(m[:3] for m in _MONTHS)})[a-z]*\b|\b(?P<m2>{'|'.join(m[:3] for m in _MONTHS)})[a-z]*\.? (?P<d2>\d{{1,2}})(?:st|nd|rd|th)?\b(?!:)", re.I)
@@ -671,12 +716,13 @@ def _change(changes: "list[dict]", said: "list[dict]", conversation_id: str, kno
     from ..settings import tunables
     day, done, sensitive = _day(said[-1]["created_at"]), 0, tunables.get("memory.sensitive")
     for change in changes:
-        old = [m for m in change["facts"][:8] if _ends_it(m["text"], change["now"], str(change.get("said")))]
+        quote = _their_words(change, said)
+        old = [m for m in change["facts"][:8] if quote and _ends_it(m["text"], change["now"], quote)]
         if not old:
             continue
-        now = with_capitals(right_year(" ".join(change["now"].split()), day), known)
+        now = with_capitals(right_year(_with_the_month(_with_the_name(" ".join(change["now"].split()), old, quote, day), quote, day), day), known)
         now = now if sensitive else _without_the_illness(now)
-        if not 8 <= len(now) <= LONGEST or not _said_so(change.get("said"), said) or _not_yet(now, change["said"]) or _dead_wrong(now, said) or _somebody_elses(now, said, [m["text"] for m in old]):
+        if not 8 <= len(now) <= LONGEST or _not_yet(now, quote) or _dead_wrong(now, said) or _somebody_elses(now, said, [m["text"] for m in old]):
             continue
         if now.lower().startswith("going through something hard") or not sensitive and (never_save.sensitive_topic(now) or _HEALTH.search(now)):
             # What is true now isn't to be written down, and what was must not go on being told: "Is pregnant", kept

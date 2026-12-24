@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Button, Caption1, Card, Dropdown, MessageBar, MessageBarBody, Option, Switch, Text, Tooltip, makeStyles, tokens } from '@fluentui/react-components';
 import { PnxDismiss } from '@primnox/ui';
-import { api, errorText, type LatelyLine, type Like } from '../../lib/crs';
+import { api, errorText, type LatelyLine, type Like, type QuietWish } from '../../lib/crs';
 
 /* What Primnox has picked up about the person without being told to remember it: how they
  * like to be answered (memory/likes.py) and what is going on in their life (memory/lately.py).
+ * And what it was asked never to bring up (memory/kept_out.py), which nobody could see or end here.
  * It never says so in a chat, so this is where they see it, with the reason beside each line
  * and a way to change it. */
 const useStyles = makeStyles({
@@ -30,11 +31,13 @@ export function KnowsYou({ hidden = false, onChanged }: { hidden?: boolean; onCh
   const [likesOn, setLikesOn] = useState(true);
   const [lately, setLately] = useState<LatelyLine[]>([]);
   const [latelyOn, setLatelyOn] = useState(true);
+  const [quiet, setQuiet] = useState<QuietWish[]>([]);
   const [all, setAll] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
 
   const load = useCallback(() => {
     api.likes().then((r) => { setLikes(r.likes ?? []); setLikesOn(r.on !== false); }, () => undefined);
+    api.quiet().then((r) => setQuiet(r.quiet ?? []), () => undefined);
     api.lately().then((r) => { setLately(r.lately ?? []); setLatelyOn(r.on !== false); }, () => undefined);
   }, []);
   useEffect(load, [load]);
@@ -113,6 +116,25 @@ export function KnowsYou({ hidden = false, onChanged }: { hidden?: boolean; onCh
               </div>
               <Tooltip content="Forget this" relationship="label">
                 <Button appearance="subtle" size="small" icon={<PnxDismiss />} onClick={() => void doing(() => api.forgetLately(l.id))} />
+              </Tooltip>
+            </div>
+          ))}
+        </Card>
+      )}
+      {quiet.length > 0 && (
+        <Card className={styles.card} aria-labelledby="pnx-quiet-title">
+          <div className={styles.title}>
+            <Text id="pnx-quiet-title" weight="semibold">Never brought up</Text>
+            <Caption1 className={styles.muted}>You asked for it. Primnox keeps what it knows, and speaks of it only when you do.</Caption1>
+          </div>
+          {quiet.map((q) => (
+            <div key={q.id} className={styles.row}>
+              <div className={styles.words}>
+                <Text>{q.text}</Text>
+                <Caption1 className={styles.muted}>{`Since ${day.format(new Date(q.at))}`}</Caption1>
+              </div>
+              <Tooltip content="It may be brought up again" relationship="label">
+                <Button appearance="subtle" size="small" icon={<PnxDismiss />} onClick={() => void doing(() => api.bringUpAgain(q.id))} />
               </Tooltip>
             </div>
           ))}

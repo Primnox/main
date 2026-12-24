@@ -941,6 +941,9 @@ export type Like = {
 /** Something going on in the person's life lately (GET /memories/lately). Times in ms. */
 export type LatelyLine = { id: string; text: string; when: string | null; tender: boolean; said: number; until: number; conversation_id: string | null };
 
+/** Something never to be brought up, as they asked (GET /memories/quiet). */
+export type QuietWish = { id: number; text: string; at: number };
+
 /** A change the memory organiser made (GET /memories/organised). */
 export type OrganisedAction = {
   id: number;
@@ -1388,6 +1391,8 @@ export const api = {
     fetch(`${API}/memories/likes/${trait}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ side }) }).then(json),
   learnLikeAgain: (trait: string) => fetch(`${API}/memories/likes/${trait}`, { method: 'DELETE' }).then(json),
   lately: (): Promise<{ lately: LatelyLine[]; on: boolean }> => fetch(`${API}/memories/lately`).then(json),
+  quiet: (): Promise<{ quiet: QuietWish[] }> => fetch(`${API}/memories/quiet`).then(json),
+  bringUpAgain: (id: number) => fetch(`${API}/memories/quiet/${id}`, { method: 'DELETE' }).then(json),
   forgetLately: (id: string) => fetch(`${API}/memories/lately/${id}`, { method: 'DELETE' }).then(json),
   organisedMemory: (days = 7): Promise<{ actions: OrganisedAction[] }> =>
     fetch(`${API}/memories/organised?days=${days}`).then(json),

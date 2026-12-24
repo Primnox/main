@@ -16,8 +16,24 @@
   and Monday was planned around a job that was gone. Tell Primnox in any chat that something is over and the facts that hung
   on it are put away, after a second look and with an Undo; "we're back together" brings them back. Of 47 sentences with two
   meanings ("I finally quit! day 3 without a cigarette") it reads 46 to 47 right.
-- **"Never mention my dad again" holds**, without his name, in every chat and in lists for the whole family, until you say
-  otherwise. An old name you no longer use is not said again.
+- **A second daughter no longer pushes out the first.** "Has a daughter named Asha", then "Has a daughter named Mira", and
+  Asha was forgotten wherever no model looked again: most of the words were the same. So were a second friend, dog, allergy
+  or hobby, and a red Swift retired a daughter named Ruby, as two programming languages. Of 193 everyday pairs 54 lost
+  something true, and none does now. What had been lost this way comes back once, listed on the Memory screen with an Undo.
+- **What a life stands on comes first.** With 600 things remembered, your name, work and family had made way for the 200
+  newest hobbies.
+- **"Never mention my dad again" holds**, without his name, in every chat and in lists for the whole family, and for things
+  too ("the wedding", "my weight"). The Memory screen lists what you asked for, with a cross to take it back. "Don't mention
+  him in the speech" and "why do you never mention him?" are something else. An old name you no longer use is not said again.
+- **What stays on the PC stays there.** A chat held with a local model is no longer read afterwards by a hosted one that is
+  active by then, neither for memory nor for its picture. Retry, and an older message edited, keep the model you had chosen.
+- **Memory off means off.** Other chats could still find such a chat, an older message edited in it made a copy with memory
+  on, and so did moving it out of a project that has it off, or deleting that project.
+- **LM Studio and llama.cpp do all of it.** Long chats were never summarised there, chats had no titles, and nothing was
+  learned from them, because Primnox asked in a way only Ollama understands. It also checks what a small model makes of a
+  chat: your neighbour's dog ended yours, and an excuse for the boss was a death in the family.
+- **After an error it knows what you had asked.** "So?" was answered with "what would you like to know?". And Retry doesn't
+  ask again what you had answered on a card.
 - **Your answer to a question counts.** What you answered on a question card, or added while Primnox was working, was gone with
   the next message, from summaries, from memory and from the search of old chats. It is part of the chat now, and a reopened
   chat shows it again.

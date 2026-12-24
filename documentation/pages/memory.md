@@ -19,7 +19,9 @@ When a reply saves something, a line under it says what: **Remembered**: Lives i
 
 "Forget everything about Kiran" also holds for your old chats: they stay in your list, but Primnox no longer brings him up from them. Say "don't save this" in a chat, and nothing of that chat is used in another one.
 
-"Never mention my dad again" works too, without his name. Primnox keeps what it knows, and doesn't bring him up by itself, not even in a list of gifts for the family. Say it in any language. Speak of him yourself and it answers; "you can talk about my dad again" ends it, and so does deleting that wish on the Memory screen. In the same way an old name you no longer use is not said again.
+"Never mention my dad again" works too, without his name, and for things as well: "the wedding", "my weight", "my old job". Primnox keeps what it knows, and doesn't bring it up by itself, not even in a list of gifts for the family. Speak of him yourself and it answers. In the same way an old name you no longer use is not said again.
+
+What you asked for is listed under **Memory**, **Never brought up**, with a cross to take it back; "you can talk about my dad again" does the same. Only an order for good counts: "don't mention my dad in the speech" is about the speech, and "why do you never mention my dad?" is a question.
 
 ## How you like your answers
 

@@ -18,7 +18,7 @@ ollama pull qwen3.5:9b
 
 Primnox then lists every model Ollama has.
 
-All three do the work behind the chats as well: summaries of long chats, titles, and what Primnox remembers.
+All three do the work behind the chats as well: summaries of long chats, titles, and what Primnox remembers. A small model reads a chat less surely than a large one, so before a lasting fact changes, Primnox checks its answer against your own words: your neighbour's dog, a plan or an "if" ends nothing of yours.
 
 ## Choosing a size
 

@@ -4,10 +4,15 @@ A 4B model read these for real on 2026-12-24. It ended the person's dog with the
 the example in our own instructions, and took an excuse for a death. Asked to look at it again, it said that all was right."""
 from __future__ import annotations
 
+from datetime import date
+
 import pytest
 
 from primnox2.memory import lately, service as memory
 from test_memory_lately import Model, Reads, chat, facts, fresh, note  # noqa: F401 - `fresh` is a fixture
+
+
+MONTH = f"{date.today():%B %Y}"
 
 
 def lines():
@@ -127,6 +132,24 @@ def test_monday_is_a_monday():
         line = {"text": text, "when": when}
         lately._the_weekday_they_said(line, said, thursday)
         assert line["when"] == when
+
+
+@pytest.mark.parametrize("known, said, now, left", [
+    (["Father's 60th birthday is on 10 January."], "నాన్న చనిపోయారు ఈరోజు ఉదయం", "Father died.", [f"Father died in {MONTH}."]), (["Has a girlfriend named Riya."], "me n riya brok up yestrday. dont evn kno wat to say", "Not in a relationship.", ["Was with Riya; they broke up in"]),
+    (["Works at Zoho as a designer."], "me despidieron hoy, no lo puedo creer", "Was a designer at Zoho.", [f"Was a designer at Zoho until {MONTH}."]), (["Has a dog named Taro."], "昨日タロウが死んだ。寂しい", "Had a dog named Taro, who died.", [f"Had a dog named Taro, who died in {MONTH}."])])
+def test_it_gives_the_fact_back_instead_of_their_words(known, said, now, left):
+    """The model saw the change, and one of their messages plainly says it."""
+    for f in known:
+        memory.remember(f)
+    lately.read(chat(said), call=Model(changed=[{"facts": ["m1"], "said": known[0], "now": now}]))
+    assert len(facts()) == 1 and facts()[0].startswith(left[0])
+
+
+@pytest.mark.parametrize("said", ["i'm worried about dad, he's 60 soon", "what do i give my father for his birthday?", "dad called. all good."])
+def test_with_no_such_message_it_stays_as_it_was(said):
+    memory.remember("Father's 60th birthday is on 10 January.")
+    lately.read(chat(said + " i love him so much, we talk every day"), call=Model(changed=[{"facts": ["m1"], "said": "Father's 60th birthday is on 10 January.", "now": "Father died."}]))
+    assert facts() == ["Father's 60th birthday is on 10 January."]
 
 
 @pytest.mark.parametrize("wrote, when, said, left, day", [

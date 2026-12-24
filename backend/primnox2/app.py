@@ -2472,6 +2472,22 @@ def forget_lately(line_id: str) -> dict:
     return {"id": line_id, "forgotten": True}
 
 
+@app.get("/memories/quiet")
+def never_brought_up() -> dict:
+    """What the person asked never to be reminded of ("never mention my dad again"), one line each. Declared before /memories/{id}."""
+    from .memory import kept_out
+    return {"quiet": kept_out.wishes()}
+
+
+@app.delete("/memories/quiet/{wish_id}")
+def bring_up_again(wish_id: int = PathParam(le=db.MAX_INT)) -> dict:
+    """It may be spoken of again, as after "you can talk about my dad again"."""
+    from .memory import kept_out
+    if not kept_out.take_back(wish_id):
+        raise HTTPException(status_code=404, detail="That line is already gone.")
+    return {"id": wish_id, "removed": True}
+
+
 @app.get("/memories/organised")
 def recently_organised(days: int = 7, limit: int = 50) -> dict:
     """What the memory organiser changed lately, in words, newest first, each
