@@ -274,7 +274,7 @@ _WISH = re.compile(r"\b(?:does(?:n['’]?t| not)|do(?:n['’]?t| not)|never|no l
 
 def wish(fact: str) -> bool:
     """Is this fact such a wish? "Does not want their father mentioned"."""
-    return _WISH.search(fact or "") is not None
+    return _WISH.search(fact or "") is not None and leave_alone.holds_always(fact)
 
 
 def wished(fact: str) -> None:

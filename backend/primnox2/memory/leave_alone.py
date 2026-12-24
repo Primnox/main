@@ -75,7 +75,7 @@ _AND_SO_ON = re.compile(r"\s*(?:[,;:(–—]|\b(?:because|cause|cuz|coz|bcoz|sin
 _ONLY_NOW = re.compile(r"\b(?:today|tonight|tomorrow|now|right now|for now|this (?:morning|afternoon|evening|week|weekend|time|month)|until|till|for (?:a|an|the next|\d+|some)|yet|first|while|at (?:the )?(?:dinner|party|wedding|parties|work|lunch|home))\b", re.I)
 _SOMEWHERE = re.compile(r"\bin (?:(?:the|this|that|my|your|our|his|her|their|an?|any|all|it|commit|pr) )?(?:[\w'’-]+ ){0,2}?(?:letters?|mails?|e-?mails?|messages?|reply|replies|speech|texts?|posts?|captions?|essays?|story|stories|poems?|cv|résumé|resume|reports?|presentations?|slides?|deck|docs?|documents?|articles?|blog|"
                         r"chapters?|scenes?|script|songs?|lyrics|summary|title|invites?|invitations?|cards?|toast|vows|applications?|interview|meetings?|code|comments?|readme|changelog|commits?|prs?|list|bio|profile|ads?|review|notes?|answer|video|file|page|paper|intro\w*|eulogy|statement|draft)\b", re.I)
-_NOT_TO = re.compile(r"\b(?:to|with|in front of|around|near|before) (?:my|the|his|her|our|him|her|them|anyone|anybody|people|others|strangers|[A-Z]\w+)\b|^(?:to|with) \w+|\bon (?:the|my|our) (?:first |next )?(?:date|call|phone)\b", re.I)
+_NOT_TO = re.compile(r"\b(?:to|with|in front of|around|near|before) (?:my|their|the|his|her|our|him|her|them|anyone|anybody|people|others|strangers|(?-i:[A-Z])\w+)\b|^(?:to|with) \w+|(?<!trip )(?<!flight )(?<!move )(?<!moving )(?<!visit )(?<!travel )(?<!going )(?<!happened )(?<!married )(?<!engaged )\bto (?!me\b|talk|be\b|hear|speak|have|think|see\b|get|go\b|do\b|mention|bring|remind)\w+$|\bon (?:the|my|our) (?:first |next )?(?:date|call|phone)\b", re.I)
 _NOTHING = re.compile(r"^(?:it|this|that|these|those|them|him|her|he|she|they|you|your|yourself|u|we|i|me|myself|how|why|what|where|when|which|whether|anything|something|everything|nothing|stuff|things?|word|the word|the words)\b(?!['’]s \w)", re.I)
 
 
@@ -99,6 +99,11 @@ def wanted(text: str) -> "tuple[str, bool] | None":
         if len(first) >= 2:
             return first, _FOR_GOOD.search(m.group(0)) is not None or first.lower().startswith("my ") and not re.search(r"\bremind", m.group(0), re.I)
     return None
+
+
+def holds_always(wish: str) -> bool:
+    """Is a wish that a model wrote down one for good? Not "doesn't want their father mentioned in the speech"."""
+    return not (_ONLY_NOW.search(wish) or _SOMEWHERE.search(wish) or _NOT_TO.search(wish))
 
 
 # ── things ───────────────────────────────────────────────────────────────────

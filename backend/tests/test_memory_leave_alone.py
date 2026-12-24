@@ -20,7 +20,7 @@ def shown(said="hey"):
     "i never talk about my dad with people", "don't talk about work today", "don't mention riya tonight, my mom is here", "don't mention it when my dad is around", "people don't mention my dad at parties", "did i tell you to never mention riya?",
     "my friends never talk about my boss", "write a story where they never mention riya", "don't mention my age in the cover letter", "never mention that you're an ai", "she doesn't talk about my dad much", "how do i tell him to stop talking about riya?",
     "don't mention anil in the commit message", "stop talking about the weather", "don't remind me about the meeting at 5", "don't remind me about my meeting at 5", "never mention it again", "don't bring up old stuff again", "never mind, tell me about my dad",
-    "i don't talk about my dad", "let's not talk about riya now", "stop. talk about my dad instead", "nobody wants to talk about riya at work"])
+    "i don't talk about my dad", "don't mention the ring to meera", "never mention riya to my mom", "let's not talk about riya now", "stop. talk about my dad instead", "nobody wants to talk about riya at work"])
 def test_what_is_no_order_for_good_takes_nobody_out(said):
     """19 of 39 did, and silently: he was gone from every answer in every chat."""
     for f in LIFE:
@@ -44,7 +44,7 @@ def test_an_order_does(said, gone):
 @pytest.mark.parametrize("known, said, gone, there", [
     (["Wedding was called off in November 2026.", "Lives in Pune."], "never mention the wedding again", "Wedding", "Pune"), (["Weighs 98 kg.", "Goes to the gym on Mondays."], "please stop bringing up my weight", "98", "gym"),
     (["Failed the bar exam in October 2026.", "Studies law.", "Has an exam in biology on 5 January."], "dont ever bring up the bar exam again", "October", "biology"), (["Lost their job at Zoho in March 2026.", "Works at Freshworks."], "stop talking about my old job", "Zoho", "Freshworks"),
-    (["Father drinks too much.", "Father lives in Pune."], "never mention my dad's drinking again", "drinks", "Pune"), (["Friend Riya's wedding is on 3 May.", "Friend Riya lives in Goa."], "never mention riya's wedding again", "3 May", "Goa"),
+    (["Went on a trip to Goa in May.", "Lives in Pune."], "never mention the trip to goa again", "Goa", "Pune"), (["Father drinks too much.", "Father lives in Pune."], "never mention my dad's drinking again", "drinks", "Pune"), (["Friend Riya's wedding is on 3 May.", "Friend Riya lives in Goa."], "never mention riya's wedding again", "3 May", "Goa"),
     (["Sister Rose lives in Goa.", "Likes rose tea."], "never mention rose again", "Goa", "rose tea"), (["Ex-girlfriend is named Hope.", "They hope to visit Japan."], "never mention Hope again", "Ex", "Japan"),
     (["Friend Will lives in Leeds.", "Will start at Zoho in January."], "don't talk about Will anymore", "Leeds", "Zoho"), (["Has a cat named Ginger.", "Likes ginger tea."], "never mention ginger again, she died", "cat", "ginger tea"),
     (["Brother-in-law Karthik lives in Hyderabad.", "Brother Ravi lives in Hyderabad."], "never mention my brother-in-law", "Karthik", "Ravi"), (["Step-father Mohan drinks.", "Father Ramesh lives in Pune."], "never mention my stepfather again", "Mohan", "Ramesh"),
@@ -158,6 +158,14 @@ def test_what_goes_on_lately_is_left_out_too():
     lately.read(chat("dad's operation is on monday, i can't think of anything else"), call=Model(note("Dad's operation is on Monday.", tender=True), note("Is moving flats next week.")))
     text = lately.prompt(said="plan my week with me")
     assert "operation" not in text and "moving flats" in text and "operation" in lately.prompt(said="how do i help my dad?")
+
+
+@pytest.mark.parametrize("fact", ["Doesn't want their father mentioned in the speech.", "Does not want to talk about their father today.", "Doesn't want the ring mentioned to their wife.", "Doesn't want their father mentioned in front of the kids."])
+def test_a_wish_the_model_wrote_down_for_one_place_is_none_for_good(fact):
+    for f in LIFE:
+        memory.remember(f)
+    memory.remember(fact)
+    assert kept_out.silenced() == set() and "Ramesh" in shown() and "Meera" in shown()
 
 
 def test_it_is_heard_in_the_middle_of_the_work_and_on_a_card_too(monkeypatch):
