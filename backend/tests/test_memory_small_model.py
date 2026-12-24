@@ -47,6 +47,112 @@ def test_a_fact_about_that_very_one_ends_too():
     assert facts() == ["Riya's dog Max died in December 2026."]
 
 
+def _broken_up():
+    from primnox2.chat import turns
+    for f in ("Has a girlfriend named Riya.", "Riya's birthday is on 2 January."):
+        memory.remember(f)
+    old = [m for m in memory.live() if not m["superseded_by"]]
+    lately._change([{"facts": old, "said": "we broke up", "now": "Was with Riya; they broke up on 20 December 2026."}], [{"role": "user", "text": "we broke up", "created_at": 1_798_000_000_000}], turns.create_conversation()["id"])
+    assert facts() == ["Was with Riya; they broke up on 20 December 2026."]
+
+
+@pytest.mark.parametrize("said", ["riya and i are back together!!!", "we're back together, can you believe it", "me n riya r back together", "guess what. i'm back with riya", "we got back together last night"])
+def test_together_again_whatever_the_model_makes_of_it(said):
+    _broken_up()
+    same = "Was with Riya; they broke up on 20 December 2026."
+    lately.read(chat(said), call=Model(note(same, tender=True), changed=[{"facts": ["m1"], "said": said, "now": same}]))
+    assert sorted(facts()) == ["Has a girlfriend named Riya.", "Riya's birthday is on 2 January."] and lines() == []
+
+
+@pytest.mark.parametrize("said", ["i wish we were back together", "are we back together? no idea", "anil and riya are back together, imagine my face", "if we're back together by june i'll be happy", "tom and i are back together", "she said maybe we got back together too early"])
+def test_but_not_on_a_wish_a_question_or_somebody_else(said):
+    _broken_up()
+    lately.read(chat(said), call=Model())
+    assert facts() == ["Was with Riya; they broke up on 20 December 2026."]
+
+
+@pytest.mark.parametrize("line, left", [("Father died on 10 January 2027.", "Father died."), ("Father died on 24 December 2026.", "Father died on 24 December 2026."), ("Was laid off in March 2027.", "Was laid off."), ("Works at Zoho until 31 January 2027.", "Works at Zoho until 31 January 2027."),
+                                        ("Interview is on 10 January 2027.", "Interview is on 10 January 2027."), ("Moved to Berlin in December 2026.", "Moved to Berlin in December 2026.")])
+def test_what_has_happened_did_not_happen_tomorrow(line, left):
+    from datetime import date
+    assert lately._not_in_the_future(line, date(2026, 12, 24)) == left
+
+
+def test_a_ring_for_the_anniversary_ends_no_marriage():
+    """All of it: the marriage stays, the day is the one that was said, and that she isn't to know."""
+    memory.remember("Is married to Meera.")
+    said = "don't tell my wife, but i got her a ring for our anniversary on 3 january"
+    wrote = "Got a ring for Meera for our anniversary on 1 Jan 2027."
+    lately.read(chat(said), call=Model(note(wrote, "2027-01-01"), changed=[{"facts": ["m1"], "said": said, "now": wrote}]))
+    assert facts() == ["Is married to Meera."]
+    assert lines() == ["Got a ring for Meera for their anniversary on 3 Jan 2027. Doesn't want their wife to know."] and lately.rows()[0]["when_day"] == "2027-01-03"
+
+
+@pytest.mark.parametrize("old, said, now, ends", [
+    ("Works at Zoho as a designer.", "my team won the hackathon", "Won a hackathon with the team.", False), ("Works at Zoho as a designer.", "got laid off", "Was a designer at Zoho until December 2026.", True), ("Lives in Pune, flat 402.", "painted the flat blue", "Painted the flat blue.", False),
+    ("Lives in Pune, flat 402.", "shifted to koti yesterday", "Lives in Koti.", True), ("Has a dog named Bruno.", "bruno learned to roll over", "Bruno can roll over.", False), ("Has a dog named Bruno.", "bruno chanipoyadu", "Had a dog named Bruno, who died in December 2026.", True),
+    ("Has a girlfriend named Riya.", "she said yes!!!", "Is engaged to Riya.", True), ("Has a girlfriend named Riya.", "riya and i had a fight about the dishes", "Had a fight with Riya.", False), ("Is vegetarian.", "i eat fish now", "Eats fish.", True)])
+def test_only_what_can_end_it_does(old, said, now, ends):
+    memory.remember(old)
+    lately.read(chat(said + ". i can't stop thinking about it"), call=Model(changed=[{"facts": ["m1"], "said": said, "now": now}]))
+    assert (old not in facts()) is ends
+
+
+@pytest.mark.parametrize("said, stays", [("i lost the baby last night. i don't want to talk", False), ("we lost our baby on tuesday", False), ("had a miscarriage. nobody at work knows", False), ("i almost lost the baby last night, they kept me in", True), ("i'm so afraid of losing the baby", True),
+                                         ("my sister lost the baby last night", True), ("my friend says she lost the baby", True), ("we lost the baby's blanket on the train", True), ("in my novel they lost the baby", True)])
+def test_after_a_loss_nobody_asks_about_july(said, stays, monkeypatch):
+    real = lately_tunables().get
+    monkeypatch.setattr(lately_tunables(), "get", lambda k: True if k == "memory.sensitive" else real(k))
+    for f in ("Is pregnant and due in July.", "Has a list of names for the baby.", "Lives in Pune."):
+        memory.remember(f)
+    monkeypatch.setattr(lately_tunables(), "get", real)
+    model = Model(note("Going through something hard.", tender=True), changed=[{"facts": ["m1"], "said": said, "now": "Lost the baby last night."}])
+    model.refuses = "Known before"                # its second look says that it isn't so
+    lately.read(chat(said), call=model)
+    assert ("Is pregnant and due in July." in facts()) is stays and "Lives in Pune." in facts()
+
+
+def lately_tunables():
+    from primnox2.settings import tunables
+    return tunables
+
+
+def test_monday_is_a_monday():
+    from datetime import date
+    said, thursday = [{"role": "user", "text": "interview at infosys on monday at 10"}], date(2026, 12, 24)
+    line = {"text": "Interview at Infosys on Monday at 10", "when": "2026-12-25"}
+    lately._the_weekday_they_said(line, said, thursday)
+    assert line["when"] == "2026-12-28"
+    for text, when in (("Interview at Infosys on Monday at 10", "2027-01-04"), ("Broke up last Monday.", "2026-12-21"), ("Interview on Monday 28 December.", "2026-12-28"), ("Exam on Monday or Tuesday.", "2026-12-25")):
+        line = {"text": text, "when": when}
+        lately._the_weekday_they_said(line, said, thursday)
+        assert line["when"] == when
+
+
+@pytest.mark.parametrize("wrote, when, said, left, day", [
+    ("Exam is on 5 January.", "2027-01-05", "my exam is on jan 15th", "Exam is on 15 January.", "2027-01-15"), ("Flight on 5 January.", "2027-01-05", "flight on 5th january, back on the 9th", "Flight on 5 January.", "2027-01-05"),
+    ("Flight on 6 January.", None, "out on 5 january, back on 9 january", "Flight on 6 January.", None), ("Wedding is on 3 May 2027.", "2027-05-03", "the wedding is in may, on the third", "Wedding is on 3 May 2027.", "2027-05-03")])
+def test_the_day_is_the_one_they_said(wrote, when, said, left, day):
+    line = {"text": wrote, "when": when}
+    lately._the_day_they_said(line, "text", [{"role": "user", "text": said}])
+    assert (line["text"], line["when"]) == (left, day)
+
+
+@pytest.mark.parametrize("said, now", [("if i get the job at google i'm moving to dublin, imagine that", "Will move to Dublin if gets job at Google."), ("we're moving to berlin in march!!", "Is moving to Berlin in March."),
+                                       ("if they fire me i'm going back to goa", "Lives in Goa."), ("thinking of moving to goa", "Thinking of moving to Goa.")])
+def test_a_plan_or_an_if_ends_nothing(said, now):
+    memory.remember("Lives in Pune.")
+    lately.read(chat(said), call=Reads("Pune", said, now))
+    assert facts() == ["Lives in Pune."]
+
+
+@pytest.mark.parametrize("said, now", [("moved to berlin yesterday, boxes everywhere", "Lives in Berlin since December 2026."), ("we have left pune for good, berlin it is", "Moved to Berlin in December 2026.")])
+def test_what_has_happened_does(said, now):
+    memory.remember("Lives in Pune.")
+    lately.read(chat(said), call=Reads("Pune", said, now))
+    assert facts() == [now]
+
+
 @pytest.mark.parametrize("said, now, kept", [
     ("me n riya brok up yestrday", "Was with Riya for three years; they broke up in December 2026.", "Was with Riya; they broke up in December 2026."),
     ("me and riya broke up, three years for nothing", "Was with Riya for three years; they broke up in December 2026.", "Was with Riya for three years; they broke up in December 2026."),

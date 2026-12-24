@@ -15,12 +15,13 @@ from functools import cache
 from typing import Callable
 
 from ..storage import db
+from . import leave_alone
 
 SAME_BREATH_MS = 10 * 60_000        # "forget Kiran" itself has the name in it, and so has the reply
 # Letters, with the vowel signs Indian scripts put on them: to Python those are no letters, and "నాన్న" fell to pieces.
-_WORD = re.compile(r"[^\W\d_](?:[^\W\d_]|[\u0300-\u036f\u0900-\u0dff\u200c\u200d])+")
+_WORD = re.compile(r"[^\W\d_](?:[^\W\d_]|[\u0300-\u036f\u0591-\u05c7\u0610-\u061a\u064b-\u065f\u0670\u0900-\u0dff\u200c\u200d])+")
 # Thai, Lao, Chinese and Japanese have no spaces between words: there a name is looked for inside.
-_UNSPACED = re.compile(r"[\u0e00-\u0eff\u3040-\u30ff\u3400-\u9fff]")
+_UNSPACED = re.compile(r"[\u0e00-\u0eff\u1000-\u109f\u1780-\u17ff\u3040-\u30ff\u3400-\u9fff]")
 # No names, whatever they begin with. Facts begin with "Lives in" and "Birthday is", and "forget where riya lives" had
 # "lives" kept out of every other chat (2026-12-24).
 _NO_NAME = frozenset("""about and anything are colour color dad dog cat every everything fact facts favourite favorite forget from friend friends has have her his home husband information its job know mom mother
@@ -33,7 +34,22 @@ _NO_NAME = frozenset("""about and anything are colour color dad dog cat every ev
 
 
 def _words(text: str) -> "set[str]":
-    return {w.lower() for w in _WORD.findall(text or "")}
+    return {w.lower() for w in _WORD.findall(leave_alone.plain(text or ""))}
+
+
+_KIN = leave_alone.KIN
+# Names that are words too. "Never mention rose again" had hidden "Likes rose tea": of these only the one with a capital, or
+# in a chat without any capitals the one who does something.
+_WORDS_TOO = frozenset("""rose hope grace will mark joy sunny angel dawn faith summer autumn lily daisy violet iris ivy olive pearl ruby jade amber crystal melody harmony chance chase grant bill jack art sky rain storm robin jay
+    dean duke earl king prince queen baron wade pat sue frank ginger pepper honey sugar candy cookie coco mocha latte shadow lucky happy blue bear tiger buddy champ rocky sandy misty rusty copper snow star may april june august
+    charity patience destiny reed glen heath cliff miles rich simba biscuit penny holly heather hazel basil victor sunday monday""".split())
+_ONE_OF_THEM = r"\b(?:with|and|me n|my \w+|met|love|miss|told|called|texted|saw|hates?|ask(?:ed)?|dear) %s\b|\b%s(?:['’]s\b| (?:is|was|said|told|called|texted|left|died|passed|broke|cheated|and (?:i|me)|loves|hates|came|went|moved|got|has|will)\b)"
+
+
+def _as_a_name(word: str, text: str) -> bool:
+    if text == text.lower():
+        return re.search(_ONE_OF_THEM % (re.escape(word), re.escape(word)), text) is not None
+    return word in names_in([text])
 
 
 _OF_SOMEBODY = re.compile(r"(?:['’]s\b|,| (?:is|was|has|had|and|the|lives|works|died|loves|likes|hates|moved|left|wants|got|broke|will|went|comes|plays|speaks|studies|turns|quit|called|said|gave|sells|teaches)\b)")
@@ -49,7 +65,8 @@ def names_in(texts: "list[str]", anywhere: bool = False) -> "set[str]":
         last = 0                    # where the last word of a name ended
         for m in _WORD.finditer(t or ""):
             word, before = m.group(0), t[:m.start()].rstrip()
-            if not word[0].isupper() or word.lower() in _NO_NAME or word.lower() in _KIN:
+            begins = not before or before[-1] in ".!?;:•\n"
+            if not word[0].isupper() or word.lower() in _KIN or word.lower() in _NO_NAME and (word.lower() not in _WORDS_TOO or begins and not anywhere):
                 continue
             second = last and t[last:m.start()].strip(" -") == ""
             if second or anywhere or before and before[-1] not in ".!?;:•\n" or _OF_SOMEBODY.match(t[m.end():]) or _GOES_ON.match(t[m.end():]):
@@ -84,17 +101,10 @@ def asked(text: str) -> bool:
 _GONE = re.compile(
     r"\b(?:forget|forgot|delete|remove|erase|clear|wipe|drop|scrub|get rid of|un-?learn|bhool (?:ja|jao)|hata (?:do|de)|marchipo\w*|theesey\w*|(?:never|don'?t|dont|do not|stop|not|no more) (?:\w+ ){0,3}?"
     r"(?:mention\w*|bring(?:ing)? (?:\w+ )?up|talk\w* (?:to me )?about|remind\w* me|remember|keep|save|know))\b|भूल जा|हटा द|मिटा|మర్చిపో|తీసేయ్|తీసెయ్", re.I)
-_LEAVE = re.compile(r"\b(?:never|don'?t|dont|do not|stop|no more) (?:\w+ ){0,3}?(?:mention(?:ing)?|bring(?:ing)? up|talk(?:ing)? (?:to me )?about|remind(?:ing)? me (?:of|about)|hear (?:anything |a word )?(?:about|of)) ([^.!?\n]{2,60})"
-                    r"|\b(?:not (?:a|one) (?:single )?word (?:about|of)) ([^.!?\n]{2,60})", re.I)
 _AGAIN = re.compile(r"\b(?:(?:you|u) (?:can|may)|(?:it'?s|its) (?:ok|okay|fine|alright)(?: (?:now|again))? to|feel free to) (?:\w+ ){0,2}?(?:mention|bring up|talk about) ([^.!?\n]{2,60})", re.I)
 _WHO = re.compile(r"\b(?:ex|friend|husband|wife|boyfriend|girlfriend|partner|fianc[eé]e?|dad|father|mom|mum|mother|brother|sister|son|daughter|cousin|uncle|aunt|boss|named|called) ([^\W\d_]{3,})\b", re.I)
 
 
-# "Never mention my dad again": who that is stands in what is known of them, and in what goes on lately.
-_CLOSE = {"dad": "dad|father|papa|nanna", "mom": "mom|mum|mother|amma", "ex": r"ex|ex-\w+|broke up with|break-?up with|(?:was|were) with|was married to|divorced(?: from)?|had a (?:boy|girl)friend named",
-          "husband": "husband", "wife": "wife", "boyfriend": "boyfriend", "girlfriend": "girlfriend", "brother": "brother", "sister": "sister", "son": "son", "daughter": "daughter", "boss": "boss|manager",
-          "stepdad": "stepdad|stepfather", "stepmom": "stepmom|stepmother", "grandma": "grandma|grandmother|ammamma|nani|dadi", "grandpa": "grandpa|grandfather|tatayya|nana|dada", "uncle": "uncle", "aunt": "aunt|auntie", "cousin": "cousin"}
-_KIN = {w: k for k, ws in _CLOSE.items() for w in re.findall(r"[a-z]{3,}", ws) if w not in {"broke", "with", "break", "was", "were", "married", "divorced", "from", "had", "boy", "girl", "friend", "named"}} | {"ex": "ex"}
 # "I'm Aria now. Never use my old name."
 _OLD_NAME = re.compile(r"\b(?:never|don'?t|dont|do not|stop|no longer|not) (?:\w+ ){0,4}?(?:my |the )?(?:old name|dead ?name|birth name)\b|\b(?:never|don'?t|dont|do not|stop) (?:ever )?call(?:ing)? me ([^\W\d_]{2,})\b|\bnot ([^\W\d_]{2,}) (?:any ?more|any longer)\b"
                        r"|\b(?:i'?m|i am|(?:my )?name(?:'s| is)(?: now)?|call me) [^\W\d_]{2,}(?: now)?,? (?:and )?not ([^\W\d_]{2,})\b", re.I)
@@ -108,16 +118,17 @@ def _known() -> "list[str]":
 
 def _who(said: str, known: "list[str]") -> "set[str]":
     """Who is meant by "my dad" in it: his name, where something known says it, and the words for him."""
-    out: "set[str]" = set()
-    for word in re.findall(r"\bmy (?:\w+ )?([a-z]{2,})\b", said.lower()) + re.findall(r"\bmy ([a-z]{2,})\b", said.lower()):
-        if (kin := _KIN.get(word)) is None:
-            continue
-        says = _CLOSE[kin]
-        for line in known:
-            out |= {m.lower() for m in re.findall(rf"(?i:\b(?:{says})(?:['’]s name)?(?: is| was|,)?(?: named| called)?) ([A-Z][^\W\d_]+)\b", line)} - _NO_NAME
-            out |= {m.lower() for m in re.findall(rf"\b([A-Z][^\W\d_]+)(?:,| is| was) (?i:(?:their|his|her|the|my) (?:{says}))\b", line)} - _NO_NAME
-        out |= {w for w, k in _KIN.items() if k == kin and len(w) > 2}
-    return out
+    keys = leave_alone.relatives(said)
+    return {n for k in keys for n in leave_alone.names_of(k, known)} - _NO_NAME | {w for k in keys for w in leave_alone.words_for(k)}
+
+
+def _meant(said: str, known: "list[str]", things: bool = True) -> "set[str]":
+    """What is kept for "my dad", "riya" or "the bar exam": the names of somebody and the words for them, or a topic."""
+    whose = re.search(r"['’]s\s+(?:(?:new|old|other|whole|stupid)\s+)*([^\W\d_]+)", said)
+    if whose and whose.group(1).lower() not in _KIN and whose.group(1).lower() not in {"name", "family", "friends", "stuff", "things"} and things and (about_them := leave_alone.topic(said)):
+        return {about_them}                 # "my dad's drinking": the rest of him may be spoken of
+    found = set(names(said, known)) | _who(said, known) | {w.lower() for w in _WHO.findall(said)} - _NO_NAME
+    return found or {t for t in [leave_alone.topic(said)] if t and things}
 
 
 def _somebody(word: str) -> bool:
@@ -136,9 +147,32 @@ def names_kept_out() -> "set[str]":
 def silenced(said: str = "") -> "set[str]":
     """The words of what is never to be mentioned, but for those in what the person has just written. Not what was
     forgotten: after "forget the Berlin trip", "Lives in Berlin" is still so."""
-    rows = db.connect().execute("SELECT what FROM memory_kept_out WHERE kind = 'hush'").fetchall()
-    kin = _with_kin(_words(said)) if rows else set()
-    return {r["what"] for r in rows if r["what"] not in kin and not about(said, {r["what"]})}
+    hushed = {r["what"] for r in db.connect().execute("SELECT what FROM memory_kept_out WHERE kind = 'hush'")}
+    if not hushed or not said:
+        return hushed
+    # "Dad", "father" and "Ramesh" are one: named by any of them, he is spoken of.
+    mine, known, named = _words(said), _known(), set()
+    for key in {_KIN[w] for w in hushed if w in _KIN}:
+        all_of_him = leave_alone.words_for(key) | leave_alone.names_of(key, known)
+        if all_of_him & mine:                   # not by "gifts for my family"
+            named |= all_of_him
+    return {w for w in hushed - named if w not in mine and not about(said, {w})}
+
+
+def speaking_of(conversation_id: "str | None", turn_id: "str | None", text: str) -> str:
+    """This message with the few before it in this chat: after "how is my dad doing?", "and what does he like?" is about
+    him too, and he was unknown again. Only what came after they asked never to hear of him."""
+    from ..chat import ephemeral
+    silence = lambda t: leave_alone.wanted(t) is not None or wants_gone(t)          # noqa: E731
+    if silence(text) or not conversation_id or ephemeral.is_incognito(conversation_id):
+        return "" if silence(text) else text
+    said = [text]
+    for r in db.connect().execute("SELECT m.text FROM messages m JOIN turns t ON t.id = m.turn_id WHERE t.conversation_id = ? AND m.role = 'user' AND t.id IS NOT ?"
+                                  " ORDER BY t.seq_in_conversation DESC LIMIT 4", (conversation_id, turn_id)):
+        if silence(r["text"] or ""):
+            break
+        said.append(r["text"] or "")
+    return "\n".join(said)
 
 
 def _with_kin(words: "set[str]") -> "set[str]":
@@ -163,13 +197,18 @@ def rule(words: "set[str]") -> str:
     """For the model, where hiding what is known is not enough: with all lines on him gone, "gifts for my family" still
     had one for dad (2026-12-24). A name needs none: what isn't shown can't be said."""
     kin = sorted({_KIN[w] for w in words if w in _KIN})
-    return f"Doesn't want to hear about their {' or their '.join(kin)}, not even in passing, as in a list for the whole family." if kin else ""
+    lines = [f"Doesn't want to hear about their {' or their '.join(kin)}, not even in passing, as in a list for the whole family."] if kin else []
+    if things := sorted(leave_alone.in_words(w) for w in words if w[0] == "~"):
+        lines.append(f"Doesn't want {' or '.join(things)} brought up.")
+    return " ".join(lines)
 
 
 def about(text: str, words: "set[str]") -> bool:
     if not words or not text:
         return False
-    return not words.isdisjoint(_words(text)) or any(w in text for w in words if _UNSPACED.search(w))
+    if any(w not in _WORDS_TOO or _as_a_name(w, text) for w in words & _words(text)):
+        return True
+    return any(leave_alone.touches(w, text) if w[0] == "~" else _UNSPACED.search(w) is not None and w in text for w in words)
 
 
 def wants_gone(text: str) -> bool:
@@ -188,12 +227,11 @@ def heard(text: str) -> None:
         old = mine if said is None else mine & {said}
         new = {w.lower() for w in re.findall(r"\b(?:i'?m|i am|(?:my )?name(?:'s| is)(?: now)?|call me) ([^\W\d_]{2,})", text if said is None else text.replace(m.group(0), " ", 1), re.I)}
         _keep("hush", sorted(old - new))
-    if m := _LEAVE.search(text):
+    if wish_ := leave_alone.wanted(text):
         from . import lately
-        said, known = m.group(1) or m.group(2), _known()
-        found = set(names(said, known)) | _who(said, known) | {w.lower() for w in _WHO.findall(said)} - _NO_NAME
-        _keep("hush", sorted(found))
-        lately.forget_about(sorted(found), tender=True)
+        found = sorted(_meant(wish_[0], _known(), things=wish_[1]))
+        _keep("hush", found)
+        lately.forget_about(found, tender=True)
     elif m := _AGAIN.search(text):
         again(" ".join([m.group(1), *_who(m.group(1), _known())]))
 
@@ -211,17 +249,27 @@ def wished(fact: str) -> None:
     """The model has put it in a fact, whatever language they said it in: held from then on like one said in English."""
     if wish(fact):
         from . import lately
-        kin = " ".join(f"my {w}" for w in sorted(_words(fact) & set(_KIN)))
-        found = names_in([fact]) | (_who(kin, _known()) if kin else set())
-        _keep("hush", sorted(found))
-        lately.forget_about(sorted(found), tender=True)
+        found = sorted(_meant(_wished_of(fact), _known()))
+        _keep("hush", found)
+        lately.forget_about(found, tender=True)
 
 
 def no_longer_wished(fact: str) -> None:
     """The person took that fact out."""
     if wish(fact):
-        kin = " ".join(f"my {w}" for w in sorted(_words(fact) & set(_KIN)))
-        again(" ".join([fact, *_who(kin, _known())]))
+        again(" ".join([fact, *_meant(_wished_of(fact), _known())]))
+
+
+_OF_WHAT = (re.compile(r"\b(?:mention(?:ed|s|ing)?|bring(?:ing)? up|(?:talk|hear|speak)(?:ing)? (?:anything )?(?:about|of)|spoken of|be(?:ing)? reminded (?:of|about)|mention of) (?P<a>[^.;,]{2,60})", re.I),
+            re.compile(r"\b(?:wants?|likes?) (?P<a>[^.;,]{2,50}?) (?:to be |being )?(?:never |not |ever )?(?:mentioned|brought up|talked about|discussed|spoken of)\b", re.I),
+            re.compile(r"^(?P<a>[^.;,]{2,50}?) (?:is|are) (?:off[- ]limits|never to be|not to be)\b", re.I))
+
+
+def _wished_of(fact: str) -> str:
+    """ "their father" of "Does not want their father mentioned or brought up", as "my father"."""
+    found = [m.group("a") for r in _OF_WHAT if (m := r.search(fact)) and not re.match(r"(?:or|and|again|any ?more|to|by|in|at)\b", m.group("a"), re.I)]
+    said = re.split(r"\s+(?:or|and|at all|again|any ?more|ever|unless|because|when|in)\b", found[-1] if found else fact)[0]
+    return re.sub(r"\b(?:their|his|her|the user['’]s)\b", "my", said, flags=re.I)
 
 
 def _now() -> int:
@@ -230,10 +278,11 @@ def _now() -> int:
 
 def _keep(kind: str, what: "list[str]") -> None:
     if what:
+        now = _now()                        # one wish, one time: that is how the Memory screen puts it together again
         with db.tx() as c:
             c.executemany("INSERT INTO memory_kept_out (what, kind, at_ms) VALUES (?,?,?) ON CONFLICT(what) DO UPDATE SET at_ms = excluded.at_ms,"
                           " kind = CASE WHEN kind = 'hush' THEN kind ELSE excluded.kind END",
-                          [(w, kind, _now()) for w in what])
+                          [(w, kind, now) for w in what])
 
 
 def chat(conversation_id: str) -> None:
@@ -250,8 +299,9 @@ def copied(conversation_id: str, as_new: str) -> None:
 def names(query: str, facts: "list[str]") -> "list[str]":
     """The names in what somebody asked for: written with a capital there or in a fact, or written of before as of a
     person. A script without capitals can't say so: there a word that a fact has too is one."""
-    asked = _words(query) - _NO_NAME - set(_KIN)
-    named = names_in(facts) | names_in([query], anywhere=True)
+    first = names_in([query], anywhere=True)            # of "Taylor Swift" the first
+    asked = _words(query) - {w.lower() for w in _WORD.findall(query) if w[0].isupper()} - _NO_NAME - set(_KIN) | first
+    named = names_in(facts) | first
     plain = {w for w in asked if w.upper() == w.lower() and any(w in f for f in facts)}
     return sorted(asked & named | plain | {w for w in asked - named - plain if _somebody(w)})
 
@@ -279,14 +329,18 @@ def hides(conversation_id: str, text: str) -> bool:
     return loaded()(conversation_id, text)
 
 
-def loaded() -> "Callable[[str, str], bool]":
-    """hides(), for many lines at once: what was forgotten is looked up here, once."""
+def loaded(said: str = "") -> "Callable[[str, str], bool]":
+    """hides(), for many lines at once: what was forgotten is looked up here, once. `said`: what the person is speaking
+    of. Somebody never to be mentioned is spoken of when they name him; what was forgotten stays so."""
     from . import service
     conn = db.connect()
     rows = conn.execute("SELECT what, kind, at_ms FROM memory_kept_out").fetchall()
     # And a chat held with memory switched off: "nothing of this" was meant, however it was said.
     off = {r[0] for r in conn.execute("SELECT conversation_id FROM conversation_memory_off")}
     chats, names = {r["what"] for r in rows if r["kind"] == "chat"} | off, {r["what"]: r["at_ms"] for r in rows if r["kind"] != "chat"}
+    if said:
+        quiet = silenced(said)
+        names = {n: at for n, at in names.items() if n in quiet or not any(r["what"] == n and r["kind"] == "hush" for r in rows)}
     # A fact taken out on the Memory screen, or one without a name in it: what says the same.
     facts = [f for m in conn.execute("SELECT text FROM memories WHERE deleted_at IS NOT NULL ORDER BY deleted_at DESC LIMIT 300")
              if len(f := service._stems(m["text"], drop_stop=True) - _FORM) >= 2]
@@ -295,8 +349,8 @@ def loaded() -> "Callable[[str, str], bool]":
     def talked_again(conversation_id: str, name: str) -> bool:
         # As a word: "li" is also in "like".
         return any(about(r["text"], {name}) for r in conn.execute(
-            "SELECT m.text FROM messages m JOIN turns t ON t.id = m.turn_id WHERE t.conversation_id = ? AND lower(m.text) LIKE ? AND m.created_at > ? LIMIT 40",
-            (conversation_id, f"%{name}%", names[name] + SAME_BREATH_MS)))
+            "SELECT m.text FROM messages m JOIN turns t ON t.id = m.turn_id WHERE t.conversation_id = ? AND lower(m.text) LIKE ? AND m.created_at > ? LIMIT 200",
+            (conversation_id, "%" if name[0] == "~" else f"%{name[:5]}%", names[name] + SAME_BREATH_MS)))
 
     def hidden(conversation_id: str, text: str) -> bool:
         if conversation_id in chats:

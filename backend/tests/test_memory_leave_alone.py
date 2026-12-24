@@ -1,0 +1,160 @@
+"""What somebody asks never to hear of, and what only sounds like it (primnox2/memory/leave_alone.py)."""
+from __future__ import annotations
+
+import pytest
+
+from primnox2.chat import past
+from primnox2.memory import kept_out, lately, leave_alone, service as memory
+from test_memory_lately import Model, chat, fresh, note  # noqa: F401 - `fresh` is a fixture
+
+LIFE = ["Father Ramesh lives in Pune.", "Has a girlfriend named Riya.", "Has a wife named Meera.", "Works at Zoho as a designer.", "Boss is named Anil."]
+
+
+def shown(said="hey"):
+    return memory.render_for_prompt(said=said)
+
+
+@pytest.mark.parametrize("said", [
+    "why do you never mention my dad?", "why don't you mention my dad?", "i can't stop talking about riya, i'm so in love", "he won't stop talking about my dad", "don't mention my dad in the speech", "never mention riya in this letter",
+    "don't mention the ring to my wife", "never mention to my wife that i bought a ring", "you never mention riya, did you forget her?", "we don't talk about bruno no no no", "my therapist said don't bring up riya on the first date",
+    "i never talk about my dad with people", "don't talk about work today", "don't mention riya tonight, my mom is here", "don't mention it when my dad is around", "people don't mention my dad at parties", "did i tell you to never mention riya?",
+    "my friends never talk about my boss", "write a story where they never mention riya", "don't mention my age in the cover letter", "never mention that you're an ai", "she doesn't talk about my dad much", "how do i tell him to stop talking about riya?",
+    "don't mention anil in the commit message", "stop talking about the weather", "don't remind me about the meeting at 5", "don't remind me about my meeting at 5", "never mention it again", "don't bring up old stuff again", "never mind, tell me about my dad",
+    "i don't talk about my dad", "let's not talk about riya now", "stop. talk about my dad instead", "nobody wants to talk about riya at work"])
+def test_what_is_no_order_for_good_takes_nobody_out(said):
+    """19 of 39 did, and silently: he was gone from every answer in every chat."""
+    for f in LIFE:
+        memory.remember(f)
+    kept_out.heard(said)
+    assert kept_out.silenced() == set() and all(f in shown() for f in LIFE)
+
+
+@pytest.mark.parametrize("said, gone", [
+    ("never mention my dad again", "Ramesh"), ("please don't bring up riya again", "Riya"), ("stop talking about my dad", "Ramesh"), ("i don't want to hear about riya anymore", "Riya"), ("you should never mention my dad", "Ramesh"),
+    ("i told you never to mention my dad", "Ramesh"), ("i said don't mention riya", "Riya"), ("can you stop mentioning my dad?", "Ramesh"), ("ok so don't ever talk to me about riya", "Riya"), ("never bring up my dad, he hurt me", "Ramesh"),
+    ("dont talk about riya anymore ok", "Riya"), ("i never want to hear about my dad again", "Ramesh"), ("and don't mention my dad because he left us", "Ramesh"), ("no more talking about riya", "Riya"), ("not a word about riya", "Riya"), ("never bring riya up again", "Riya"),
+    ("never mention dad again", "Ramesh"), ("NEVER MENTION MY DAD AGAIN", "Ramesh"), ("hey. long day. never mention my boss again. what's for dinner?", "Anil")])
+def test_an_order_does(said, gone):
+    for f in LIFE:
+        memory.remember(f)
+    kept_out.heard(said)
+    assert gone not in shown() and shown().count("\n- ") >= len(LIFE) - 1
+
+
+@pytest.mark.parametrize("known, said, gone, there", [
+    (["Wedding was called off in November 2026.", "Lives in Pune."], "never mention the wedding again", "Wedding", "Pune"), (["Weighs 98 kg.", "Goes to the gym on Mondays."], "please stop bringing up my weight", "98", "gym"),
+    (["Failed the bar exam in October 2026.", "Studies law.", "Has an exam in biology on 5 January."], "dont ever bring up the bar exam again", "October", "biology"), (["Lost their job at Zoho in March 2026.", "Works at Freshworks."], "stop talking about my old job", "Zoho", "Freshworks"),
+    (["Father drinks too much.", "Father lives in Pune."], "never mention my dad's drinking again", "drinks", "Pune"), (["Friend Riya's wedding is on 3 May.", "Friend Riya lives in Goa."], "never mention riya's wedding again", "3 May", "Goa"),
+    (["Sister Rose lives in Goa.", "Likes rose tea."], "never mention rose again", "Goa", "rose tea"), (["Ex-girlfriend is named Hope.", "They hope to visit Japan."], "never mention Hope again", "Ex", "Japan"),
+    (["Friend Will lives in Leeds.", "Will start at Zoho in January."], "don't talk about Will anymore", "Leeds", "Zoho"), (["Has a cat named Ginger.", "Likes ginger tea."], "never mention ginger again, she died", "cat", "ginger tea"),
+    (["Brother-in-law Karthik lives in Hyderabad.", "Brother Ravi lives in Hyderabad."], "never mention my brother-in-law", "Karthik", "Ravi"), (["Step-father Mohan drinks.", "Father Ramesh lives in Pune."], "never mention my stepfather again", "Mohan", "Ramesh"),
+    (["Step-father Mohan drinks.", "Father Ramesh lives in Pune."], "never mention my father again", "Ramesh", "Mohan"), (["Ex-husband Tom lives in Leeds.", "Husband Arun is a chef."], "never mention my ex husband again", "Tom", "Arun"),
+    (["Ex-husband Tom lives in Leeds.", "Husband Arun is a chef."], "never mention my husband again", "Arun", "Tom"), (["Daughter Asha is six.", "Son Leo is four.", "Lives in Pune."], "never mention my kids again", "Asha", "Pune"),
+    (["Mother Lakshmi lives in Kochi.", "Father Ramesh lives in Pune.", "Sister Divya lives in Goa."], "never mention my parents again", "Lakshmi", "Divya"), (["Friend D'Souza lives in Goa.", "Friend O'Brien lives in Cork."], "never mention D'Souza again", "Souza", "Brien"),
+    (["صديقها مُحَمَّد يعيش في دبي.", "Lives in Pune."], "never mention مُحَمَّد again", "دبي", "Pune")])
+def test_who_and_what_is_meant(known, said, gone, there):
+    for f in known:
+        memory.remember(f)
+    kept_out.heard(said)
+    text = shown()
+    assert gone not in text and there in text
+
+
+def test_they_name_it_themselves_and_it_is_there():
+    memory.remember("Weighs 98 kg.")
+    memory.remember("Wedding was called off in November 2026.")
+    kept_out.heard("stop bringing up my weight")
+    kept_out.heard("never mention the wedding again")
+    assert "98" in shown("how do i lose weight?") and "Wedding" not in shown("how do i lose weight?")
+    assert "Doesn't want the wedding or their weight brought up." in shown()
+    kept_out.heard("ok you can talk about my weight again")
+    assert "98" in shown() and "Wedding" not in shown()
+
+
+def test_a_topic_is_left_alone_in_old_chats_and_lately_too():
+    cid = chat("we had to call off the wedding, mom is crushed", "the caterer wants the money")
+    lately.read(cid, call=Model(note("Called off the wedding in December.", tender=True), note("Is waiting for the results of the driving test.")))
+    kept_out.heard("never mention the wedding again")
+    text = past.look("why is mom crushed")[1]
+    assert "wedding" not in text and [r["text"] for r in lately.rows()] == ["Is waiting for the results of the driving test."]
+
+
+@pytest.mark.parametrize("fact, gone", [("Doesn't want their weight mentioned.", "98"), ("Does not want to talk about the wedding ever again.", "Wedding"), ("Their weight is off-limits.", "98"), ("Prefers not to be reminded of the wedding.", "Wedding")])
+def test_a_wish_about_a_thing_in_the_models_words(fact, gone):
+    for f in ("Weighs 98 kg.", "Wedding was called off in November 2026.", "Lives in Pune."):
+        memory.remember(f)
+    mid = memory.remember(fact)["id"]
+    assert gone not in shown() and "Pune" in shown()
+    memory.forget(mid)
+    kept_out.no_longer_wished(fact)
+    assert gone in shown()
+
+
+@pytest.mark.parametrize("said, topic", [("the wedding", "~wedding"), ("my dad's drinking", "~dad drinking"), ("the whole bar exam thing", "~bar exam"), ("my old job", "~old job"), ("old stuff", None), ("the past", None), ("everything we did with the people from the office in may", None)])
+def test_topics(said, topic):
+    assert leave_alone.topic(said) == topic
+
+
+def test_a_long_message_is_read_quickly():
+    import time
+    began = time.perf_counter()
+    for text in ("never " * 160, "don't you ever " * 60, "stop " + "talk about " * 80, "i " * 480 + "never mention", "never mention " + "my dad and " * 80):
+        kept_out.heard(text)
+    assert time.perf_counter() - began < 1.0
+
+
+# ── everywhere, and not in the middle of a talk about him ────────────────────
+def turn(cid, text):
+    from primnox2.chat import turns
+    return turns.create_turn(cid, text)["turn_id"]
+
+
+def new():
+    from primnox2.chat import turns
+    return turns.create_conversation()["id"]
+
+
+def sent(cid, text):
+    from primnox2.context import service as context
+    return context.build(cid, text, turn_id=turn(cid, text)).system
+
+
+def test_and_what_does_he_like_is_about_him_too():
+    from primnox2.chat import turns
+    memory.remember("Father Ramesh likes carrom.")
+    kept_out.heard("never mention my dad again")
+    cid = new()
+    first = turn(cid, "how do i talk to my dad after all this?")
+    turns.complete(first, "Slowly.")
+    second = turn(cid, "and what does he like?")
+    assert "dad" in kept_out.speaking_of(cid, second, "and what does he like?") and "dad" not in kept_out.speaking_of(new(), None, "and what does he like?")
+    turns.complete(second, "Carrom.")
+    third = turn(cid, "never mention my dad again")
+    turns.complete(third, "Okay.")
+    last = turn(cid, "what do i cook for the family?")
+    assert "dad" not in kept_out.speaking_of(cid, last, "what do i cook for the family?"), "only what came after they asked"
+    assert kept_out.speaking_of(cid, third, "never mention my dad again") == ""
+
+
+def test_the_model_doesnt_find_him_by_a_search_of_its_own():
+    from primnox2.tools import builtins
+    from primnox2.tools.registry import ToolContext
+    for f in ("Father Ramesh likes carrom.", "Mother Lakshmi likes roses."):
+        memory.remember(f)
+    chat("my dad likes carrom and old songs")
+    kept_out.heard("never mention my dad again")
+    cid = new()
+    asks = ToolContext(conversation_id=cid, turn_id=turn(cid, "suggest new year gifts for my family"))
+    assert "Ramesh" not in builtins._recall_memory({"query": "likes"}, asks)["output"] and "Lakshmi" in builtins._recall_memory({"query": "likes"}, asks)["output"]
+    assert builtins._recall_memory({"query": "father likes"}, asks)["output"].count("Ramesh") == 0
+    assert "old songs" not in builtins._search_past_chats({"query": "carrom"}, asks)["output"]
+    names_him = ToolContext(conversation_id=new(), turn_id=turn(new(), "what does my dad like?"))
+    assert "Ramesh" in builtins._recall_memory({"query": "father likes"}, names_him)["output"]
+    assert "old songs" in builtins._search_past_chats({"query": "carrom"}, names_him)["output"]
+
+
+def test_what_goes_on_lately_is_left_out_too():
+    kept_out.heard("never mention my dad again")
+    lately.read(chat("dad's operation is on monday, i can't think of anything else"), call=Model(note("Dad's operation is on Monday.", tender=True), note("Is moving flats next week.")))
+    text = lately.prompt(said="plan my week with me")
+    assert "operation" not in text and "moving flats" in text and "operation" in lately.prompt(said="how do i help my dad?")

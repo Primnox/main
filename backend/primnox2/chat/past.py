@@ -200,7 +200,7 @@ def in_this_chat(conversation_id: str, query: str, before: "int | None" = None, 
     return "\n".join(out)
 
 
-def look(query: str, *, scope: "str | None" = None, here: "str | None" = None, today: "date | None" = None, most: int = CHATS) -> "tuple[int, str]":
+def look(query: str, *, scope: "str | None" = None, here: "str | None" = None, today: "date | None" = None, most: int = CHATS, speaking_of: str = "") -> "tuple[int, str]":
     """(how many chats, the words for the model). (0, "") when there is nothing; (-1, "") when nothing was asked for;
     (-2, "") when there is something, and the person asked for it to be left alone (memory/kept_out.py)."""
     from ..memory import kept_out
@@ -213,7 +213,7 @@ def look(query: str, *, scope: "str | None" = None, here: "str | None" = None, t
     if span and terms:                      # "the trip in march" may be one that is talked about all year
         then = {c["id"] for c, _ in chats}
         chats += [(c, None) for c in _chats(terms, scope, here, None) if c["id"] not in then]
-    parts, shown, hides, left_alone = [], 0, kept_out.loaded(), False
+    parts, shown, hides, left_alone = [], 0, kept_out.loaded(speaking_of), False
     for chat, span in chats[:CHATS * 3]:
         if shown >= most:
             break

@@ -666,7 +666,7 @@ def _recall_memory(args: dict, ctx: ToolContext) -> dict:
     the injection is capped — this reaches past the cap for an older fact."""
     from datetime import datetime
 
-    from ..memory import service as memory, when as time_words
+    from ..memory import kept_out, service as memory, when as time_words
 
     # The user's own words in `when` are turned into a date here, not by the model,
     # which got relative phrases wrong (memory/when.py).
@@ -678,6 +678,12 @@ def _recall_memory(args: dict, ctx: ToolContext) -> dict:
                 "output": f"as_of {as_of!r} is not a date. Use YYYY-MM or YYYY-MM-DD."}
     hits = memory.search(args.get("query") or "", limit=int(args.get("limit") or 10),
                          as_of=as_of)
+    if hits and (quiet := kept_out.silenced(_speaking_of(ctx) or (args.get("query") or "" if not ctx.turn_id else ""))):
+        # The prompt left him out, and "gifts for the family" found him here.
+        left = [h for h in hits if memory._is_safety_fact(h["text"]) or not kept_out.about(h["text"], quiet)]
+        if not left:
+            return _LEFT_ALONE
+        hits = left
     if not hits:
         # "Who is Divya?", an hour after "my sister Divya is getting married": nothing was in memory, and the model
         # said so without a look at the chat that has it (2026-12-23). So the look comes with the answer.
@@ -1184,6 +1190,14 @@ def _no_past_chats(ctx: ToolContext) -> "dict | None":
     return None
 
 
+def _speaking_of(ctx: ToolContext) -> str:
+    """What the person speaks of, in their words and not in the model's: who is never to be mentioned may be looked up
+    when they name him, not for "suggest gifts for the family"."""
+    from ..chat.turns import _user_text_of
+    from ..memory import kept_out
+    return kept_out.speaking_of(ctx.conversation_id, ctx.turn_id, _user_text_of(ctx.turn_id)) if ctx.turn_id else ""
+
+
 def _past_chats(query: str, ctx: ToolContext, **kw) -> "tuple[int, str]":
     """Inside a project, only that project's chats; outside one, only plain chats. And first the part of this very
     chat that no longer fits: moved to a small model, it was looked for in memory, in other chats and in files, and
@@ -1193,7 +1207,7 @@ def _past_chats(query: str, ctx: ToolContext, **kw) -> "tuple[int, str]":
     before = first_sent(ctx.conversation_id)
     mine = past.in_this_chat(ctx.conversation_id, query, before) if before is not None else ""
     n, said = (0, "") if _no_past_chats(ctx) is not None else past.look(
-        query, scope=turns.folder_of(ctx.conversation_id), here=ctx.conversation_id, **kw)
+        query, scope=turns.folder_of(ctx.conversation_id), here=ctx.conversation_id, speaking_of=_speaking_of(ctx), **kw)
     if not mine:
         return n, said
     return 1 + max(0, n), _SAID_HERE + mine + (f"\n\n{said}" if n > 0 else "")

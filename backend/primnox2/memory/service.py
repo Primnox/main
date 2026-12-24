@@ -1267,7 +1267,7 @@ def brought_up(said_to_it: str, reply: str) -> None:
 
 
 def render_for_prompt(limit: int = 200, *, session_facts: list[dict] | None = None,
-                      turn_id: str | None = None, said: str = "") -> str:
+                      turn_id: str | None = None, said: str = "", speaking_of: str = "") -> str:
     """The block the context service injects. Empty string when there is none,
     so a user with no memories pays nothing for the feature.
 
@@ -1316,7 +1316,7 @@ def render_for_prompt(limit: int = 200, *, session_facts: list[dict] | None = No
     # "Never bring up Kiran again" holds for what lasts too, whatever a model makes of a line that says so: what it
     # isn't shown it can't say. Not when they speak of him themselves, and never for what keeps somebody safe.
     rule = ""
-    if quiet := kept_out.silenced(said):
+    if quiet := kept_out.silenced(speaking_of or said):
         rows = [r for r in rows if _is_safety_fact(r["text"]) or not kept_out.about(r["text"], quiet)]
         rule = kept_out.rule(quiet)
     if said and mentions.small_talk(said):

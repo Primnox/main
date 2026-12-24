@@ -74,7 +74,7 @@ _MANY = "daughter|son|child|kid|baby|brother|sister|sibling|twin|friend|cousin|u
         "student|client|patient|mentor|teacher|doctor|therapist|dentist|tutor|coach|dog|cat|puppy|kitten|pet|parrot|bird|rabbit|hamster|horse|fish|turtle|tortoise|snake|goat|cow|cofounder|co-founder"
 _ONE = "wife|husband|girlfriend|boyfriend|partner|spouse|fianc[eé]e?|boss|manager|supervisor|landlord|landlady|mother|father|mom|mum|dad|best friend|principal"
 _SAME = {"kid": "child", "baby": "child", "mom": "mother", "mum": "mother", "dad": "father", "grandma": "grandmother", "grandpa": "grandfather", "puppy": "dog", "kitten": "cat", "neighbor": "neighbour", "manager": "boss", "supervisor": "boss", "co-worker": "colleague", "coworker": "colleague"}
-_NAME = rf"[A-Z]{_LETTER}+(?:[ -][A-Z]{_LETTER}+)*"
+_NAME = rf"(?:[A-Z]['’])?[A-Z]{_LETTER}+(?:[ -](?:[A-Z]['’])?[A-Z]{_LETTER}+)*"        # O'Brien, Jean-Luc, Kiran Rao
 _SOMEBODY = re.compile(rf"\b(?P<ex>(?i:ex|former|late|previous|step|half|old)[- ])?(?P<who>(?i:{_ONE}|{_MANY}))s?(?:['’]s name)?,?\s+(?i:(?:is|are|was)\s+)?(?i:(?:named|called)\s+)?(?P<name>{_NAME})(?!['’]s (?:{_ONE}|{_MANY}))")
 _GIVEN = re.compile(rf"\b(?i:named|called|nicknamed)\s+(?P<name>{_NAME})")
 
