@@ -93,6 +93,13 @@ install folders, `C:\` paths or `bubblewrap`. Anything else failing is real.
 - **What is off stays off, what is local stays local**: a chat with memory off is never found or read, also as a copy, moved, or left
   over from a project; a chat held with a model on this PC is not read by a hosted one later (`oneshot.stays_here`). "Never mention X"
   takes an order for good (`memory/leave_alone.py`) and is listed on the Memory screen.
+- **Whose words** (`chat/guest.py`, `memory/whose_words.py`, `memory/at_work.py`): who says that they aren't the owner is a guest, from
+  whom nothing is learned and to whom nothing remembered is shown. What stands only in a file, on a page or in a tool's result is kept
+  only when the person asks or says that it is theirs. A Code session goes out unscrubbed, so its prompt gets what bears on the work,
+  never the life around it.
+- **Over, renamed, forgotten**: a thing ends only by name (`cognition/over.py`), and a wish ends nothing. Somebody with a new name is one
+  person (`memory/renamed.py`). "Forget X" takes all of it and nothing else (`memory/forgetting.py`), and after 30 days no word of it
+  is left anywhere in the database (`memory/erasing.py`): a new table or log that copies a memory's text has to be cleared there too.
 - **A person's message goes first** on a local model: background work passes `background=True` and gives way (`models/oneshot.py`).
 - **A chat's own words** (`chat/told.py`): whoever reads a chat (the prompt, `context/compaction.py`, memory, search) reads the
   answers given on question cards and the notes sent meanwhile too, through `told.TEXT` or `told.in_chat`, never bare `messages.text`.
