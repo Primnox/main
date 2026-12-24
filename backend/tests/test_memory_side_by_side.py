@@ -112,6 +112,7 @@ Is afraid of dogs. | Is afraid of heights.
 Is good at maths. | Is good at drawing.
 Is allergic to peanuts. | Is allergic to cats.
 Doesn't eat pork. | Doesn't eat beef.
+Is vegetarian. | Doesn't eat pork.
 Doesn't eat meat on Tuesdays. | Doesn't eat onions on Saturdays.
 Doesn't like crowds. | Doesn't like phone calls.
 Lives in Goa. | Doesn't like Goa.
