@@ -219,6 +219,45 @@ def test_profiles_round_trip_over_http(client):
     assert client.delete("/models/Temp").status_code == 404
 
 
+def _slow_list(monkeypatch, meanwhile):
+    """The provider takes its time over its model list, and the person goes on in Settings."""
+    monkeypatch.setattr(models, "_fetch", lambda *a, **k: (meanwhile(), {"data": [{"id": "a-model"}, {"id": "b-model"}]})[1])
+
+
+def test_a_provider_removed_while_its_models_are_listed_stays_removed(client, monkeypatch):
+    client.post("/models", json={"name": "Slow", "base_url": "https://slow.test", "api_type": "openai", "model": "a-model"})
+    _slow_list(monkeypatch, lambda: models.delete("Slow"))
+    models.discover("Slow")
+    assert "Slow" not in [p["name"] for p in models.profiles()]
+
+
+def test_what_was_changed_meanwhile_stays_changed(client, monkeypatch):
+    client.post("/models", json={"name": "Slow", "base_url": "https://slow.test", "api_type": "openai", "model": "a-model"})
+    _slow_list(monkeypatch, lambda: (models.save({"name": "Other", "base_url": "https://other.test", "model": "x"}), models.use_model("Slow", "b-model")))
+    models.discover("Slow")
+    rows = {p["name"]: p for p in models.profiles()}
+    assert rows["Slow"]["model"] == "b-model" and rows["Slow"]["models"] == ["a-model", "b-model"] and "Other" in rows
+    _slow_list(monkeypatch, lambda: models.save({"name": "Slow", "base_url": "https://moved.test", "model": "c-model"}))
+    models.discover("Slow")
+    now = {p["name"]: p for p in models.profiles()}["Slow"]
+    assert now["base_url"] == "https://moved.test" and now["model"] == "c-model", "the list was the old address's"
+    models.delete("Slow")
+    models.delete("Other")
+
+
+def test_two_who_write_at_once_lose_nobody(client):
+    import threading
+    names = [f"P{n}" for n in range(12)]
+    threads = [threading.Thread(target=models.save, args=({"name": n, "base_url": f"https://{n.lower()}.test", "model": "m"},)) for n in names]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    assert set(names) <= {p["name"] for p in models.profiles()}
+    for n in names:
+        models.delete(n)
+
+
 def test_activating_an_unknown_profile_is_404(client):
     assert client.post("/models/nope/activate").status_code == 404
 

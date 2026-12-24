@@ -678,7 +678,7 @@ def _recall_memory(args: dict, ctx: ToolContext) -> dict:
                 "output": f"as_of {as_of!r} is not a date. Use YYYY-MM or YYYY-MM-DD."}
     hits = memory.search(args.get("query") or "", limit=int(args.get("limit") or 10),
                          as_of=as_of)
-    if hits and (quiet := kept_out.silenced(_speaking_of(ctx) or (args.get("query") or "" if not ctx.turn_id else ""))):
+    if hits and (quiet := kept_out.silenced(_speaking_of(ctx) or ("" if ctx is not None and ctx.turn_id else args.get("query") or ""))):
         # The prompt left him out, and "gifts for the family" found him here.
         left = [h for h in hits if memory._is_safety_fact(h["text"]) or not kept_out.about(h["text"], quiet)]
         if not left:
@@ -1197,7 +1197,7 @@ def _speaking_of(ctx: ToolContext) -> str:
     when they name him, not for "suggest gifts for the family"."""
     from ..chat.turns import _user_text_of
     from ..memory import kept_out
-    return kept_out.speaking_of(ctx.conversation_id, ctx.turn_id, _user_text_of(ctx.turn_id)) if ctx.turn_id else ""
+    return kept_out.speaking_of(ctx.conversation_id, ctx.turn_id, _user_text_of(ctx.turn_id)) if ctx is not None and ctx.turn_id else ""
 
 
 def _past_chats(query: str, ctx: ToolContext, **kw) -> "tuple[int, str]":

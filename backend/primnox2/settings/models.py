@@ -23,11 +23,13 @@ to".
 """
 from __future__ import annotations
 
+import functools
 import json
 import os
 import re
 import shutil
 import subprocess
+import threading
 import time
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -265,6 +267,18 @@ def _read(key: str, default):
         return json.loads(row["value"])
     except Exception:
         return default
+
+
+# The profiles are one list, read and written whole. Of twelve saved at the same moment two were left.
+_one_at_a_time = threading.RLock()
+
+
+def _alone(change):
+    @functools.wraps(change)
+    def one(*args, **kwargs):
+        with _one_at_a_time:
+            return change(*args, **kwargs)
+    return one
 
 
 def _write(key: str, value) -> None:
@@ -896,14 +910,22 @@ def discover(name: str) -> list[str]:
                 break
 
     if found:
-        profile["models"] = sorted(set(found))
-        if profile.get("model") not in profile["models"]:
-            profile["model"] = profile["models"][0]
-        rows = [p for p in profiles() if p["name"] != name] + [profile]
-        _write(PROFILES_KEY, rows)
+        # The list took a while, and the person may have gone on: removed meanwhile, the provider came back with it, and
+        # an address or a model chosen meanwhile was undone (2026-12-24). So only the list is written, to what is there now.
+        with _one_at_a_time:
+            rows = profiles()
+            now = next((p for p in rows if p["name"] == name), None)
+            if now is None or now["base_url"] != profile["base_url"]:
+                return sorted(set(found)) if now is None else now.get("models", [])
+            now["models"] = sorted(set(found))
+            if now.get("model") not in now["models"]:
+                now["model"] = now["models"][0]
+            _write(PROFILES_KEY, rows)
+            return now["models"]
     return profile.get("models", [])
 
 
+@_alone
 def use_model(name: str, model: str) -> dict:
     """Switch model within a provider, without re-entering anything.
 
@@ -923,6 +945,7 @@ def use_model(name: str, model: str) -> dict:
     return profile
 
 
+@_alone
 def save(profile: dict) -> dict:
     """Create or update a profile by name. Returns the stored record.
 
@@ -975,6 +998,7 @@ def save(profile: dict) -> dict:
     return record
 
 
+@_alone
 def delete(name: str) -> bool:
     rows = profiles()
     remaining = [p for p in rows if p["name"] != name]
