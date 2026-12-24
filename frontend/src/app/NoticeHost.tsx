@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Button, Caption1, makeStyles, tokens } from '@fluentui/react-components';
+import { Button, Caption1, makeStyles, mergeClasses, tokens } from '@fluentui/react-components';
 import { PnxDismiss16 } from '@primnox/ui';
 import { NOTICE } from '../lib/notice';
 
@@ -40,7 +40,7 @@ export function NoticeHost() {
   }, [text]);
   if (!text) return null;
   return (
-    <div className={styles.host} role="alert">
+    <div className={mergeClasses('pnx-said', styles.host)} role="alert">
       <Caption1>{text}</Caption1>
       <Button appearance="subtle" size="small" icon={<PnxDismiss16 />} aria-label="Dismiss" onClick={() => setText(null)} />
     </div>

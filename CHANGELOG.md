@@ -46,7 +46,8 @@
   window, and the row didn't scroll. It does, in every style, and so do Memory's tabs.
 - **Tiles that went blank.** A tile that went out of sight and came back quickly could stay empty, and all of them were lost
   when the graphics driver restarted. They draw themselves again, or are flat with their words.
-- **Smaller things with it.** Styles pressed quickly end on the last one, and another open window follows. A printed chat has
+- **Smaller things with it.** In Poured and Liquid the chosen tab in the Library slides across as one pill, and in Liquid
+  main buttons have light on them. A notice no longer lies over Undo. Styles pressed quickly end on the last one, and another open window follows. A printed chat has
   its cards as dark words in a box. In Poured and Liquid a command that could delete something is shown whole, and Run is
   no bolder than the other buttons.
 - **A card is its words wherever a tile can't go.** A saved chat, Copy as Markdown, a search result, a Word document and

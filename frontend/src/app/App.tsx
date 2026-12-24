@@ -16,7 +16,7 @@ import {
   tokens,
   useModalAttributes,
 } from '@fluentui/react-components';
-import { ConversationSkeleton, FluentRail, FluentTitleBar, GooSpinner, PnxDismiss, PnxPanelLeft20, PnxRefresh, type RailView } from '@primnox/ui';
+import { ConversationSkeleton, FluentRail, FluentTitleBar, GooSpinner, LiquidSelection, PnxDismiss, PnxPanelLeft20, PnxRefresh, type RailView } from '@primnox/ui';
 import { useChat } from './data/useChat';
 import { useLivePins } from './data/pinnedArtifacts';
 import { PinnedArtifacts } from './PinnedArtifacts';
@@ -28,6 +28,7 @@ import { RemoteBar } from '../web/remote/RemoteBar';
 import { ControlPanel } from './ControlPanel';
 import { useControlMode, useMissedNotes, useShellRegistration } from './useControlMode';
 import { GlobalSearch } from './GlobalSearch';
+import { useAppStyle } from './appStyle';
 import { RecentsPanel } from './RecentsPanel';
 import { CodeRailSlot } from './CodeRailSlot';
 import { EmptyState } from './PageChrome';
@@ -94,17 +95,19 @@ export function LibraryTabs({ active, onSelect }: { active: RailView; onSelect: 
   const row = useRef<HTMLDivElement>(null);
   // In a narrow window the one that is open may be off the side: opened from Search or the desk, it was.
   useEffect(() => { row.current?.querySelector('[aria-selected="true"]')?.scrollIntoView?.({ block: 'nearest', inline: 'center' }); }, [active]);
+  const dressed = useAppStyle() !== 'flat';
   if (LIBRARY_TABS.length < 2) return null;
   return (
     <TabList
       ref={row}
-      className="pnx-fade-x"
+      className={dressed ? 'pnx-fade-x pnx-library-tabs' : 'pnx-fade-x'}
       selectedValue={active}
       onTabSelect={(_, d) => onSelect(d.value as RailView)}
       // Seven don't fit a phone or a narrow window, and the last three could not be got to.
       style={{ padding: '10px 28px 0', flex: 'none', overflowX: 'auto', scrollbarWidth: 'none' }}
       aria-label="Library"
     >
+      {dressed && <LiquidSelection selector={'[aria-selected="true"]'} watch={active} keep="library" />}
       {LIBRARY_TABS.map((x) => (
         <Tab key={x.view} value={x.view}>
           {x.label}

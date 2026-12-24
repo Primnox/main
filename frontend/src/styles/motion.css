@@ -692,6 +692,9 @@ html[data-pnx-shortcut] :is(.fui-MenuPopover, .fui-PopoverSurface, .fui-Listbox)
 
 /* "Chat archived. Undo" rises from the foot of the window. */
 .pnx-undo { animation: pnx-undo-in 260ms var(--pnx-ease-out) both; }
+/* Both say their piece at the foot of the window, and what was said lay over the button that takes it back. On a phone
+   Undo is at the top. */
+@media (min-width: 641px) { :root:has(.pnx-undo) .pnx-said.pnx-said { bottom: 84px; } }
 @keyframes pnx-undo-in { from { opacity: 0; translate: 0 16px; } }
 @media (prefers-reduced-motion: reduce) {
   .pnx-undo { animation: none; }

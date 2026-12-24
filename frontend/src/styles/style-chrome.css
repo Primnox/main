@@ -39,3 +39,18 @@ html[data-pnx-style] :is(.pnx-find-body > span:not(.fui-Text), .pnx-find-meta, .
   html[data-pnx-style] .pnx-find .pnx-liquid { display: none; }
   html[data-pnx-style] .pnx-find-row[aria-selected='true'] { outline: 2px solid Highlight; outline-offset: -2px; }
 }
+
+/* ── Library's row of tabs, and the button you came for ─────────────────────
+   One pill for the row, pulled across from tab to tab as a drop is (LiquidSelection). */
+html[data-pnx-style] .pnx-library-tabs { position: relative; }
+html[data-pnx-style] .pnx-library-tabs .fui-Tab { position: relative; z-index: 1; }
+@media (forced-colors: none) {
+  html[data-pnx-style] .fui-FluentProvider .pnx-library-tabs .fui-Tab[aria-selected='true'] { background: none !important; }
+  html[data-pnx-style] .pnx-library-tabs .pnx-liquid { border-radius: 99px; background: var(--colorNeutralForeground1); box-shadow: none; transition: left 0.42s var(--pnx-ease-spring), width 0.42s var(--pnx-ease-spring), opacity 0.2s; }
+  html[data-pnx-style] .pnx-library-tabs .pnx-liquid[data-phase='stretch'] { transition: left 0.18s ease-out, width 0.18s ease-out, opacity 0.2s; }
+  /* Light along the top and shade under it, as on a tile. Fluent's focus ring is an outline and stays. */
+  html[data-pnx-style='liquid'] :is(.pnx-library-tabs .pnx-liquid, .fui-FluentProvider .pnx-primary:not(:disabled, [aria-disabled='true'])) { box-shadow: inset 0 1.5px 1px rgb(255 255 255 / 0.7), inset 0 -7px 9px -5px rgb(12 12 20 / 0.42), 0 5px 14px -7px rgb(0 0 0 / 0.55); }
+  html[data-pnx-style='liquid'][data-pnx-mode='light'] :is(.pnx-library-tabs .pnx-liquid, .fui-FluentProvider .pnx-primary:not(:disabled, [aria-disabled='true'])) { box-shadow: inset 0 1.5px 1px rgb(255 255 255 / 0.5), inset 0 -7px 9px -5px rgb(255 255 255 / 0.16), 0 5px 14px -7px rgb(12 12 20 / 0.5); }
+}
+@media (forced-colors: active) { html[data-pnx-style] .pnx-library-tabs .pnx-liquid { display: none; } }
+html[data-pnx-motion='reduced'] .pnx-library-tabs .pnx-liquid { transition: none !important; }

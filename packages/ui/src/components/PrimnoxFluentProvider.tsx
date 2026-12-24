@@ -41,6 +41,14 @@ function publishPaletteVars(name: PaletteName, mode: 'light' | 'dark') {
   root.dataset.pnxPalette = name;
 }
 
+/* Which buttons are the one you came for, said on the button itself. Fluent only says it in the names it makes up
+ * for its styles, and in Poured and Liquid that button is a drop (frontend/src/styles/style-chrome.css). */
+const sayMain = (state: unknown) => {
+  const { appearance, root } = state as { appearance?: string; root: { className?: string } };
+  if (appearance === 'primary') root.className = `${root.className ?? ''} pnx-primary`;
+};
+const HOOKS = { useButtonStyles_unstable: sayMain, useMenuButtonStyles_unstable: sayMain, useToggleButtonStyles_unstable: sayMain, useCompoundButtonStyles_unstable: sayMain };
+
 export function PrimnoxFluentProvider({
   mode: defaultMode = 'dark',
   children,
@@ -71,7 +79,7 @@ export function PrimnoxFluentProvider({
               nothing unless this provider is mounted — without it every error and
               warning in the app is silent to a screen reader. */}
           <AriaLiveAnnouncer>
-            <FluentProvider theme={primnoxTheme(palette, effectiveMode, backdrop, step)}>{children}</FluentProvider>
+            <FluentProvider theme={primnoxTheme(palette, effectiveMode, backdrop, step)} customStyleHooks_unstable={HOOKS}>{children}</FluentProvider>
           </AriaLiveAnnouncer>
         </BackdropContext.Provider>
       </PaletteContext.Provider>

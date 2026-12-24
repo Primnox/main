@@ -50,3 +50,16 @@ it('a file has the colour of the paper its icon is drawn on', () => {
     expect(readFileSync(resolve(process.cwd(), `public/filetypes/${key}.svg`), 'utf8')).toContain(colour);
   }
 });
+
+it('has one pill for Library’s tabs, which comes across from the one before', async () => {
+  const { LibraryTabs } = await import('../src/app/App');
+  const { act: now } = await import('@testing-library/react');
+  now(() => showStyle('liquid'));
+  const pill = () => screen.getByRole('tablist', { name: 'Library' }).querySelectorAll('.pnx-liquid');
+  const { unmount } = render(<PrimnoxFluentProvider><LibraryTabs active={'notes' as never} onSelect={() => undefined} /></PrimnoxFluentProvider>);
+  expect(pill()).toHaveLength(1);
+  unmount();
+  now(() => showStyle('flat'));
+  render(<PrimnoxFluentProvider><LibraryTabs active={'notes' as never} onSelect={() => undefined} /></PrimnoxFluentProvider>);
+  expect(pill()).toHaveLength(0);
+});
