@@ -4,7 +4,7 @@ A 4B model read these for real on 2026-12-24. It ended the person's dog with the
 the example in our own instructions, and took an excuse for a death. Asked to look at it again, it said that all was right."""
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, timedelta
 
 import pytest
 
@@ -142,7 +142,7 @@ def test_a_cat_that_was_put_down(small):
 
 
 @pytest.mark.parametrize("said, wrote, kept", [("watched up last night. ellie dies in the first ten minutes, i sobbed", "Ellie died in the first ten minutes.", False), ("i was watching a movie when they called. grandpa died", "Grandfather died on 24 December.", True),
-                                               ("kiran died last night. we were watching the match", "Kiran died last night.", True), ("chapter 9 of the novel and tom is dead, i'm not ok", "Tom died.", False)])
+                                               ("kiran died this week. we were watching the match", "Kiran died this week.", True), ("chapter 9 of the novel and tom is dead, i'm not ok", "Tom died.", False)])
 def test_who_dies_in_a_film(said, wrote, kept):
     memory.remember("Has a friend named Kiran.")
     lately.read(chat(said), call=Model(note(wrote, tender=True)))
@@ -161,10 +161,11 @@ def test_a_daughter_put_to_sleep_is_asleep(small, said):
     ("Exam tomorrow at 9, so nervous", "2026-12-24", "exam tomorrow at 9, so nervous", 15, "Exam on 25 December at 9, so nervous", "2026-12-25"), ("Exam tomorrow at 9.", "2026-12-25", "exam tomorrow at 9 and i can't sleep", 1, "Exam on 24 December at 9.", "2026-12-24"),
     ("results come out the day after tomorrow, i'm dying", "2027-01-02", "results come out the day after tomorrow, i'm dying", 12, "results come out on 26 December", "2026-12-26"), ("Exam at 9.", "2026-12-24", "exam at 9 tomorrow!!", 12, "Exam at 9.", "2026-12-25"),
     ("Rent contract ends at the end of the month.", "2026-12-24", "rent contract ends at the end of the month", 12, "Rent contract ends at the end of the month.", "2026-12-31"), ("Today would have been ten years since their dad died.", None, "today would have been ten years since my dad died", 12, "24 December would have been ten years since their dad died.", "2026-12-24"), ("Flight in three days.", None, "flight in three days", 12, "Flight on 27 December.", "2026-12-27"),
-    ("Flying to Dubai on 2 January 2027.", "2027-01-02", "we fly to dubai on the 2nd, packing tomorrow", 12, "Flying to Dubai on 2 January 2027.", "2027-01-02"), ("Had a huge fight with Kiran. I slept on the sofa and i'm angry.", None, "huge fight, i slept on the sofa", 12, "Had a huge fight with Kiran. Slept on the sofa and is angry.", None)])
+    ("Flying to Dubai on 2 January 2027.", "2027-01-02", "we fly to dubai on the 2nd, packing tomorrow", 12, "Flying to Dubai on 2 January 2027.", "2027-01-02"), ("Had a huge fight with Kiran. I slept on the sofa and i'm angry.", None, "huge fight, i slept on the sofa", 12, "Had a huge fight with Kiran. Slept on the sofa and is angry.", None), ("Meera and I talked till 3am and we're good again.", None, "meera and i talked till 3am and we're good again", 12, "They and Meera talked till 3am and they're good again.", None),
+    ("Riya left last night.", None, "riya left last night", 12, "Riya left on 23 December.", "2026-12-23")])
 def test_a_day_is_worked_out_and_nobody_says_i(wrote, when, said, hour, left, day):
     line = {"text": wrote, "when": when}
-    grounded.as_they_said(line, "text", [{"role": "user", "text": said}], set(), date(2026, 12, 24), hour=hour)
+    grounded.as_they_said(line, "text", [{"role": "user", "text": said}], set(grounded.WORDS.findall(said.lower())), date(2026, 12, 24), hour=hour)
     assert (line["text"], line["when"]) == (left, day)
 
 
@@ -193,6 +194,32 @@ def test_a_joke_ends_nothing_and_a_question_is_no_note(small):
     said = "riya texted me 'i'm leaving you' and then 'for work, back at 6'. she's hilarious"
     lately.read(chat(said, "my mom wants to know if she can take ibuprofen with her blood thinner"), call=Model(note("Mother's name is Lakshmi. Can she take ibuprofen with her blood thinner?"), changed=[{"facts": ["m1", "m2"], "said": "riya texted me 'i'm leaving you'", "now": "Riya left."}]))
     assert sorted(facts()) == ["Has a girlfriend named Riya.", "Mother's name is Lakshmi."] and lines() == []
+
+
+def test_a_second_dog_is_a_second_dog():
+    memory.remember("Has a dog named Bruno.")
+    said = "we got a second dog!! she's called laddu"
+    lately.read(chat(said), call=Reads("Bruno", said, "Has a dog named Laddu."))
+    assert sorted(facts()) == ["Has a dog named Bruno.", "Has a dog named Laddu."]
+
+
+@pytest.mark.parametrize("said, now", [("my neighbour got a second dog, laddu", "Has a dog named Laddu."), ("in the game i have a dog called laddu", "Has a dog named Laddu."), ("bruno is so big now", "Has a dog named Rex.")])
+def test_but_nobody_elses_and_no_invented_one(said, now):
+    memory.remember("Has a dog named Bruno.")
+    lately.read(chat(said), call=Reads("Bruno", said, now))
+    assert facts() == ["Has a dog named Bruno."]
+
+
+def test_dead_after_a_party(small):
+    lately.read(chat("never drinking again, i'm dead"), call=Model(note("Dead. Never drinking again.")))
+    assert lines() in ([], ["Never drinking again."])
+
+
+def test_yesterday_in_what_lasts_is_a_day():
+    memory.remember("Has a girlfriend named Lena.")
+    said = "lena hat gestern schluss gemacht. ich kann nicht schlafen"
+    lately.read(chat(said), call=Reads("Lena", said, "Lena ended the relationship yesterday."))
+    assert "yesterday" not in facts()[0] and str((date.today() - timedelta(days=1)).day) in facts()[0]
 
 
 @pytest.mark.parametrize("said, own", [("priya: 'i quit my job today'. me: 'WHAT'. what do i even say to her?", "me: 'WHAT'. what do i even say to her?"), ("[10:21] Priya: my dad is in hospital, he had a stroke\n[10:22] Me: oh no\nwhat do i write back?", "[10:22] Me: oh no what do i write back?"),

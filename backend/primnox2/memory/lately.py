@@ -457,9 +457,11 @@ def _change(changes: "list[dict]", said: "list[dict]", conversation_id: str, kno
     for change in changes:
         quote = grounded.their_words(change, said)
         old = [m for m in change["facts"][:8] if quote and grounded.ends_it(m["text"], change["now"], quote)]
-        if not old or grounded.in_jest(quote, said) and oneshot_is_local() and quote != change["now"]:
+        if not old and quote and grounded.somebody_new(change["now"], said):
+            old = []                                # beside the ones that are known, not in the place of one
+        elif not old or grounded.in_jest(quote, said) and oneshot_is_local() and quote != change["now"]:
             continue
-        if _same_words(change["now"], old) or grounded.nobody_said_so(change["now"], said):
+        if old and _same_words(change["now"], old) or grounded.nobody_said_so(change["now"], said):
             # It gave a fact back, or made of "she said yes!!!" that they broke up. What happened is plain enough.
             change["now"] = grounded.what_is_so_now(old, quote, day) or change["now"]
             old += grounded.what_hangs_on_it(old, quote, [m for m in service.live(limit=5_000) if not m.get("superseded_by") and not service._is_safety_fact(m["text"])])

@@ -46,6 +46,7 @@ _PUT_DOWN = re.compile(r"\bput (?:him|her|it|them|[^\W\d_]+) (?:down|to sleep)\b
 _ANIMAL = re.compile(r"\b(?:dogs?|cats?|pupp(?:y|ies)|kittens?|pets?|parrot|birds?|rabbits?|hamsters?|horses?|vet)\b", re.I)
 
 
+_DEAD_MYSELF = re.compile(r"\bi['’]?(?:m| am) (?:so |literally |actually |basically |half )*(?:dead|dying)\b", re.I)          # after a party
 _A_STORY = re.compile(r"\b(?:watch(?:ed|ing)|movies?|films?|episodes?|seasons?|series|netflix|cinema|theatre|books?|novels?|chapters?|games?|anime|manga|characters?|pixar|marvel)\b", re.I)
 
 
@@ -58,6 +59,7 @@ def dead_wrong(text: str, said: "list[dict]", known: "list[str]" = ()) -> bool:
     if _A_STORY.search(mine) and not _ANIMAL.search(text) and not re.search(rf"\b(?:{_THEIRS}|colleague|boss|teacher|neighbou?r)s?\b", text, re.I) \
             and kept_out.names_in([text], anywhere=True).isdisjoint(kept_out.names_in(list(known))):
         return True                                 # "Ellie died in the first ten minutes": of a film
+    mine = _DEAD_MYSELF.sub(" ", mine)
     if _DEATH_SAID.search(mine) or _PUT_DOWN.search(mine) and any(_ANIMAL.search(t) for t in (text, mine, *known)):
         return False
     if _ONLY_GONE.search(mine) and _DEATH_HINTED.search(mine):
@@ -230,6 +232,14 @@ _UNREAL = re.compile(r"\b(?:games?|gta|sims|novel|story|stories|movie|film|serie
 
 
 _A_JOKE = re.compile(r"\b(?:hilarious|funny|lol|lmao|rofl|ha(?:ha)+h?|he(?:he)+|jk|jokes?|joking|kidding|prank\w*)\b|[\U0001F602\U0001F923\U0001F61C\U0001F606]", re.I)
+
+
+def somebody_new(now: str, said: "list[dict]") -> bool:
+    """ "We got a second dog!! she's called laddu": it takes nobody's place, and is worth keeping by itself."""
+    who = side_by_side.somebody(now)
+    mine = " ".join(own_words(r["text"]) for r in said if r["role"] == "user").lower()
+    return who is not None and side_by_side._introduces(now) and who[1].split()[0] in WORDS.findall(mine) and _UNREAL.search(mine) is None and _A_JOKE.search(mine) is None \
+        and re.search(r"\b(?:he|she|(?:my|his|her|their|the) \w+)(?: has| have| just| finally| now)* (?:got|gets|has|have|adopted|bought|found)\b", mine) is None
 
 
 def in_jest(quote: str, said: "list[dict]") -> bool:
@@ -449,7 +459,7 @@ def the_day_they_said(note: dict, key: str, said: "list[dict]", known: str = "")
 
 
 _FEW = {"a": 1, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7}
-_A_REL = re.compile(r"\b(?:the )?(?P<two>day after tomorrow)\b|\b(?P<one>tomorrow|tmrw|tmr|tmw)\b|\b(?P<now>tonight|today|this evening|this afternoon)\b|\b(?:at |by )?(?:the )?(?P<end>end of (?:the|this) month)\b|\bin (?P<n>\d{1,2}|two|three|four|five|six|seven) days\b|\bin (?P<w>a|one|two|three) weeks?\b", re.I)
+_A_REL = re.compile(r"\b(?:the )?(?P<two>day after tomorrow)\b|\b(?P<one>tomorrow|tmrw|tmr|tmw)\b|\b(?P<now>tonight|today|this (?:morning|evening|afternoon))\b|\b(?P<past>yesterday|last night)\b|\b(?:at |by )?(?:the )?(?P<end>end of (?:the|this) month)\b|\bin (?P<n>\d{1,2}|two|three|four|five|six|seven) days\b|\bin (?P<w>a|one|two|three) weeks?\b", re.I)
 
 
 def _meant_day(m: "re.Match[str]", day: date, hour: int) -> date:
@@ -459,42 +469,48 @@ def _meant_day(m: "re.Match[str]", day: date, hour: int) -> date:
         return day if hour < 5 else day + timedelta(days=1)          # at half past one "tomorrow" has begun
     if m["now"]:
         return day
+    if m["past"]:
+        return day - timedelta(days=1)
     if m["end"]:
         return (day.replace(day=28) + timedelta(days=4)).replace(day=1) - timedelta(days=1)
     n = m["n"] or m["w"]
     return day + timedelta(days=(int(n) if n.isdigit() else _FEW[n.lower()]) * (7 if m["w"] else 1))
 
 
-def the_day_it_means(note: dict, said: "list[dict]", day: date, hour: int) -> None:
+def the_day_it_means(note: dict, said: "list[dict]", day: date, hour: int, key: str = "text") -> None:
     """ "Exam tomorrow at 9", with the date of today: a day later both are wrong. The day is worked out here, and written."""
-    if rel := _A_REL.search(note["text"]):
+    if rel := _A_REL.search(note[key]):
         on = _meant_day(rel, day, hour)
         if not rel["end"]:                  # "at the end of the month" can be read a week later, "tomorrow" can't
-            begins = rel.start() == 0 and re.match(r"\s+(?:is|was|would|will)\b", note["text"][rel.end():]) is not None        # "Today would have been ten years"
-            note["text"] = f"{note['text'][:rel.start()]}{'' if begins else 'on '}{on.day} {_MONTHS[on.month - 1]}{note['text'][rel.end():]}"
-        note["when"] = on.isoformat()
+            begins = rel.start() == 0 and re.match(r"\s+(?:is|was|would|will)\b", note[key][rel.end():]) is not None        # "Today would have been ten years"
+            note[key] = f"{note[key][:rel.start()]}{'' if begins else 'on '}{on.day} {_MONTHS[on.month - 1]}{note[key][rel.end():]}"
+        if key == "text":
+            note["when"] = on.isoformat()
+        return
+    if key != "text":
         return
     words = {w for w in WORDS.findall(note["text"].lower()) if len(w) > 3}
     for r in said:
         text = r["text"] or ""
         rels = list(_A_REL.finditer(text))
         # They named one day, and it isn't the one that was written down with it.
-        if r["role"] == "user" and len(rels) == 1 and not rels[0]["now"] and words & set(WORDS.findall(text.lower())) and not _A_DAY.search(text) and not _A_DAY.search(note["text"]) \
+        if r["role"] == "user" and len(rels) == 1 and not rels[0]["now"] and not rels[0]["past"] and words & set(WORDS.findall(text.lower())) and not _A_DAY.search(text) and not _A_DAY.search(note["text"]) \
                 and not re.search(rf"\b(?:{'|'.join(_WEEKDAYS)})\b", f"{text} {note['text']}", re.I):
             note["when"] = _meant_day(rels[0], day, hour).isoformat()
             return
 
 
-_I_AM = ((re.compile(r"[,;.]?\s*\bi['’]?m (?:so |literally |actually )*(?:dying|dead|gonna die|going to die)\b(?: here| inside)?", re.I), ""), (re.compile(r"(?:(?<=^)|(?<=[.!?] ))i['’]?(?:m| am)\b ", re.I), "Is "), (re.compile(r"(?:(?<=^)|(?<=[.!?] ))i(?:['’]ve| have)\b ", re.I), "Has "),
+_I_AM = ((re.compile(r"(?:(?<=^)|(?<=[.!?] ))(?:(?:is|feels|literally|so|absolutely) )*(?:dead|dying)(?: inside| here)?(?:[.!]+\s*|$)", re.I), ""), (re.compile(r"[,;.]?\s*\bi['’]?m (?:so |literally |actually )*(?:dying|dead|gonna die|going to die)\b(?: here| inside)?", re.I), ""), (re.compile(r"(?:(?<=^)|(?<=[.!?] ))i['’]?(?:m| am)\b ", re.I), "Is "), (re.compile(r"(?:(?<=^)|(?<=[.!?] ))i(?:['’]ve| have)\b ", re.I), "Has "),
          (re.compile(r"(?:(?<=^)|(?<=[.!?] ))i (?P<v>\w)", re.I), lambda m: m["v"].upper()), (re.compile(r"\b(and|but|so|because) i['’]?m\b", re.I), r"\1 is"), (re.compile(r"\b(and|but) i (?=\w)", re.I), r"\1 "), (re.compile(r"\bi['’]?m\b", re.I), "they're"), (re.compile(r"\bi\b(?!['’.])", re.I), "they"))
 
 
 def in_the_third_person(text: str) -> str:
     """The notes are written without a subject. "Results come out the day after tomorrow, i'm dying" was kept as it was
     said, for the next chat to read."""
+    text = re.sub(r"\b(?P<who>[A-Z][^\W\d_]+) and [Ii]\b", r"They and \g<who>", text)
     for i, theirs in _I_AM:
         text = i.sub(theirs, text)
-    return text
+    return re.sub(r"\bwe\b", "they", text)
 
 
 _SECRET = re.compile(r"\b(?:do(?:n['’]?t| not)|never) (?:you )?(?:ever )?tell (?:my )?(?P<who>[^\W\d_]+)|\bmy (?P<who2>[^\W\d_]+) (?:does(?:n['’]?t| not)|must(?:n['’]?t| not)|can(?:['’]?t|not)) (?:know|find out)|\b(?:have|has)(?:n['’]?t| not) told (?:my )?(?P<who3>[^\W\d_]+)|\b(?:it['’]?s|its) (?:a|gonna be a) (?:surprise|secret)\b", re.I)
@@ -607,6 +623,8 @@ def as_they_said(line: dict, key: str, said: "list[dict]", seen: "set[str]", day
     """One line of the model's, put right where the person's words say otherwise."""
     line[key] = re.sub(r"\b(?:my|our)\b", "their", not_in_the_future(not_our_example(line[key], seen), day))
     the_day_they_said(line, key, said, known)
+    if key != "text":
+        the_day_it_means(line, said, day, hour, key)
     if key == "text":
         line[key] = re.sub(r"(?:(?<=^)|(?<=[.!?]\s))[^.!?]*\?+\s*", "", line[key]).strip()          # a question is no note
         the_day_it_means(line, said, day, hour)
