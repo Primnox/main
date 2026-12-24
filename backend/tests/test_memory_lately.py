@@ -412,6 +412,84 @@ def test_their_words_in_another_language_count_as_much():
     assert facts() == ["Mother Lakshmi died on 23 December 2026."]
 
 
+def test_a_fact_that_is_just_over_goes_after_the_second_look():
+    """The model names a known fact among the notes that are over, with nothing to put in its place."""
+    memory.remember("Has a parking space at the office.")
+    memory.remember("Lives in Pune.")
+    model = Model(over=["m1", "n7", "m9"])
+    lately.read(chat("they took my parking space away today, finally i take the train"), call=model)
+    first = model.asked[0].split("Known facts:\n")[1].splitlines()[0]
+    assert model.checked[0].splitlines()[-1] == f"a. {first[3:]} (over?)" and first[3:] not in facts() and len(facts()) == 1
+    memory.remember("Has a gym card.")
+    model = Model(over=["m1", "m2"])
+    model.refuses = "(over?)"
+    lately.read(chat("i finally went to the gym today"), call=model)
+    assert len(facts()) == 2, "not what the second look doesn't confirm"
+
+
+def test_after_midnight_the_hour_is_told():
+    """ "Exam tomorrow at 9 and i can't sleep", at half past one: that is in seven hours."""
+    cid = chat("exam tomorrow at 9 and i can't sleep")
+    night = int(datetime(2026, 12, 24, 1, 30).timestamp() * 1000)
+    with db.tx() as c:
+        c.execute("UPDATE messages SET created_at = ?", (night,))
+    model = Model()
+    lately.read(cid, call=model)
+    assert "last written in on Thu 24 Dec 2026, 01:30 at night:" in model.asked[0] and "--- Thu 24 Dec 2026, 01:30 at night ---" in model.asked[0]
+    with db.tx() as c:
+        c.execute("UPDATE messages SET created_at = ?", (night + 12 * 3_600_000,))
+        c.execute("DELETE FROM memory_lately_read")
+    lately.read(cid, call=model)
+    assert "last written in on Thu 24 Dec 2026:" in model.asked[1]
+
+
+@pytest.mark.parametrize("sensitive", [False, True])
+def test_what_is_never_written_down_goes_by_the_setting(sensitive, monkeypatch):
+    monkeypatch.setattr(tunables, "get", lambda key, _get=tunables.get: sensitive if key == "memory.sensitive" else _get(key))
+    seen = []
+    lately.read(chat("i lost the baby last night"), call=lambda m, s, **k: (seen.append(m[0]["content"]), SimpleNamespace(data={"notes": []}, ok=True))[1])
+    assert ("a pregnancy or its loss" in seen[0]) != sensitive and "passwords" in seen[0] and "{never}" not in seen[0]
+
+
+def test_what_memory_has_already_still_ends_the_older_note():
+    lately.read(chat("me and riya broke up yesterday"), call=Model(note("Broke up with girlfriend Riya on 23 December; it's over.", tender=True)))
+    memory.remember("Back together with Riya as of 24 December 2026, after a short break-up.")
+    lately.read(chat("WE ARE BACK TOGETHER!! riya called"), call=Model(note("Back together with Riya as of 24 December 2026, after a short break-up.", replaces="n1")))
+    assert lately.rows() == []
+
+
+def test_what_comes_back_brings_the_rest_with_it():
+    """A break-up puts her birthday away. Together again, it is as it was."""
+    for text in ("Has a girlfriend named Riya.", "Riya's birthday is on 2 January.", "Riya loves sunflowers."):
+        memory.remember(text)
+    lately.read(chat("riya and i broke up. it's over"), call=Reads("Riya", "riya and i broke up", "Was with Riya; they broke up on 24 December 2026."))
+    assert facts() == ["Was with Riya; they broke up on 24 December 2026."]
+    model = Reads("Riya", "riya and i are back together", "Is together with Riya again since 24 December 2026.")
+    lately.read(chat("riya and i are back together!!!"), call=model)
+    assert "Riya's birthday is on 2 January. (again?)" in model.checked[0]
+    assert sorted(facts()) == ["Has a girlfriend named Riya.", "Is together with Riya again since 24 December 2026.", "Riya loves sunflowers.", "Riya's birthday is on 2 January."]
+
+
+def test_but_only_when_it_does():
+    memory.remember("Works at Zoho as a designer.")
+    lately.read(chat("got laid off today"), call=Reads("Zoho", "got laid off today", "Was a designer at Zoho until 24 December 2026."))
+    model = Reads("Zoho", "started at freshworks today", "Works at Freshworks since 24 December 2026; was at Zoho before.")
+    model.refuses = "(again?)"
+    lately.read(chat("started at freshworks today, my first day at the new job"), call=model)
+    assert facts() == ["Works at Freshworks since 24 December 2026; was at Zoho before."]
+
+
+def test_what_may_not_be_written_down_still_ends_what_was(monkeypatch):
+    """ "Is pregnant" was kept while sensitive topics were on. They are off, the baby is lost, and "how is the pregnancy?"
+    must not be asked."""
+    monkeypatch.setattr(tunables, "get", lambda key, _get=tunables.get: True if key == "memory.sensitive" else _get(key))
+    memory.remember("Is pregnant and due in July.")
+    monkeypatch.undo()
+    assert facts() == ["Is pregnant and due in July."]
+    lately.read(chat("i lost the baby last night"), call=Reads("pregnant", "i lost the baby last night", "Lost the baby on 23 December 2026."))
+    assert facts() == []
+
+
 def test_the_illness_stays_out_and_the_death_does_not():
     memory.remember("Father Ramesh's 60th birthday is on 10 January.")
     cid = chat("dad died of cancer this morning. two years of chemo for nothing")
@@ -449,7 +527,8 @@ def test_an_illness_that_is_no_sorrow_is_not_kept_at_all():
 @pytest.mark.parametrize("said", ["MISO IS BACK!!! he was in the neighbour's garage", "made up with tejal!! we both cried. so relieved", "failed. again. third time.",
                                   "got laid off today. whole team gone in one call", "honestly i'm over kiran. feels good. deleted his number", "signed the divorce papers today",
                                   "we called off the wedding. don't ask why", "she said yes!!!", "tejal got the visa",
-                                  "flying to goa on 28 december, back on 2 january. can't wait", "dentist on monday", "nani's operation in two weeks"])
+                                  "flying to goa on 28 december, back on 2 january. can't wait", "dentist on monday", "nani's operation in two weeks",
+                                  "we're flying to dubai on the 2nd!!", "rent has to be paid by the 5th"])
 def test_things_that_happened_are_read(said):
     memory.remember("Tejal is their best friend since school.")
     model = Model()

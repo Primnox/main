@@ -217,7 +217,7 @@ def remember(text: str, *, category: str = DEFAULT_CATEGORY,
         raise MemoryRejected(
             "memory is paused, so nothing was saved. The person can turn memory "
             "back on in the Memory screen; what is already remembered is kept.")
-    text = _vet(text)
+    text = _vet(kept_out.without_old_names(text))
 
     if category not in CATEGORIES:
         category = DEFAULT_CATEGORY
@@ -1252,6 +1252,12 @@ def render_for_prompt(limit: int = 200, *, session_facts: list[dict] | None = No
     if is_paused():
         return ""
     rows = _prompt_rows(limit)
+    # "Never bring up Kiran again" holds for what lasts too, whatever a model makes of a line that says so: what it
+    # isn't shown it can't say. Not when they speak of him themselves, and never for what keeps somebody safe.
+    rule = ""
+    if quiet := kept_out.silenced(said):
+        rows = [r for r in rows if _is_safety_fact(r["text"]) or not kept_out.about(r["text"], quiet)]
+        rule = kept_out.rule(quiet)
     if said and mentions.small_talk(said):
         rows = mentions.not_again(rows, keep=_is_safety_fact)
     if session_facts and rows:
@@ -1283,13 +1289,14 @@ def render_for_prompt(limit: int = 200, *, session_facts: list[dict] | None = No
             pass
     from . import ages
     rows = [{**r, "text": r["text"] + ages.now(r["text"])} for r in rows if not likes.outdated(r["text"])]
-    if not rows:
+    if not rows and not rule:
         return ""
     if agent.enabled():
         from . import folders
         lines = folders.grouped(rows, safety=_is_safety_fact)
     else:
         lines = "\n".join(f"- {r['text']}" for r in rows)
+    lines = "\n".join(x for x in (rule and f"- {rule}", lines) if x)
     # Framed as reference, not instruction. A small model reading a bare
     # "What you know about this user:\n- <line>" block will act on an
     # imperative line as if the user had just typed it; saying plainly that

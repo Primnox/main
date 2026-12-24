@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import hashlib
 import logging
+import re
 import threading
 import time
 from typing import Callable
@@ -183,6 +184,45 @@ def _cut(text: str, chars: int) -> str:
     return text[:end].rstrip() if end > chars // 2 else text
 
 
+# What a model gives back in place of a summary. "I'm sorry, but I can't help with that", of a chat on somebody's worst
+# night, would have stood for all that was said in it.
+_REFUSES = re.compile(r"\W*(?:i(?:['’]m| am) (?:so |very |really )?(?:sorry|unable|not able)|(?:i['’]m )?sorry\b|unfortunately,? i|as an? (?:ai|language model)|i (?:can(?:['’]t|not)|won['’]t|must decline))", re.I)
+
+
+def _is_none(text: str) -> bool:
+    """A refusal, or the chat itself handed back."""
+    return len(text) < 500 and _REFUSES.match(text) is not None or text.count("[Turn ") > 2
+
+
+def _once(text: str) -> str:
+    """Without what is said a second time: a small model can go round in circles until it is stopped."""
+    pieces = re.split(r"(?<=[.!?])(\s+)|(\n+)", text)
+    pieces = [p for p in pieces if p is not None]
+    seen, out, again = set(), [], 0
+    for p in pieces:
+        key = " ".join(p.lower().split())
+        if len(key) > 25 and key in seen:
+            again += 1
+            continue
+        seen.add(key)
+        out.append(p)
+    return re.sub(r"[ \t]{2,}", " ", "".join(out)).strip() if again > 2 else text
+
+
+def _marks(text: str) -> "set[str]":
+    """The names and numbers in it."""
+    return set(re.findall(r"(?<![.!?:] )(?<!^)\b[A-Z][^\W\d_]{2,}|\d[\d.,:/-]*\d", text))
+
+
+def _with_the_rest(text: str, before: str, most: int) -> str:
+    """Asked to fold the new part into the summary, a small model may write the new part only, and with it all that was
+    said before would be gone. Then it goes below what there was, whose end, the least important, makes room for it."""
+    had = _marks(before)
+    if not (len(had) >= 6 and len(had - _marks(text)) > 0.6 * len(had) or len(before) > 700 and len(text) < 0.35 * len(before)):
+        return text
+    return f"{_cut(before, max(most // 3, most - len(text) - 1)).rstrip()}\n{text}"
+
+
 def _most(room: int | None) -> int:
     """The tokens a summary may take of the room the talk has: half, so the last things said fit beside it."""
     return SUMMARY_MOST if room is None else room // 2
@@ -289,13 +329,13 @@ def compact(conversation_id: str, budget: int, *, call: Callable | None = None,
         _give_it_a_rest(conversation_id)
         return None
     data = getattr(result, "data", None)
-    text = str(data.get("summary") or "").strip() if isinstance(data, dict) else ""
-    if not text:
+    text = _once(str(data.get("summary") or "").strip()) if isinstance(data, dict) else ""
+    if not text or _is_none(text):
         log.info("summarising %s gave nothing: %s", conversation_id, getattr(result, "error", None))
         _give_it_a_rest(conversation_id)
         return None
     _failed.pop(conversation_id, None)
-    text = _cut(text, length * 20 // 3)
+    text = _cut(_with_the_rest(text, prev_text, length * 20 // 3), length * 20 // 3)
     # The fingerprint of the turns as they were read. Rewound, edited or
     # deleted while the model was writing: what it read is gone, so nothing
     # is stored (the next reply tries again).

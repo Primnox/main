@@ -163,3 +163,92 @@ def test_a_ban_is_about_somebody(said):
     memory.remember("Was with Kiran for four years.")
     kept_out.heard(said)
     assert db.connect().execute("SELECT COUNT(*) FROM memory_kept_out").fetchone()[0] == 0
+
+
+# ── bans hold for what lasts, and for people who aren't named ────────────────
+def shown(said="hey"):
+    return memory.render_for_prompt(said=said)
+
+
+def test_never_bring_him_up_holds_for_what_lasts_too():
+    for text in ("Was with Kiran for four years; they broke up in December 2026.", "Lives in Pune.", "Kiran's birthday is on 4 March."):
+        memory.remember(text)
+    kept_out.heard("please never bring up kiran again")
+    assert "Kiran" not in shown() and "Pune" in shown() and "Kiran" not in shown("what's coming up in march?")
+    assert "four years" in shown("who is kiran?"), "they speak of him themselves"
+    kept_out.heard("ok you can talk about kiran again")
+    assert "Kiran" in shown()
+
+
+def test_what_keeps_somebody_safe_is_never_silenced():
+    memory.remember("Kiran is allergic to peanuts.")
+    kept_out.heard("never mention kiran again")
+    assert "peanuts" in shown()
+
+
+@pytest.mark.parametrize("said, gone, stays", [
+    ("never mention my dad again", ["Father Ramesh lives in Pune.", "Ramesh's birthday is on 3 May."], ["Mother's name is Lakshmi."]),
+    ("i don't want to hear about my ex ever again", ["Was with Kiran for four years; they broke up in December 2026.", "Kiran lives in Pune."], ["Has a sister named Divya."]),
+    ("stop reminding me of my boss", ["Boss is named Anil.", "Anil likes long meetings."], ["Works at Zoho."]),
+    ("not one word about my sister please", ["Has a sister named Divya.", "Divya is getting married in February."], ["Has a brother named Arjun."]),
+])
+def test_somebody_who_is_not_named_is_found(said, gone, stays):
+    for text in [*gone, *stays]:
+        memory.remember(text)
+    kept_out.heard(said)
+    assert not any(t in shown() for t in gone) and all(t in shown() for t in stays)
+
+
+def test_somebody_who_could_be_named_without_being_known_is_named_in_the_rule():
+    """With every line on him gone, "gifts for my family" still had one for dad (2026-12-24)."""
+    kept_out.heard("never mention my dad again. ever.")
+    assert "Doesn't want to hear about their dad, not even in passing" in shown("suggest new year gifts for my family")
+    assert "Doesn't want" not in shown("i dreamt about dad"), "he is spoken of: then he may be"
+    kept_out.heard("ok, you can talk about my dad again")
+    assert shown("gifts for my family") == ""
+
+
+def test_somebody_may_come_up_again_with_all_that_was_known():
+    memory.remember("Father Ramesh lives in Pune.")
+    kept_out.heard("never mention my dad again")
+    assert "Ramesh" not in shown("gifts for my family")
+    kept_out.heard("it's okay to talk about my dad again, we made up")
+    assert "Father Ramesh lives in Pune." in shown("gifts for my family")
+
+
+def test_what_hurts_goes_with_the_name_it_came_with():
+    from primnox2.memory import lately
+    cid = chat("me and kiran broke up, evenings are the worst")
+    other = chat("my rent went up again, i'm so worried")
+    with db.tx() as c:
+        for i, (of, text, tender) in enumerate([(cid, "Evenings are hard since the break-up.", 1), (cid, "Waiting for a parcel.", 0), (other, "Worried about the rent.", 1)]):
+            c.execute("INSERT INTO memory_lately (id, conversation_id, text, when_day, tender, said_ms, until_ms) VALUES (?,?,?,NULL,?,?,?)",
+                      (f"ltl_{i}", of, text, tender, int(time.time() * 1000), int(time.time() * 1000) + 9 * 86_400_000))
+    kept_out.heard("never mention kiran again")
+    assert sorted(r["text"] for r in lately.rows()) == ["Waiting for a parcel.", "Worried about the rent."]
+
+
+@pytest.mark.parametrize("said", ["i'm aria now. never use my old name", "my name is aria, not arjun", "don't call me arjun, it's aria", "it's not arjun anymore, i'm aria", "please stop using my dead name"])
+def test_an_old_name_is_not_used_again(said):
+    """Not from memory, not from an old chat."""
+    memory.remember("Name is Arjun.")
+    chat("hi, i'm arjun and i live in pune")
+    memory.remember("Lives in Pune.")
+    kept_out.heard(said)
+    assert "Arjun" not in shown() and "Pune" in shown() and "arjun" not in found("pune").lower()
+
+
+@pytest.mark.parametrize("text", ["Name is Aria, not Arjun.", "Goes by Aria (formerly Arjun).", "Is called Aria, no longer Arjun, as of 24 December 2026.", "Goes by Aria now instead of Arjun."])
+def test_the_new_name_is_kept_without_the_old_one(text):
+    """Kept with it, the line was hidden for the old name in it, and nobody knew what to call her."""
+    memory.remember("Name is Arjun.")
+    kept_out.heard("i'm aria now, not arjun. please never use the old name")
+    memory.remember(text)
+    assert "Aria" in shown() and "Arjun" not in shown()
+
+
+@pytest.mark.parametrize("said", ["call me ari", "don't call me bro", "i'm tired now, not hungry", "it's not raining anymore", "never use my old laptop for that", "my friend is called arjun"])
+def test_and_a_nickname_or_a_bad_mood_changes_no_name(said):
+    memory.remember("Name is Arjun.")
+    kept_out.heard(said)
+    assert "Arjun" in shown()

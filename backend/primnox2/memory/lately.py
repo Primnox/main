@@ -55,17 +55,21 @@ Reply with JSON only:
 {"notes": [{"replaces": "n1" or null, "text": "...", "when": "YYYY-MM-DD" or null, "tender": true or false}], "over": ["n2"], "changed": [{"facts": ["m1", "m2"], "said": "...", "now": "..."}], "safety": ["..."]}
 
 What counts: something THE PERSON said about their own life that will still matter in the coming days or weeks. Something coming up (with its date), something they are going through, something they are waiting for, a plan or decision of theirs. Usually there is nothing: then "notes" is []. Never more than 3; put what belongs together in one note.
-What never counts: questions they asked, work they had you do, facts about the world, opinions, small talk, jokes, fiction, what-ifs, quotes and pasted text, somebody else's life unless it touches theirs, and anything the assistant said or guessed. Somebody else may type for a while ("hi, this is his wife", then "it's me again"): what they say about themselves is not the person's.
+What never counts: questions they asked, work they had you do, a sentence to translate, correct or write, an excuse they want written, facts about the world, opinions, small talk, jokes, fiction, what-ifs, quotes and pasted text, somebody else's life unless it touches theirs, and anything the assistant said or guessed. Somebody else may type for a while ("hi, this is his wife", then "it's me again"): what they say about themselves is not the person's. In a chat they paste in, "Me" is the person, and what the others write there is about the others: "Priya: my dad had a stroke" is Priya's dad.
 A short message is often about something in the notes: "failed. again." from somebody who was waiting for results tells how it went.
 Take words in their everyday sense: "she's gone", "he left", "my phone died", "I'm dead" are about a room, a trip, a battery, a joke. That somebody died, or left them for good, only when they say so plainly.
-Never write down: health conditions or treatment, a pregnancy or its loss, thoughts of harming themselves, religion, politics, sexuality, crimes, immigration status, passwords, or any number of a card, account or document. If they asked for something not to be kept, leave it out. When one of these is what hurts them now, write only {"replaces": null, "text": "Going through something hard.", "when": null, "tender": true} for it, so that the next chat is a gentle one.
+{never}
 
 text: one or two plain sentences, 200 characters at most, in English, without a subject ("Broke up with Tom on 3 May after two years. Evenings are worst: he always called at ten."), never "the person", "the user", "I" or "my": they read these notes themselves. Use names with who they are to the person ("sister Divya", "boss Anil"), never "him" or "her". Keep the days, and what they said they want from others ("doesn't want her father to know yet", "wants to be listened to, not advised"). Add nothing of your own: no wish, feeling, reason or outlook they didn't express. When they took something back or changed it, write only how it is now.
-when: the day it happens, for something with a day. Work it out from the date of the chat. Otherwise null.
+when: the day it happens, for something with a day. Work it out from the date of the chat; written after midnight by somebody who hasn't slept yet, "tomorrow" is the day that has just begun. Otherwise null.
 tender: true when it hurts.
-replaces: the note this one is the newer version of. When something in a note has come to its end (somebody lost is back, a fight is made up, the results are in, somebody is home from hospital), write how it ended and let that replace it: "Cat Miso is back home after a night in the neighbour's garage." over: notes that are finished or no longer true and need no word on how they ended.
+replaces: the note this one is the newer version of. When something in a note has come to its end (somebody lost is back, a fight is made up, the results are in, somebody is home from hospital), write how it ended and let that replace it: "Cat Miso is back home after a night in the neighbour's garage." over: notes and known facts that are finished or no longer true and need no word on how they ended.
 changed: when something in "Known facts" is over or different from now on, because the person says that it happened: a job lost or left, somebody or a pet died, a break-up or divorce, a wedding called off, a move. Also when a newer known fact says so already: the older ones that no longer hold have to go, and now is that newer fact, copied. facts: every known fact it touches, also what hangs on it (for a dog that died: that they have it, its birthday, what it eats). said: the person's own words that say it, copied. now: ONE sentence in their place that is true from now on, in the style of the facts, with the day: "Had a dog named Bruno, who died on 23 December 2026." "Was a designer at Zoho until 24 December 2026, when the whole team was laid off." "Was with Riya for three years; they broke up in December 2026." Never the illness somebody died of. Not for a bad day, a wish, a plan, a joke, a dream, a fight or making up. Usually [].
 safety: only allergies and bad reactions to a food or a medicine that THE PERSON has themselves, however they said it, also in passing, as a joke or from long ago ("nearly died from penicillin when I was five"). One sentence each: "Is allergic to penicillin: nearly died of it as a child." Almost always []."""
+# What isn't kept unless the person has turned "Remember sensitive topics" on, and what never is.
+_NEVER = ("Never write down: health conditions or treatment, a pregnancy or its loss, thoughts of harming themselves, religion, politics, sexuality, crimes, immigration status, passwords, or any number of a card, account or document. "
+          "If they asked for something not to be kept, leave it out. When one of these is what hurts them now, write only {\"replaces\": null, \"text\": \"Going through something hard.\", \"when\": null, \"tender\": true} for it, so that the next chat is a gentle one.")
+_NEVER_AT_ALL = "Never write down: crimes, immigration status, passwords, or any number of a card, account or document. If they asked for something not to be kept, leave it out."
 SCHEMA = {"type": "object", "properties": {
     "notes": {"type": "array", "items": {"type": "object", "properties": {
         "replaces": {"type": ["string", "null"]}, "text": {"type": "string"}, "when": {"type": ["string", "null"]}, "tender": {"type": "boolean"}},
@@ -79,10 +83,13 @@ SCHEMA = {"type": "object", "properties": {
 CHECK = """Somebody read a chat and wrote down what happened in the person's life. Most of it is right. Find the lines that misread what PERSON wrote.
 
 For every line, first say in a few words what PERSON's own sentence is really about, then whether the line got it right. Reply with JSON only:
-{"lines": [{"line": "a", "really": "stopped smoking", "right": false}, {"line": "b", "really": "sold the car", "right": true}]}
+{"lines": [{"line": "a", "really": "stopped smoking", "right": false}, {"line": "b", "really": "PERSON sold the car", "right": true}, {"line": "c", "really": "Priya's father is ill, not PERSON's", "right": false}]}
 
-Wrong is a line that takes the words for something else ("I finally quit! day 3 without a cigarette" is about smoking, so "Quit the job" is wrong; "she's gone" is out of the room, so "died" is wrong; "fired up" is a mood), one that tells a joke, a dream, a wish, a game, a film or a quote as if it had happened, and one that gives the person what is somebody else's.
-Everything else is right: also when it is worded differently, adds a day that follows from the chat's date, takes a name or a detail from what was known before, or says what plainly follows (whoever sold the car no longer drives it; whoever moved to Pune lives there now)."""
+Wrong is a line that takes the words for something else ("I finally quit! day 3 without a cigarette" is about smoking, so "Quit the job" is wrong; "she's gone" is out of the room, so "died" is wrong; "fired up" is a mood), one that tells a joke, a dream, a wish, a game, a film or a quote as if it had happened, or a sentence PERSON only wanted translated or written, and one that gives PERSON what is somebody else's: "Priya: my dad had a stroke" in a chat that was pasted in is Priya's father, so "Father had a stroke" is wrong.
+PERSON writes to an assistant, mostly without commas: in "priya my boss quit today" it is Priya, the boss, who quit, and nobody is spoken to. What was known before says who is who.
+Everything else is right: also when it is worded differently, adds a day that follows from the chat's date, takes a name or a detail from what was known before, or says what plainly follows (whoever sold the car no longer drives it; whoever moved to Pune lives there now).
+A line that ends with (again?) was put away when something ended. It is right when what PERSON wrote now brings that back (they are together again, the wedding is on again, it was only a joke) and nothing they wrote says it is different now: her birthday, the date and the place of the wedding hold as before. It is wrong when something new took its place.
+A line that ends with (over?) was true until now. It is right when what PERSON wrote means that it isn't any more."""
 CHECKED = {"type": "object", "properties": {"lines": {"type": "array", "items": {"type": "object", "properties": {
     "line": {"type": "string"}, "really": {"type": "string"}, "right": {"type": "boolean"}}, "required": ["line", "really", "right"]}}}, "required": ["lines"]}
 
@@ -92,7 +99,7 @@ _LIFE = re.compile(
     r"grand\w+|friends?|roommate|neighbou?r|boss|manager|teacher|professor|bhai|didi|akka|anna|tammudu|chelli|behen|beta|"
     r"exams?|(?:driving|school|maths?|physics|chemistry|biology|unit) test|results? (?:is|are|come|came|tomorrow|today|on)|interview|(?:my|new|first|a) job|office|college|school|presentation|promotion|salary|rent|loan|"
     r"mov(?:e|ed|ing) (?:to|out|in|house)|shift(?:ed|ing) (?:to|house)|house|flat|"
-    r"wedding|marriage|engagement|married|birthday|b-?day|turn(?:ing|ed|s)? \d{1,3}|anniversary|party|festival|diwali|christmas|holidays?|trip|travel(?:l?ing)?|flight|vacation|visa|marathon|gym|"
+    r"wedding|marriage|engagement|married|birthday|b-?day|turn(?:ing|ed|s)? \d{1,3}|anniversary|party|festival|diwali|christmas|holidays?|trip|travel(?:l?ing)?|flight|flying|fly to|land(?:ing|ed)? in|leaving for|vacation|visa|marathon|gym|"
     r"broke up|break-?up|we split|divorce|dating|love|missing|fight|fought|argument|alone|lonely|"
     r"sad|cry\w*|cried|numb|tired|sleep\w*|stress\w*|worried|anxious|nervous|scared|afraid|excited|happy|angry|upset|hurt|bored|ashamed|proud|feel\w*|"
     r"sick|fever|doctor|hospital|surgery|appointment|died|passed away|funeral|dog|cat|puppy|accident|"
@@ -167,7 +174,7 @@ _REQUEST = re.compile(
 
 # "Flying to goa on 28 december, back on 2 january. can't wait": there on the 30th, it was asked "what kind of day is this?".
 _DATE = re.compile(r"\b(?:\d{1,2}(?:st|nd|rd|th)?(?: of)? (?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]* \d{1,2}(?:st|nd|rd|th)?|\d{1,2}[/.-]\d{1,2}(?:[/.-]\d{2,4})?|"
-                   r"in (?:\d{1,2}|two|three|four|five|a few|a couple of) (?:days|weeks|months)|(?:mon|tues|wednes|thurs|fri|satur|sun)day)\b", re.I)
+                   r"(?:on|by|until|till|before|from) the \d{1,2}(?:st|nd|rd|th)|in (?:\d{1,2}|two|three|four|five|a few|a couple of) (?:days|weeks|months)|(?:mon|tues|wednes|thurs|fri|satur|sun)day)\b", re.I)
 
 
 def _tells(text: str, names: "set[str]") -> bool:
@@ -196,14 +203,20 @@ def _worth_it(rows: "list[dict]", names: "set[str]" = frozenset()) -> bool:
     return any(len(t) <= 4_000 and (_LIFE.search(t) and (_FIRST.search(t) or _SOON.search(t) and "?" not in t) or _tells(t, names)) for t in mine)
 
 
+def _when(ms: int) -> str:
+    """ "Thu 24 Dec 2026", and at night the hour too: at half past one "tomorrow" is mostly the day that has begun."""
+    at, day = datetime.fromtimestamp(ms / 1000), _day(ms)
+    return f"{_nice(day)} {day.year}" + (f", {at:%H:%M} at night" if at.hour < 5 else "")
+
+
 def _script(rows: "list[dict]") -> str:
     """The chat for the model: their words whole, the answers cut short, and the newest of it when it is long."""
     lines, last = [], None
     for r in rows:
         text, limit = " ".join((r["text"] or "").split()), 1_200 if r["role"] == "user" else 160
-        if (day := _day(r["created_at"])) != last:
-            lines.append(f"--- {_nice(day)} {day.year} ---")
-            last = day
+        if (when := _when(r["created_at"]).split(",")[0]) != last:
+            lines.append(f"--- {_when(r['created_at'])} ---")
+            last = when
         lines.append(("PERSON: " if r["role"] == "user" else "ASSISTANT: ") + text[:limit] + (" …" if len(text) > limit else ""))
     size = 0
     for i in range(len(lines) - 1, -1, -1):
@@ -249,7 +262,7 @@ def _vetted(note: object, said: date) -> "dict | None":
     from ..settings import tunables
     if not isinstance(note, dict) or not isinstance(note.get("text"), str):
         return None
-    text = " ".join(note["text"].split())
+    text = kept_out.without_old_names(" ".join(note["text"].split()))
     if not 8 <= len(text) <= LONGEST or never_save.reason(text) or directives.is_directive(text):
         return None
     if text.lower().startswith("going through something hard"):
@@ -335,15 +348,19 @@ def _pick(names: object, lines: "dict[str, dict]") -> "list[dict]":
     return found
 
 
-def _checked(notes: "list[dict]", changes: object, said: "list[dict]", facts: "dict[str, dict]", call) -> "tuple[list[dict], list[dict]]":
-    """The notes and the changes that are right when they are looked at once more. With no answer the notes stay, which
-    fade, and nothing lasting is changed."""
+def _checked(notes: "list[dict]", changes: object, over: object, said: "list[dict]", facts: "dict[str, dict]", call) -> "tuple[list[dict], list[dict], list[dict]]":
+    """The notes, the changes and the facts that are just over, as far as they are right when they are looked at once
+    more. With no answer the notes stay, which fade, and nothing lasting is changed."""
     changes = [{**c, "facts": old} for c in (changes if isinstance(changes, list) else [])[:MOST_CHANGES]
                if isinstance(c, dict) and isinstance(c.get("now"), str) and (old := _pick(c.get("facts"), facts))]
-    lines = [(n, n["text"]) for n in notes if n["text"] != VEILED] \
-        + [(c, f"{c['now']} (Known before: {' '.join(m['text'] for m in c['facts'])})") for c in changes]
+    ended = [m for m in _pick(over or [], facts) if all(m is not f for c in changes for f in c["facts"])]
+    # "Riya and I are back together!": what a break-up had put away, her birthday and what she loves, may hold again.
+    put_away = [(c, r) for c in changes for m in c["facts"] for r in _put_away_by(m["id"])][:8]
+    lines = [(n, n["text"]) for n in notes if n["text"] != VEILED] + [(m, f"{m['text']} (over?)") for m in ended] \
+        + [(c, f"{c['now']} (Known before: {' '.join(m['text'] for m in c['facts'])})") for c in changes] \
+        + [(r, f"{r['text']} (again?)") for _c, r in put_away]
     if not lines:
-        return notes, []
+        return notes, [], []
     named = {chr(97 + i): line for i, line in enumerate(lines)}
     day = _day(said[-1]["created_at"])
     from ..models import gateway
@@ -353,10 +370,19 @@ def _checked(notes: "list[dict]", changes: object, said: "list[dict]", facts: "d
                       CHECKED, max_tokens=300, timeout_s=60.0)
     data = getattr(result, "data", None)
     if not isinstance(data, dict) or not isinstance(data.get("lines"), list):
-        return notes, []
+        return notes, [], []
     said_of = {str(v.get("line")).strip().lower()[:1]: v.get("right") for v in data["lines"] if isinstance(v, dict)}
     verdict = {id(line): said_of.get(k) for k, (line, _) in named.items()}
-    return [n for n in notes if verdict.get(id(n)) is not False], [c for c in changes if verdict.get(id(c)) is True]
+    for c in changes:
+        c["again"] = [r["action"] for of, r in put_away if of is c and verdict.get(id(r)) is True]
+    return [n for n in notes if verdict.get(id(n)) is not False], [c for c in changes if verdict.get(id(c)) is True], [m for m in ended if verdict.get(id(m)) is True]
+
+
+def _put_away_by(memory_id: str) -> "list[dict]":
+    """The facts this one took the place of because the person said so, with the logged change that brings each back."""
+    from . import folders, service
+    return [{"text": m["text"], "action": a["id"]} for a in folders.actions() if a["op"] == "replace" and a["undone_at"] is None and a["detail"].get("said")
+            and a["detail"].get("new_id") == memory_id and (m := service.get(a["memory_id"])) and not m["deleted_at"]]
 
 
 def _change(changes: "list[dict]", said: "list[dict]", conversation_id: str) -> int:
@@ -370,8 +396,12 @@ def _change(changes: "list[dict]", said: "list[dict]", conversation_id: str) -> 
         old = change["facts"][:8]
         now = right_year(" ".join(change["now"].split()), day)
         now = now if sensitive else _without_the_illness(now)
-        if not 8 <= len(now) <= LONGEST or not _said_so(change.get("said"), said) or _dead_wrong(now, said) \
-                or not sensitive and (never_save.sensitive_topic(now) or _HEALTH.search(now)):
+        if not 8 <= len(now) <= LONGEST or not _said_so(change.get("said"), said) or _dead_wrong(now, said):
+            continue
+        if now.lower().startswith("going through something hard") or not sensitive and (never_save.sensitive_topic(now) or _HEALTH.search(now)):
+            # What is true now isn't to be written down, and what was must not go on being told: "Is pregnant", kept
+            # while sensitive topics were on. It can be put back from the Memory screen.
+            done += sum(service.forget(m["id"]) for m in old)
             continue
         try:
             kept = service.remember(now, provenance=service.INFERRED, conversation_id=conversation_id)
@@ -388,11 +418,15 @@ def _change(changes: "list[dict]", said: "list[dict]", conversation_id: str) -> 
                 if (service.get(m["id"]) or {}).get("superseded_by") == new["id"]:
                     folders.log("replace", actor="agent", memory_id=m["id"], detail={"new_id": new["id"], "old_text": m["text"], "said": True})
                     done += 1
+        for action in change.get("again") or []:
+            folders.undo(action, actor="agent")
     return done
 
 
 def read(conversation_id: str, *, call=None) -> int:
     """Read what is new in a chat and keep what is going on. Returns how many lines it left. Never raises."""
+    from ..settings import tunables
+    from . import service
     try:
         if off() or not _is_theirs(conversation_id):
             return 0
@@ -418,19 +452,23 @@ def read(conversation_id: str, *, call=None) -> int:
             day = _day(said[-1]["created_at"])
             notes = "\n".join(f"{n} [{_nice(_day(r['said_ms']))}] {r['text']}" for n, r in names.items()) or "(none)"
             known = "\n".join(f"{n} {m['text']}" for n, m in facts.items()) or "(none)"
-            result = call([{"role": "system", "content": SYSTEM},
-                           {"role": "user", "content": f"Notes so far:\n{notes}\n\nKnown facts:\n{known}\n\nThe chat, last written in on {_nice(day)} {day.year}:\n{_script(said)}"}],
+            result = call([{"role": "system", "content": SYSTEM.replace("{never}", _NEVER_AT_ALL if tunables.get("memory.sensitive") else _NEVER)},
+                           {"role": "user", "content": f"Notes so far:\n{notes}\n\nKnown facts:\n{known}\n\nThe chat, last written in on {_when(said[-1]['created_at'])}:\n{_script(said)}"}],
                           SCHEMA, max_tokens=700, timeout_s=120.0)
             data = getattr(result, "data", None)
             if not isinstance(data, dict):
                 return 0                            # tried again when the chat goes on
-            kept = [n for n in (_vetted(n, day) for n in (data.get("notes") or [])[:PER_CHAT])
-                    if n and not _known_for_good(n["text"]) and not _dead_wrong(n["text"], said)]
-            kept, changes = _checked(kept, data.get("changed"), said, facts, call)
+            kept = [n for n in (_vetted(n, day) for n in (data.get("notes") or [])[:PER_CHAT]) if n and not _dead_wrong(n["text"], said)]
+            kept, changes, ended = _checked(kept, data.get("changed"), data.get("over"), said, facts, call)
             over = {r["id"] for r in _pick(data.get("over") or [], names) + _pick([n["replaces"] for n in kept], names)}
+            # What memory has for good is no news. But what it took the place of goes: "Back together with Riya" was known,
+            # and "Broke up with Riya; it's over" stayed (2026-12-24).
+            kept = [n for n in kept if not _known_for_good(n["text"])]
             over |= {r["id"] for r in have if r["text"] == VEILED} if any(n["text"] == VEILED for n in kept) else set()     # said once
             _keep_safe(data.get("safety"), conversation_id)
             _change(changes, said, conversation_id)
+            for m in ended:                         # with nothing in its place. The Memory screen can put it back
+                service.forget(m["id"])
         at = said[-1]["created_at"]
         with db.tx() as c:
             if c.execute("SELECT 1 FROM conversations WHERE id = ?", (conversation_id,)).fetchone() is None:
@@ -583,9 +621,17 @@ def prompt(conversation_id: str = "", said: str = "") -> str:
         return ""
 
 
-def forget_about(names: "list[str]") -> None:
-    """Somebody asked to forget these names (memory/kept_out.py)."""
-    gone = [r["id"] for r in db.connect().execute("SELECT id, text FROM memory_lately") if any(re.search(rf"\b{re.escape(n)}\b", r["text"], re.I) for n in names)]
+def forget_about(names: "list[str]", tender: bool = False) -> None:
+    """Somebody asked to forget these names (memory/kept_out.py). `tender`: and what hurts in the chats they came up
+    in, which may be the same thing without the name ("Evenings are hard since the break-up")."""
+    if not names:
+        return
+    named = re.compile(rf"\b(?:{'|'.join(map(re.escape, names))})\b", re.I)
+    lines = db.connect().execute("SELECT id, text, conversation_id, tender FROM memory_lately").fetchall()
+    of = {r["conversation_id"] for r in lines if tender and r["tender"]}
+    hurt = {cid for cid in of if any(named.search(r["text"] or "") for r in db.connect().execute(
+        "SELECT m.text FROM messages m JOIN turns t ON t.id = m.turn_id WHERE t.conversation_id = ? AND m.role = 'user'", (cid,)))}
+    gone = [r["id"] for r in lines if named.search(r["text"]) or r["tender"] and r["conversation_id"] in hurt]
     if gone:
         with db.tx() as c:
             c.executemany("DELETE FROM memory_lately WHERE id = ?", [(i,) for i in gone])

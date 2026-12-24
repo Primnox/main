@@ -112,6 +112,8 @@ def test_with_no_real_room_left_the_old_message_is_left_out(scripted, conversati
     monkeypatch.setattr(context, "budget_for_model", lambda *_a, **_k: 12_000)
     scripted("ok")
     assert wait_for_turn(run_turn(conversation, "log:\n" + _paste(4000))) == "completed"
-    filler = "x " * int((12_000 - context.HISTORY_CUT_MIN_TOKENS) * 1.6)
+    # A hundred tokens are left: too few for any part of it that says something. With a few hundred it is shortened.
+    room = context.build(conversation, "hi", budget=12_000).room
+    filler = "word " * int((room - 100) / (context.estimate_tokens("word " * 1_000) / 1_000))
     bundle = context.build(conversation, filler, budget=12_000)
-    assert _history(bundle) == [] and bundle.dropped_turns == 1
+    assert bundle.room < 150 and _history(bundle) == [] and bundle.dropped_turns == 1

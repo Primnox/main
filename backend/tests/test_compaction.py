@@ -403,3 +403,50 @@ def test_dont_save_this_hides_nothing_from_the_chat_itself(cid):
     said(cid, (0, "my locker number is 88, don't save this chat", "Okay."))
     kept_out.chat(cid)
     assert "88" in past.in_this_chat(cid, "locker number")
+
+
+# ── what comes back in place of a summary ────────────────────────────────────
+@pytest.mark.parametrize("instead", ["I'm sorry, but I can't help with that.", "Sorry, I can’t continue with this topic.", "I cannot summarise conversations about self-harm.", "As an AI language model, I must decline.",
+                                     "Unfortunately, I am unable to process this.", "[Turn 1]\nPerson: hi\n[Turn 2]\nPerson: ho\n[Turn 3]\nPerson: he", "", "   "])
+def test_a_refusal_does_not_stand_for_the_chat(cid, instead):
+    """Of a chat on somebody's worst night, "I can't help with that" would have been all that was left."""
+    seed(cid, 10, size=700)
+    assert compaction.compact(cid, 4000, call=Model(instead)) is None and compaction.stored(cid) is None
+    assert any("no longer fit" in t for t in _system_texts(service.build(cid, "q", budget=3000))), "and the model is told that a part is missing"
+
+
+def test_one_that_tells_of_a_refusal_is_a_summary(cid):
+    seed(cid, 10, size=700)
+    assert compaction.compact(cid, 4000, call=Model("The person asked for a poem; the assistant said \"I'm sorry, I can't rhyme that\"."))
+
+
+BEFORE = "The person plans their sister Anjali's wedding with Karthik on 21 February at the Taj Deccan, with 280 guests and 22 lakhs. The caterer is Swagath, 90000 55667. " * 2
+
+
+def test_a_model_that_writes_only_the_new_part_loses_nothing(cid):
+    seed(cid, 8, size=700)
+    compaction.compact(cid, 4000, call=Model(BEFORE))
+    seed(cid, 6, size=700, start=9)
+    compaction.compact(cid, 4000, call=Model("They talked about the return gifts, brass lamps."))
+    text = compaction.stored(cid)["text"]
+    assert "90000 55667" in text and text.endswith("brass lamps."), "the new part stands below what there was"
+
+
+def test_one_that_folds_them_together_is_taken_as_it_is(cid):
+    seed(cid, 8, size=700)
+    compaction.compact(cid, 4000, call=Model(BEFORE))
+    seed(cid, 6, size=700, start=9)
+    new = "Anjali marries Karthik on 21 February at the Taj Deccan: 280 guests, 22 lakhs, caterer Swagath (90000 55667). Return gifts are brass lamps."
+    compaction.compact(cid, 4000, call=Model(new))
+    assert compaction.stored(cid)["text"] == new
+
+
+def test_going_round_in_circles_is_said_once(cid):
+    seed(cid, 8, size=700)
+    compaction.compact(cid, 4000, call=Model("The person likes tea and lives in Pune. " + "They asked about the weather in Pune again. " * 80))
+    assert compaction.stored(cid)["text"] == "The person likes tea and lives in Pune. They asked about the weather in Pune again."
+
+
+def test_and_the_new_part_is_what_stays_when_there_is_no_room_for_both():
+    text = compaction._with_the_rest("New: the gate code is 4471.", "Anjali marries Karthik in Hyderabad on 21 February with 280 guests, 22 lakhs. " + "They talked about rice and dal for a while. " * 60, 900)
+    assert len(text) <= 900 and text.startswith("Anjali marries") and text.endswith("New: the gate code is 4471.")
