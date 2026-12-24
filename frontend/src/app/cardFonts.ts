@@ -21,11 +21,6 @@ const PAIRS = {
 export type FontName = 'clean' | keyof typeof PAIRS;
 /** `clean` is the app's own, DM Sans. */
 export const FONT_NAMES = ['clean', ...Object.keys(PAIRS)] as FontName[];
-export const readFont = (v: unknown): FontName | null => {
-  const name = typeof v === 'string' ? v.trim().toLowerCase() : '';
-  return (FONT_NAMES as string[]).includes(name) ? (name as FontName) : null;
-};
-
 const asked = new Set<FontName>();
 /** Fetch a pair, once. Until it is here, and if it can't be had, the card is in the app's own font. */
 export function wear(name: FontName): void {

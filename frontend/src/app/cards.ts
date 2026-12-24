@@ -2,7 +2,8 @@
  * or press, and writes it as a ```cards fence of JSON; this reads what it wrote. Data only: there is
  * no HTML, link or script in a card, and a button sends exactly the words on it. */
 import { hex, NIGHT, palette, PALETTES, type Palette } from './cardColours';
-import { readFont, type FontName } from './cardFonts';
+import { FONT_NAMES, type FontName } from './cardFonts';
+import { drawingOf, fontOf, many, obj, paletteOf, pick, readBar, readItem, readRow, say, themeOf } from './cardWords';
 import { COLOURS } from './desk/colours';
 import { MOTIF_NAMES, type MotifName } from './desk/Motif';
 import { SCENE_NAMES, type SceneName } from './desk/Scene';
@@ -31,65 +32,48 @@ const [, , BONE, AMBER] = COLOURS;
 const SKY = '#8CC0EC';
 /* What a theme wears when the model names no colour, and whether it wants a drawing nobody asked for. */
 const WEARS: Partial<Record<Theme, string>> = { receipt: BONE, note: AMBER, page: BONE, score: NIGHT, postcard: SKY };
+const DRAWN = [...SCENE_NAMES, ...MOTIF_NAMES] as (SceneName | MotifName)[];
 const PALETTES_BY = new Map(Object.entries(PALETTES));
 const BARE: readonly Theme[] = ['receipt', 'note', 'page', 'score'];
 /** Results side by side: two to four, each short enough to be large. Anything else is a table, and drawn as one. */
 const isScore = (rows: readonly [string, string][]) => rows.length > 1 && rows.length < 5 && rows.every(([a, b]) => b && b.length <= 9 && a.length <= 24);
 
-const obj = (v: unknown): Record<string, unknown> | null => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : null);
-/** One line of text. Cut at a word, and shown as cut: a model's long line ended "(Haleem is R". */
-const say = (v: unknown, max: number): string => {
-  const s = typeof v === 'string' || typeof v === 'number' ? String(v).replace(/\s+/g, ' ').trim() : '';
-  return s.length <= max ? s : `${s.slice(0, max - 1).replace(/\s+\S*$/, '')}…`;
-};
-const many = (v: unknown, max: number): unknown[] => (Array.isArray(v) ? v.slice(0, max) : []);
-
 function card(raw: unknown, at: number): Card | null {
   const c = obj(raw);
   if (!c) return null;
-  const rows = (Array.isArray(c.rows) ? c.rows : Object.entries(obj(c.rows) ?? {}))
-    .slice(0, 12)
-    .map((r: unknown): [string, string] => (Array.isArray(r) ? [say(r[0], 60), say(r[1], 280)] : [say(obj(r)?.label, 60), say(obj(r)?.value, 280)]))
-    .filter(([a, b]: [string, string]) => a || b);
-  const list = many(c.list, 16)
-    .map((i) => {
-      const o = obj(i);
-      return o ? { text: say(o.text, 240), ...(typeof o.done === 'boolean' ? { done: o.done } : {}) } : { text: say(i, 240) };
-    })
-    .filter((i) => i.text);
-  const bars = many(c.bars, 12)
-    .map((b) => {
-      const [label, value, shown] = Array.isArray(b) ? b : [obj(b)?.label, obj(b)?.value, obj(b)?.shown];
-      const n = typeof value === 'number' ? value : Number(String(value ?? '').replace(/[^\d.-]/g, '') || NaN);
-      return { label: say(label, 40), value: n, shown: say(shown, 20) || say(value, 20) };
-    })
-    .filter((b) => b.label && Number.isFinite(b.value) && b.value >= 0);
-  const drawing = say(c.drawing, 20).toLowerCase();
-  const wanted = say(c.theme, 20).toLowerCase() as Theme;
-  const theme: Theme = !(THEMES as readonly string[]).includes(wanted) || (wanted === 'score' && !isScore(rows)) || (wanted === 'page' && !say(c.big, 28)) ? 'plain' : wanted;
+  const rows = many(c.rows).slice(0, 12).map(readRow).filter(([a, b]) => a || b);
+  const list = many(c.list ?? c.items).slice(0, 16).map(readItem).filter((i) => i.text);
+  const bars = many(c.bars).slice(0, 12).map(readBar).filter((b) => b.label && Number.isFinite(b.value) && b.value >= 0);
+  const big = say(c.big, 28);
+  const wanted = themeOf(c.theme, THEMES) ?? 'plain';
+  const theme: Theme = (wanted === 'score' && !isScore(rows)) || (wanted === 'page' && !big) ? 'plain' : wanted;
   // A palette by its name, or three colours as a list; or "colour", "ink" and "accent" apart.
-  const given = c.palette ?? c.colours ?? c.colour ?? c.color;
-  const ready = typeof given === 'string' ? PALETTES_BY.get(given.trim().toLowerCase()) : undefined;
-  const set: readonly unknown[] = ready ?? (Array.isArray(given) ? given : []);
+  const given = c.palette ?? c.colours ?? c.colour ?? c.color ?? (themeOf(c.theme, THEMES) ? undefined : c.theme);
   const by = obj(given) ?? {};
+  const listed: readonly unknown[] = Array.isArray(given) ? given : [];
+  const isName = typeof given === 'string' ? given : listed.length === 1 ? listed[0] : by.name;
+  // What is a colour to anybody ("#173F3B", "navy") is that colour, unless it is the name of a palette whole.
+  const name = PALETTES_BY.has(String(isName).trim().toLowerCase()) || !hex(isName) ? paletteOf(isName, [...PALETTES_BY.keys()]) : null;
+  const set: readonly unknown[] = name ? PALETTES_BY.get(name)! : listed;
   const colours = palette(
-    hex(ready ? set[0] : c.colour ?? c.color ?? c.background ?? by.card ?? by.colour ?? by.background ?? set[0] ?? c.palette) ?? WEARS[wanted] ?? COLOURS[at % COLOURS.length],
+    hex(name ? set[0] : c.colour ?? c.color ?? c.background ?? by.card ?? by.colour ?? by.background ?? set[0] ?? c.palette) ?? WEARS[wanted] ?? COLOURS[at % COLOURS.length],
     hex(c.ink ?? by.ink ?? by.text ?? set[1]),
     hex(c.accent ?? by.accent ?? set[2]),
   );
+  const drawing = say(c.drawing, 40).toLowerCase();
   const made: Card = {
-    title: say(c.title, 90),
+    title: say(c.title ?? c.heading, 90),
     theme,
     colours,
     // A note is written by hand unless something else is asked for.
-    font: readFont(c.font) ?? (theme === 'note' ? 'handwritten' : 'clean'),
-    drawing: drawing === 'none' ? null : ([...SCENE_NAMES, ...MOTIF_NAMES] as string[]).includes(drawing) ? (drawing as SceneName | MotifName) : BARE.includes(theme) && drawing !== 'lines' ? null : 'lines',
-    big: say(c.big, 28),
-    text: say(c.text, 400),
+    font: fontOf(c.font, FONT_NAMES) ?? (theme === 'note' ? 'handwritten' : 'clean'),
+    drawing: drawing === 'none' ? null : drawing === 'lines' ? 'lines' : drawingOf(drawing, DRAWN) ?? (BARE.includes(theme) ? null : 'lines'),
+    big,
+    text: say(c.text ?? c.description ?? c.subtitle, 400),
     rows,
     list,
     bars,
-    buttons: [...new Set(many(c.buttons, 4).map((b) => say(obj(b)?.text ?? obj(b)?.label ?? b, 60)).filter(Boolean))],
+    buttons: [...new Set(many(c.buttons).slice(0, 4).map((b) => say(obj(b) ? pick(obj(b)!, 'text', 'label', 'title', 'message', 'name') : b, 60)).filter(Boolean))],
   };
   return made.title || made.big || made.text || rows.length || list.length || bars.length ? made : null;
 }
@@ -158,7 +142,7 @@ function loose(source: string): unknown {
   }
 }
 
-const FIELDS = new Set(['theme', 'title', 'big', 'text', 'rows', 'list', 'bars', 'buttons', 'colour', 'color', 'ink', 'accent', 'background', 'colours', 'palette', 'font', 'drawing']);
+const FIELDS = new Set(['theme', 'title', 'big', 'text', 'rows', 'list', 'bars', 'buttons', 'colour', 'color', 'ink', 'accent', 'background', 'colours', 'palette', 'font', 'drawing', 'heading', 'description', 'subtitle', 'items']);
 /** Whether a ```json block is really a card: some models write the right thing under the usual name. */
 export function isCardJson(source: string): boolean {
   if (!/"(?:cards|drawing|colou?r|buttons|big)"\s*:/.test(source)) return false;
