@@ -30,3 +30,36 @@ python scripts/brain/door.py state
 ```
 
 `backend/tests/test_brain_door.py` tries the door's code against a made-up account.
+
+## The exam
+
+`exam.py` puts a model through chats written by hand for the two rounds of memory edge cases of December 2026
+(`exam/reads.json`), in Primnox's own code, and gives two marks: what the model wrote down by itself, and what a person ends
+up with after the app's checks. No chat, name or turn of phrase of the exam stands in the lessons
+(`backend/tests/test_brain_lessons.py`).
+
+```bash
+python scripts/brain/exam.py --url http://127.0.0.1:11434 --model gemma4:e2b --out scores.json
+```
+
+| model | in the app | alone | |
+|---|---|---|---|
+| Gemma 4 E2B, 4 bits | 34 of 46 | 27 of 40 | every third chat, 2026-12-24 |
+| DeepSeek V4.1 Flash | 88 of 90 | | the first 90 chats, by the scripts the exam was made from |
+
+## The lessons
+
+`lessons/` holds scenes: one thing that can happen in a life, or only seems to, with the many ways people say it and what is
+to be written down then. `make.py` turns them into made-up lives: names, days, typos, other talk around it, a day said wrong
+first and put right. The right answer is worked out with it, so it is known, and it is held against the app's own checks as
+well. That found 257 right lines in 5,950 lives that Primnox itself refused.
+
+```bash
+python scripts/brain/lessons/make.py --lives 12000 --out lessons.jsonl
+```
+
+## The training
+
+`train/run.sh` is what the machine does: the exam as the model comes, the lessons (`train/train.py`, a small set of added
+weights on the language layers), the exam again, and one 4-bit file that runs on a normal PC (`train/to_file.sh`).
+`train.py --tiny` tries the code on any PC with next to no weights.
