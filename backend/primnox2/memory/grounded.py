@@ -168,17 +168,26 @@ def with_the_name(now: str, old: "list[dict]", quote: str, day: date) -> str:
     who = next((w for m in old if (w := side_by_side.somebody(m["text"])) and side_by_side._couple(w[0])), None)
     if who is None or who[1].split()[0] in now.lower() or not _PLAINLY[0][1].search(quote) or re.search(r"\b(?:engaged|married|said yes)\b", quote, re.I):
         return now
-    return f"Was with {' '.join(w.capitalize() for w in who[1].split())}; they broke up in {_MONTHS[day.month - 1]} {day.year}."
+    return f"Was with {' '.join(w.capitalize() for w in who[1].split())}; they broke up in {_month(quote, day)}."
 
 
 _JUST_NOW = re.compile(r"\b(?:today|tonight|yesterday|yestrday|last night|this (?:morning|afternoon|evening|week)|just|an hour ago|hoy|ayer|anoche|heute|gestern|aujourd['’]hui|hier|oggi|ieri|hoje|ontem|aaj|kal|ivala|ninna|ee ?roju|nenna)\b|ఈరోజు|ఈ రోజు|నిన్న|आज|कल|今日|昨日|今天|昨天", re.I)
+
+
+_THE_DAY_BEFORE = re.compile(r"\b(?:yesterday|yestrday|last night|ayer|anoche|gestern|hier|ieri|ontem|ninna|nenna)\b|నిన్న|昨日|昨天", re.I)
+
+
+def _month(quote: str, day: date) -> str:
+    """ "December 2026" for "last night", said on New Year's Day."""
+    on = day - timedelta(days=1) if _THE_DAY_BEFORE.search(quote) else day
+    return f"{_MONTHS[on.month - 1]} {on.year}"
 
 
 def with_the_month(now: str, quote: str, day: date) -> str:
     """ "Was a designer at Zoho" of somebody dismissed today: since when belongs to it."""
     if re.search(r"\b(?:19|20)\d\d\b", now) or not _JUST_NOW.search(quote):
         return now
-    month = f"{_MONTHS[day.month - 1]} {day.year}"
+    month = _month(quote, day)
     if re.search(r"\bdied\.?$", now):
         return f"{now.rstrip('.')} in {month}."
     return f"{now.rstrip('.')} until {month}." if re.match(r"(?:Was an? |Worked |Lived )", now) and " until" not in now else now

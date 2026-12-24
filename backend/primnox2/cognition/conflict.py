@@ -638,7 +638,7 @@ def _by_meaning(new_text, new_topic, candidates, semantic, floor) -> str | None:
     for c in candidates:
         old, old_topic = c["text"], c.get("topic")
         if (is_refinement(new_text, old) or different_scopes(new_text, old)
-                or different_subjects(new_text, old) or _topics.is_episode(old) or _side.somebody_else(new_text, old)
+                or different_subjects(new_text, old) or _topics.is_episode(old) or _side.two_of_a_kind(new_text, old, new_topic, old_topic)
                 or _topics.is_multi_valued(old_topic) or _parallel(new_text, old)
                 or (actor(old) != new_actor and not same_person(new_text, old))
                 or not (worded or _renumbered(new_text, old))):

@@ -122,6 +122,13 @@ def lately_tunables():
     return tunables
 
 
+def test_last_night_on_new_years_day_was_december():
+    first = date(2027, 1, 1)
+    assert grounded.with_the_month("Was a nurse in Kochi.", "got fired last night", first) == "Was a nurse in Kochi until December 2026."
+    assert grounded.with_the_month("Was a nurse in Kochi.", "got fired this morning", first) == "Was a nurse in Kochi until January 2027."
+    assert grounded.with_the_name("Is single.", [{"text": "Has a girlfriend named Riya."}], "we broke up last night", first) == "Was with Riya; they broke up in December 2026."
+
+
 def test_monday_is_a_monday():
     from datetime import date
     said, thursday = [{"role": "user", "text": "interview at infosys on monday at 10"}], date(2026, 12, 24)

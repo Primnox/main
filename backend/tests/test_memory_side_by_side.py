@@ -102,6 +102,8 @@ Likes walks with Meera. | Likes films with Meera.
 Plays chess with Anil on Sundays. | Plays cricket with Anil on Sundays.
 Plays chess with Anil since 2019. | Plays cricket with Anil since 2020.
 Goes running with Anil. | Goes swimming with Anil.
+Plays cricket with Ruby on Sundays. | Plays tennis with Ruby on Fridays.
+Has a colleague named Ruby. | Uses Python at work.
 Is learning the piano. | Is learning the guitar.
 Is reading Dune. | Is reading Emma.
 Is saving for a car. | Is saving for a house.
@@ -214,7 +216,8 @@ def test_but_a_model_may_say_that_she_has_moved():
 
 
 @pytest.mark.parametrize("text, topic", [("Drives a red Swift.", None), ("Has a daughter named Ruby.", "language"), ("Likes Taylor Swift.", None), ("Wears a ruby ring.", None), ("Their car has rust.", None), ("Uses Swift.", "language"), ("Codes in Python.", "language"),
-                                         ("Switched to Rust.", "language"), ("Python developer.", "language"), ("Uses C++ at work.", "language"), ("Is a sound editor.", None), ("Likes the notion of time.", None), ("Is a database teacher.", None)])
+                                         ("Switched to Rust.", "language"), ("Python developer.", "language"), ("Uses C++ at work.", "language"), ("Is a sound editor.", None), ("Likes the notion of time.", None), ("Plays tennis with Ruby on Fridays.", None), ("Knows Ruby from school.", None), ("Loves Ruby.", "interest"), ("Moved to Java, Indonesia.", "residence"), ("Works with Ruby at Zoho.", None),
+                                         ("Writes Python and Ruby.", "language"), ("Prefers Rust over Java.", "language"), ("Uses JavaScript and Python at work.", "language"), ("Is a database teacher.", None)])
 def test_words_with_two_meanings(text, topic):
     assert topics.topic_of(text) == (None if "named" in text else topic)
 
@@ -272,3 +275,25 @@ def test_it_is_quick_with_ten_thousand():
         began = time.perf_counter()
         conflict.resolve(text, rows, similarity=memory._similarity, duplicate_threshold=0.85)
         assert time.perf_counter() - began < 0.5
+
+
+def test_nothing_true_is_lost_in_a_whole_life():
+    """Some 130 facts that can all be so at once, told in any order, with the encoder where it is there: by meaning "Doesn't
+    eat beef" had retired "Doesn't eat pork"."""
+    import random
+    names = "Anil Sunita Farah Joel Meera Tomas Ruby Grace Will Rose Hope Jean Yusuf Chen Nadia Pavel".split()
+    for seed in range(2):
+        pick = random.Random(seed)
+        life = ["Name is Arjun.", "Lives in Pune, flat 402.", "Works at Zoho as a designer.", "Is 29 years old.", "Is vegetarian.", "Has a wife named Kavya.", "Is allergic to penicillin.", "Is allergic to peanuts.", "Drives a red Swift.", "Mother is named Lakshmi.", "Father is named Ramesh.",
+                "Rent is 20,000 rupees.", "Phone is a Pixel 7.", "Wakes up at six.", "Has a daughter named Diya.", "Has a daughter named Isha.", "Daughter Diya is seven.", "Daughter Isha is four.", "Has a dog named Bruno.", "Has a dog named Simba.", "Uses Python for data work.",
+                "Uses Swift for iPhone apps.", "Speaks Telugu.", "Speaks Hindi.", "Doesn't eat pork.", "Doesn't eat beef.", "Owns a house in Goa.", "Volunteers at a library on Saturdays.", "Is afraid of heights.", "Is afraid of dogs.", "Has an exam on 5 January.", "Has a dentist appointment on 7 January at 10."]
+        for n, who in enumerate(names):
+            kin = ("friend", "cousin", "colleague", "neighbour")[n % 4]
+            life += [f"Has a {kin} named {who}.", f"{kin.capitalize()} {who} lives in {pick.choice(['Pune', 'Goa', 'Delhi'])}.", f"{who}'s birthday is on {pick.randint(1, 28)} March.", f"Plays {('chess', 'cricket', 'tennis')[n % 3]} with {who} on Sundays."]
+        life += [f"{do} {what}." for what in ("old maps", "jazz records", "green tea", "trail running", "steel pens", "board games") for do in ("Likes", "Collects")]
+        pick.shuffle(life)
+        with db.tx() as c:
+            c.execute("DELETE FROM memories")
+        for fact in life:
+            memory.remember(fact)
+        assert set(live()) == set(life), set(life) - set(live())

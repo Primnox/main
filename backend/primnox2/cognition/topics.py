@@ -33,9 +33,11 @@ from functools import lru_cache
 # Swift is a car and a singer, Ruby a daughter, a python a pet, Cursor somebody's dog: such a word names a tool only right
 # after what one does with a tool, and not as part of a name ("Swift Dzire"). "Drives a red Swift" had retired "Has a
 # daughter named Ruby": two programming languages (2026-12-24).
-_TOOL = (r"\b(?:uses?|using|used|prefers?|preferred|likes?|loves?|hates?|enjoys?|knows?|learn(?:s|ing|ed)?|writes?|writing|wrote|codes?(?: mostly)? in|coding in|programs in|works? in|working in|switch(?:ed|ing|es)(?: back)? to|moved(?: back)? to|"
-         r"moving to|migrat(?:ed|ing) to|went back to|picked up|picking up|started(?: with| using| learning)?|dropp(?:ed|ing)|ditched|quit|stopped (?:using|writing)|gave up|no longer uses?|teaches|studies|studying|instead of|rather than|and|or|over|than|with|"
-         r"editor is(?: now)?|(?:mostly|mainly|now|also|only|just|still) (?:use|uses|write|writes|prefers?|codes in|in)|into|good at|new to|fluent in|written in|writes mostly|write mostly|on)")
+_TOOL = (r"(?:\b(?:uses?|using|used|prefers?|preferred|learn(?:s|ing|ed)?|writes?|writing|wrote|codes?(?: mostly)? in|coding in|programs in|works? in|working in|switch(?:ed|ing|es)(?: back)? to|moved(?: back)? to(?! java)|moving to(?! java)|migrat(?:ed|ing) to|"
+         r"went back to|picked up|picking up|started(?: with| using| learning)|dropp(?:ed|ing)|ditched|stopped (?:using|writing)|gave up|no longer uses?|teaches|studies|studying|editor is(?: now)?|(?:mostly|mainly|now|also|only|just|still) (?:use|uses|write|writes|prefers?|codes in|in)|"
+         r"into|good at|new to|fluent in|written in|writes mostly|write mostly)"
+         # "With Ruby on Fridays" is somebody; "writes Python and Ruby" isn't.
+         r"|(?=.*\b(?:uses?|using|writes?|writing|cod(?:es?|ing)|program\w*|develop\w*|scripts?|backend|languages?|apps?|software|editors?|notes)\b).*\b(?:instead of|rather than|and|or|over|than|with|on|in))")
 _ONLY = r"(?![-\w]| (?-i:[A-Z])| (?:ring|rings|jewell?ery|car|dzire|street|road|nagar|concert|tickets?|songs?|album|snakes?|skin|remover|stains?|island|beans?|roses?)\b)"
 
 

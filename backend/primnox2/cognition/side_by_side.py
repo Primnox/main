@@ -301,6 +301,12 @@ OPENS = frozenset("""has is was are were does did doesn't isn't wasn't hasn't di
     moved left lost got bought sold met married broke split passed failed finished graduated retired joined became turned grew born weighs lent gave went came took made had used lived worked studied played adores dislikes""".split())
 
 
+def two_of_a_kind(new: str, old: str, new_topic: "str | None" = None, old_topic: "str | None" = None) -> bool:
+    """`both_hold` for the judge that goes by meaning, which is there for a change said in quite other words ("Got a Pixel
+    9", "Phone is an iPhone 13"): only about somebody else, or where the same is done with something else."""
+    return somebody_else(new, old) or _parts(new)[0] == _parts(old)[0] and both_hold(new, old, new_topic, old_topic)
+
+
 _TASTES = frozenset({"coffee", "soda"})
 _SOMETIMES = frozenset({"employer", "coffee", "soda", "commute", "language", "editor", "database", "notes"})
 _ALIKE = tuple(frozenset(g.split()) for g in ("have own keep drive ride get", "like love enjoy adore prefer want drink eat play read watch use", "drink take have like start need", "eat have like cook", "use write code prefer work program learn know",
