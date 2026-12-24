@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  Badge,
   Button,
   Caption1,
   Card,
@@ -30,15 +29,22 @@ import {
 } from '@fluentui/react-components';
 import { Dialog } from '../Dialog';
 import { PnxDelete, PnxDownload, PnxMore, PnxUndo, SkeletonRows } from '@primnox/ui';
-import { toYou } from '../memoryWords';
 import { memoriesAsMarkdown } from '../../lib/exportChat';
 import { saveArtifact } from '../artifactMeta';
-import { api, type MemoryList, type MemoryRow, type OrganisedAction, errorText } from '../../lib/crs';
+import { api, type MemoryList, type MemoryRow as Row, type OrganisedAction, errorText } from '../../lib/crs';
 import { CouldntLoad } from '../CouldntLoad';
 import { EmptyState, Page, PageHeader } from '../PageChrome';
 import { FactList } from '../knowledge/FactList';
 import { KnowledgeGraph } from '../knowledge/KnowledgeGraph';
 import { isComposing } from '../../lib/keys';
+import { useDressed } from '../liquid/Painted';
+import { Circles } from '../memory/Circles';
+import { MemoryRow, type RowDeeds } from '../memory/MemoryRow';
+import { categoryLabel, dateFormat } from '../memory/words';
+
+/* Circles or the list, in Poured and Liquid; kept on this computer. */
+const AS = 'primnox.memoryAs';
+const readAs = (): 'circles' | 'list' => { try { return localStorage.getItem(AS) === 'list' ? 'list' : 'circles'; } catch { return 'circles'; } };
 
 type MemoryTab = 'memories' | 'observed' | 'graph';
 
@@ -73,22 +79,6 @@ const useStyles = makeStyles({
   },
   addBox: { flex: 1, minWidth: 0, '& textarea': { fontSize: '16px', lineHeight: '22px', minHeight: '22px', padding: '9px 8px' } },
   tabs: { marginBottom: tokens.spacingVerticalL },
-  superseded: { textDecorationLine: 'line-through', color: tokens.colorNeutralForeground3 },
-  /* One line about you and what you can do with it. Each was a card 110px high with a pencil and a bin. */
-  memoryCard: {
-    display: 'flex',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    gap: '8px 16px',
-    padding: '14px 12px 14px 20px',
-    marginBottom: tokens.spacingVerticalS,
-    borderRadius: '16px',
-    backgroundColor: 'var(--pnx-desk)',
-  },
-  memoryBody: { flex: '1 1 260px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: '2px' },
-  memoryText: { fontSize: '18px', lineHeight: '25px', fontWeight: tokens.fontWeightSemibold, letterSpacing: '-0.01em', overflowWrap: 'anywhere' },
-  meta: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalS, color: tokens.colorNeutralForeground3 },
-  actions: { display: 'flex', gap: '6px', flex: 'none' },
   message: { marginBottom: tokens.spacingVerticalM },
   organised: {
     display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXS,
@@ -105,15 +95,6 @@ const useStyles = makeStyles({
   loading: { padding: tokens.spacingVerticalXL, display: 'flex', justifyContent: 'center' },
 });
 
-const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' });
-
-const PROVENANCE_LABEL: Record<string, string> = {
-  explicit: 'You told me',
-  inferred_chat: 'From a chat',
-  imported: 'Brought in from elsewhere',
-  learned_in_study: 'From a lesson',
-};
-
 /* What Primnox permanently remembers about you, from /memories.
  *
  * Forgetting is a soft delete on the server — the row keeps a deleted_at so
@@ -126,13 +107,15 @@ const PROVENANCE_LABEL: Record<string, string> = {
  * confirming a wipe while looking at a search for one thing must not clear
  * everything else.
  */
-/** A category as a label: the backend's keys are lower-case words
- *  ("personal", "work", "project", "session"). */
-export const categoryLabel = (c: string) => (c ? c.charAt(0).toUpperCase() + c.slice(1).replace(/_/g, ' ') : c);
+export { categoryLabel };
 
 export function MemoryView() {
   const styles = useStyles();
   const [data, setData] = useState<MemoryList | null>(null);
+  // What `data` was searched for: the circles stay until the first matches are here.
+  const [dataFor, setDataFor] = useState('');
+  const [as, setAs] = useState(readAs);
+  const dressed = useDressed();
   /* What the memory organiser changed lately, so a wrong filing or replacement
      can be seen and undone. Empty when nothing changed or the route fails. */
   const [organised, setOrganised] = useState<OrganisedAction[]>([]);
@@ -171,7 +154,7 @@ export function MemoryView() {
     try {
       const d = await api.memories(q);
       // A slow response for an older keystroke must not overwrite a newer one.
-      if (q === queryRef.current) setData(d);
+      if (q === queryRef.current) { setData(d); setDataFor(q); }
       setUnread(null);
       if (!q) api.organisedMemory().then((r) => setOrganised(r.actions ?? []), () => setOrganised([]));
     } catch (e) {
@@ -224,6 +207,11 @@ export function MemoryView() {
       await api.forgetMemory(id);
       setNote({ intent: 'info', text: 'Forgotten.', undo: id });
     });
+  // The button that was pressed goes with its row, and the keyboard was left nowhere: at the top of the window.
+  const undoButton = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (note?.undo && !busy && (document.activeElement === document.body || !document.activeElement)) undoButton.current?.focus({ preventScroll: true });
+  }, [note, busy, data]);
   const undoForget = (id: string) =>
     run(async () => {
       await api.restoreMemory(id);
@@ -253,10 +241,57 @@ export function MemoryView() {
       }
     });
 
-  const memories: MemoryRow[] = data?.memories ?? [];
+  const memories: Row[] = data?.memories ?? [];
+
+  const deeds: RowDeeds = {
+    busy, editId, editText, setEditText,
+    change: (m) => { setEditId(m.id); setEditText(m.text); },
+    cancel: () => setEditId(null),
+    save: saveEdit, forget, putBack,
+    replacedBy: (m) => memories.find((r) => r.id === m.superseded_by)?.text,
+  };
+  const inCircles = dressed !== null && as === 'circles' && tab === 'memories';
+  const circles = inCircles && !dataFor.trim() && memories.length > 0;
+  const show = (next: 'circles' | 'list') => {
+    setAs(next);
+    try { localStorage.setItem(AS, next); } catch { /* until the window closes */ }
+  };
+  const tidied = !query.trim() && organised.length > 0 && (
+    <Card className={styles.organised} aria-labelledby="pnx-organised-title">
+      <div className={styles.organisedHead}>
+        <Text id="pnx-organised-title" weight="semibold">Recently organised</Text>
+        <Caption1 className={styles.muted}>What Primnox filed or replaced in the last 7 days. Undo anything that looks wrong.</Caption1>
+      </div>
+      {(showAllOrganised ? organised : organised.slice(0, 5)).map((a) => (
+        <div key={a.id} className={styles.organisedRow}>
+          <Text className={a.undone ? mergeClasses(styles.organisedText, styles.organisedUndone) : styles.organisedText}>{a.text}</Text>
+          <Caption1 className={styles.muted}>{dateFormat.format(new Date(a.at))}</Caption1>
+          {a.undone ? (
+            <Caption1 className={styles.muted}>Undone</Caption1>
+          ) : a.can_undo ? (
+            <Button size="small" appearance="subtle" icon={<PnxUndo />} disabled={busy} onClick={() => undoOrganised(a.id)}>
+              Undo
+            </Button>
+          ) : null}
+        </div>
+      ))}
+      {organised.length > 5 && (
+        <Button size="small" appearance="transparent" onClick={() => setShowAllOrganised((v) => !v)}>
+          {showAllOrganised ? 'Show fewer' : `Show all ${organised.length}`}
+        </Button>
+      )}
+    </Card>
+  );
+  const tabs = (
+    <TabList selectedValue={tab} onTabSelect={(_, d) => setTab(d.value as MemoryTab)} className={styles.tabs}>
+      <Tab value="memories">About you</Tab>
+      <Tab value="observed">Seen in your files</Tab>
+      <Tab value="graph">How it connects</Tab>
+    </TabList>
+  );
 
   return (
-    <Page width={tab === 'graph' ? 'wide' : 'narrow'}>
+    <Page width={tab === 'graph' || inCircles ? 'wide' : 'narrow'}>
       <PageHeader
         title="Memory"
         meta={
@@ -309,11 +344,15 @@ export function MemoryView() {
         </MessageBar>
       )}
 
-      <TabList selectedValue={tab} onTabSelect={(_, d) => setTab(d.value as MemoryTab)} className={styles.tabs}>
-        <Tab value="memories">About you</Tab>
-        <Tab value="observed">Seen in your files</Tab>
-        <Tab value="graph">How it connects</Tab>
-      </TabList>
+      {dressed && tab === 'memories' && memories.length > 0 ? (
+        <div className="pnx-memory-top">
+          {tabs}
+          <div className="pnx-memory-as" role="group" aria-label="Show as" data-away={!!query.trim() || undefined}>
+            <button type="button" aria-pressed={as === 'circles'} onClick={() => show('circles')}>Circles</button>
+            <button type="button" aria-pressed={as === 'list'} onClick={() => show('list')}>List</button>
+          </div>
+        </div>
+      ) : tabs}
 
       {tab === 'observed' && <FactList />}
       {tab === 'graph' && <KnowledgeGraph />}
@@ -342,42 +381,17 @@ export function MemoryView() {
       </div>
 
       {note && (
-        <MessageBar intent={note.intent} layout={note.undo ? 'singleline' : 'multiline'} className={styles.message}>
+        <MessageBar intent={note.intent} layout={note.undo ? 'singleline' : 'multiline'} className={circles ? mergeClasses('pnx-memory-note', styles.message) : styles.message}>
           <MessageBarBody>{note.text}</MessageBarBody>
           {note.undo && (
             <MessageBarActions>
-              <Button size="small" onClick={() => undoForget(note.undo!)}>Undo</Button>
+              <Button ref={undoButton} size="small" onClick={() => undoForget(note.undo!)}>Undo</Button>
             </MessageBarActions>
           )}
         </MessageBar>
       )}
 
-      {!query.trim() && organised.length > 0 && (
-        <Card className={styles.organised} aria-labelledby="pnx-organised-title">
-          <div className={styles.organisedHead}>
-            <Text id="pnx-organised-title" weight="semibold">Recently organised</Text>
-            <Caption1 className={styles.muted}>What Primnox filed or replaced in the last 7 days. Undo anything that looks wrong.</Caption1>
-          </div>
-          {(showAllOrganised ? organised : organised.slice(0, 5)).map((a) => (
-            <div key={a.id} className={styles.organisedRow}>
-              <Text className={a.undone ? mergeClasses(styles.organisedText, styles.organisedUndone) : styles.organisedText}>{a.text}</Text>
-              <Caption1 className={styles.muted}>{dateFormat.format(new Date(a.at))}</Caption1>
-              {a.undone ? (
-                <Caption1 className={styles.muted}>Undone</Caption1>
-              ) : a.can_undo ? (
-                <Button size="small" appearance="subtle" icon={<PnxUndo />} disabled={busy} onClick={() => undoOrganised(a.id)}>
-                  Undo
-                </Button>
-              ) : null}
-            </div>
-          ))}
-          {organised.length > 5 && (
-            <Button size="small" appearance="transparent" onClick={() => setShowAllOrganised((v) => !v)}>
-              {showAllOrganised ? 'Show fewer' : `Show all ${organised.length}`}
-            </Button>
-          )}
-        </Card>
-      )}
+      {!circles && tidied}
 
       {unread && <CouldntLoad what="what Primnox remembers" error={unread} retry={() => void load(query)} />}
       {data === null ? unread ? null : (
@@ -392,73 +406,15 @@ export function MemoryView() {
             Tell Primnox something above, or just chat. What it learns about you shows up here, and you can edit or forget any of it.
           </EmptyState>
         )
+      ) : circles ? (
+        <>
+          <Circles rows={memories} total={data.stats.total} deeds={deeds} paused={paused} />
+          {tidied && <div className="pnx-memory-tidied">{tidied}</div>}
+        </>
       ) : (
         <div className="pnx-stagger">
         {memories.map((m) => (
-          <article key={m.id} className={styles.memoryCard}>
-            <div className={styles.memoryBody}>
-              {editId === m.id ? (
-                <Textarea
-                  value={editText}
-                  onChange={(_, d) => setEditText(d.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' && !isComposing(e) && !e.shiftKey) {
-                      e.preventDefault();
-                      saveEdit(m.id);
-                    }
-                    if (e.key === 'Escape') setEditId(null);
-                  }}
-                  autoFocus
-                  resize="vertical"
-                />
-              ) : (
-                <span className={mergeClasses(styles.memoryText, !!m.superseded_by && styles.superseded)}>{toYou(m.text)}</span>
-              )}
-              <div className={styles.meta}>
-                {/* A memory a later, similar one replaced stays findable and
-                    forgettable but is no longer what Primnox believes. Shown
-                    identically to a live one, two contradictory memories read
-                    as Primnox believing both. */}
-                {m.superseded_by && (
-                  <Tooltip
-                    content={`Replaced by a more recent memory${memories.find((r) => r.id === m.superseded_by) ? `: "${memories.find((r) => r.id === m.superseded_by)!.text}"` : ''}. Kept here, not shown to Primnox.`}
-                    relationship="description"
-                  >
-                    <Badge appearance="outline" size="small">
-                      Replaced
-                    </Badge>
-                  </Tooltip>
-                )}
-                <Caption1>
-                  {PROVENANCE_LABEL[m.provenance] ?? m.provenance} · {dateFormat.format(new Date(m.updated_at ?? m.created_at))}
-                </Caption1>
-              </div>
-            </div>
-            <div className={styles.actions}>
-              {editId === m.id ? (
-                <>
-                  <Button appearance="primary" disabled={busy} onClick={() => saveEdit(m.id)}>Save</Button>
-                  <Button onClick={() => setEditId(null)}>Cancel</Button>
-                </>
-              ) : (
-                <>
-                  {m.superseded_by && (
-                    <Button disabled={busy} onClick={() => putBack(m.id)}>Use it again</Button>
-                  )}
-                  <Button
-                    aria-label={`Change: ${toYou(m.text)}`}
-                    onClick={() => {
-                      setEditId(m.id);
-                      setEditText(m.text);
-                    }}
-                  >
-                    Change
-                  </Button>
-                  <Button aria-label={`Forget: ${toYou(m.text)}`} disabled={busy} onClick={() => forget(m.id)}>Forget</Button>
-                </>
-              )}
-            </div>
-          </article>
+          <MemoryRow key={m.id} m={m} deeds={deeds} />
         ))}
         </div>
       )}

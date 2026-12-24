@@ -931,7 +931,10 @@ export type MemoryRow = {
   updated_at: number;
   /** Set when a later, similar memory replaced this one (cognition/conflict.py). */
   superseded_by?: string | null;
+  /** The people, places and things it is about (memory/folders.py). Empty: it is about you, or was never filed. */
+  about?: MemoryAbout[];
 };
+export type MemoryAbout = { id: string; name: string; type: string; /** How it is tied to you: "sister". */ link: string };
 
 /** A change the memory organiser made (GET /memories/organised). */
 export type OrganisedAction = {

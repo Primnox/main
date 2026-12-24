@@ -77,7 +77,7 @@ export function Painted({ paint, live = false, depth = 16, className, style }: {
     draw(moves ? performance.now() / 1000 : STILL);
     const sized = new ResizeObserver(go);
     sized.observe(to);
-    const seen = new IntersectionObserver(([e]) => { near = e.isIntersecting; go(); }, { rootMargin: '200px' });
+    const seen = new IntersectionObserver((told) => { near = told[told.length - 1].isIntersecting; go(); }, { rootMargin: '200px' });
     seen.observe(to);
     return () => {
       cancelAnimationFrame(frame);

@@ -15,6 +15,8 @@ Forget what I said about the Berlin trip.
 
 Or open **Memory**. What Primnox knows about you is listed there, with **Change** and **Forget** beside each fact, a box to add one, and where it came from and when. **Undo** brings back what you just forgot. What Primnox filed or replaced in the last week is listed there too, with **Undo**.
 
+In the Poured and Liquid [styles](chat.html#pick-a-style) Memory is a picture: you in the middle, and a circle for each person, place and thing it knows about, larger where it knows more. Press a circle to read, change or forget what is in it, or press **You** for what is only about you. **List** shows them one under the other.
+
 When a reply saves something, a line under it says what: **Remembered**: Lives in Pune. Press **Forget** beside it to take it out at once, or **Remembered** to open Memory.
 
 ## What it never keeps

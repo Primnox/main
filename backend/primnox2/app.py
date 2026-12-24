@@ -2397,8 +2397,10 @@ def vault_disable() -> dict:
 def list_memories(category: str | None = None, q: str | None = None) -> dict:
     # The tab is a view of history, so its search keeps retired memories that
     # `recall_memory` (a question about now) leaves out.
+    from .memory import folders
     rows = memory.search(q, include_superseded=True) if q else memory.live(category)
-    return {"memories": rows, "stats": memory.stats(),
+    about = folders.about(r["id"] for r in rows)
+    return {"memories": [{**r, "about": about.get(r["id"], [])} for r in rows], "stats": memory.stats(),
             "categories": list(memory.CATEGORIES)}
 
 

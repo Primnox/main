@@ -63,9 +63,12 @@ function Slab({ way, colour, light = '#FFFFFF', side, top, drop, wobble, seed, p
     });
     sized.observe(card);
     let near = true;
-    const seen = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting === near) return;
-      near = e.isIntersecting;
+    // The last one: out of sight and back within a frame or two is told as two at once, and going by the first left the
+    // tile blank.
+    const seen = new IntersectionObserver((told) => {
+      const here = told[told.length - 1].isIntersecting;
+      if (here === near) return;
+      near = here;
       if (near) it.resize(skin());
       else { it.rest(); settled(); }
     }, { rootMargin: '900px' });

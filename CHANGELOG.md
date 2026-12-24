@@ -24,6 +24,11 @@
 - **Your week as a wave.** In Poured and Liquid, Calendar opens on the week: higher on fuller days, the drop at rest on today,
   events standing in it, and one sentence worked out from them. Week or Month, remembered. Search there shows each result by
   a bead of its own colour, and in every style the arrow keys keep the chosen row in sight.
+- **What Primnox knows, as circles.** In Poured and Liquid, Memory shows you in the middle and round you each person, place
+  and thing it knows about, by name and with what they are to you, larger where it knows more. Press one and the liquid
+  reaches out to it, with what it knows beside it to change or forget. List shows the plain list.
+- **Tiles that went blank.** A tile that went out of sight and came back quickly could stay empty, and all of them were lost
+  when the graphics driver restarted. They draw themselves again, or are flat with their words.
 - **Smaller things with it.** Styles pressed quickly end on the last one, and another open window follows. A printed chat has
   its cards as dark words in a box. In Poured and Liquid a command that could delete something is shown whole, and Run is
   no bolder than the other buttons.

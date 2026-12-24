@@ -6,13 +6,15 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 let made: HTMLCanvasElement[] = [];
 let drawn = 0;
 let gives = true;
+let sight: ((told: { isIntersecting: boolean }[]) => void)[] = [];
 const real = HTMLCanvasElement.prototype.getContext;
 beforeEach(() => {
   vi.resetModules();
   vi.useFakeTimers();
   [made, drawn, gives] = [[], 0, true];
   vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} });
-  vi.stubGlobal('IntersectionObserver', class { observe() {} unobserve() {} disconnect() {} });
+  sight = [];
+  vi.stubGlobal('IntersectionObserver', class { constructor(f: never) { sight.push(f); } observe() {} unobserve() {} disconnect() {} });
   vi.stubGlobal('fetch', vi.fn(async () => new Response('{"stored":{"look.style":"liquid"}}')));
   for (const k of ['offsetWidth', 'offsetHeight'] as const) vi.spyOn(HTMLElement.prototype, k, 'get').mockReturnValue(200);
   HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string) {
@@ -66,4 +68,13 @@ it('stops trying when it goes again and again', async () => {
   lose();
   later(10_000);
   expect([tile().dataset.way, made.length]).toEqual([undefined, 4]);
+});
+/* On a phone, a press on a circle in Memory brings its words up: out of sight and in it again before anybody was told. */
+it('is there when it went out of sight and came back in one go', async () => {
+  await put();
+  act(() => sight.at(-1)!([{ isIntersecting: false }]));
+  expect(tile().querySelector('canvas')!.width).toBe(0);
+  act(() => sight.at(-1)!([{ isIntersecting: false }, { isIntersecting: true }]));
+  expect(tile().querySelector('canvas')!.width).toBeGreaterThan(0);
+  expect(drawn).toBe(2);
 });
