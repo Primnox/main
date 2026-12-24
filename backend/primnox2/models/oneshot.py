@@ -224,7 +224,7 @@ def complete_json(messages: list[dict], schema: dict, *, model: str | None = Non
         try:
             from . import local_slots
             with local_slots.slot():
-                reply = post(f"{root}/api/chat", payload, timeout_s)
+                reply = _ask_local(post, root, payload, timeout_s)
         except HttpError as e:
             return JsonResult(None, f"The local model returned an error ({e.status}).", raw,
                               attempt, _ms(started), model, "error")
@@ -239,6 +239,53 @@ def complete_json(messages: list[dict], schema: dict, *, model: str | None = Non
             {"role": "assistant", "content": raw}, {"role": "user", "content": REPAIR_PROMPT}]}
     return JsonResult(None, "The model's answer wasn't valid JSON, even after one repair.",
                       raw, 2, _ms(started), model)
+
+
+# Local servers without Ollama's own address, and what they take: "schema" (the shape is enforced) or "words" (it is
+# asked for). LM Studio and llama.cpp are in Primnox's list of providers, and everything that wants one JSON object was
+# sent to /api/chat, which they don't have: no long chat was ever summarised there, no chat read for memory, none
+# given a title, and nothing said so (2026-12-24).
+_speaks: "dict[str, str]" = {}
+_THOUGHT = re.compile(r"<think>.*?</think>\s*", re.S | re.I)
+ROOM_TO_THINK = 2_000           # tokens more, for a model that can't be told not to: cut off in a thought there is no answer
+
+
+def _ask_local(post: Callable, root: str, payload: dict, timeout_s: float) -> dict:
+    """One call to a server on this PC. Its reply as Ollama writes it: {"message": {"content": …}}."""
+    if root not in _speaks:
+        try:
+            reply = post(f"{root}/api/chat", payload, timeout_s)
+            # LM Studio answers 200 to an address it doesn't have, with {"error": "Unexpected endpoint or method"}.
+            if isinstance(reply, dict) and (isinstance(reply.get("message"), dict) or "endpoint" not in str(reply.get("error") or "").lower()):
+                return reply
+        except HttpError as e:
+            if e.status not in (404, 405, 501) or "model" in str(e).lower():        # Ollama says 404 of a model it hasn't got
+                raise
+        _speaks[root] = "schema"
+    options = payload.get("options") or {}
+    body = {"model": payload["model"], "messages": payload["messages"], "stream": False, "temperature": options.get("temperature", 0),
+            "max_tokens": int(options.get("num_predict") or 1024) + ROOM_TO_THINK, "chat_template_kwargs": {"enable_thinking": False}}
+    if _speaks[root] == "schema":
+        try:
+            return _as_ollama(post(f"{root}/v1/chat/completions", {**body, "response_format": {
+                "type": "json_schema", "json_schema": {"name": "answer", "strict": True, "schema": payload["format"]}}}, timeout_s))
+        except HttpError as e:
+            if e.status == 404:
+                _speaks.pop(root, None)             # another server on this address by now
+            if e.status not in (400, 422, 500, 501):
+                raise
+            _speaks[root] = "words"
+    body.pop("chat_template_kwargs")
+    return _as_ollama(post(f"{root}/v1/chat/completions", {**body, "messages": _with_instruction(payload["messages"], _IN_WORDS + json.dumps(payload["format"], separators=(",", ":")))}, timeout_s))
+
+
+def _as_ollama(reply: dict) -> dict:
+    choice = ((reply or {}).get("choices") or [{}])[0]
+    return {"message": {"role": "assistant", "content": _THOUGHT.sub("", str((choice.get("message") or {}).get("content") or ""))}}
+
+
+_IN_WORDS = ("Reply with only one JSON object that matches this JSON Schema: no prose before "
+             "or after it, no code fence.\n")
 
 
 def _with_instruction(messages: list[dict], instruction: str) -> list[dict]:
@@ -259,9 +306,7 @@ def _complete_json_cloud(messages: list[dict], schema: dict, started: float, *,
     """
     if model is None:
         _, model = gateway.active_provider()
-    msgs = _with_instruction(messages, (
-        "Reply with only one JSON object that matches this JSON Schema: no prose before "
-        "or after it, no code fence.\n" + json.dumps(schema, separators=(",", ":"))))
+    msgs = _with_instruction(messages, _IN_WORDS + json.dumps(schema, separators=(",", ":")))
     raw = ""
     for attempt in (1, 2):
         try:
