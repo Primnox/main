@@ -20,6 +20,8 @@
   Asha was forgotten wherever no model looked again: most of the words were the same. So were a second friend, dog, allergy
   or hobby, and a red Swift retired a daughter named Ruby, as two programming languages. Of 193 everyday pairs 54 lost
   something true, and none does now. What had been lost this way comes back once, listed on the Memory screen with an Undo.
+- **More models work in LM Studio and llama.cpp.** Gemma 3 and 3n, Ministral 3, Mistral 7B and Qwen 3.5 answered no chat at
+  all there once Primnox remembered a single thing about you: they take one set of instructions, and it sent several.
 - **A small model's own way of calling a tool is understood.** Gemma 4 E2B, the model Primnox suggests for a normal PC, writes
   `web_search{"query": "oslo"}` or `remember(text: Is vegetarian)`, and that was shown to you as the answer while nothing was
   looked up or saved. Of 79 first moves in our test it now gets 56 right instead of 46, and "Fact about Lena has been

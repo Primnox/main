@@ -9,6 +9,10 @@
 2. **Real-model test set.** The checks run on 2026-12-21 (deck, CSV, 84-slide deck, picture, PDF, data, app, memory, web,
    Code fix, `!` command) as a repeatable script with expected outcomes. Paid: run only with a yes.
 
+- **Primnox's own brain.** A small open model trained for the jobs the app gives a model, to run on a normal PC
+  (`scripts/brain/README.md`). Lessons, exam and training script are there and rehearsed; the first round waits for the
+  door into the AWS account. Gemma 4 E2B as it comes: 74 % of the memory exam, 71 % of the first moves.
+
 ## Then
 
 3. **Reminders that ring, and tasks.** Built in November on the branch `claude/cool-ramanujan-jbjy7z`, with steps, a board,
