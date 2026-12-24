@@ -13,6 +13,7 @@ import { Painted, type Paint } from '../liquid/Painted';
 import { TEXT_SCALE, useTextSize } from '../textSize';
 import { useElementWidth } from '../useWidth';
 import { dateKey, dayFmt, describeWhen, span } from './dates';
+import { isTodo } from './due';
 import { between, level, paintWave, same, type Water } from './wave';
 import { dayOf, pillTime, shown, type Said, type WeekDay } from './week';
 
@@ -115,16 +116,17 @@ export function WeekWave({ week, way, known, said, today, selected, now, onDay, 
                 <div className="pnx-week-pills">
                   {some.map((e) => {
                     const time = pillTime(e, date) || dayOf(e, date);
-                    const quiet = span(e)[1] <= now || e.repeat === 'daily' || e.repeat === 'weekdays';
+                    const todo = isTodo(e);
+                    const quiet = (!todo && span(e)[1] <= now) || e.repeat === 'daily' || e.repeat === 'weekdays';
                     return (
                       <button
                         key={e.id}
                         type="button"
                         className="pnx-week-pill"
-                        data-kind={e.ask ? 'ask' : e.source === 'google' || e.source === 'link' ? 'other' : undefined}
+                        data-kind={todo ? 'todo' : e.ask ? 'ask' : e.source === 'google' || e.source === 'link' ? 'other' : undefined}
                         data-quiet={quiet || undefined}
-                        title={`${e.title} · ${describeWhen(e)}`}
-                        aria-label={`${e.title}, ${describeWhen(e)}`}
+                        title={todo ? `To do: ${e.title}` : `${e.title} · ${describeWhen(e)}`}
+                        aria-label={todo ? `To do: ${e.title}${time ? `, ${time}` : ''}` : `${e.title}, ${describeWhen(e)}`}
                         onClick={(ev) => { ev.stopPropagation(); onEvent(e, date); }}
                       >
                         <span dir="auto" className="pnx-week-title">{e.title}</span>

@@ -15,7 +15,7 @@ Put calling the bank on my to-do list.
 
 Your list is under **Library › To do**, and on Home while anything is left. What Primnox puts on it shows in the chat too, to tick right there.
 
-Say when, and it has a time: "Book the van tomorrow 5pm", "Pay the rent 1 January". What was understood is shown before it is added, and **Keep the words as they are** leaves it in the name instead. What is due comes first in the list, and when it comes Primnox says so on top of whatever is open: press **Done** there, or **Again in 10 minutes**. One due on a day is said at nine that morning. A chat can give one a time, or another.
+Say when, and it has a time: "Book the van tomorrow 5pm", "Pay the rent 1 January". What was understood is shown before it is added, and **Keep the words as they are** leaves it in the name instead. What is due comes first in the list, and when it comes Primnox says so on top of whatever is open: press **Done** there, or **Again in 10 minutes**. One due on a day is said at nine that morning. It stands on its day in the calendar too, outlined, with **Done** beside it. A chat can give one a time, or another.
 
 Nothing falls off it. A thing leaves in two ways only: **done**, or **not needed**. Every chat knows what is still open, so when you say "booked the van, and they bring their own boxes", in any chat, Primnox ticks the van, takes the boxes off and says why. **Put back** undoes either. What was done or dropped stays at the bottom for two weeks.
 

@@ -29,7 +29,7 @@ import {
   tokens,
 } from '@fluentui/react-components';
 import { Dialog } from '../Dialog';
-import { GooSpinner, PnxAdd, PnxCalendar, PnxChevronLeft, PnxChevronRight, PnxLocation, PnxOpen } from '@primnox/ui';
+import { GooSpinner, PnxAdd, PnxCalendar, PnxCheck, PnxChevronLeft, PnxChevronRight, PnxLocation, PnxOpen } from '@primnox/ui';
 import { useElementWidth } from '../useWidth';
 import { INK } from '../desk/colours';
 import { EmptyState } from '../PageChrome';
@@ -43,6 +43,9 @@ import { DAY_MS, addDays, dateKey, dayFmt, describeWhen, monthDayFmt, parseWhen,
 import { weekLabel, weekSays, weekStart } from '../calendar/week';
 import { WeekWave } from '../calendar/WeekWave';
 import { EventSaid } from '../calendar/EventSaid';
+import { dueAsEvents, isTodo, todoId } from '../calendar/due';
+import { offerUndo } from '../undo';
+import { isLate, dueSaid } from '../todo/due';
 import { readSaid } from '../calendar/said';
 
 export { soon };
@@ -56,6 +59,7 @@ const useStyles = makeStyles({
   header: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalS, marginBottom: tokens.spacingVerticalM },
   label: { minWidth: '11ch' },
   spacer: { flex: 1 },
+  newOne: { flex: 'none', whiteSpace: 'nowrap' },
   notice: { marginBottom: tokens.spacingVerticalM },
   hint: { color: tokens.colorNeutralForeground3, display: 'block', marginBottom: tokens.spacingVerticalM },
   grid: {
@@ -132,6 +136,7 @@ const useStyles = makeStyles({
   chipDaily: { backgroundColor: 'color-mix(in srgb, #E0A85C 26%, transparent)', color: tokens.colorNeutralForeground1, ':hover': { backgroundColor: 'color-mix(in srgb, #E0A85C 40%, transparent)' } },
   chipDailyAsk: { backgroundColor: 'color-mix(in srgb, #3FB8AE 26%, transparent)', ':hover': { backgroundColor: 'color-mix(in srgb, #3FB8AE 40%, transparent)' } },
   chipAsk: { backgroundColor: '#3FB8AE', ':hover': { backgroundColor: '#5CCBC1' } },
+  chipTodo: { backgroundColor: 'transparent', color: 'inherit', boxShadow: `inset 0 0 0 1.5px ${tokens.colorNeutralForeground3}`, ':hover': { backgroundColor: 'var(--pnx-desk-up)' } },
   chipGoogle: { backgroundColor: '#8E95E1', ':hover': { backgroundColor: '#A5AAEA' } },
   more: { fontSize: '13px', color: tokens.colorNeutralForeground3, paddingLeft: tokens.spacingHorizontalXS },
   side: {
@@ -204,6 +209,9 @@ const useStyles = makeStyles({
   itemNextAsk: { backgroundColor: '#3FB8AE', ':hover': { backgroundColor: '#5CCBC1' } },
   itemAsk: { fontSize: '15px', lineHeight: '20px', display: '-webkit-box', WebkitBoxOrient: 'vertical', WebkitLineClamp: 3, overflow: 'hidden', overflowWrap: 'anywhere' },
   itemOver: { opacity: 0.6 },
+  itemTodo: { cursor: 'default', backgroundColor: 'transparent', boxShadow: `inset 0 0 0 2px ${tokens.colorNeutralStroke1}` },
+  itemLate: { opacity: 1, color: tokens.colorPaletteRedForeground1, fontWeight: tokens.fontWeightSemibold },
+  itemDone: { alignSelf: 'flex-start', marginTop: '6px' },
   itemTime: { fontSize: '24px', lineHeight: '28px', fontWeight: tokens.fontWeightBold, letterSpacing: '-0.035em', fontVariantNumeric: 'tabular-nums' },
   itemTimeNext: { fontSize: '40px', lineHeight: '42px' },
   itemName: { fontSize: '17px', lineHeight: '22px', fontWeight: tokens.fontWeightSemibold, overflowWrap: 'anywhere' },
@@ -321,9 +329,37 @@ export function CalendarView({ onConnectGoogle, openAt }: { onConnectGoogle?: ()
     load();
   }, [load]);
 
+  /* What is due on the to-do list stands on its day too. It is asked for apart: a calendar without it is still one. */
+  const [due, setDue] = useState<CalendarEvent[]>([]);
+  useEffect(() => {
+    let live = true;
+    const look = () => void api.todos().then((t) => live && setDue(dueAsEvents(t.open)), () => undefined);
+    look();
+    window.addEventListener('focus', look);
+    window.addEventListener('pnx:todos', look);
+    return () => {
+      live = false;
+      window.removeEventListener('focus', look);
+      window.removeEventListener('pnx:todos', look);
+    };
+  }, []);
+  const did = async (e: CalendarEvent) => {
+    setDue((was) => was.filter((x) => x.id !== e.id));
+    try {
+      await api.changeTodo(todoId(e), { state: 'done' });
+      offerUndo(`Done: ${e.title}`, async () => {
+        await api.changeTodo(todoId(e), { state: 'open' });
+        window.dispatchEvent(new Event('pnx:todos'));
+      });
+    } catch (err) {
+      setLoadError(errorText(err));
+    }
+    window.dispatchEvent(new Event('pnx:todos'));
+  };
+
   const byDay = useMemo(() => {
     const map = new Map<string, CalendarEvent[]>();
-    for (const e of events ?? []) {
+    for (const e of [...(events ?? []), ...due]) {
       const [s, end] = span(e);
       for (let d = startOfDay(new Date(s)); d.getTime() < end; d = addDays(d, 1)) {
         const key = dateKey(d);
@@ -335,7 +371,7 @@ export function CalendarView({ onConnectGoogle, openAt }: { onConnectGoogle?: ()
       list.sort((a, b) => Number(b.all_day) - Number(a.all_day) || span(a)[0] - span(b)[0]);
     }
     return map;
-  }, [events]);
+  }, [events, due]);
 
   const label = new Intl.DateTimeFormat(undefined, { month: 'long', year: 'numeric' }).format(cursor);
   const dow = useMemo(() => {
@@ -381,7 +417,7 @@ export function CalendarView({ onConnectGoogle, openAt }: { onConnectGoogle?: ()
   const sideRef = useRef<HTMLElement>(null);
   const selectedEvents = byDay.get(dateKey(selected)) ?? [];
   /** Today's next thing with a time, or the one going on. */
-  const upNext = dateKey(selected) === dateKey(today) ? selectedEvents.find((e) => !e.all_day && span(e)[1] > now) : undefined;
+  const upNext = dateKey(selected) === dateKey(today) ? selectedEvents.find((e) => !e.all_day && !isTodo(e) && span(e)[1] > now) : undefined;
 
   return (
     <div ref={rootRef} className={mergeClasses(styles.root, (stacked || inWeek) && styles.rootStacked)}>
@@ -405,7 +441,7 @@ export function CalendarView({ onConnectGoogle, openAt }: { onConnectGoogle?: ()
           <Button appearance="outline" onClick={goToday}>
             Today
           </Button>
-          <Button className="pnx-jelly pnx-drop" appearance="primary" icon={<PnxAdd />} onClick={() => setEditing({ event: null, day: selected })}>
+          <Button className={mergeClasses('pnx-jelly pnx-drop', styles.newOne)} appearance="primary" icon={<PnxAdd />} onClick={() => setEditing({ event: null, day: selected })}>
             New event
           </Button>
         </div>
@@ -444,7 +480,8 @@ export function CalendarView({ onConnectGoogle, openAt }: { onConnectGoogle?: ()
             onNew={(day) => setEditing({ event: null, day })}
             onEvent={(event, day) => {
               pick(day);
-              setEditing({ event, day });
+              // Below, with a way to tick it: there is nothing to open.
+              if (!isTodo(event)) setEditing({ event, day });
             }}
             onMore={(day) => {
               pick(day);
@@ -481,12 +518,12 @@ export function CalendarView({ onConnectGoogle, openAt }: { onConnectGoogle?: ()
                   <button
                     key={e.id}
                     type="button"
-                    className={mergeClasses(styles.chip, list.length === 1 && !stacked && !daily(e) && styles.chipAlone, e.source !== 'local' && styles.chipGoogle, !!e.ask && styles.chipAsk, daily(e) && styles.chipDaily, daily(e) && !!e.ask && styles.chipDailyAsk)}
-                    title={`${e.title} · ${describeWhen(e)}`}
+                    className={mergeClasses(styles.chip, list.length === 1 && !stacked && !daily(e) && styles.chipAlone, isTodo(e) ? styles.chipTodo : e.source !== 'local' && styles.chipGoogle, !!e.ask && styles.chipAsk, daily(e) && styles.chipDaily, daily(e) && !!e.ask && styles.chipDailyAsk)}
+                    title={isTodo(e) ? `To do: ${e.title}` : `${e.title} · ${describeWhen(e)}`}
                     onClick={(ev) => {
                       ev.stopPropagation();
                       setSelected(day);
-                      setEditing({ event: e, day });
+                      if (!isTodo(e)) setEditing({ event: e, day });
                     }}
                   >
                     {!e.all_day && <span className={styles.chipTime}>{timeFmt.format(parseWhen(e.start))}</span>}
@@ -519,6 +556,17 @@ export function CalendarView({ onConnectGoogle, openAt }: { onConnectGoogle?: ()
           </div>
         )}
         {selectedEvents.map((e) => {
+          if (isTodo(e)) {
+            const by = { due: parseWhen(e.start).getTime(), all_day: e.all_day };
+            return (
+              <div key={e.id} className={mergeClasses(styles.item, styles.itemTodo)}>
+                {!e.all_day && <span className={styles.itemTime}>{timeFmt.format(by.due)}</span>}
+                <span className={styles.itemName}>{e.title}</span>
+                <span className={mergeClasses(styles.itemMeta, isLate(by, now) && styles.itemLate)}>{isLate(by, now) ? dueSaid(by, now) : 'To do'}</span>
+                <Button className={styles.itemDone} icon={<PnxCheck />} aria-label={`Done: ${e.title}`} onClick={() => void did(e)}>Done</Button>
+              </div>
+            );
+          }
           const next = e === upNext;
           const [start, end] = span(e);
           return (

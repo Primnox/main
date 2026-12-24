@@ -1135,8 +1135,9 @@ export type Integration = {
 /** An event from GET /calendar/events. All-day `end` is the LAST day, inclusive. */
 export type CalendarEvent = {
   id: string;
-  /** 'link': one of the person's other calendars (OtherCalendars.tsx). Only 'local' can be changed here. */
-  source: 'local' | 'google' | 'link';
+  /** 'link': one of the person's other calendars (OtherCalendars.tsx). Only 'local' can be changed here.
+      'todo': not an event, but due on the to-do list then (calendar/due.ts). */
+  source: 'local' | 'google' | 'link' | 'todo';
   calendar: string | null;
   color?: string | null;
   title: string;
@@ -1159,7 +1160,7 @@ export type CalendarLink = { id: string; name: string; host: string | null; erro
 export type Repeat = 'daily' | 'weekdays' | 'weekly' | 'fortnightly' | 'monthly' | 'yearly';
 /** One to show now. `for` is the start it is about: a class is settled for this Tuesday, not for every one. With
     `source` "todo" it is from the to-do list, and due then. */
-export type EventReminder = Omit<CalendarEvent, 'source'> & { source: CalendarEvent['source'] | 'todo'; for: number };
+export type EventReminder = CalendarEvent & { for: number };
 /** Something the calendar had Primnox do, that the person hasn't been told about. */
 export type TaskReady = { event_id: string; title: string; conversation_id: string; turn_id: string; state: 'done' | 'failed' | 'waiting'; for: number };
 
