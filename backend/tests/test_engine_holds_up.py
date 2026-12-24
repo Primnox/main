@@ -37,6 +37,9 @@ class Hosted(FakeProvider):
         self.times, self.error = times, error
 
     def stream(self, messages, model=None, usage=None, thinking=False, on_thinking=None):
+        if messages[-1]["content"] != "hi":             # the title of another test's chat, on a thread of its own: failed once under load
+            yield "{}"
+            return
         self.calls += 1
         if self.calls <= self.times:
             raise self.error()
