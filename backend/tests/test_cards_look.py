@@ -9,7 +9,7 @@ from primnox2.settings import service as settings
 @pytest.fixture(autouse=True)
 def calm_again():
     yield
-    settings.set_many({cards.SETTING: ""})
+    settings.set_many({cards.SETTING: "", cards.WAY_SETTING: ""})
 
 
 def told() -> str:
@@ -25,6 +25,16 @@ def test_the_model_designs_inside_the_look_that_was_picked(look, has, has_not):
     said = told()
     assert has in said and has_not not in said
     assert ("```cards" in said) == (look != "off")
+
+
+def test_and_for_what_the_cards_are_made_of():
+    assert cards.LIQUID not in told() and cards.POURED not in told()
+    settings.set_many({cards.SETTING: "loud", cards.WAY_SETTING: "liquid"})
+    said = told()
+    assert "mango" in said and cards.LIQUID in said and cards.POURED not in said
+    settings.set_many({cards.SETTING: "off"})
+    assert cards.LIQUID not in told()
+    assert cards.WAY_SETTING in settings.set_many({cards.WAY_SETTING: "gas"})["rejected"]
 
 
 def test_only_a_look_there_is_can_be_picked():

@@ -4,12 +4,14 @@ import { createContext, memo, useContext, useEffect, useMemo, useState, type CSS
 import { wayOf } from '../lib/textDir';
 import { CodeBlock } from './CodeBlock';
 import { apart } from './cardColours';
+import { useCardWay } from './cardWay';
 import { fontStyle, wear } from './cardFonts';
 import { cardsAsText, cardsSoFar, MAX_CARDS, readCards, type Card } from './cards';
 import { COLOURS, INK } from './desk/colours';
 import { DeskArt } from './desk/DeskArt';
 import { Motif, MOTIF_NAMES, type MotifName } from './desk/Motif';
 import { Scene, type SceneName } from './desk/Scene';
+import { LiquidSkin } from './liquid/Skin';
 
 /** Sends what a card's button says as your next message, or answers false when it didn't (a reply is running and the
  *  words are in the message box, or it failed). Absent where nothing can be sent. */
@@ -36,7 +38,8 @@ function Stamp({ card, at }: { card: Card; at: number }) {
   );
 }
 
-const Tile = memo(function Tile({ card, at, alone }: { card: Card; at: number; alone: boolean }) {
+const Tile = memo(function Tile({ card, at, alone, fresh }: { card: Card; at: number; alone: boolean; fresh: boolean }) {
+  const way = useCardWay();
   const send = useContext(SayContext);
   // What was sent stays marked; the other buttons can still be pressed once it has gone.
   const [sent, setSent] = useState<string[]>([]);
@@ -61,7 +64,8 @@ const Tile = memo(function Tile({ card, at, alone }: { card: Card; at: number; a
   // A small line over something larger; a receipt is headed by it, and its total is at the foot.
   const heading = card.big && theme !== 'receipt' ? 'pnx-card-label' : 'pnx-card-title';
   return (
-    <section className="pnx-card" data-theme={theme === 'plain' ? undefined : theme} data-alone={alone || undefined} data-art={art || undefined} data-wide={long || undefined} data-edge={colours.edge || undefined} data-font={font === 'clean' ? undefined : font} data-busy={busy || undefined} data-script={/\p{L}/u.test(all) && !/\p{Script=Latin}/u.test(all) ? 'other' : undefined} aria-label={card.title || card.big || 'Card'} style={style}>
+    <section className="pnx-card" data-way={way === 'flat' ? undefined : way} data-theme={theme === 'plain' ? undefined : theme} data-alone={alone || undefined} data-art={art || undefined} data-wide={long || undefined} data-edge={colours.edge || undefined} data-font={font === 'clean' ? undefined : font} data-busy={busy || undefined} data-script={/\p{L}/u.test(all) && !/\p{Script=Latin}/u.test(all) ? 'other' : undefined} aria-label={card.title || card.big || 'Card'} style={style}>
+      {way !== 'flat' && <LiquidSkin way={way} colours={colours} small={!alone} seed={1 + ((card.title.length * 7 + card.big.length * 13 + at * 5) % 23) / 2} pour={fresh} />}
       {card.pattern && <span className="pnx-card-pattern" data-pattern={card.pattern} aria-hidden="true" />}
       {art && <Art card={card} at={at} className="pnx-card-art" />}
       {theme === 'postcard' && card.drawing && <Stamp card={card} at={at} />}
@@ -119,14 +123,17 @@ export function ReplyCards({ source, streaming }: { source: string; streaming: b
   const so = useMemo(() => (streaming ? cardsSoFar(source) : null), [source, streaming]);
   const whole = streaming ? so?.whole ?? '' : source;
   const cards = useMemo(() => (whole ? readCards(whole) : null), [whole]);
+  // What was seen being written is poured; a chat that is opened has its cards already.
+  const [fresh] = useState(streaming);
+  const way = useCardWay();
   const more = streaming && (!cards || (!!so?.more && cards.length < MAX_CARDS));
   // Written and unreadable: its words are there.
   if (!cards && !more) return <CodeBlock language="json" code={cardsAsText(source)} />;
   const many = (cards?.length ?? 0) + (more ? 1 : 0) > 1;
   return (
     <div className="pnx-cards" data-many={many || undefined}>
-      {cards?.map((c, i) => <Tile key={i} card={c} at={streaming ? 0 : i} alone={!many} />)}
-      {more && <div key="next" className="pnx-card pnx-card-ghost" role="status" aria-label="Making a card" />}
+      {cards?.map((c, i) => <Tile key={i} card={c} at={streaming ? 0 : i} alone={!many} fresh={fresh} />)}
+      {more && <div key="next" className="pnx-card pnx-card-ghost" data-way={way === 'flat' ? undefined : way} data-alone={!many || undefined} role="status" aria-label="Making a card" />}
     </div>
   );
 }

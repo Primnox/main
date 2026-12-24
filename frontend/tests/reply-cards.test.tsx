@@ -260,6 +260,7 @@ describe('the fonts of a card', () => {
 
 it('the web says what the desktop says', () => {
   const py = readFileSync('../backend/primnox2/context/cards.py', 'utf8').replace(/\r\n/g, '\n');
-  for (const name of ['ABOUT', 'CALM', 'LOUD', 'SURPRISE', 'REST'] as const) expect(said[name], name).toBe(new RegExp(`^${name} = """([\\s\\S]*?)"""`, 'm').exec(py)![1]);
-  expect([said.cardsPrompt('off'), said.cardsPrompt(undefined)]).toEqual(['', said.cardsPrompt('calm')]);
+  for (const name of ['ABOUT', 'CALM', 'LOUD', 'SURPRISE', 'REST', 'POURED', 'LIQUID'] as const) expect(said[name], name).toBe(new RegExp(`^${name} = """([\\s\\S]*?)"""`, 'm').exec(py)![1]);
+  expect([said.cardsPrompt('off'), said.cardsPrompt('off', 'liquid'), said.cardsPrompt(undefined)]).toEqual(['', '', said.cardsPrompt('calm')]);
+  expect([said.cardsPrompt('loud', 'liquid').trim().endsWith(said.LIQUID.trim()), said.cardsPrompt('calm', 'flat') === said.cardsPrompt('calm', 'x')]).toEqual([true, true]);
 });

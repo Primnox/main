@@ -65,7 +65,13 @@ When an answer is better seen than read (a time, an amount, next steps, a few ch
 - **Surprise me** makes up colours, a font and a pattern for each card, so no two look alike.
 - **No cards** leaves just words.
 
-Cards already in your chats keep the look they had. With any of the first three you can still ask for something else in a chat: "show that as a receipt", "make it dark green and gold", "louder".
+You also pick what they are made of, for every card at once, old ones too:
+
+- **Flat** tiles, like the ones on Home. This is how it starts.
+- **Poured**: the drop pours each answer out in front of you.
+- **Liquid**: glossy slabs with light in them. Tap one and it ripples.
+
+Cards already in your chats keep their colours. With any of the first three you can still ask for something else in a chat: "show that as a receipt", "make it dark green and gold", "louder".
 
 Pressing a button sends those words as your next message; if you were typing, they join what is in the box instead. In a Code session too a button only ever sends a message: it can't run a command.
 

@@ -25,13 +25,20 @@ SURPRISE = """and dress each card as its own small poster, so that no two look a
 
 REST = """drawing, of the subject: travel, food, money, music, health, fitness, shopping, weather, home, work, people, study, writing, code, games, sleep, idea, calendar, files, graph, lines or none. Most card replies need no other words; add a sentence only for what isn't on the card, and never repeat in words what it shows. Keep a row to a few words when you can. No card for an explanation, a piece of writing, code, small talk or a plain one-line answer. No button for something you can't do."""
 
+# What a card is made of is theirs to pick as well (app/cardWay.ts), and what suits a slab of liquid isn't what suits a tile.
+POURED = """ A drop of liquid pours each card out in front of the person, so lead with the answer itself, in big, and keep the rest short."""
+
+LIQUID = """ Each card is a slab of glossy liquid with light moving in it and the drop still falling in: put the answer itself on it, large, in big ("Lemon rice."), with one short line of text under it and at most four rows. Leave theme out, but for a score or a page, and pattern too."""
+
+WAYS = {"poured": POURED, "liquid": LIQUID}
+WAY_SETTING = "chat.card_way"
 LOOKS = {"calm": CALM, "loud": LOUD, "surprise": SURPRISE}
 SETTING = "chat.cards"
 
 
-def prompt(look: str = "calm") -> str:
-    """What to say about cards for the look the person picked; nothing when they want none."""
-    return "" if look == "off" else ABOUT + LOOKS.get(look, CALM) + REST
+def prompt(look: str = "calm", way: str = "flat") -> str:
+    """What to say about cards for the look and the way the person picked; nothing when they want none."""
+    return "" if look == "off" else ABOUT + LOOKS.get(look, CALM) + REST + WAYS.get(way, "")
 
 
 _NAMED = re.compile(r"(?:primnox-)?cards?$", re.I)

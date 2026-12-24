@@ -698,6 +698,35 @@ main h1:is(.fui-Title1, .fui-Title2, .fui-Title3) { font-size: 40px; line-height
 /* Fainter still behind a table. */
 .pnx-card[data-busy] { --quiet: 0.55; }
 
+/* Three side by side have no room for a drawing beside a button: it goes above it. */
+@container pnx-cards (min-width: 461px) {
+  .pnx-cards:has(> :nth-child(3)) > .pnx-card[data-art]:has(.pnx-card-do):not([data-theme='poster']) { min-height: 290px; }
+  .pnx-cards:has(> :nth-child(3)) > .pnx-card[data-art]:has(.pnx-card-do):not([data-theme='poster']) .pnx-card-art { bottom: 72px; height: 84px; }
+}
+
+/* Poured out by the drop, or liquid (app/liquid): the card is a picture behind its words, uneven at the edge and with
+   the drop over it, so nothing is cut to shape and there is room above. What a theme draws with an edge or a fold goes;
+   what it says, and how large, stays. */
+.pnx-card.pnx-card[data-way] { overflow: visible; background: none !important; -webkit-mask: none; mask: none; clip-path: none; border-radius: 30px; box-shadow: none; rotate: none; margin-top: 78px; padding: 26px 30px 28px; animation: none; }
+.pnx-card.pnx-card[data-way]:not([data-alone]) { margin-top: 48px; }
+.pnx-card.pnx-card[data-way]::before, .pnx-card.pnx-card[data-way]::after { content: none !important; }
+.pnx-card-skin { position: absolute; z-index: -2; pointer-events: none; max-width: none; }
+.pnx-card[data-way] .pnx-card-pattern { inset: 12px; border-radius: 20px; }
+.pnx-card[data-way='liquid'] .pnx-card-pattern { --quiet: 0.6; }
+.pnx-card[data-way] .pnx-card-strip { margin: 0 0 6px !important; padding: 0 60px; background: none; color: inherit; }
+.pnx-card[data-way] .pnx-card-strip::before, .pnx-card[data-way] .pnx-card-strip::after { content: none; }
+.pnx-card[data-way][data-theme='receipt'] :is(dt, dd) { background: none !important; }
+.pnx-card[data-way][data-theme='receipt'] .pnx-card-rows:not([data-long]) > div { background: none; }
+@container pnx-cards (min-width: 461px) { .pnx-card[data-way][data-theme='ticket'][data-alone] .pnx-card-words { max-width: 64%; } }
+.pnx-card-ghost.pnx-card-ghost[data-way] { background: var(--pnx-desk) !important; animation: pnx-ghost 1.4s ease-in-out infinite; }
+/* The words come up where it has got to (app/liquid says how far): by the clock they were there before it, in the dark. */
+.pnx-card[data-pouring] > :is(.pnx-card-words, .pnx-card-art, .pnx-card-stamp, .pnx-card-pattern) { filter: opacity(clamp(0, (var(--pour, 0) - 0.8) * 5.5, 1)); }
+/* A computer that can't draw it: a plain slab, and a bead on it. */
+.pnx-card.pnx-card[data-way][data-plain] { background: var(--pnx-card) !important; margin-top: 14px; }
+.pnx-card.pnx-card[data-way='liquid'][data-plain] { box-shadow: inset 0 3px 3px rgb(255 255 255 / 0.5), inset 0 -4px 8px rgb(0 0 0 / 0.22), inset 0 0 0 1.5px color-mix(in srgb, var(--pnx-card) 60%, #fff); }
+@container pnx-cards (max-width: 460px) { .pnx-card.pnx-card[data-way] { padding: 22px 24px 24px; } }
+@media (forced-colors: active) { .pnx-card.pnx-card[data-way] { margin-top: 0; border: 2px solid CanvasText; } .pnx-card-skin { display: none; } }
+
 /* A font pair (app/cardFonts.ts): one for what is large, one for the rest, each set to look its size beside the others. */
 .pnx-card[data-font] { font-family: var(--pnx-body); }
 .pnx-card[data-font] :is(.pnx-card-title, .pnx-card-big, .pnx-card-strip, .pnx-card-score dd) { font-family: var(--pnx-head); font-weight: var(--pnx-weight); letter-spacing: var(--pnx-track); }

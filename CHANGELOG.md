@@ -15,6 +15,11 @@
   Calm (as above, and how it starts), Loud (twenty bright palettes, eight more fonts), Surprise me (colours, font and pattern
   of the model's own for every card) and No cards. Loud and Surprise me can put a pattern behind the words: dots, stripes,
   checks, a grid, waves, sun rays, confetti or stars. On Primnox Web too (`context/cards.py`, `settings/CardsSection.tsx`).
+- **Three ways an answer can come.** The three looks drawn for Primnox on 23 December, for people to choose from: cards as
+  flat tiles (as now, and how it starts), poured out by the drop, or slabs of glossy liquid with the drop still falling in.
+  Settings › Appearance › Cards, and every card changes at once; the model is told, and puts the answer itself on it,
+  large. Drawn by the graphics card once and then still, so a chat full of them costs nothing (`app/liquid/`); a computer
+  that can't draws a plain slab, and Reduce motion leaves out the pouring.
 - **A card is its words wherever a tile can't go.** A saved chat, Copy as Markdown, a search result, a Word document and
   the terminal showed `{"title": "Dentist", "big": …}`. They say "Dentist: Fri 10:00" and the rest (`cardsInWords`,
   `context/cards.py`), and a search for "title" no longer finds every chat with a card in it.

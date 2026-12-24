@@ -35,7 +35,7 @@ export const SETTINGS_INDEX: SettingEntry[] = [
   { tab: 'Appearance', label: 'Background', words: 'backdrop black charcoal tinted dark surface day light time evening dusk warm' },
   { tab: 'Appearance', label: 'Density', words: 'compact spacious spacing padding' },
   { tab: 'Appearance', label: 'Text size', words: 'font size bigger larger smaller zoom letters accessibility' },
-  { tab: 'Appearance', label: 'Cards', words: 'reply card tile look style calm loud bright neon surprise none off pattern palette fonts design' },
+  { tab: 'Appearance', label: 'Cards', words: 'reply card tile look style calm loud bright neon surprise none off pattern palette fonts design liquid glossy poured drop flat' },
   { tab: 'Appearance', label: 'Easier reading', words: 'dyslexia dyslexic font legible letters spacing accessibility' },
   { tab: 'Appearance', label: 'Response font', words: 'serif typeface georgia replies reading' },
   { tab: 'Appearance', label: 'Motion', words: 'reduce motion animation vestibular accessibility' },

@@ -282,7 +282,7 @@ test('in Code, a card’s button is a message and never a command, and what is h
 
 test('the look of cards is picked from cards, and kept', async ({ page: p, request }) => {
   const kept = async () => (await (await request.get('http://127.0.0.1:4199/settings')).json()).stored['chat.cards'];
-  const looks = p.getByRole('radiogroup', { name: 'Cards' });
+  const looks = p.getByRole('radiogroup', { name: 'Their colours' });
   const appearance = async () => { await p.keyboard.press('Control+,'); await p.getByRole('tab', { name: 'Appearance' }).click(); await looks.scrollIntoViewIfNeeded(); };
   await open(p);
   await appearance();
@@ -296,6 +296,38 @@ test('the look of cards is picked from cards, and kept', async ({ page: p, reque
   await expect(looks.getByRole('radio', { name: /^Loud/ })).toBeChecked();
   await looks.getByRole('radio', { name: /^Calm/ }).click();
   await expect.poll(kept).toBe('calm');
+});
+
+test('a card is poured, or liquid, when that is picked: and drawn in its colour', async ({ page: p, request }) => {
+  await open(p);
+  const set = async (way: string) => { await request.patch('http://127.0.0.1:4199/settings', { data: { settings: { 'chat.card_way': way } } }); await p.reload(); await expect(box(p)).toBeEnabled({ timeout: 60_000 }); };
+  await set('liquid');
+  await ask(p, `Lunch?\n\n\`\`\`cards\n${JSON.stringify({ title: 'Lunch', big: 'Lemon rice.', text: 'Twenty minutes.', colour: '#3FB8AE' })}\n\`\`\``);
+  const card = p.locator('.pnx-card', { hasText: 'Lemon rice.' }).last();
+  // Its middle, a corner outside it, and the drop over it: red, green, blue and how solid.
+  const seen = () => card.locator('canvas').evaluate((c: HTMLCanvasElement) => {
+    const pen = c.getContext('2d')!;
+    const at = (x: number, y: number) => [...pen.getImageData(Math.round(c.width * x), Math.round(c.height * y), 1, 1).data];
+    return { middle: at(0.45, 0.8), corner: at(0.005, 0.01), drop: at(1 - (14 + 34 * 2.9) / c.clientWidth, 40 / c.clientHeight) };
+  });
+  const like = (got: number[], want: number[], by: number) => got.slice(0, 3).every((v, i) => Math.abs(v - want[i]) <= by) && got[3] === 255;
+  await expect(card).toHaveAttribute('data-way', 'liquid');
+  await expect.poll(async () => like((await seen()).middle, [63, 184, 174], 22), { timeout: 15_000 }).toBe(true);
+  expect((await seen()).corner[3]).toBe(0);
+  expect((await seen()).drop[3]).toBe(255);
+  await snap(p, 'card-liquid');
+  const again = () => p.getByText('Lunch?', { exact: false }).first().click();
+  await set('poured');
+  await again();
+  await expect(card).toHaveAttribute('data-way', 'poured');
+  await expect.poll(async () => like((await seen()).middle, [63, 184, 174], 3)).toBe(true);
+  // The drop is the app's own, in the app's colour.
+  expect(like((await seen()).drop, [142, 149, 225], 70)).toBe(true);
+  await snap(p, 'card-poured');
+  await set('flat');
+  await again();
+  await expect(card).toBeVisible();
+  await expect(card.locator('canvas')).toHaveCount(0);
 });
 
 /* A search result, a saved chat and the clipboard showed {"title": "Dentist", "big": ...}. */
