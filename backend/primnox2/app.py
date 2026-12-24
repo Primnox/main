@@ -205,6 +205,7 @@ _push_sub_id: int | None = None
 def _bring_back_memories() -> None:
     from .memory import service as memory_service
     try:
+        memory_service.backfill_topics()                # the words a topic goes by change; not at the first thing remembered
         if settings_service.all_settings().get("memory.brought_back"):
             return
         back = memory_service.bring_back()
