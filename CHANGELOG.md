@@ -20,6 +20,10 @@
   Asha was forgotten wherever no model looked again: most of the words were the same. So were a second friend, dog, allergy
   or hobby, and a red Swift retired a daughter named Ruby, as two programming languages. Of 193 everyday pairs 54 lost
   something true, and none does now. What had been lost this way comes back once, listed on the Memory screen with an Undo.
+- **A small model's own way of calling a tool is understood.** Gemma 4 E2B, the model Primnox suggests for a normal PC, writes
+  `web_search{"query": "oslo"}` or `remember(text: Is vegetarian)`, and that was shown to you as the answer while nothing was
+  looked up or saved. Of 79 first moves in our test it now gets 56 right instead of 46, and "Fact about Lena has been
+  deleted" is no longer said of something that wasn't.
 - **What you say in your own words counts too.** "My nani went in her sleep", "no longer married to him", "they cut my
   position" and "mum's funreal is on the 20th" were read rightly by the model and then thrown out by Primnox's own checks,
   and a father's birthday was taken for somebody else's because you had said "dad". Of 5,950 made-up lives 257 lost

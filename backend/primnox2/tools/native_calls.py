@@ -264,6 +264,69 @@ def _function_tags(text: str, names: set[str]) -> Iterator[Found]:
             yield m.start(), m.end(), name, value
 
 
+# `web_search{"query": "…"}`, "remember(text: Is vegetarian, asked_by_user: true)", `remember("celíaca", null, true)`: Gemma 4
+# E2B, the model Primnox suggests for a PC without a large graphics card, wrote 10 of 12 calls like this. Each was shown to
+# the person as the answer, and nothing was saved or looked up (2026-12-24).
+_LOOSE = re.compile(rf"[`*]*({_NAME})[`*]*\s*(?=[({{])")
+_AROUND = "`*;. \t\n"
+
+
+def _loosely(text: str, names: set[str]) -> Iterator[Found]:
+    """A reply, or the last line of one, that is nothing but a tool's name and what goes into it, however it is put."""
+    lines = text.rstrip()
+    at = lines.rfind("\n") + 1
+    for start in dict.fromkeys((len(text) - len(text.lstrip()), at)):
+        m = _LOOSE.match(lines, start)
+        if m is None or (name := _bare_name(m.group(1))) not in names or lines[:start].count("```") % 2:
+            continue
+        rest = lines[m.end():].rstrip(_AROUND)
+        if rest.startswith("{"):
+            value, end = _json_at(rest, 0)
+            args = value if isinstance(value, dict) and not rest[end:].strip(_AROUND) else None
+        else:
+            args = _loose_args(name, rest[1:-1].strip()) if rest.endswith(")") else None
+        if args is not None and _belong(name, args):
+            yield start, len(text), name, args
+            return
+
+
+def _belong(name: str, args: dict) -> bool:
+    """All that the tool must have, and nothing it doesn't know."""
+    spec = get(name)
+    return spec is not None and set(args) <= set(spec.parameters) and all(k in args for k, p in spec.parameters.items() if p.get("required"))
+
+
+def _loose_args(name: str, inner: str) -> "dict | None":
+    """What stands between the brackets: JSON, `key: value` with or without quotes, or the values alone in their order."""
+    if not inner:
+        return {}
+    if inner.startswith("{"):
+        value = _loads(inner)
+        return value if isinstance(value, dict) else None
+    if len(inner) > 2_000:                      # a model that is stuck, not a call somebody meant
+        return None
+    known = list(get(name).parameters)
+    keys = list(re.finditer(rf"(?:^|,)\s*[`\"']?({'|'.join(map(re.escape, known))})[`\"']?\s*[:=]\s*", inner)) if known else []
+    args: dict = {}
+    first = inner[:keys[0].start()].strip() if keys else inner
+    if first:
+        try:
+            values = [_literal(n) for n in ast.parse(f"[{first}]", mode="eval").body.elts]
+        except (SyntaxError, ValueError, RecursionError, MemoryError, AttributeError):
+            must = [k for k in known if get(name).parameters[k].get("required")]
+            values = [first] if len(must) == 1 and known[0] == must[0] else None        # remember(Is vegetarian)
+        if values is None or len(values) > len(known):
+            return None
+        args.update({k: v for k, v in zip(known, values) if v is not None})
+    for i, m in enumerate(keys):
+        raw = inner[m.end():keys[i + 1].start() if i + 1 < len(keys) else len(inner)].strip()
+        if len(raw) > 1 and raw[0] == raw[-1] and raw[0] in "\"'`":
+            raw = raw[1:-1]
+        if raw.lower() not in ("null", "none", ""):
+            args[m.group(1)] = _typed(name, m.group(1), raw.lower() if raw in ("True", "False") else raw)
+    return args
+
+
 def _last_line(text: str, names: set[str]) -> Iterator[Found]:
     """"I'll look that up." and then the bare call. Only to the very end: a model
     explaining what a call looks like goes on talking after it."""
@@ -309,6 +372,7 @@ _FINDERS = (
     _inkling,
     _whole_reply,
     _last_line,
+    _loosely,
 )
 
 

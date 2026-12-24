@@ -1219,6 +1219,15 @@ def parse_calls(text: str) -> list[dict]:
         # `json.loads` again and report the call as malformed.
         return [_parse_body(opener.group(1),
                             _without_partial_closer(opener.group(2).strip()))]
+    if opener is not None and opener.group(2).lstrip().startswith("{"):
+        # The JSON is whole, its closing tag is a stray ">", and the model went on to say that it is done: "Fact about
+        # Lena has been deleted." Nothing had been (Gemma 4 E2B, 2026-12-24). The call is run, the claim is not shown.
+        try:
+            args, _ = native_calls.read_json(opener.group(2).lstrip(), at=0)
+        except json.JSONDecodeError:
+            return []
+        if isinstance(args, dict) and native_calls._belong(opener.group(1), args):
+            return [{"name": opener.group(1), "arguments": args}]
     return []
 
 

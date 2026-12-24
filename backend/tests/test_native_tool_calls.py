@@ -135,3 +135,56 @@ def test_the_canonical_form_still_wins():
 def test_a_string_parameter_keeps_its_text():
     reply = "<tool_call>\n<function=probe_note>\n<parameter=text>\n123\n</parameter>\n</function>\n</tool_call>"
     assert rt.parse_call(reply)["arguments"] == {"text": "123"}
+
+
+# Written by Gemma 4 E2B on 2026-12-24, asked the way Primnox asks a model on this PC. 10 of its 12 calls were like these.
+LOOSE = [
+    ('probe_note{"text": "Prefers metric units."}', "probe_note", NOTE),
+    ('`probe_note`({"text": "Prefers metric units."})', "probe_note", NOTE),
+    ("probe_note(text: Prefers metric units.)", "probe_note", NOTE),
+    ('probe_note("Prefers metric units.")', "probe_note", NOTE),
+    ("probe_note(Prefers metric units.)", "probe_note", NOTE),
+    ("probe_click(ref: e12@3, double: true)", "probe_click", CLICK),
+    ('probe_click("e12@3", true)', "probe_click", CLICK),
+    ('probe_click("e12@3", double: true)', "probe_click", CLICK),
+    ("probe_click(ref: 'e12@3', double: null)", "probe_click", {"ref": "e12@3"}),
+    ('Let me note that.\n**probe_note**(text: "Prefers metric units.")', "probe_note", NOTE),
+]
+
+
+@pytest.mark.parametrize("reply, name, arguments", LOOSE)
+def test_a_call_written_loosely_is_a_call(reply, name, arguments):
+    call = rt.parse_call(reply)
+    assert call and call["name"] == name and call["arguments"] == arguments
+    assert "probe_" not in native_calls.strip(reply)
+
+
+def test_a_whole_call_with_a_wrong_end_is_run():
+    """And what the model said about it isn't taken for its result."""
+    call = rt.parse_call('<tool name="probe_note">{"text": "Prefers metric units."}>\nThe note has been saved.')
+    assert call == {"name": "probe_note", "arguments": NOTE}
+    assert rt.parse_call('<tool name="probe_note">{"text": "Prefers met') is None
+    assert rt.parse_call('<tool name="probe_note">{"colour": "red"}>\nDone.') is None
+
+
+@pytest.mark.parametrize("reply", [
+    "You could write probe_note{\"text\": \"x\"} to save it.",            # about a call
+    "probe_note (the red one) is the tool I would use here.",
+    "probe_note{\"text\": \"x\"} would save it. Shall I?",
+    "probe_note{\"colour\": \"red\"}",                                     # not what it takes
+    "probe_click(double: true)",                                          # without what it needs
+    "probe_note(text: half of",                                           # cut off
+    "```\nprobe_note(text: an example)\n",                                # inside a code block
+    "not_a_tool(text: x)",
+])
+def test_what_only_mentions_one_is_not(reply):
+    assert rt.parse_call(reply) is None
+
+
+def test_going_round_in_circles_takes_no_time():
+    """A model stuck on one letter: 200,000 of them are read in no time (four minutes once, for another form)."""
+    import time
+    for reply in ("probe_note(" * 20_000, "probe_note(text: " + "a, " * 60_000 + ")", "`" * 200_000 + "probe_note(", "probe_click(" + "ref: x, " * 20_000 + ")"):
+        started = time.monotonic()
+        rt.parse_call(reply)
+        assert time.monotonic() - started < 3, reply[:40]
