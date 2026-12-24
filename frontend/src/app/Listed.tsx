@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Button, Caption1, Link } from '@fluentui/react-components';
 import { PnxCheckCircleFilled, PnxTaskList, type ToolCall } from '@primnox/ui';
 import { api, errorText, type Todo, type Todos } from '../lib/crs';
+import { dueSaid } from './todo/due';
 
 type One = NonNullable<ToolCall['todos']>[number];
 const SAID = { open: 'On your list', done: 'Done', dropped: 'Off your list' } as const;
@@ -76,7 +77,7 @@ export function Listed({ calls, onOpen }: { calls: readonly ToolCall[]; onOpen?:
                 <li key={t.id} data-state={state}>
                   <button type="button" aria-label={`${state === 'open' ? 'Done' : 'Put back'}: ${words}`} onClick={() => void change(t.id, state === 'open' ? 'done' : 'open')}>
                     <i aria-hidden="true">{state === 'done' && <PnxCheckCircleFilled />}</i>
-                    <span>{words}</span>
+                    <span>{words}{!!t.due && <small>{dueSaid(t, Date.now())}</small>}</span>
                   </button>
                 </li>
               );
@@ -88,7 +89,7 @@ export function Listed({ calls, onOpen }: { calls: readonly ToolCall[]; onOpen?:
         <div key={t.id} className="pnx-kept-one">
           <PnxTaskList fontSize={16} aria-hidden="true" />
           <Caption1>
-            <Link as="button" className="pnx-kept-word" onClick={onOpen} title="Open your to-do list">{undone.has(t.id) ? (t.state === 'open' ? 'Taken off' : 'Back on your list') : SAID[t.state]}</Link>: {t.text}
+            <Link as="button" className="pnx-kept-word" onClick={onOpen} title="Open your to-do list">{undone.has(t.id) ? (t.state === 'open' ? 'Taken off' : 'Back on your list') : SAID[t.state]}</Link>: {t.text}{t.state === 'open' && t.due && !undone.has(t.id) ? `, ${dueSaid(t, Date.now()).toLowerCase()}` : ''}
             {t.why && !undone.has(t.id) ? ` (${t.why})` : ''}
           </Caption1>
           {!undone.has(t.id) && (

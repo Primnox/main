@@ -52,7 +52,7 @@ describe('the list', () => {
     fireEvent.keyDown(box, { key: 'Enter' });
     await waitFor(() => expect(box.value).toBe('Wash the car\nFeed the cat'));
     fireEvent.click(screen.getByRole('button', { name: 'Add' }));
-    await waitFor(() => expect(add).toHaveBeenLastCalledWith('Wash the car\nFeed the cat'));
+    await waitFor(() => expect(add).toHaveBeenLastCalledWith([{ text: 'Wash the car' }, { text: 'Feed the cat' }]));
     expect(box.value).toBe('');
   });
 

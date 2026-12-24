@@ -13,6 +13,9 @@
 .pnx-hung-bead input:focus-visible { outline: none; }
 .pnx-hung-bead input { scroll-margin-block: 80px 170px; }
 .pnx-hung-words { margin: 0; color: var(--colorNeutralForeground1); font-size: calc(21px * var(--pnx-text, 1)); line-height: calc(28px * var(--pnx-text, 1)); font-weight: 600; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.pnx-hung-due { display: flex; align-items: center; gap: 6px; margin-top: 2px; font-size: calc(16px * var(--pnx-text, 1)); line-height: 1.35; font-weight: 500; letter-spacing: 0; color: var(--colorNeutralForeground2); }
+.pnx-hung-due[data-late] { color: #e59a86; font-weight: 700; }
+html[data-pnx-mode='light'] .pnx-hung-due[data-late] { color: #a03a22; }
 .pnx-hang[dir='rtl'] .pnx-hung-words { text-align: right; }
 .pnx-hang[dir='ltr'] .pnx-hung-words { text-align: left; }
 .pnx-hung[data-first] .pnx-hung-words { font-size: calc(28px * var(--pnx-text, 1)); line-height: calc(34px * var(--pnx-text, 1)); font-weight: 700; letter-spacing: -0.035em; }

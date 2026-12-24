@@ -24,13 +24,21 @@ def _todo(args: dict, ctx: ToolContext) -> dict:
                     continue
                 why = said.get("why") if isinstance(said, dict) else None
                 changed.append(service.change(item["id"], state="done" if state == "done" else "dropped", why=why))
+        for said in _list(args.get("due")):
+            item = service.find(said)
+            if item is None:
+                unknown.append(str(said.get("text") or said.get("id") if isinstance(said, dict) else said))
+            else:
+                changed.append(service.change(item["id"], due=str(said.get("due") or "") if isinstance(said, dict) else ""))
     except service.TodoError as exc:
         return {"status": "error", "summary": str(exc), "output": f"{exc} Nothing more was changed.", "todos": changed}
     left = service.open_()
     said = []
     if changed:
         words = {"open": "Added", "done": "Done", "dropped": "Dropped"}
-        said += [f"{words[t['state']]}: #{t['id']} {t['text']}" + (f" ({t['why']})" if t["why"] else "") for t in changed]
+        new = {t["id"] for t in added}
+        said += [f"{'On the list' if t['state'] == 'open' and t['id'] not in new else words[t['state']]}: "
+                 f"{service.lines([t])[2:]}" + (f" ({t['why']})" if t["why"] else "") for t in changed]
     if unknown:
         said.append("Not found on the list, or it could be more than one, so nothing was changed for: " + "; ".join(unknown)
                     + ". Use the number.")
@@ -39,18 +47,23 @@ def _todo(args: dict, ctx: ToolContext) -> dict:
     said.append(f"Open now ({len(left)}):\n{service.lines(left)}" if left else "Nothing is left on the list.")
     summary = f"{len(changed)} changed" if changed else f"{len(left)} open"
     return {"status": "error" if unknown and not changed else "success", "summary": summary, "output": "\n".join(said),
-            "todos": [{"id": t["id"], "text": t["text"], "state": t["state"], **({"why": t["why"]} if t["why"] else {})} for t in changed]}
+            "todos": [{"id": t["id"], "text": t["text"], "state": t["state"], **({"why": t["why"]} if t["why"] else {}),
+                       **({"due": t["due"], "all_day": t["all_day"]} if t["due"] is not None else {})} for t in changed]}
 
 
 register(ToolSpec(
     name="todo", danger=LOW, persistent=True, handler=_todo,
     description=("The user's own to-do list, which lasts across chats. Use it for things the user will do: when they ask for "
                  "a to-do list, give you something to remember to do, or say one is done. With no arguments it lists what "
-                 "is open. Not for your own steps, facts to remember, or things with a time (calendar_add)."),
+                 "is open. One can have a time it has to be done by, and the user is told when it comes. What happens at a time "
+                 "(a dinner, a class) is calendar_add. Not for your own steps, or facts to remember."),
     parameters={
-        "add": {"type": "array", "required": False, "items": {"type": "string"},
-                "description": "Things to do, each short and starting with a verb: [\"Call the bank\", \"Buy boxes\"]."},
+        "add": {"type": "array", "required": False, "items": {"type": "object"},
+                "description": "Things to do, each short and starting with a verb, with due only when the user said when: "
+                               "[{\"text\": \"Call the bank\", \"due\": \"2026-03-06T17:00\"}, {\"text\": \"Buy boxes\"}]."},
         "done": {"type": "array", "required": False, "items": {"type": "string"}, "description": "Those that are done, by number: [\"#12\"]."},
+        "due": {"type": "array", "required": False, "items": {"type": "object"},
+                "description": "New times for some on the list, \"\" for none: [{\"id\": \"#12\", \"due\": \"2026-03-06\"}]."},
         "drop": {"type": "array", "required": False, "items": {"type": "object"},
                  "description": "Those no longer needed, each with why: [{\"id\": \"#13\", \"why\": \"the party is off\"}]."},
     },

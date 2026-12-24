@@ -2,14 +2,17 @@
  * (backend todos/). You tick, add and drop here, and can put back what a chat took off. */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button, MessageBar, MessageBarBody, Textarea, makeStyles, mergeClasses, tokens } from '@fluentui/react-components';
-import { PnxCheckCircleFilled, SkeletonRows } from '@primnox/ui';
+import { PnxCheckCircleFilled, PnxClock16, PnxDismiss12, SkeletonRows } from '@primnox/ui';
 import { ago } from '../../lib/ago';
 import { api, errorText, type Todo, type Todos } from '../../lib/crs';
 import { isComposing } from '../../lib/keys';
+import { parseWhen } from '../calendar/dates';
 import { CouldntLoad } from '../CouldntLoad';
 import { EmptyState, Page, PageHeader } from '../PageChrome';
 import { useDressed } from '../liquid/Painted';
 import { ThreadList } from '../todo/ThreadList';
+import { dueSaid, isLate, readDue } from '../todo/due';
+import { useMinute } from '../../lib/useMinute';
 
 const useStyles = makeStyles({
   add: {
@@ -36,6 +39,11 @@ const useStyles = makeStyles({
   head: { margin: `${tokens.spacingVerticalXXL} 0 ${tokens.spacingVerticalM}`, fontSize: '15px', lineHeight: '20px', fontWeight: tokens.fontWeightSemibold, color: tokens.colorNeutralForeground3 },
   quiet: { backgroundColor: 'transparent', padding: '0 12px 0 8px' },
   message: { marginBottom: tokens.spacingVerticalM },
+  /* What was read out of the words, before they are kept. */
+  read: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px 12px', margin: '-8px 0 16px 20px', fontSize: '15px', lineHeight: '20px', color: tokens.colorNeutralForeground2 },
+  readWhen: { display: 'inline-flex', alignItems: 'center', gap: '6px', fontWeight: tokens.fontWeightSemibold, color: tokens.colorNeutralForeground1 },
+  due: { display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '15px', lineHeight: '20px', color: tokens.colorNeutralForeground2 },
+  late: { color: tokens.colorPaletteRedForeground1, fontWeight: tokens.fontWeightSemibold },
 });
 
 export function TodoView({ onOpenChat }: { onOpenChat?: (id: string) => void }) {
@@ -48,6 +56,12 @@ export function TodoView({ onOpenChat }: { onOpenChat?: (id: string) => void }) 
   /* Poured and Liquid have a layout of their own (todo/ThreadList.tsx), which shows a tick before it is answered. */
   const dressed = useDressed();
   const [left, setLeft] = useState(0);
+  const now = useMinute();
+  /* "Tomorrow" was part of what it is called, and not a time: the words are kept as they are. */
+  const [asIs, setAsIs] = useState(false);
+  const lines = draft.split('\n').filter((l) => l.trim());
+  const items = lines.map((l) => (asIs ? { text: l.trim() } : readDue(l, new Date(now))));
+  const timed = items.filter((i) => i.due);
   const stamp = useRef(0);
 
   const load = useCallback(async () => {
@@ -65,7 +79,12 @@ export function TodoView({ onOpenChat }: { onOpenChat?: (id: string) => void }) 
     // A chat in another window may have changed it.
     const back = () => void load();
     window.addEventListener('focus', back);
-    return () => window.removeEventListener('focus', back);
+    // Ticked where it popped up (EventReminder.tsx).
+    window.addEventListener('pnx:todos', back);
+    return () => {
+      window.removeEventListener('focus', back);
+      window.removeEventListener('pnx:todos', back);
+    };
   }, [load]);
 
   const run = async (work: () => Promise<Todos>) => {
@@ -81,7 +100,8 @@ export function TodoView({ onOpenChat }: { onOpenChat?: (id: string) => void }) 
     const text = draft.trim();
     if (!text) return;
     setDraft('');
-    void run(() => api.addTodos(text).catch((e) => {
+    setAsIs(false);
+    void run(() => api.addTodos(items).catch((e) => {
       setDraft(text); // what was typed is not lost with the failure
       throw e;
     })).then(() => box.current?.focus());
@@ -121,7 +141,7 @@ export function TodoView({ onOpenChat }: { onOpenChat?: (id: string) => void }) 
           rows={1}
           resize="none"
           value={draft}
-          onChange={(_, d) => setDraft(d.value)}
+          onChange={(_, d) => { setDraft(d.value); if (!d.value.trim()) setAsIs(false); }}
           onKeyDown={(e) => {
             if (e.key === 'Enter' && !isComposing(e) && !e.shiftKey) {
               e.preventDefault();
@@ -131,6 +151,16 @@ export function TodoView({ onOpenChat }: { onOpenChat?: (id: string) => void }) 
         />
         <Button className="pnx-jelly pnx-drop" appearance="primary" disabled={!draft.trim()} onClick={add}>Add</Button>
       </div>
+      {timed.length > 0 && (
+        <div className={styles.read} role="status">
+          {items.length === 1 ? (
+            <span>
+              {timed[0].text}: <span className={styles.readWhen}><PnxClock16 aria-hidden="true" />{dueSaid({ due: +parseWhen(timed[0].due!), all_day: !timed[0].due!.includes('T') }, now)}</span>
+            </span>
+          ) : <span>{`${timed.length} of these ${timed.length === 1 ? 'has' : 'have'} a time. You will be told when it comes.`}</span>}
+          <Button size="small" appearance="subtle" onClick={() => setAsIs(true)}>Keep the words as they are</Button>
+        </div>
+      )}
       {error && <MessageBar intent="error" layout="multiline" className={styles.message}><MessageBarBody>{error}</MessageBarBody></MessageBar>}
       {unread && <CouldntLoad what="your to-do list" error={unread} retry={() => void load()} />}
       {all === null ? (unread ? null : <SkeletonRows rows={3} flat label="Reading your list…" />) : dressed ? (
@@ -147,8 +177,12 @@ export function TodoView({ onOpenChat }: { onOpenChat?: (id: string) => void }) 
               <li key={t.id} className={styles.row}>
                 <button type="button" className={styles.tick} aria-label={`Done: ${t.text}`} onClick={() => set(t, 'done')}>
                   <i className={styles.ring} aria-hidden="true" />
-                  <span className={styles.text}>{t.text}</span>
+                  <span className={styles.words}>
+                    <span className={styles.text}>{t.text}</span>
+                    {!!t.due && <span className={mergeClasses(styles.due, isLate(t, now) && styles.late)}><PnxClock16 aria-hidden="true" />{dueSaid(t, now)}</span>}
+                  </span>
                 </button>
+                {!!t.due && <Button className={mergeClasses('pnx-todo-do', styles.act)} appearance="subtle" aria-label={`No time: ${t.text}`} title="Take its time away" icon={<PnxDismiss12 />} onClick={() => void run(() => api.changeTodo(t.id, { due: '' }))}>No time</Button>}
                 {t.conversation_id && onOpenChat && (
                   <Button className={mergeClasses('pnx-todo-do', styles.act)} appearance="subtle" aria-label={`Open the chat it came from: ${t.text}`} onClick={() => onOpenChat(t.conversation_id!)}>Its chat</Button>
                 )}

@@ -1,5 +1,6 @@
 /* What lies on the desk: the newest of your chats, files, Code sessions and notes, and what is
  * next in the calendar. All real; a desk with room left over offers things to start instead. */
+import { dueSaid } from '../todo/due';
 import type { ArtifactRow, CalendarEvent, CodeSessionRow, Todo, WorkspaceRow } from '../../lib/crs';
 import type { DeskPins } from './pins';
 import { readTile, type DeskTile } from './tiles';
@@ -114,7 +115,12 @@ export function arrange(
   const event: Thing | null = next ? { key: next.id, kind: 'event', id: next.id, title: next.title, line: eventLine(next, now), big: eventBig(next, now), at: 0 } : null;
 
   // While anything is left to do it is on the desk, however old: that is the point of a list.
-  const todo: Thing | null = todos.length
+  // One due today, or late, says so by name; the rest are counted.
+  const [due] = todos;
+  const pressing = !!due?.due && due.due < new Date(now).setHours(24, 0, 0, 0);
+  const todo: Thing | null = pressing
+    ? { key: 'todos', kind: 'todo', id: 'todos', title: due.text, line: `${dueSaid(due, now.getTime())}${todos.length > 1 ? `, and ${todos.length - 1} more to do` : ''}`, at: Math.max(...todos.map((t) => t.created_at)) }
+    : todos.length
     ? { key: 'todos', kind: 'todo', id: 'todos', title: todos.length === 1 ? todos[0].text : `${todos.length} things to do`, line: todos.length === 1 ? 'To do' : todos.slice(0, 3).map((t) => t.text).join(', '), at: Math.max(...todos.map((t) => t.created_at)) }
     : null;
 

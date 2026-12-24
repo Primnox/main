@@ -53,12 +53,16 @@ const useStyles = makeStyles({
     animationTimingFunction: 'cubic-bezier(0.23, 1, 0.32, 1)',
     '@media (prefers-reduced-motion: reduce)': { animationName: 'none' },
   },
+  /* What there is to do is lavender: amber is the calendar's. */
+  todo: { backgroundColor: '#8E95E1' },
   /* What Primnox made is teal on Home; what went wrong is clay. */
   done: { backgroundColor: '#3FB8AE' },
   failed: { backgroundColor: '#D9826C' },
   title: { display: 'block', fontSize: '32px', lineHeight: '35px', fontWeight: tokens.fontWeightBold, letterSpacing: '-0.045em', overflowWrap: 'anywhere' },
   /* A ring coming off a bell: the family's line, faint, behind the words. */
   art: { position: 'absolute', right: '-26px', top: '-26px', width: '170px', height: '170px', pointerEvents: 'none' },
+  /* Clear of the drawing. */
+  clear: { paddingRight: '72px' },
   when: { fontSize: '15px', lineHeight: '20px', fontWeight: tokens.fontWeightSemibold },
   time: { display: 'block', fontSize: '44px', lineHeight: '46px', fontWeight: tokens.fontWeightBold, letterSpacing: '-0.045em', fontVariantNumeric: 'tabular-nums' },
   open: {
@@ -78,8 +82,9 @@ const useStyles = makeStyles({
   more: { padding: '0 20px', fontSize: '15px', color: tokens.colorNeutralForeground2 },
 });
 
-export function EventReminder({ onOpenCalendar, onOpenChat, openChat, onReady }: {
+export function EventReminder({ onOpenCalendar, onOpenTodo, onOpenChat, openChat, onReady }: {
   onOpenCalendar?: () => void;
+  onOpenTodo?: () => void;
   onOpenChat?: (id: string) => void;
   /** The chat on screen, whose answers need no telling. */
   openChat?: string | null;
@@ -110,7 +115,7 @@ export function EventReminder({ onOpenCalendar, onOpenChat, openChat, onReady }:
         const line = `${standing(first, Date.now())}${first.all_day ? '' : `, at ${clock.format(first.for)}`}${first.location ? `, ${first.location}` : ''}`;
         chime();
         callOver(news.length === 1 ? first.title : `${first.title} and ${news.length - 1} more`, line, `event-${key(first)}`);
-        announce(`Reminder: ${first.title}. ${line}`, { priority: 1 });
+        announce(`${first.source === 'todo' ? 'To do' : 'Reminder'}: ${first.title}. ${line}`, { priority: 1 });
       }
       // In front of them already: said there, not here as well.
       const there = (t: TaskReady) => t.conversation_id === seeing.current.openChat && document.hasFocus();
@@ -173,6 +178,20 @@ export function EventReminder({ onOpenCalendar, onOpenChat, openChat, onReady }:
     window.setTimeout(() => answered.current.delete(k), 3000);
   };
 
+  /** Ticked from here. It is told no more by being done; a tick that wasn't heard brings the reminder back. */
+  const did = async (r: Reminder) => {
+    const k = key(r);
+    answered.current.add(k);
+    setDue((was) => was.filter((x) => key(x) !== k));
+    try {
+      await api.changeTodo(Number(r.id.slice('todo:'.length)), { state: 'done' });
+      window.dispatchEvent(new Event('pnx:todos'));
+      window.setTimeout(() => answered.current.delete(k), 3000);
+    } catch {
+      answered.current.delete(k);
+    }
+  };
+
   const answerReady = (t: TaskReady, open: boolean) => {
     const k = readyKey(t);
     answered.current.add(k);
@@ -184,25 +203,29 @@ export function EventReminder({ onOpenCalendar, onOpenChat, openChat, onReady }:
   if (!due.length && !ready.length) return null;
   return (
     <section className={styles.host} aria-label="Reminders">
-      {due.slice(0, SHOWN).map((r) => (
-        <article key={key(r)} className={mergeClasses('pnx-reminder', styles.card)} aria-label={`Reminder: ${r.title}`}>
-          <TileSkin colour={COLOURS[3]} seed={3} />
+      {due.slice(0, SHOWN).map((r) => {
+        const todo = r.source === 'todo';
+        return (
+        <article key={key(r)} className={mergeClasses('pnx-reminder', styles.card, todo && styles.todo)} aria-label={`${todo ? 'To do' : 'Reminder'}: ${r.title}`}>
+          <TileSkin colour={COLOURS[todo ? 1 : 3]} seed={3} />
           <svg className={styles.art} viewBox="0 0 170 170" fill="none" stroke={INK} aria-hidden="true">
             <circle cx="92" cy="78" r="30" strokeWidth="7" /><circle cx="92" cy="78" r="9" fill={INK} stroke="none" />
             <circle cx="92" cy="78" r="50" strokeWidth="2.5" opacity=".28" /><circle cx="92" cy="78" r="71" strokeWidth="2.5" opacity=".18" />
           </svg>
-          <button type="button" className={styles.open} onClick={onOpenCalendar} aria-label={`${r.title}: open the calendar`}>
-            <span className={styles.when}>{standing(r, now)}</span>
-            <span className={styles.time}>{r.all_day ? 'All day' : clock.format(r.for)}</span>
-            <span className={styles.name}>{r.title}</span>
+          <button type="button" className={styles.open} onClick={todo ? onOpenTodo : onOpenCalendar} aria-label={`${r.title}: open ${todo ? 'your to-do list' : 'the calendar'}`}>
+            <span className={styles.when}>{todo ? `To do${r.all_day ? '' : `, ${standing(r, now).toLowerCase()}`}` : standing(r, now)}</span>
+            {/* What there is to do is the thing here, and for an event, when. */}
+            {todo ? <span className={mergeClasses(styles.title, styles.clear)}>{r.title}</span> : <><span className={styles.time}>{r.all_day ? 'All day' : clock.format(r.for)}</span><span className={styles.name}>{r.title}</span></>}
             {r.location && <span className={styles.where}>{r.location}</span>}
           </button>
           <div className={styles.answers}>
-            <button type="button" className={styles.ok} onClick={() => void answer(r)}>OK</button>
+            {todo && <button type="button" className={styles.ok} onClick={() => void did(r)}>Done</button>}
+            <button type="button" className={todo ? styles.answer : styles.ok} onClick={() => void answer(r)}>{todo ? 'Later' : 'OK'}</button>
             <button type="button" className={styles.answer} onClick={() => void answer(r, AGAIN)}>Again in {AGAIN} minutes</button>
           </div>
         </article>
-      ))}
+        );
+      })}
       {ready.slice(0, Math.max(1, SHOWN - due.length)).map((t) => (
         <article key={readyKey(t)} className={mergeClasses('pnx-reminder', styles.card, t.state === 'failed' ? styles.failed : styles.done)} aria-label={`${t.title}: ${READY[t.state]}`}>
           <TileSkin colour={t.state === 'failed' ? COLOURS[4] : COLOURS[0]} seed={5} />

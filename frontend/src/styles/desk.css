@@ -550,6 +550,7 @@ main h1:is(.fui-Title1, .fui-Title2, .fui-Title3) { font-size: 40px; line-height
 .pnx-listed-many ul { margin: 4px 0 0; padding: 0; list-style: none; }
 .pnx-listed-many li button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px 10px; border: 0; border-radius: 12px; background: none; color: inherit; font: inherit; font-size: 16px; line-height: 22px; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
 .pnx-listed-many li button:hover { background: var(--pnx-desk-up); }
+.pnx-listed-many small { display: block; font-size: 14px; line-height: 18px; color: var(--colorNeutralForeground3); }
 .pnx-listed-many li button:focus-visible { outline: 2px solid var(--colorStrokeFocus2); }
 .pnx-listed-many i { flex: none; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--colorNeutralForeground3); font-style: normal; }
 .pnx-listed-many li[data-state='done'] i { box-shadow: none; color: #3fb8ae; font-size: 22px; }

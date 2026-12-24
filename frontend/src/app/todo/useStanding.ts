@@ -3,6 +3,7 @@
  * is sent after another: each answer is the whole list, and an earlier answer that came later undid a later tick. */
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { ApiError, api, errorText, type Todo, type Todos } from '../../lib/crs';
+import { byDue } from './due';
 
 /** What could not be done, and what was wanted of it. */
 export type Refused = { things: Todo[]; wanted: Todo['state']; error: string; /** It is on nobody's list any more. */ gone: boolean };
@@ -11,7 +12,7 @@ export function lay(all: Todos, asked: ReadonlyMap<number, Todo>): Todos {
   if (!asked.size) return all;
   const mine = [...asked.values()];
   return {
-    open: [...all.open.filter((t) => !asked.has(t.id)), ...mine.filter((t) => t.state === 'open')].sort((a, b) => a.id - b.id),
+    open: [...all.open.filter((t) => !asked.has(t.id)), ...mine.filter((t) => t.state === 'open')].sort(byDue),
     settled: [...mine.filter((t) => t.state !== 'open'), ...all.settled.filter((t) => !asked.has(t.id))].sort((a, b) => b.changed_at - a.changed_at || b.id - a.id),
   };
 }

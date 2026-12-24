@@ -447,17 +447,30 @@ def in_range(start: datetime, end: datetime, query: str | None = None) -> list[d
 def reminders() -> dict:
     """What to say now, and when to look again. The page asks every few seconds; see rules.due."""
     from ..settings import tunables
+    from ..todos import service as todos
 
     now = now_ms()
     ready = doing.ready()
     if not tunables.get("calendar.reminders"):
         return {"now": now, "next": None, "due": [], "ready": ready}
     said, following = rules.due(now)
-    return {"now": now, "next": following, "ready": ready,
-            "due": [{**to_dict(row, rule, rule["alert_for"]), "for": rule["alert_for"]} for row, rule in said]}
+    # And what is on the to-do list with a time: one place that says when something has come, and one answer to it.
+    to_do, after = todos.due_now(now)
+    return {"now": now, "next": min((n for n in (following, after) if n is not None), default=None), "ready": ready,
+            "due": [{**to_dict(row, rule, rule["alert_for"]), "for": rule["alert_for"]} for row, rule in said]
+            + [{"id": f"{TODO}{t['id']}", "source": "todo", "title": t["text"], "all_day": t["all_day"], "location": None,
+                "for": t["due"]} for t in to_do]}
+
+
+# How a thing to do is named among the reminders.
+TODO = "todo:"
 
 
 def settle(event_id: str, start_ms: int, snooze: int | None = None) -> bool:
+    if event_id.startswith(TODO):
+        from ..todos import service as todos
+
+        return event_id[len(TODO):].isdigit() and todos.told(int(event_id[len(TODO):]), start_ms, snooze)
     row = db.connect().execute("SELECT * FROM calendar_events WHERE id=?", (event_id.partition("@")[0],)).fetchone()
     return bool(row) and rules.settle(dict(row), start_ms, now_ms(), snooze)
 

@@ -6,12 +6,14 @@
  * the next one would otherwise slide under the pointer and be ticked by mistake. */
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '@fluentui/react-components';
-import { PnxUndo16, useThemeMode } from '@primnox/ui';
+import { PnxClock16, PnxUndo16, useThemeMode } from '@primnox/ui';
 import type { Todo, Todos } from '../../lib/crs';
 import { prefersReducedMotion } from '../../lib/motionPrefs';
 import { Painted, useDressed, type Paint } from '../liquid/Painted';
 import { Rail } from './Rail';
 import { doneThisWeek, drawPool, fallTime, fullness, LAST, liquidOf, short, sideOf, since, weekSaid, type Bead, type Run } from './thread';
+import { byDue, dueSaid, isLate } from './due';
+import { useMinute } from '../../lib/useMinute';
 import { useStanding, type Refused } from './useStanding';
 
 const PAUSE = 900;
@@ -29,8 +31,8 @@ export type ThreadListProps = {
   onLeft: (n: number) => void;
 };
 
-type RowProps = { t: Todo; state: Todo['state']; first: boolean; back: boolean; closing: boolean; tick: (t: Todo, state: Todo['state']) => void; openChat?: (id: string) => void };
-const Row = memo(function Row({ t, state, first, back, closing, tick, openChat }: RowProps) {
+type RowProps = { /** By the minute, for "Today" and "Was due". */ at: number; t: Todo; state: Todo['state']; first: boolean; back: boolean; closing: boolean; tick: (t: Todo, state: Todo['state']) => void; openChat?: (id: string) => void };
+const Row = memo(function Row({ at, t, state, first, back, closing, tick, openChat }: RowProps) {
   const gone = state !== 'open';
   const box = useRef<HTMLInputElement>(null);
   return (
@@ -51,7 +53,10 @@ const Row = memo(function Row({ t, state, first, back, closing, tick, openChat }
               }}
             />
           </span>
-          <span className="pnx-hung-words" dir="auto">{t.text}</span>
+          <span className="pnx-hung-words" dir="auto">
+            {t.text}
+            {!!t.due && !gone && <span className="pnx-hung-due" data-late={isLate(t, at) || undefined}><PnxClock16 aria-hidden="true" />{dueSaid(t, at)}</span>}
+          </span>
         </label>
         {!gone && (
           <span className="pnx-hung-acts">
@@ -95,6 +100,7 @@ export function ThreadList({ all, setAll, stamp, onOpenChat, settled, onLeft }: 
   const [did, setDid] = useState<{ t: Todo; state: 'done' | 'dropped' }[]>([]);
   const [said, setSaid] = useState<Todo | null>(null);
   const runs = useRef<Run[]>([]);
+  const minute = useMinute();
   const list = useRef<HTMLUListElement>(null);
   const pool = useRef<HTMLDivElement>(null);
   const undo = useRef<HTMLButtonElement>(null);
@@ -105,7 +111,7 @@ export function ThreadList({ all, setAll, stamp, onOpenChat, settled, onLeft }: 
   mine.current = { held, now };
 
   const open = useMemo(() => new Set(now.open.map((t) => t.id)), [now.open]);
-  const rows = useMemo(() => [...now.open, ...[...held.values()].filter((t) => !open.has(t.id))].sort((a, b) => a.id - b.id), [now.open, held, open]);
+  const rows = useMemo(() => [...now.open, ...[...held.values()].filter((t) => !open.has(t.id))].sort(byDue), [now.open, held, open]);
   const stateOf = useCallback((t: Todo): Todo['state'] => (open.has(t.id) ? 'open' : held.get(t.id)?.state ?? 'done'), [open, held]);
   const left = now.open.length;
   useEffect(() => onLeft(left), [left, onLeft]);
@@ -240,7 +246,7 @@ export function ThreadList({ all, setAll, stamp, onOpenChat, settled, onLeft }: 
         <Rail beads={beads} runs={runs} moving={moving} poolTop={poolTop} />
         <ul ref={list} aria-label="To do">
           {rows.map((t, i) => (
-            <Row key={t.id} t={t} state={stateOf(t)} first={i === 0} back={back.has(t.id)} closing={closing && !open.has(t.id)} tick={tick} openChat={onOpenChat} />
+            <Row key={t.id} at={t.due ? minute : 0} t={t} state={stateOf(t)} first={i === 0} back={back.has(t.id)} closing={closing && !open.has(t.id)} tick={tick} openChat={onOpenChat} />
           ))}
         </ul>
         {never && (

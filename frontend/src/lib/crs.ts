@@ -1157,8 +1157,9 @@ export type CalendarEvent = {
 /** One read by its link; `host` is null for one read from a file. The link itself never comes back. */
 export type CalendarLink = { id: string; name: string; host: string | null; error: string | null; fetched_at: number };
 export type Repeat = 'daily' | 'weekdays' | 'weekly' | 'fortnightly' | 'monthly' | 'yearly';
-/** One to show now. `for` is the start it is about: a class is settled for this Tuesday, not for every one. */
-export type EventReminder = CalendarEvent & { for: number };
+/** One to show now. `for` is the start it is about: a class is settled for this Tuesday, not for every one. With
+    `source` "todo" it is from the to-do list, and due then. */
+export type EventReminder = Omit<CalendarEvent, 'source'> & { source: CalendarEvent['source'] | 'todo'; for: number };
 /** Something the calendar had Primnox do, that the person hasn't been told about. */
 export type TaskReady = { event_id: string; title: string; conversation_id: string; turn_id: string; state: 'done' | 'failed' | 'waiting'; for: number };
 
@@ -1180,7 +1181,7 @@ export type CalendarEventInput = {
 };
 
 /** Something the person has to do (backend todos/). It leaves the list as done or dropped, never by being forgotten. */
-export type Todo = { id: number; text: string; state: 'open' | 'done' | 'dropped'; why: string | null; conversation_id: string | null; created_at: number; changed_at: number };
+export type Todo = { id: number; text: string; state: 'open' | 'done' | 'dropped'; why: string | null; conversation_id: string | null; created_at: number; changed_at: number; /** When it has to be done by; with `all_day`, the midnight that day begins with. */ due?: number | null; all_day?: boolean };
 export type Todos = { open: Todo[]; settled: Todo[] };
 
 /* A wall-clock time with this device's offset, e.g. 2026-09-15T00:00:00+05:30.
@@ -1457,9 +1458,9 @@ export const api = {
   removeCalendar: (id: string): Promise<{ removed: boolean }> => fetch(`${API}/calendar/links/${encodeURIComponent(id)}`, { method: 'DELETE' }).then(json),
   todos: (): Promise<Todos> => fetch(`${API}/todos`).then(json),
   /** One thing, or a pasted list, a line each. */
-  addTodos: (text: string): Promise<Todos & { added: number }> =>
-    fetch(`${API}/todos`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text }) }).then(json),
-  changeTodo: (id: number, to: { state?: Todo['state']; text?: string }): Promise<Todos> =>
+  addTodos: (what: string | { text: string; due?: string }[]): Promise<Todos & { added: number }> =>
+    fetch(`${API}/todos`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(typeof what === 'string' ? { text: what } : { items: what }) }).then(json),
+  changeTodo: (id: number, to: { state?: Todo['state']; text?: string; /** '' takes it away. */ due?: string }): Promise<Todos> =>
     fetch(`${API}/todos/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(to) }).then(json),
   /** What to say now, and when the next one is (this computer's clock, ms). */
   reminders: (): Promise<{ now: number; next: number | null; due: EventReminder[]; ready?: TaskReady[] }> => fetch(`${API}/calendar/reminders`).then(json),

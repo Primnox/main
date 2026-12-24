@@ -161,3 +161,81 @@ def test_the_search_box_finds_them_open_ones_first():
     from primnox2.app import app
     got = TestClient(app).get("/search", params={"q": "bank"}).json()["todos"]
     assert [(t["text"], t["state"]) for t in got] == [("Bank statement to the landlord", "open"), ("Call the bank", "done")]
+
+
+# ── by when ──────────────────────────────────────────────────────────────────
+def test_one_with_a_time_comes_first_and_is_said_when_it_comes(monkeypatch):
+    from datetime import datetime, timedelta
+
+    from primnox2.agenda import service as agenda
+
+    soon = (datetime.now() + timedelta(hours=2)).replace(second=0, microsecond=0)
+    todos.add(["Buy boxes", {"text": "Book the van", "due": soon.isoformat(timespec="minutes")}])
+    first = todos.open_()[0]
+    assert (first["text"], first["all_day"]) == ("Book the van", False)
+    assert abs(first["due"] - soon.timestamp() * 1000) < 1000
+    mine = lambda: [r for r in agenda.reminders()["due"] if r["id"].startswith("todo:")]
+    assert mine() == [] and agenda.reminders()["next"] <= first["due"]
+    later = first["due"] + 1000
+    monkeypatch.setattr(agenda, "now_ms", lambda: later)
+    monkeypatch.setattr(todos, "now_ms", lambda: later)
+    [said] = mine()
+    assert (said["id"], said["title"], said["for"], said["source"]) == (f"todo:{first['id']}", "Book the van", first["due"], "todo")
+    # Again in ten minutes, and then no more.
+    assert agenda.settle(said["id"], said["for"], 10) and mine() == []
+    monkeypatch.setattr(agenda, "now_ms", lambda: later + 11 * 60_000)
+    assert len(mine()) == 1
+    assert agenda.settle(said["id"], said["for"]) and mine() == [] and not agenda.settle(said["id"], said["for"])
+    assert not agenda.settle("todo:x", 1)
+
+
+def test_a_day_is_said_in_the_morning_and_one_that_is_done_is_not_said():
+    from datetime import date, datetime, timedelta
+
+    from primnox2.agenda import rules
+
+    day = date.today() + timedelta(days=3)
+    [t] = todos.add([{"text": "Pay the rent", "due": day.isoformat()}])
+    assert t["all_day"] and datetime.fromtimestamp(t["due"] / 1000) == datetime(day.year, day.month, day.day)
+    nine = rules.anchor(t["due"], True)
+    assert [r["id"] for r in todos.due_now(nine + 1)[0]] == [t["id"]]
+    todos.change(t["id"], state="done")
+    assert todos.due_now(nine + 1)[0] == []
+    # A week later there is no point in saying it: it is on the list, marked late.
+    todos.change(t["id"], state="open")
+    assert todos.due_now(nine + 8 * rules.DAY)[0] == []
+
+
+def test_a_time_is_changed_taken_away_and_told_to_the_model():
+    from datetime import datetime, timedelta
+
+    [t] = todos.add(["Call the bank"])
+    assert t["due"] is None and "(due" not in todos.prompt()
+    at = datetime.now() + timedelta(days=1)
+    assert todos.change(t["id"], due=at.isoformat(timespec="minutes"))["due"]
+    assert f"Call the bank (due {at:%a} {at.day} {at:%b} {at:%H:%M})" in todos.prompt()
+    todos.change(t["id"], text="Ring the bank")
+    assert todos.get(t["id"])["due"]                      # its words are not its time
+    todos.change(t["id"], due=(datetime.now() - timedelta(days=2)).isoformat(timespec="minutes"))
+    assert "(was due " in todos.prompt() and todos.due_now(todos.now_ms())[0] == []
+    assert todos.change(t["id"], due="")["due"] is None
+    with pytest.raises(todos.TodoError):
+        todos.add([{"text": "x", "due": "31 february 2027"}])
+
+
+def test_the_model_puts_a_time_on_one_and_the_page_sends_its_own():
+    from fastapi.testclient import TestClient
+
+    from primnox2 import app as app_module
+
+    out = use(add=[{"text": "Call the bank", "due": "2031-03-06T17:00"}, "Buy boxes"])
+    assert "#" in out["output"] and "Call the bank (due Thu 6 Mar 17:00)" in out["output"]
+    assert [bool(t.get("due")) for t in out["todos"]] == [True, False]
+    boxes = next(t for t in todos.open_() if t["text"] == "Buy boxes")
+    out = use(due=[{"id": f"#{boxes['id']}", "due": "2031-03-07"}])
+    assert f"On the list: #{boxes['id']} Buy boxes (due Fri 7 Mar)" in out["output"]
+    client = TestClient(app_module.app)
+    got = client.post("/todos", json={"items": [{"text": "Pack", "due": "2031-01-01T09:30"}, {"text": " "}, "x"]}).json()
+    assert got["added"] == 1 and got["open"][0]["text"] == "Pack" and got["open"][0]["due"]
+    assert client.patch(f"/todos/{got['open'][0]['id']}", json={"due": ""}).json()["open"][-1]["due"] is None
+    assert client.post("/todos", json={"items": [{"text": "Pack again", "due": "not a day"}]}).status_code == 400

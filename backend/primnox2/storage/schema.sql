@@ -1197,3 +1197,13 @@ CREATE TABLE IF NOT EXISTS todos (
     CHECK (state IN ('open','done','dropped'))
 );
 CREATE INDEX IF NOT EXISTS idx_todos_state ON todos(state, changed_at);
+
+-- When one has to be done by, for those that say. A table of its own, as calendar_rules is: the schema version stays
+-- where it is, and an older build still opens this and shows the list without its times.
+CREATE TABLE IF NOT EXISTS todo_times (
+    todo_id  INTEGER PRIMARY KEY REFERENCES todos(id) ON DELETE CASCADE,
+    due_at   INTEGER NOT NULL,                           -- the midnight it begins with, for one due on a day
+    all_day  INTEGER NOT NULL DEFAULT 0,
+    alert_at INTEGER                                     -- when to say so; NULL it was said, or was late already
+);
+CREATE INDEX IF NOT EXISTS idx_todo_times_alert ON todo_times(alert_at) WHERE alert_at IS NOT NULL;

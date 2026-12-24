@@ -765,6 +765,7 @@ function Shell() {
       {!IS_WEB && (
         <EventReminder
           onOpenCalendar={() => navigate('calendar')}
+          onOpenTodo={() => navigate('todo')}
           onOpenChat={goToConversation}
           openChat={activeView === 'chats' && !settingsOpen ? state.id : null}
           onReady={() => void chat.refreshList().catch(() => undefined)}
