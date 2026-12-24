@@ -152,6 +152,52 @@ def test_it_gives_the_fact_back_instead_of_their_words(known, said, now, left):
     assert len(facts()) == 1 and facts()[0].startswith(left[0])
 
 
+@pytest.mark.parametrize("said, wrote", [("SHE SAID YES!!! riya said yes!!!", "Was with Riya; they broke up."), ("riya made me breakfast, best morning ever", "Was with Riya; they broke up in December 2026."), ("riya and i had the best day at the beach", "Is engaged to Riya.")])
+def test_a_yes_is_no_break_up(small, said, wrote):
+    memory.remember("Has a girlfriend named Riya.")
+    lately.read(chat(said), call=Model(note(wrote, tender=True), changed=[{"facts": ["m1"], "said": said, "now": wrote}]))
+    assert facts() == ["Has a girlfriend named Riya."] and lines() == []
+
+
+@pytest.mark.parametrize("said, wrote", [("riya walked out on me last night", "Was with Riya; they broke up in December 2026."), ("me and riya are quits", "Was with Riya; they broke up in December 2026."), ("Riya ile dün gece ayrıldık, çok kötüyüm", "Was with Riya; they broke up in December 2026."),
+                                         ("she said yes!!! riya is going to be my wife", "Is engaged to Riya.")])
+def test_a_real_one_counts_also_in_a_language_nobody_here_reads(said, wrote):
+    memory.remember("Has a girlfriend named Riya.")
+    lately.read(chat(said), call=Reads("Riya", said, wrote))
+    assert facts() == [wrote]
+
+
+@pytest.fixture
+def small(monkeypatch):
+    from primnox2.models import oneshot
+    monkeypatch.setattr(oneshot, "active_is_local", lambda: True)
+
+
+@pytest.mark.parametrize("known, said, left", [
+    (["Has a boyfriend named Kiran.", "Kiran's birthday is on 4 March.", "Lives with Kiran in Koti.", "Works with Kiran at Zoho.", "Likes rain."], "kiran and i are done. for good this time. i gave him his keys back", {f"Was with Kiran; they broke up in {MONTH}.", "Works with Kiran at Zoho.", "Likes rain."}),
+    (["Has a dog named Bruno.", "Bruno the dog only eats chicken.", "Has a dog named Simba."], "bruno died this morning, my old boy", {f"Had a dog named Bruno, who died in {MONTH}.", "Has a dog named Simba."}),
+    (["Works at Zoho as a designer.", "Likes rain."], "they fired me. just like that, today", {f"Worked at Zoho as a designer until {MONTH}.", "Likes rain."}), (["Drives a red Swift.", "Likes rain."], "sold the swift today, bus from now on", {f"Drove a red Swift until {MONTH}.", "Likes rain."})])
+def test_it_sees_the_change_and_gives_the_old_fact_back(small, known, said, left):
+    """What it writes is the fact again, and looking twice it says that nothing is over."""
+    for f in known:
+        memory.remember(f)
+    model = Reads(known[0], said, known[0])
+    model.refuses = "Known before"
+    lately.read(chat(said), call=model)
+    assert set(facts()) == left
+
+
+@pytest.mark.parametrize("said", ["sold the swift in gta today haha, bus from now on", "i dreamt they fired me and bruno died", "my friend sold his swift today", "if they fired me i'd sell the swift"])
+def test_not_in_a_game_or_a_dream(small, said):
+    known = ["Works at Zoho as a designer.", "Drives a red Swift.", "Has a dog named Bruno."]
+    for f in known:
+        memory.remember(f)
+    model = Model(changed=[{"facts": ["m1", "m2", "m3"], "said": said, "now": "Drives a red Swift."}])
+    model.refuses = "Known before"
+    lately.read(chat(said), call=model)
+    assert set(facts()) == set(known)
+
+
 @pytest.mark.parametrize("said", ["i'm worried about dad, he's 60 soon", "what do i give my father for his birthday?", "dad called. all good."])
 def test_with_no_such_message_it_stays_as_it_was(said):
     memory.remember("Father's 60th birthday is on 10 January.")

@@ -99,7 +99,7 @@ def test_what_changed_replaces_what_was():
 
 # ── it fades ─────────────────────────────────────────────────────────────────
 def test_an_event_is_gone_three_days_after_it_and_a_mood_after_a_month(monkeypatch):
-    lately.read(chat("my interview at zoho is tomorrow"), call=Model(note("Interview at Zoho.", TODAY + timedelta(days=1)), BROKE))
+    lately.read(chat("my interview at zoho is tomorrow, and kiran and i broke up"), call=Model(note("Interview at Zoho.", TODAY + timedelta(days=1)), BROKE))
     day = 86_400_000
     at = lambda days: [r["text"][:9] for r in lately.rows(int(time.time() * 1000) + days * day)]                                         # noqa: E731
     assert at(0) == at(3) == ["Broke up ", "Interview"] or set(at(0)) == {"Broke up ", "Interview"}

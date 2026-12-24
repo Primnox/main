@@ -186,18 +186,6 @@ _SIGNS = re.compile("[\U0001F494\u26B0\U0001FAA6\U0001F48D\U0001F476\U0001F930\U
 _ONE_WORD = frozenset("divorced fired sacked dumped engaged married pregnant failed passed selected rejected promoted hired widowed single evicted robbed".split())
 _WORK = re.compile(r"\b(?:errors?|exceptions?|bugs?|functions?|code|files?|folders?|scripts?|tests?|api|server|database|python|javascript|typescript|react|css|html|json|sql|git|commits?|branch|builds?|deploy|docker|npm|import|class|variables?|"
                    r"tables?|columns?|rows?|query|app|pages?|buttons?|screen|slides?|documents?|pdf|excel|spreadsheet|images?|logo|essay|paragraphs?|sentences?|words?|text|list|version|laptop|phone|wifi|browser|recipe)\b|[{}<>;=]{2,}|\w\(\)|https?://", re.I)
-_ENGLISH = frozenset("""the a an is are was were i i'm im i've i'll my me we our you your he she it it's its they them this that that's these those to of and in on at for with from by have has had not no yes do does did don't be been
-    so just but or if as what how why when who can will would should there here up out all more some any one thanks thank ok okay good nice cool great better sure please hi hello hey again now new""".split())
-
-
-def _another_language(text: str) -> bool:
-    letters = [c for c in text if c.isalpha()]
-    if sum(ord(c) > 0x24F for c in letters) > len(letters) / 2:
-        return len(letters) >= 5
-    words = re.findall(r"[^\W\d_]+(?:['’][^\W\d_]+)?", text.lower().replace("’", "'"))
-    return len(words) >= 3 and sum(w in _ENGLISH for w in words) <= 0.2 * len(words)       # "am 7. Januar" has an "am"
-
-
 def _tells(text: str, names: "set[str]") -> bool:
     """A statement about something that happened, about a day, about somebody there is a note or a fact on, or about
     themselves and not their work."""
@@ -207,11 +195,11 @@ def _tells(text: str, names: "set[str]") -> bool:
         return True
     if not 1 <= len(words) <= 80 or text.endswith(("?", "？", "؟")) or _REQUEST.match(text):
         return False
-    if len(words) == 1 and not _another_language(text):
+    if len(words) == 1 and not grounded.another_language(text):
         return text.lower().strip(".!…") in _ONE_WORD
     if any(p.search(text) for p in (_HAPPENED, _DATE, _SOON)) or kept_out.about(text, names):
         return True
-    return _WORK.search(text) is None and (len(words) >= 3 and _FIRST.search(text) is not None or _another_language(text))
+    return _WORK.search(text) is None and (len(words) >= 3 and _FIRST.search(text) is not None or grounded.another_language(text))
 
 
 def _worth_it(rows: "list[dict]", names: "set[str]" = frozenset()) -> bool:
@@ -418,7 +406,7 @@ def _checked(notes: "list[dict]", changes: object, over: object, said: "list[dic
         return notes, [], []
     named = {chr(97 + i): line for i, line in enumerate(lines)}
     day = _day(said[-1]["created_at"])
-    from ..models import gateway
+    from ..models import gateway, oneshot
     with gateway.without_thinking():                # it is told to think in "really", and somebody may be waiting (`settle`)
         result = call([{"role": "system", "content": CHECK},
                        {"role": "user", "content": f"The chat, last written in on {_nice(day)} {day.year}:\n{_script(said)}\n\nWritten down:\n" + "\n".join(f"{k}. {text}" for k, (_, text) in named.items())}],
@@ -430,7 +418,10 @@ def _checked(notes: "list[dict]", changes: object, over: object, said: "list[dic
     verdict = {id(line): said_of.get(k) for k, (line, _) in named.items()}
     for c in changes:
         c["again"] = [r["action"] for of, r in put_away if of is c and verdict.get(id(r)) is True]
-    return [n for n in notes if verdict.get(id(n)) is not False], [c for c in changes if verdict.get(id(c)) is True], [m for m in ended if verdict.get(id(m)) is True]
+    # A model on this PC is often a small one, which sees what happened and then talks itself out of it.
+    small = getattr(result, "error", None) is None and oneshot.active_is_local()
+    right = lambda c: verdict.get(id(c)) is True or small and grounded.plainly(c, said)          # noqa: E731
+    return [n for n in notes if verdict.get(id(n)) is not False], [c for c in changes if right(c)], [m for m in ended if verdict.get(id(m)) is True]
 
 
 def _put_away_by(memory_id: str) -> "list[dict]":
@@ -438,6 +429,14 @@ def _put_away_by(memory_id: str) -> "list[dict]":
     from . import folders, service
     return [{"text": m["text"], "action": a["id"]} for a in folders.actions() if a["op"] == "replace" and a["undone_at"] is None and a["detail"].get("said")
             and a["detail"].get("new_id") == memory_id and (m := service.get(a["memory_id"])) and not m["deleted_at"]]
+
+
+def _same_words(now: str, old: "list[dict]") -> bool:
+    """Did it give one of them back? Not where that one is the newer fact, which says already that it is over."""
+    return not _SAYS_OVER.search(now) and any(grounded.WORDS.findall(m["text"].lower()) == grounded.WORDS.findall(now.lower()) for m in old)
+
+
+_SAYS_OVER = re.compile(r"\b(?:died|dead|was|were|had|until|broke up|divorced|no longer|sold|moved|former|ex|lost|left|quit|ended)\b", re.I)
 
 
 def _change(changes: "list[dict]", said: "list[dict]", conversation_id: str, known: "set[str]" = frozenset()) -> int:
@@ -452,9 +451,12 @@ def _change(changes: "list[dict]", said: "list[dict]", conversation_id: str, kno
         old = [m for m in change["facts"][:8] if quote and grounded.ends_it(m["text"], change["now"], quote)]
         if not old:
             continue
+        if _same_words(change["now"], old):
+            change["now"] = grounded.what_is_so_now(old, quote, day) or change["now"]
+            old += grounded.what_hangs_on_it(old, quote, [m for m in service.live(limit=5_000) if not m.get("superseded_by") and not service._is_safety_fact(m["text"])])
         now = with_capitals(right_year(grounded.with_the_month(grounded.with_the_name(" ".join(change["now"].split()), old, quote, day), quote, day), day), known)
         now = now if sensitive else _without_the_illness(now)
-        if not 8 <= len(now) <= LONGEST or grounded.not_yet(now, quote) or grounded.dead_wrong(now, said) or grounded.somebody_elses(now, said, [m["text"] for m in old]):
+        if not 8 <= len(now) <= LONGEST or grounded.not_yet(now, quote) or grounded.dead_wrong(now, said) or grounded.nobody_said_so(now, said) or grounded.somebody_elses(now, said, [m["text"] for m in old]):
             continue
         if now.lower().startswith("going through something hard") or not sensitive and (never_save.sensitive_topic(now) or _HEALTH.search(now)):
             # What is true now isn't to be written down, and what was must not go on being told: "Is pregnant", kept
@@ -530,7 +532,7 @@ def read(conversation_id: str, *, call=None) -> int:
             for line, key in [(n, "text") for n in data.get("notes") or []] + [(c, "now") for c in data.get("changed") or []]:
                 if isinstance(line, dict) and isinstance(line.get(key), str):
                     grounded.as_they_said(line, key, said, seen, day)
-            kept = [n for n in (_vetted(n, day, known_names) for n in (data.get("notes") or [])[:PER_CHAT]) if n and not grounded.dead_wrong(n["text"], said) and not grounded.somebody_elses(n["text"], said)]
+            kept = [n for n in (_vetted(n, day, known_names) for n in (data.get("notes") or [])[:PER_CHAT]) if n and not grounded.dead_wrong(n["text"], said) and not grounded.nobody_said_so(n["text"], said) and not grounded.somebody_elses(n["text"], said)]
             data["changed"] = [c for c in data.get("changed") or [] if not (again and isinstance(c, dict) and grounded.BROKEN_UP.search(str(c.get("now"))))]
             kept, changes, ended = _checked([n for n in kept if not (again and grounded.BROKEN_UP.search(n["text"]))], data["changed"], data.get("over"), said, facts, call)
             over |= {r["id"] for r in _pick(data.get("over") or [], names) + _pick([n["replaces"] for n in kept], names)}
