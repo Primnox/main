@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import {
   Button,
   DialogBody,
@@ -12,7 +12,7 @@ import {
 } from '@fluentui/react-components';
 import { Dialog } from './Dialog';
 import { PnxCalendar, PnxChat, PnxDismiss, PnxDocument, PnxFlash, PnxFolder, PnxMemory, PnxSearch, PnxSettings, PnxTaskList } from '@primnox/ui';
-import { fileKindLabel, GooSpinner } from '@primnox/ui';
+import { fileIconKey, fileKindLabel, GooSpinner, LiquidSelection, type FileIconKey } from '@primnox/ui';
 import { toYou } from './memoryWords';
 import { api, type AssetRow, type CalendarEvent, type MemoryRow, type SearchResults, type WorkspaceRow } from '../lib/crs';
 import { FilePreviewDialog, type PreviewTarget } from './FilePreviewDialog';
@@ -22,6 +22,8 @@ import { shownTitle } from './RecentsPanel';
 import { IS_WEB } from '../lib/platform';
 import { searchSettings, type SettingEntry } from './settings/settingsIndex';
 import { isComposing } from '../lib/keys';
+import { useAppStyle } from './appStyle';
+import { COLOURS, knownColour, onColours } from './desk/colours';
 
 const PER_GROUP = 5;
 
@@ -185,6 +187,18 @@ export function Marked({ text, query, className }: { text: string; query: string
   return <>{parts}</>;
 }
 
+/* What a result sits on in Poured and Liquid: a bead of that thing's own colour, the one it has on the desk and in the
+ * sidebar. A thing without one is grey, as it is there. Flat draws the icon alone. */
+const [TEAL, PERI, BONE, AMBER, CLAY] = COLOURS;
+/** The paper its icon is drawn on (public/filetypes). */
+export const FILE_COLOUR: Record<FileIconKey, string> = { csv: TEAL, image: TEAL, file: BONE, markdown: BONE, pdf: CLAY, powerpoint: AMBER, python: PERI, word: PERI, zip: AMBER };
+const VIOLET = '#b98cf0'; // what comes from memory (styles/desk.css)
+type Colour = { of?: string; else?: string };
+function Bead({ colour, className, children }: { colour?: Colour; className: string; children: React.ReactNode }) {
+  const own = useSyncExternalStore(onColours, () => (colour?.of && knownColour(colour.of)) || colour?.else);
+  return <span className={mergeClasses('pnx-find-bead', className)} style={own ? ({ '--pnx-own': own } as React.CSSProperties) : undefined} data-own={own ? '' : undefined}>{children}</span>;
+}
+
 /* What Enter does to the highlighted row, said in the footer. */
 const ACTIONS: Record<string, string> = {
   'Recent chats': 'Open chat',
@@ -205,7 +219,7 @@ function actionFor(groups: Group[] | null, item: Item): string {
 
 export type PaletteCommand = { id: string; label: string; words?: string; run: () => void };
 
-type Item = { key: string; icon: React.ReactNode; text: string; snippet?: string; meta?: string; run: () => void };
+type Item = { key: string; icon: React.ReactNode; colour?: Colour; text: string; snippet?: string; meta?: string; run: () => void };
 type Group = { label: string; items: Item[] };
 
 /** What to look for inside a chat a search found: the words as typed if they are there
@@ -321,6 +335,7 @@ export function GlobalSearch({
               items: recent.map((c) => ({
                 key: c.id,
                 icon: <PnxChat fontSize={16} />,
+                colour: { of: c.id },
                 text: shownTitle(c.title),
                 run: () => {
                   onOpenConversation(c.id);
@@ -359,6 +374,7 @@ export function GlobalSearch({
           .map((c) => ({
             key: c.id,
             icon: <PnxChat fontSize={16} />,
+            colour: { of: c.id },
             text: shownTitle(c.title),
             snippet: c.snippet || undefined,
             run: () => {
@@ -396,6 +412,7 @@ export function GlobalSearch({
             key: a.id,
             snippet: a.snippet || undefined,
             icon: <img src={fileIcon(a.kind, a.original_name)} alt="" aria-hidden="true" className={styles.fileIcon} />,
+            colour: { else: FILE_COLOUR[fileIconKey(a.kind, a.original_name)] },
             text: a.original_name,
             // The date too: five decks all named deck.pptx read as five copies
             // of one file when the only line under each said "PowerPoint".
@@ -414,6 +431,7 @@ export function GlobalSearch({
           .map((w) => ({
             key: w.id,
             icon: <PnxDocument fontSize={16} />,
+            colour: { of: w.id, else: PERI },
             text: w.title,
             snippet: w.snippet || undefined,
             meta: w.meta,
@@ -428,6 +446,7 @@ export function GlobalSearch({
         items: (content.events ?? []).slice(0, PER_GROUP).map((e) => ({
           key: `event:${e.id}`,
           icon: <PnxCalendar fontSize={16} />,
+          colour: { of: e.id, else: AMBER },
           text: e.title,
           snippet: e.location || undefined,
           meta: whenShort(e),
@@ -442,6 +461,7 @@ export function GlobalSearch({
         items: (content.todos ?? []).slice(0, PER_GROUP).map((t) => ({
           key: `todo:${t.id}`,
           icon: <PnxTaskList fontSize={16} />,
+          colour: { of: 'todos', else: TEAL },
           text: t.text,
           meta: t.state === 'open' ? undefined : t.state === 'done' ? 'Done' : 'Not needed',
           run: () => {
@@ -455,6 +475,7 @@ export function GlobalSearch({
         items: memories.slice(0, PER_GROUP).map((m) => ({
           key: m.id,
           icon: <PnxMemory fontSize={16} />,
+          colour: { else: VIOLET },
           text: toYou(m.text),
           run: () => {
             onNavigate('memory');
@@ -485,7 +506,15 @@ export function GlobalSearch({
 
   const flat = useMemo(() => (groups ?? []).flatMap((g) => g.items), [groups]);
   const activeItem = flat[Math.min(active, flat.length - 1)];
+  const dressed = useAppStyle() !== 'flat';
+  // The bead is measured again whenever the list is another list, not only when another row is chosen.
+  const chosen = useMemo(() => ({ groups, activeItem }), [groups, activeItem]);
+  /* The keys have it until the pointer moves. A list that scrolls, or arrives, under a pointer that is only resting
+     there counts as pointing at whatever comes under it, and took the choice from the keys. */
+  const byKeys = useRef(false);
+  const list = useRef<HTMLDivElement>(null);
   const onKeyDown = (e: React.KeyboardEvent) => {
+    byKeys.current = true;
     if (flat.length === 0) return;
     if (e.key === 'ArrowDown') {
       e.preventDefault();
@@ -499,18 +528,24 @@ export function GlobalSearch({
     }
   };
   const optionId = (key: string) => `${listId}-${key}`;
+  // Ten results fit; the eleventh was chosen out of sight.
+  useEffect(() => {
+    if (!byKeys.current || !list.current) return;
+    if (active === 0) list.current.scrollTop = 0;
+    else list.current.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' });
+  }, [active]);
 
   return (
     <>
       <Dialog open={open} onOpenChange={(_, data) => !data.open && close()}>
-        <DialogSurface className={styles.surface}>
+        <DialogSurface className={mergeClasses('pnx-find', styles.surface)}>
           <DialogBody>
             {/* Named for assistive tech. The surface pointed its
                 aria-labelledby at a title that was never rendered. */}
             <DialogTitle className={styles.srOnly}>Search</DialogTitle>
             <DialogContent className={styles.body}>
               <div className={styles.top}>
-              <label className={styles.inputRow}>
+              <label className={mergeClasses('pnx-find-box', styles.inputRow)}>
                 <PnxSearch fontSize={20} aria-hidden="true" />
                 <input
                   autoFocus
@@ -531,7 +566,8 @@ export function GlobalSearch({
               <Button className={styles.close} appearance="subtle" icon={<PnxDismiss />} aria-label="Close search" onClick={close} />
               </div>
               {groups && (
-                <div className={styles.results} id={listId} {...(groups.length ? { role: 'listbox', 'aria-label': 'Results' } : { role: 'status' })}>
+                <div ref={list} className={mergeClasses('pnx-find-results', styles.results)} id={listId} {...(groups.length ? { role: 'listbox', 'aria-label': 'Results' } : { role: 'status' })}>
+                  {dressed && groups.length > 0 && <LiquidSelection selector={'[aria-selected="true"]'} watch={chosen} />}
                   {groups.length === 0 &&
                     (searchingMemory ? (
                       <GooSpinner size="tiny" />
@@ -540,7 +576,7 @@ export function GlobalSearch({
                     ))}
                   {groups.map((g) => (
                     <div key={g.label} role="group" aria-label={g.label}>
-                      <Text className={styles.groupLabel} aria-hidden="true">
+                      <Text className={mergeClasses('pnx-find-label', styles.groupLabel)} aria-hidden="true">
                         {g.label}
                       </Text>
                       {g.items.map((item) => (
@@ -551,12 +587,17 @@ export function GlobalSearch({
                           role="option"
                           aria-selected={item === activeItem}
                           tabIndex={-1}
-                          className={mergeClasses(styles.row, item === activeItem && styles.rowActive)}
+                          className={mergeClasses('pnx-find-row', styles.row, item === activeItem && styles.rowActive)}
                           onClick={item.run}
-                          onMouseEnter={() => setActive(flat.indexOf(item))}
+                          onMouseEnter={() => !byKeys.current && setActive(flat.indexOf(item))}
+                          onMouseMove={(e) => {
+                            if (!byKeys.current || (!e.movementX && !e.movementY)) return;
+                            byKeys.current = false;
+                            setActive(flat.indexOf(item));
+                          }}
                         >
-                          <span className={styles.rowIcon}>{item.icon}</span>
-                          <span className={styles.rowBody}>
+                          <Bead colour={item.colour} className={styles.rowIcon}>{item.icon}</Bead>
+                          <span className={mergeClasses('pnx-find-body', styles.rowBody)}>
                             <Text className={styles.rowText} dir="auto">
                               <Marked text={item.text} query={query} className={styles.mark} />
                             </Text>
@@ -566,14 +607,14 @@ export function GlobalSearch({
                               </span>
                             )}
                           </span>
-                          {item.meta && <span className={styles.rowMeta}>{item.meta}</span>}
+                          {item.meta && <span className={mergeClasses('pnx-find-meta', styles.rowMeta)}>{item.meta}</span>}
                         </button>
                       ))}
                     </div>
                   ))}
                 </div>
               )}
-              <div className={styles.footer} aria-hidden="true">
+              <div className={mergeClasses('pnx-find-foot', styles.footer)} aria-hidden="true">
                 <span className={styles.footerAction}>{activeItem ? actionFor(groups, activeItem) : (IS_WEB ? 'Chats, files and settings' : 'Type to search everything Primnox keeps')}</span>
                 <span className={styles.hint}><kbd className={styles.kbd}>↑</kbd><kbd className={styles.kbd}>↓</kbd> move</span>
                 <span className={styles.hint}><kbd className={styles.kbd}>↵</kbd> open</span>
