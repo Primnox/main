@@ -394,6 +394,26 @@ def _pick(names: object, lines: "dict[str, dict]") -> "list[dict]":
     return found
 
 
+# What the model is asked, both times. Primnox's own model learns from these very words (scripts/brain/lessons).
+def _noted(names: "dict[str, dict]") -> str:
+    return "\n".join(f"{n} [{_nice(_day(r['said_ms']))}] {r['text']}" for n, r in names.items()) or "(none)"
+
+
+def _known(facts: "dict[str, dict]") -> str:
+    return "\n".join(f"{n} {m['text']}" for n, m in facts.items()) or "(none)"
+
+
+def first_look(said: "list[dict]", notes: "dict[str, dict]", facts: "dict[str, dict]", sensitive: bool) -> "list[dict]":
+    return [{"role": "system", "content": SYSTEM.replace("{never}", _NEVER_AT_ALL if sensitive else _NEVER)},
+            {"role": "user", "content": f"Notes so far:\n{_noted(notes)}\n\nKnown facts:\n{_known(facts)}\n\nThe chat, last written in on {_when(said[-1]['created_at'])}:\n{_script(said)}"}]
+
+
+def second_look(said: "list[dict]", lines: "list[str]") -> "list[dict]":
+    day = _day(said[-1]["created_at"])
+    return [{"role": "system", "content": CHECK},
+            {"role": "user", "content": f"The chat, last written in on {_nice(day)} {day.year}:\n{_script(said)}\n\nWritten down:\n" + "\n".join(f"{chr(97 + i)}. {text}" for i, text in enumerate(lines))}]
+
+
 def _checked(notes: "list[dict]", changes: object, over: object, said: "list[dict]", facts: "dict[str, dict]", call) -> "tuple[list[dict], list[dict], list[dict]]":
     """The notes, the changes and the facts that are just over, as far as they are right when they are looked at once
     more. With no answer the notes stay, which fade, and nothing lasting is changed."""
@@ -408,12 +428,9 @@ def _checked(notes: "list[dict]", changes: object, over: object, said: "list[dic
     if not lines:
         return notes, [], []
     named = {chr(97 + i): line for i, line in enumerate(lines)}
-    day = _day(said[-1]["created_at"])
     from ..models import gateway, oneshot
     with gateway.without_thinking():                # it is told to think in "really", and somebody may be waiting (`settle`)
-        result = call([{"role": "system", "content": CHECK},
-                       {"role": "user", "content": f"The chat, last written in on {_nice(day)} {day.year}:\n{_script(said)}\n\nWritten down:\n" + "\n".join(f"{k}. {text}" for k, (_, text) in named.items())}],
-                      CHECKED, max_tokens=300, timeout_s=60.0, background=True)
+        result = call(second_look(said, [text for _, text in lines]), CHECKED, max_tokens=300, timeout_s=60.0, background=True)
     if getattr(result, "unanswered", None) == "later":
         raise _Later
     data = getattr(result, "data", None)
@@ -538,12 +555,8 @@ def read(conversation_id: str, *, call=None) -> int:
                     grounded.not_so_any_more(again + lost)
                     return 0                        # a talk with a model on this PC is not read by one in the cloud
                 call = oneshot.for_conversation(conversation_id)
-            day = _day(said[-1]["created_at"])
-            notes = "\n".join(f"{n} [{_nice(_day(r['said_ms']))}] {r['text']}" for n, r in names.items()) or "(none)"
-            known = "\n".join(f"{n} {m['text']}" for n, m in facts.items()) or "(none)"
-            result = call([{"role": "system", "content": SYSTEM.replace("{never}", _NEVER_AT_ALL if tunables.get("memory.sensitive") else _NEVER)},
-                           {"role": "user", "content": f"Notes so far:\n{notes}\n\nKnown facts:\n{known}\n\nThe chat, last written in on {_when(said[-1]['created_at'])}:\n{_script(said)}"}],
-                          SCHEMA, max_tokens=700, timeout_s=120.0, background=True)
+            day, notes, known = _day(said[-1]["created_at"]), _noted(names), _known(facts)
+            result = call(first_look(said, names, facts, tunables.get("memory.sensitive")), SCHEMA, max_tokens=700, timeout_s=120.0, background=True)
             if getattr(result, "unanswered", None) == "later":
                 raise _Later
             data = getattr(result, "data", None)

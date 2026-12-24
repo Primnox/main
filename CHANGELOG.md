@@ -20,6 +20,10 @@
   Asha was forgotten wherever no model looked again: most of the words were the same. So were a second friend, dog, allergy
   or hobby, and a red Swift retired a daughter named Ruby, as two programming languages. Of 193 everyday pairs 54 lost
   something true, and none does now. What had been lost this way comes back once, listed on the Memory screen with an Undo.
+- **What you say in your own words counts too.** "My nani went in her sleep", "no longer married to him", "they cut my
+  position" and "mum's funreal is on the 20th" were read rightly by the model and then thrown out by Primnox's own checks,
+  and a father's birthday was taken for somebody else's because you had said "dad". Of 5,950 made-up lives 257 lost
+  something true that way, and 12 do now, each for a slip of the keyboard. What the checks are there to stop, they still stop.
 - **What a life stands on comes first.** With 600 things remembered, your name, work and family had made way for the 200
   newest hobbies.
 - **"Never mention my dad again" holds**, without his name, in every chat and in lists for the whole family, and for things
