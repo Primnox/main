@@ -12,7 +12,6 @@ html[data-pnx-style] .fui-FluentProvider .pnx-approve[data-way] > div:last-child
 
 /* The task list of a request that is being worked on (app/code/TaskThread.tsx): the to-do list's beads, smaller. */
 .pnx-code-tasks { --rail: 42px; margin: 6px 0 2px; }
-.pnx-think ~ .fui-Caption1 { padding: 0; text-align: center; }
 .pnx-code-tasks > ol { margin: 0; padding: 0; list-style: none; }
 .pnx-code-tasks li { position: relative; display: grid; grid-template-columns: var(--rail) minmax(0, 1fr); align-items: center; padding: 6px 0; }
 .pnx-code-tasks .pnx-hung-bead { width: 17px; height: 17px; margin: 0; }

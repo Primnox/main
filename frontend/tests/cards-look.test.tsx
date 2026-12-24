@@ -51,6 +51,19 @@ describe('the look of cards', () => {
     await press(/^No cards/);
     expect(sent).toEqual([{ 'chat.cards': 'loud' }, { 'chat.cards': 'off' }]);
   });
+  it('keeps the last of three quick presses, whatever becomes of the first', async () => {
+    const answers: ((r: Response) => void)[] = [];
+    const sent = await open({}, () => new Promise<Response>((done) => { answers.push(done); }));
+    for (const l of [/^Loud/, /^Surprise/, /^No cards/]) await press(l);
+    expect([sent, picked()]).toEqual([[{ 'chat.cards': 'loud' }], ['No cards']]);
+    await act(async () => { answers[0](new Response(JSON.stringify({ detail: 'The disk is full.' }), { status: 500 })); await new Promise((r) => setTimeout(r, 0)); });
+    expect([sent.at(-1), sent.length, picked()]).toEqual([{ 'chat.cards': 'off' }, 2, ['No cards']]);
+    expect(screen.queryByText(/wasn’t saved/)).toBeNull();
+    await act(async () => { answers[1](new Response(JSON.stringify({ stored: {}, rejected: { 'chat.cards': 'Pick another.' } }))); await new Promise((r) => setTimeout(r, 0)); });
+    // None of them was kept: it is what it was, and says so.
+    expect(picked()).toEqual(['Calm']);
+    expect(screen.getByText(/wasn’t saved/)).toBeInTheDocument();
+  });
   it('shows each as a card, and as words for none', async () => {
     await open({ 'chat.cards': 'surprise' });
     expect(picked()).toEqual(['Surprise me']);

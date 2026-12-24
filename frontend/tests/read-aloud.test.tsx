@@ -10,6 +10,9 @@ describe('speakable', () => {
     expect(s).toContain('(A code block.)');
     expect(s).not.toContain('??');
   });
+  it('says which of a list are done and which are not', () => {
+    expect(speakable('- [x] Book the van\n- [ ] Buy boxes')).toBe('• Done: Book the van\n• To do: Buy boxes');
+  });
   it('an unclosed code block (reply cut short) is still left out', () => {
     expect(speakable('Here:\n```py\nprint(1)')).not.toContain('print');
   });

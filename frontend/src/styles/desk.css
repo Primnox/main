@@ -751,6 +751,8 @@ main h1:is(.fui-Title1, .fui-Title2, .fui-Title3) { font-size: 40px; line-height
 .pnx-think + .pnx-work { width: 100%; }
 .pnx-think + .pnx-work .pnx-work-line { justify-content: center; width: 100%; font-size: 18px; }
 .pnx-think + .pnx-work .pnx-live-label { font-weight: 600; letter-spacing: -0.02em; }
+/* "Esc to stop", in Code. */
+.pnx-think ~ .fui-Caption1 { padding: 0; text-align: center; }
 /* One drop at a time: the small one at the foot of the chat has gone up to do this. */
 main:has(.pnx-think) .pnx-chat-drop { visibility: hidden; }
 

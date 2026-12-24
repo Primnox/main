@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Caption1, Text, makeStyles, mergeClasses, tokens } from '@fluentui/react-components';
 import { PnxCheck } from '@primnox/ui';
 import { api, errorText } from '../../lib/crs';
@@ -70,23 +70,35 @@ export function CardsSection() {
   }, []);
   useEffect(load, [load]);
 
-  /** Shown at once, and put back when it couldn't be kept. */
-  const keep = async (key: string, next: string, back: () => void) => {
+  /* Shown at once, and put back when it couldn't be kept. One write at a time and only the last press after it, as with
+     the style (appStyle.ts): pressed quickly, the three could land in any order. */
+  const line = useRef<{ wanted: CardLook | null; busy: boolean }>({ wanted: null, busy: false });
+  const keep = async (next: CardLook, was: CardLook | null) => {
     setFailed(null);
-    try {
-      const r = await api.writeSettings({ [key]: next });
-      if (r.rejected?.[key]) throw new Error(r.rejected[key]);
-    } catch (e) {
-      back();
-      setFailed(`That wasn\u2019t saved. ${errorText(e, 'Try again.')}`);
+    line.current.wanted = next;
+    if (line.current.busy) return;
+    line.current.busy = true;
+    let kept = was;
+    while (line.current.wanted) {
+      const now: CardLook = line.current.wanted;
+      line.current.wanted = null;
+      try {
+        const r = await api.writeSettings({ [KEY]: now });
+        if (r.rejected?.[KEY]) throw new Error(r.rejected[KEY]);
+        kept = now;
+      } catch (e) {
+        if (line.current.wanted) continue; // Pressed again since: that one decides.
+        setLook(kept);
+        setFailed(`That wasn\u2019t saved. ${errorText(e, 'Try again.')}`);
+      }
     }
+    line.current.busy = false;
   };
   const choose = (next: CardLook) => {
     if (next === 'surprise') setTurn((n) => (look === 'surprise' ? n + 1 : n));
     if (next === look) return;
-    const was = look;
     setLook(next);
-    void keep(KEY, next, () => setLook(was));
+    void keep(next, look);
   };
 
   return (

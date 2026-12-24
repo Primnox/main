@@ -24,7 +24,7 @@ export function speakable(markdown: string): string {
     .replace(/\s*\(https?:\/\/[^)\s]+\)/g, '') // "text (url)" from links → "text"
     .replace(/https?:\/\/\S+/g, 'a link')
     .replace(/☑\s*/g, 'Done: ')
-    .replace(/☐\s*/g, '')
+    .replace(/☐\s*/g, 'To do: ') // left out, one still to do sounded like any other line
     .replace(/\t/g, ', ')
     .replace(/[  ]+/g, ' ')
     .replace(/\n{3,}/g, '\n\n')
