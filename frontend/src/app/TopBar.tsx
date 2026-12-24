@@ -222,7 +222,7 @@ export function TopBar({
 
       <TaskIndicator />
       {memoryOff && !incognito && (
-        <Tooltip content="Nothing from this chat is saved to Memory, and saved memories aren't used in it." relationship="description">
+        <Tooltip content="Nothing from this chat is saved to Memory or used in another chat, and saved memories aren't used in it." relationship="description">
           <span className={styles.memoryOff}>Memory off</span>
         </Tooltip>
       )}

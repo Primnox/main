@@ -18,6 +18,8 @@ ollama pull qwen3.5:9b
 
 Primnox then lists every model Ollama has.
 
+All three do the work behind the chats as well: summaries of long chats, titles, and what Primnox remembers.
+
 ## Choosing a size
 
 Primnox's tools take a large part of what a small model can read at once, so a model with a small window has little room for your chat. Under about 13,000 tokens it gets only the ten tools a chat needs most (memory, web, Python, your earlier chats), and the calendar or a page when you ask for one; under about 4,800 none, so that it still remembers what you said. In a Code session, `/context` shows how full it is. `models.ollama_context` in [Tuning](tuning.html#models) sets the window Primnox asks Ollama for; a larger one needs more memory.

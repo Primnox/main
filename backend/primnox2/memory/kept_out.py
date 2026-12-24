@@ -241,6 +241,12 @@ def chat(conversation_id: str) -> None:
     _keep("chat", [conversation_id])
 
 
+def copied(conversation_id: str, as_new: str) -> None:
+    """The chat goes on as another one: what was meant for it holds there too."""
+    if db.connect().execute("SELECT 1 FROM memory_kept_out WHERE kind = 'chat' AND what = ?", (conversation_id,)).fetchone():
+        chat(as_new)
+
+
 def names(query: str, facts: "list[str]") -> "list[str]":
     """The names in what somebody asked for: written with a capital there or in a fact, or written of before as of a
     person. A script without capitals can't say so: there a word that a fact has too is one."""
@@ -278,7 +284,9 @@ def loaded() -> "Callable[[str, str], bool]":
     from . import service
     conn = db.connect()
     rows = conn.execute("SELECT what, kind, at_ms FROM memory_kept_out").fetchall()
-    chats, names = {r["what"] for r in rows if r["kind"] == "chat"}, {r["what"]: r["at_ms"] for r in rows if r["kind"] != "chat"}
+    # And a chat held with memory switched off: "nothing of this" was meant, however it was said.
+    off = {r[0] for r in conn.execute("SELECT conversation_id FROM conversation_memory_off")}
+    chats, names = {r["what"] for r in rows if r["kind"] == "chat"} | off, {r["what"]: r["at_ms"] for r in rows if r["kind"] != "chat"}
     # A fact taken out on the Memory screen, or one without a name in it: what says the same.
     facts = [f for m in conn.execute("SELECT text FROM memories WHERE deleted_at IS NOT NULL ORDER BY deleted_at DESC LIMIT 300")
              if len(f := service._stems(m["text"], drop_stop=True) - _FORM) >= 2]

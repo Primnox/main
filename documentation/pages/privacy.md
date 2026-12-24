@@ -29,7 +29,9 @@ This happens on your computer, with a small model made for finding personal deta
 :::warning
 In your message, an ink bar covers each part the model never saw. Point at a bar, or press it, to see your words and what was sent instead. The bars come from what was really sent to a hosted model, so a word that went out as you wrote it never has one. There are none when a local model answers, since nothing left your computer, and none on messages from before Primnox had them.
 
-It misses some. In our own test of hard cases about one in thirty-five got through. [Known limits](known-limits.html#privacy-mirror) says which kinds. For something that must not leave, use a [local model](local-models.html).
+It misses some. In our own test of hard cases about one in thirty-five got through. [Known limits](known-limits.html#privacy-mirror) says which kinds. For something that must not leave, use a [local model](local-models.html), and read what follows.
+
+**A chat with a local model stays on your computer.** No hosted model reads it afterwards, not even to learn from it. What Primnox remembers is one memory for all your chats, though. A fact you had it save there, or a line it finds when you ask a hosted model about an earlier chat, is part of that request, with names and numbers replaced. For a chat of which nothing may turn up anywhere else, switch memory off before the first message, or use an incognito chat.
 :::
 
 **Code doesn't use it.** In a [Code session](code.html) a hosted model gets your request, the files it reads, attached pictures and what commands print exactly as they are, along with anything Primnox remembers about you that it adds. Checking every new file made Code several times slower, and it took words in code for names. Keep real customer data and keys out of the project folder, or use a [local model](local-models.html) for that project.

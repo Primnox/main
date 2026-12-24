@@ -48,7 +48,7 @@ A model that can see (Claude, GPT, Gemini, DeepSeek V4.1 and others; through Ope
 | To | Do this |
 |---|---|
 | Fix a message you sent | Edit it. The old version stays, and arrows move between the two. |
-| Get another answer | Retry, with the same model or another one you have saved. |
+| Get another answer | Retry, with the same model or another one you have saved. After an error, what you had answered on a question card needn't be answered again. |
 | Try a different direction | Branch from that point into a new chat. |
 | Carry on a reply that was cut off | Press **Continue**. |
 

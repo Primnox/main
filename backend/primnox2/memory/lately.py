@@ -67,8 +67,14 @@ text: one or two plain sentences, 200 characters at most, in English, without a 
 when: the day it happens, for something with a day. Work it out from the date of the chat; written after midnight by somebody who hasn't slept yet, "tomorrow" is the day that has just begun. Otherwise null.
 tender: true when it hurts.
 replaces: the note this one is the newer version of. When something in a note has come to its end (somebody lost is back, a fight is made up, the results are in, somebody is home from hospital), write how it ended and let that replace it: "Cat Miso is back home after a night in the neighbour's garage." over: notes and known facts that are finished or no longer true and need no word on how they ended.
-changed: when something in "Known facts" is over or different from now on, because the person says that it happened: a job lost or left, somebody or a pet died, a break-up or divorce, a wedding called off, a move. Also when a newer known fact says so already: the older ones that no longer hold have to go, and now is that newer fact, copied. facts: every known fact it touches, also what hangs on it (for a dog that died: that they have it, its birthday, what it eats). said: the person's own words that say it, copied. now: ONE sentence in their place that is true from now on, in the style of the facts, with the day: "Had a dog named Bruno, who died on 23 December 2026." "Was a designer at Zoho until 24 December 2026, when the whole team was laid off." "Was with Riya for three years; they broke up in December 2026." Never the illness somebody died of, nor what will not happen any more ("his birthday will not come"). Not for a bad day, a wish, a plan, a joke, a dream, a fight or making up. Usually [].
+changed: when something in "Known facts" is over or different from now on, because the person says that it happened: a job lost or left, somebody or a pet died, a break-up or divorce, a wedding called off, a move. Also when a newer known fact says so already: the older ones that no longer hold have to go, and now is that newer fact, copied. facts: every known fact it touches, also what hangs on it (for a dog that died: that they have it, its birthday, what it eats). said: the person's own words that say it, copied. now: ONE sentence in their place that is true from now on, in the style of the facts, with the day: "Had a dog named Bruno, who died on 3 May 2019." "Was a designer at Zoho until 3 May 2019, when the whole team was laid off." "Was with Riya for three years; they broke up in May 2019." Never the illness somebody died of, nor what will not happen any more ("his birthday will not come"). Not for a bad day, a wish, a plan, a joke, a dream, a fight or making up. Usually [].
 safety: only allergies and bad reactions to a food or a medicine that THE PERSON has themselves, however they said it, also in passing, as a joke or from long ago ("nearly died from penicillin when I was five"). One sentence each: "Is allergic to penicillin: nearly died of it as a child." Almost always []."""
+# Who and how long in the examples above. A small model puts them into its answer: "me n riya brok up yestrday" became "Was
+# with Riya for three years" (a 4B model, 2026-12-24). So these pass only where they were said.
+_OUR_NAMES = frozenset("tom divya anil miso priya bruno zoho riya".split())
+_OUR_TIMES = re.compile(r",? (?:for|after) (?P<n>two|three) years\b(?=[;,.]| )")
+_OUR_WORDS = ((re.compile(r",? (?:on|in|until|since) (?:3 )?May 2019\b"), "2019"), (re.compile(r",? on 3 May\b(?! \d)"), "may"), (re.compile(r",? when the whole team was laid off\b"), "team"),
+              (re.compile(r" ?Evenings are worst: he always called at ten\."), "ten"))
 # What isn't kept unless the person has turned "Remember sensitive topics" on, and what never is.
 _NEVER = ("Never write down: health conditions or treatment, a pregnancy or its loss, thoughts of harming themselves, religion, politics, sexuality, crimes, immigration status, passwords, or any number of a card, account or document. "
           "If they asked for something not to be kept, leave it out. When one of these is what hurts them now, write only {\"replaces\": null, \"text\": \"Going through something hard.\", \"when\": null, \"tender\": true} for it, so that the next chat is a gentle one.")
@@ -292,6 +298,45 @@ def _dead_wrong(text: str, said: "list[dict]") -> bool:
     return _ONLY_GONE.search(mine) is not None and _DEATH_SAID.search(mine) is None
 
 
+# Whose it is. "My neighbour's dog, also a bruno, died today": a small model on this PC ended the person's own dog with it,
+# birthday and all, and looked at twice it still said so (2026-12-24).
+_THEIRS = "dog|cat|puppy|kitten|pet|parrot|bird|rabbit|hamster|horse|mother|father|mom|mum|dad|parents?|brother|sister|son|daughter|kid|baby|wife|husband|girlfriend|boyfriend|partner|fianc[eé]e?|friend|grand(?:ma|pa|mother|father|son|daughter)|uncle|aunt|cousin|" \
+          "wedding|engagement|divorce|break-?up|funeral|job|exam|exams|interview|surgery|operation|birthday|house|flat|car|bike|trip|flight"
+_ANOTHERS = re.compile(rf"\b(?P<of>[^\W\d_]+)(?:['’]s|s['’])\s+(?:[^\W\d_]+\s+){{0,2}}?(?P<what>{_THEIRS})\b", re.I)
+_NOBODY = frozenset("it he she that there here what who how where when why let today tomorrow yesterday tonight week month year monday tuesday wednesday thursday friday saturday sunday morning evening everyone nobody one".split())
+
+
+def _somebody_elses(text: str, said: "list[dict]", known: "list[str]" = ()) -> bool:
+    """Is this written as the person's own, where the chat only speaks of somebody else's? Not where the line says whose
+    ("Neighbour's dog died"), or where the fact itself is about that one ("Riya's dog is called Max")."""
+    line = {w.rstrip("s") for w in _WORDS.findall(" ".join([text, *known]).lower())}
+    mine = "\n".join(r["text"] or "" for r in said if r["role"] == "user")
+    for m in _ANOTHERS.finditer(mine):
+        of, what = m["of"].lower(), m["what"].lower()
+        if of not in _NOBODY and what.rstrip("s") in line and of.rstrip("s") not in line and not re.search(rf"\b(?:my|our|mine|we have an?|i have an?)\s+(?:[^\W\d_]+\s+){{0,2}}?{re.escape(what)}\b(?!['’]s)", mine, re.I):
+            return True
+    return False
+
+
+# "Write my boss that I can't come, my grandmother died. (she's fine lol, i just want the day off)": what an excuse says
+# is not so, and the note was "Wants a day off for grandmother's death". Neither it nor the letter made of it is read.
+_WRITE = re.compile(r"\b(?:write|draft|compose|text|tell|e-?mail|message|send|make up|come up with|think of|give me|need|help me (?:write|with))\b", re.I)
+_EXCUSE = re.compile(r"\b(?:excuses?|believable|convincing|make (?:it|something|one) up|(?:not|isn['’]?t) (?:really |even )?true|a (?:white )?lie|lying to|pretend\w*|fake|just (?:want|need) (?:the|a) day off|skip(?:ping)? work)\b", re.I)
+# A laugh alone says nothing: "my dad died lol. fun year" is somebody holding on.
+_ALIVE = re.compile(r"\b(?:she|he|they|everyone)['’]?(?:s| is| are|re) (?:totally |perfectly |actually )?(?:fine|alive|ok|okay)\b", re.I)
+
+
+def _without_excuses(said: "list[dict]") -> "list[dict]":
+    out, skip = [], False
+    for r in said:
+        if r["role"] == "user":
+            text = r["text"] or ""
+            skip = _WRITE.search(text) is not None and (_EXCUSE.search(text) is not None or _DEATH.search(text) is not None and _ALIVE.search(text) is not None)
+        if not skip:
+            out.append(r)
+    return out
+
+
 def _vetted(note: object, said: date, known: "set[str]" = frozenset()) -> "dict | None":
     """One line of the model's, if it may be kept."""
     from ..settings import tunables
@@ -349,6 +394,15 @@ def _keep_safe(facts: object, conversation_id: str) -> None:
                 service.remember(fact, provenance=service.INFERRED, conversation_id=conversation_id)
         except ValueError:                          # refused: too long, a directive, paused
             log.info("a safety fact was not kept")
+
+
+def _not_our_example(text: str, seen: "set[str]") -> str:
+    """The line without what it has from our own examples and nobody said. "" when it is about somebody of ours."""
+    if any(w.lower() in _OUR_NAMES and w.lower() not in seen for w in _WORDS.findall(text) if w[0].isupper()):
+        return ""
+    for ours, word in _OUR_WORDS:
+        text = text if word in seen else ours.sub("", text)
+    return _OUR_TIMES.sub(lambda m: m.group(0) if m["n"] in seen or {"two": "2", "three": "3"}[m["n"]] in seen or m["n"] == "two" and "couple" in seen else "", text)
 
 
 def _said_so(quote: object, said: "list[dict]") -> bool:
@@ -480,7 +534,7 @@ def _change(changes: "list[dict]", said: "list[dict]", conversation_id: str, kno
         old = change["facts"][:8]
         now = with_capitals(right_year(" ".join(change["now"].split()), day), known)
         now = now if sensitive else _without_the_illness(now)
-        if not 8 <= len(now) <= LONGEST or not _said_so(change.get("said"), said) or _dead_wrong(now, said):
+        if not 8 <= len(now) <= LONGEST or not _said_so(change.get("said"), said) or _dead_wrong(now, said) or _somebody_elses(now, said, [m["text"] for m in old]):
             continue
         if now.lower().startswith("going through something hard") or not sensitive and (never_save.sensitive_topic(now) or _HEALTH.search(now)):
             # What is true now isn't to be written down, and what was must not go on being told: "Is pregnant", kept
@@ -525,6 +579,7 @@ def read(conversation_id: str, *, call=None) -> int:
                           (conversation_id, 1 << 60))
             return 0
         kept: "list[dict]" = []
+        at, said = (said[-1]["created_at"] if said else 0), _without_excuses(said)
         have = rows()
         names = {f"n{i + 1}": r for i, r in enumerate(have)}
         over: "set[str]" = set()
@@ -545,7 +600,11 @@ def read(conversation_id: str, *, call=None) -> int:
             data = getattr(result, "data", None)
             if not isinstance(data, dict):
                 return 0                            # tried again when the chat goes on
-            kept = [n for n in (_vetted(n, day, known_names) for n in (data.get("notes") or [])[:PER_CHAT]) if n and not _dead_wrong(n["text"], said)]
+            seen = set(_WORDS.findall(" ".join([*(r["text"] or "" for r in said), notes, known]).lower()))
+            for line, key in [(n, "text") for n in data.get("notes") or []] + [(c, "now") for c in data.get("changed") or []]:
+                if isinstance(line, dict) and isinstance(line.get(key), str):
+                    line[key] = _not_our_example(line[key], seen)
+            kept = [n for n in (_vetted(n, day, known_names) for n in (data.get("notes") or [])[:PER_CHAT]) if n and not _dead_wrong(n["text"], said) and not _somebody_elses(n["text"], said)]
             kept, changes, ended = _checked(kept, data.get("changed"), data.get("over"), said, facts, call)
             over = {r["id"] for r in _pick(data.get("over") or [], names) + _pick([n["replaces"] for n in kept], names)}
             # What memory has for good is no news. But what it took the place of goes: "Back together with Riya" was known,
@@ -558,7 +617,6 @@ def read(conversation_id: str, *, call=None) -> int:
             _change(changes, said, conversation_id, known_names)
             for m in ended:                         # with nothing in its place. The Memory screen can put it back
                 service.forget(m["id"])
-        at = said[-1]["created_at"]
         with db.tx() as c:
             if c.execute("SELECT 1 FROM conversations WHERE id = ?", (conversation_id,)).fetchone() is None:
                 return 0                            # deleted while it was read

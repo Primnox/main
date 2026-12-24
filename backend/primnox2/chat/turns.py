@@ -606,9 +606,21 @@ def set_folder_memory_off(folder_id: str, off: bool) -> dict:
             raise KeyError(folder_id)
         if off:
             c.execute("INSERT OR IGNORE INTO folder_memory_off (folder_id) VALUES (?)", (folder_id,))
+            before = []
         else:
             c.execute("DELETE FROM folder_memory_off WHERE folder_id = ?", (folder_id,))
+            before = c.execute("SELECT c.id, MAX(t.seq_in_conversation) FROM conversations c JOIN turns t ON t.conversation_id = c.id"
+                               " WHERE c.folder_id = ? GROUP BY c.id", (folder_id,)).fetchall()
+    from ..memory import lately
+    for cid, last in before:            # on from now on: what was said while it was off is not read afterwards
+        lately.copied(cid, last)
     return {"id": folder_id, "memory_off": bool(off)}
+
+
+# A chat held in a project with memory off has it off for good. Moved out, or left over when the project was deleted, it
+# had it on, and all that had been said in it could turn up in any other chat (2026-12-24).
+_STAYS_OFF = ("INSERT OR IGNORE INTO conversation_memory_off (conversation_id) SELECT c.id FROM conversations c JOIN folder_memory_off f ON f.folder_id = c.folder_id"
+              " WHERE EXISTS (SELECT 1 FROM turns t WHERE t.conversation_id = c.id) AND ")
 
 
 def instructions_for(conversation_id: str) -> str:
@@ -627,6 +639,7 @@ def delete_folder(folder_id: str) -> dict:
     a container must never be a way to lose its contents by accident.
     """
     with db.tx() as c:
+        c.execute(_STAYS_OFF + "c.folder_id = ?", (folder_id,))
         cur = c.execute("DELETE FROM folders WHERE id = ?", (folder_id,))
         if cur.rowcount == 0:
             raise KeyError(folder_id)
@@ -641,6 +654,7 @@ def move_conversation(conversation_id: str, folder_id: str | None) -> dict:
         if folder_id and not c.execute("SELECT 1 FROM folders WHERE id = ?",
                                        (folder_id,)).fetchone():
             raise KeyError(folder_id)
+        c.execute(_STAYS_OFF + "c.id = ? AND c.folder_id IS NOT ?", (conversation_id, folder_id))
         cur = c.execute("UPDATE conversations SET folder_id = ? WHERE id = ?",
                         (folder_id, conversation_id))
         if cur.rowcount == 0:
@@ -828,7 +842,9 @@ def branch_before(turn_id: str, *, including: bool = False) -> str:
             and t["status"] in TERMINAL]
 
     new_conv = create_conversation(
-        _clean_title(f"{source['title']} ({'continued' if including else 'edited'})"))["id"]
+        _clean_title(f"{source['title']} ({'continued' if including else 'edited'})"),
+        # An older message edited in a chat with memory off: the copy had it on, with all that had been said.
+        memory_off=conn.execute("SELECT 1 FROM conversation_memory_off WHERE conversation_id = ?", (source["id"],)).fetchone() is not None)["id"]
     if source["folder_id"]:
         move_conversation(new_conv, source["folder_id"])
     with db.tx() as c:
@@ -850,8 +866,9 @@ def branch_before(turn_id: str, *, including: bool = False) -> str:
                       " SELECT ?, asset_id FROM turn_assets WHERE turn_id = ?", (tid, old["id"]))
             margin.copy(c, old["id"], tid)
             told.copy(c, old["id"], tid)
-    from ..memory import lately
+    from ..memory import kept_out, lately
     lately.copied(new_conv, len(keep))
+    kept_out.copied(source["id"], new_conv)
     return new_conv
 
 

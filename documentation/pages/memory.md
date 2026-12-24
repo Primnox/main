@@ -19,7 +19,7 @@ When a reply saves something, a line under it says what: **Remembered**: Lives i
 
 "Forget everything about Kiran" also holds for your old chats: they stay in your list, but Primnox no longer brings him up from them. Say "don't save this" in a chat, and nothing of that chat is used in another one.
 
-"Never mention my dad again" works too, without his name. Primnox keeps what it knows, and doesn't bring him up by itself, not even in a list of gifts for the family. Speak of him yourself and it answers; "you can talk about my dad again" ends it. In the same way an old name you no longer use is not said again.
+"Never mention my dad again" works too, without his name. Primnox keeps what it knows, and doesn't bring him up by itself, not even in a list of gifts for the family. Say it in any language. Speak of him yourself and it answers; "you can talk about my dad again" ends it, and so does deleting that wish on the Memory screen. In the same way an old name you no longer use is not said again.
 
 ## How you like your answers
 
@@ -66,9 +66,11 @@ Health, religion, politics and orientation are left out too, also under **Lately
 
 Saving is instant. Later, when no reply is being written, Primnox files each new fact in a folder and checks whether it replaces an older one ("I moved to Pune"). A fact is only replaced by one about the same thing, and the old one is kept in its history. A safety fact, such as an allergy, needs a second, surer check before anything replaces it.
 
+Two of a kind both stay: a second daughter, two friends at the same company, one more thing you like, a job on Saturdays beside the one you have. "Lives in Pune" and then "Lives in Berlin" is one thing that changed, and the newer one counts.
+
 ## Turn it off
 
-- **For one chat:** switch memory off before the first message.
+- **For one chat:** switch memory off before the first message. Nothing of it is saved, and other chats don't find it either.
 - **For a while:** pause it under Memory. What is there is kept, but not used or added to.
 - **One part of it:** the switches beside **How you like your answers** and **Lately**.
 - **Altogether:** delete everything under Memory.

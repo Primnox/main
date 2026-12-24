@@ -99,7 +99,7 @@ def test_what_changed_replaces_what_was():
 
 # ── it fades ─────────────────────────────────────────────────────────────────
 def test_an_event_is_gone_three_days_after_it_and_a_mood_after_a_month(monkeypatch):
-    lately.read(chat("my interview is tomorrow"), call=Model(note("Interview at Zoho.", TODAY + timedelta(days=1)), BROKE))
+    lately.read(chat("my interview at zoho is tomorrow"), call=Model(note("Interview at Zoho.", TODAY + timedelta(days=1)), BROKE))
     day = 86_400_000
     at = lambda days: [r["text"][:9] for r in lately.rows(int(time.time() * 1000) + days * day)]                                         # noqa: E731
     assert at(0) == at(3) == ["Broke up ", "Interview"] or set(at(0)) == {"Broke up ", "Interview"}
@@ -107,10 +107,10 @@ def test_an_event_is_gone_three_days_after_it_and_a_mood_after_a_month(monkeypat
 
 
 def test_the_day_after_it_does_not_know_yet_how_it_went():
-    lately.read(chat("my interview was yesterday"), call=Model(note("Interview at Zoho.", TODAY - timedelta(days=1))))
+    lately.read(chat("my interview at zoho was yesterday"), call=Model(note("Interview at Zoho.", TODAY - timedelta(days=1))))
     assert "it was yesterday: how it went, you don't know yet" in lately.prompt()
     lately.forget()
-    lately.read(chat("my interview is tomorrow"), call=Model(note("Interview at Zoho.", TODAY + timedelta(days=1))))
+    lately.read(chat("my interview at zoho is tomorrow"), call=Model(note("Interview at Zoho.", TODAY + timedelta(days=1))))
     assert "it is tomorrow" in lately.prompt()
 
 
@@ -241,7 +241,7 @@ def test_a_very_long_chat_is_read_from_its_end():
 
 
 def test_small_talk_gets_nothing_tender_and_nothing_twice():
-    lately.read(chat("my interview is on friday, and me and my boyfriend broke up"), call=Model(note("Interview at Zoho on Friday.", TODAY + timedelta(days=3)), BROKE))
+    lately.read(chat("my interview at zoho is on friday, and me and my boyfriend broke up"), call=Model(note("Interview at Zoho on Friday.", TODAY + timedelta(days=3)), BROKE))
     first = lately.prompt(said="good morning")
     assert "Zoho" in first and "Kiran" not in first
     memory.brought_up("good morning", "Morning. Zoho on Friday, how is the prep going?")

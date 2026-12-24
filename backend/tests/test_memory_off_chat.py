@@ -89,3 +89,68 @@ def test_incognito_and_missing_chats_cannot_be_switched():
         turns.set_memory_off(turns.create_conversation("s", incognito=True)["id"], True)
     with pytest.raises(KeyError):
         turns.set_memory_off("conv_does_not_exist", True)
+
+
+# ── what is off stays off (2026-12-24) ───────────────────────────────────────
+def _talked(cid: str, *said: str) -> str:
+    for text in said:
+        last = turns.create_turn(cid, text)["turn_id"]
+        turns.complete(last, "Okay.")
+    return last
+
+
+def test_other_chats_dont_find_it_either():
+    from primnox2.chat import past
+    cid = turns.create_conversation("Quiet", memory_off=True)["id"]
+    _talked(cid, "the wedding dress is at the tailor in Koti, blue velvet")
+    assert "velvet" not in past.look("wedding dress tailor")[1]
+    _talked(turns.create_conversation("Loud")["id"], "the wedding dress is at the tailor in Koti, red silk")
+    text = past.look("wedding dress tailor")[1]
+    assert "silk" in text and "velvet" not in text
+
+
+def test_an_older_message_edited_in_it_doesnt_turn_it_on():
+    """The copy had memory on, with all that had been said in it."""
+    cid = turns.create_conversation("Quiet", memory_off=True)["id"]
+    last = _talked(cid, "my sister is pregnant, nobody knows", "what do i give her?")
+    assert turns.memory_is_off(turns.branch_before(last)) and turns.memory_is_off(turns.branch_before(last, including=True))
+    loud = turns.create_conversation("Loud")["id"]
+    assert not turns.memory_is_off(turns.branch_before(_talked(loud, "hi", "and?")))
+
+
+def test_dont_save_this_goes_along_with_the_copy():
+    from primnox2.memory import kept_out
+    cid = turns.create_conversation("Secret")["id"]
+    last = _talked(cid, "don't save this: i'm leaving my job in march", "how do i tell them?")
+    kept_out.chat(cid)
+    copy = turns.branch_before(last)
+    assert kept_out.loaded()(copy, "anything")
+
+
+def test_a_project_with_memory_off_leaves_it_off_in_its_chats():
+    """Moved out of the project, or left over when it was deleted, a chat had memory on."""
+    folder = turns.create_folder("Private")["id"]
+    turns.set_folder_memory_off(folder, True)
+    moved, left, empty = (turns.create_conversation(t)["id"] for t in ("Moved", "Left", "Empty"))
+    for cid in (moved, left, empty):
+        turns.move_conversation(cid, folder)
+    _talked(moved, "a secret")
+    _talked(left, "another secret")
+    turns.move_conversation(moved, None)
+    turns.delete_folder(folder)
+    assert turns.memory_is_off(moved) and turns.memory_is_off(left) and not turns.memory_is_off(empty)
+
+
+def test_a_project_switched_on_again_is_not_read_backwards():
+    from primnox2.memory import lately
+    folder = turns.create_folder("Private")["id"]
+    turns.set_folder_memory_off(folder, True)
+    cid = turns.create_conversation("Chat")["id"]
+    turns.move_conversation(cid, folder)
+    _talked(cid, "my girlfriend riya and i broke up yesterday, i can't sleep")
+    turns.set_folder_memory_off(folder, False)
+    lately.read(cid, call=lambda *a, **k: (_ for _ in ()).throw(AssertionError("what was said while it was off was read")))
+    asked = []
+    _talked(cid, "my interview is tomorrow at nine")
+    lately.read(cid, call=lambda m, *a, **k: asked.append(m[-1]["content"]))
+    assert "interview" in asked[0] and "riya" not in asked[0]
