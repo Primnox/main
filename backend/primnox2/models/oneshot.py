@@ -152,13 +152,25 @@ def _one_string(text: str, schema: dict) -> dict | None:
     if len(names) != 1 or schema["properties"][names[0]].get("type") != "string":
         return None
     m = re.search(r'\{\s*"%s"\s*:\s*"(.*)"\s*\}' % re.escape(names[0]), text, re.S)
-    if not m or not m.group(1).strip():
+    said = m.group(1) if m else _up_to_a_full_stop(text, names[0])
+    if not said or not said.strip():
         return None
-    inner = re.sub(r'(?<!\\)"', r'\"', m.group(1))
+    inner = re.sub(r'(?<!\\)"', r'\"', said)
     try:
         return {names[0]: json.loads(f'"{inner}"', strict=False)}
     except ValueError:                                       # a lone backslash, as in C:\Users
-        return {names[0]: m.group(1).replace("\\n", "\n").replace('\\"', '"')}
+        return {names[0]: said.replace("\\n", "\n").replace('\\"', '"')}
+
+
+def _up_to_a_full_stop(text: str, name: str) -> str | None:
+    """A long text that ran into the limit has no end quote. It is good up to its last full sentence: thrown away, a small
+    model on a slow PC wrote the whole summary again, two and a half minutes more."""
+    cut = re.search(r'\{\s*"%s"\s*:\s*"(.{200,})\Z' % re.escape(name), text, re.S)
+    if cut is None:
+        return None
+    said = cut.group(1)
+    end = max(said.rfind(mark) for mark in (". ", ".\\n", "\\n", ".\n", "\n", "! ", "? ", "। ", "。"))
+    return said[:end + 1].rstrip("\\") if end > len(said) // 2 else None
 
 
 # Why there is no local model to call: a setting the person changes, not a

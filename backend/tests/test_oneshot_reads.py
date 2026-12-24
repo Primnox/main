@@ -26,3 +26,17 @@ def test_what_is_no_answer_stays_none(raw):
 def test_only_where_a_single_text_was_asked_for():
     assert _parse('{"title": "a "b" c", "tile": {}}', TWO) is None and _parse('{"title": "x"}', TWO) == {"title": "x"}
     assert _parse('{"summary": "a "b" c"}') is None
+
+
+LONG = "The person plans a wedding for their sister Divya on 21 February at Lake Hall, with 260 guests. The caterer is Spice Route. " * 3
+
+
+@pytest.mark.parametrize("raw, text", [
+    ('{"summary": "' + LONG + "The budget is 8 la", LONG.rstrip()), ('{"summary": "' + LONG + 'She said "no roses. Only mari', LONG + 'She said "no roses.'), ('```json\n{"summary": "' + LONG + "\\n- the hall wants 50,0", LONG.rstrip())])
+def test_a_long_one_that_ran_into_the_limit_is_good_up_to_its_last_sentence(raw, text):
+    """Thrown away, it was written a second time: two and a half minutes more on a slow PC."""
+    assert _parse(raw, ONE)["summary"].strip() == text.strip()
+
+
+def test_but_one_long_sentence_without_an_end_is_asked_for_again():
+    assert _parse('{"summary": "' + "and so on " * 60, ONE) is None

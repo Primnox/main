@@ -34,6 +34,9 @@
   chat: your neighbour's dog ended yours, and an excuse for the boss was a death in the family.
 - **A provider you removed stays removed.** Removed, or changed, while its list of models was still loading, it was back a
   moment later as it had been.
+- **With a local model your message goes first.** It stood behind whatever Primnox was doing in the background, the
+  summary of a long chat for instance. That is given up at once now and done later. In return it may take its time: on a PC
+  without a graphics card a summary was cut off after two minutes, every time, so a long chat never had one there.
 - **After an error it knows what you had asked.** "So?" was answered with "what would you like to know?". And Retry doesn't
   ask again what you had answered on a card.
 - **Your answer to a question counts.** What you answered on a question card, or added while Primnox was working, was gone with

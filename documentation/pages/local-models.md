@@ -28,7 +28,7 @@ Small models talk well and use tools badly. For Code, and for work with many ste
 
 ## Several chats at once
 
-Ollama answers one request at a time unless you tell it otherwise. Primnox keeps the rest in line, fairly, and says how many replies are ahead of yours. `models.ollama_parallel` allows more at once, if you have the memory.
+Ollama answers one request at a time unless you tell it otherwise. Primnox keeps the rest in line, fairly, and says how many replies are ahead of yours. What it does in the background with the same model, such as the summary of a long chat, gives way as soon as you write. `models.ollama_parallel` allows more at once, if you have the memory.
 
 ## Working offline
 
