@@ -127,6 +127,19 @@ def test_a_daughter_put_to_sleep_is_asleep(small, said):
     assert facts() == ["Has a daughter named Asha."] and lines() == []
 
 
+def test_the_longest_messages_are_read_quickly():
+    import time
+    began = time.perf_counter()
+    for text in ("bruno died and " * 2_500, "he sold his " * 3_000, "i and i " * 3_000, "1 january 2 february " * 1_500, "a and b and me " * 2_000):
+        said = [{"role": "user", "text": text, "created_at": 1}]
+        grounded.another_did(text, "Works at Zoho.")
+        grounded.plainly({"facts": [{"id": "a", "text": "Has a dog named Bruno."}], "said": text}, said)
+        grounded.together_again(said)
+        grounded.the_day_they_said({"text": "On 3 January.", "when": None}, "text", said)
+        grounded.dead_wrong("Bruno died.", said)
+    assert time.perf_counter() - began < 5.0
+
+
 def test_a_mood_beside_a_fact_is_no_change():
     memory.remember("Works at Zoho as a designer.")
     said = "had a nightmare that they fired me and my boss laughed. still shaking"

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import re
 from datetime import date, timedelta
+from itertools import islice
 
 from ..cognition import side_by_side
 from . import kept_out
@@ -326,12 +327,12 @@ _OURS_TOO = re.compile(r"\b(?:i|we|me|us|team|everyone|everybody|all|both|compan
 def another_did(quote: str, old: str) -> bool:
     """Is what is told somebody else's: neither the person's, nor of whom this fact speaks? Of all that is told: "bruno
     died on monday and yesterday they fired me" is about a dog and about a job."""
-    events = [m for m in _AN_EVENT.finditer(quote)]
+    events = list(islice(_AN_EVENT.finditer(quote), 40))
     return bool(events) and all(_by_another(quote, m, old) for m in events)
 
 
 def _by_another(quote: str, event: "re.Match[str]", old: str) -> bool:
-    before = re.split(r"[.,;!?\n]|\b(?:and|but) (?=(?:yesterday|today|then|now|they|he|she|i|we|my)\b)", quote[:event.start()])[-1]
+    before = re.split(r"[.,;!?\n]|\b(?:and|but) (?=(?:yesterday|today|then|now|they|he|she|i|we|my)\b)", quote[max(0, event.start() - 200):event.start()])[-1]
     if re.match(r"\s*(?:with |from |on )?(?:me|us)\b", quote[event.end():], re.I) or re.search(r"\b(?:and (?:i|me)|(?:me|i) (?:and|n|&) \w+|we|i)\b[^.,;!?]{0,25}$", before, re.I):
         return False
     who = _WHO_DID.search(before)
