@@ -13,6 +13,8 @@ import {
 import type { CourseSource, LessonDetail, LessonSummary, StudyCourse } from '../../../lib/crs';
 import { startedLabel } from './StudyCards';
 import { EmptyState } from '../../PageChrome';
+import { useDressed } from '../../liquid/Painted';
+import { CarryOn } from './CarryOn';
 
 /* The Study home, as the design board's Home screen draws it, from what
  * Primnox actually knows: your lessons, how far along each is, and how your
@@ -461,6 +463,7 @@ export function StudyHome({
   onNew: () => void;
 }) {
   const s = useStyles();
+  const dressed = useDressed();
   const [all, setAll] = useState(false);
   const open = rows.filter(unfinished);
   const cont = lessonToContinue(rows);
@@ -492,7 +495,9 @@ export function StudyHome({
           <h1 className={s.h1}>{cont ? 'Pick up where you left off' : 'What do you want to learn?'}</h1>
         </div>
 
-        {cont ? (
+        {cont && dressed ? (
+          <CarryOn lesson={cont} kind={titleFor(cont)} onOpen={() => onOpen(cont.id)} onNew={onNew} />
+        ) : cont ? (
           <section className={mergeClasses(s.card, s.cont)} aria-label="Continue">
             <Miniature detail={continueDetail?.id === cont.id ? continueDetail : null} />
             <div className={s.contBody}>
