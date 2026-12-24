@@ -30,6 +30,9 @@
 - **To do, on a thread.** In Poured and Liquid each thing left to do is a bead. Tick it and it lets go and runs down into a
   pool that stands higher the more you finished this week; Undo brings it back. It shows at once, and comes back up and says
   why if it can't be saved.
+- **Notes and Projects as walls.** In Poured and Liquid each is a wall of tiles in its own colour, the newest largest. A note
+  shows how it begins, ticks and lists included, and search finds those words too; a project shows what it is about, drawn.
+  Press one and it opens; a chat can be dropped on a project. Older ones are listed under them.
 - **Files on a shelf.** In Poured and Liquid, Files stand as pictures of what is really in them: the photo, a PDF's first
   page, the first slide, cells or words. Swipe, press or use the arrow keys to flip through; the middle one has its name
   under it with Open, Download and Delete, which asks once more. Drop files anywhere on the page to add them. List is one

@@ -29,6 +29,15 @@ import { NameDialog } from '../NameDialog';
 import { EmptyState, Page, PageHeader } from '../PageChrome';
 import { errorText } from '../../lib/crs';
 import { ago } from '../../lib/ago';
+import { morph } from '../../lib/morph';
+import { failed, notice } from '../../lib/notice';
+import { IS_WEB } from '../../lib/platform';
+import { useDressed } from '../liquid/Painted';
+import { ProjectMenu } from '../ProjectMenu';
+import { ProjectPage } from '../projects/ProjectPage';
+import { projectColours, projectsOf, type Project } from '../projects/project';
+import { ProjectWall, WallComing } from '../projects/ProjectWall';
+import { useChatDrop } from '../projects/useChatDrop';
 
 const useStyles = makeStyles({
   grid: {
@@ -97,8 +106,65 @@ export function ProjectsView({ chat, onOpenConversation, onNewChat }: { chat: Ch
   const selectedFolder = folders.find((f) => f.id === selected);
   const selectedConversations = selected ? byFolder.get(selected) ?? [] : [];
 
+  /* In Poured and Liquid the projects are a wall of tiles, and one that is pressed becomes the page (app/projects). Which
+     one is open is kept here, so changing the style with one open leaves it open. */
+  const dressed = useDressed();
+  const projects = useMemo(() => (dressed ? projectsOf(folders, conversations) : []), [dressed, folders, conversations]);
+  const colours = useMemo(() => projectColours(projects.map((p) => p.id)), [projects]);
+  const [back, setBack] = useState<string | null>(null);
+  const onDrop = useChatDrop((folderId, id) => {
+    const to = folders.find((f) => f.id === folderId);
+    if (conversations.find((c) => c.id === id)?.folder_id === folderId) return notice(`That chat is already in ${to?.name ?? 'this project'}.`);
+    chat.moveToFolder(id, folderId).then(() => notice(`Moved to ${to?.name ?? 'the project'}.`), failed('Could not move that chat into the project.'));
+  });
+  const menu = (p: Project) => (
+    <ProjectMenu
+      project={p}
+      onRename={(name) => chat.renameFolder(p.id, name)}
+      onInstructions={(text) => chat.setFolderInstructions(p.id, text)}
+      onMemoryOff={IS_WEB ? undefined : (off) => chat.setFolderMemoryOff(p.id, off).catch(failed('Could not change memory for that project.'))}
+      onNewChat={onNewChat && (() => onNewChat(p.id))}
+      onDelete={async () => {
+        await chat.deleteFolder(p.id);
+        setSelected((s) => (s === p.id ? null : s));
+      }}
+    />
+  );
+  const opened = projects.find((p) => p.id === selected);
+
+  const wall = !dressed ? null : folders.length > 0 ? (
+    <ProjectWall
+      projects={projects}
+      colours={colours}
+      menu={menu}
+      onDrop={onDrop}
+      onOpen={(id, tile) => morph(tile, '.pnx-project-head', () => setSelected(id))}
+      back={back}
+    />
+  ) : chat.conversationsLoaded === false ? (
+    chat.listError ? (
+      <EmptyState scene="offline" title="Your projects didn’t load" action={<Button onClick={() => void chat.refreshList().catch(() => undefined)}>Try again</Button>}>
+        {chat.listError}
+      </EmptyState>
+    ) : <WallComing />
+  ) : null;
+
   return (
-    <Page>
+    <>
+    {opened ? (
+    <Page key={opened.id}>
+      <ProjectPage
+        project={opened}
+        colour={colours.get(opened.id)!}
+        menu={menu(opened)}
+        onDrop={onDrop}
+        onBack={(head) => morph(head, `.pnx-wall-tile[data-thing="${CSS.escape(opened.id)}"]`, () => { setBack(opened.id); setSelected(null); })}
+        onOpenConversation={onOpenConversation}
+        onNewChat={onNewChat}
+      />
+    </Page>
+    ) : (
+    <Page key="all">
       <PageHeader
         title="Projects"
         meta={folders.length > 0 ? `${folders.length}` : undefined}
@@ -116,7 +182,7 @@ export function ProjectsView({ chat, onOpenConversation, onNewChat }: { chat: Ch
         </MessageBar>
       )}
 
-      {folders.length === 0 ? (
+      {wall ?? (folders.length === 0 ? (
         <EmptyState
           scene="projects"
           title="No projects yet"
@@ -184,9 +250,9 @@ export function ProjectsView({ chat, onOpenConversation, onNewChat }: { chat: Ch
             );
           })}
         </div>
-      )}
+      ))}
 
-      {selectedFolder && (
+      {!dressed && selectedFolder && (
         <div className={styles.section}>
           <div className={styles.sectionHead}>
             <Subtitle2>{selectedFolder.name}</Subtitle2>
@@ -214,6 +280,8 @@ export function ProjectsView({ chat, onOpenConversation, onNewChat }: { chat: Ch
           )}
         </div>
       )}
+    </Page>
+    )}
 
       <NameDialog
         open={creating}
@@ -263,6 +331,6 @@ export function ProjectsView({ chat, onOpenConversation, onNewChat }: { chat: Ch
           </DialogBody>
         </DialogSurface>
       </Dialog>
-    </Page>
+    </>
   );
 }

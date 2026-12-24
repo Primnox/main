@@ -260,7 +260,7 @@ type RowActions = {
  */
 const PAGE = 100;
 /** A chat being dragged; its own type, so a project takes nothing else. */
-const CHAT_DRAG = 'application/x-primnox-chat';
+export const CHAT_DRAG = 'application/x-primnox-chat';
 
 export function RecentsPanel({
   chat,

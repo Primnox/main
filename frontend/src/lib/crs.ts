@@ -998,6 +998,11 @@ export type WorkspaceRow = {
   current_version: number;
   created_at: number;
   updated_at: number;
+  /** Only when asked for (`starts`): how the file `path` begins, whether there is more of it, and how many files there are. */
+  start?: string;
+  cut?: boolean;
+  path?: string | null;
+  files?: number;
 };
 
 export type BenchmarkAgent = 'primnox' | 'reference';
@@ -1374,7 +1379,9 @@ export const api = {
       web/office/edit.ts, kept with saveEdited. */
   preview: (id: string) => fetch(`${API}/assets/${id}/preview`).then(json),
 
-  workspaces: (): Promise<{ workspaces: WorkspaceRow[] }> => fetch(`${API}/workspaces`).then(json),
+  /** The newest hundred. `all`: up to a thousand; `starts`: each with how it begins. */
+  workspaces: ({ all = false, starts = false } = {}): Promise<{ workspaces: WorkspaceRow[] }> =>
+    fetch(`${API}/workspaces${all ? `?limit=1000${starts ? '&starts=true' : ''}` : ''}`).then(json),
 
   /* What chats and documents SAY, not only their titles. */
   search: (q: string): Promise<SearchResults> =>

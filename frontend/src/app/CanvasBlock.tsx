@@ -76,6 +76,22 @@ const useStyles = makeStyles({
   loading: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalS, padding: tokens.spacingHorizontalM },
 });
 
+/* The text is already here, so the file is made in the browser — the reply
+   said "you can download it" and nothing on screen could. */
+export function downloadDocument(ws: { title: string; files?: Record<string, string> }) {
+  const path = Object.keys(ws.files ?? {})[0] as string | undefined;
+  const name = path ?? `${ws.title.replace(/[\\/:*?"<>|]+/g, ' ').trim() || 'document'}.md`;
+  const url = URL.createObjectURL(new Blob([path ? ws.files![path] : ''], { type: 'text/plain;charset=utf-8' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  stamp('Exported', `${name} exported.`);
+}
+
 /* A document the model authored, rendered in the turn that produced it.
  *
  * Everything behind this already existed — versions, revert and diff on the
@@ -155,21 +171,6 @@ export function CanvasBlock({
   const latest = ws?.current_version ?? version;
   const shown = ws?.version ?? version;
 
-  /* The text is already here, so the file is made in the browser — the reply
-     said "you can download it" and nothing on screen could. */
-  const download = () => {
-    const name = path ?? `${(ws?.title ?? title).replace(/[\\/:*?"<>|]+/g, ' ').trim() || 'document'}.md`;
-    const url = URL.createObjectURL(new Blob([content], { type: 'text/plain;charset=utf-8' }));
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = name;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-    stamp('Exported', `${name} exported.`);
-  };
-
   if (folded) {
     return (
       <Button className={styles.behind} appearance="subtle" size="small" icon={<PnxChevronRight />} aria-expanded={false} onClick={() => setShownScript(true)}>
@@ -189,7 +190,7 @@ export function CanvasBlock({
         </Caption1>
         {ws && (
           <Tooltip content="Download" relationship="label">
-            <Button appearance="subtle" size="small" icon={<PnxDownload />} onClick={download} aria-label={`Download ${ws.title}`} />
+            <Button appearance="subtle" size="small" icon={<PnxDownload />} onClick={() => downloadDocument(ws)} aria-label={`Download ${ws.title}`} />
           </Tooltip>
         )}
         {onOpen && (

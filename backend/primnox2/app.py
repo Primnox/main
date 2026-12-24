@@ -1460,8 +1460,9 @@ async def download_asset(asset_id: str, inline: bool = False, latest: bool = Fal
 
 # ── Workspaces ───────────────────────────────────────────────────────────────
 @app.get("/workspaces")
-async def list_workspaces() -> dict:
-    return {"workspaces": workspaces.list_workspaces()}
+async def list_workspaces(limit: int = 100, starts: bool = False) -> dict:
+    """The newest documents. `starts` gives each with how it begins, for the wall in Notes."""
+    return {"workspaces": await run_in_threadpool(workspaces.list_workspaces, max(1, min(limit, 1000)), starts=starts)}
 
 
 @app.get("/workspaces/{workspace_id}")

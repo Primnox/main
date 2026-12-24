@@ -18,6 +18,8 @@ import { PnxDocument } from '@primnox/ui';
 import { api, type WorkspaceRow, errorText } from '../../lib/crs';
 import { CouldntLoad } from '../CouldntLoad';
 import { CanvasBlock } from '../CanvasBlock';
+import { useDressed } from '../liquid/Painted';
+import { NotesWall } from '../notes/NotesWall';
 import { EmptyState } from '../PageChrome';
 import { useElementWidth } from '../useWidth';
 
@@ -106,7 +108,12 @@ type Draft = { id: string | null; path: string; title: string; content: string }
  */
 const NOTES_SIDE_MIN = 640;
 
-export function NotesView({ selectedId, onSelect }: { selectedId: string | null; onSelect: (id: string) => void }) {
+/* How often the wall looks whether a note was written or changed somewhere else: by a chat still at work, or from
+   another screen. A small question, answered on this computer, and none while the window is hidden. */
+const LOOK_AGAIN = 15_000;
+const lookOf = (list: WorkspaceRow[]) => list.map((d) => `${d.id} ${d.current_version} ${d.updated_at} ${d.title}`).join('\n');
+
+export function NotesView({ selectedId, onSelect }: { selectedId: string | null; onSelect: (id: string | null) => void }) {
   const styles = useStyles();
   const [docs, setDocs] = useState<WorkspaceRow[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -134,9 +141,11 @@ export function NotesView({ selectedId, onSelect }: { selectedId: string | null;
     if (selectedId && selectedId !== autoPicked.current) setOnList(false);
   }, [selectedId]);
 
+  /* Poured and Liquid: with no note open there is a wall of them, and none is opened for you. */
+  const dressed = !!useDressed();
   const load = useCallback(async () => {
     try {
-      const d = await api.workspaces();
+      const d = await (dressed ? api.workspaces({ all: true, starts: true }) : api.workspaces());
       const list = [...(d.workspaces ?? [])].sort((a, b) => b.updated_at - a.updated_at);
       setDocs(list);
       setError(null);
@@ -146,24 +155,65 @@ export function NotesView({ selectedId, onSelect }: { selectedId: string | null;
       setError(errorText(e));
       return [];
     }
-  }, []);
+  }, [dressed]);
 
+  // Again when the style is changed while you are here: the wall says how each note begins, the list doesn't.
   useEffect(() => {
+    if (dressed && selectedId && selectedId === autoPicked.current && !draft) onSelect(null);
     load().then((list) => {
-      if (!selectedId && list.length) {
+      if (!dressed && !selectedId && list.length) {
         autoPicked.current = list[0].id;
         onSelect(list[0].id);
       }
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [dressed]);
 
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return (docs ?? []).filter((d) => !q || d.title.toLowerCase().includes(q));
-  }, [docs, query]);
+    // On the wall you can see how each begins, so what you see is found too.
+    return (docs ?? []).filter((d) => !q || d.title.toLowerCase().includes(q) || (dressed && !!d.start?.toLowerCase().includes(q)));
+  }, [docs, query, dressed]);
 
   const active = docs?.find((d) => d.id === selectedId);
+  const onWall = dressed && !draft && (!selectedId || (!!docs && !active));
+
+  const latest = useRef({ docs, error });
+  latest.current = { docs, error };
+  useEffect(() => {
+    if (!onWall) return undefined;
+    const look = async () => {
+      const { docs: here, error: failed } = latest.current;
+      if (!here || document.hidden) return;
+      try {
+        const { workspaces } = await api.workspaces({ all: true });
+        if (failed || lookOf([...workspaces].sort((a, b) => b.updated_at - a.updated_at)) !== lookOf(here)) await load();
+      } catch {
+        /* What is on the wall stays, and it asks again. */
+      }
+    };
+    void look();
+    const t = window.setInterval(look, LOOK_AGAIN);
+    window.addEventListener('focus', look);
+    return () => {
+      window.clearInterval(t);
+      window.removeEventListener('focus', look);
+    };
+  }, [onWall, load]);
+
+  /* The keyboard goes with you: from a tile to the note's row (or the way back, where there is no list), and back on the
+     wall to the tile you left (NotesWall, `from`). */
+  const cameFrom = useRef<string | null>(null);
+  const wasOnWall = useRef(false);
+  useEffect(() => {
+    if (wasOnWall.current && !onWall && !draft) rootRef.current?.querySelector<HTMLElement>('[aria-current="true"], .pnx-jots-back')?.focus();
+    wasOnWall.current = onWall;
+  }, [onWall, draft]);
+  const toWall = () => {
+    cameFrom.current = selectedId;
+    setDraft(null);
+    onSelect(null);
+  };
 
   const startEditing = async (doc: WorkspaceRow) => {
     setSaveError(null);
@@ -207,10 +257,31 @@ export function NotesView({ selectedId, onSelect }: { selectedId: string | null;
 
   const editable = !!active && PROSE_KINDS.has(active.kind);
   // With no notes at all the empty state (and its button) shows under the list.
-  const showList = !narrow || onList;
-  const showPane = !narrow || !onList || docs?.length === 0;
+  const showList = !narrow || (onList && !dressed);
+  const showPane = !narrow || !onList || dressed || docs?.length === 0;
   const editingActive = !!draft && (draft.id === null || (!!active && draft.id === active.id));
 
+  if (onWall) {
+    return (
+      <div ref={rootRef} className={mergeClasses(styles.root, narrow && styles.rootNarrow)}>
+        <NotesWall
+          docs={docs}
+          shown={shown}
+          query={query}
+          onQuery={setQuery}
+          error={error}
+          retry={() => void load()}
+          onNew={newNote}
+          onOpen={(id) => onSelect(id)}
+          onEdit={(doc) => {
+            onSelect(doc.id);
+            void startEditing(doc);
+          }}
+          from={cameFrom.current}
+        />
+      </div>
+    );
+  }
   return (
     <div ref={rootRef} className={mergeClasses(styles.root, narrow && styles.rootNarrow)}>
       {showList && (
@@ -222,7 +293,13 @@ export function NotesView({ selectedId, onSelect }: { selectedId: string | null;
               New note
             </Button>
           </div>
-          <Caption1 className={styles.intro}>Notes you write, and documents written with Primnox in a chat.</Caption1>
+          {dressed && !draft ? (
+            <Button className={mergeClasses('pnx-jots-back', styles.back)} appearance="subtle" icon={<PnxArrowLeft />} onClick={toWall}>
+              All notes
+            </Button>
+          ) : (
+            <Caption1 className={styles.intro}>Notes you write, and documents written with Primnox in a chat.</Caption1>
+          )}
           <SearchBox placeholder="Search notes" value={query} onChange={(_, d) => setQuery(d.value)} />
         </div>
         <div ref={listRef} className={`pnx-stagger ${styles.rows}`}>
@@ -265,12 +342,12 @@ export function NotesView({ selectedId, onSelect }: { selectedId: string | null;
 
       {showPane && (
       <div className={mergeClasses(styles.pane, narrow && styles.paneNarrow, narrow && !onList && 'pnx-page')}>
-        {narrow && !onList && (
+        {narrow && (!onList || dressed) && (
           <Button
             appearance="subtle"
             icon={<PnxArrowLeft />}
-            className={styles.back}
-            onClick={() => {
+            className={mergeClasses('pnx-jots-back', styles.back)}
+            onClick={dressed ? toWall : () => {
               setDraft(null);
               focusRow.current = true;
               setOnList(true);
