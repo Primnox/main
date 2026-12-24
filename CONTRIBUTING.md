@@ -7,59 +7,74 @@ idea, or sends a patch. This guide covers how to help.
 
 - **Be cool.** Primnox has a personality — sharp, helpful, roasts back, but
   never a jerk. Contributors should match: direct and kind, no gatekeeping.
-- **Privacy is the product.** Primnox is local-first and scrubs PII *before*
-  anything ever reaches a cloud model (the Privacy Mirror). Any change that
-  weakens those guarantees needs a very good reason. When in doubt, keep the
-  data on the user's machine.
+- **Privacy is the product.** Primnox is local-first, and in a chat it takes
+  personal details out *before* anything reaches a hosted model (the Privacy
+  Mirror). Any change that weakens those guarantees needs a very good reason.
+  When in doubt, keep the data on the user's machine.
 
 ## Ways to contribute
 
-- **Found a bug?** Open an issue with repro steps, your Windows version, and any
-  relevant logs.
-- **Have an idea?** Open a discussion or feature-request issue *first* so we can
-  shape it before you build it.
-- **Want to code?** Comment on an issue to claim it (look for `good first
-  issue`), then open a PR.
+- **Found a bug?** Open an issue with the steps that lead to it, the version (**Settings › About**), your system, and what
+  you expected instead.
+- **Have an idea?** Open an issue *first*, so we can shape it before you build it.
+- **Want to code?** Say so on the issue, then open a pull request.
+- **Found a security hole?** Not in a public issue: write to us through the security page of
+  [the Primnox repository](https://github.com/Primnox/public).
 
 ## Project layout
 
-Primnox is an **Electron + React/TypeScript** frontend talking to a **Python
-(FastAPI)** backend.
+Primnox is a **Tauri** window (Rust) around a **React + TypeScript** interface, which talks to a **Python (FastAPI)** engine
+on `127.0.0.1:4109`.
 
-```
-backend/    # FastAPI server, AI routing, skills, Privacy Mirror, memory, DBs
-frontend/   # Electron app + React UI (Vite)
-```
+| Folder | What it is |
+|---|---|
+| `frontend/` | The interface, and the window in `src-tauri/` |
+| `packages/ui/` | Components and icons shared by its screens |
+| `backend/primnox2/` | The engine: chats, models, memory, tools, the sandbox, Code |
+| `web/` | Primnox Web: its server, its encryption and its database |
+| `documentation/` | The documentation site |
 
-## Dev setup (Windows)
+`CLAUDE.md` has the full map, the conventions, and the safety rules that must not be weakened. Read its **Invariants** before
+you touch privacy, memory, permissions or the sandbox.
+
+## Set up
+
+You need Python 3.11 or newer and Node 22.22 or newer; the desktop window also needs Rust.
 
 ```bash
-# Backend  — serves on http://localhost:4009
 cd backend
-python -m venv .venv
-.venv\Scripts\activate
+python -m venv venv
+venv\Scripts\activate          # on Linux and macOS: source venv/bin/activate
 pip install -r requirements.txt
-python server.py
-
-# Frontend — Electron dev build
-cd frontend
-npm install
-npm run dev
+python run.py                  # the engine, on 127.0.0.1:4109
 ```
 
-Local inference runs through Ollama / llama.cpp; cloud providers (Groq, OpenAI,
-Anthropic, Gemini) are optional and always go through the Privacy Mirror first.
+```bash
+cd frontend
+npm install
+npm run dev                    # the interface, on http://localhost:5273
+npm run tauri:dev              # or the desktop window
+```
+
+`python run_echo.py` starts the engine with a stand-in model, with no key and no network. It is the quickest way to tell a
+fault of Primnox's from one of a service's.
 
 ## Pull requests
 
 1. Fork, then branch off `main` (`feat/...` or `fix/...`).
-2. Keep each PR focused on one logical change.
-3. Make sure touched Python files pass `python -m py_compile`, and that the app
-   still launches.
-4. Explain *what* changed and *why*. Screenshots or GIFs for UI changes are
-   gold.
-5. **Sign the CLA** — add the agreement line from [CLA.md](CLA.md) to your first
-   PR description. One time only.
+2. Keep each pull request to one change.
+3. Add a test that fails without your change, and run what it touches:
+
+   ```bash
+   cd backend  && python -m pytest -q tests/test_what_you_touched.py
+   cd frontend && npx tsc --noEmit && npx vitest run
+   ```
+
+   On Linux a handful of engine tests fail on purpose: they need PowerShell, Windows folders or bubblewrap.
+4. If somebody can see or do something differently, the words for it go in `documentation/pages/` and one line in
+   `CHANGELOG.md` under **Unreleased**.
+5. Say *what* changed and *why*. A picture for a change to the interface is gold.
+6. **Sign the CLA**: add the agreement line from [CLA.md](CLA.md) to your first pull request. One time only.
 
 ## Licensing & the CLA — why we ask
 

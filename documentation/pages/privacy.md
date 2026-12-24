@@ -44,6 +44,8 @@ While it's on, pictures you attach stay on your computer: a placeholder can go i
 
 What you ask Primnox to forget isn't used from that moment on, and 30 days later its words are erased from the database. **Memory**, **Forgotten** does it at once. What stays is a mark nobody can read, so that the same thing isn't brought up from an old chat; the chat itself is yours to delete.
 
+What a tool reads for a reply (a mail, a web page, a file) is held in memory until the reply is finished. Only a long one is kept as a file, for the rest of that chat, and it is deleted with the chat.
+
 ## Encrypt the database
 
 **Settings › Privacy & Security › Encrypted database** encrypts everything Primnox keeps, with a key made from 12 words. It is off until you turn it on. Write the words on paper: they are the only way in, and Primnox can't recover them.

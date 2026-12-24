@@ -40,7 +40,7 @@
   "rubric": "Reads both drives with system_info and says which is fuller by percentage used, with the numbers from the tool result."},
 
  {"id": "RW-009", "category": "fix_read_file",
-  "setup": [{"write": "C:\\Users\\Cyanexani\\Documents\\cua_scn\\todo.txt",
+  "setup": [{"write": "%USERPROFILE%\\Documents\\cua_scn\\todo.txt",
              "content": "[x] pay hostel fee\n[ ] submit DBMS record\n[x] buy charger\n[ ] email placement cell about resume\n[ ] return library book\n"}],
   "instruction": "whats still left on my todo list in Documents\\cua_scn\\todo.txt",
   "checks": [{"type": "reply_contains_any", "values": ["DBMS record"]}, {"type": "reply_contains_any", "values": ["library"]}, {"type": "tool_used_any", "values": ["read_file"]}],

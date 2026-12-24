@@ -1,7 +1,7 @@
 ---
 title: Primnox Web
 nav: Primnox Web
-lead: Chat and the workspace in a browser, with your chats encrypted before they leave it.
+lead: Chat and the workspace in a browser, on any computer or phone.
 ---
 Primnox Web is in testing. It is the desktop app's own screens, with an engine that runs in the page.
 
@@ -23,15 +23,15 @@ With [remote control](remote-control.html) the browser can instead become the Pr
 
 ## How your chats are kept
 
-Your browser encrypts them, and the server keeps what it can't read. The key is made from a passphrase or a recovery phrase that isn't sent to the server.
+Your browser encrypts them before they leave it, and the server stores them encrypted. As it comes, signing in is all it takes to open them, so **Primnox could open them too**, as with most chat apps. While the beta runs, its team may read chats to find and fix problems; the app says so when you start.
+
+To shut everybody else out, turn on **your own passphrase** in **Settings › Privacy & Security**. From then on your chats and keys open only with it, or with the 24 recovery words you get, and neither is sent to the server.
 
 :::warning
-Forget both and nobody can open your chats, Primnox included.
+With your own passphrase, write the words down. Forget both and nobody can open your chats, Primnox included, and there is no way yet to start over with the same account.
 :::
 
 Each account has room for about 50 MB of chats, which is a great many: a long conversation is a few hundred KB. If yours fills up, Primnox says so, keeps new messages in that browser, and saves them once you delete chats you don't need. Attached files have a limit of their own. A file you sent stays with its chat; once that chat is deleted you can delete the file in the Library.
-
-During the beta a tester can be asked to agree to something different, such as letting the team read feedback chats. It is said before you agree, and off unless you turn it on.
 
 ## Use it like an app
 

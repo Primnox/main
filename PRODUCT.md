@@ -4,7 +4,7 @@
 
 ## Platform
 
-web
+Desktop, Windows first. In the browser as Primnox Web.
 
 ## Users
 
@@ -25,10 +25,11 @@ else is the optional encrypted backup to the user's own GitHub repository.
 ## Product Purpose
 
 A personal AI environment that runs on the user's own machine: conversations,
-persistent memory, document ingestion, a knowledge graph over what it has
-read, notes and a calendar the model can work in, Study lessons that are drawn
-as they are explained, and the ability to actually run code and use the
-desktop rather than only describe them.
+persistent memory, documents, sheets and slides beside the chat, Code sessions
+in the user's own folders, a knowledge graph over what it has read, notes and a
+calendar the model can work in, lessons that are drawn as they are explained,
+and the ability to actually run code and use the desktop rather than only
+describe them.
 
 Success is a user trusting it with real work — real documents, real context,
 real credentials — because the boundaries are demonstrable rather than
@@ -41,13 +42,14 @@ phrase they could copy. They are the standard the product is held to. Where a
 build does not meet one yet, the gap is listed under **Known gaps** below
 rather than the claim being softened:
 
-1. **Nothing leaves unscrubbed.** On-device PII scrubbing (the Privacy Mirror)
-   before any outbound model call, reversed on the way back so the user sees
-   the real names. A BIP-39 mnemonic-encrypted database, encrypted on disk
-   while the app is open too (SQLCipher: AES-256 with an HMAC-SHA512 tag per
-   page; key from PBKDF2-SHA512 of the 12 words; backups sealed with
-   AES-256-GCM under the same key). The user holds a key the app cannot
-   recover for them.
+1. **Nothing leaves a chat unscrubbed.** On-device PII scrubbing (the Privacy
+   Mirror) before any outbound model call, reversed on the way back so the user
+   sees the real names. Code sessions are the one exception, by the owner's
+   decision of 2026-12-22, and the app says so. A BIP-39 mnemonic-encrypted
+   database, encrypted on disk while the app is open too (SQLCipher: AES-256
+   with an HMAC-SHA512 tag per page; key from PBKDF2-SHA512 of the 12 words;
+   backups sealed with AES-256-GCM under the same key). The user holds a key
+   the app cannot recover for them.
 2. **Verified runtime, not vibes.** A normative written spec (CRS/1.0) with a
    layered verification suite proving the runtime behaves — including failure
    states, cancellation, crash recovery, and reconnect replay — plus an
@@ -75,23 +77,30 @@ and lets work accumulate: memory persists across chats, and ingested material
 joins a knowledge graph the runtime consults on its own rather than waiting
 to be asked.
 
-Version on `main`: **2.0.0-alpha.1** plus unreleased work (see
-`CHANGELOG.md`). Installed copies update themselves from the signed releases
-on `Primnox/public` (`docs/releasing.md`). V2 is the product going forward;
-V1's source is retained in-repo but no longer built or shipped.
+The version people have is **2.0.0-alpha.4** (2026-12-21); `main` has the work
+since (see `CHANGELOG.md`). Installed copies update themselves from the signed
+releases on `Primnox/public` (`docs/releasing.md`).
 
 ## Capabilities and Constraints
 
 Confirmed capabilities on `main`:
 
 - **Chat.** Folder- and project-organised conversations with streaming replies,
-  visible reasoning where the provider supports it, and a stage and timer
+  branches, visible reasoning where the provider supports it, and a stage and timer
   while a reply waits ("Queued", "Gathering context", "Running a tool").
   Short replies by default. Incognito chats write nothing to disk and say so.
   Instructions hidden inside pasted text are named, not silently followed.
-- **Memory.** Persistent, searchable, with soft forgetting. A reply that
-  claims to have saved, scheduled or noted something when no tool did it is
-  challenged and corrected.
+- **Memory.** Persistent and searchable, with everything it keeps on one screen
+  to change and undo. It learns how the person likes their answers and what is
+  going on with them lately, then settles; what has ended, ends. What is
+  forgotten is erased after 30 days. A reply that claims to have saved,
+  scheduled or noted something when no tool did it is challenged and corrected.
+- **The workspace.** Documents, sheets, slides, designs and whiteboards beside
+  the chat that the user and the model both edit, with comments, suggestions
+  and versions.
+- **Primnox Code.** Sessions in the user's own folders: read, edit, run, look at
+  the page it built, commit. Ask, edit-only and Auto are the person's choice,
+  and what can't be undone asks in all of them.
 - **Documents.** A Library of uploaded files with extraction and preview, and
   a knowledge graph over them with scoped queries and a fact list.
 - **Notes and canvases.** Notes the model creates and edits, each with its full
@@ -113,7 +122,9 @@ Confirmed capabilities on `main`:
   models share Ollama's slots fairly between chats. A rate limit says how long
   to wait and whether it is a daily cap, and a short per-minute limit is sat
   out rather than failing the turn.
-- **Integrations.** GitHub, Google, Notion, Slack and the web.
+- **Integrations.** GitHub, Google, Notion, Slack and the web, all read-only.
+- **Elsewhere.** A terminal client, Primnox Web in the browser (sealed before it
+  leaves the page), and remote control of one's own PC from there.
 - **Around the app.** Usage panel (cost only as the provider reported it, never
   estimated), Mission control, a benchmark tab, Ctrl+K search, in-app updates,
   and the optional encrypted backup to the user's own GitHub repository.
@@ -132,55 +143,24 @@ Constraints that future work must respect:
 
 Known gaps, stated rather than hidden:
 
-- **Claim 1, romanised text.** Measured through the Privacy Mirror on held-out
-  data, about half of the PII in romanised Hindi (49%) and Telugu (44%) still
-  reaches the cloud model, and greetings like `namaste` are redacted as names
-  (70–84%). A LoRA adapter cuts romanised name leaks on that data from 46% to
-  5% (Hindi) and from 40% to 8% (Telugu), but on the red team it leaks slightly
-  more than the base model (140 against 130 of 633), so it is not shipped
-  (`docs/PII_ADAPTER.md`).
-- **Claim 1, the red team.** 560 held-out edge cases (`docs/PII_REDTEAM.md`):
-  130 of 633 PII values reached the provider through `main`'s mirror, and
-  18 since 2026-12-23, when what follows was mended. Phone
-  numbers have no pattern backstop, Indian IDs (PAN, UPI) have none, 12 of 18
-  native-script names leak, and an NBSP or zero-width character inside a name
-  hides part of it from the model. About half of the leaks are values the model
-  found only in part, or found and the mirror then discarded (its
-  word-fragment check, and overlapping labels resolved before gating).
+- **Claim 1, what still gets through.** On the red team (560 held-out edge
+  cases, `docs/PII_REDTEAM.md`) 18 of 633 personal details reach a hosted model;
+  it was 130 until 2026-12-23. What is left: names inside romanised sentences,
+  names with an ending stuck on, and less common names in Indian scripts.
+- **Claim 1, romanised text.** Greetings like `namaste` are taken for names, and
+  more names get through than in English. A LoRA adapter cuts romanised name
+  leaks from 46% to 5% (Hindi) and from 40% to 8% (Telugu) on its own held-out
+  data, but leaked slightly more than the base model on the red team, so it is
+  not shipped (`docs/PII_ADAPTER.md`).
+- **Claim 1 on the web.** Primnox Web has no Privacy Mirror: what is typed there
+  goes to the model as it is, and the documentation says so.
 - **Claim 4, sign-in.** The app needs one sign-in, online, before first use.
   After that it runs offline, but "no cloud account" is not true of a fresh
   install.
-- **2.0.0-beta.1 (unmerged, see below).** It ships no local models, so the
-  Privacy Mirror runs on patterns only and **names are not scrubbed**, and chat
-  and memory use a cloud model. Against claims 1 and 4 that is a step back. It
-  must say so wherever the claims appear, and Settings › Privacy already reads
-  "Patterns only". **Phone numbers are not scrubbed either**: beta.1's release
-  notes say they are, but no pattern for them exists, and 37 of 40 phone
-  numbers in the red team went out as typed (`docs/PII_REDTEAM.md`). The
-  release notes are wrong and need correcting before it ships.
 - Registry reads inside the Windows sandbox cannot be blocked by AppContainer
   alone. The sandbox disk limit is best-effort for sub-poll bursts. A locked
   vault cannot currently be recovered from the UI if the OS keychain entry is
   lost.
-
-## Coming in 2.0.0-beta.1
-
-On the branch `claude/cool-ramanujan-jbjy7z`, built but not merged into
-`main` and not yet released (`docs/release-notes/v2.0.0-beta.1.md` there):
-
-- Tasks and reminders that go off, with steps, a board, and tasks on the
-  calendar. A calendar event can remind you, and the reminder moves with it.
-- Everything links: tasks, events, notes, reminders and chats show what they
-  belong to, Today sits on the home screen, and Ctrl+K finds tasks and events.
-- Voice in any of India's 22 scheduled languages or English, recognised on the
-  computer. Replies are in English.
-- Reaching for the mouse takes control back from Primnox. Long tasks keep going
-  while they make progress, and Continue picks up one that stopped.
-- Save a file Primnox made to Desktop, Documents or Downloads. Optionally,
-  record the screen while Primnox works.
-- Documents that disagree are marked in the knowledge graph. A full name goes
-  to the cloud as one placeholder.
-- A much smaller installer, without local models (see Known gaps).
 
 ## Brand Commitments
 
@@ -195,8 +175,9 @@ inside the product.
 ## Evidence on Hand
 
 - Normative specs: `docs/CONVERSATION_RUNTIME_SPEC.md`, `docs/ARCHITECTURE_V2.md`.
-- Verification suite: `backend/tests/` (179 test files), layered L0 contracts
-  through L4 chaos, plus perf budgets.
+- Verification suite: `backend/tests/`, layered L0 contracts through L4 chaos,
+  plus perf budgets; `frontend/tests/`, `packages/ui/tests/` and `qa/web/` (whole
+  pages in real browsers) for the interface.
 - End-to-end harness: `scripts/harness` drives the real app across memory,
   computer use, notes and calendar, the sandbox and Study, graded from ground
   truth (window state, notes read back, files the sandbox made, exact numbers).
@@ -206,8 +187,9 @@ inside the product.
   measurements are in `backend/primnox2/sandbox/bubblewrap.py`.
 - Privacy Mirror measurements: `backend/bench_scrubber.py`, and the held-out
   evaluation in `docs/PII_ADAPTER.md`.
-- Real shipping installer pipeline: `.github/workflows/build-windows.yml`, and
-  the signed update channel in `docs/releasing.md`.
+- What it costs and how it holds up beside Claude Code on the same model:
+  `docs/engineering-audit.md`.
+- Signed installers and the update channel: `docs/releasing.md`.
 
 No customer testimonials, usage numbers, benchmarks, press, or pricing exist.
 Future work must not fabricate any of these.

@@ -4,8 +4,7 @@
 
 Rewritten 2026-12-01 to match what is on `main`: Fluent v9, re-themed to
 Primnox's own brand, with liquid motion. It replaces the "Tactical Telemetry"
-(CRT, hazard red, zero radius) system this file used to describe. That work was
-planned as Feature 8 of `.planning/epics/primnox-fluent-ui-redesign.md`.
+(CRT, hazard red, zero radius) system this file used to describe.
 
 Everything under **What ships** is read from the code and says where. Anything
 that is only decided, not built, is under **Direction, not built yet**.
@@ -316,29 +315,11 @@ Nothing at the moment. The notebook features recorded in the design notes were a
 bars, marks, margin notes, the stamp, light that follows the day, the living mark, pen and pencil, a colour for memory
 and a colour of the person's own (see "Things that answer you").
 
-## Legacy still in the tree
-
-The old Tactical Telemetry system is gone from the shipped desktop app. The
-prototype gallery that showcased it (`frontend/proto.html`, with
-`frontend/src/styles/themes.css`, `tailwind.css` and `fonts.css`) is on the
-branch `shelved/repo-comb-2026-12-05`. What is left of it,
-`packages/ui/src/lib/themes.ts` and `packages/ui/src/components/ui/Panel.tsx`,
-is still used by Primnox Web (`web/client`), so it stays until that moves off
-it. Do not build new desktop screens on them.
-
 ## Typography
 
 Superseded 2026-12-17: the app is set in **DM Sans** (variable, SIL Open Font License 1.1, self-hosted through
 `frontend/src/styles/type.css`, so no font host is contacted), with Segoe UI and Nirmala UI behind it for scripts it
-lacks. Headings are bold and tight: 40px page titles, up to 84px on the desk. What follows is history.
-
-The live app does not import a font file. `frontend/src/main.tsx` imports only
-`reset.css`, `motion.css` and `fluid-surfaces.css`, and `reset.css` sets
-`font: inherit`, so text uses Fluent's default stack. Inter was vendored at
-`frontend/src/styles/fluent-fonts.css` (SIL Open Font License 1.1, self-hosted so
-the app never contacts a font host at launch), but only the prototype gallery
-imported it, so it went to `shelved/repo-comb-2026-12-05` with the gallery. To
-make Inter the app font, restore that file and import it from `main.tsx`.
+lacks. Headings are bold and tight: 40px page titles, up to 84px on the desk.
 
 ## Accessibility
 

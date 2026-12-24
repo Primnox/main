@@ -1,6 +1,12 @@
 # Primnox Web — Architecture
 
-**CRS/1.0-W** · Status: Draft · 2026-08-30
+**CRS/1.0-W** · 2026-08-30
+
+> Written before Primnox Web was built, and kept for its decisions: code cites it as "ARCHITECTURE_WEB §8" or "D10". The
+> trust model (§2), the two sign-ins (§8), the backup repository's layout (§9.2) and the decisions (§1) hold, but for D2:
+> the passphrase became optional. The event log (§4, §7) was replaced on 2026-12-13 by sealed records, and the interface by
+> the desktop's own: [WEB_CHAT_ARCHITECTURE.md](WEB_CHAT_ARCHITECTURE.md) has what runs. Memory, a canvas and the
+> knowledge graph (§11, §12) were never built.
 
 This document defines the architecture of **Primnox Web**: a browser build of
 the Primnox V2 conversation runtime that runs on a static host, keeps
@@ -58,7 +64,7 @@ major revision of this document.
 | D6 | **Two desktop guarantees are given up on web and documented as such:** fully-local/offline inference, and OS-level sandbox isolation. | See §13, §15. Web runs no code at all (D10); inference is always a network call. |
 | D7 | **The Privacy Mirror / PII scrubber is removed.** | Plaintext context reaches the chosen provider, as with any BYO-key web client. The honest security statement is §2.2. |
 | D8 | **Host:** static SPA at `cyanexani.github.io/primnox-chat`, reusing the `frontend/` Tactical Telemetry UI. | Vite `base: '/primnox-chat/'`. No SSR. Deployed from a personal repo, not the org. |
-| D9 | **Build order:** Foundation → Memory → Assets/Canvas → Knowledge Graph → Tools → Ambient. | §16. Each phase ships independently and leaves a working app. |
+| D9 | **Build order:** Foundation → Memory → Assets/Canvas → Knowledge Graph → Tools → Ambient. | Each phase ships independently and leaves a working app. (Foundation, files and tools were built; the rest was not.) |
 | D10 | **Web is for chatting; coding stays in the desktop app** (2026-12-13). Nothing the model writes is executed in the browser. | No Pyodide / QuickJS host, no Code sessions on web (§13). Keeps the tab light on low-end PCs, where a WASM runtime and its downloads would make the whole app lag. Web points people who want to code to the desktop app. |
 
 ---
@@ -186,7 +192,7 @@ It **does not**: read conversations, retrieve or rank memory, build prompts,
 call the model with plaintext, perform crypto, or inspect canvas contents.
 
 **Cold start.** Render's free tier spins down after ~15 min idle and takes
-~50 s to wake. Mitigation is an operator decision (§18): paid Starter
+~50 s to wake. Mitigation is an operator decision: paid Starter
 instance, or a cron pinger, or accept the first-request delay.
 
 ### 3.3 Supabase Postgres — the single runtime database
@@ -457,7 +463,7 @@ response bodies.
 
 **KDF.** Argon2id, `m ≥ 19 MiB`, `t ≥ 2`, `p = 1`, 128-bit random salt,
 256-bit output. Tuned so a derive costs ~250–500 ms on target hardware
-(exact params: §17). Salt is stored cleartext (Supabase `vault.kdf_salt`,
+. Salt is stored cleartext (Supabase `vault.kdf_salt`,
 mirrored to repo). Salt is not a secret; the passphrase is.
 
 **Keys.**
@@ -755,12 +761,11 @@ rate-limits on these without seeing content.
 `transformers.js` with a small sentence encoder — candidate
 `Xenova/bge-small-en-v1.5` (~33 MB, 384-dim) or `Xenova/all-MiniLM-L6-v2`
 (~23 MB). WebGPU when available, WASM fallback. Model cached in IndexedDB.
-Final choice: §17.
 
 ### 11.2 Retrieval & ranking
 
 Vectors are decrypted into an in-memory index on unlock. Brute-force cosine is
-adequate to ~10 k memories; above that, an in-JS HNSW (§17). Ranking blends
+adequate to ~10 k memories; above that, an in-JS HNSW. Ranking blends
 similarity, recency, salience, and explicit pins — same intent as desktop.
 
 ### 11.3 Memory types & lifetime
@@ -788,7 +793,7 @@ This runs in the browser as part of the memory job.
 
 Workspace version model (CRS §2.6) plus a CRDT for live editing.
 
-- **Library:** Yjs (leading candidate) or Automerge — §17.
+- **Library:** Yjs (leading candidate) or Automerge.
 - **Local first:** an edit updates the in-memory doc and the UI immediately;
   the CRDT update is queued.
 - **Sync:** each update is encrypted with the DEK and POSTed to Render, which
@@ -850,7 +855,7 @@ Reference: [sandbox-runtime-limitations.md](sandbox-runtime-limitations.md).
 | Desktop capability | Web | Why |
 |---|---|---|
 | On-device PII scrubbing before model calls (Privacy Mirror) | **removed** | D7. Plaintext context is inherent to BYO cloud inference; a JS scrubber would be security theatre. |
-| Fully-local inference, no cloud account, no network | **not available** | A tab cannot host a real local model. WebGPU/WebLLM is a possible later add (§17), not a substitute. |
+| Fully-local inference, no cloud account, no network | **not available** | A tab cannot host a real local model. WebGPU/WebLLM is a possible later add, not a substitute. |
 | Coding: Code sessions, running model-written code (AppContainer sandbox) | **not available** | D10: web is for chatting; coding stays in the desktop app, so low-end PCs never carry a code runtime (§13). |
 | Runtime keeps streaming through a client drop | **downgraded** | Zero-knowledge forbids a server-side token source (§4.4). |
 | Single-file local vault the user physically holds | **replaced** | Vault is the wrapped-DEK + ciphertext in Supabase and the user's repo (§5). Equivalent control, different medium. |
@@ -859,102 +864,6 @@ Reference: [sandbox-runtime-limitations.md](sandbox-runtime-limitations.md).
 fully local) do not hold for web and must be qualified wherever the web build
 is described. Claims 2 (verified runtime) and 3 → (WASM, not OS) need the
 asterisk in §13.
-
----
-
-## 16. Build sequence
-
-Each phase ships and leaves a working app. CRS migration-stage parallels in
-brackets.
-
-**Phase 1 — Foundation** *(CRS stages 0–3)*
-Repo + Pages deploy (`base: /primnox-chat/`). Supabase project, Auth, RLS
-schema. Render service: JWT verify, `event_seq`, atomic event append,
-WebSocket fan-out, turn/job lifecycle, origin watchdog. Crypto core (Argon2id,
-KEK/DEK, wrap/unwrap, BIP-39 recovery, passphrase change). GitHub App
-registration + connect flow + `sync` job. Client: reducer, Context Bundle
-builder, Model Router (OpenRouter + Anthropic + Gemini), direct streaming with
-encrypt-then-POST, conversations/folders/turns, IndexedDB cache + offline
-outbox. **Deliverable:** encrypted, multi-device, streaming chat with
-BYO key; conversations mirrored to the user's repo.
-
-**Phase 2 — Memory** *(desktop `memory/`)*
-transformers.js embedder, encrypted `memories`, client retrieval/ranking,
-poisoning classifier, `MemoryPanel`, memory promotion from turns.
-
-**Phase 3 — Assets & Canvas** *(CRS stages 4–5)*
-Asset ingest/extract in-browser, encrypted `extracted_text`, versioned
-workspaces, CRDT Canvas (`canvas_updates`, snapshotting), `Canvas` /
-`AssetPreview` / `AssetVersions` components.
-
-**Phase 4 — Knowledge graph** *(desktop `knowledge/`)*
-Client-side graph build over ingested assets and memory, scoped queries,
-`GraphPanel`, `FlowchartBlock`.
-
-**Phase 5 — Tools** *(CRS stage 6)*
-Universal tool protocol, Model Capability Layer emulation grammar, capability
-gating, `PermissionBlock` / `permission.request` flow, for tools that do not
-execute code (web search, connectors). No code execution and no Pyodide /
-QuickJS host (D10): coding is a desktop-app feature.
-
-**Phase 6 — Ambient** *(CRS stage 7)*
-Render triggers + client-composed content, reminders, proactive suggestions,
-promotion-only bridge, incognito polish.
-
-Cross-cutting throughout: CRS/1.0-W conformance checks, a layered test suite
-(L0 contracts → L4 chaos) adapted from `backend/tests/`, WCAG 2.1 AA held as a
-defect line.
-
----
-
-## 17. Open questions
-
-| # | Question | Blocks |
-|---|---|---|
-| Q1 | Argon2id exact params vs. target-hardware unlock time. | Phase 1 crypto core. |
-| Q2 | Embedding model: `bge-small-en-v1.5` vs `all-MiniLM-L6-v2` vs a newer small model. | Phase 2. |
-| Q3 | Vector search at scale: brute force vs in-JS HNSW, and the crossover point. | Phase 2. |
-| Q4 | CRDT library: Yjs vs Automerge. | Phase 3. |
-| Q5 | Render tier: free + cron pinger vs paid Starter — accept ~50 s cold start or not. | Phase 1 deploy. Operator (§18). |
-| Q6 | Non-CORS providers: ship the tunnel (§W4) in v1, or OpenRouter-only for OpenAI models. | Phase 1 Model Router. |
-| Q7 | Provider list beyond OpenRouter/Anthropic/Gemini for Phase 1. | Phase 1. |
-| Q8 | Fan-out transport: Supabase Realtime vs a Render-owned WebSocket. | Phase 1. |
-| Q9 | Recovery UX: force mnemonic capture at setup, or allow "no recovery, I accept". | Phase 1. |
-| Q10 | Envelope metadata minimisation — is `kind` granularity a leak worth reducing. | design review. |
-| Q11 | WebGPU/WebLLM local-inference option as a later phase — in or out of roadmap. | roadmap. |
-
-### 17.1 Resolved for Phase 1 (2026-08-30)
-
-| # | Resolution | Rationale |
-|---|---|---|
-| Q5 | **Render free tier + a 10-minute cron pinger** (GitHub Actions hitting `/health`). Upgrade to paid Starter when there are real users. | No cost during build-out; the pinger keeps the service warm through any active session, so the ~50 s cold start only bites a truly idle account. |
-| Q6 | **OpenRouter-only for OpenAI models in v1.** The §W4 tunnel ships disabled and is wired in Phase 5 with the tools work. | OpenRouter gives OpenAI-model access on the user's own billing and is browser-safe. The tunnel is the one zero-knowledge hole and must not be rushed. v1 providers: OpenRouter, Anthropic (with header), Gemini, Groq. |
-| Q8 | **Supabase Realtime for fan-out.** Render still owns sequence assignment and the atomic append (writes go client → Render → Postgres); clients *subscribe* to `events` inserts via Realtime, RLS-filtered to their own rows. | Render's free tier sleeps and drops WebSocket connections; Realtime is always-on, reconnects itself, and the client already holds a Supabase connection for Auth. Receiving fan-out no longer needs Render up. |
-| Q9 | **Force recovery-mnemonic capture at setup**, with a typed word-count confirmation. An explicit "I don't want recovery" path exists behind a second confirm that states the data is permanently unreadable without the passphrase. | Matches the desktop BIP-39 vault. The escape hatch respects autonomy while making the consequence unmissable. |
-
-Q1–Q4, Q7, Q10, Q11 remain open and are settled inside their phase.
-
----
-
-## 18. Operator setup (human, not code)
-
-1. **GitHub** — create the personal repo `cyanexani/primnox-chat`; enable
-   Pages (Actions or branch). Register the **Primnox Data** GitHub App
-   (Contents RW, Metadata R; single-repo install); store its private key +
-   client secret as Render secrets.
-2. **Supabase** — new project; enable Auth (email + GitHub OAuth); apply the
-   §9.1 schema + RLS; note the project URL, anon key, JWT secret / JWKS URL.
-3. **Render** — new web service from the backend repo; env: Supabase JWKS,
-   service DB URL, GitHub App creds, `origin_grace_seconds`, rate limits.
-   Decide Q5 (paid vs pinger).
-4. **SPA config** — Vite `base: '/primnox-chat/'`; env: Supabase URL + anon
-   key, Render API base, GitHub App slug.
-5. **First run** — sign in → connect GitHub → set passphrase → capture the
-   recovery mnemonic → add a provider key. The key and vault land in the repo,
-   encrypted.
-
-Claude can do 3–5 and scaffold everything in Phase 1; steps 1–2 and the
-secret material are account actions for the operator.
 
 ---
 

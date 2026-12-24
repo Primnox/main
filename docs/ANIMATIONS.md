@@ -143,23 +143,17 @@ the next as the work changes. Transform and opacity only; under reduced motion e
 
 Code passes its own marks (C1–C5, `StepGlyph`). The Primnox drop stays at the foot of the chat, in its moods.
 
-`TurnLoader({ status })` picks a loader for a reply's stage outside the chat. `streaming` and
-`awaiting_input` show nothing here, because the caret and the waiting drop take
-over.
+The steps of a reply (`FluentProcessBlocks`) and Code's queue have loaders of their own:
 
 | Stage | Component | Code | Loop | What you see |
 |---|---|---|---|---|
 | `queued` | `QueuedLoader` | Q2 | 5.6 s | Two blobs in a slow lava lamp. Calm on purpose: nothing has started |
-| `building_context` | `GatherLoader` | G1b | 2.4 s | Small orbs spiral into a core, which squishes as each one lands |
 | thinking (any other status) | `ThinkLoader` | T4 | 2.2 s | A drop falls, squashes on landing, and two rings spread |
 | `tool_running` | `ToolOrbit` | R1 | 1.6 s | A comet with a tail circles the tool's icon |
 | `streaming` | `.pnx-streaming` on the message | W1 | 0.55 s | A caret at the end of the arriving text squashes and stretches |
 | `awaiting_input` | `WaitingPip` | Y2 | 3.2 s | A drop rests on the question card and hops now and then, with its shadow |
 
-Used in `ChatView` (through `TurnLoader`), `CodeView`, `FluentProcessBlocks`,
-`FluentTurnBlocks` (waiting drop) and `MarkdownMessage` (caret). The
-`WriteCaret` component exists, but the app uses the `.pnx-streaming` CSS caret
-instead, so the component is currently unused.
+Used in `CodeView`, `FluentProcessBlocks`, `FluentTurnBlocks` (waiting drop) and `MarkdownMessage` (caret).
 
 ### Code reading, by mood (C1–C5)
 
@@ -256,25 +250,13 @@ Every animation is meant to stop when `prefers-reduced-motion: reduce` is set.
 - **`GooSpinner`:** the three drops hold apart, still three, still "working".
 - **Griffel animations:** the `ControlPanel` dot stops.
 
-- **`motion/react`:** `TurnBlock` and `RecoveryBlock` honour it because the app is
+- **`motion/react`:** whatever uses it honours it because the app is
   wrapped in `<MotionConfig reducedMotion="user">` in `frontend/src/main.tsx`.
   Motion then drops movement and keeps only fades.
 - **Study:** board drawing shows finished, and the link fade is skipped.
 
 `RowMenu` animates with an inline transition (150 ms, `--pnx-ease-out`). It has
 no reduced-motion rule; the move is a 4 % scale over 150 ms.
-
-## Defined but unused
-
-`.pnx-glass` (class), `WriteCaret` and
-`BusyIcon kind="local"` (components). Use them before writing a new one.
-
-## Legacy, not in the live app
-
-`frontend/src/styles/tailwind.css` (`px-spin`, `px-breathe`, `px-sleep`,
-`settings-panel-in`) and `progressive-disclosure.css` (`slideDown`, `slideUp`)
-belong to the retired Tactical Telemetry system. Only the prototype gallery
-(`frontend/proto.html`) imports them. Do not build on them.
 
 ## Adding a new animation
 

@@ -3,10 +3,10 @@ import { homeShort } from '../src/app/code/paths';
 
 describe('a folder on the start screen', () => {
   it('shows home as ~, so the part that tells folders apart is in view', () => {
-    expect(homeShort('C:\\Users\\anike\\AppData\\Local\\Temp\\repo')).toBe('~\\AppData\\Local\\Temp\\repo');
-    expect(homeShort('C:/Users/anike/code/app')).toBe('~/code/app');
+    expect(homeShort('C:\\Users\\maya\\AppData\\Local\\Temp\\repo')).toBe('~\\AppData\\Local\\Temp\\repo');
+    expect(homeShort('C:/Users/maya/code/app')).toBe('~/code/app');
     expect(homeShort('/home/sam/src/app')).toBe('~/src/app');
-    expect(homeShort('C:\\Users\\anike')).toBe('~');
+    expect(homeShort('C:\\Users\\maya')).toBe('~');
   });
 
   it('leaves a folder outside home as it is', () => {

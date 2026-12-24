@@ -81,7 +81,8 @@ the base model hits too; see [PII_REDTEAM.md](PII_REDTEAM.md).
 
 ## What the edge cases are
 
-`scripts/pii_edge_cases.py` has five families:
+`scripts/pii_edge_cases.py` has five families. (It and the other scripts named here aren't in the tree any more:
+`git show 5da924e5:scripts/pii_edge_cases.py`, with the rest beside it.)
 
 | family | what it is | why it exists |
 |---|---|---|

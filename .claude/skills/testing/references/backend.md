@@ -1,25 +1,23 @@
 # Backend, performance, reliability, data integrity
 
 Covers domains 4 (Backend & API), 5 (Performance), 6 (Reliability & Chaos), and
-15 (Data Integrity). The backend is the part of Primnox with a real, mature
-harness — 599 tests across five layers. Extend it; don't build beside it.
+15 (Data Integrity). The backend has a mature harness, about 9,000 tests across
+five layers. Extend it; don't build beside it.
 
 ## Running
 
-From `C:\project`:
-
 ```bash
-C:/project/backend/venv/Scripts/python.exe -m pytest backend/tests -q
+cd backend && python -m pytest -q
 ```
 
-Packages are installed only in `backend/venv`. A bare `python` or `pytest` on PATH
-will fail on imports — that's an environment problem, not a code failure, and
+Packages are installed only in the engine's own environment (`backend/venv` on the
+owner's PC). A bare `python` or `pytest` on PATH will fail on imports — that's an environment problem, not a code failure, and
 misreading it wastes a whole triage cycle.
 
 Useful narrowing:
 
 ```bash
-C:/project/backend/venv/Scripts/python.exe -m pytest backend/tests/test_l4_chaos.py -x -q
+python -m pytest tests/test_l4_chaos.py -x -q
 ```
 
 `-x` stops at the first failure. When one fixture breaks, forty tests fail

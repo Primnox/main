@@ -47,8 +47,8 @@ More testable, and several of these are real Windows-specific risks for this app
 
 ## Installer and updates (246–255)
 
-The Tauri build lives at `frontend/src-tauri`, built by
-`.github/workflows/build-windows.yml`.
+The Tauri build lives at `frontend/src-tauri`, and is built by hand on a Windows PC:
+`docs/releasing.md`.
 
 These need a clean machine or VM to test properly. From a dev box you can verify the
 *artifact* but not the *installation*:
@@ -89,19 +89,19 @@ logs alone would have led you to it. If not, that's the finding.
 
 ## CI/CD and release (266–275)
 
-- **Environment parity (270)** — dev and CI resolving different dependency versions
+There is no CI: the workflows were removed on 2026-12-11, and releases are made by hand
+(`docs/releasing.md`). So the suites only run when somebody runs them.
+
+- **Environment parity (270)** — two machines resolving different dependency versions
   produces "works on my machine" failures that cost hours. Compare lockfile
   resolution, not just declared ranges.
 - **Version consistency (271)** — one version, agreeing across `package.json`, the
   Tauri config, and the git tag. Drift here ships a build that lies about what it is.
 - **Reproducibility (266)** — build twice, compare artifacts. Differences that aren't
   timestamps are worth understanding.
-- **Pipeline stability (273)** — look across recent runs for steps that fail
-  intermittently. A flaky pipeline trains everyone to re-run without reading, which
-  is how a real failure ships.
+- **Stability (273)** — a test that fails now and then trains everyone to run it again
+  without reading, which is how a real failure ships. Find the race.
 - **Release readiness (275)** — the composite gate: L0–L4 green, perf budgets inside
   limits, security tests passing, typecheck clean, version consistent. This is the
   one to run when the question is "can we ship".
 
-For CI investigation, `gh run list` and `gh run view --log-failed` beat opening the
-web UI — the failed-log view goes straight to the failing step.

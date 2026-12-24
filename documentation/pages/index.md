@@ -6,7 +6,7 @@ lead: Primnox is an AI app for your own computer. It chats, remembers, makes doc
 Everything you say to Primnox, and everything it remembers, is in one database on your machine. It can use a model running on your own computer, with nothing sent anywhere, or a hosted one, with names and other personal details swapped out first.
 
 :::warning
-Primnox is in alpha (2.0.0-alpha.1 and the unreleased work after it). These docs describe the code as it is today, and [Known limits](known-limits.html) lists what doesn't work well enough yet.
+Primnox is in alpha: 2.0.0-alpha.4, and the work since that isn't in a download yet. These docs describe the code as it is today, and [Known limits](known-limits.html) lists what doesn't work well enough yet.
 :::
 
 ## Where you can use it

@@ -1,6 +1,6 @@
 # Hermes agent harness: what to port into Primnox
 
-Read-only study. Hermes tree: `C:\Users\Cyanexani\AppData\Local\hermes\hermes-agent` (called H below).
+Read-only study. Hermes tree: `%LOCALAPPDATA%\hermes\hermes-agent` (called H below).
 Primnox: `C:\project\backend\primnox2` (called P below).
 
 Two honest corrections up front, so nothing here is oversold:

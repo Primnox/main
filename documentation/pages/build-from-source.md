@@ -43,8 +43,8 @@ No model to hand? `python run_echo.py` starts the engine with a stand-in that re
 | `frontend/` | The interface, and the window in `src-tauri/` |
 | `packages/ui/` | Parts shared by screens, and the icons |
 | `backend/primnox2/` | [The engine](architecture.html) |
-| `web/` | Primnox Web's server, encryption and database |
-| `design-system/` | How it should look, and the icon family |
+| `web/` | Primnox Web: its server, encryption and database. Its screens are the app's own, in `frontend/` |
+| `design-system/` | The icon family. How the app looks is in `DESIGN.md` |
 | `documentation/` | These pages |
 | `docs/` | Specifications and records of decisions |
 

@@ -18,14 +18,6 @@
       "port": 4119
     },
     {
-      "name": "primnox-v2-backend-empty-reply-fix",
-      "runtimeExecutable": "backend/venv/Scripts/python.exe",
-      "runtimeArgs": [
-        ".worktrees/empty-reply/backend/run.py"
-      ],
-      "port": 4109
-    },
-    {
       "name": "primnox-v2-backend-echo",
       "runtimeExecutable": "python",
       "runtimeArgs": [
@@ -45,15 +37,15 @@
       "port": 5273
     },
     {
-      "name": "primnox-web-client",
+      "name": "primnox-web",
       "runtimeExecutable": "npm",
       "runtimeArgs": [
         "--prefix",
-        "web/client",
+        "frontend",
         "run",
-        "dev"
+        "dev:web-mock"
       ],
-      "port": 5274
+      "port": 5273
     }
   ]
 }

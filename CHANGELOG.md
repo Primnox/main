@@ -39,6 +39,15 @@
   what your message is about now, and can look up the rest when you ask.
 - **What you forget is erased.** It was only marked: its words stayed in the database and in every backup for good, and there
   was no list of it to put anything back from. Now Memory lists it for 30 days, with a way back and one to erase it at once.
+- **An incognito chat really leaves nothing, and a deleted chat goes whole.** What a tool brought back (a mail, a web page, a
+  search of your memory) was copied to a file of its own in the app data folder, `primnox_v2.db`: in every chat, incognito
+  too, readable also with the database encrypted, and never deleted. A long page, a PDF from the web or a picture of a
+  window from an incognito chat was left among Primnox's files. Now all of it is held in memory until the reply is finished,
+  an incognito chat's files are refused before the first byte, and what a deleted chat had read goes with it. The old file
+  is erased when Primnox starts.
+- **An incognito chat can read a PDF.** From the web or from Drive, without saving it.
+- **A tool server that answers and goes is heard.** On a busy computer it was reported as stopped with its answer unread.
+- **Memory has no "Observed" tab any more, and the top bar no task button.** Nothing ever put anything in them.
 - **A provider added in the first moments stays.** The very first list of providers is made after asking for Ollama, which takes
   seconds, and was then written over one that somebody had just set up.
 - **Somebody else at your keyboard is a guest.** "Hi, this is his sister, using his laptop": what she writes isn't learned as
@@ -400,6 +409,10 @@
   one stray repeat early and one late. In chat, as in Code, a new call that works now resets that count.
 - **Skill names a letter off still load.** DeepSeek reads "primnox-help" and writes "prinox-help";
   a name within two letters of exactly one skill loads that skill.
+- **Under the hood: 20,000 lines of code fewer.** Primnox Web's first interface, the components only it drew, a layer of the
+  engine written for version 1, and 60 finished plans and papers are out of the source. The app carries three font files instead of
+  thirty-six. The README, the contributing guide and the release steps describe the Primnox of today, and the documentation
+  says plainly that Primnox could open your chats on the web unless you turn on your own passphrase.
 
 ## 2.0.0-alpha.4 — 2026-12-21
 

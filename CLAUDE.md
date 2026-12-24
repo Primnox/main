@@ -11,12 +11,12 @@ macOS build but lack some pieces (desktop control, terminal, the Windows sandbox
 | `frontend/` | The app UI (Vite, React 18, Fluent UI v9, Griffel `makeStyles`). `src/app/` screens, `src/lib/crs.ts` the API client and event reducer. |
 | `frontend/src-tauri/` | The desktop shell (Rust): windows, updater, native browser. |
 | `packages/ui/` | Shared components (`@primnox/ui`), imported from source. Includes the icon family in `src/icons/`. |
-| `backend/primnox2/` | The service: `app.py` routes, `kernel/scheduler.py` turns and failures, `context/` the prompt, `models/` providers and routing, `memory/`, `tools/`, `sandbox/`, `artifacts/`, `coding/` (Code sessions), `integrations/`, `account/` (sign-in, encrypted backup). |
+| `backend/primnox2/` | The service: `app.py` routes, `kernel/scheduler.py` turns and failures, `context/` the prompt, `models/` providers and routing, `memory/`, `tools/`, `sandbox/`, `artifacts/`, `coding/` (Code sessions), `integrations/`, `account/` (sign-in, encrypted backup). `backend/sdl/` makes a synthetic life to test memory with. |
 | `backend/tests/` | pytest. `frontend/tests/`, `packages/ui/tests/`: vitest. |
-| `design-system/` | Design rules. `design-system/icons/FAMILY.md` is the icon contract. |
+| `design-system/` | The icon family: `icons/FAMILY.md` is its contract, `icons/specimen/` its drawings and generators. |
 | `documentation/` | The documentation site: `pages/*.md`, built by `build.mjs`. Tools, settings, shortcuts, commands, tuning and routes are written from the code (`reference.py`, `build.mjs`); a new tool or setting needs words in `tool_words.py` or `settings-words.json`. |
-| `docs/` | Specs and trackers. `docs/claude-parity.md` maps the Claude-app research to Primnox. |
-| `web/` | Primnox Web: a separate product (server, client, Supabase). Not dead code. |
+| `docs/` | Specs, audits and `todo.md`, the one list of what is open. `docs/claude-parity.md` maps the Claude-app research to Primnox. A finished plan or tracker goes: git keeps it. `.planning/` holds the specs code cites. |
+| `web/` | Primnox Web's server, database and the parts under its interface (`web/client`: sign-in, encryption, vault, model adapters). The interface and the engine in the page are `frontend/`, `src/web/`. |
 | `website/` | The public marketing site (static). |
 
 `DESIGN.md` describes the visual language (fluid, one periwinkle accent `#8E95E1`,
@@ -108,7 +108,10 @@ install folders, `C:\` paths or `bubblewrap`. Anything else failing is real.
   person put in Auto: its commands run, but those `coding/command_risk.py` stops still ask, as do
   project `ask` rules. Auto is never a default, and nothing but the person switches it on. Model code runs only in the sandbox,
   or is refused unless `PRIMNOX2_ALLOW_UNSANDBOXED=1`.
-- **Incognito** chats write nothing: no artifacts, uploads, memories or drafts.
+- **Incognito** chats write nothing: no artifacts, uploads, memories or drafts, and `assets.ingest_bytes` refuses their files
+  before the first byte. What a tool brought back is held in memory for its turn (`tools/results.py`), in every chat; a long one kept
+  as a file goes with its chat (`assets.drop_scratch`). There is one database, `primnox.db`: a second file would be outside the
+  encryption, the backup and what "forget" and "delete" reach.
 - **Backup** uploads only ciphertext, and only to a private repository.
 - **Remote control** (`backend/primnox2/remote/`, `web/server/src/relay.ts`): a browser reaches a PC only on
   the same account and while the PC's switch is on; the relay carries only sealed frames; `remote/policy.py` keeps

@@ -3,37 +3,25 @@
 Covers domains 1 (UI & Interaction), 2 (Visual Validation), 3 (Frontend Logic),
 and 11 (Accessibility) — 80 of the 300 capabilities.
 
-## Start here: there is no test runner
-
-`frontend/package.json` has three scripts — `dev`, `build`, `typecheck` — and no
-test dependency. No Vitest, no Jest, no Playwright, no visual-regression tooling.
+## Start here: three layers
 
 ```bash
-npm --prefix frontend run typecheck
+cd frontend    && npx tsc --noEmit        # types, after every change
+cd frontend    && npx vitest run          # about 1,500 tests in jsdom
+cd packages/ui && npx vitest run          # components, palettes, icons
+cd qa/web      && npx playwright test     # the built web app in real browsers
 ```
 
-That is the entire automated frontend gate. It catches type errors and nothing else.
+A change comes with a test that fails without it. What a person sees in words, a state or a rule belongs in `frontend/tests/`
+(jsdom). Size, position, colour, focus and what lies on top of what are only true in a browser: `qa/web/`, or a small
+Playwright script of your own against the running app, with a picture you look at. "It passes in jsdom" says nothing about
+whether it can be seen.
 
-Two consequences, both worth stating out loud in any report:
+**A setting** also needs its entry in `settingsIndex.ts`, or `settings-search.test.tsx` fails.
 
-1. **Don't write tests against a runner that isn't installed.** A `.test.tsx` file in
-   this repo is dead code that nothing executes and that reads, to the next person,
-   like coverage that exists.
-2. **Don't report frontend capabilities as passing when nothing ran.** "Not checked —
-   no harness" is a finding about coverage. It's useful. A false green isn't.
+## Driving the running app
 
-If a change needs regression protection that only a unit runner provides, propose
-adding Vitest and let the user decide. Adding a test framework changes the project's
-dependency surface and CI, which isn't a call to make silently mid-task.
-
-## What you use instead
-
-Drive the actual running app through the Browser pane. For UI, visual, and
-accessibility work this is frequently *better* evidence than jsdom: you're asserting
-against real layout, real styles, and the real accessibility tree, rather than
-against a simulation of them.
-
-Start the app with `preview_start` — never Bash, which will hang on a dev server:
+Start the app with `preview_start`, or in the background (in the foreground a dev server never returns):
 
 | Name | Port | When |
 |---|---|---|
@@ -89,10 +77,9 @@ Ordered by how often they catch something real:
 5. **Network sanity (55, 61)** — `read_network_requests`. Look for 404s on assets,
    and for a burst of identical requests where a debounce should be.
 
-## Frontend logic without a runner
+## What tests of logic miss
 
-Domain 3 is the hardest to cover this way, because the failures are internal. What
-still works:
+Domain 3 fails on the inside. Beside a test:
 
 - **Event listener leaks (49)** and **hook dependency mistakes (47)** are visible by
   *reading* the source — every `addEventListener` needs a matching removal; deps

@@ -342,7 +342,7 @@ reliable than a screenshot for everything except contrast.
 
 ## 12. Installer & Updates (246–255)
 
-Tauri build — `frontend/src-tauri`, `.github/workflows/build-windows.yml`.
+Tauri build — `frontend/src-tauri`, by hand on Windows: `docs/releasing.md`.
 
 | # | Capability | How |
 |---|---|---|

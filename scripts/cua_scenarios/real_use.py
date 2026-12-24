@@ -394,7 +394,7 @@ def main() -> None:
     args = ap.parse_args()
     R.EXPECT_PROFILE = args.profile
 
-    cat = json.loads(Path(args.catalogue).read_text(encoding="utf-8"))
+    cat = R.catalogue(Path(args.catalogue))
     if args.ids:
         want = set(args.ids.split(","))
         cat = [s for s in cat if s["id"] in want]

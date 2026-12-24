@@ -51,6 +51,12 @@ FINAL = {"completed", "failed", "cancelled"}
 
 # ── HTTP ──────────────────────────────────────────────────────────────────────
 
+def catalogue(path: Path) -> list:
+    """The scenarios in a file, with %USERPROFILE% as this computer's own folder."""
+    home = json.dumps(str(Path.home()))[1:-1]
+    return json.loads(path.read_text(encoding="utf-8").replace("%USERPROFILE%", home))
+
+
 def _http(method: str, path: str, body: dict | None = None) -> dict:
     data = json.dumps(body).encode() if body is not None else None
     req = urllib.request.Request(BACKEND + path, data=data, method=method,
@@ -427,7 +433,7 @@ def main() -> None:
     global EXPECT_PROFILE
     EXPECT_PROFILE = args.profile
 
-    cat = json.loads(Path(args.catalogue).read_text(encoding="utf-8"))
+    cat = catalogue(Path(args.catalogue))
     if args.ids:
         want = set(args.ids.split(","))
         cat = [s for s in cat if s["id"] in want]

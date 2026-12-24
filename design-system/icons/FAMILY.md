@@ -30,7 +30,7 @@ the most-used concepts in Primnox's own hand and falls back to Fluent for the re
 | **Detail** | The 20 master may carry one secondary detail (document: two text lines; memory: the highlight arc). The 16 master drops it (one line, no highlight). The silhouette alone must identify the concept at 16. | proposed |
 | **Variants** | **Regular** (outline) and **Filled** (same silhouette, solid, with real holes, not white cutouts). Filled means the *state* of the same concept (on, selected, done, pinned). It never means a different concept. 41 Filled uses exist in the app today. | observed (use) / proposed (rule) |
 | **Direction** | Mirror in right-to-left: chevrons, back/forward arrows, send. Do not mirror: search, clock/history, retry and undo arrows (clockwise stays clockwise), check, the drop, brand marks. Diagonals (send, pencil) slant up-right; a cancellation slash runs the opposite way. | proposed |
-| **Delivery** | SVG sources `svg/<name>-<20|16>-<regular|filled>.svg`, a manifest `icons.json` checked with `icon_tool.py check`, React components generated into `@primnox/icons` (1em box, `currentColor`, `aria-hidden` by default). Each component keeps its old Fluent name as an alias so migration is a one-line import change, as `packages/ui/src/lib/icons.tsx` already does for the Code view. | proposed |
+| **Delivery** | SVG sources `svg/<name>-<20|16>-<regular|filled>.svg`, a manifest `icons.json` checked with `icon_tool.py check`, React components generated into `@primnox/icons` (1em box, `currentColor`, `aria-hidden` by default). Each component keeps its old Fluent name as an alias so migration is a one-line import change. | proposed |
 
 ## Meaning — concepts that must stay distinct
 

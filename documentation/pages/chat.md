@@ -68,11 +68,11 @@ Rename, pin, archive or delete a chat from its **…** menu, or put it in a fold
 
 <kbd>Ctrl</kbd> <kbd>K</kbd> searches everything: chats, files, notes and settings. It finds every word you type, in any order, also inside files; put words in "quotes" to find exactly those. <kbd>Ctrl</kbd> <kbd>F</kbd> searches the conversation you are in.
 
-Deleting a chat deletes its messages and the files made in it. Files you uploaded stay in the Library, and facts Primnox remembered stay in Memory.
+Deleting a chat deletes its messages, the artifacts made in it, and what Primnox had read for it. Other files stay in the Library, and what Primnox remembers stays in Memory.
 
 ## Chat without keeping anything
 
-An **incognito** chat is never written to disk: no messages, no files, no memory. It can't read your memory either. When Primnox closes, it is gone.
+An **incognito** chat is never written to disk: no messages, no files, no memory. It can't read your memory either. When Primnox closes, it is gone. So it can read a page, a PDF or a mail for you, but not save a file, run code or show a picture of a window.
 
 ## Instructions for every chat
 

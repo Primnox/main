@@ -1,107 +1,67 @@
 # Primnox
 
-> A personal AI environment for your desktop. It remembers, reads your documents, runs code in a real sandbox, and uses your computer, while your data stays on your machine.
+> An AI app for your own computer. It chats, remembers, makes documents, writes code in your folders and works your apps, and your data stays with you.
 
-**Version on `main`:** `2.0.0-alpha.1` + unreleased work · **Windows** (chat also runs on Linux and macOS from source) · [Releases](https://github.com/Primnox/public/releases)
+**Version:** 2.0.0-alpha.4, with newer work on `main` ([what changed](CHANGELOG.md)) · **Windows** (most of it runs from source on Linux and macOS too) · [Download](https://github.com/Primnox/public/releases)
 
-Installed copies update themselves from signed releases. See [docs/releasing.md](docs/releasing.md).
+Everything you say to Primnox and everything it remembers is in one database on your machine. The model can run on your own computer, with nothing sent anywhere, or be a hosted one, with names and other personal details swapped out first.
 
 ---
 
 ## What it does
 
-### 💬 Chat
-- Conversations in folders and projects, streaming replies, visible reasoning where the model shows it.
-- A waiting reply says what it is doing and for how long ("Queued", "Gathering context", "Running a tool").
-- **Incognito** chats write nothing to disk, and the chat says when it is incognito.
-- If pasted text contains instructions, Primnox points them out instead of quietly following them.
-
-### 🧠 Memory and knowledge
-- Memory that persists across chats, searchable, with soft forgetting.
-- If a reply claims "saved", "added to your calendar" or "noted" when nothing was actually saved, it is caught and corrected.
-- A **Library** of your uploaded files with extraction and preview, and a **knowledge graph** over them.
-
-### 📝 Notes, canvases and calendar
-- Notes the model can create and edit, each with its full version history.
-- A calendar you and the model share, alongside Google Calendar when connected.
-
-### 🎓 Study
-- Ask about a topic and get a lesson that is **drawn as it is explained**: sorting, stacks and queues, BFS and DFS, binary search trees and more.
-- Code computes every drawn step, so the picture always matches what the algorithm really does. Lessons are written in your language.
-
-### 🧪 Code in a real sandbox
-- Python, Node and shell, with pandas and matplotlib.
-- Isolated by the operating system: a Windows AppContainer, or bubblewrap on Linux. Where neither exists, code is refused, never run unprotected.
-
-### 🖥️ Your files and your desktop
-- Primnox can list, change and open files in your folders. Every change is shown to you in full and approved before it runs.
-- **Desktop control** (experimental): Primnox can operate apps for you. The screen edge glows while it does, and holding **Esc** takes control back.
-
-### ⚙️ Models
-- Any OpenAI-compatible or Anthropic endpoint, the OmniRoute gateway, and **local models** through Ollama or LlamaCpp.
-- Several chats share a local model fairly ("Waiting for the local model · 2 replies ahead").
-- Rate limits are explained: how long to wait, and whether it is a daily cap.
-- A usage panel shows replies, tokens and cost, with cost only ever as the provider reported it.
-
-### 🔌 Integrations
-GitHub, Google, Notion, Slack and the web.
-
----
+- **Chat.** Folders and projects, branches, attached files and pictures. While a reply waits it says what it is doing and for how long. An **incognito** chat writes nothing down.
+- **Remember.** Facts about you that last across chats, how you like your answers, and what is going on with you lately. You see all of it, change it and undo it. What you ask it to forget is erased after 30 days, and some things are never kept: card and ID numbers, passwords, and more.
+- **Work beside the chat.** Documents, sheets, slides, designs and whiteboards that you and Primnox both edit, with comments, suggestions and every version kept.
+- **Primnox Code.** A session in a folder of yours: it reads, edits, runs commands, looks at the page it built and shows every change. You decide what it may do without asking.
+- **Learn.** Ask to be taught something and get a lesson that is drawn as it is explained. Code works out each drawing, so a picture can't disagree with what the algorithm does.
+- **Use your apps** (Windows, experimental). Primnox works a window for you after you say yes to that window. Holding **Esc** takes control back.
+- **Run code.** Python, Node and shell, shut in by the operating system: a Windows AppContainer, or bubblewrap on Linux. Where there is neither, it doesn't run.
+- **Read what you connect.** GitHub, Google, Notion, Slack and the web. It can't send or change anything there.
+- **Any model.** Ollama and other local ones, any service that speaks OpenAI's or Anthropic's API, or a subscription you already pay for (Claude Code, Codex, Antigravity).
+- **Elsewhere.** In a [terminal](documentation/pages/cli.md), in a browser as [Primnox Web](documentation/pages/web.md), or from a browser on [your own PC](documentation/pages/remote-control.md).
 
 ## Privacy and security
 
-- **Privacy Mirror.** Before anything goes to a cloud model, names, emails, phone numbers, cards, keys and addresses are swapped for placeholders on your computer, and swapped back in the reply you see. Code sessions don't use it: there a cloud model gets your files as they are.
-- **Encrypted at rest.** The database is encrypted with a key derived from a 12-word recovery phrase (AES-256-GCM). Only you hold the phrase.
-- **Loopback only.** The backend listens on your own machine and nowhere else.
-- **One account, one sign-in.** You sign in once (email or GitHub). After that Primnox opens straight into your chats, even offline. Backup to your own GitHub repository is optional and encrypted.
+- **The Privacy Mirror.** Before a chat goes to a hosted model, names, emails, phone numbers, cards, keys and addresses are swapped for placeholders on your computer, and swapped back in the reply. You see what was swapped. Code sessions don't use it: there a hosted model gets your files as they are.
+- **Encrypted, if you turn it on.** The database is encrypted on the disk while the app is open too, with a key made from 12 words that only you have.
+- **Only on your machine.** The engine listens on `127.0.0.1` and nowhere else.
+- **One sign-in.** With your email or GitHub, once. After that Primnox opens offline.
 
-**What isn't good enough yet:** the Privacy Mirror misses a lot of PII in **romanised** Hindi and Telugu (about half on our held-out test), and it redacts greetings like "namaste" as if they were names. A red team of 560 edge cases finds about 1 in 35 PII values getting through (it was 1 in 5 up to 2.0.0-alpha.4): mostly less common names in Indian scripts, and names with an ending stuck on. See [docs/PII_REDTEAM.md](docs/PII_REDTEAM.md) and [docs/PII_ADAPTER.md](docs/PII_ADAPTER.md).
-
----
-
-## Coming in 2.0.0-beta.1
-
-Built on the branch `claude/cool-ramanujan-jbjy7z`, not merged or released yet:
-
-- **Tasks and reminders** that actually go off, with steps, a board, and tasks on the calendar.
-- **Everything links**: tasks, events, notes, reminders and chats show what they belong to. Today's items are on the home screen.
-- **Voice** in any of India's 22 scheduled languages or English, recognised on your computer.
-- Reaching for your mouse takes control back from Primnox. Long tasks keep going, and **Continue** picks up one that stopped.
-- Save files Primnox made to Desktop, Documents or Downloads.
-- A much smaller installer **without local models**. That means the Privacy Mirror in beta.1 runs on patterns alone: it replaces emails, card numbers, IP addresses, some keys and a list of large cities. It **does not scrub names or phone numbers** (beta.1's release notes say it does phones; it has no pattern for them), nor Aadhaar, PAN or UPI IDs. Measured in [docs/PII_REDTEAM.md](docs/PII_REDTEAM.md).
+**What isn't good enough yet:** the Mirror misses some. In our own test of 560 hard cases about 1 in 35 details got through, mostly less common names in Indian scripts and names with an ending stuck to them. [Known limits](documentation/pages/known-limits.md) lists this and everything else that doesn't work well enough. Found a hole? [Tell us](documentation/pages/security.md).
 
 ---
 
 ## Run it from source
 
+You need Python 3.11 or newer and Node 22.22 or newer.
+
 ```bash
-cd backend && python run.py
+cd backend
+pip install -r requirements.txt
+python run.py            # the engine, on 127.0.0.1:4109
 ```
 
 ```bash
-cd frontend && npm install && npm run dev
+cd frontend
+npm install
+npm run dev              # the interface, on http://localhost:5273
 ```
 
-With no network and no key, to tell a runtime bug from a provider problem:
+`npm run tauri:dev` opens the desktop window instead (it needs Rust). `python run_echo.py` starts the engine with a stand-in model: no network, no key.
 
-```bash
-cd backend && python run_echo.py
-```
+Tests: `python -m pytest -q` in `backend/`, `npx tsc --noEmit` and `npx vitest run` in `frontend/`. More in [Tests](documentation/pages/testing.md).
 
-Tests: `cd backend && python -m pytest tests/ -q`. End-to-end harness: `python -m scripts.harness` (see `scripts/harness/README.md`).
-
----
-
-## Docs
+## Where to read on
 
 | | |
 |---|---|
-| [documentation/](documentation/) | **The documentation**: how to use Primnox, all of Code, a full reference, how it works inside. `node documentation/build.mjs` makes the site in `documentation/site` |
-| [PRODUCT.md](PRODUCT.md) | What Primnox is for, its four claims, and where each falls short |
-| [DESIGN.md](DESIGN.md) | The interface: Fluent v9 theme, the brand ramp, the fluid motion language, and what is decided but not built |
-| [docs/ANIMATIONS.md](docs/ANIMATIONS.md) | Every animation and loader in the app: what it shows, where it is used, timing, reduced motion |
+| [documentation/](documentation/) | **How to use Primnox**, all of Code, a full reference, and how it works inside. `node documentation/build.mjs` makes the site |
 | [CHANGELOG.md](CHANGELOG.md) | What changed, release by release |
-| [docs/V2_README.md](docs/V2_README.md) | How the 2.0 runtime works |
-| [docs/ARCHITECTURE_V2.md](docs/ARCHITECTURE_V2.md) · [docs/CONVERSATION_RUNTIME_SPEC.md](docs/CONVERSATION_RUNTIME_SPEC.md) | Architecture and the runtime spec |
-| [docs/releasing.md](docs/releasing.md) | How releases and in-app updates work |
-| [docs/PII_ADAPTER.md](docs/PII_ADAPTER.md) | Privacy Mirror edge cases, training and measurements |
+| [docs/todo.md](docs/todo.md) | What is open, in order |
+| [PRODUCT.md](PRODUCT.md) | What Primnox is for, its four claims, and where each falls short |
+| [DESIGN.md](DESIGN.md) | How it looks and moves |
+| [docs/](docs/) | The runtime's specification, the reasons behind it, audits and measurements |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Reporting a bug, sending a change |
+
+Primnox is under the [Business Source License 1.1](LICENSE): free for any non-commercial use, and AGPL v3 from 2029-06-30.

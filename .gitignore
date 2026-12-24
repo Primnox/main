@@ -144,6 +144,10 @@ graphify-out/
 
 # What a test run against the real app or a real model writes. The reports worth keeping are committed by hand.
 scripts/cua_scenarios/results/
+# Written by the make_v*.py beside them, with this computer's own paths in them.
+scripts/cua_scenarios/real_use_v8*.json
+scripts/cua_scenarios/real_use_v9_edge.json
+scripts/cua_scenarios/real_use_v1[01]_*.json
 scripts/drift_chat_l3/results/*.jsonl
 # The tool is gone, its output may still lie in an older checkout.
 scripts/orchestrator/runs/

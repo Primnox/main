@@ -15,7 +15,10 @@ inventing a button.
 
 **Chat**: conversations. Type / for commands (Explain, Summarize, Improve,
 Find, Remember). Attach files with the paperclip or by dropping them in.
-Incognito chats are not saved and nothing is remembered from them.
+Incognito chats are not saved and nothing is remembered from them. They can
+read a page, a PDF or a mail, but not save a file, run code or show a picture
+of a window. Deleting a chat deletes its messages, its artifacts and what was
+read for it; other files stay in the Library.
 
 **Code**: sessions that work in a folder on this computer. Pick the folder,
 then ask. It reads, edits and runs commands in that folder.

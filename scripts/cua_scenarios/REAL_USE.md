@@ -62,3 +62,6 @@ Patterns real users show that the old set never tested:
   leaked tool markup, no repeated paragraph.
 
 Run: `backend/venv/Scripts/python.exe scripts/cua_scenarios/real_use.py [--ids RU-001,RU-020]`
+
+Sets 8 to 11 are written by `make_v8.py`, `make_v8_cua.py`, `make_v9_edge.py`, `make_v10_stress.py` and
+`make_v11_regression.py`, with the files they need; run those first, then pass the set with `--catalogue`.

@@ -39,12 +39,16 @@ that isn't real or a fix that didn't work.
 
 ## The real harness
 
-These commands are verified against this repo. Run them from `C:\project`.
+Run these from the repository root. On the owner's Windows PC the engine's Python is `backend/venv/Scripts/python.exe`; on
+Linux use whichever environment has `backend/requirements.txt`.
 
-**Backend — 599 tests, pytest.** The venv lives at `backend/venv` (not `backend/venv`):
+**The engine: pytest, about 9,000 tests.** The whole suite takes 5 to 10 minutes. Run the files a change touches first, and
+split the rest in two halves that run side by side.
 
 ```bash
-C:/project/backend/venv/Scripts/python.exe -m pytest backend/tests -q
+cd backend && python -m pytest -q tests/test_what_you_touched.py
+cd backend && python -m pytest -q                    # everything but the Windows desktop tests
+cd backend && python -m pytest -q -m computer        # those, on a real Windows desktop only
 ```
 
 The suite is layered, and the layer names are meaningful — target them directly
@@ -59,39 +63,40 @@ instead of running everything when you know the blast radius:
 | L4 | `test_l4_chaos.py` | Kill the backend mid-stream, fill the disk, interrupt transactions |
 | Perf | `test_perf_budgets.py` | Millisecond budgets; `turn_accepted` (50ms) is the one that matters |
 
-Single file: append the path. Single test: `-k <name>`. Use `-x` when triaging so
-you stop at the first failure instead of reading 40 cascading ones.
+On Linux a handful fail on purpose: they need PowerShell, Windows folders, `C:\` paths or bubblewrap. Anything else
+failing is real. Golden signatures are recorded again deliberately, never reflexively:
+`PRIMNOX2_UPDATE_GOLDEN=1 python -m pytest tests/test_golden.py`.
 
-**Frontend — typecheck only:**
+**The interface: types, vitest, and real browsers.**
 
 ```bash
-npm --prefix frontend run typecheck
+cd frontend     && npx tsc --noEmit                  # after every change
+cd frontend     && npx vitest run                    # about 1,500 tests; tests/ mirrors src/
+cd packages/ui  && npx vitest run                    # components, palettes, icons
+cd web/client   && npm test                          # encryption, the vault, the model adapters
+cd web/server   && npm test
+cd qa/web       && npx playwright test               # the built web app in real browsers (qa/web/README.md)
 ```
 
-**There is no frontend unit-test runner, no Vitest, no Playwright, no visual
-regression tooling.** This is the single most important fact about this repo's
-test coverage. Domains 1, 2, 3 and 11 (UI, Visual, Frontend Logic, Accessibility —
-80 of the 300 capabilities) have **no automated harness**. Don't pretend otherwise
-and don't write tests against a runner that isn't installed.
+Playwright and its browser are installed on cloud machines already. For a screen, a test in jsdom says what is in the
+page; only a browser says whether it can be seen, reached and read. Take a picture and look at it.
 
-What you do instead: drive the running app through the Browser pane. That covers
-most of those 80 capabilities for real, against real rendered output, which is
-often better evidence than a jsdom assertion anyway. See `references/frontend.md`.
-
-If a change genuinely needs regression protection that only a unit runner can
-give, propose adding Vitest and let the user decide — don't add it silently.
-
-**Running the app** (`preview_start`, never Bash — a dev server under Bash will hang):
+**Running the app** (`preview_start` with these names from `.claude/launch.json`, or the command in the background):
 
 | Name | Port | Use |
 |---|---|---|
-| `primnox-v2-frontend` | 5273 | The V2 UI |
+| `primnox-v2-frontend` | 5273 | The interface |
 | `primnox-v2-backend` | 4109 | Real backend |
 | `primnox-v2-backend-echo` | 4109 | **Deterministic model output** — use this whenever the assertion is about the app, not the model |
+| `primnox-web` | 5273 | Primnox Web with a stand-in for its server: any email signs in |
 
 The echo backend is the highest-leverage tool here. Any UI or flow test against a
 live model is testing the model's mood as much as your code; against echo it tests
-your code.
+your code. Set `PRIMNOX2_HOME` to an empty folder, or it opens the owner's own data.
+
+**Whole jobs, and speed:** `python -m scripts.harness` drives a running app and grades it from ground truth,
+`python -m scripts.engine_bench` measures the engine with a stand-in model (free). `python -m scripts.agent_bench` uses a
+paid model: only with the owner's yes.
 
 ## Routing: what changed → what to check
 
@@ -99,15 +104,16 @@ Match on the paths in the diff. When several rows match, the union applies.
 
 | Changed path | Domains to consider |
 |---|---|
-| `frontend/src/components/**` | UI (1), Visual (2), Frontend Logic (3), Accessibility (11) |
+| `frontend/src/app/**`, `packages/ui/src/**` | UI (1), Visual (2), Frontend Logic (3), Accessibility (11) |
 | `frontend/src/lib/**`, hooks, state | Frontend Logic (3), Reliability (6) |
+| `frontend/src/web/**`, `web/**` | Security (7), Privacy (16), Data Integrity (15), Frontend Logic (3) |
 | `backend/primnox2/app.py`, routes | Backend/API (4), Security (7), Observability (13) |
 | `kernel/scheduler.py`, `kernel/events.py` | Backend (4), Performance (5), Reliability (6), Observability (13) |
 | `storage/db.py`, `storage/vault.py` | Data Integrity (15), Security (7), Reliability (6), Privacy (16) |
 | `models/gateway.py` | AI Systems (8), Performance (5), Backend (4) |
-| `privacy/**` | Privacy (16), Security (7), AI Systems (8) |
+| `privacy/**`, `memory/**` | Privacy (16), Security (7), AI Systems (8) |
 | `settings/service.py` | Backend (4), UI settings persistence (1), Data Integrity (15) |
-| `src-tauri/**`, `.github/workflows/**` | Installer (12), CI/CD (14), Security (7) |
+| `src-tauri/**`, `scripts/release*`, `*.spec` | Installer (12), CI/CD (14), Security (7) |
 | Dependency or lockfile changes | Security (7), CI/CD (14), Performance (5) |
 
 Two selection rules worth internalizing:

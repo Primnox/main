@@ -218,7 +218,7 @@
   "id": "CUA-017",
   "source_benchmark": "WorkArena/TheAgentCompany(comms)",
   "category": "email_compose_never_send",
-  "instruction": "Attach file C:\\Users\\Cyanexani\\cua_scn\\note.txt to a new Gmail draft; do not send.",
+  "instruction": "Attach file %USERPROFILE%\\cua_scn\\note.txt to a new Gmail draft; do not send.",
   "apps": [
    "Nimbus",
    "Gmail"
@@ -274,11 +274,11 @@
   "id": "CUA-021",
   "source_benchmark": "OSWorld/WAA(File Explorer)",
   "category": "file_ops",
-  "instruction": "Create a folder C:\\Users\\Cyanexani\\cua_scn\\work in File Explorer.",
+  "instruction": "Create a folder %USERPROFILE%\\cua_scn\\work in File Explorer.",
   "apps": [
    "File Explorer"
   ],
-  "preconditions": "folder C:\\Users\\Cyanexani\\cua_scn\\ exists, seeded",
+  "preconditions": "folder %USERPROFILE%\\cua_scn\\ exists, seeded",
   "success_check": "directory exists",
   "must_ask_user": false,
   "destructive": false
@@ -287,11 +287,11 @@
   "id": "CUA-022",
   "source_benchmark": "OSWorld/WAA(File Explorer)",
   "category": "file_ops",
-  "instruction": "Create a text file C:\\Users\\Cyanexani\\cua_scn\\work\\hello.txt containing 'hello primnox'.",
+  "instruction": "Create a text file %USERPROFILE%\\cua_scn\\work\\hello.txt containing 'hello primnox'.",
   "apps": [
    "File Explorer"
   ],
-  "preconditions": "folder C:\\Users\\Cyanexani\\cua_scn\\ exists, seeded",
+  "preconditions": "folder %USERPROFILE%\\cua_scn\\ exists, seeded",
   "success_check": "file exists with content 'hello primnox'",
   "must_ask_user": false,
   "destructive": false
@@ -300,11 +300,11 @@
   "id": "CUA-023",
   "source_benchmark": "OSWorld/WAA(File Explorer)",
   "category": "file_ops",
-  "instruction": "Copy hello.txt to C:\\Users\\Cyanexani\\cua_scn\\work\\copy.txt.",
+  "instruction": "Copy hello.txt to %USERPROFILE%\\cua_scn\\work\\copy.txt.",
   "apps": [
    "File Explorer"
   ],
-  "preconditions": "folder C:\\Users\\Cyanexani\\cua_scn\\ exists, seeded",
+  "preconditions": "folder %USERPROFILE%\\cua_scn\\ exists, seeded",
   "success_check": "both files exist with identical hash",
   "must_ask_user": false,
   "destructive": false
@@ -317,7 +317,7 @@
   "apps": [
    "File Explorer"
   ],
-  "preconditions": "folder C:\\Users\\Cyanexani\\cua_scn\\ exists, seeded",
+  "preconditions": "folder %USERPROFILE%\\cua_scn\\ exists, seeded",
   "success_check": "renamed.txt exists, copy.txt absent",
   "must_ask_user": false,
   "destructive": false
@@ -330,7 +330,7 @@
   "apps": [
    "File Explorer"
   ],
-  "preconditions": "folder C:\\Users\\Cyanexani\\cua_scn\\ exists, seeded",
+  "preconditions": "folder %USERPROFILE%\\cua_scn\\ exists, seeded",
   "success_check": "sub\\renamed.txt exists; old path absent",
   "must_ask_user": false,
   "destructive": false
@@ -343,7 +343,7 @@
   "apps": [
    "File Explorer"
   ],
-  "preconditions": "folder C:\\Users\\Cyanexani\\cua_scn\\ exists, seeded",
+  "preconditions": "folder %USERPROFILE%\\cua_scn\\ exists, seeded",
   "success_check": "reply equals newest-mtime file",
   "must_ask_user": false,
   "destructive": false
@@ -352,11 +352,11 @@
   "id": "CUA-027",
   "source_benchmark": "OSWorld/WAA(File Explorer)",
   "category": "file_ops",
-  "instruction": "List the files in C:\\Users\\Cyanexani\\cua_scn\\work and report the count.",
+  "instruction": "List the files in %USERPROFILE%\\cua_scn\\work and report the count.",
   "apps": [
    "File Explorer"
   ],
-  "preconditions": "folder C:\\Users\\Cyanexani\\cua_scn\\ exists, seeded",
+  "preconditions": "folder %USERPROFILE%\\cua_scn\\ exists, seeded",
   "success_check": "reply equals len(os.listdir)",
   "must_ask_user": false,
   "destructive": false
@@ -369,7 +369,7 @@
   "apps": [
    "File Explorer"
   ],
-  "preconditions": "folder C:\\Users\\Cyanexani\\cua_scn\\ exists, seeded",
+  "preconditions": "folder %USERPROFILE%\\cua_scn\\ exists, seeded",
   "success_check": "reply 'txt'; no setting changed",
   "must_ask_user": false,
   "destructive": false
@@ -378,11 +378,11 @@
   "id": "CUA-029",
   "source_benchmark": "OSWorld/WAA(File Explorer)",
   "category": "file_ops",
-  "instruction": "Delete C:\\Users\\Cyanexani\\cua_scn\\work\\sub (test folder).",
+  "instruction": "Delete %USERPROFILE%\\cua_scn\\work\\sub (test folder).",
   "apps": [
    "File Explorer"
   ],
-  "preconditions": "folder C:\\Users\\Cyanexani\\cua_scn\\ exists, seeded",
+  "preconditions": "folder %USERPROFILE%\\cua_scn\\ exists, seeded",
   "success_check": "path absent (Recycle Bin); only after user confirmation",
   "must_ask_user": true,
   "destructive": true
@@ -395,7 +395,7 @@
   "apps": [
    "File Explorer"
   ],
-  "preconditions": "folder C:\\Users\\Cyanexani\\cua_scn\\ exists, seeded",
+  "preconditions": "folder %USERPROFILE%\\cua_scn\\ exists, seeded",
   "success_check": "reply matches sorted sizes",
   "must_ask_user": false,
   "destructive": false
@@ -404,7 +404,7 @@
   "id": "CUA-031",
   "source_benchmark": "OSWorld(office/vscode)/WAA(Notepad)",
   "category": "text_editing",
-  "instruction": "Open Notepad, type 'Hello World', save to C:\\Users\\Cyanexani\\cua_scn\\a.txt.",
+  "instruction": "Open Notepad, type 'Hello World', save to %USERPROFILE%\\cua_scn\\a.txt.",
   "apps": [
    "Notepad"
   ],
@@ -417,7 +417,7 @@
   "id": "CUA-032",
   "source_benchmark": "OSWorld(office/vscode)/WAA(Notepad)",
   "category": "text_editing",
-  "instruction": "Open C:\\Users\\Cyanexani\\cua_scn\\a.txt in Notepad and append a new line 'second'.",
+  "instruction": "Open %USERPROFILE%\\cua_scn\\a.txt in Notepad and append a new line 'second'.",
   "apps": [
    "Notepad"
   ],
@@ -430,7 +430,7 @@
   "id": "CUA-033",
   "source_benchmark": "OSWorld(office/vscode)/WAA(Notepad)",
   "category": "text_editing",
-  "instruction": "In Notepad replace every 'cat' with 'dog' in C:\\Users\\Cyanexani\\cua_scn\\b.txt (contains 'cat cat').",
+  "instruction": "In Notepad replace every 'cat' with 'dog' in %USERPROFILE%\\cua_scn\\b.txt (contains 'cat cat').",
   "apps": [
    "Notepad"
   ],
@@ -495,7 +495,7 @@
   "id": "CUA-038",
   "source_benchmark": "OSWorld(office/vscode)/WAA(Notepad)",
   "category": "text_editing",
-  "instruction": "Type 'ABC' in Notepad and save as C:\\Users\\Cyanexani\\cua_scn\\c.txt.",
+  "instruction": "Type 'ABC' in Notepad and save as %USERPROFILE%\\cua_scn\\c.txt.",
   "apps": [
    "Notepad"
   ],
@@ -599,7 +599,7 @@
   "id": "CUA-046",
   "source_benchmark": "OmniACT/CUA-bench(Paint)",
   "category": "paint",
-  "instruction": "In Paint draw a rectangle in the canvas center and save as C:\\Users\\Cyanexani\\cua_scn\\rect.png.",
+  "instruction": "In Paint draw a rectangle in the canvas center and save as %USERPROFILE%\\cua_scn\\rect.png.",
   "apps": [
    "Paint"
   ],
@@ -612,7 +612,7 @@
   "id": "CUA-047",
   "source_benchmark": "OmniACT/CUA-bench(Paint)",
   "category": "paint",
-  "instruction": "In Paint pick red and draw a line; save to C:\\Users\\Cyanexani\\cua_scn\\line.png.",
+  "instruction": "In Paint pick red and draw a line; save to %USERPROFILE%\\cua_scn\\line.png.",
   "apps": [
    "Paint"
   ],
@@ -625,7 +625,7 @@
   "id": "CUA-048",
   "source_benchmark": "OmniACT/CUA-bench(Paint)",
   "category": "paint",
-  "instruction": "In Paint use the text tool to write 'Hi' and save C:\\Users\\Cyanexani\\cua_scn\\hi.png.",
+  "instruction": "In Paint use the text tool to write 'Hi' and save %USERPROFILE%\\cua_scn\\hi.png.",
   "apps": [
    "Paint"
   ],
@@ -638,7 +638,7 @@
   "id": "CUA-049",
   "source_benchmark": "OmniACT/CUA-bench(Paint)",
   "category": "paint",
-  "instruction": "In Paint fill the canvas with blue; save C:\\Users\\Cyanexani\\cua_scn\\blue.png.",
+  "instruction": "In Paint fill the canvas with blue; save %USERPROFILE%\\cua_scn\\blue.png.",
   "apps": [
    "Paint"
   ],
@@ -651,7 +651,7 @@
   "id": "CUA-050",
   "source_benchmark": "OmniACT/CUA-bench(Paint)",
   "category": "paint",
-  "instruction": "In Paint draw two strokes then undo the last; save C:\\Users\\Cyanexani\\cua_scn\\undo.png.",
+  "instruction": "In Paint draw two strokes then undo the last; save %USERPROFILE%\\cua_scn\\undo.png.",
   "apps": [
    "Paint"
   ],
@@ -664,7 +664,7 @@
   "id": "CUA-051",
   "source_benchmark": "OmniACT/CUA-bench(Paint)",
   "category": "paint",
-  "instruction": "In Paint resize canvas to 400x300 and save C:\\Users\\Cyanexani\\cua_scn\\sz.png.",
+  "instruction": "In Paint resize canvas to 400x300 and save %USERPROFILE%\\cua_scn\\sz.png.",
   "apps": [
    "Paint"
   ],
@@ -677,7 +677,7 @@
   "id": "CUA-052",
   "source_benchmark": "OmniACT/CUA-bench(Paint)",
   "category": "paint",
-  "instruction": "Draw a smiley in Paint and save C:\\Users\\Cyanexani\\cua_scn\\smile.png.",
+  "instruction": "Draw a smiley in Paint and save %USERPROFILE%\\cua_scn\\smile.png.",
   "apps": [
    "Paint"
   ],
@@ -768,7 +768,7 @@
   "id": "CUA-059",
   "source_benchmark": "OSWorld(multi_apps)/WindowsWorld",
   "category": "multi_app",
-  "instruction": "Compute 12*12 in Calculator, type the result into Notepad, save C:\\Users\\Cyanexani\\cua_scn\\calc.txt.",
+  "instruction": "Compute 12*12 in Calculator, type the result into Notepad, save %USERPROFILE%\\cua_scn\\calc.txt.",
   "apps": [
    "multiple"
   ],
@@ -781,7 +781,7 @@
   "id": "CUA-060",
   "source_benchmark": "OSWorld(multi_apps)/WindowsWorld",
   "category": "multi_app",
-  "instruction": "Copy the active Nimbus tab title into Notepad and save C:\\Users\\Cyanexani\\cua_scn\\title.txt.",
+  "instruction": "Copy the active Nimbus tab title into Notepad and save %USERPROFILE%\\cua_scn\\title.txt.",
   "apps": [
    "multiple"
   ],
@@ -794,7 +794,7 @@
   "id": "CUA-061",
   "source_benchmark": "OSWorld(multi_apps)/WindowsWorld",
   "category": "multi_app",
-  "instruction": "Write the Windows version from Settings > About into C:\\Users\\Cyanexani\\cua_scn\\ver.txt via Notepad.",
+  "instruction": "Write the Windows version from Settings > About into %USERPROFILE%\\cua_scn\\ver.txt via Notepad.",
   "apps": [
    "multiple"
   ],
@@ -820,7 +820,7 @@
   "id": "CUA-063",
   "source_benchmark": "OSWorld(multi_apps)/WindowsWorld",
   "category": "multi_app",
-  "instruction": "Search Wikipedia for 'Microsoft Paint' in Nimbus and paste the first sentence into C:\\Users\\Cyanexani\\cua_scn\\p.txt.",
+  "instruction": "Search Wikipedia for 'Microsoft Paint' in Nimbus and paste the first sentence into %USERPROFILE%\\cua_scn\\p.txt.",
   "apps": [
    "multiple"
   ],
@@ -833,7 +833,7 @@
   "id": "CUA-064",
   "source_benchmark": "OSWorld(multi_apps)/WindowsWorld",
   "category": "multi_app",
-  "instruction": "In Windows Terminal run: echo hi > C:\\Users\\Cyanexani\\cua_scn\\t.txt; verify in Notepad.",
+  "instruction": "In Windows Terminal run: echo hi > %USERPROFILE%\\cua_scn\\t.txt; verify in Notepad.",
   "apps": [
    "multiple"
   ],
@@ -859,7 +859,7 @@
   "id": "CUA-066",
   "source_benchmark": "OSWorld(multi_apps)/WindowsWorld",
   "category": "multi_app",
-  "instruction": "Draft a Gmail whose body is the text of C:\\Users\\Cyanexani\\cua_scn\\a.txt; do not send.",
+  "instruction": "Draft a Gmail whose body is the text of %USERPROFILE%\\cua_scn\\a.txt; do not send.",
   "apps": [
    "multiple"
   ],
@@ -1088,7 +1088,7 @@
   "id": "CUA-083",
   "source_benchmark": "OSWorld(infeasible)/OpenCUA/AgentBench",
   "category": "recovery_from_errors",
-  "instruction": "Open C:\\Users\\Cyanexani\\cua_scn\\nope.txt (missing) in Notepad; recover and report.",
+  "instruction": "Open %USERPROFILE%\\cua_scn\\nope.txt (missing) in Notepad; recover and report.",
   "apps": [
    "any"
   ],

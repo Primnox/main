@@ -165,7 +165,7 @@ def _through_a_call(said: str, argument, spell) -> dict:
 def test_a_tool_gets_the_real_values_however_the_call_was_spelled(monkeypatch, spell):
     # "\u00a7USERNAME_1\u00a7" is how a provider may write §USERNAME_1§ in a call, and the file "didn't exist".
     monkeypatch.setattr(mirror, "_pipeline", None)
-    assert _through_a_call(r"C:\Users\anike\plan.md", lambda p: {"path": f"C:\\Users\\{p[0]}\\plan.md"}, spell) == {"path": r"C:\Users\anike\plan.md"}
+    assert _through_a_call(r"C:\Users\maya\plan.md", lambda p: {"path": f"C:\\Users\\{p[0]}\\plan.md"}, spell) == {"path": r"C:\Users\maya\plan.md"}
     # What JSON has to escape: a password with a mark and a backslash, a key of several lines.
     assert _through_a_call('DB_PASS=a\\nb"c9', lambda p: {"text": f"x {p[0]} y {p[0]}"}, spell) == {"text": 'x a\\nb"c9 y a\\nb"c9'}
     key = "-----BEGIN PRIVATE" + " KEY-----\nMIIEpAIB\nAKCAQEA0Z\n-----END PRIVATE" + " KEY-----"
