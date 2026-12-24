@@ -1,7 +1,7 @@
 """Somebody else is typing: "hi, this is priya, his sister, using his laptop".
 
-Whatever is typed was always taken for the owner's words. So what a sister wrote was learned as his ("Exam on Monday"), a wish of hers held in all his chats, and his break-up stood in the prompt that answered her (2026-12-24).
-From the message in which they say so until the owner is back ("it's me again"), an hour has gone by, or another chat is
+Whatever is typed was always taken for the owner's words. So what a sister wrote was learned as his ("Exam on Monday"), a
+wish of hers held in all his chats, and his break-up stood in the prompt that answered her (2026-12-24). From the message in which they say so until the owner is back ("it's me again"), an hour has gone by, or another chat is
 opened: nothing is learned from what is typed, and nothing that is remembered about the owner is in the prompt or to be
 looked up.
 

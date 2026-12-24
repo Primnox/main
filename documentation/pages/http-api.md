@@ -4,7 +4,7 @@ lead: Every route the local engine answers.
 ---
 <!-- Written by documentation/reference.py from the code. Change the code, not this page. -->
 
-The backend answers on `http://127.0.0.1:4109` and nowhere else. These are its 322 routes, read from the source.
+The backend answers on `http://127.0.0.1:4109` and nowhere else. These are its 325 routes, read from the source.
 
 :::warning
 This is how the app talks to its own engine, not a public API: routes change between versions without notice. The installed app's engine answers only a request that carries the key the app made when it started, in `X-Primnox-Key`; `/health` is open to all. One you started with `python run.py` has no key, and then a request that changes something must come from an origin Primnox knows, or with none at all.
@@ -337,6 +337,9 @@ Errors come back as `{"detail": "a sentence for a person"}`. Replies stream over
 | `DELETE` `/memories` | Delete all memories. |
 | `GET` `/memories` | List memories. |
 | `POST` `/memories` | Create memory. |
+| `DELETE` `/memories/forgotten` | Erase all that was forgotten, now. |
+| `GET` `/memories/forgotten` | What was forgotten in the last month and can still be put back, with the day it is erased. |
+| `DELETE` `/memories/forgotten/{memory_id}` | Erase one of them now. |
 | `GET` `/memories/lately` | What is going on in the person's life lately, as noted from their chats, newest first. |
 | `DELETE` `/memories/lately/{line_id}` | Forget lately. |
 | `GET` `/memories/likes` | How the person likes to be answered: each choice, what was learned and why. |
