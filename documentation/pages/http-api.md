@@ -4,7 +4,7 @@ lead: Every route the local engine answers.
 ---
 <!-- Written by documentation/reference.py from the code. Change the code, not this page. -->
 
-The backend answers on `http://127.0.0.1:4109` and nowhere else. These are its 320 routes, read from the source.
+The backend answers on `http://127.0.0.1:4109` and nowhere else. These are its 322 routes, read from the source.
 
 :::warning
 This is how the app talks to its own engine, not a public API: routes change between versions without notice. The installed app's engine answers only a request that carries the key the app made when it started, in `X-Primnox-Key`; `/health` is open to all. One you started with `python run.py` has no key, and then a request that changes something must come from an origin Primnox knows, or with none at all.
@@ -344,6 +344,8 @@ Errors come back as `{"detail": "a sentence for a person"}`. Replies stream over
 | `PUT` `/memories/likes/{trait}` | Choose it by hand: a "side" from the list, or null for no wish either way. |
 | `GET` `/memories/organised` | What the memory organiser changed lately, in words, newest first, each with whether it can still be undone. |
 | `POST` `/memories/organised/{action_id}/undo` | Undo organised. |
+| `GET` `/memories/quiet` | What the person asked never to be reminded of ("never mention my dad again"), one line each. |
+| `DELETE` `/memories/quiet/{wish_id}` | It may be spoken of again, as after "you can talk about my dad again". |
 | `GET` `/memories/recheck` | Which standing memories today's conflict rules would retire. |
 | `POST` `/memories/recheck` | Apply memory recheck. |
 | `DELETE` `/memories/{memory_id}` | Delete memory. |
