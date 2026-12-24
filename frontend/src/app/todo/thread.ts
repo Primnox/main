@@ -27,6 +27,8 @@ export const LAST = FILL + 820 + SETTLE;
 const ease = (t: number) => t * t * (3 - 2 * t);
 const part = (t: number) => Math.max(0, Math.min(1, t));
 
+/** How far the pool climbs the thread, in pixels. */
+const CLIMBS = 24;
 /** How far from a bead's middle the thread is as thin as it gets, in radii. */
 const FLARE = 1.75;
 /** Where the thread is at a height: a little to one side and back between two beads, and straight for as long as it is
@@ -59,7 +61,10 @@ export type Look = { colour: string; /** Poured shades its own beads; Liquid is 
 export function drawThread(pen: CanvasRenderingContext2D, at: { x: number; top: number; h: number; hung: readonly Hung[]; end: number; pool: number | null; runs: readonly Run[]; now: number; still: boolean }, look: Look) {
   const { x, top, h, hung, end, pool, runs, now, still } = at;
   const seen = (y: number, by = 60) => y > top - by && y < top + h + by;
-  const knots = [...hung.map((b) => ({ y: b.y, id: b.id, r: b.r })), { y: end, id: 0, r: 0 }];
+  // Straight again where the pool climbs to meet it, or it came in beside the tip. With the pool over a long list, not yet.
+  const meets = pool === null ? end : Math.min(end, pool - CLIMBS);
+  const foot = meets > (hung[hung.length - 1]?.y ?? 0) ? meets : end;
+  const knots = [...hung.map((b) => ({ y: b.y, id: b.id, r: b.r })), { y: foot, id: 0, r: 0 }];
   const first = knots[0].y;
   const wide = 7;
   const [y0, y1] = [Math.max(first, top - 20), Math.min(end, top + h + 20)];
@@ -172,7 +177,7 @@ export function drawPool(pen: CanvasRenderingContext2D, at: { w: number; h: numb
     const far = Math.abs(px - x);
     let y = level + Math.sin(px / 61 + 0.8) * 2.6 + Math.sin(px / 27 + 2.1) * 1.1;
     // Where the thread comes in, the pool climbs it a little.
-    if (thread) y -= 24 * Math.exp(-Math.max(0, far - 3) / 9);
+    if (thread) y -= CLIMBS * Math.exp(-Math.max(0, far - 3) / 9);
     for (const s of stir) {
       const reached = s * 430;
       if (far < reached) y += 9 * Math.exp(-s * 3.4 - far / 260) * Math.sin(s * 17 - far / 17);
