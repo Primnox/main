@@ -1,6 +1,7 @@
 /* Cards the model designs in a reply. It decides when an answer is better as something to glance at
  * or press, and writes it as a ```cards fence of JSON; this reads what it wrote. Data only: there is
  * no HTML, link or script in a card, and a button sends exactly the words on it. */
+import { hex, NIGHT, palette, type Palette } from './cardColours';
 import { COLOURS } from './desk/colours';
 import { MOTIF_NAMES, type MotifName } from './desk/Motif';
 import { SCENE_NAMES, type SceneName } from './desk/Scene';
@@ -12,9 +13,8 @@ export type Theme = (typeof THEMES)[number] | 'plain';
 export type Card = {
   title: string;
   theme: Theme;
-  colour: string;
-  /** Light words on a dark tile, and not ink on a light one. */
-  dark: boolean;
+  /** Any the model likes, made readable (cardColours.ts). */
+  colours: Palette;
   drawing: SceneName | MotifName | 'lines' | null;
   big: string;
   text: string;
@@ -25,17 +25,8 @@ export type Card = {
 };
 
 export const MAX_CARDS = 8;
-/** The desk's five, and four that are only a card's: a tile's colour is kept by its place in COLOURS. Each is at least
- *  6:1 under its ink (tests/reply-cards.test.tsx). */
-export const NIGHT = '#262633';
-export const PAPER = '#F6F3EA';
-const [TEAL, LAVENDER, BONE, AMBER, CLAY] = COLOURS;
-const ROSE = '#EDA6BC', SKY = '#8CC0EC', MOSS = '#ABC56E';
-export const CARD_COLOURS: Record<string, string> = { teal: TEAL, lavender: LAVENDER, bone: BONE, amber: AMBER, clay: CLAY, rose: ROSE, sky: SKY, moss: MOSS, ink: NIGHT };
-const HUES: Record<string, string> = {
-  ...CARD_COLOURS, turquoise: TEAL, purple: LAVENDER, violet: LAVENDER, white: BONE, grey: BONE, gray: BONE, cream: BONE, yellow: AMBER, orange: AMBER, gold: AMBER, red: CLAY, coral: CLAY,
-  pink: ROSE, blue: SKY, green: MOSS, olive: MOSS, black: NIGHT, dark: NIGHT, night: NIGHT,
-};
+const [, , BONE, AMBER] = COLOURS;
+const SKY = '#8CC0EC';
 /* What a theme wears when the model names no colour, and whether it wants a drawing nobody asked for. */
 const WEARS: Partial<Record<Theme, string>> = { receipt: BONE, note: AMBER, page: BONE, score: NIGHT, postcard: SKY };
 const BARE: readonly Theme[] = ['receipt', 'note', 'page', 'score'];
@@ -73,12 +64,18 @@ function card(raw: unknown, at: number): Card | null {
   const drawing = say(c.drawing, 20).toLowerCase();
   const wanted = say(c.theme, 20).toLowerCase() as Theme;
   const theme: Theme = !(THEMES as readonly string[]).includes(wanted) || (wanted === 'score' && !isScore(rows)) ? 'plain' : wanted;
-  const colour = HUES[say(c.colour ?? c.color, 20).toLowerCase()] ?? WEARS[wanted] ?? COLOURS[at % COLOURS.length];
+  // "colour", "ink" and "accent"; or all three together, as a list or by name.
+  const set = Array.isArray(c.colours ?? c.palette) ? ((c.colours ?? c.palette) as unknown[]) : [];
+  const by = obj(c.colours ?? c.palette) ?? {};
+  const colours = palette(
+    hex(c.colour ?? c.color ?? c.background ?? by.card ?? by.colour ?? by.background ?? set[0]) ?? WEARS[wanted] ?? COLOURS[at % COLOURS.length],
+    hex(c.ink ?? by.ink ?? by.text ?? set[1]),
+    hex(c.accent ?? by.accent ?? set[2]),
+  );
   const made: Card = {
     title: say(c.title, 90),
     theme,
-    colour,
-    dark: colour === NIGHT,
+    colours,
     drawing: drawing === 'none' ? null : ([...SCENE_NAMES, ...MOTIF_NAMES] as string[]).includes(drawing) ? (drawing as SceneName | MotifName) : BARE.includes(theme) && drawing !== 'lines' ? null : 'lines',
     big: say(c.big, 28),
     text: say(c.text, 400),
@@ -154,7 +151,7 @@ function loose(source: string): unknown {
   }
 }
 
-const FIELDS = new Set(['theme', 'title', 'big', 'text', 'rows', 'list', 'bars', 'buttons', 'colour', 'color', 'drawing']);
+const FIELDS = new Set(['theme', 'title', 'big', 'text', 'rows', 'list', 'bars', 'buttons', 'colour', 'color', 'ink', 'accent', 'background', 'colours', 'palette', 'drawing']);
 /** Whether a ```json block is really a card: some models write the right thing under the usual name. */
 export function isCardJson(source: string): boolean {
   if (!/"(?:cards|drawing|colou?r|buttons|big)"\s*:/.test(source)) return false;

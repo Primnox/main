@@ -410,7 +410,8 @@ main h1:is(.fui-Title1, .fui-Title2, .fui-Title3) { font-size: 40px; line-height
 .pnx-card p { margin: 0; }
 .pnx-card-words { position: relative; z-index: 1; flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
 .pnx-card[data-art][data-alone] .pnx-card-words { max-width: 64%; }
-.pnx-card-art { position: absolute; z-index: 0; right: 0; bottom: 0; width: 46%; height: 62%; }
+.pnx-card[data-edge] { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--pnx-ink) 16%, transparent); }
+.pnx-card-art { position: absolute; z-index: 0; color: var(--pnx-accent); right: 0; bottom: 0; width: 46%; height: 62%; }
 .pnx-card[data-alone] .pnx-card-art { width: 36%; height: 100%; }
 .pnx-card:not([data-alone])[data-art] { min-height: 230px; }
 .pnx-card-title { font-size: 26px; line-height: 1.1; font-weight: 700; letter-spacing: -0.042em; text-wrap: balance; }
@@ -425,17 +426,17 @@ main h1:is(.fui-Title1, .fui-Title2, .fui-Title3) { font-size: 40px; line-height
 .pnx-card-rows dd { margin: 0; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
 .pnx-card-list, .pnx-card-bars { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 8px; font-size: 16px; line-height: 1.4; font-weight: 500; }
 .pnx-card-list li { position: relative; padding-left: 26px; }
-.pnx-card-list li::before { content: ''; position: absolute; left: 2px; top: 0.42em; width: 10px; height: 10px; border-radius: 50%; background: var(--pnx-ink); }
-.pnx-card-list li[data-done='false']::before { background: none; box-shadow: inset 0 0 0 3px var(--pnx-ink); }
+.pnx-card-list li::before { content: ''; position: absolute; left: 2px; top: 0.42em; width: 10px; height: 10px; border-radius: 50%; background: var(--pnx-accent); }
+.pnx-card-list li[data-done='false']::before { background: none; box-shadow: inset 0 0 0 3px var(--pnx-accent); }
 .pnx-card-list li[data-done='true'] { text-decoration: line-through; opacity: 0.72; }
 .pnx-card-bars li { display: grid; grid-template-columns: minmax(70px, auto) 1fr auto; align-items: center; gap: 12px; }
 .pnx-card-bars li > i { height: 18px; border-radius: 9px; background: color-mix(in srgb, var(--pnx-ink) 12%, transparent); overflow: hidden; }
-.pnx-card-bars li > i > i { display: block; height: 100%; border-radius: 9px; background: var(--pnx-ink); transform-origin: 0 50%; animation: pnx-bar-in 800ms 200ms var(--pnx-ease-out) both; }
+.pnx-card-bars li > i > i { display: block; height: 100%; border-radius: 9px; background: var(--pnx-accent); transform-origin: 0 50%; animation: pnx-bar-in 800ms 200ms var(--pnx-ease-out) both; }
 @keyframes pnx-bar-in { from { transform: scaleX(0); } }
 .pnx-card-bars b { font-variant-numeric: tabular-nums; }
 .pnx-card-do { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 10px; }
-.pnx-card-do button { border: 0; border-radius: 99px; min-height: 38px; padding: 8px 16px; font: inherit; font-size: 15px; font-weight: 600; text-align: left; cursor: pointer; background: var(--pnx-ink); color: var(--pnx-on-ink, #fff); transition: background-color 160ms, transform 300ms var(--pnx-ease-spring); }
-.pnx-card-do button:hover:not(:disabled) { background: color-mix(in srgb, var(--pnx-ink) 86%, var(--pnx-card)); }
+.pnx-card-do button { border: 0; border-radius: 99px; min-height: 38px; padding: 8px 16px; font: inherit; font-size: 15px; font-weight: 600; text-align: left; cursor: pointer; background: var(--pnx-accent); color: var(--pnx-on-accent); transition: background-color 160ms, transform 300ms var(--pnx-ease-spring); }
+.pnx-card-do button:hover:not(:disabled) { background: color-mix(in srgb, var(--pnx-accent) 88%, var(--pnx-card)); }
 .pnx-card-do button:active { transform: scale(0.96); }
 .pnx-card-do button:focus-visible { outline: 3px solid var(--pnx-ink); outline-offset: 2px; }
 .pnx-card-do button:disabled:not([data-sent]) { background: color-mix(in srgb, var(--pnx-ink) 14%, transparent); color: var(--pnx-ink); cursor: default; }
@@ -565,7 +566,7 @@ main h1:is(.fui-Title1, .fui-Title2, .fui-Title3) { font-size: 40px; line-height
   .pnx-card[data-theme='ticket'][data-alone] { --stub: 68%; min-height: 190px; -webkit-mask: radial-gradient(circle var(--hole) at var(--stub) 0, #0000 96%, #000) 0 0 / 100% 51% no-repeat, radial-gradient(circle var(--hole) at var(--stub) 100%, #0000 96%, #000) 0 100% / 100% 51% no-repeat; mask: radial-gradient(circle var(--hole) at var(--stub) 0, #0000 96%, #000) 0 0 / 100% 51% no-repeat, radial-gradient(circle var(--hole) at var(--stub) 100%, #0000 96%, #000) 0 100% / 100% 51% no-repeat; }
   .pnx-card[data-theme='ticket'][data-alone]::after { content: ''; position: absolute; left: var(--stub); top: 22px; bottom: 22px; border-left: 3px dashed color-mix(in srgb, var(--pnx-ink) 38%, transparent); translate: -50% 0; }
   /* No picture asked for: a stub still has its bars. */
-  .pnx-card[data-theme='ticket'][data-alone]:not([data-art])::before { content: ''; position: absolute; right: 7%; top: 50%; width: 19%; height: 46%; translate: 0 -50%; background: linear-gradient(90deg, var(--pnx-ink) 0 6%, transparent 0 11%, var(--pnx-ink) 0 14%, transparent 0 22%, var(--pnx-ink) 0 31%, transparent 0 35%, var(--pnx-ink) 0 38%, transparent 0 47%, var(--pnx-ink) 0 53%, transparent 0 57%, var(--pnx-ink) 0 60%, transparent 0 66%, var(--pnx-ink) 0 75%, transparent 0 81%, var(--pnx-ink) 0 84%, transparent 0 93%, var(--pnx-ink) 0); }
+  .pnx-card[data-theme='ticket'][data-alone]:not([data-art])::before { content: ''; position: absolute; right: 7%; top: 50%; width: 19%; height: 46%; translate: 0 -50%; background: linear-gradient(90deg, var(--pnx-accent) 0 6%, transparent 0 11%, var(--pnx-accent) 0 14%, transparent 0 22%, var(--pnx-accent) 0 31%, transparent 0 35%, var(--pnx-accent) 0 38%, transparent 0 47%, var(--pnx-accent) 0 53%, transparent 0 57%, var(--pnx-accent) 0 60%, transparent 0 66%, var(--pnx-accent) 0 75%, transparent 0 81%, var(--pnx-accent) 0 84%, transparent 0 93%, var(--pnx-accent) 0); }
   .pnx-card[data-theme='ticket'][data-alone] .pnx-card-words { max-width: calc(66% - 20px); }
   .pnx-card[data-theme='ticket'][data-alone] .pnx-card-art { width: 27%; height: 74%; right: 2.5%; bottom: 13%; }
 }
@@ -579,7 +580,7 @@ main h1:is(.fui-Title1, .fui-Title2, .fui-Title3) { font-size: 40px; line-height
 .pnx-card[data-theme='receipt'] .pnx-card-rows:not([data-long]) :is(dt, dd) { background: var(--pnx-card); }
 .pnx-card[data-theme='receipt'] .pnx-card-rows:not([data-long]) dt { padding-right: 8px; }
 .pnx-card[data-theme='receipt'] .pnx-card-rows:not([data-long]) dd { padding-left: 8px; }
-.pnx-card[data-theme='receipt'] .pnx-card-big { order: 1; padding-top: 12px; border-top: 4px solid var(--pnx-ink); text-align: right; font-size: clamp(34px, 9cqi, 46px); }
+.pnx-card[data-theme='receipt'] .pnx-card-big { order: 1; padding-top: 12px; border-top: 4px solid var(--pnx-accent); text-align: right; font-size: clamp(34px, 9cqi, 46px); }
 .pnx-card[data-theme='receipt'] .pnx-card-do { order: 2; margin-top: 0; }
 .pnx-card[data-theme='receipt'] .pnx-card-art { display: none; }
 
@@ -593,9 +594,9 @@ main h1:is(.fui-Title1, .fui-Title2, .fui-Title3) { font-size: 40px; line-height
 .pnx-card[data-theme='note'] .pnx-card-text { font-size: 21px; line-height: 35px; font-weight: 400; }
 .pnx-card[data-theme='note'] .pnx-card-list { margin: 0; gap: 0; font-size: 22px; line-height: 35px; font-weight: 400; }
 .pnx-card[data-theme='note'] .pnx-card-list li { padding-left: 34px; }
-.pnx-card[data-theme='note'] .pnx-card-list li::before { left: 0; top: 7px; width: 20px; height: 20px; border-radius: 5px; background: none; box-shadow: inset 0 0 0 2.5px var(--pnx-ink); }
-.pnx-card[data-theme='note'] .pnx-card-list li:not([data-done])::before { left: 6px; top: 13px; width: 9px; height: 9px; border-radius: 50%; background: var(--pnx-ink); box-shadow: none; }
-.pnx-card[data-theme='note'] .pnx-card-list li[data-done='true']::after { content: ''; position: absolute; left: 7px; top: 8px; width: 6px; height: 12px; border: solid var(--pnx-ink); border-width: 0 3px 3px 0; rotate: 40deg; }
+.pnx-card[data-theme='note'] .pnx-card-list li::before { left: 0; top: 7px; width: 20px; height: 20px; border-radius: 5px; background: none; box-shadow: inset 0 0 0 2.5px var(--pnx-accent); }
+.pnx-card[data-theme='note'] .pnx-card-list li:not([data-done])::before { left: 6px; top: 13px; width: 9px; height: 9px; border-radius: 50%; background: var(--pnx-accent); box-shadow: none; }
+.pnx-card[data-theme='note'] .pnx-card-list li[data-done='true']::after { content: ''; position: absolute; left: 7px; top: 8px; width: 6px; height: 12px; border: solid var(--pnx-accent); border-width: 0 3px 3px 0; rotate: 40deg; }
 html[data-pnx-reading='easy'] .pnx-card[data-theme='note'] :is(.pnx-card-title, .pnx-card-list, .pnx-card-text) { font-family: var(--fontFamilyBase); font-size: 18px; }
 
 /* A page off a calendar: what it is on the strip, the day as large as it goes. */
@@ -604,8 +605,8 @@ html[data-pnx-reading='easy'] .pnx-card[data-theme='note'] :is(.pnx-card-title, 
 .pnx-card[data-theme='page'] .pnx-card-words { max-width: none; align-items: center; text-align: center; }
 .pnx-card[data-theme='page'] .pnx-card-words > :is(dl, ul, .pnx-card-do) { align-self: stretch; text-align: left; }
 .pnx-card[data-theme='page'] .pnx-card-do { justify-content: center; }
-.pnx-card-strip { position: relative; align-self: stretch; margin: -22px -24px 12px !important; padding: 13px 44px 12px; background: var(--pnx-ink); color: var(--pnx-card); font-size: 18px; line-height: 1.25; font-weight: 700; letter-spacing: -0.02em; }
-.pnx-card-strip::before, .pnx-card-strip::after { content: ''; position: absolute; top: 50%; width: 11px; height: 11px; border-radius: 50%; background: var(--pnx-card); translate: 0 -50%; }
+.pnx-card-strip { position: relative; align-self: stretch; margin: -22px -24px 12px !important; padding: 13px 44px 12px; background: var(--pnx-accent); color: var(--pnx-on-strip); font-size: 18px; line-height: 1.25; font-weight: 700; letter-spacing: -0.02em; }
+.pnx-card-strip::before, .pnx-card-strip::after { content: ''; position: absolute; top: 50%; width: 11px; height: 11px; border-radius: 50%; background: var(--pnx-on-strip); translate: 0 -50%; }
 .pnx-card-strip::before { left: 20px; }
 .pnx-card-strip::after { right: 20px; }
 .pnx-card[data-theme='page'] .pnx-card-big { font-size: clamp(44px, 15cqi, 84px); line-height: 0.98; }
@@ -632,7 +633,7 @@ html[data-pnx-reading='easy'] .pnx-card[data-theme='note'] :is(.pnx-card-title, 
 /* A postcard: a stamp, a line down the middle, and lines for where it goes. */
 .pnx-card[data-theme='postcard'] { border-radius: 16px; padding: 30px 32px; }
 .pnx-card[data-theme='postcard']::before { content: ''; position: absolute; inset: 10px; border: 2px solid color-mix(in srgb, var(--pnx-ink) 26%, transparent); border-radius: 9px; pointer-events: none; }
-.pnx-card-stamp { position: absolute; z-index: 1; top: 26px; right: 28px; width: 130px; height: 104px; rotate: 3deg; }
+.pnx-card-stamp { position: absolute; z-index: 1; top: 26px; right: 28px; width: 130px; height: 104px; rotate: 3deg; background: var(--pnx-accent); color: var(--pnx-on-accent); }
 .pnx-card-stamp > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .pnx-card-stamp > .pnx-card-stamped { inset: 13px; width: calc(100% - 26px); height: calc(100% - 26px); }
 .pnx-card[data-theme='postcard']:has(.pnx-card-stamp) .pnx-card-title { padding-right: 132px; }

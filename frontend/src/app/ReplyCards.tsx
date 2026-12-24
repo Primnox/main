@@ -2,8 +2,9 @@
  * shape of what it is (a ticket, a receipt, a page off a calendar), cut from the same flat colour. */
 import { createContext, useContext, useMemo, useState, type CSSProperties } from 'react';
 import { CodeBlock } from './CodeBlock';
-import { CARD_COLOURS, cardsAsText, NIGHT, PAPER, readCards, type Card } from './cards';
-import { INK } from './desk/colours';
+import { apart } from './cardColours';
+import { cardsAsText, readCards, type Card } from './cards';
+import { COLOURS, INK } from './desk/colours';
 import { DeskArt } from './desk/DeskArt';
 import { Motif, MOTIF_NAMES, type MotifName } from './desk/Motif';
 import { Scene, type SceneName } from './desk/Scene';
@@ -19,11 +20,13 @@ function Art({ card, at, className }: { card: Card; at: number; className: strin
   return <Scene name={card.drawing as SceneName} className={className} />;
 }
 
-/** A stamp on a postcard, in a colour that isn't the card's. Its edge is a row of holes in the card's own colour. */
+/** A stamp on a postcard, in its accent. Its edge is a row of holes in the card's own colour. */
 function Stamp({ card, at }: { card: Card; at: number }) {
-  const hues = Object.values(CARD_COLOURS).filter((c) => c !== card.colour && c !== NIGHT);
+  const { accent, ink, card: ground } = card.colours;
+  // No accent chosen: another of the desk's colours, rather than a black stamp.
+  const own = accent === ink ? { backgroundColor: COLOURS.find((c) => c !== ground && c !== COLOURS[0]), color: INK } : undefined;
   return (
-    <span className="pnx-card-stamp" style={{ backgroundColor: hues[(card.title.length + at) % hues.length], color: INK }} aria-hidden="true">
+    <span className="pnx-card-stamp" style={own} aria-hidden="true">
       <Art card={card} at={at} className="pnx-card-stamped" />
       <svg viewBox="0 0 130 104" preserveAspectRatio="none"><rect x="0" y="0" width="130" height="104" fill="none" stroke="var(--pnx-card)" strokeWidth="9" strokeLinecap="round" strokeDasharray="0 13" /></svg>
     </span>
@@ -34,7 +37,7 @@ function Tile({ card, at, alone }: { card: Card; at: number; alone: boolean }) {
   const send = useContext(SayContext);
   const [sent, setSent] = useState<string | null>(null);
   const most = Math.max(...card.bars.map((b) => b.value), 1e-9);
-  const { theme } = card;
+  const { theme, colours } = card;
   // Words and drawing share a tile only when the words leave it room.
   const busy = card.rows.length + card.list.length + card.bars.length > 0;
   // A plan's rows are sentences: those read from the left, under each other, and want the whole width.
@@ -42,13 +45,14 @@ function Tile({ card, at, alone }: { card: Card; at: number; alone: boolean }) {
   // A poster is its drawing; a postcard's is on the stamp.
   const art = !!card.drawing && theme !== 'postcard' && !card.bars.length && !(busy && (!alone || theme === 'poster'));
   const style = {
-    backgroundColor: card.colour, color: 'var(--pnx-ink)', animationDelay: `${at * 60}ms`,
-    '--pnx-card': card.colour, '--pnx-ink': card.dark ? PAPER : INK, '--pnx-on-ink': card.dark ? INK : '#ffffff',
+    backgroundColor: colours.card, color: colours.ink, animationDelay: `${at * 60}ms`,
+    '--pnx-card': colours.card, '--pnx-ink': colours.ink, '--pnx-accent': colours.accent, '--pnx-on-accent': colours.on,
+    '--pnx-on-strip': apart(colours.card, colours.accent) >= 4.5 ? colours.card : colours.on,
   } as CSSProperties;
   // Large where there is something larger under it: a small line then, but for the themes that are headed by it.
   const heading = card.big && theme !== 'receipt' && theme !== 'poster' ? 'pnx-card-label' : 'pnx-card-title';
   return (
-    <section className="pnx-card" data-theme={theme === 'plain' ? undefined : theme} data-alone={alone || undefined} data-art={art || undefined} data-wide={long || undefined} aria-label={card.title || card.big || 'Card'} style={style}>
+    <section className="pnx-card" data-theme={theme === 'plain' ? undefined : theme} data-alone={alone || undefined} data-art={art || undefined} data-wide={long || undefined} data-edge={colours.edge || undefined} aria-label={card.title || card.big || 'Card'} style={style}>
       {art && <Art card={card} at={at} className="pnx-card-art" />}
       {theme === 'postcard' && card.drawing && <Stamp card={card} at={at} />}
       <div className="pnx-card-words">
