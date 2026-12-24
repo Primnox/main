@@ -94,9 +94,50 @@ def names_given(text: str) -> "set[str]":
     return {w.lower() for r in (_GIVEN, _SOMEBODY) for m in r.finditer(text) for w in re.findall(rf"{_LETTER}+", m.group("name"))}
 
 
+# ── the same one, under another name ─────────────────────────────────────────
+_PAIRS = "son daughter|brother sister|boyfriend girlfriend|husband wife|uncle aunt|nephew niece|grandson granddaughter|father mother|grandfather grandmother"
+OTHER_WORD = {a: b for pair in _PAIRS.split("|") for x, y in [pair.split()] for a, b in ((x, y), (y, x))}
+_FAMILIES = tuple(frozenset(g.split()) for g in ("son daughter child", "brother sister sibling twin", "girlfriend boyfriend partner fiance fiancé fiancee fiancée wife husband spouse", "uncle aunt", "nephew niece", "grandson granddaughter grandchild", "father mother", "grandfather grandmother"))
+_BEFORE = re.compile(rf"\b(?i:formerly|previously|originally|once|earlier)(?P<named>(?i: known as| called| named))? (?P<a>{_NAME})(?!['’]s)|\b(?i:used to be|was|been)(?P<named2>(?i: known as| called| named)) (?P<b>{_NAME})(?!['’]s)|\b(?i:who|she|he|they) (?i:used to be|was) (?P<c>{_NAME})(?!['’]s)"
+                     rf"|\b(?i:old|previous|former|dead|birth)[ -]?(?i:name) (?i:(?:is|was) )?(?P<d>{_NAME})(?!['’]s)|\b(?i:named|called|spell?ed|spelt|written|name is|goes by) {_NAME}[,;(\s–—-]*(?i:and )?(?i:not) (?P<e>{_NAME})(?!['’]s)")
+
+
+@lru_cache(maxsize=65_536)
+def renamed(text: str) -> "tuple[str, str, str] | None":
+    """(who, the name now, the name before): ("daughter", "Riya", "Rohan") for "Has a daughter named Riya, formerly Rohan", and
+    ("daughter", "Ayesha", "Aisha") for "Daughter's name is Ayesha, not Aisha". "Boss is Li, previously Anil" is about two."""
+    who, now = somebody(text), _SOMEBODY.search(text)
+    m = _BEFORE.search(text) if who else None
+    if m is None or not (m["named"] or m["named2"] or m["d"] or m["e"]) and _is_one(who[0]) and who[0] not in {"mother", "father"}:
+        return None
+    before = next(g for g in (m["a"], m["b"], m["c"], m["d"], m["e"]) if g)
+    return None if before.lower() == who[1] else (who[0], now["name"], before)
+
+
+_SEVERAL = re.compile(rf"(?:\band|,|&) {_NAME}")               # "Has two sons, Rohan and Kiran"
+
+
+def kindred(a: str, b: str) -> bool:
+    """May these two words be for one person: "son" and "daughter", "wife" and "partner"? Not "friend" and "brother"."""
+    return a == b or any(a in f and b in f for f in _FAMILIES)
+
+
+def same_one(new: str, old: str) -> bool:
+    """ "Has a daughter named Riya, formerly Rohan" and "Has a son named Rohan"; "Has a girlfriend named Sam" and "Has a boyfriend
+    named Sam". Kept apart as two people, somebody's daughter was still their son (2026-12-24)."""
+    one, two = somebody(new), somebody(old)
+    if one is None or two is None:
+        return False
+    if (change := renamed(new)) and change[2].lower().split()[0] == two[1].split()[0] and kindred(one[0], two[0]):
+        return True
+    return one[1] == two[1] and OTHER_WORD.get(one[0]) == two[0]
+
+
 def somebody_else(new: str, old: str) -> bool:
     """Is `old` about a person or an animal, and `new` about another one or nobody? Who there is in a life isn't ended by
     the next one, whoever judges it: not even a model may put the second daughter in the first one's place."""
+    if same_one(new, old):
+        return False
     one, two = somebody(new), somebody(old)
     if two and one is None and _is_said_of(two[1], new) or one and two is None and _is_said_of(one[1], old):
         return False                                # "My sister Priya lives in Pune", "Priya lives in Delhi"
@@ -170,6 +211,8 @@ def _only_a_number(new: str, old: str) -> bool:
 def both_hold(new: str, old: str, new_topic: "str | None" = None, old_topic: "str | None" = None) -> bool:
     """May the word rules of conflict.py not retire `old` for `new`, because both can be so?"""
     one, two = somebody(new), somebody(old)
+    if FOR_A_WHILE.search(new) and not FOR_A_WHILE.search(old) and not re.search(r"\b(?:was|were|worked|lived|studied|used to|had)\b", new, re.I):
+        return True                                 # "Gave up coffee for Lent"
     if somebody_else(new, old) or _MORE.search(new) or two and two != one and not _is_one(two[0]) and _introduces(old):
         return True
     new, old = _without_who(new, old)
@@ -229,6 +272,9 @@ _STATUS = re.compile(r"^(?:is |are |am |got |has got |has been |recently |now )*
 _AFTER = {"single": 0, "dating": 1, "seeing somebody": 1, "seeing someone": 1, "relationship": 1, "engaged": 2, "married": 3, "separated": 4, "divorced": 5}
 
 
+_NAMED = re.compile(rf"^(?P<how>(?i:(?:first |full |last )?name is|(?:is|are) (?:called|named)|goes by)) (?P<name>{_NAME})$")
+_PRONOUNS = re.compile(r"\b((?:he|she|they|ze|xe|it) ?/ ?(?:him|his|her|hers|them|theirs|they|she|he|hir|zir|xem|its))\b", re.I)
+_IN_UNITS = re.compile(r"(?:# ?(?:kgs?|kilos?|lbs?|pounds|stones?|cm|centimetres|centimeters|metres|meters|m|feet|foot|ft|inches|inch|in)\b ?)+#?")         # 80 kg, 165 lbs, 5 ft 11
 _WHO_FIRST = re.compile(rf"^(?i:(?:my|our|their|his|her)\s+)?(?P<who>(?i:{_ONE}|{_MANY}))(?:\s+(?P<name>{_NAME}))?\s+(?=[a-z])")
 _SAID_AGAIN = re.compile(r"\b(?:now|about|around|was raised to|went up to|went down to|rose to|is|are)\b|\W+", re.I)
 
@@ -237,6 +283,8 @@ _SAID_AGAIN = re.compile(r"\b(?:now|about|around|was raised to|went up to|went d
 def _place(text: str) -> "tuple | None":
     """(what kind of place, whose, which one, what is in it), for a memory that plainly is one: asked once of each."""
     one = somebody(text)
+    if m := _PRONOUNS.search(text):
+        return "pronouns", one, "", m.group(1).lower()
     if one and _introduces(text):
         return ("who", None, _SAME.get(one[0], one[0]), one[1]) if _is_one(one[0]) else None
     t, whose = text.strip(), None
@@ -244,8 +292,10 @@ def _place(text: str) -> "tuple | None":
         whose, t = (_SAME.get(m.group("who").lower(), m.group("who").lower()), (m.group("name") or "").lower()), t[m.end():]
     m = _SUBJECT.match(t)
     t = re.sub(r"[.!\s]+$", "", {"'m": "is ", "'re": "is ", "'s": "is ", "'ve": "has "}.get((m.group("short") or "").lower().replace("’", "'"), "") + t[m.end():])
+    t = re.sub(r"(?<=\w) (?:now|by now|these days|nowadays)$", "", t, flags=re.I)
+    t = re.sub(rf"^(?:just |recently )?turn(?:ed|s) ({_N})(?: (?:in|on|last|this) .*)?$", r"is \1 years old", t, flags=re.I)
     if _NUMBERS.search(t):
-        around = " ".join(_SAID_AGAIN.sub(" ", re.sub(rf"\b{_N}\b", "#", t.lower())).split())
+        around = " ".join(_SAID_AGAIN.sub(" ", _IN_UNITS.sub("#unit ", re.sub(rf"\b{_N}\b", "#", t.lower()))).split())
         if _MEASURE.match(t):
             return "measure", whose, around, t.lower()
         if _parts(t)[0] in {"be", "use", "wear", "drive"} and not re.search(rf"\b(?:{_DAY}|{_MONTH})\b", t, re.I) and not re.search(r"\b(?:at|on|for|since|by) \d", t):
@@ -253,6 +303,8 @@ def _place(text: str) -> "tuple | None":
     # "Exam is on the 5th" was moved. "Has an exam on the 5th" has another one.
     if (m := _SET.match(t)) and m.group("what").split()[0].lower() not in OPENS and _A_TIME.search(m.group("when")):
         return "set", whose, m.group("what").lower(), m.group("when").lower()
+    if m := _NAMED.match(t):
+        return "name", whose, m.group("how").lower(), m.group("name").lower()
     if m := _STATUS.match(t):
         return "status", whose, "", _AFTER[re.sub(r"^in a .*", "relationship", m.group("state").lower())]
     return None
@@ -262,8 +314,14 @@ def _place(text: str) -> "tuple | None":
 def _ended(text: str) -> "tuple[str, frozenset] | None":
     """What it says is over: ("learn", {"piano"}) for "Has stopped learning the piano", ("work", {"zoho"}) for "Worked at
     Zoho until June 2026"."""
-    if m := _OVER.match(re.sub(r"[.!\s]+$", "", _SUBJECT.sub("", text.strip(), count=1))):
+    said = re.sub(r"[.!\s]+$", "", _SUBJECT.sub("", text.strip(), count=1))
+    if FOR_A_WHILE.search(said) and (_OVER.match(said) or _LET_GO.match(said)):
+        return None
+    if m := _OVER.match(said):
         return _stem(_parts("is " + m.group("doing"))[0].removeprefix("be ")), frozenset(_words(m.group("what"))) - _EMPTY
+    if m := _LET_GO.match(said):
+        what = frozenset(_words(m.group("what"))) - _EMPTY
+        return ("own" if m.group("sold") else "do", what) if what else None
     verb, denied, past, rest = _parts(text)
     if past and not denied and (m := _UNTIL.search(rest)):
         return _stem(verb), frozenset(_words(rest[:m.start()])) - _EMPTY
@@ -273,12 +331,43 @@ def _ended(text: str) -> "tuple[str, frozenset] | None":
 _UNTIL = re.compile(r"[,;]? *(?:\b(?:who|which|that|and|but) )?\b(?:until|till|died|passed away|passed on|was put to sleep|ended|before (?:they|he|she|it|moving|leaving|quitting))\b", re.I)
 
 
+# Then it is not over.
+FOR_A_WHILE = re.compile(r"\bfor (?:(?:a|an|one|two|three|\d+|some|the|the next|a few|a couple of|another) )?(?:while|bit|now|time(?: being)?|moment|days?|weeks?|months?|weekend|summer|winter|lent|ramadan|navratri)\b|\b(?:until|till|temporarily|almost|nearly)\b", re.I)
+# "Gave up French", "Dropped the pottery class", "Sold the car": what is over without a word for what one did with it.
+_LET_GO = re.compile(r"^(?:has |have )?(?:recently |just |finally )?(?:(?P<sold>sold|gave away|given away|got rid of|returned|donated)|gave up|given up|quit|dropped|stopped|no longer does)(?: on)? (?:(?:the|their|his|her|my|a|an) )?(?P<what>(?!\w+ing\b)(?:[\w'’-]+ ?){1,3}?)(?: (?:in|on|last|this|because|after|since|for|to|when|again|as|from) .*)?$", re.I)
+_DONE_WITH = {"own": frozenset("have own drive ride use keep get buy".split()), "do": frozenset("learn study play do practise take attend go train join teach drink eat".split())}
+# What one goes back to: "Smokes again" after "Quit smoking in May".
+_AGAIN = re.compile(rf"^(?:(?:is |has )?(?:started|begun|began|back to) )?(?P<doing>{_LETTER}+)\b(?P<what>.*?)\bagain\b", re.I)
+_MEATLESS = re.compile(r"^(?:is |has been |became )?(?:a |an )?(?:strict |lifelong |mostly )?(?:vegetarian|vegan)\b|^does(?:n['’]t| not) eat (?:any )?meat\b", re.I)
+_MEAT = re.compile(r"^(?:started |began |is )?eat(?:s|ing)? (?:meat|chicken|beef|mutton|pork|everything)\b(?=.*\b(?:again|now|these days)\b)", re.I)
+_PARTED = re.compile(r"\b(?:broke up|split up|separated|divorced|break-?up)\b", re.I)
+_REUNITED = re.compile(rf"\bback together(?: with (?P<name>{_NAME}))?|\b(?:reconciled|made up|remarried)(?: with)? (?P<name2>{_NAME})", re.I)
+
+
+def _taken_up_again(new: str, old: str) -> bool:
+    """Is what `old` says was over there again: a habit, meat, or the two of them?"""
+    new, old = (re.sub(r"[.!\s]+$", "", _SUBJECT.sub("", t.strip(), count=1)) for t in (new, old))
+    if _MEAT.match(new):
+        return _MEATLESS.match(old) is not None
+    if (m := _REUNITED.search(new)) and _PARTED.search(old):
+        name = (m["name"] or m["name2"] or "").lower()
+        return not name or name.split()[0] in _words(old) or somebody(old) is None and not re.search(rf"\b(?:from|with) {_NAME}", old)
+    m = _AGAIN.match(new)
+    if m is None or not (ended := _OVER.match(old)):
+        return False
+    return _stem(_parts("is " + ended.group("doing"))[0].removeprefix("be ")) == _stem(_parts(m.group("doing"))[0].removeprefix("be ")) and frozenset(_words(m.group("what"))) - _EMPTY <= frozenset(_words(ended.group("what")))
+
+
 def _stem(verb: str) -> str:
     return re.sub(r"(?:ing|e)$", "", verb)                     # "smoking", "smoke"
 
 
 def one_place(new: str, old: str) -> bool:
     """Is it plainly one thing with another value: "Is 29 years old", "Is 30 years old"?"""
+    if same_one(new, old) and not _SEVERAL.search(old) and (_introduces(new) and _introduces(old) or _leads(new) and _leads(old) and [_WHO_FIRST.sub("", t).lower() for t in (new,)] == [_WHO_FIRST.sub("", t).lower() for t in (old,)]):
+        return True
+    if _taken_up_again(new, old):
+        return True
     mine, ended = _place(new), _ended(new)
     if mine is None and ended is None:
         return False
@@ -287,7 +376,11 @@ def one_place(new: str, old: str) -> bool:
     if ended:
         verb, denied, past, rest = _parts(old)
         theirs = frozenset(_words(rest)) - _EMPTY
-        return not denied and not past and ended[0] == _stem(verb.removeprefix("be ")) and (ended[1] <= theirs or theirs <= ended[1])
+        if denied or past:
+            return False
+        if ended[0] in _DONE_WITH and (verb := _stem(verb.removeprefix("be "))) in {_stem(v) for v in _DONE_WITH[ended[0]]}:
+            return bool(ended[1]) and ended[1] <= theirs
+        return ended[0] == _stem(verb.removeprefix("be ")) and (ended[1] <= theirs or theirs <= ended[1])
     theirs = _place(old)
     if theirs is None:
         return False
@@ -336,7 +429,7 @@ def _couple(who: str) -> bool:
 
 def _introduces(text: str) -> bool:
     """Does it say that there is somebody ("Has a daughter named Asha", "Boss is named Li")?"""
-    return re.search(rf"^(?i:(?:the )?user |they |i )?(?i:has|have|['’]ve got|got)\b.*\b(?i:{_ONE}|{_MANY})s?\b|\b(?i:{_ONE}|{_MANY})s?(?:['’]s name)? (?:is|are|was) (?:named |called )?{_NAME}\W*$", text) is not None
+    return re.search(rf"^(?i:(?:the )?user |they |i )?(?i:has|have|['’]ve got|got)\b.*\b(?i:{_ONE}|{_MANY})s?\b|\b(?i:{_ONE}|{_MANY})s?(?:['’]s name)? (?:is|are|was) (?:named |called |spelled |spelt )?{_NAME}(?:[,(\s]+(?:not|formerly|previously) .*)?\W*$", text) is not None
 
 
 def _leads(text: str) -> bool:

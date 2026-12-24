@@ -39,6 +39,7 @@ from . import kept_out
 from . import lately
 from . import likes
 from . import mentions
+from . import renamed
 from . import agent, head
 from . import verifier
 
@@ -230,6 +231,7 @@ def remember(text: str, *, category: str = DEFAULT_CATEGORY,
     bus.deferred_fanout(pending)
     if result["stored"]:
         kept_out.wished(text)       # "Does not want their father mentioned": held by code from now on
+        renamed.carry_over(result["id"], text)          # "Has a daughter named Riya, formerly Rohan": and so is all of it
     # After the lock and the return value are settled: the answer comes later.
     # With the memory agent on, Gemma files it and says what it replaced
     # (memory/agent.py); with the pairwise judge on, Gemma has the last word
@@ -705,7 +707,7 @@ def bring_back() -> list[dict]:
     look again nobody put her back. Only what the rules did by themselves, and only what lasts: who there is in a life,
     what keeps them safe, their work and home. "Is learning the piano" may well be over by now. Each is in the log of the
     Memory screen, with an Undo."""
-    from ..cognition import side_by_side
+    from ..cognition import over, side_by_side
     from . import folders
     back: list[dict] = []
     with db.write_lock:
@@ -721,7 +723,8 @@ def bring_back() -> list[dict]:
                 continue
             if not (_is_core(old) or _is_safety_fact(old) or side_by_side.somebody(old)):
                 continue
-            if side_by_side.both_hold(new, old, memory_topics.topic_of(new), memory_topics.topic_of(old)) and not side_by_side.one_place(new, old):
+            hold = side_by_side.both_hold(new, old, memory_topics.topic_of(new), memory_topics.topic_of(old)) or over.only_a_wish(new) and not over.only_a_wish(old)
+            if hold and not side_by_side.one_place(new, old) and not over.ends(new, old):
                 back.append(dict(r))
     for r in back:
         apply_head(r["new_id"], r["new_text"], [], [{"id": r["id"], "text": r["text"]}])
@@ -1260,6 +1263,12 @@ def _prompt_rows(limit: int) -> list[dict]:
     return _as_rows(safety + (core + other)[:max(0, limit - len(safety))])
 
 
+def _said_at(ids: "list[str]") -> "dict[str, int]":
+    """When each was said, or last put in other words."""
+    marks = ",".join("?" * len(ids))
+    return {r["id"]: r["updated_at"] or r["created_at"] for r in db.connect().execute(f"SELECT id, created_at, updated_at FROM memories WHERE id IN ({marks})", ids)} if ids else {}
+
+
 def brought_up(said_to_it: str, reply: str) -> None:
     """A reply is finished: what did it bring up by itself (memory/mentions.py)?"""
     if mentions.small_talk(said_to_it) and not is_paused():
@@ -1357,7 +1366,8 @@ def render_for_prompt(limit: int = 200, *, session_facts: list[dict] | None = No
         from . import at_work as work
         rows, hidden = work.shown(rows, speaking_of or said)
         more = work.MORE if hidden else ""
-    rows = [{**r, "text": r["text"] + ages.now(r["text"])} for r in rows if not likes.outdated(r["text"])]
+    said_at = _said_at([r["id"] for r in rows])
+    rows = [{**r, "text": r["text"] + (ages.now(r["text"]) or ages.since(r["text"], said_at.get(r["id"])))} for r in rows if not likes.outdated(r["text"])]
     if not rows and not rule and not more:
         return ""
     if agent.enabled():

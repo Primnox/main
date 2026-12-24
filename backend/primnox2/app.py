@@ -2497,6 +2497,8 @@ def recently_organised(days: int = 7, limit: int = 50) -> dict:
         d, op = a["detail"], a["op"]
         if op == "replace":
             said = f"Replaced \u201c{d.get('old_text', '')}\u201d with \u201c{text_of(d.get('new_id'))}\u201d"
+        elif op == "rename":
+            said = f"Changed \u201c{d.get('old_text', '')}\u201d to \u201c{d.get('new_text', '')}\u201d, as they go by another name"
         elif op == "keep" and a["actor"] == "rules":
             said = f"Brought back \u201c{d.get('old_text', '')}\u201d, which \u201c{text_of(d.get('new_id'))}\u201d had replaced by mistake"
         elif op == "keep":

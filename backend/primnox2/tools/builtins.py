@@ -694,7 +694,7 @@ def _recall_memory(args: dict, ctx: ToolContext) -> dict:
                 "output": ("Nothing remembered about that as of " + str(as_of) + "."
                            if as_of else "Nothing remembered about that." + (f" It came up before, though. {said}" if n > 0 else ""))}
     from ..memory import agent, ages
-    hits = [{**h, "text": h["text"] + ages.now(h["text"])} for h in hits]
+    hits = [{**h, "text": h["text"] + (ages.now(h["text"]) or ages.since(h["text"], h.get("updated_at") or h["created_at"]))} for h in hits]
     if agent.enabled():
         # The day each was said and where it is filed, so a model can tell which
         # of two answers is the newer one, and whose it is.

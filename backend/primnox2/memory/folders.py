@@ -387,6 +387,9 @@ def undo(action_id: int, *, actor: str = "user") -> bool:
                            b.get("link") or "", _now(), fid))
         elif op == "file":
             _restore_rows(mid, detail.get("before") or [])
+        elif op == "rename":
+            now = service.get(mid)
+            done = now is not None and not now["deleted_at"] and now["text"] == detail.get("new_text") and service.update(mid, detail.get("old_text", ""))
         elif op in ("replace", "keep"):
             new = service.get(detail.get("new_id") or "")
             if new is None:

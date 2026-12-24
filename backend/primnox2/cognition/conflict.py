@@ -34,6 +34,7 @@ from functools import lru_cache
 import re
 from typing import Callable
 
+from . import over as _over
 from . import side_by_side as _side
 from . import topics as _topics
 
@@ -809,9 +810,10 @@ def resolve(
                 and (semantic is None or semantic(c["id"]) >= ANCHORED_FLOOR))
 
     superseded: list[str] = []
+    wish = _over.only_a_wish(new_text)
     for c in candidates:
         old = c["text"]
-        if new_kind != "event" and _side.one_place(new_text, old):
+        if _over.ends(new_text, old) or new_kind != "event" and _side.one_place(new_text, old):
             superseded.append(c["id"])
             continue
 
@@ -878,8 +880,8 @@ def resolve(
         if not replaces(c, old, score):
             continue
 
-        # Two of a kind: a second daughter, a job on Saturdays, a singer and a car.
-        if _side.both_hold(new_text, old, new_topic, c.get("topic")):
+        # Two of a kind: a second daughter, a job on Saturdays, a singer and a car. And what is only wished for.
+        if wish and not _over.only_a_wish(old) or _side.both_hold(new_text, old, new_topic, c.get("topic")):
             continue
 
         # A fact that can hurt if forgotten is retired only by a statement that
@@ -892,7 +894,7 @@ def resolve(
 
         superseded.append(c["id"])
 
-    if semantic is not None and not superseded:
+    if semantic is not None and not superseded and not wish:
         found = _by_meaning(new_text, new_topic, candidates, semantic, semantic_threshold)
         if found is not None:
             superseded.append(found)

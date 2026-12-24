@@ -49,6 +49,9 @@ A job, a relationship, a pet, a home: tell Primnox in any chat that it's over, a
 
 - **Only on your own words**, and looked at twice before a lasting fact changes. "I finally quit" with a cigarette in it is not your job, and "she's gone" from the keyboard is nobody's death.
 - **It comes back when you say so:** "we're back together" brings her birthday back too.
+- **What came to its end is over:** "found a flat", "finished Dune" or "joined Google as a designer" end the search, the book and the old job. A wish ends nothing: "I'd love to work at Google" leaves your job where it is.
+- **Somebody goes by another name now?** Say it once ("Rohan is called Riya now, she's my daughter", or "it's Ayesha, not Aisha"), and everything Primnox knows of them goes along. "Never call her Rohan again" takes the old name out for good.
+- **Time passes:** who was 3 when you said it is 5 two years later, and what you were looking for last spring is remembered as last spring's.
 - **Undo** is on the Memory screen, beside each change.
 
 ## How you are right now

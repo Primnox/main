@@ -947,7 +947,7 @@ export type QuietWish = { id: number; text: string; at: number };
 /** A change the memory organiser made (GET /memories/organised). */
 export type OrganisedAction = {
   id: number;
-  op: 'replace' | 'keep' | 'file' | 'new_folder' | 'update_folder';
+  op: 'replace' | 'keep' | 'rename' | 'file' | 'new_folder' | 'update_folder';
   at: number;
   /** What happened, in words: "Replaced “Lives in Pune” with “Lives in Bengaluru”". */
   text: string;

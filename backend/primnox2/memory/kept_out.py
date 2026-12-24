@@ -115,6 +115,32 @@ def is_their_name(fact: str) -> bool:
     return _CALLED.match(fact) is not None
 
 
+# "Never call her Rohan again", "don't use her old name": somebody else's.
+_NEVER_CALL = re.compile(r"\b(?:never|don['’]?t|dont|do not|stop|no longer)(?: ever)? (?:call(?:ing)? (?:him|her|them|my \w+) (?P<n>[^\W\d_]{2,})|(?:us(?:e|ing)|say(?:ing)?|writ(?:e|ing)) (?:(?:the|that|this) name (?P<n2>[^\W\d_]{2,})|(?:his|her|their|my \w+['’]?s) (?:old|dead|birth|former) ?name))\b", re.I)
+
+
+def _not_that_name(name: str) -> None:
+    """A name somebody close no longer goes by. Not one that is theirs now: "don't call her Priya, she hates it" would have
+    taken Priya out of everything."""
+    from ..cognition import side_by_side
+    from . import service
+    rows = [m for m in service.live(limit=5_000) if not m.get("superseded_by")]
+    theirs = {w[1].split()[0] for m in rows if (w := side_by_side.somebody(m["text"]))}
+    before = {c[2].lower().split()[0] for m in rows if (c := side_by_side.renamed(m["text"]))} | {r["detail"].get("before") for r in _renames()}
+    old = ({name} if name else before if len(before) == 1 else set()) - theirs - _NO_NAME - {None}
+    if not old or name and name not in before and not _somebody(name):
+        return
+    _keep("hush", sorted(old))
+    for m in rows:
+        if about(m["text"], old) and (text := without_old_names(m["text"])) != m["text"]:
+            service.update(m["id"], text)
+
+
+def _renames() -> "list[dict]":
+    from . import folders
+    return [a for a in folders.actions() if a["op"] == "rename" and a["undone_at"] is None]
+
+
 def _known() -> "list[str]":
     from . import lately, service
     return [r["text"] for r in lately.rows()] + [f["text"] for f in service.live(limit=1_000) if not f.get("superseded_by")]
@@ -234,13 +260,13 @@ def _with_kin(words: "set[str]") -> "set[str]":
 
 
 # "Goes by Aria, not Arjun": then the old name stands beside the new one, and is said again.
-_NOT_THE_OLD = r"\s*(?:[,;(]|\band\b|-|–|—)*\s*(?:and )?\b(?:not|formerly|previously|once|no longer|instead of|rather than|was|used to be|earlier|before that)\b (?:called |named |known as |by )?(?:the old name )?%s\b(?: any ?more| any longer)?\)?"
+_NOT_THE_OLD = r"\s*(?:[,;(]|\band\b|-|–|—)*\s*(?:and |who |she |he |they )?\b(?:not|formerly|previously|once|no longer|instead of|rather than|was|used to be|earlier|before that)\b (?:called |named |known as |by )?(?:the old name )?%s\b(?: any ?more| any longer| before| earlier| until (?:\w+ )?\d{4})?\)?"
 
 
 def without_old_names(text: str) -> str:
     """A fact as it may be kept: without a name that isn't to be said, where it only says that it is over."""
     for word in silenced():
-        if _CALLED.match(text) or re.search(r"\b(?:name|goes by|called)\b", text, re.I):
+        if _CALLED.match(text) or re.search(r"\b(?:named?|goes by|called|formerly)\b", text, re.I):
             text = re.sub(_NOT_THE_OLD % re.escape(word), "", text, flags=re.I)
     return text
 
@@ -293,6 +319,8 @@ def heard(text: str, before: "list[str]" = ()) -> None:
         old = mine if said is None else mine & {said}
         new = {w.lower() for w in re.findall(r"\b(?:i'?m|i am|(?:my )?name(?:'s| is)(?: now)?|call me) ([^\W\d_]{2,})", text if said is None else text.replace(m.group(0), " ", 1), re.I)}
         _keep("hush", [*sorted(old - new), OLD_NAME] if old - new else [])
+    if m := _NEVER_CALL.search(text):
+        _not_that_name((m["n"] or m["n2"] or "").lower())
     if wish_ := leave_alone.wanted(text):
         from . import lately
         found = sorted(_meant(wish_[0], _known(), things=wish_[1]))
