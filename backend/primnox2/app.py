@@ -206,6 +206,8 @@ def _bring_back_memories() -> None:
     from .memory import service as memory_service
     try:
         memory_service.backfill_topics()                # the words a topic goes by change; not at the first thing remembered
+        from .memory import erasing
+        erasing.clear_out()                             # what was forgotten a month ago
         if settings_service.all_settings().get("memory.brought_back"):
             return
         back = memory_service.bring_back()
@@ -2473,6 +2475,29 @@ def bring_up_again(wish_id: int = PathParam(le=db.MAX_INT)) -> dict:
     if not kept_out.take_back(wish_id):
         raise HTTPException(status_code=404, detail="That line is already gone.")
     return {"id": wish_id, "removed": True}
+
+
+@app.get("/memories/forgotten")
+def forgotten_lately() -> dict:
+    """What was forgotten in the last month and can still be put back, with the day it is erased."""
+    from .memory import erasing
+    return {"forgotten": erasing.listed(), "days": erasing.KEEP_DAYS}
+
+
+@app.delete("/memories/forgotten/{memory_id}")
+def erase_forgotten(memory_id: str) -> dict:
+    """Erase one of them now. It can't be put back after this."""
+    from .memory import erasing
+    if not erasing.erase([memory_id]):
+        raise HTTPException(status_code=404, detail="That is erased already, or it was put back.")
+    return {"id": memory_id, "erased": True}
+
+
+@app.delete("/memories/forgotten")
+def erase_all_forgotten() -> dict:
+    """Erase all that was forgotten, now."""
+    from .memory import erasing
+    return {"erased": erasing.erase()}
 
 
 @app.get("/memories/organised")

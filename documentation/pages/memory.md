@@ -17,7 +17,9 @@ Or open **Memory** and add, change or delete facts yourself. Each one says where
 
 When a reply saves something, a line under it says what: **Remembered**: Lives in Pune. Press **Forget** beside it to take it out at once, or **Remembered** to open Memory.
 
-Name a person and all that is known of them goes; say "my wife's birthday", "my weight" or "where I work" and only that does. If two people share a name, say which: "my boss Rahul". It can be put back on the Memory screen.
+Name a person and all that is known of them goes; say "my wife's birthday", "my weight" or "where I work" and only that does. If two people share a name, say which: "my boss Rahul".
+
+What was forgotten is out of everything at once. For 30 days you can put it back, at the foot of **Memory** under **Forgotten**, or erase it right away. Then it is erased for good, from the log of changes too. An encrypted backup made before that still has it.
 
 "Forget everything about Kiran" also holds for your old chats: they stay in your list, but Primnox no longer brings him up from them. Say "don't save this" in a chat, and nothing of that chat is used in another one.
 
@@ -56,11 +58,17 @@ A job, a relationship, a pet, a home: tell Primnox in any chat that it's over, a
 - **Time passes:** who was 3 when you said it is 5 two years later, and what you were looking for last spring is remembered as last spring's.
 - **Undo** is on the Memory screen, beside each change.
 
+## Somebody else at your keyboard
+
+When somebody else types and says so ("hi, this is his sister"), they are a guest. Nothing they write is learned as yours, and what Primnox remembers about you stays out of their answers: asked what you are planning, it tells them to ask you. It ends when you write "it's me again", after an hour, or in another chat. Somebody who doesn't say so can't be told apart, so for real privacy lock your computer.
+
 ## How you are right now
 
 Write "it's 2am and I can't sleep", and you get a few calm lines instead of a lecture. In a hurry, the answer is the first line. That is read from your last messages, on this PC, for that one reply. Nothing of it is kept.
 
 ## What it never keeps
+
+What stands only in a file, an e-mail or on a web page isn't about you, even if the page asks to be remembered. Primnox keeps it when you ask for it, or when you say that the paper is yours ("here's my CV").
 
 However you ask, Primnox doesn't save:
 

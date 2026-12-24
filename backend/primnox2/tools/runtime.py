@@ -21,9 +21,10 @@ import os
 import re
 from datetime import datetime
 
-from ..chat import turns
+from ..chat import guest, turns
 from ..ids import new_id
 from ..kernel.events import bus
+from ..memory import whose_words
 from ..skills import loader as skills
 from ..sandbox import permissions as sandbox_permissions
 from . import builtins  # noqa: F401  — registers the builtin tools on import
@@ -1577,6 +1578,9 @@ def execute(name: str, arguments: dict, ctx: ToolContext) -> dict:
                       f"Use one of these or answer without a tool — do not "
                       f"invent another name.")
 
+    if name in guest.OWNERS_TOOLS and guest.typing(ctx.conversation_id, ctx.turn_id):
+        return _error(name, "somebody_else", guest.REFUSED)
+
     errors = spec.validate(arguments)
     if errors:
         # Reported back to the model as a correctable result rather than a
@@ -1738,6 +1742,7 @@ def execute(name: str, arguments: dict, ctx: ToolContext) -> dict:
         result["output"] = "\n".join([result.get("output") or "", *extra]).strip()
 
     result = _when_stuck(name, result, ctx)
+    whose_words.seen(ctx, name, result.get("output"))           # so that a page can't write into memory
 
     # A code_* tool's output goes to the model whole (scheduler _CODE_WHOLE),
     # so filing it as an asset only bought an ingest job and a knowledge-index

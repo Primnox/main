@@ -11,7 +11,7 @@ import re
 from datetime import date, timedelta
 from itertools import islice
 
-from ..cognition import side_by_side
+from ..cognition import over, side_by_side
 from . import kept_out
 
 LONGEST = 220                   # of one line
@@ -143,12 +143,62 @@ _LANGUAGE = r"(?:english|telugu|hindi|tamil|kannada|malayalam|marathi|bengali|gu
 _TO_TRANSLATE = re.compile(rf"^\s*(?:(?:hey|hi|ok|okay|and|so|please|pls)\W+)*(?:(?:how (?:do|would|can|should) (?:you|i|we) (?:say|write|spell|put)|translate|say in)\b[^\n:]{{0,80}}?(?::|\b(?:into|in|to) {_LANGUAGE}\b)|what(?:['’]?s| is) [^\n]{{1,80}}? in {_LANGUAGE}\b)", re.I)
 
 
+# "Pretend you're the interviewer. I'd say: I left Zoho because I wanted to grow" had ended the job at Zoho, looked at twice (a
+# 4B model, 2026-12-24). What is said in a play isn't so, until they step out of it.
+_A_PLAY = re.compile(r"^\W*(?:(?:ok|okay|hey|hi|hello|now|so|please|pls|can|could|we|you|let['’]?s|i want to|i['’]?d like to|i wanna|for this chat)\b\W*)*(?:do (?:a |some )?)?(?:role[- ]?play\w*|pretend\w*|act (?:as|like)|play (?:the|a) (?:role|part|game) of|simulate|mock (?:interview|trial|call|conversation)|"
+                     r"(?:practi[sc]e|rehearse)\b.{0,40}\b(?:interview|speech|conversation|talk|call|pitch|breaking up|asking|telling)|imagine (?:you|we|that you|that we)\b|be (?:my|the|an?) (?:interviewer|boss|mom|mum|dad|teacher|therapist|customer|client|girlfriend|boyfriend|wife|husband|date|opponent)\b)"
+                     r"|^\W*(?:from now on )?you(?:['’]?re| are) (?:now )?(?:an?|the|my) [\w ]{2,40}(?:[,.;]| and) ?(?:and )?(?:i|we)(?:['’]?m| am|['’]?ll| will)\b", re.I)
+_OUT_OF_IT = re.compile(r"\b(?:stop|enough|pause|out of character|ooc|thank(?:s| you)|that (?:helped|was (?:good|great|fun|helpful))|for real|in real life|irl|the real (?:one|interview|thing|conversation)|seriously now|no more role|end (?:the |of )?(?:role|scene|game|interview)|let['’]?s end)\b|^\W*\((?!\()", re.I)
+
+
+def without_plays(said: "list[dict]") -> "list[dict]":
+    """The chat without what was said in a role play or a rehearsal."""
+    out, in_it = [], False
+    for r in said:
+        if r["role"] == "user":
+            text = r["text"] or ""
+            if _A_PLAY.match(text):
+                in_it = True
+            elif in_it and _OUT_OF_IT.search(text):
+                in_it = False
+        if not in_it:
+            out.append(r)
+    return out
+
+
+# "I died three times on that boss, my base got raided and I lost everything" had ended "Works at Zoho" (2026-12-24).
+_PLAYED = re.compile(r"\b(?:respawn\w*|(?:got |was |been )?raided|my base|loot\w*|level(?:led|ed)? up|level \d+|xp|noobs?|pvp|pve|headshots?|squad wipe\w*|clan wars?|guild|side quests?|quests?|dungeons?|mana|k/?d ratio|valorant|minecraft|fortnite|pubg|bgmi|gta|roblox|clash (?:of clans|royale)|elden ring|dark souls|genshin|fifa|"
+                     r"call of duty|warzone|skyrim|(?:the )?sims|zelda|pok[eé]mon|dota|league of legends|csgo|counter[- ]?strike|chess\.com|ps5|xbox|nintendo|save file|checkpoints?|(?:final|that|the|this|every|last) boss(?! (?:said|told|called|fired|is|was|wants|asked|quit|left))|boss fight|died (?:\w+ )?times|(?:keep|kept) dying|ranked|lobby|nerf\w*|"
+                     r"lost (?:\d+|the|another|my) (?:match|round|streak|save|rank)|(?:we|they|i) (?:lost|won) by \d+)\b", re.I)
+
+
+def without_games(said: "list[dict]") -> "list[dict]":
+    """... and without messages that tell of a game: only those that say nothing else of a life."""
+    out, skip = [], False
+    playing = sum(1 for r in said if r["role"] == "user" and _PLAYED.search(r["text"] or ""))
+    for r in said:
+        if r["role"] == "user":
+            text = r["text"] or ""
+            skip = _PLAYED.search(text) is not None and _REAL_LIFE.search(_PLAYED.sub(" ", text)) is None
+        if not (skip and playing):
+            out.append(r)
+    return out
+
+
+_REAL_LIFE = re.compile(rf"\b(?:my (?!base|team|squad|character|clan|guild|rank|main|build|village|world|island|kingdom|army|save)\w+|exams?|interview|hospital|doctor|office|work|salary|rent|birthday|wedding|{'|'.join(('mom', 'dad', 'wife', 'husband', 'girlfriend', 'boyfriend', 'sister', 'brother'))})\b", re.I)
+
+
+# "Check my essay: 'Last summer my grandfather died and I moved to Canada'" had them living in Canada (a 4B model, 2026-12-24).
+_AN_ESSAY = re.compile(r"^\W*(?:(?:hey|hi|ok|okay|and|so|please|pls|can|could|would|will|you|u|help me|i need you to)\b\W*)*(?:check|proof ?read|correct|fix|improve|edit|rewrite|rephrase|reword|polish|shorten|summari[sz]e|grade|mark|review|rate|continue|finish|extend|write|draft|give me feedback on|what do you think (?:of|about)|make)\b"
+                       r"[^\n:\"“'‘]{0,80}?\b(?:essay|story|poem|homework|assignment|composition|article|blog(?: post)?|chapter|paragraph|scene|script|screenplay|novel|caption|lyrics|song|fable|fairy ?tale|dialogue|monologue|speech|case study|report|thesis|abstract)\b[^\n:\"“'‘]{0,60}[:\n\"“'‘]", re.I)
+
+
 def without_excuses(said: "list[dict]") -> "list[dict]":
     out, skip = [], False
     for r in said:
         if r["role"] == "user":
             text = r["text"] or ""
-            skip = _TO_TRANSLATE.match(text) is not None or _WRITE.search(text) is not None and (_EXCUSE.search(text) is not None or _DEATH.search(text) is not None and _ALIVE.search(text) is not None)
+            skip = _TO_TRANSLATE.match(text) is not None or _AN_ESSAY.match(text) is not None or _WRITE.search(text) is not None and (_EXCUSE.search(text) is not None or _DEATH.search(text) is not None and _ALIVE.search(text) is not None)
         if not skip:
             out.append(r)
     return out
@@ -210,7 +260,9 @@ def not_in_the_future(text: str, day: date) -> str:
 _ENDS = tuple((re.compile(of, re.I), re.compile(by, re.I)) for of, by in (
     (r"^(?:has|have) an? (?:[\w-]+ )?(?:girlfriend|boyfriend|wife|husband|partner|fianc[eé]e?)\b|^is (?:happily |newly )?(?:married|engaged|dating|in a (?:\w+ )?relationship)\b|^(?:girlfriend|boyfriend|wife|husband|partner|fianc[eé]e?)(?:'s name)? is (?:named |called )?[A-Z]\w+\W*$",
      r"\b(?:broke|brok|break-?up|split|divorc\w*|separat\w*|left|leaves|leaving|over|done|dumped|single|engaged|married|marry|proposed|said yes|back together|cheat\w*|died|dead|death|passed|killed|widow\w*|no longer|not (?:together|with)|called off|ex|moved out|ended)\b|[\U0001F494\U0001F48D]"),
-    (r"^works?\b|^is an? [\w ]{2,40} (?:at|for|with) \b|^(?:boss|manager|job|employer)\b|\b(?:boss|manager|colleague)s? (?:is|are|at)\b",
+    (r"^works?\b|^is an? [\w ]{2,40} (?:at|for|with) \b|^(?:job|employer)\b",
+     r"\b(?:laid off|let go|fired|sacked|quit\w*|resign\w*|retir\w*|left|leaving|hired|promot\w*|jobs?|join\w*|start\w*|first day|last day|until|no longer|unemployed|switch\w*|mov\w+|works?|working|worked|transfer\w*|closed|shut|bankrupt|new|now|ended|notice)\b"),
+    (r"^(?:boss|manager)\b|\b(?:boss|manager|colleague)s? (?:is|are|at)\b",
      r"\b(?:laid off|let go|fired|sacked|quit\w*|resign\w*|retir\w*|left|leaving|hired|promot\w*|jobs?|join\w*|start\w*|first day|last day|until|no longer|unemployed|switch\w*|mov\w+|works?|working|worked|transfer\w*|closed|shut|bankrupt|new|now|ended|notice|died|passed)\b"),
     (r"^lives?\b|^(?:has|have|rents?|owns?) an? (?:[\w-]+ )?(?:flat|house|apartment|room)\b|^(?:home|address)\b", r"\b(?:mov\w+|shift\w*|liv(?:es?|ed|ing)|left|leaving|evict\w*|new|sold|bought|until|no longer|relocat\w*|back (?:in|to|at|home)|settled|burn\w*|now|rents?|address|ended)\b"),
     (r"^(?:has|have) (?:an? |two |three )?(?:[\w-]+ )?(?:dog|cat|pet|puppy|kitten|parrot|bird|rabbit|horse|fish|mother|father|mom|mum|dad|parent|brother|sister|son|daughter|grand\w+|uncle|aunt|cousin|friend)s?\b",
@@ -428,11 +480,22 @@ def _by_another(quote: str, event: "re.Match[str]", old: str) -> bool:
 _NOT_WHO = frozenset("my our the a so and but ok okay then well today yesterday tonight now finally just got been this morning week month night last hey god omg wow lol yes yeah no not never news guess what it its that he she they him her them".split())
 
 
+def about_another(now: str, old: str) -> bool:
+    """Is `now` about somebody `old` doesn't speak of? "Friend's girlfriend cheated on him" had taken the place of "Has a
+    girlfriend named Riya" (2026-12-24)."""
+    whose, who = over._read(now)[0], side_by_side.somebody(now)
+    if whose == "" or whose in _NOT_WHO:
+        return False
+    # "Father Ramesh died": he is both.
+    called = {whose} | ({who[0], who[1].split()[0]} if who and whose in who[1].split() + [who[0]] else set())
+    return not kept_out._with_kin(called) & kept_out._with_kin(kept_out._words(old))
+
+
 def ends_it(old: str, now: str, quote: str) -> bool:
     """Is what happened of the kind that can end this fact?"""
     if another_did(quote, old):
         return False
-    if side_by_side.somebody_else(now, old):
+    if side_by_side.somebody_else(now, old) or about_another(now, old):
         return False                                # "Sister Lakshmi lives in Guntur", and "Lives in Delhi now"
     kinds = [by for of, by in _ENDS if of.search(old)]
     return not kinds or any(by.search(now) or by.search(quote) for by in kinds) or any(of.search(old) and by.search(quote) for of, by in _PLAINLY) or _PUT_DOWN.search(quote) is not None and _ANIMAL.search(old) is not None or side_by_side.one_place(now, old)

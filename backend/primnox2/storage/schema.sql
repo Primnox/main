@@ -1189,6 +1189,12 @@ CREATE TABLE IF NOT EXISTS memory_kept_out (
     kind  TEXT    NOT NULL CHECK (kind IN ('word', 'hush', 'chat')),    -- forgotten; never to be mentioned; a chat
     at_ms INTEGER NOT NULL
 );
+-- What was forgotten and is erased by now (memory/erasing.py): marks of its words, made with a secret, so that the same
+-- thing is not brought up from an old chat. Nobody can read the words from them.
+CREATE TABLE IF NOT EXISTS memory_erased (
+    marks TEXT    NOT NULL,                    -- JSON array
+    at_ms INTEGER NOT NULL
+);
 CREATE TABLE IF NOT EXISTS memory_lately_read (
     conversation_id TEXT    PRIMARY KEY REFERENCES conversations(id) ON DELETE CASCADE,
     through_seq     INTEGER NOT NULL

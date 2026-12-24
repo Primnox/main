@@ -6,8 +6,8 @@ memory write and its event commit together.
 Three of V1's decisions are kept because they were right, and one is dropped:
 
   KEPT  Soft delete. `deleted_at` rather than DELETE, so "forget that" is
-        recoverable and a memory the user removed cannot come back through a
-        re-import that no longer knows it was removed.
+        recoverable. For a month: then it is erased (memory/erasing.py), and
+        a mark of its words, which nobody can read, keeps it from coming back.
   KEPT  Duplicate suppression. A model told the same fact twice on consecutive
         turns should not produce two rows; V1 measured near-identical memories
         accumulating until the list was unreadable.
@@ -769,13 +769,15 @@ def recheck_conflicts(*, apply: bool = False) -> list[dict]:
 
 
 def forget(memory_id: str) -> bool:
-    """Soft delete. The row stays so a re-import cannot resurrect it."""
+    """Taken out of everything at once, to be put back for a month, and erased then (memory/erasing.py)."""
+    from . import erasing
     with db.tx() as c:
         cur = c.execute(
             "UPDATE memories SET deleted_at=?, updated_at=? WHERE id=? AND deleted_at IS NULL",
             (now_ms(), now_ms(), memory_id),
         )
-        return cur.rowcount > 0
+    erasing.clear_out()
+    return cur.rowcount > 0
 
 
 def restore(memory_id: str) -> bool:

@@ -943,6 +943,8 @@ export type LatelyLine = { id: string; text: string; when: string | null; tender
 
 /** Something never to be brought up, as they asked (GET /memories/quiet). */
 export type QuietWish = { id: number; text: string; at: number };
+/** Forgotten in the last month, and erased for good on `until` (GET /memories/forgotten). */
+export type ForgottenFact = { id: string; text: string; at: number; until: number };
 
 /** A change the memory organiser made (GET /memories/organised). */
 export type OrganisedAction = {
@@ -1392,6 +1394,8 @@ export const api = {
   learnLikeAgain: (trait: string) => fetch(`${API}/memories/likes/${trait}`, { method: 'DELETE' }).then(json),
   lately: (): Promise<{ lately: LatelyLine[]; on: boolean }> => fetch(`${API}/memories/lately`).then(json),
   quiet: (): Promise<{ quiet: QuietWish[] }> => fetch(`${API}/memories/quiet`).then(json),
+  forgotten: (): Promise<{ forgotten: ForgottenFact[]; days: number }> => fetch(`${API}/memories/forgotten`).then(json),
+  eraseForgotten: (id?: string) => fetch(`${API}/memories/forgotten${id ? `/${encodeURIComponent(id)}` : ''}`, { method: 'DELETE' }).then(json),
   bringUpAgain: (id: number) => fetch(`${API}/memories/quiet/${id}`, { method: 'DELETE' }).then(json),
   forgetLately: (id: string) => fetch(`${API}/memories/lately/${id}`, { method: 'DELETE' }).then(json),
   organisedMemory: (days = 7): Promise<{ actions: OrganisedAction[] }> =>

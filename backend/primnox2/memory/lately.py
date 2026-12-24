@@ -32,7 +32,7 @@ import time
 from collections import Counter
 from datetime import date, datetime, timedelta
 
-from ..chat import told
+from ..chat import guest, told
 from ..ids import new_id
 from ..storage import db
 from . import kept_out
@@ -136,7 +136,8 @@ def _said(conversation_id: str, after: int) -> "tuple[list[dict], int]":
         " WHERE t.conversation_id = ? AND t.seq_in_conversation > ? AND m.role IN ('user','assistant')"
         " AND (t.status = 'completed' OR m.role = 'user' AND t.status IN ('failed','cancelled'))"
         " ORDER BY t.seq_in_conversation, CASE m.role WHEN 'user' THEN 0 ELSE 1 END", (conversation_id, after))]
-    last = max((r["seq"] for r in rows), default=after)
+    last, others = max((r["seq"] for r in rows), default=after), guest.turns(conversation_id)
+    rows = [r for r in rows if r["seq"] not in others]
     # Tried again, the same words stand there twice.
     return [r for n, r in enumerate(rows) if r["role"] != "user" or all(r["text"] != b["text"] for b in rows[max(0, n - 2):n])], last
 
@@ -521,7 +522,7 @@ def read(conversation_id: str, *, call=None) -> int:
                           (conversation_id, 1 << 60))
             return 0
         kept: "list[dict]" = []
-        at, said = (said[-1]["created_at"] if said else 0), grounded.without_excuses(said)
+        at, said = (said[-1]["created_at"] if said else 0), grounded.without_games(grounded.without_plays(grounded.without_excuses(said)))
         # What is said in the plainest words needs no model. The Memory screen can put it back.
         again = grounded.together_again(said)
         lost = grounded.no_longer_expecting(said)

@@ -10,7 +10,7 @@ without its structure changing. Models become interchangeable compute.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Callable
 
 from ..sandbox import permissions
@@ -50,6 +50,8 @@ class ToolContext:
     names: tuple[str, ...] = ()
     # This step's web lookups that are already on their way (tools/ahead.py).
     ahead: "Ahead | None" = None
+    # What tools have read in this turn, for telling the person's own words from a page's (memory/whose_words.py).
+    outside: "list[str]" = field(default_factory=list)
 
 
 @dataclass

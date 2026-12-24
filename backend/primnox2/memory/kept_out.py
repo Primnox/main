@@ -486,6 +486,8 @@ def loaded(said: str = "") -> "Callable[[str, str], bool]":
     # A fact taken out on the Memory screen, or one without a name in it: what says the same.
     facts = [f for m in conn.execute("SELECT text FROM memories WHERE deleted_at IS NOT NULL ORDER BY deleted_at DESC LIMIT 300")
              if len(f := service._stems(m["text"], drop_stop=True) - _FORM) >= 2]
+    from . import erasing
+    erased = erasing.marks()                # and what is erased by now, by its marks
 
     @cache
     def talked_again(conversation_id: str, name: str) -> bool:
@@ -499,8 +501,11 @@ def loaded(said: str = "") -> "Callable[[str, str], bool]":
             return True
         if any(about(text, {n}) and not talked_again(conversation_id, n) for n in names):
             return True
-        said = service._row_stems(text) if facts else ()
-        return any(len(f & said) >= max(2, 0.75 * len(f)) for f in facts)
+        said = service._row_stems(text) if facts or erased else frozenset()
+        if any(len(f & said) >= max(2, 0.75 * len(f)) for f in facts):
+            return True
+        marked = erasing.marks_of(said) if erased else frozenset()
+        return any(len(f & marked) >= max(2, 0.75 * len(f)) for f in erased)
     return hidden
 
 

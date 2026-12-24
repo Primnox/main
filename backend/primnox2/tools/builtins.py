@@ -599,6 +599,9 @@ def _remember(args: dict, ctx: ToolContext) -> dict:
         except Exception:
             pass
 
+    from ..memory import whose_words
+    if whose_words.not_theirs(text, ctx):
+        return {"status": "error", "summary": "not said by them", "output": whose_words.REFUSED}
     try:
         result = memory.remember(
             text,
@@ -848,7 +851,7 @@ def _forget_memory(args: dict, ctx: ToolContext) -> dict:
                 "output": f"No stored fact matches {query!r}."}
     listed = "\n".join(f"- {t}" for t in forgotten)
     return {"status": "success", "summary": f"forgot {len(forgotten)}",
-            "output": f"Forgotten (restorable from the Memory tab):\n{listed}"}
+            "output": f"Forgotten (for a month it can be put back, on the Memory screen under Forgotten; then it is erased):\n{listed}"}
 
 
 register(ToolSpec(

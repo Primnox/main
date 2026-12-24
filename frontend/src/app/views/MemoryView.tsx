@@ -33,6 +33,7 @@ import { CouldntLoad } from '../CouldntLoad';
 import { EmptyState, Page, PageHeader } from '../PageChrome';
 import { FactList } from '../knowledge/FactList';
 import { KnowledgeGraph } from '../knowledge/KnowledgeGraph';
+import { Forgotten } from './Forgotten';
 import { KnowsYou } from './KnowsYou';
 import { isComposing } from '../../lib/keys';
 
@@ -104,10 +105,9 @@ const PROVENANCE_LABEL: Record<string, string> = {
 
 /* What Primnox permanently remembers about you, from /memories.
  *
- * Forgetting is a soft delete on the server — the row keeps a deleted_at so
- * that a later import cannot resurrect something you chose to forget — which
- * is why the header counts forgotten memories separately rather than showing
- * them.
+ * Forgetting is a soft delete on the server for a month, then the row is erased
+ * (memory/erasing.py). The header counts those separately, and the card at the
+ * foot (Forgotten.tsx) puts them back or erases them at once.
  *
  * "Forget all" under an active search forgets only what the search shows.
  * DELETE /memories takes no filter, so a filtered wipe goes row by row:
@@ -505,6 +505,7 @@ export function MemoryView() {
         ))}
         </div>
       )}
+      {!query.trim() && <Forgotten count={data?.stats.forgotten ?? 0} onChanged={() => void load(query)} />}
       </>
       )}
 

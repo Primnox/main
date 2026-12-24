@@ -23,7 +23,7 @@ import time
 from dataclasses import dataclass, field
 
 from ..assets import service as assets
-from ..chat import ephemeral, told
+from ..chat import ephemeral, guest, told
 from ..cognition import moment
 from ..memory import lately, likes, mentions
 from ..models import gateway
@@ -370,7 +370,9 @@ def build(
     # How they like to be answered (memory/likes.py). Not in a chat that starts from a blank slate, and not
     # when somebody sounds as if they don't want to go on: "short" and "a joke now and then" can wait.
     said_before = _said_before(conversation_id) if read_moment else []
-    likes_block = "" if _memory_off(conversation_id) or moment.low(user_text, said_before) else likes.prompt()
+    # Somebody else at the keyboard ("hi, this is his sister"): nothing about the owner (chat/guest.py).
+    a_guest = guest.typing(conversation_id, turn_id)
+    likes_block = "" if a_guest or _memory_off(conversation_id) or moment.low(user_text, said_before) else likes.prompt()
     spent += estimate_tokens(likes_block) if likes_block else 0
 
     # ── retrieval, done by the runtime ────────────────────────────────────
@@ -387,7 +389,7 @@ def build(
                        min(_tune("context.graph_tokens_max"),
                            int((bundle.budget - spent) * _tune("context.graph_share"))))
     retrieval_blocks: list[str] = []
-    for label, text in _retrieve(conversation_id, user_text, graph_budget, turn_id=turn_id, budget=bundle.budget):
+    for label, text in _retrieve(conversation_id, user_text, graph_budget, turn_id=turn_id, budget=bundle.budget, a_guest=a_guest):
         cost = estimate_tokens(text)
         if spent + cost > bundle.budget:
             continue
@@ -573,6 +575,8 @@ def build(
     # First of theirs: it changes least of all, and their own written instructions come after it and win.
     if likes_block:
         messages.append({"role": "system", "content": likes_block})
+    if a_guest:
+        messages.append({"role": "system", "content": guest.NOTE})
     # The person's own instructions for every chat, then the project's, so a
     # project can narrow what the general ones say.
     if personal_block:
@@ -683,7 +687,7 @@ def _memory_off(conversation_id: str) -> bool:
 
 def _retrieve(conversation_id: str, user_text: str,
               graph_budget: int | None = None,
-              turn_id: str | None = None, budget: int | None = None) -> list[tuple[str, str]]:
+              turn_id: str | None = None, budget: int | None = None, a_guest: bool = False) -> list[tuple[str, str]]:
     """Everything the runtime looks up on the user's behalf, before the model runs.
 
     Each source is guarded independently. Retrieval is an enhancement; a graph
@@ -738,7 +742,7 @@ def _retrieve(conversation_id: str, user_text: str,
     # applies to questions that happen to mention it.
     # An incognito chat neither reads nor writes memory (as in Claude): it starts
     # from a blank slate and leaves nothing behind.
-    if "user_memory" in decision.domains and not _memory_off(conversation_id):
+    if "user_memory" in decision.domains and not a_guest and not _memory_off(conversation_id):
         try:
             from ..coding import sessions as code_sessions
             from ..memory import kept_out, service as memory

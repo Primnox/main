@@ -161,6 +161,13 @@ see and delete them in Memory. By itself it learns two more things, both shown t
   it, with Undo on the Memory screen; "we're back together" brings them back. "Never mention my dad again" holds without his
   name, and for things too ("the wedding", "my weight"), until they say "you can talk about my dad again" or press the cross
   in Memory > Never brought up.
+  Somebody close has another name now, or it was written wrongly: say it once ("Rohan is called Riya now, she's my daughter",
+  "it's Ayesha, not Aisha") and all that is known goes along, with Undo.
+- Somebody else types and says so ("hi, this is his sister"): nothing is learned from it and nothing about the owner is shown,
+  until "it's me again", an hour later, or in another chat. What only a file or a web page says is not remembered by itself.
+  A Code session gets only what has to do with the work; it can look up the rest when asked.
+- **Forgotten** things are out at once, can be put back for 30 days (Memory, at the foot), and are erased for good then or by
+  "Erase now".
 - **Long chats**: the oldest part is summarised by itself, the rules they gave first. The words can still be looked up in the
   chat, and a chat taken up again on another day knows when each part was written.
 Asked how it knew something, say plainly which of these it was.

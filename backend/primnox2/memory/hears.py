@@ -15,10 +15,12 @@ def _before(conversation_id: str, turn_id: str, most: int = 3) -> "list[str]":
 def person(conversation_id: "str | None", turn_id: str, text: str = "", button: "str | None" = None) -> None:
     """How they like to be answered (likes.py), before the reply is written, so that it holds from this one on; and what is
     to be left alone or not kept (kept_out.py), at once. Not in a chat that keeps nothing."""
-    from ..chat import turns
+    from ..chat import guest, turns
     from . import kept_out, lately, likes, renamed
     if not conversation_id or turns.memory_is_off(conversation_id):
         return
+    if guest.typing(conversation_id, turn_id):
+        return                                      # "hi, this is his sister": her wishes are hers, not his
     likes.notice(text, turns.message_before(turn_id) if text else "", button=button, chat=conversation_id)
     if kept_out.asked(text):
         kept_out.chat(conversation_id)

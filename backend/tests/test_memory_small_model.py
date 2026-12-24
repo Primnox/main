@@ -436,3 +436,50 @@ def test_every_name_in_the_examples_is_known_as_ours():
     from primnox2.memory import kept_out
     examples = re.findall(r'"([A-Z][a-z][^"]{8,}[.])"', lately.SYSTEM) + re.findall(r'"((?:sister|boss) [A-Z][a-z]+)"', lately.SYSTEM)
     assert len(examples) >= 6 and kept_out.names_in(examples) - {"evenings", "may"} <= grounded.OUR_NAMES
+
+
+# ── what isn't their life ────────────────────────────────────────────────────
+def rows_of(*texts):
+    return [r for t in texts for r in ({"role": "user", "text": t, "created_at": 1}, {"role": "assistant", "text": "Okay.", "created_at": 1})]
+
+
+def left_of(rows):
+    return [r["text"] for r in rows if r["role"] == "user"]
+
+
+@pytest.mark.parametrize("opens", ["pretend you're the interviewer at google and i'm applying", "let's role play. i'm a divorced detective in chicago", "ok let's practise my interview", "can we rehearse telling my boss i quit", "act as my wife and argue with me", "you are a strict teacher and i'm the student", "Imagine we are on a ship", "be my interviewer",
+                                   "mock interview please", "help me? no wait, first: pretend you are my dad"])
+def test_what_is_said_in_a_play_isnt_so(opens):
+    """ "I'd say: I left Zoho because I wanted to grow" had ended the job (a 4B model, 2026-12-24)."""
+    said = rows_of(opens, "i left zoho because i wanted to grow", "she never called")
+    kept = left_of(grounded.without_plays(said))
+    assert kept == [] if not opens.startswith("help me?") else len(kept) == 3
+
+
+@pytest.mark.parametrize("out_of_it", ["ok thanks, that helped", "stop. for real now: i'm scared", "(out of character) wait", "the real interview is tomorrow"])
+def test_until_they_step_out_of_it(out_of_it):
+    said = rows_of("let's role play a job interview", "i left zoho", out_of_it, "my exam is on monday")
+    assert left_of(grounded.without_plays(said)) == [out_of_it, "my exam is on monday"]
+
+
+@pytest.mark.parametrize("text", ["you are the best", "you're a lifesaver", "i pretended to be asleep when he came in", "imagine my surprise when he left me", "my interview is tomorrow", "i play the guitar", "she acts like nothing happened", "the mock exam went badly", "i practise the piano every day"])
+def test_no_play_at_all(text):
+    assert left_of(grounded.without_plays(rows_of(text, "i left zoho"))) == [text, "i left zoho"]
+
+
+@pytest.mark.parametrize("text, played", [("i died three times on that boss omg", True), ("my base got raided and i lost everything", True), ("lost 3 ranked matches in a row", True), ("we lost by 3 runs", True), ("i got fired in the sims again lol", True), ("that boss fight took me an hour", True), ("minecraft with my sister tonight, it's her birthday", False),
+                                          ("my boss is retiring", False), ("my boss said no", False), ("i lost my job", False), ("got raided by the tax office, my dad is in shock", False), ("i nearly died of laughing", False), ("we lost the baby", False), ("playing valorant until my exam tomorrow", False)])
+def test_what_happened_in_a_game_isnt_so(text, played):
+    assert (left_of(grounded.without_games(rows_of(text))) == []) is played
+
+
+@pytest.mark.parametrize("now, old, another", [("Friend's girlfriend cheated on him and he's a mess.", "Has a girlfriend named Riya.", True), ("Sister's exam is over.", "Has an exam on 5 January.", True), ("Kiran got married.", "Is single.", True), ("Dog Bruno died in May 2026.", "Has a dog named Bruno.", False),
+                                               ("Father Ramesh died in May 2026.", "Father's 60th birthday is on 10 January.", False), ("Bruno died in May 2026.", "Has a dog named Bruno.", False), ("Was with Riya; they broke up.", "Has a girlfriend named Riya.", False), ("Wife Meera left.", "Is married to Meera.", False)])
+def test_what_happened_to_another_takes_no_place_of_theirs(now, old, another):
+    assert grounded.about_another(now, old) is another
+
+
+@pytest.mark.parametrize("text, theirs", [("check my essay for grammar: 'Last summer my grandfather died and I moved to Canada with my uncle.'", False), ("write a story: she quits her job and moves to Goa", False), ("can you continue this poem: \"you left me in december\"", False),
+                                          ("write an essay about losing my dad last year", True), ("check my email to my boss: i can't come, my father died", True), ("my essay is due on monday and i'm so nervous", True), ("finish my report by friday or i lose my job", True)])
+def test_an_essay_isnt_their_life(text, theirs):
+    assert (left_of(grounded.without_excuses(rows_of(text))) != []) is theirs
