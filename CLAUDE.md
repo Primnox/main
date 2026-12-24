@@ -82,8 +82,12 @@ install folders, `C:\` paths or `bubblewrap`. Anything else failing is real.
   must name the person it changes (`memory/agent.py`).
 - **What it learned about the person** (`memory/likes.py`, `memory/lately.py`): once settled, only their own words or a
   click change it, and one chat never settles anything. Nothing from incognito or with memory off. "Forget X" and "don't save this"
-  hold for old chats too (`memory/kept_out.py`). Somebody who sounds as if they don't want to go on gets no style notes at all
+  hold for old chats too, and "never mention X" by code, not by asking the model (`memory/kept_out.py`). A lasting fact ends only
+  on the person's own quoted words, after a second look, with an Undo (`lately._checked`, `_change`); that somebody died is
+  never read out of "gone" or "left". Somebody who sounds as if they don't want to go on gets no style notes at all
   (`cognition/moment.py` `low`).
+- **A chat's own words** (`chat/told.py`): whoever reads a chat (the prompt, `context/compaction.py`, memory, search) reads the
+  answers given on question cards and the notes sent meanwhile too, through `told.TEXT` or `told.in_chat`, never bare `messages.text`.
 - **Permissions**: tools marked `always_ask` (control a window, launch an app, run a Code
   command) ask whatever the auto-approve setting says. The one exception is a Code session the
   person put in Auto: its commands run, but those `coding/command_risk.py` stops still ask, as do

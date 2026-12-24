@@ -54,7 +54,7 @@ A model that can see (Claude, GPT, Gemini, DeepSeek V4.1 and others; through Ope
 
 ## Answer its questions
 
-Primnox asks when it needs to: to run something, or because your request could mean two things. Press a number to pick an answer. A question that gets no answer in ten minutes counts as no.
+Primnox asks when it needs to: to run something, or because your request could mean two things. Press a number to pick an answer. A question that gets no answer in ten minutes counts as no. What you answer stays part of the chat, like a message, and so does a note you send while Primnox is still working.
 
 ## Cards
 
@@ -81,6 +81,10 @@ An **incognito** chat is never written to disk: no messages, no files, no memory
 ## Long conversations
 
 When a chat nearly fills what the model can read, Primnox writes a summary of the oldest part and sends that in its place. The chat's own model writes it, so a chat on a local model stays on your computer. You still see every message. If a message is too long by itself, Primnox says how much of it was sent.
+
+What you asked for ("two sentences at most", "don't touch the migrations") comes first in the summary, then names, dates and numbers as they are now. The words themselves aren't lost: Primnox looks them up in the chat when it needs them, and tells you when it can't see a part any more. That also holds after you switch a long chat to a smaller model.
+
+Come back to a chat after some hours or on another day, and Primnox knows when each part was written: "tomorrow" stays the day you meant.
 
 ## What it checks before you see a reply
 

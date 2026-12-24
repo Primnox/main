@@ -12,6 +12,22 @@
     fed up or going through something hard, the reply is now what that moment needs, and it doesn't talk about it.
   - *Once is enough.* It wished your dog a happy birthday in five chats of one morning. What it brings up by itself, it now
     brings up once a day.
+- **What has ended, ends.** The morning after her dog died, "hey" was answered with "Bruno's birthday is today, isn't it?",
+  and Monday was planned around a job that was gone. Tell Primnox in any chat that something is over and the facts that hung
+  on it are put away, after a second look and with an Undo; "we're back together" brings them back. Of 47 sentences with two
+  meanings ("I finally quit! day 3 without a cigarette") it reads 46 to 47 right.
+- **"Never mention my dad again" holds**, without his name, in every chat and in lists for the whole family, until you say
+  otherwise. An old name you no longer use is not said again.
+- **Your answer to a question counts.** What you answered on a question card, or added while Primnox was working, was gone with
+  the next message, from summaries, from memory and from the search of old chats. It is part of the chat now, and a reopened
+  chat shows it again.
+- **A chat knows which day it is.** "My rent is due in 10 days", and a week later in the same chat: "10 days", with the
+  calendar entry moved to a wrong day to match. A chat taken up again now says when each part was written.
+- **Long chats lose nothing.** After 600 messages with 42 facts, nine of them changed on the way, a 32k model still had every
+  one that holds. Rules you gave come first; an edited message's old version is in no summary; the exact words are looked up in the
+  chat itself, also by a model too small for tools; and Primnox says what it can't see instead of "you never told me that".
+  `/compact` in Code takes your rules and what failed along.
+- **A red Swift isn't a bank code.** "Sold the Swift on 24 December 2026" was refused as an account number.
 - **Forgotten is forgotten.** "Forget everything about Kiran" cleared memory, and the next chat found him in an old one.
   Neither that nor what you said "don't save this" about is brought up from old chats any more.
 - **It finds what you said in an earlier chat.** "What table name did we end on yesterday?" found the right chat and showed

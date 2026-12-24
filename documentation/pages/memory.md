@@ -19,6 +19,8 @@ When a reply saves something, a line under it says what: **Remembered**: Lives i
 
 "Forget everything about Kiran" also holds for your old chats: they stay in your list, but Primnox no longer brings him up from them. Say "don't save this" in a chat, and nothing of that chat is used in another one.
 
+"Never mention my dad again" works too, without his name. Primnox keeps what it knows, and doesn't bring him up by itself, not even in a list of gifts for the family. Speak of him yourself and it answers; "you can talk about my dad again" ends it. In the same way an old name you no longer use is not said again.
+
 ## How you like your answers
 
 Primnox adapts to you, and then it stays that way. It learns seven things: short or detailed, simple words or expert ones, casual or polite, with bullet points or without, emoji, jokes, and whether to ask you before it starts.
@@ -37,6 +39,14 @@ An exam on Thursday, a break-up, a sister's wedding: things that matter now and 
 
 They go by themselves: three days after the day something happens, or a month after you last talked about it. Delete the chat and its lines go too.
 
+## When something ends, or comes back
+
+A job, a relationship, a pet, a home: tell Primnox in any chat that it's over, and the facts that hung on it are put away with it. After "Bruno died last night" nobody wishes him a happy birthday the next morning. One sentence takes their place, such as "Had a dog named Bruno, who died on 23 December 2026".
+
+- **Only on your own words**, and looked at twice before a lasting fact changes. "I finally quit" with a cigarette in it is not your job, and "she's gone" from the keyboard is nobody's death.
+- **It comes back when you say so:** "we're back together" brings her birthday back too.
+- **Undo** is on the Memory screen, beside each change.
+
 ## How you are right now
 
 Write "it's 2am and I can't sleep", and you get a few calm lines instead of a lecture. In a hurry, the answer is the first line. That is read from your last messages, on this PC, for that one reply. Nothing of it is kept.
@@ -50,7 +60,7 @@ However you ask, Primnox doesn't save:
 - criminal history
 - immigration status
 
-Health, religion, politics and orientation are left out too, also under **Lately**, unless you switch `memory.sensitive` on in [Tuning](tuning.html#memory). What you type into the Memory screen yourself is kept.
+Health, religion, politics and orientation are left out too, also under **Lately**, unless you switch `memory.sensitive` on in [Tuning](tuning.html#memory). When one of these is what hurts, the next chat is only told to be gentle, not why. What you type into the Memory screen yourself is kept.
 
 ## How it stays tidy
 

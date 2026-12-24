@@ -863,10 +863,15 @@ export function RulesDialog({ sessionId, open, onClose }: { sessionId: string; o
 
 /* ── Compact ──────────────────────────────────────────────────────────── */
 
-export const COMPACT_PROMPT =
-  'Write a compact summary of this session so it can continue in a fresh one: the goal, what was decided, which files changed and how, where things stand now, and what is left to do. Plain and specific, no preamble.';
+const COMPACT_START = 'Write a compact summary of this session so it can continue in a fresh one: the goal, ';
 
-export const isCompactTurn = (t: CodeTurn) => t.userText.startsWith(COMPACT_PROMPT);
+/* The rules come before the work: "don't touch the migrations" was said once, a hundred messages ago, and a fresh
+   session that isn't told of it will. What failed is there so that it isn't tried again. */
+export const COMPACT_PROMPT =
+  `${COMPACT_START}every rule and limit I gave that still holds (how to work, what not to touch, what to ask me about first), what was decided and why, what was tried and didn't work, which files changed and how, the names, numbers, commands and paths that matter exactly as they are, where things stand now, and what is left to do. Plain and specific, no preamble.`;
+
+/** By its beginning: sessions from before keep theirs, which asked for less. */
+export const isCompactTurn = (t: CodeTurn) => t.userText.startsWith(COMPACT_START);
 
 export function summaryOf(t: CodeTurn): string {
   return t.items

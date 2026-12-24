@@ -49,13 +49,14 @@ ROOM_LEAST = 600
 SYSTEM = (
     "You keep a running summary of a long conversation between a person and an assistant, so it "
     "can go on after the older messages no longer fit. Fold the new part into the summary so far. "
-    "Keep: what the person wants and why, how they asked to be answered from then on, decisions made, facts, "
+    "Keep: what the person wants and why, every rule they gave that still holds (how to be answered, how the work is to "
+    "be done, what not to touch, what to ask about first), decisions made, facts, "
     "names and who each is to them, what they are going through, what they can't have or do, numbers, file paths, code "
     "identifiers and commands that matter, what was tried and failed, and what is still open. "
     "Where something changed, write only how it is now. When each part was sent stands before it: write every day as its "
     "date (\"tomorrow\", sent on Thu 24 December 2026, is Fri 25 December), since this is read on later days. Drop greetings, repetition and anything later superseded. "
     # The end is what is cut when it comes out too long, and cooking tips stood before a changed flight number.
-    "Begin with how they asked to be answered and what the talk began with, then what matters most to them, and end with "
+    "Begin with those rules and what the talk began with, then what matters most to them, and end with "
     "the rest. What the assistant explained from general knowledge needs only its topic, a few words: it can explain it "
     "again. Questions that were answered and are done, and have nothing to do with the rest, are one short phrase all "
     "together (\"and many general questions\"), never a list. Write plain prose or short lists, "
