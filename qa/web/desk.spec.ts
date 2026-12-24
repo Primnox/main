@@ -210,6 +210,10 @@ test('the folded sidebar opens with every row where its icon was', async ({ page
   await p.goto('/?guest=1');
   await expect(p.getByRole('textbox', { name: 'Message' })).toBeEnabled({ timeout: 60_000 });
   const strip = p.getByTestId('rail-strip');
+  // The icons slide in from the left as the app opens (x from -300 to 20 in about 250 ms). Measured on the way, one was aimed
+  // at where it was off the window, and the sidebar never opened, or opened with nothing under the pointer: 1 or 2 runs in 10.
+  const still = async () => { const at = async () => (await strip.getByRole('radio', { name: 'Chat', exact: true }).first().boundingBox())?.x; const was = await at(); await p.waitForTimeout(120); return was !== undefined && was > 0 && was === (await at()); };
+  await expect.poll(still, { message: 'the icons came to rest' }).toBe(true);
   for (const name of ['Chat', 'Code', 'New chat', 'Search', 'Library']) {
     await p.mouse.move(800, 400);
     await expect(p.getByTestId('rail-peek')).toHaveCount(0);
@@ -219,10 +223,7 @@ test('the folded sidebar opens with every row where its icon was', async ({ page
     const peek = p.getByTestId('rail-peek');
     await expect(peek).toBeVisible();
     await peek.evaluate((e) => Promise.all(e.getAnimations({ subtree: true }).filter((a) => a.effect?.getComputedTiming().iterations !== Infinity).map((a) => a.finished)));
-    // On a cold start it is there a moment before its rows are: what is under the pointer is asked for again until it is a row.
-    const look = () => p.evaluate(([px, py]) => { const b = document.elementFromPoint(px, py)?.closest('button'); const r = b?.getBoundingClientRect(); return { says: b?.textContent ?? '', off: r ? Math.abs(r.top + r.height / 2 - py) : 99 }; }, [x, y] as const);
-    await expect.poll(async () => (await look()).says, { message: `under the pointer that aimed at ${name}`, timeout: 2000 }).not.toBe('');
-    const under = await look();
+    const under = await p.evaluate(([px, py]) => { const b = document.elementFromPoint(px, py)?.closest('button'); const r = b?.getBoundingClientRect(); return { says: b?.textContent ?? '', off: r ? Math.abs(r.top + r.height / 2 - py) : 99 }; }, [x, y] as const);
     expect(under.says, `under the pointer that aimed at ${name}`).toContain(name);
     expect(under.off, `${name} moved`).toBeLessThanOrEqual(1);
   }
