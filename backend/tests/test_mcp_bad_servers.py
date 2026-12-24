@@ -11,7 +11,7 @@ import pytest
 
 from primnox2.mcp import client as mcp_client
 from primnox2.mcp import manager as mcp
-from primnox2.mcp.client import McpError
+from primnox2.mcp.client import McpError, StdioClient
 
 ANSWERS = {
     "a word": {"result": "hello"}, "an error that is a word": {"error": "bad"}, "a list of nothing": ["x", None],
@@ -167,3 +167,30 @@ def test_two_long_names_that_start_alike_stay_two_tools():
     a, b = mcp.tool_name("github-enterprise", long + "admin"), mcp.tool_name("github-enterprise", long + "read")
     assert a != b and len(a) == len(b) == mcp.NAME_LIMIT
     assert mcp.tool_name("github", "search") == "mcp__github__search"
+
+
+ANSWERS_AND_GOES = "import sys,json; m=json.loads(sys.stdin.readline()); print(json.dumps({'jsonrpc':'2.0','id':m['id'],'result':{'said':'yes'}}), flush=True)"
+
+
+def test_a_server_that_answers_and_goes_is_heard(monkeypatch):
+    """The end of the program was seen before its answer was read, on a busy computer: "t has stopped (exit 0)"."""
+    read = StdioClient._read_out
+    monkeypatch.setattr(StdioClient, "_read_out", lambda self: (time.sleep(0.8), read(self)))
+    client = StdioClient("t", sys.executable, ["-c", ANSWERS_AND_GOES])
+    try:
+        assert client.request("anything", timeout=10) == {"said": "yes"}
+    finally:
+        client.close()
+
+
+def test_one_that_goes_without_a_word_is_not_waited_for(monkeypatch):
+    """Also when something it left behind holds its output open."""
+    monkeypatch.setattr(StdioClient, "_read_out", lambda self: time.sleep(8))
+    client = StdioClient("t", sys.executable, ["-c", "import sys; sys.stdin.readline()"])
+    began = time.monotonic()
+    try:
+        with pytest.raises(McpError, match="has stopped"):
+            client.request("anything", timeout=20)
+    finally:
+        client.close()
+    assert time.monotonic() - began < 6

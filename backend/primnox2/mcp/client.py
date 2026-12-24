@@ -146,7 +146,8 @@ class StdioClient(_Base):
         except OSError as exc:
             raise McpError(f"could not start {command}: {exc}") from exc
         self._write_lock = threading.Lock()
-        threading.Thread(target=self._read_out, name=f"mcp-{name}-out", daemon=True).start()
+        self._answers = threading.Thread(target=self._read_out, name=f"mcp-{name}-out", daemon=True)
+        self._answers.start()
         self._errors = threading.Thread(target=self._read_err, name=f"mcp-{name}-err", daemon=True)
         self._errors.start()
 
@@ -219,10 +220,17 @@ class StdioClient(_Base):
         try:
             self._send({"jsonrpc": "2.0", "id": rid, "method": method, "params": params or {}})
             deadline = time.monotonic() + timeout
+            gone = None
             with self._cond:
                 while rid not in self._pending:
                     left = deadline - time.monotonic()
                     if not self.alive:
+                        # It may have answered and gone, with the answer not read yet. A moment only: a program
+                        # it left behind can hold its output open for good.
+                        gone = gone or time.monotonic()
+                        if self._answers.is_alive() and time.monotonic() - gone < 1.0:
+                            self._cond.wait(0.05)
+                            continue
                         raise McpError(f"{self.name} has stopped ({self._why()})")
                     if left <= 0:
                         self._cancel(rid)
