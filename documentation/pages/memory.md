@@ -23,6 +23,8 @@ When a reply saves something, a line under it says what: **Remembered**: Lives i
 
 What you asked for is listed under **Memory**, **Never brought up**, with a cross to take it back; "you can talk about my dad again" does the same. Only an order for good counts: "don't mention my dad in the speech" is about the speech, and "why do you never mention my dad?" is a question.
 
+In a [Code session](code.html) Primnox shows the model only what has to do with the work, and whoever your message is about. The rest is there when you ask for it.
+
 ## How you like your answers
 
 Primnox adapts to you, and then it stays that way. It learns seven things: short or detailed, simple words or expert ones, casual or polite, with bullet points or without, emoji, jokes, and whether to ask you before it starts.

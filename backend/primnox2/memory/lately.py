@@ -675,7 +675,9 @@ def copied(conversation_id: str, turns_: int) -> None:
 
 
 def catch_up() -> None:
-    """Primnox has started: chats of the last days that ended with it, unread."""
+    """Primnox has started: chats of the last days that ended with it, unread. Not counting those that never are: after four
+    Code sessions, or four chats with memory off, "my interview is on Thursday" from before them was never read (2026-12-24)."""
+    from ..models import oneshot
     try:
         if off():
             return
@@ -683,8 +685,8 @@ def catch_up() -> None:
         found = [r["id"] for r in db.connect().execute(
             "SELECT c.id FROM conversations c JOIN turns t ON t.conversation_id = c.id LEFT JOIN memory_lately_read r ON r.conversation_id = c.id"
             " JOIN messages m ON m.turn_id = t.id WHERE m.created_at > ? AND t.status IN ('completed','failed','cancelled') GROUP BY c.id"
-            " HAVING MAX(t.seq_in_conversation) > COALESCE(MAX(r.through_seq), 0) ORDER BY MAX(m.created_at) DESC LIMIT ?", (since, LOOK_BACK_CHATS))]
-        for cid in found:
+            " HAVING MAX(t.seq_in_conversation) > COALESCE(MAX(r.through_seq), 0) ORDER BY MAX(m.created_at) DESC LIMIT 200", (since,))]
+        for cid in [c for c in found if _is_theirs(c) and not oneshot.stays_here(c)][:LOOK_BACK_CHATS]:
             soon(cid)
     except Exception:                               # noqa: BLE001
         log.warning("looking for chats that weren't read", exc_info=True)

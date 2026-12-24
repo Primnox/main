@@ -1267,7 +1267,7 @@ def brought_up(said_to_it: str, reply: str) -> None:
 
 
 def render_for_prompt(limit: int = 200, *, session_facts: list[dict] | None = None,
-                      turn_id: str | None = None, said: str = "", speaking_of: str = "") -> str:
+                      turn_id: str | None = None, said: str = "", speaking_of: str = "", at_work: bool = False) -> str:
     """The block the context service injects. Empty string when there is none,
     so a user with no memories pays nothing for the feature.
 
@@ -1299,6 +1299,9 @@ def render_for_prompt(limit: int = 200, *, session_facts: list[dict] | None = No
 
     `said` is what the person just wrote. When it is small talk, what was brought up by itself
     today already is left out (memory/mentions.py).
+
+    `at_work`: for a Code session, which goes out without the Privacy Mirror. It gets what bears
+    on the work and on this message (memory/at_work.py).
 
     `turn_id`, if given, lets an actual override get recorded through
     `kernel/trace.py`'s Replay Recorder — the same "why did this happen"
@@ -1349,15 +1352,20 @@ def render_for_prompt(limit: int = 200, *, session_facts: list[dict] | None = No
         except Exception:
             pass
     from . import ages
+    more = ""
+    if at_work:
+        from . import at_work as work
+        rows, hidden = work.shown(rows, speaking_of or said)
+        more = work.MORE if hidden else ""
     rows = [{**r, "text": r["text"] + ages.now(r["text"])} for r in rows if not likes.outdated(r["text"])]
-    if not rows and not rule:
+    if not rows and not rule and not more:
         return ""
     if agent.enabled():
         from . import folders
         lines = folders.grouped(rows, safety=_is_safety_fact)
     else:
         lines = "\n".join(f"- {r['text']}" for r in rows)
-    lines = "\n".join(x for x in (rule and f"- {rule}", lines) if x)
+    lines = "\n".join(x for x in (rule and f"- {rule}", lines, more and f"- {more}") if x)
     # Framed as reference, not instruction. A small model reading a bare
     # "What you know about this user:\n- <line>" block will act on an
     # imperative line as if the user had just typed it; saying plainly that

@@ -34,6 +34,13 @@
   chat: your neighbour's dog ended yours, and an excuse for the boss was a death in the family.
 - **A provider you removed stays removed.** Removed, or changed, while its list of models was still loading, it was back a
   moment later as it had been.
+- **A Code session no longer gets your private life.** Code goes to a hosted model without the Privacy Mirror, and what
+  Primnox remembers went along: "fix the bug in f()" sent a break-up, an allergy and a weight. It gets how you work and
+  what your message is about now, and can look up the rest when you ask.
+- **"Never mention my wife again" also covers "Is married to Meera".** Memory often writes who somebody is without the word
+  you use for them, and then the wish went past them: 13 of 31 such pairs. Also for boyfriends, brothers, kids and in-laws,
+  and for a name that comes up only later.
+- **News from before you closed Primnox is read after the next start,** also when you worked in Code after it.
 - **With a local model your message goes first.** It stood behind whatever Primnox was doing in the background, the
   summary of a long chat for instance. That is given up at once now and done later. In return it may take its time: on a PC
   without a graphics card a summary was cut off after two minutes, every time, so a long chat never had one there.

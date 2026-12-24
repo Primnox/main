@@ -11,17 +11,19 @@ from __future__ import annotations
 import re
 from functools import lru_cache
 
+from ..cognition.side_by_side import OPENS
+
 # ── relatives ────────────────────────────────────────────────────────────────
 _CLOSE = {
-    "dad": "dad daddy father papa nanna", "mom": "mom mum mummy mommy mother amma", "ex": "ex", "husband": "husband", "wife": "wife", "boyfriend": "boyfriend bf", "girlfriend": "girlfriend gf", "partner": "partner",
-    "brother": "brother", "sister": "sister", "son": "son", "daughter": "daughter", "kid": "kid kids child children", "boss": "boss manager", "uncle": "uncle", "aunt": "aunt auntie aunty", "cousin": "cousin cousins",
-    "nephew": "nephew", "niece": "niece", "grandson": "grandson", "granddaughter": "granddaughter", "grandma": "grandma grandmother granny ammamma nani dadi", "grandpa": "grandpa grandfather tatayya nana dada",
+    "dad": "dad daddy father papa nanna", "mom": "mom mum mummy mommy mother amma", "ex": "ex", "husband": "husband hubby", "wife": "wife", "boyfriend": "boyfriend bf", "girlfriend": "girlfriend gf", "partner": "partner", "fiancé": "fiancé fiancée fiance fiancee",
+    "brother": "brother brothers", "sister": "sister sisters", "son": "son sons", "daughter": "daughter daughters", "kid": "kid kids child children", "boss": "boss manager", "uncle": "uncle uncles", "aunt": "aunt auntie aunty aunts", "cousin": "cousin cousins",
+    "nephew": "nephew nephews", "niece": "niece nieces", "grandson": "grandson grandsons", "granddaughter": "granddaughter granddaughters", "grandma": "grandma grandmother granny ammamma nani dadi", "grandpa": "grandpa grandfather tatayya nana dada",
     "stepdad": "stepdad stepfather", "stepmom": "stepmom stepmum stepmother", "stepbrother": "stepbrother", "stepsister": "stepsister", "stepson": "stepson", "stepdaughter": "stepdaughter",
     "half-brother": "halfbrother", "half-sister": "halfsister", "mother-in-law": "motherinlaw", "father-in-law": "fatherinlaw", "brother-in-law": "brotherinlaw", "sister-in-law": "sisterinlaw",
     "son-in-law": "soninlaw", "daughter-in-law": "daughterinlaw", "roommate": "roommate flatmate housemate", "landlord": "landlord landlady", "best friend": "bestfriend"}
 KIN = {w: k for k, ws in _CLOSE.items() for w in ws.split()}
-_GROUPS = {"parents": "dad mom", "folks": "dad mom", "kids": "son daughter kid", "children": "son daughter kid", "siblings": "brother sister", "grandparents": "grandma grandpa", "inlaws": "mother-in-law father-in-law",
-           "family": "dad mom brother sister grandma grandpa uncle aunt cousin"}
+GROUPS = {"parents": "dad mom", "folks": "dad mom", "kids": "son daughter kid", "children": "son daughter kid", "siblings": "brother sister", "grandparents": "grandma grandpa", "grandkids": "grandson granddaughter", "grandchildren": "grandson granddaughter",
+           "inlaws": "mother-in-law father-in-law", "family": "dad mom brother sister grandma grandpa uncle aunt cousin"}
 _WITHOUT_MY = frozenset("dad daddy papa nanna mom mum mummy mommy amma grandma grandpa granny ammamma nani dadi tatayya".split())
 # "Step-father", "step father", "stepfather"; "brother-in-law" is no brother, and an ex-husband not the husband.
 _COMPOUND = re.compile(r"\b(?P<a>step|half)[- ]?(?P<b>dad|father|mom|mum|mother|brother|sister|son|daughter)\b|\b(?P<c>mother|father|brother|sister|son|daughter)[- ]in[- ]laws?\b|\b(?P<d>in)[- ]laws\b"
@@ -39,7 +41,7 @@ def relatives(said: str) -> "set[str]":
     """The keys of `_CLOSE` for "my dad", "dad", "my kids"."""
     said, out = plain(said).lower(), set()
     for word in [w for pair in re.findall(r"\bmy (?:(\w+) )?(\w+)\b", said) for w in pair] + [w for w in re.findall(r"\w+", said) if w in _WITHOUT_MY]:
-        out |= set(_GROUPS[word].split()) if word in _GROUPS else {KIN[word]} if word in KIN else set()
+        out |= set(GROUPS[word].split()) if word in GROUPS else {KIN[word]} if word in KIN else set()
     return out
 
 
@@ -47,15 +49,76 @@ def words_for(key: str) -> "set[str]":
     return {w for w in _CLOSE[key].split() if len(w) > 2} or {key}
 
 
-_FOR_EX = r"ex|broke up with|break-?up with|(?:was|were) with|was married to|divorced(?: from)?|had a (?:boy|girl)friend named"
+def groups_in(said: str) -> "set[str]":
+    """ "Parents", of "my parents": the word itself, for "Parents live in Guntur"."""
+    return {w for pair in re.findall(r"\bmy (?:(\w+) )?(\w+)\b", plain(said).lower()) for w in pair if w in GROUPS}
+
+
+def together(keys: "set[str]") -> "list[str]":
+    """What to call them: "kids" for the son, the daughter and the kid."""
+    left, out = set(keys), []
+    for group, of in sorted(GROUPS.items(), key=lambda g: -len(g[1])):
+        if group not in {"folks", "children", "grandchildren"} and set(of.split()) <= left:
+            out.append("in-laws" if group == "inlaws" else group)
+            left -= set(of.split())
+    return sorted(out + list(left))
+
+
+_FOR_EX = r"ex|broke up with|break-?up with|(?:was|were) with|(?:was|were) (?:married|engaged) to|was in a (?:\w+ )?relationship with|used to (?:date|be with)|dated|divorced(?: from)?|had a (?:boy|girl)friend named"
+# Memory writes "Is married to Meera", with no wife in it, and "never mention my wife again" went past her: 13 of 31 such
+# pairs (2026-12-24).
+_NOT_OVER = r"(?<!was )(?<!were )(?<!stopped )"
+_MARRIED = _NOT_OVER + r"(?:married to|spouse)"
+_SEEING = _NOT_OVER + r"(?:dating|seeing(?! (?:Dr|Mr|Mrs|Ms|Prof)\b)|in a (?:\w+ )?relationship with|together with|(?:boy|girl)friend)"
+_CALLS_HIM = {"wife": _MARRIED, "husband": _MARRIED, "girlfriend": _SEEING, "boyfriend": _SEEING, "partner": f"{_MARRIED}|{_SEEING}", "fiancé": _NOT_OVER + "engaged to", "boss": "reports to"}
+_BEEN_WITH = re.compile(r"\b(?:is|are|been) with ([A-Z][^\W\d_]+) (?:for|since)\b")
+# What speaks of him without a word for him: their anniversary, a break-up.
+_MARRIAGE = r"\b(?:is|are|got|been|happily|i['’]?m|we['’]?re) married\b|(?<!work )\banniversary\b|\bhoneymoon\b|\b(?:their|our|my) (?:own )?(?:wedding|marriage)\b|^(?:wedding|marriage) "
+_LOVE = r"\b(?:is|are|been|i['’]?m|we['’]?re) (?:dating|seeing (?:somebody|someone)|in a (?:\w+ )?relationship)\b|(?<!work )\banniversary\b"
+_SPEAKS_OF = {k: re.compile(p, re.I) for k, p in {"wife": _MARRIAGE, "husband": _MARRIAGE, "girlfriend": _LOVE, "boyfriend": _LOVE, "partner": f"{_LOVE}|{_MARRIAGE}", "ex": r"\b(?:broke up|break-?up|split up|divorc\w*|used to date)\b",
+                                                  "fiancé": rf"\b(?:is|are|been|got|i['’]?m|we['’]?re) engaged\b|\bengagement\b|{_MARRIAGE}"}.items()}
+_ELSES = re.compile(r"\b(?:%s|friend|friends|colleague)\b" % "|".join(w for k, ws in _CLOSE.items() if k not in _SPEAKS_OF for w in ws.split()), re.I)
+_OF_THEIRS = re.compile(r"\b(?:my|our) (?:own |\w+ )?(?:anniversary|marriage|wedding|relationship|divorce|break-?up|engagement|honeymoon)\b", re.I)
+
+
+def speaks_of(word: str, text: str) -> bool:
+    """Is this about him, though he isn't named: "Wedding anniversary is on 4 March", and the wife is meant? Not "Sister's
+    wedding"."""
+    says = _SPEAKS_OF.get(KIN.get(word, ""))
+    return says is not None and says.search(text) is not None and _of_themselves(plain(text))
+
+
+def speak_of_theirs(key: str, said: str) -> bool:
+    """Do they bring him up themselves so: "ideas for our anniversary"?"""
+    return key in _SPEAKS_OF and any(_SPEAKS_OF[key].search(m.group(0)) or key != "ex" and "relationship" in m.group(0).lower() for m in _OF_THEIRS.finditer(said))
+
+
+_ANOTHER = re.compile(r"(?P<who>[A-Z][^\W\d_]+)(?:['’]s\b| (?:is|was|has|had|got|broke|split|used|and [A-Z]))")
+
+
+def _of_themselves(line: str) -> bool:
+    """Not "Sister Priya is married to Karthik", nor "Priya is dating Tom"."""
+    first = _ANOTHER.match(line.strip())
+    return _ELSES.search(line) is None and (first is None or first["who"].lower() in OPENS)
 
 
 def names_of(key: str, known: "list[str]") -> "set[str]":
     """What he is called, where something that is known says it."""
-    says, out = _FOR_EX if key == "ex" else "|".join(_CLOSE[key].split()), set()
+    words, out = _CLOSE[key].split(), set()
+    says = _FOR_EX if key == "ex" else "|".join(words)
+    many = "|".join(w for w in words if w == "children" or w[-1] == "s" and w[:-1] in words)
     for line in map(plain, known):
+        if key == "ex" and not _of_themselves(line):
+            continue                                    # "Friend Kiran broke up with Nisha"
+        if many and (m := re.search(rf"(?i:\b(?:{many})\b(?:,|:| are| named| called)*) (?P<all>(?:[A-Z][^\W\d_]+(?: \([^)]*\))?(?:,? (?:and|&) |, )?)+)", line)):
+            out |= {w.lower() for w in re.findall(r"\b[A-Z][^\W\d_]+", re.sub(r"\([^)]*\)", "", m["all"]))}              # "Has two brothers, Ravi and Kiran"
         out |= {m.lower() for m in re.findall(rf"(?i:\b(?:{says})\b(?:['’]s name)?(?: is| was|,)?(?: named| called)?) ([A-Z][^\W\d_]+)\b", line)}
         out |= {m.lower() for m in re.findall(rf"\b([A-Z][^\W\d_]+)(?:,| is| was) (?i:(?:their|his|her|the|my) (?:{says}))\b", line)}
+        if key in _CALLS_HIM and _of_themselves(line):
+            out |= {m.lower() for m in re.findall(rf"(?i:{_CALLS_HIM[key]}) ([A-Z][^\W\d_]+)\b", line)}
+            if key in _SPEAKS_OF:                       # "Has been with Riya for three years", and not with Zoho
+                out |= {m.lower() for m in _BEEN_WITH.findall(line) if not any(re.search(rf"\b(?i:at|for|joined|left) {m}\b", k) for k in known)}
+                out |= {m.lower() for m in re.findall(r"\b([A-Z][^\W\d_]+), (?:who|whom) (?:they|he|she|the user) (?:is|are) (?:dating|seeing|married to|engaged to)\b", line)}
     return out
 
 

@@ -740,17 +740,21 @@ def _retrieve(conversation_id: str, user_text: str,
     # from a blank slate and leaves nothing behind.
     if "user_memory" in decision.domains and not _memory_off(conversation_id):
         try:
+            from ..coding import sessions as code_sessions
             from ..memory import kept_out, service as memory
 
+            # Without the Privacy Mirror: only what bears on the work (memory/at_work.py), and no word of what is going on
+            # with them.
+            at_work = code_sessions.folder_for(conversation_id) is not None
             facts = session_ctx.working_facts if session_ctx is not None else None
             about = kept_out.speaking_of(conversation_id, turn_id, user_text)
-            block = memory.render_for_prompt(session_facts=facts, turn_id=turn_id, said=user_text, speaking_of=about)
+            block = memory.render_for_prompt(session_facts=facts, turn_id=turn_id, said=user_text, speaking_of=about, at_work=at_work)
             if block:
                 candidates.append(Candidate(
                     domain="user_memory", source="memory", label="memory",
                     text=_clip(block, most)))
             # What is going on with them lately, from other chats (memory/lately.py).
-            if block := lately.prompt(conversation_id, user_text, about):
+            if not at_work and (block := lately.prompt(conversation_id, user_text, about)):
                 candidates.append(Candidate(
                     domain="user_memory", source="lately", label="lately",
                     text=_clip(block, most)))

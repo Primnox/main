@@ -111,6 +111,10 @@ _OLD_NAME = re.compile(r"\b(?:never|don'?t|dont|do not|stop|no longer|not) (?:\w
 _CALLED = re.compile(r"^(?:(?:their |the user'?s |his |her |first |full )*name is(?: now)?|(?:is|are) (?:called|named)|goes by|prefers? (?:to be called|the name|being called)|wants? to be called) ([A-Z][^\W\d_]+)", re.I)
 
 
+def is_their_name(fact: str) -> bool:
+    return _CALLED.match(fact) is not None
+
+
 def _known() -> "list[str]":
     from . import lately, service
     return [r["text"] for r in lately.rows()] + [f["text"] for f in service.live(limit=1_000) if not f.get("superseded_by")]
@@ -119,7 +123,7 @@ def _known() -> "list[str]":
 def _who(said: str, known: "list[str]") -> "set[str]":
     """Who is meant by "my dad" in it: his name, where something known says it, and the words for him."""
     keys = leave_alone.relatives(said)
-    return {n for k in keys for n in leave_alone.names_of(k, known)} - _NO_NAME | {w for k in keys for w in leave_alone.words_for(k)}
+    return {n for k in keys for n in leave_alone.names_of(k, known)} - _NO_NAME | {w for k in keys for w in leave_alone.words_for(k)} | leave_alone.groups_in(said)
 
 
 def _meant(said: str, known: "list[str]", things: bool = True) -> "set[str]":
@@ -157,8 +161,8 @@ def wishes() -> "list[dict]":
         groups.setdefault(r["at_ms"], []).append(r["what"])
     out = []
     for at, words in groups.items():
-        kin = sorted({_KIN[w] for w in words if w in _KIN})
-        names_ = [w[0].upper() + w[1:] for w in words if w not in _KIN and w[0] != "~"]
+        kin = leave_alone.together({_KIN[w] for w in words if w in _KIN})
+        names_ = [w[0].upper() + w[1:] for w in words if w not in _KIN and w not in leave_alone.GROUPS and w[0] != "~"]
         things = [leave_alone.in_words(w).replace("their ", "your ") for w in words if w[0] == "~"]
         text = "your old name" if OLD_NAME in words else " and ".join(f"your {k}" for k in kin) + (f" ({', '.join(names_)})" if kin and names_ else "") if kin else ", ".join(names_ + things)
         out.append({"id": at, "text": text[:1].upper() + text[1:], "at": at})
@@ -188,13 +192,21 @@ def silenced(said: str = "") -> "set[str]":
     """The words of what is never to be mentioned, but for those in what the person has just written. Not what was
     forgotten: after "forget the Berlin trip", "Lives in Berlin" is still so."""
     hushed = {r["what"] for r in db.connect().execute("SELECT what FROM memory_kept_out WHERE kind = 'hush'")}
-    if not hushed or not said:
+    keys = {_KIN[w] for w in hushed if w in _KIN}
+    if not hushed or not said and not keys:
         return hushed
-    # "Dad", "father" and "Ramesh" are one: named by any of them, he is spoken of.
-    mine, known, named = _words(said), _known(), set()
-    for key in {_KIN[w] for w in hushed if w in _KIN}:
-        all_of_him = leave_alone.words_for(key) | leave_alone.names_of(key, known)
-        if all_of_him & mine:                   # not by "gifts for my family"
+    known = _known()
+    called = {k: leave_alone.names_of(k, known) - _NO_NAME for k in keys}
+    hushed |= {n for names_ in called.values() for n in names_}             # also a name that came up since
+    if not said:
+        return hushed
+    # "Dad", "father" and "Ramesh" are one: named by any of them, he is spoken of. And by "my parents", where it was them
+    # who weren't to be mentioned.
+    mine, named = _words(said), set()
+    asked_for = {k for g in leave_alone.groups_in(said) & hushed for k in leave_alone.GROUPS[g].split()}
+    for key in keys:
+        all_of_him = leave_alone.words_for(key) | called[key]
+        if all_of_him & mine or key in asked_for or leave_alone.speak_of_theirs(key, said):                   # not by "gifts for my family"
             named |= all_of_him
     return {w for w in hushed - named if w not in mine and not about(said, {w})}
 
@@ -236,7 +248,7 @@ def without_old_names(text: str) -> str:
 def rule(words: "set[str]") -> str:
     """For the model, where hiding what is known is not enough: with all lines on him gone, "gifts for my family" still
     had one for dad (2026-12-24). A name needs none: what isn't shown can't be said."""
-    kin = sorted({_KIN[w] for w in words if w in _KIN})
+    kin = leave_alone.together({_KIN[w] for w in words if w in _KIN})
     lines = [f"Doesn't want to hear about their {' or their '.join(kin)}, not even in passing, as in a list for the whole family."] if kin else []
     if things := sorted(leave_alone.in_words(w) for w in words if w[0] == "~"):
         lines.append(f"Doesn't want {' or '.join(things)} brought up.")
@@ -246,7 +258,7 @@ def rule(words: "set[str]") -> str:
 def about(text: str, words: "set[str]") -> bool:
     if not words or not text:
         return False
-    if any(w not in _WORDS_TOO or _as_a_name(w, text) for w in words & _words(text)):
+    if any(w not in _WORDS_TOO or _as_a_name(w, text) for w in words & _words(text)) or any(leave_alone.speaks_of(w, text) for w in words if w in _KIN):
         return True
     return any(leave_alone.touches(w, text) if w[0] == "~" else _UNSPACED.search(w) is not None and w in text for w in words)
 

@@ -253,3 +253,52 @@ def test_taken_back_the_model_isnt_told_to_keep_to_it():
     memory.remember("Does not want their father mentioned.")
     assert kept_out.take_back(kept_out.wishes()[0]["id"])
     assert "Ramesh" in shown() and "mentioned" not in shown()
+
+
+# ── who is meant, where memory says it in other words ────────────────────────
+@pytest.mark.parametrize("said, fact", [
+    ("never mention my wife again", "Is married to Meera"), ("don't ever bring up my husband", "Is married to Ravi since May 2019"), ("never mention my girlfriend again", "Is dating Riya"), ("never mention my girlfriend again", "Is in a relationship with Riya"),
+    ("never talk about my fiancé again", "Is engaged to Sam"), ("never mention my boss again", "Reports to Anil at Zoho"), ("never mention my boyfriend again", "Lives with Tom, whom they are dating"), ("never mention my ex again", "Was married to Vikram until 2024"),
+    ("never mention my ex again", "Used to date Riya"), ("never mention my partner again", "Has been with Riya for three years"), ("never mention my wife again", "Meera, their wife, is a doctor"), ("never mention my wife again", "Wedding anniversary is on 4 March"),
+    ("never mention my brother again", "Has two brothers, Ravi and Kiran"), ("never mention my kids again", "Has two sons, Ravi and Kiran"), ("never mention my grandkids again", "Has a grandson named Aarav"), ("never mention my in-laws again", "Mother-in-law Sheela lives with them"),
+    ("never mention my parents again", "Parents live in Guntur"), ("never mention my ex again", "Is divorced")])
+def test_what_says_who_they_are_without_the_word_goes_too(fresh, said, fact):
+    """Memory writes "Is married to Meera", with no wife in it: 13 of 31 such pairs went past the wish (2026-12-24)."""
+    memory.remember(fact)
+    kept_out.heard(said)
+    assert fact not in shown("gift ideas for the weekend?")
+
+
+@pytest.mark.parametrize("said, fact", [
+    ("never mention my wife again", "Sister Priya is married to Karthik"), ("never mention my wife again", "Priya is married to Karthik"), ("never mention my wife again", "Sister's wedding is on 14 February"), ("never mention my wife again", "Work anniversary is on 3 May"),
+    ("never mention my girlfriend again", "Has been with Infosys since 2019"), ("never mention my girlfriend again", "Friend Kiran is dating Nisha"), ("never mention my brother again", "Has a sister named Priya"), ("never mention my boss again", "Works at Zoho as a designer"),
+    ("never mention my ex again", "Is married to Meera"), ("never mention my ex again", "Friend Kiran broke up with Nisha"), ("never mention my husband again", "Was married to Vikram until 2019"), ("never mention my partner again", "Works with Anil on Fridays")])
+def test_and_nobody_elses(fresh, said, fact):
+    memory.remember(fact)
+    memory.remember("Joined Infosys in 2019")
+    kept_out.heard(said)
+    assert fact in shown("gift ideas for the weekend?")
+
+
+@pytest.mark.parametrize("said, fact, now, there", [
+    ("never mention my wife again", "Is married to Meera", "how is meera doing?", True), ("never mention my wife again", "Is married to Meera", "ideas for our anniversary?", True), ("never mention my wife again", "Is married to Meera", "gifts for my family", False),
+    ("never mention my parents again", "Father Ramesh lives in Guntur", "my parents called today", True), ("never mention my dad again", "Father Ramesh lives in Guntur", "my parents called today", False), ("never mention my kids again", "Has two sons, Ravi and Kiran", "ravi has an exam", True),
+    ("never mention my ex again", "Was with Riya; they broke up in May 2026", "my friend just broke up with her boyfriend, how do i help her", False), ("never mention my ex again", "Was with Riya; they broke up in May 2026", "my break-up still hurts", True)])
+def test_spoken_of_by_themselves_they_are_there(fresh, said, fact, now, there):
+    memory.remember(fact)
+    kept_out.heard(said)
+    assert (fact in shown(now)) is there
+
+
+def test_a_name_that_comes_up_after_the_wish_is_covered(fresh):
+    kept_out.heard("never mention my wife again")
+    memory.remember("Is married to Meera")
+    memory.remember("Meera's birthday is on 4 March")
+    assert "Meera" not in shown()
+
+
+@pytest.mark.parametrize("said, words", [("never mention my kids again", "Your kids"), ("never mention my parents again", "Your parents"), ("never mention my in-laws again", "Your in-laws"), ("never mention my family again", "Your family"), ("never mention my dad again", "Your dad")])
+def test_it_is_listed_in_the_word_they_used(fresh, said, words):
+    """ "Your daughter and your kid and your son"."""
+    kept_out.heard(said)
+    assert [w["text"] for w in kept_out.wishes()] == [words] and kept_out.take_back(kept_out.wishes()[0]["id"]) and kept_out.wishes() == [] and kept_out.silenced() == set()
