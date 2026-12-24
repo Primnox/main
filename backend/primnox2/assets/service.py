@@ -624,7 +624,9 @@ def delete(asset_id: str) -> bool:
     return True
 
 
-def list_assets(limit: int = 200) -> list[dict]:
+def list_assets(limit: int = 5000) -> list[dict]:
+    # Two hundred, once: the Files screen and Search could not reach anything older, and said nothing of it.
+    # Seven short columns each, so five thousand are about a megabyte.
     rows = db.connect().execute(
         "SELECT id,kind,source,original_name,bytes,status,created_at FROM assets a"
         # One row per file: its older versions are in its history, not beside it.

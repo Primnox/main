@@ -32,7 +32,7 @@ type Lib = typeof import('pdfjs-dist');
 let lib: Promise<Lib> | null = null;
 /* Over a megabyte, so it arrives with the first PDF and not with the app. The "legacy" build
    is the one for browsers and webviews a year or two old. */
-const load = () =>
+export const load = () =>
   (lib ??= (async () => {
     const [pdf, { default: PdfWorker }] = await Promise.all([import('pdfjs-dist/legacy/build/pdf.mjs') as unknown as Promise<Lib>, import('pdfjs-dist/legacy/build/pdf.worker.min.mjs?worker')]);
     pdf.GlobalWorkerOptions.workerPort = new PdfWorker();

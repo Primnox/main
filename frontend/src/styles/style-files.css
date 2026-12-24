@@ -1,1 +1,74 @@
 /* Poured and Liquid (files). Selectors start at html[data-pnx-style] or a class only this screen has; flat is left as it is. */
+/* A file held over the page (views/LibraryView.tsx). It lets the pointer through, or it would be what is left and entered. */
+.pnx-files-over { position: absolute; inset: 12px; z-index: 30; margin: 0; display: grid; place-items: center; padding: 24px; border-radius: 24px; border: 3px solid var(--pnx-ink); background: var(--pnx-main, #8e95e1); color: var(--pnx-ink); font-size: 28px; line-height: 1.25; font-weight: 700; letter-spacing: -0.03em; text-align: center; pointer-events: none; }
+@media (forced-colors: active) { .pnx-files-over { background: Canvas; color: CanvasText; border-color: Highlight; } }
+
+/* Shelf or List, beside the kinds; under them where there is no room. */
+.pnx-files-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
+.pnx-files-top > :first-child { min-width: 0; max-width: 100%; }
+.pnx-files-top > .pnx-memory-as { margin-bottom: 0; }
+
+/* ── The shelf (app/files/FilesShelf.tsx) ─────────────────────────────────────
+   Where each one stands is written on it sixty times a second (flip.ts): nothing here may put a transition on that. */
+.pnx-files-shelf { margin-top: 10px; }
+.pnx-files-stage { position: relative; height: calc(var(--h) + 88px); overflow: hidden; perspective: 1150px; perspective-origin: 50% 42%; touch-action: pan-y; user-select: none; cursor: grab; outline: none; border-radius: 24px; }
+.pnx-files-stage:active { cursor: grabbing; }
+.pnx-files-stage:focus-visible { box-shadow: inset 0 0 0 2px var(--colorStrokeFocus2); }
+/* It stands on something that shines, as the drop does everywhere else. */
+.pnx-files-at { position: absolute; top: 12px; left: 50%; width: var(--w); height: var(--h); margin-left: calc(var(--w) / -2); border-radius: 22px; will-change: transform; cursor: pointer; -webkit-box-reflect: below 3px linear-gradient(transparent 74%, rgb(255 255 255 / 0.2)); }
+.pnx-files-shade { position: absolute; inset: 0; border-radius: 22px; background: #000; opacity: 0; pointer-events: none; }
+html[data-pnx-mode='light'] .pnx-files-shade { background: #4a4a60; }
+
+.pnx-files-face { position: absolute; inset: 0; overflow: hidden; border-radius: 22px; background: var(--tone); color: var(--pnx-ink); }
+.pnx-files-face[data-way] { background: none; }
+.pnx-files-said { position: absolute; z-index: 1; inset: 24px 22px auto; font-size: calc(var(--w) * 0.088); line-height: 1.12; font-weight: 700; letter-spacing: -0.035em; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
+.pnx-files-art { position: absolute; left: 10%; bottom: 7%; width: 82%; height: auto; }
+.pnx-files-picture { position: absolute; z-index: 2; inset: 0; overflow: hidden; border-radius: inherit; background: #fff; color: #1b1b1f; animation: pnx-files-in 260ms ease-out; }
+@keyframes pnx-files-in { from { opacity: 0; } }
+.pnx-files-picture img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.pnx-files-picture img[data-laid='top'] { object-position: top; }
+/* Smaller than its place, or another shape: whole, on its colour. */
+.pnx-files-face[data-whole] .pnx-files-picture { background: none; display: grid; place-items: center; padding: 22px; box-sizing: border-box; }
+.pnx-files-face[data-whole] .pnx-files-picture img { width: auto; height: auto; max-width: min(100%, var(--most, 100%)); max-height: 100%; border-radius: 10px; }
+.pnx-files-face:is([data-whole], [data-shows='slide']) :is(.pnx-files-said, .pnx-files-art) { display: none; }
+.pnx-files-face[data-shows='slide'] .pnx-files-picture { background: none; display: grid; align-items: center; padding: 0 14px; }
+.pnx-files-slide { position: relative; overflow: hidden; border-radius: 10px; box-shadow: 0 10px 30px -8px rgb(12 12 20 / 0.45); }
+.pnx-files-paper { zoom: var(--by); box-sizing: border-box; margin: 0; padding: 34px 32px; font: 400 15px/1.5 var(--fontFamilyBase); white-space: normal; overflow-wrap: anywhere; }
+.pnx-files-paper p { margin: 0 0 10px; }
+pre.pnx-files-paper { white-space: pre-wrap; }
+/* Two lines at the top of an empty page say little from here. */
+.pnx-files-paper[data-few] { font-size: 27px; line-height: 1.3; font-weight: 600; letter-spacing: -0.02em; }
+pre.pnx-files-paper[data-code] { padding: 26px 22px; font: 400 13px/1.55 var(--fontFamilyMonospace); white-space: pre; background: #17171d; color: #e4e2dc; min-height: 100%; }
+.pnx-files-face[data-shows='words'] .pnx-files-picture:has([data-code]) { background: #17171d; }
+.pnx-files-paper table, .pnx-files-cells { border-collapse: collapse; }
+.pnx-files-paper td { border: 1px solid #d5d5de; padding: 4px 7px; font-size: 13px; }
+.pnx-files-face[data-shows='cells'] .pnx-files-picture { box-sizing: border-box; padding: 16px 0 0 14px; }
+.pnx-files-cells { zoom: var(--by); min-width: 100%; table-layout: fixed; font: 400 13px/1.35 var(--fontFamilyBase); }
+.pnx-files-cells td { height: 27px; padding: 3px 7px; border: 1px solid #e0e0e8; overflow: hidden; white-space: nowrap; text-overflow: clip; }
+/* Light along its top, over whatever is in it: Liquid is glossy everywhere. */
+html[data-pnx-style='liquid'] .pnx-files-face:not([data-way])::after { content: ''; position: absolute; z-index: 3; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 2px 1px rgb(255 255 255 / 0.65), inset 0 0 0 1px rgb(255 255 255 / 0.18), inset 0 -10px 18px -8px rgb(12 12 20 / 0.28); background: linear-gradient(160deg, rgb(255 255 255 / 0.26), rgb(255 255 255 / 0) 26%); }
+
+/* Before the newest: where the next one goes. */
+.pnx-files-add { box-sizing: border-box; display: grid; place-content: center; justify-items: center; gap: 12px; border: 2px dashed var(--colorNeutralStroke1); color: var(--colorNeutralForeground2); font: 600 17px/1.2 var(--fontFamilyBase); -webkit-box-reflect: unset; }
+.pnx-files-add svg { width: 34px; height: 34px; }
+.pnx-files-add:hover { color: var(--colorNeutralForeground1); border-color: currentColor; }
+
+.pnx-files-about { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 0 12px; }
+.pnx-files-about h2 { margin: 0; max-width: 24ch; font-size: clamp(24px, 3.4vw, 36px); line-height: 1.12; font-weight: 700; letter-spacing: -0.04em; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; padding-bottom: 2px; }
+.pnx-files-about p { margin: 8px 0 0; font-size: 15px; line-height: 1.4; color: var(--colorNeutralForeground2); overflow-wrap: anywhere; }
+.pnx-files-do { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 16px; }
+.pnx-files-do > * { box-sizing: border-box; min-height: 40px; padding: 0 18px; display: inline-flex; align-items: center; border: 0; border-radius: 99px; background: var(--pnx-desk); color: var(--colorNeutralForeground1); font: 600 15px/1.2 var(--fontFamilyBase); text-decoration: none; cursor: pointer; }
+.pnx-files-do > *:hover { background: var(--pnx-desk-up); }
+.pnx-files-do > *:focus-visible { outline: 2px solid var(--colorStrokeFocus2); outline-offset: 2px; }
+.pnx-files-do > .pnx-files-open { background: var(--colorNeutralForeground1); color: var(--colorNeutralBackground1); }
+.pnx-files-do > .pnx-files-open:hover { background: var(--colorNeutralForeground2); }
+.pnx-files-do > [data-sure] { background: #d9826c; color: #0c0c14; }
+.pnx-files-far { display: flex; align-items: center; gap: 14px; width: min(420px, 100%); margin-top: 20px; font-size: 14px; color: var(--colorNeutralForeground2); white-space: nowrap; }
+.pnx-files-far input { flex: 1; min-width: 0; accent-color: var(--pnx-main, #8e95e1); }
+@media (pointer: coarse) { .pnx-files-do > * { min-height: 44px; } }
+@media (prefers-reduced-motion: reduce) { .pnx-files-picture { animation: none; } }
+@media (forced-colors: active) {
+  .pnx-files-shade { display: none; }
+  .pnx-files-at { border: 2px solid ButtonText; -webkit-box-reflect: unset; }
+  .pnx-files-at[aria-selected='true'] { border-color: Highlight; }
+}

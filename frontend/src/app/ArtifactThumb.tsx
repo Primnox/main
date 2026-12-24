@@ -28,7 +28,7 @@ import { INK } from './desk/colours';
 
 const cache = new Map<string, Promise<string>>();
 
-function contentOf(id: string, version?: number): Promise<string> {
+export function contentOf(id: string, version?: number): Promise<string> {
   const key = `${id}@${version ?? 'latest'}`;
   let p = cache.get(key);
   if (!p) {

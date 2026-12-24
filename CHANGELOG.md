@@ -30,6 +30,11 @@
 - **To do, on a thread.** In Poured and Liquid each thing left to do is a bead. Tick it and it lets go and runs down into a
   pool that stands higher the more you finished this week; Undo brings it back. It shows at once, and comes back up and says
   why if it can't be saved.
+- **Files on a shelf.** In Poured and Liquid, Files stand as pictures of what is really in them: the photo, a PDF's first
+  page, the first slide, cells or words. Swipe, press or use the arrow keys to flip through; the middle one has its name
+  under it with Open, Download and Delete, which asks once more. Drop files anywhere on the page to add them. List is one
+  press away.
+- **All your files.** Files and Search stopped at the newest two hundred and said nothing of the rest, in every style.
 - **Colours as drops.** In Poured and Liquid, Settings › Appearance › Colour is ten drops; the one you press grows, and the
   app takes its colour.
 - **Every part of the Library in a narrow window.** Calendar, To do and Lessons were off the side of a phone or a narrow

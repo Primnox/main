@@ -1358,7 +1358,7 @@ export const api = {
     return fetch(`${API}/assets`, { method: 'POST', body }).then(json);
   },
   asset: (id: string) => fetch(`${API}/assets/${id}`).then(json),
-  /** Newest first, capped server-side at 200; tool scratch files left out. */
+  /** Newest first, the newest five thousand; tool scratch files left out. */
   assets: (): Promise<{ assets: AssetRow[] }> =>
     fetch(`${API}/assets`)
       .then(json)
