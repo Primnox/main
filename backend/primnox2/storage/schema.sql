@@ -1186,7 +1186,7 @@ CREATE TABLE IF NOT EXISTS memory_lately (
 -- What was asked to be forgotten or not kept (memory/kept_out.py): names, and chats. Not brought up from old chats.
 CREATE TABLE IF NOT EXISTS memory_kept_out (
     what  TEXT    PRIMARY KEY,                 -- a name in small letters, or a conversation id
-    kind  TEXT    NOT NULL CHECK (kind IN ('word', 'chat')),
+    kind  TEXT    NOT NULL CHECK (kind IN ('word', 'hush', 'chat')),    -- forgotten; never to be mentioned; a chat
     at_ms INTEGER NOT NULL
 );
 CREATE TABLE IF NOT EXISTS memory_lately_read (

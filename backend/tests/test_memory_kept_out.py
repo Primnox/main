@@ -252,3 +252,67 @@ def test_and_a_nickname_or_a_bad_mood_changes_no_name(said):
     memory.remember("Name is Arjun.")
     kept_out.heard(said)
     assert "Arjun" in shown()
+
+
+# ── what is a name, and what is only at the beginning of a sentence ──────────
+FACTS = ["Lives in Berlin.", "Works at Zoho.", "Birthday is on 26 December.", "Riya lives in Pune.", "Boss is named Li.", "Has a dog named Bruno.", "Tejal's flat is in Koti."]
+
+
+@pytest.mark.parametrize("query, found", [("where riya lives", ["riya"]), ("riya's birthday", ["riya"]), ("where I work", []), ("my birthday", []), ("my boss li", ["li"]), ("bruno the dog", ["bruno"]), ("tejal", ["tejal"]),
+                                          ("the Berlin trip", ["berlin"]), ("Kiran", ["kiran"]), ("the name of my dog", []), ("my flat", [])])
+def test_what_somebody_asked_to_forget(query, found):
+    """ "Forget where riya lives" kept the word "lives" out of every other chat, and "riya's birthday" the word birthday."""
+    assert kept_out.names(query, FACTS) == found
+
+
+def test_forgetting_a_trip_leaves_the_home():
+    memory.remember("Lives in Berlin.")
+    kept_out.forgotten("the Berlin trip")
+    assert "Lives in Berlin." in shown()
+
+
+@pytest.mark.parametrize("fact, said, other", [("నాన్న పేరు రమేష్.", "రమేష్", "Lives in Pune."), ("和张伟一起工作。", "张伟", "Lives in Pune."), ("Boss is named Li.", "li", "Likes long walks."), ("Friend Jo lives in Goa.", "jo", "Joins a gym.")])
+def test_a_name_in_any_script_and_of_any_length(fact, said, other):
+    for t in (fact, other):
+        memory.remember(t)
+    kept_out.heard(f"please never mention {said} again")
+    assert fact not in shown() and other in shown()
+    assert fact in shown(f"who is {said}?")
+
+
+@pytest.mark.parametrize("fact", ["Does not want their father mentioned or brought up.", "Doesn't want to talk about their dad.", "Never wants to be reminded of their father.", "Prefers not to hear about their dad.", "Their father is off-limits.",
+                                  "Their father is never to be mentioned."])
+def test_a_wish_said_in_any_language_holds_like_one_in_english(fact):
+    """ "Naa nanna gurinchi eppudu matladaku": the model puts it in a fact, and the code goes by that."""
+    memory.remember("Father Ramesh lives in Pune.")
+    memory.remember(fact)
+    assert "Ramesh" not in shown("suggest new year gifts for my family") and "Doesn't want to hear about their dad" in shown("suggest new year gifts for my family")
+
+
+def test_and_ends_when_the_fact_is_taken_out():
+    from fastapi.testclient import TestClient
+
+    from primnox2.app import app
+    client = TestClient(app)
+    memory.remember("Father Ramesh lives in Pune.")
+    mid = memory.remember("Does not want their father mentioned.")["id"]
+    assert "Ramesh" not in shown()
+    client.delete(f"/memories/{mid}")
+    assert "Father Ramesh lives in Pune." in shown()
+    client.patch(f"/memories/{mid}", json={"restore": True})
+    assert "Ramesh" not in shown(), "and holds again when it is put back"
+    client.patch(f"/memories/{mid}", json={"text": "Likes to talk about their father."})
+    assert "Father Ramesh lives in Pune." in shown()
+
+
+def test_forget_him_altogether_does_not_lift_the_wish():
+    memory.remember("Wants Kiran never mentioned.")
+    builtins._forget_memory({"query": "Kiran"}, ctx("forget everything about kiran"))
+    memory.remember("Kiran lives in Pune.")
+    assert "Kiran" not in shown()
+
+
+@pytest.mark.parametrize("fact", ["Doesn't want coffee after six.", "Never eats meat.", "Doesn't like to talk on the phone.", "Works on a talk about bees.", "Has a father named Ramesh.", "Does not want to work on Sundays."])
+def test_and_other_wishes_are_none_of_these(fact):
+    memory.remember(fact)
+    assert kept_out.silenced() == set()

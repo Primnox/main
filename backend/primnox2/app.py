@@ -1185,8 +1185,10 @@ async def branch_turn(turn_id: str, request: Request) -> dict:
         raise HTTPException(status_code=400, detail=str(exc))
     turn = turns.create_turn(conversation_id, text)
     _carry_attachments(turn_id, turn["turn_id"])
+    _notice_person(conversation_id, turn["turn_id"], text)
     scheduler.enqueue(turn["turn_id"], "chat.reply",
-                      {"conversation_id": conversation_id, "text": text, "person": True})
+                      {"conversation_id": conversation_id, "text": text, "person": True,
+                       "model_profile": turns.model_profile_of_turn(turn_id)})
     return turn
 
 
@@ -1215,7 +1217,9 @@ async def retry_turn_focused(turn_id: str) -> dict:
         raise HTTPException(status_code=404, detail="That reply no longer exists, so it can't be asked again.")
     _carry_attachments(turn_id, turn["turn_id"])
     scheduler.enqueue(turn["turn_id"], "chat.reply",
-                      {"conversation_id": turn["conversation_id"], "text": turn["text"], "focus": True, "person": True})
+                      {"conversation_id": turn["conversation_id"], "text": turn["text"], "focus": True,
+                       "person": True,
+                       "model_profile": turns.model_profile_of_turn(turn_id)})
     return turn
 
 
@@ -1228,7 +1232,9 @@ async def retry_turn(turn_id: str, request: Request = None) -> dict:
     # A per-turn model choice, as on a normal send: "Retry with another model".
     # Best-effort — an unset or unknown name degrades to the active provider.
     raw_profile = body.get("model_profile") if isinstance(body, dict) else None
-    model_profile = (raw_profile.strip() or None) if isinstance(raw_profile, str) else None
+    # None named: the one that wrote the reply, if it was chosen for it. Asked again, it went to the active model,
+    # and a reply taken from a local model for a reason was written again in the cloud.
+    model_profile = (raw_profile.strip() or None) if isinstance(raw_profile, str) else turns.model_profile_of_turn(turn_id)
     try:
         turn = turns.retry_turn(turn_id, edited or None)
     except KeyError as exc:
@@ -1237,6 +1243,8 @@ async def retry_turn(turn_id: str, request: Request = None) -> dict:
 
     if isinstance(body, dict) and isinstance(body.get("adjust"), str):
         _notice_person(turn["conversation_id"], turn["turn_id"], button=body["adjust"])
+    if edited:                                      # what is changed is said, like any message: "never mention my dad"
+        _notice_person(turn["conversation_id"], turn["turn_id"], edited)
 
     # The new turn already knows both of these. Reading them back out of the
     # table instead meant retrying an incognito turn found no row, raised, and
@@ -2541,12 +2549,16 @@ async def edit_memory(memory_id: str, request: Request) -> dict:
     text = _text_field(body)
     if not text:
         raise HTTPException(status_code=400, detail="Type what Primnox should remember.")
+    from .memory import kept_out
+    was = (memory.get(memory_id) or {}).get("text", "")
     try:
         updated = memory.update(memory_id, text)
     except (memory.MemoryTooLong, memory.MemoryRejected) as exc:
         raise HTTPException(status_code=400, detail=str(exc))
     if not updated:
         raise HTTPException(status_code=404, detail="That memory no longer exists. It may have been deleted.")
+    kept_out.no_longer_wished(was)
+    kept_out.wished(text)
     return {"id": memory_id, "updated": True}
 
 
@@ -2554,8 +2566,11 @@ async def edit_memory(memory_id: str, request: Request) -> dict:
 async def delete_memory(memory_id: str) -> dict:
     # Soft delete: `forget` sets deleted_at rather than removing the row, so a
     # later import cannot resurrect something the user chose to forget.
+    from .memory import kept_out
+    was = (memory.get(memory_id) or {}).get("text", "")
     if not memory.forget(memory_id):
         raise HTTPException(status_code=404, detail="That memory no longer exists. It may have been deleted.")
+    kept_out.no_longer_wished(was)
     return {"id": memory_id, "forgotten": True}
 
 

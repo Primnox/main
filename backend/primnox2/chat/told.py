@@ -84,6 +84,24 @@ def by_turn(conversation_id: str) -> "dict[str, list[dict]]":
     return out
 
 
+def of_turn(turn_id: "str | None") -> "list[dict]":
+    if not turn_id:
+        return []
+    if ephemeral.has_turn(turn_id):
+        return list((ephemeral.turn(turn_id) or {}).get("said") or [])
+    return [dict(r) for r in db.connect().execute("SELECT question, text, created_at FROM turn_said WHERE turn_id = ? ORDER BY n", (turn_id,))]
+
+
+def go_along(old_turn: str, new_turn: str) -> None:
+    """The reply broke off and is asked for again: what was answered on the way needn't be asked again. Only then. After
+    a whole reply the same question may be just what they want, having pressed the wrong button."""
+    if ephemeral.has_turn(new_turn):
+        ephemeral.update_turn(new_turn, said=of_turn(old_turn))
+        return
+    with db.tx() as c:
+        copy(c, old_turn, new_turn)
+
+
 def copy(c, old_turn: str, new_turn: str) -> None:
     """A chat continued elsewhere takes them along."""
     c.execute("INSERT INTO turn_said (turn_id, n, question, text, created_at)"

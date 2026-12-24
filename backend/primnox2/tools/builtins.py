@@ -832,6 +832,8 @@ def _forget_memory(args: dict, ctx: ToolContext) -> dict:
                            f"Closest saved facts:\n{closest}\nIf one of these is meant, call forget_memory "
                            "again with words from that fact; otherwise tell the user nothing matched.")}
     forgotten = [h["text"] for h in matching if memory.forget(h["id"])]
+    if forgotten and not asked and all(kept_out.wish(t) for t in forgotten):
+        kept_out.no_longer_wished(" ".join(forgotten))          # "you can talk about dad again", in any language
     if not forgotten:
         return {"status": "success", "summary": "nothing matched",
                 "output": f"No stored fact matches {query!r}."}

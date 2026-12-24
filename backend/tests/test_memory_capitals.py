@@ -41,4 +41,4 @@ def test_what_the_mirror_put_back_is_kept_like_a_name_and_can_be_forgotten_by_it
     turns.complete(turn, "Noted.")
     asks = turns.create_turn(cid, "forget everything about riya")["turn_id"]
     out = builtins._forget_memory({"query": "riya"}, ToolContext(conversation_id=cid, turn_id=asks, names=("riya",)))
-    assert out["summary"] == "forgot 1" and "riya" in kept_out.silenced()
+    assert out["summary"] == "forgot 1" and kept_out.hides("cnv_another", "Riya called about the flowers.")

@@ -444,7 +444,12 @@ def build(
     # Room is kept for it before history is chosen, so history fits beside it;
     # it is only sent if some turn was in fact left out.
     from . import compaction
-    sent_at, unmarked = _say_when(rows), user_text
+    # Answered in a try that broke off, and what they had asked before this and got an error for: "so?" was answered
+    # with "what would you like to know?" (2026-12-24).
+    unmarked, more = user_text, told.below(told.of_turn(turn_id)) + _no_reply_to(conversation_id, turn_id, user_text)
+    user_text += more
+    spent += estimate_tokens(more) if more else 0
+    sent_at = _say_when(rows)
     if sent_at:                       # this message too begins a sitting: it is another day, or hours later
         user_text = f"{sent_at}\n{user_text}"
         spent += estimate_tokens(sent_at)
@@ -610,6 +615,16 @@ _first_sent: "dict[str, int]" = {}
 def first_sent(conversation_id: "str | None") -> "int | None":
     """None while the whole chat is sent."""
     return _first_sent.get(conversation_id or "")
+
+
+def _no_reply_to(conversation_id: str, turn_id: "str | None", now: str) -> str:
+    """What failed just before this message, for the model to know what "so?" is about."""
+    if not turn_id:
+        return ""
+    from ..chat import turns as chat_turns
+    words = lambda t: " ".join(re.findall(r"\w+", t.lower()))            # noqa: E731
+    lost = [t for t in chat_turns.unanswered(conversation_id, turn_id)[-3:] if t.strip() and words(t) != words(now)]
+    return "".join(f'\n(Just before this I wrote, and got no answer because of an error: "{t if len(t) <= 1_500 else t[:1_000] + " […] " + t[-400:]}")' for t in lost)
 
 
 def wont_fit(conversation_id: "str | None", budget: int) -> bool:

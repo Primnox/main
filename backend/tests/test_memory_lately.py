@@ -658,3 +658,32 @@ def test_and_with_nothing_waiting_not_at_all():
     began = time.monotonic()
     lately.settle("cnv_b")
     assert time.monotonic() - began < 0.05
+
+
+# ── with hundreds of facts ───────────────────────────────────────────────────
+@pytest.fixture
+def full(monkeypatch):
+    """A life in 600 facts: what the news ends is old, and shares no word with it."""
+    from primnox2.ids import new_id
+    old = ["Works at Zoho as a designer.", "Has a girlfriend named Riya.", "Has a dog named Bruno.", "Lives in Pune, flat 402.", "Father Ramesh's 60th birthday is on 10 January.", "Is vegetarian.", "Drives a red Swift.",
+           "Has a flight to Delhi on 28 December at 7:15."]
+    rest = [f"{do} {what} {how} ({n})." for n, (do, what, how) in enumerate((d, w, h) for d in ("Likes", "Owns", "Plays", "Studies", "Cooks") for w in ("old maps", "jazz records", "board games", "green tea", "chess openings", "house plants")
+                                                                            for h in ("with friend Anil", "on Sundays", "with friend Meera", "since 2019", "at the club in Goa", "in the evening", "before breakfast", "when it rains", "at work", "at home"))] * 2
+    with db.tx() as c:
+        for n, text in enumerate([*old, *rest]):
+            c.execute("INSERT INTO memories (id,text,category,provenance,topic,kind,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?)", (new_id("mem"), text, "fact", "explicit", "", "", 1_000 + n, 1_000 + n))
+    return old
+
+
+@pytest.mark.parametrize("said, fact", [("got laid off today. whole team gone in one call", 0), ("she left me. three years. it's over", 1), ("he died last night, my little buddy", 2), ("we moved to hyderabad today, boxes everywhere", 3),
+                                        ("dad passed away this morning", 4), ("i ate chicken today and i'm not going back", 5), ("sold the car today, bus from now on", 6), ("they cancelled my flight, now it's on the 30th", 7)])
+def test_what_the_news_is_about_is_among_the_facts_that_are_shown(full, said, fact):
+    """The reader sees forty. Of 600, seven of these eight weren't among them, and nothing could end."""
+    shown = [m["text"] for m in lately._facts([{"role": "user", "text": said, "created_at": 1}]).values()]
+    assert full[fact] in shown[:20] and len(shown) == lately.MOST_FACTS
+
+
+def test_and_it_is_quick(full):
+    began = time.perf_counter()
+    lately._facts([{"role": "user", "text": "got laid off today and she left me and he died " * 80, "created_at": 1}])
+    assert time.perf_counter() - began < 1.0

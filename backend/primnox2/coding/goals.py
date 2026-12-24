@@ -140,9 +140,11 @@ def judge(condition: str, reply: str, evidence: str, *, call: Callable | None = 
 def _continue(conversation_id: str, text: str) -> None:
     from ..chat import turns
     from ..kernel import scheduler
+    # On the model the session runs on: a run scheduled on a local model went on toward its goal with the cloud one.
+    profile = turns.model_profile_of(conversation_id)
     turn = turns.create_turn(conversation_id, text)
     scheduler.enqueue(turn["turn_id"], "chat.reply",
-                      {"conversation_id": conversation_id, "text": text, "model_profile": None})
+                      {"conversation_id": conversation_id, "text": text, "model_profile": profile})
 
 
 def after_reply(conversation_id: str, turn_id: str, reply: str, *, call: Callable | None = None,

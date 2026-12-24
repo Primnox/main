@@ -203,6 +203,8 @@ def design(conversation_id: str, *, call: Callable | None = None) -> dict | None
         if call is None:
             # The chat's own model, as for its title (titles.py).
             from ..models import oneshot
+            if oneshot.stays_here(conversation_id):
+                return None                         # held with a model on this PC: not shown to one in the cloud
             call = oneshot.for_conversation(conversation_id)
         asked = f"User: {question[:QUESTION_EXCERPT]}\n\nAssistant: {reply[:REPLY_EXCERPT]}"
         result = call([{"role": "system", "content": SYSTEM}, {"role": "user", "content": asked}],

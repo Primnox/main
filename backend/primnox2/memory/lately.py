@@ -25,9 +25,11 @@ was then answered "if it was prescribed". Reading the chat afterwards, it is ask
 from __future__ import annotations
 
 import logging
+import math
 import re
 import threading
 import time
+from collections import Counter
 from datetime import date, datetime, timedelta
 
 from ..chat import told
@@ -207,22 +209,9 @@ def _tells(text: str, names: "set[str]") -> bool:
         return False
     if len(words) == 1 and not _another_language(text):
         return text.lower().strip(".!…") in _ONE_WORD
-    if any(p.search(text) for p in (_HAPPENED, _DATE, _SOON)) or names & {w.lower() for w in _NAME.findall(text)}:
+    if any(p.search(text) for p in (_HAPPENED, _DATE, _SOON)) or kept_out.about(text, names):
         return True
     return _WORK.search(text) is None and (len(words) >= 3 and _FIRST.search(text) is not None or _another_language(text))
-
-
-_NAME = re.compile(r"[^\W\d_]{3,}")
-
-
-def _names(texts: "list[str]") -> "set[str]":
-    """Who is in these lines: words with a capital inside a sentence, or at its beginning before a verb ("Tejal is")."""
-    found = {w for t in texts for w in re.findall(r"(?<![.!?;:] )(?<!^)(?<![^\W\d_])[A-Z][^\W\d_]{2,}", t)}
-    found |= {m.group(1) for t in texts if (m := re.match(r"([A-Z][^\W\d_]{2,})(?:['’]s\b| (?:is|was|has|had|and|the|lives|works|died|loves|moved)\b)", t))}
-    return {w.lower() for w in found} - _DAYS - {"their", "there", "that", "this", "what", "who", "they", "she", "nothing", "everything", "the"}
-
-
-_DAYS = frozenset("jan feb mar apr may jun jul aug sep oct nov dec january february march april june july august september october november december monday tuesday wednesday thursday friday saturday sunday mon tue wed thu fri sat sun".split())
 
 
 def _worth_it(rows: "list[dict]", names: "set[str]" = frozenset()) -> bool:
@@ -374,13 +363,60 @@ def _said_so(quote: object, said: "list[dict]") -> bool:
 _WORDS = re.compile(r"[^\W_]+")
 
 
+# What news is about, and the facts it may end. "Got laid off today" has no word in common with "Works at Zoho as a
+# designer": among a hundred and twenty facts it wasn't one of the forty shown, and seven of eight such changes couldn't
+# be seen at all (2026-12-24).
+_TOUCHES = tuple((re.compile(says, re.I), re.compile(of, re.I)) for says, of in (
+    (r"\b(?:laid off|let go|fired|sacked|quit|resign\w*|retir\w*|hired|promot\w*|jobs?|work\w*|boss|office|company|unemployed|layoffs?|notice period|last day|first day|naukri|udyogam|salary|despid\w*|gekündigt|vir[ée]e?)\b",
+     r"\b(?:works?|working|worked|jobs?|employ\w*|office|company|boss|manager|colleagues?|team|intern\w*|designer|engineer|developer|teacher|nurse|doctor|lawyer|driver|studies|student|salary)\b"),
+    (r"\b(?:broke|brok|break-?up|split|divorc\w*|left (?:me|him|her)|it'?s over|we'?re (?:over|done)|dumped|single|engaged|married|proposed|(?:back )?together|cheat\w*|she|he|ex)\b|\U0001F494|\U0001F48D",
+     r"\b(?:girlfriend|boyfriend|wife|husband|partner|fianc[eé]e?|married|engaged|dating|relationship|anniversary|wedding|together with)\b"),
+    (r"\b(?:died|dead|passed (?:away|on)|passed|lost|funeral|gone|put (?:\w+ )?(?:down|to sleep)|no more|buried|killed|cremat\w*|chanipo\w*|mar ga?y\w*|morte?|murió|muri[oó]|gestorben|tot)\b|చనిపో|मर ग|死",
+     r"\b(?:mother|father|mom|mum|dad|parents?|brother|sister|son|daughter|wife|husband|grand\w+|uncle|aunt|cousin|friend|dog|cat|pet|bird|parrot|fish|rabbit|horse|puppy|kitten|birthday)\b"),
+    (r"\b(?:mov(?:ed|ing|e)|shift(?:ed|ing)|new (?:flat|house|home|place|city|apartment|address)|boxes|evict\w*|roommate|settled)\b",
+     r"\b(?:lives?|living|home|flat|house|address|apartment|room|rents?|landlord|city|hostel|neighbou?rs?|roommate)\b"),
+    (r"\b(?:vegetarian|vegan|meat|chicken|beef|mutton|fish|eggs?|diet|sugar|alcohol|drink\w*|drank|smok\w*|cigarettes?|quit|sober|gym|eat\w*|ate)\b",
+     r"\b(?:vegetarian|vegan|diet|eats?|drinks?|smok\w*|sober|gym|sugar|meat|alcohol|fasts?)\b"),
+    (r"\b(?:sold|bought|stol\w*|gave (?:it |him |her )?away|new (?:car|bike|phone|laptop|pc|scooter)|crash\w*|totall?ed|returned)\b",
+     r"\b(?:drives?|cars?|bikes?|scooter|phone|laptop|pc|computer|owns?|uses?)\b"),
+    (r"\b(?:cancel\w*|postpon\w*|called off|moved|resched\w*|passed|failed|over|done|results?|back from|missed|new date|flight|exams?|interview|wedding|trip|appointment|concert)\b",
+     r"\b(?:flight|trip|exams?|interview|wedding|appointment|meeting|party|concert|visit|deadline|january|february|march|april|june|july|august|september|october|november|december)\b")))
+
+
 def _facts(said: "list[dict]") -> "dict[str, dict]":
-    """What memory holds, for the model to say which of it has changed: what the chat touches first, then the newest."""
+    """What memory holds, for the model to say which of it has changed: what the news is about and what the chat has
+    words of first, then what a life stands on (work, home, people), then the newest. And what is nearest in meaning,
+    where the encoder is there: the lists above are English."""
     from . import service
-    mine = set().union(*(service._stems(r["text"] or "", drop_stop=True) for r in said if r["role"] == "user"), set())
-    have = [m for m in service.live(limit=1_000) if not m.get("superseded_by") and not service._is_safety_fact(m["text"])]
-    have.sort(key=lambda m: (-len(mine & service._row_stems(m["text"])), -m["created_at"]))
+    told_us = "\n".join((r["text"] or "")[-4_000:] for r in said if r["role"] == "user")
+    mine = service._stems(told_us, drop_stop=True)
+    have = [m for m in service.live(limit=5_000) if not m.get("superseded_by") and not service._is_safety_fact(m["text"])]
+    if len(have) > MOST_FACTS:
+        # A word that few of the facts have says more: one dog, and seventy things done "with friend Anil".
+        news = {m["id"]: {k.group(0).lower() for says, of in _TOUCHES if says.search(told_us) for k in of.finditer(m["text"])} for m in have}
+        often = Counter(k for found in news.values() for k in found)
+        weight = {m["id"]: max((math.log(1 + len(have) / often[k]) for k in news[m["id"]]), default=0.0) + len(mine & service._row_stems(m["text"]))
+                  + any(of.search(m["text"]) for _, of in _TOUCHES) for m in have}
+        near = _nearest(told_us, have)
+        have.sort(key=lambda m: (-weight[m["id"]], -m["created_at"]))
+        have = near + [m for m in have if all(m is not n for n in near)]
     return {f"m{i + 1}": m for i, m in enumerate(have[:MOST_FACTS])}
+
+
+def _nearest(told_us: str, have: "list[dict]", each: int = 4) -> "list[dict]":
+    """The facts nearest in meaning to each of the last things they said."""
+    from . import embeddings
+    found: "list[dict]" = []
+    try:
+        for line in [t for t in told_us.split("\n") if len(t.split()) >= 2][-4:]:
+            compared = embeddings.compare(line[:400], have)
+            if compared is None:
+                return []
+            _, sims = compared
+            found += [m for m in sorted(have, key=lambda m: -sims[m["id"]])[:each] if all(m is not f for f in found)]
+    except Exception:                               # noqa: BLE001 - then without
+        log.debug("facts by meaning", exc_info=True)
+    return found
 
 
 def _pick(names: object, lines: "dict[str, dict]") -> "list[dict]":
@@ -493,10 +529,12 @@ def read(conversation_id: str, *, call=None) -> int:
         names = {f"n{i + 1}": r for i, r in enumerate(have)}
         over: "set[str]" = set()
         facts = _facts(said)
-        known_names = _names([r["text"] for r in have] + [m["text"] for m in facts.values()])
+        known_names = kept_out.names_in([r["text"] for r in have] + [m["text"] for m in facts.values()])
         if _worth_it(said, known_names):
             if call is None:
                 from ..models import oneshot
+                if oneshot.stays_here(conversation_id):
+                    return 0                        # a talk with a model on this PC is not read by one in the cloud
                 call = oneshot.for_conversation(conversation_id)
             day = _day(said[-1]["created_at"])
             notes = "\n".join(f"{n} [{_nice(_day(r['said_ms']))}] {r['text']}" for n, r in names.items()) or "(none)"

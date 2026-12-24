@@ -17,6 +17,7 @@ than presenting an empty conversation as though nothing had been lost.
 """
 from __future__ import annotations
 
+import json
 import threading
 import time
 from typing import Any
@@ -216,6 +217,19 @@ def update_job(job_id: str, **fields: Any) -> None:
         job = _jobs.get(job_id)
         if job is not None:
             job.update(fields)
+
+
+def payload_of(turn_id: str) -> dict:
+    """What the latest reply job of this turn was given."""
+    with _lock:
+        jobs = [j for j in _jobs.values() if j.get("turn_id") == turn_id and j.get("kind") == "chat.reply"]
+        payload = jobs[-1].get("payload") if jobs else None
+    if isinstance(payload, str):
+        try:
+            payload = json.loads(payload)
+        except ValueError:
+            payload = None
+    return payload if isinstance(payload, dict) else {}
 
 
 def job_cancelled(job_id: str) -> bool:

@@ -176,6 +176,20 @@ def complete_json_for(profile: str | None, messages: list[dict], schema: dict, *
     return _complete_json_cloud(messages, schema, time.monotonic(), profile=profile, model=head.model)
 
 
+def stays_here(conversation_id: str) -> bool:
+    """A chat that was held with a model on this PC, and the one that would read it now is in the cloud. Nobody asked
+    for that: a talk with a local model yesterday, a cloud model chosen since, and at the next start the cloud one read
+    it for memory (2026-12-24). Goes on as soon as the chat does, with whichever model the person takes for it."""
+    from ..chat import turns
+    from . import routing
+    if not turns.ran_here(conversation_id):
+        return False
+    profile = turns.model_profile_of(conversation_id)
+    head = routing.head_candidate_for(profile) if profile else None
+    provider = head.provider if head is not None else gateway.active_provider()[0]
+    return not getattr(provider, "is_local", False)
+
+
 def for_conversation(conversation_id: str | None) -> Callable[..., JsonResult]:
     """complete_json_for, bound to the model this conversation's replies use:
     for anything a chat or a Code session asks a model on its own behalf."""

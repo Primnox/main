@@ -228,6 +228,8 @@ def remember(text: str, *, category: str = DEFAULT_CATEGORY,
     with db.write_lock:
         result, pending, job = _file(text, category, provenance, conversation_id, turn_id)
     bus.deferred_fanout(pending)
+    if result["stored"]:
+        kept_out.wished(text)       # "Does not want their father mentioned": held by code from now on
     # After the lock and the return value are settled: the answer comes later.
     # With the memory agent on, Gemma files it and says what it replaced
     # (memory/agent.py); with the pairwise judge on, Gemma has the last word
@@ -737,7 +739,7 @@ def restore(memory_id: str) -> bool:
     with db.write_lock:
         row = get(memory_id)
         if row:
-            kept_out.again(row["text"])
+            (kept_out.wished if kept_out.wish(row["text"]) else kept_out.again)(row["text"])
         meaning = _meaning_of(row["text"], memory_id) if row else None
         with db.tx() as c:
             ts = now_ms()

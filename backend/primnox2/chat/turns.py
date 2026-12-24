@@ -319,6 +319,31 @@ def model_profile_of(conversation_id: str | None) -> str | None:
     return profile.strip() or None if isinstance(profile, str) else None
 
 
+def model_profile_of_turn(turn_id: str) -> str | None:
+    """The model this one reply was asked of, when somebody chose one for it ("Retry with …")."""
+    if ephemeral.has_turn(turn_id):
+        payload = ephemeral.payload_of(turn_id)
+    else:
+        try:
+            row = db.connect().execute("SELECT payload FROM jobs WHERE turn_id = ? AND kind = 'chat.reply' ORDER BY created_at DESC LIMIT 1", (turn_id,)).fetchone()
+            payload = json.loads(row["payload"] or "{}") if row else {}
+        except (ValueError, TypeError):
+            payload = {}
+    profile = payload.get("model_profile") if isinstance(payload, dict) else None
+    return profile.strip() or None if isinstance(profile, str) else None
+
+
+def ran_here(conversation_id: str) -> bool:
+    """Was the chat's latest reply written by a model on this PC?"""
+    row = db.connect().execute(
+        "SELECT m.usage FROM messages m JOIN turns t ON t.id = m.turn_id WHERE t.conversation_id = ? AND m.role = 'assistant' AND m.usage IS NOT NULL"
+        " ORDER BY t.seq_in_conversation DESC LIMIT 1", (conversation_id,)).fetchone()
+    try:
+        return row is not None and json.loads(row["usage"] or "{}").get("local") is True
+    except (ValueError, AttributeError):
+        return False
+
+
 def folder_of(conversation_id: str | None) -> str | None:
     """The project (folder) a chat is filed in, or None for a plain chat."""
     if not conversation_id:
@@ -720,10 +745,14 @@ def retry_turn(turn_id: str, text: str | None = None) -> dict:
     `text` is the user's edit of the message; without it the same words are
     asked again.
     """
+    broke_off = not text and status_of(turn_id) in ("failed", "cancelled")
     if ephemeral.has_turn(turn_id):
         record = ephemeral.turn(turn_id)
-        return create_turn(record["conversation_id"],
+        turn = create_turn(record["conversation_id"],
                            text or record["user_message"]["text"], retry_of=turn_id)
+        if broke_off:
+            told.go_along(turn_id, turn["turn_id"])
+        return turn
 
     row = db.connect().execute(
         "SELECT t.conversation_id, m.text FROM turns t"
@@ -732,7 +761,39 @@ def retry_turn(turn_id: str, text: str | None = None) -> dict:
     ).fetchone()
     if row is None:
         raise KeyError(f"unknown turn {turn_id}")
-    return create_turn(row["conversation_id"], text or row["text"], retry_of=turn_id)
+    turn = create_turn(row["conversation_id"], text or row["text"], retry_of=turn_id)
+    if broke_off:
+        told.go_along(turn_id, turn["turn_id"])
+    return turn
+
+
+# The way to the model was broken, and the message itself was fine. Not a message that a project's hook refused, that was
+# too long, or that the provider wouldn't answer: sent along with the next one it would get past the hook, or break that too.
+_NOT_ITS_FAULT = frozenset({"provider_unreachable", "provider_rate_limited", "provider_auth", "provider_quota", "model_unavailable", "spend_limit", "internal",
+                            "step_limit", "repeating", "unreadable_call", "empty_reply"})
+
+
+def unanswered(conversation_id: str, turn_id: "str | None") -> "list[str]":
+    """What the person wrote just before this and got no reply to, because the model couldn't be reached: oldest first.
+    Not what they stopped themselves, and nothing that has been asked again since."""
+    from ..context.service import _replaced
+    if ephemeral.is_incognito(conversation_id):
+        rows = [(t["turn_id"], t["seq"], t["status"], t.get("retry_of"), (t.get("user_message") or {}).get("text") or "", (t.get("error") or {}).get("code")) for t in ephemeral.history(conversation_id)]
+    else:
+        rows = [tuple(r) for r in db.connect().execute(
+            "SELECT t.id, t.seq_in_conversation, t.status, t.retry_of_turn_id, m.text, t.error_code FROM turns t JOIN messages m ON m.turn_id = t.id AND m.role = 'user'"
+            " WHERE t.conversation_id = ? ORDER BY t.seq_in_conversation DESC LIMIT 12", (conversation_id,))][::-1]
+    gone = _replaced([(tid, again, status) for tid, _seq, status, again, *_ in rows])
+    here = next((seq for tid, seq, *_ in rows if tid == turn_id), None)
+    out: "list[str]" = []
+    for tid, seq, status, _again, text, code in reversed(rows):
+        if tid == turn_id or here is not None and seq > here or tid in gone:
+            continue
+        if status != "failed":
+            break
+        if code in _NOT_ITS_FAULT:
+            out.append(text)
+    return out[::-1]
 
 
 def branch_before(turn_id: str, *, including: bool = False) -> str:
