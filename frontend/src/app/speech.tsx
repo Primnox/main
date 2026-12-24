@@ -11,7 +11,7 @@
  * long utterance after about fifteen seconds.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { cardsAsText, readCards } from './cards';
+import { cardsInWords } from './cards';
 import { markdownToPlain } from './plainText';
 
 const CHUNK = 220;
@@ -19,10 +19,12 @@ const CHUNK = 220;
 /** The reply as it should sound. */
 export function speakable(markdown: string): string {
   // A card is read as its words, not skipped as code.
-  const noCode = markdown.replace(/```cards?[ \t]*\n([\s\S]*?)```/g, (_, c: string) => (readCards(c) ? `\n\n${cardsAsText(c)}\n\n` : '')).replace(/```[^\n]*\n[\s\S]*?(```|$)/g, '\n\n(A code block.)\n\n');
+  const noCode = cardsInWords(markdown).replace(/```[^\n]*\n[\s\S]*?(```|$)/g, '\n\n(A code block.)\n\n');
   return markdownToPlain(noCode)
     .replace(/\s*\(https?:\/\/[^)\s]+\)/g, '') // "text (url)" from links → "text"
     .replace(/https?:\/\/\S+/g, 'a link')
+    .replace(/☑\s*/g, 'Done: ')
+    .replace(/☐\s*/g, '')
     .replace(/\t/g, ', ')
     .replace(/[  ]+/g, ' ')
     .replace(/\n{3,}/g, '\n\n')

@@ -1,6 +1,6 @@
 /* The desktop app's screens, and this month's features, against the real service. */
 import { expect, test, type Page } from '@playwright/test';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { PLACES } from './places';
 
@@ -244,6 +244,65 @@ test('in Code, a first request needs no folder: the project gets one, named from
   await expect(p.getByRole('button', { name: 'More', exact: true }).last()).toBeVisible();
   const { sessions } = await (await request.get('http://127.0.0.1:4199/code/sessions')).json();
   expect(sessions.map((s: { folder: string }) => s.folder.split(/[\\/]/).slice(-2).join('/'))).toContain('Primnox projects/मेरी दुकान का पेज बनाओ');
+});
+
+/* The model writes a card's buttons. In Code a message that starts with "!" is a command the person typed, run as it
+   is and with no question; a button that said one ran it. */
+test('in Code, a card’s button is a message and never a command, and what is half typed stays', async ({ page: p, request }) => {
+  const folder = path.join(process.env.DESK_HOME!, 'cards');
+  mkdirSync(folder, { recursive: true });
+  const made = await request.post('http://127.0.0.1:4199/code/sessions', { data: { folder } });
+  const { id } = await made.json();
+  const ran: string[] = [];
+  p.on('request', (r) => r.url().endsWith('/shell') && ran.push(r.url()));
+  await open(p);
+  await PLACES.code!(p);
+  // The stand-in model says back what it is told, so this is its card.
+  await box(p).fill(`Tests\n\n\`\`\`cards\n${JSON.stringify({ title: 'Tests passed', big: '42', buttons: ['!echo gone > gone.txt', 'Ship it'] })}\n\`\`\``);
+  await box(p).press('Enter');
+  const card = p.locator('.pnx-card', { hasText: 'Tests passed' });
+  const button = card.getByRole('button', { name: '!echo gone > gone.txt' }).last();
+  await expect(button).toBeVisible({ timeout: 60_000 });
+  // Finished, not only drawn: while a request runs, a message is a note to it and is never a command.
+  const asked = async () => (await (await request.get(`http://127.0.0.1:4199/conversations/${id}/history`)).json()).turns as { status: string; user_message: { text: string } }[];
+  const done = (n: number) => expect.poll(async () => (await asked()).filter((t) => t.status === 'completed').length, { timeout: 60_000 }).toBe(n);
+  await done(1);
+  await p.waitForTimeout(500);
+  await snap(p, 'code-card');
+  await box(p).fill('half a thought');
+  await button.click();
+  await done(2);
+  expect((await asked())[1].user_message.text).toBe('!echo gone > gone.txt');
+  await expect(button).toBeDisabled();
+  await expect(box(p)).toHaveValue('half a thought');
+  await expect(card.getByRole('button', { name: 'Ship it' }).first()).toBeEnabled();
+  expect(ran).toEqual([]);
+  expect(existsSync(path.join(folder, 'gone.txt'))).toBe(false);
+});
+
+/* A search result, a saved chat and the clipboard showed {"title": "Dentist", "big": ...}. */
+test('a card is its words in a search and on the clipboard, and its button waits for what is being typed', async ({ page: p, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await open(p);
+  await ask(p, `When is it, and where, and what should I bring with me on the day?\n\n\`\`\`cards\n${JSON.stringify({ title: 'Quillwort dentist', big: 'Fri 10:00', rows: [['Where', 'MG Road']], drawing: 'health', buttons: ['Move it to 11'] })}\n\`\`\``);
+  const card = p.locator('.pnx-card', { hasText: 'Quillwort dentist' }).last();
+  await expect(card).toBeVisible();
+  await box(p).fill('And also');
+  await card.getByRole('button', { name: 'Move it to 11' }).click();
+  await expect(box(p)).toHaveValue('And also\n\nMove it to 11');
+  await expect(card.getByRole('button', { name: 'Move it to 11' })).toBeEnabled();
+  await box(p).fill('');
+  await p.getByRole('button', { name: /^Copy/ }).last().click();
+  const copied = p.getByRole('menuitem', { name: 'Copy as Markdown' });
+  if (await copied.isVisible().catch(() => false)) await copied.click();
+  await expect.poll(() => p.evaluate(() => navigator.clipboard.readText())).toContain('**Quillwort dentist: Fri 10:00**');
+  await p.keyboard.press('Control+k');
+  await p.keyboard.type('mg road');
+  const hit = p.getByRole('dialog').getByText('Where: MG Road').first();
+  await expect(hit).toBeVisible();
+  await expect(p.getByRole('dialog')).not.toContainText('"title"');
+  await snap(p, 'card-search');
+  await p.keyboard.press('Escape');
 });
 
 test('a reminder pops up by itself, over whatever is open, and OK is the end of it', async ({ page: p, request }) => {

@@ -74,6 +74,7 @@ import { madeByScript, madeFiles, newFilesToOpen } from '../../lib/autoOpenFiles
 import { SaveAsArtifactContext } from '../saveAsArtifact';
 import { MarkdownMessage } from '../MarkdownMessage';
 import { SayContext } from '../ReplyCards';
+import { cardsInWords } from '../cards';
 import { AllowMore } from '../settings/SpendSection';
 import { replyPrice } from '../UsagePanel';
 import { lastPrompt, wantsRecall } from '../promptRecall';
@@ -1008,7 +1009,7 @@ export function ChatView({
   };
   const copyReply = async (turnId: string, text: string, plain = false) => {
     try {
-      await navigator.clipboard.writeText(plain ? markdownToPlain(text) : text);
+      await navigator.clipboard.writeText(plain ? markdownToPlain(text) : cardsInWords(text));
       setCopiedPlain(plain);
     } catch {
       // Permission-gated, and refused in some windows. Silence read as
@@ -1168,17 +1169,23 @@ export function ChatView({
      selection) goes to the chat as the next message. While a reply is still
      running it goes into the composer instead, to send when that is done —
      and nothing already typed there is thrown away. */
-  const askFromArtifact = (text: string) => {
+  const askFromArtifact = (text: string) => void sayFromCard(text);
+  /** The same for a card's button, which is told whether it went. */
+  const sayFromCard = async (text: string): Promise<boolean> => {
     if (runningTurn || draft.trim()) {
       setDraft((d) => (d.trim() ? `${d.trim()}\n\n${text}` : text));
       inputRef.current?.focus();
-      return;
+      return false;
     }
     followEnd.current = true;
-    onSend(text).catch((e) => {
+    try {
+      await onSend(text);
+      return true;
+    } catch (e) {
       setDraft(text);
       setComposerError(`Couldn\u2019t send. ${errorText(e, 'Try again.')}`);
-    });
+      return false;
+    }
   };
 
   /* The draft and chips are cleared before the request so a second Enter in
@@ -2130,7 +2137,7 @@ export function ChatView({
                       instead of "Stopped before replying" with Try again. */}
                   {t.assistantText.trim() ? (
                     <>
-                      <SayContext.Provider value={askFromArtifact}>
+                      <SayContext.Provider value={sayFromCard}>
                         <MarkdownMessage text={t.assistantText} turnId={t.id} streaming={!TERMINAL.includes(t.status)} />
                       </SayContext.Provider>
                       {/* A reply cut short with Stop ended mid-word with

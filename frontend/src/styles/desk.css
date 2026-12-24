@@ -406,7 +406,7 @@ main h1:is(.fui-Title1, .fui-Title2, .fui-Title3) { font-size: 40px; line-height
 /* Flex and not a grid: the cards of every row fill it, also the last two of three. */
 .pnx-cards[data-many] { display: flex; flex-wrap: wrap; }
 .pnx-cards[data-many] > .pnx-card { flex: 1 1 230px; min-width: 0; }
-.pnx-card { direction: ltr; position: relative; isolation: isolate; overflow: hidden; box-sizing: border-box; min-height: 150px; padding: 22px 24px; border-radius: 24px; display: flex; animation: pnx-tile-in 560ms var(--pnx-ease-spring) both; }
+.pnx-card { print-color-adjust: exact; direction: ltr; position: relative; isolation: isolate; overflow: hidden; box-sizing: border-box; min-height: 150px; padding: 22px 24px; border-radius: 24px; display: flex; animation: pnx-tile-in 560ms var(--pnx-ease-spring) both; }
 .pnx-card p { margin: 0; }
 .pnx-card-words { text-align: start; position: relative; z-index: 1; flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
 .pnx-card[data-art][data-alone] .pnx-card-words { max-width: 64%; }

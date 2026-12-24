@@ -1,3 +1,4 @@
+import { cardsInWords } from '../cards';
 import type { CodeTurn, Item } from './codeFold';
 
 /* A Code session written out as Markdown (tracker 9.15): what was asked, what
@@ -52,7 +53,7 @@ function toolLine(it: Extract<Item, { k: 'tool' }>): string {
 function item(it: Item): string {
   switch (it.k) {
     case 'text':
-      return it.text.trim();
+      return cardsInWords(it.text).trim();
     case 'thinking':
       return it.text.trim() ? `<details><summary>Thinking</summary>\n\n${it.text.trim()}\n\n</details>` : '';
     case 'tool': {

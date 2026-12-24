@@ -2,7 +2,7 @@ import { unified } from 'unified';
 import remarkParse from 'remark-parse';
 import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
-import { cardsAsText, isCardJson } from './cards';
+import { cardsAsText, isCards, tidyCards } from './cards';
 
 /* A reply as plain text (tracker 1.7): what a person would type if they
  * retyped it into an email or a form that doesn't read Markdown. Parsed, not
@@ -53,7 +53,7 @@ function block(n: Node, indent = ''): string {
       return indent + kids(n).split('\n').join(`\n${indent}`);
     case 'code':
     case 'math':
-      return (n.lang === 'cards' || n.lang === 'card' || (n.lang === 'json' && isCardJson(n.value ?? '')) ? cardsAsText(n.value ?? '') : n.value ?? '').split('\n').map((l) => (l ? indent + l : l)).join('\n');
+      return (n.type === 'code' && isCards(n.lang ?? '', n.value ?? '') ? cardsAsText(n.value ?? '') : n.value ?? '').split('\n').map((l) => (l ? indent + l : l)).join('\n');
     case 'blockquote':
       return blocks(n.children ?? [], indent);
     case 'list': {
@@ -91,6 +91,6 @@ function blocks(nodes: Node[], indent = '', sep = '\n\n'): string {
 
 export function markdownToPlain(md: string): string {
   if (!md.trim()) return '';
-  const tree = parser.parse(md) as Node;
+  const tree = parser.parse(tidyCards(md)) as Node;
   return blocks(tree.children ?? []).replace(/\n{3,}/g, '\n\n').trim();
 }

@@ -21,8 +21,8 @@ describe('reading the cards a model writes', () => {
     expect(readCards(`[${dentist},${dentist}]`)).toHaveLength(2);
     expect(readCards(`{"cards":[${dentist}]}`)).toHaveLength(1);
   });
-  it('is nothing until it is whole, and for what is not a card', () => {
-    for (const s of [dentist.slice(0, -4), '', '[]', '{}', 'null', '3', '"x"', '[null, 4]', '{"title":{}}']) expect(readCards(s)).toBeNull();
+  it('is nothing for what is not a card', () => {
+    for (const s of ['', '[]', '{}', 'null', '3', '"x"', '[null, 4]', '{"title":{}}']) expect(readCards(s)).toBeNull();
   });
   it('keeps to its own colours, drawings and sizes whatever is asked', () => {
     const [c] = readCards(JSON.stringify({ title: 'x'.repeat(500), colour: 'url(http://x.test)', drawing: '../../etc', buttons: ['a', 'a', 'b', 'c', 'd', 'e'], bars: [['ok', '₹1,200'], ['no', 'many'], ['minus', -4]], rows: { A: 1 } }))!;

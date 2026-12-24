@@ -1,17 +1,18 @@
 /* Draws the cards a reply brings (cards.ts). Tiles off the desk: solid colour, ink, one drawing. A theme gives one the
  * shape of what it is (a ticket, a receipt, a page off a calendar), cut from the same flat colour. */
-import { createContext, useContext, useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { createContext, memo, useContext, useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { wayOf } from '../lib/textDir';
 import { CodeBlock } from './CodeBlock';
 import { apart } from './cardColours';
 import { fontStyle, wear } from './cardFonts';
-import { cardsAsText, readCards, type Card } from './cards';
+import { cardsAsText, cardsSoFar, readCards, type Card } from './cards';
 import { COLOURS, INK } from './desk/colours';
 import { DeskArt } from './desk/DeskArt';
 import { Motif, MOTIF_NAMES, type MotifName } from './desk/Motif';
 import { Scene, type SceneName } from './desk/Scene';
 
-/** Sends what a card's button says as your next message. Absent where nothing can be sent. */
+/** Sends what a card's button says as your next message, or answers false when it didn't (a reply is running and the
+ *  words are in the message box, or it failed). Absent where nothing can be sent. */
 export const SayContext = createContext<((text: string) => void | Promise<unknown>) | null>(null);
 
 /** The picture on a card: of its subject, of a part of the app, or lines. */
@@ -35,9 +36,11 @@ function Stamp({ card, at }: { card: Card; at: number }) {
   );
 }
 
-function Tile({ card, at, alone }: { card: Card; at: number; alone: boolean }) {
+const Tile = memo(function Tile({ card, at, alone }: { card: Card; at: number; alone: boolean }) {
   const send = useContext(SayContext);
-  const [sent, setSent] = useState<string | null>(null);
+  // What was sent stays marked; the other buttons can still be pressed once it has gone.
+  const [sent, setSent] = useState<string[]>([]);
+  const [sending, setSending] = useState(false);
   const most = Math.max(...card.bars.map((b) => b.value), 1e-9);
   const { theme, colours, font } = card;
   useEffect(() => wear(font), [font]);
@@ -91,11 +94,13 @@ function Tile({ card, at, alone }: { card: Card; at: number; alone: boolean }) {
               <button
                 key={b}
                 type="button"
-                disabled={sent !== null}
-                data-sent={sent === b || undefined}
+                disabled={sending || sent.includes(b)}
+                data-sent={sent.includes(b) || undefined}
                 onClick={() => {
-                  setSent(b);
-                  void Promise.resolve(send(b)).catch(() => setSent(null));
+                  setSending(true);
+                  setSent((s) => [...s, b]);
+                  const back = () => setSent((s) => s.filter((x) => x !== b));
+                  void Promise.resolve(send(b)).then((went) => { if (went === false) back(); }, back).finally(() => setSending(false));
                 }}
               >
                 {b}
@@ -106,17 +111,21 @@ function Tile({ card, at, alone }: { card: Card; at: number; alone: boolean }) {
       </div>
     </section>
   );
-}
+});
 
 export function ReplyCards({ source, streaming }: { source: string; streaming: boolean }) {
-  const cards = useMemo(() => readCards(source), [source]);
-  if (!cards) {
-    // Still being written, its shape is there; written and unreadable, its words are.
-    return streaming ? <div className="pnx-cards" role="status" aria-label="Making a card"><div className="pnx-card pnx-card-ghost" /></div> : <CodeBlock language="json" code={cardsAsText(source)} />;
-  }
+  // Still being written: those that are whole, and the shape of the next.
+  const so = useMemo(() => (streaming ? cardsSoFar(source) : null), [source, streaming]);
+  const whole = streaming ? so?.whole ?? '' : source;
+  const cards = useMemo(() => (whole ? readCards(whole) : null), [whole]);
+  const more = streaming && (!cards || !!so?.more);
+  // Written and unreadable: its words are there.
+  if (!cards && !more) return <CodeBlock language="json" code={cardsAsText(source)} />;
+  const many = (cards?.length ?? 0) + (more ? 1 : 0) > 1;
   return (
-    <div className="pnx-cards" data-many={cards.length > 1 || undefined}>
-      {cards.map((c, i) => <Tile key={i} card={c} at={i} alone={cards.length === 1} />)}
+    <div className="pnx-cards" data-many={many || undefined}>
+      {cards?.map((c, i) => <Tile key={i} card={c} at={streaming ? 0 : i} alone={!many} />)}
+      {more && <div key="next" className="pnx-card pnx-card-ghost" role="status" aria-label="Making a card" />}
     </div>
   );
 }

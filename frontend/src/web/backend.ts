@@ -41,6 +41,7 @@ import {
   type ArtifactKind,
   type ArtifactRec, BY_HAND, SITTING_MS } from './artifacts';
 import { CARDS_PROMPT } from './cardsPrompt';
+import { cardsInWords } from '../app/cards';
 import { skillPrompt } from './skills';
 import * as spend from './spend';
 import { sameHost } from '../lib/sameHost';
@@ -859,7 +860,7 @@ export class WebBackend {
       for (let i = 0; i < all.length && conversations.length < 50; i += 16) {
         const found = await Promise.all(
           all.slice(i, i + 16).map(async (c) => {
-            const text = (await this.store.textOf?.(c.id)) ?? '';
+            const text = cardsInWords((await this.store.textOf?.(c.id)) ?? '');
             if (!has(`${c.title} ${text}`)) return null;
             const low = text.toLowerCase();
             const needle = [searchPhrase(typed), ...terms].find((n) => low.includes(n)) ?? '';

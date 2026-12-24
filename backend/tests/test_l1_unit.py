@@ -173,8 +173,12 @@ class TestEventSequencer:
 
         assert len(seen) == len(set(seen)), "two events were given the same sequence"
         ordered = sorted(seen)
-        assert ordered == list(range(ordered[0], ordered[0] + len(ordered))), \
-            "concurrent emission left a gap"
+        # Whatever else the service said meanwhile (a memory settling from the test before) has numbers
+        # of its own in between: with those counted, none is missing. Without, this failed one run in three.
+        kept = lambda: [r[0] for r in db.connect().execute(  # noqa: E731
+            "SELECT sequence FROM events WHERE sequence BETWEEN ? AND ? ORDER BY sequence", (ordered[0], ordered[-1]))]
+        wait_until(lambda: set(ordered) <= set(kept()))
+        assert kept() == list(range(ordered[0], ordered[-1] + 1)), "concurrent emission left a gap"
 
     def test_ambient_consumes_no_sequence(self):
         """CRS §11.1.4 — ambient events are ephemeral and must not advance the

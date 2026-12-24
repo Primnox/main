@@ -9,7 +9,14 @@
   subject, from the drawings Home's tiles have (`app/cardColours.ts`, `app/cardFonts.ts`). On Primnox Web too. A long figure
   is made to fit its card where it broke in two, a card in Arabic or Hebrew runs from the right, and a bar for nothing is
   empty. What a model means is taken from how it writes it: "boarding pass" is a ticket, "₹12k" is 12,000, stars round a
-  word are not shown (`app/cardWords.ts`). And cards follow Settings › Appearance › Text size, which they ignored.
+  word are not shown (`app/cardWords.ts`). And cards follow Settings › Appearance › Text size, which they ignored. Cards in
+  a list appear one by one as they are written, and one that was cut off keeps what it had.
+- **A card is its words wherever a tile can't go.** A saved chat, Copy as Markdown, a search result, a Word document and
+  the terminal showed `{"title": "Dentist", "big": …}`. They say "Dentist: Fri 10:00" and the rest (`cardsInWords`,
+  `context/cards.py`), and a search for "title" no longer finds every chat with a card in it.
+- **A card's button is a message and never a command.** In a Code session a message starting with `!` is run as typed, with
+  no question asked, and that went for a button the model had written too. It is now a message like any other. A button
+  whose message didn't go can be pressed again, the others stay usable, and what you had half typed is left alone.
 - **A to-do list that keeps what is on it.** A checklist in a chat could not be ticked, and was gone once it scrolled away.
   There is now one list, yours: **To do** in the Library, on Home while anything is left, and in the chat that made it, to
   tick there. A thing leaves it done or not needed, never forgotten: every chat is told what is open, and the model says

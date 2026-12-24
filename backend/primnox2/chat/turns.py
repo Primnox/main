@@ -12,6 +12,7 @@ import threading
 import time
 from typing import Any
 
+from ..context.cards import in_words
 from ..ids import CONV, MSG, TURN, new_id
 from ..kernel.events import bus
 from ..knowledge import live
@@ -282,17 +283,32 @@ def search_conversations(q: str, limit: int = 20) -> list[dict]:
         if all(inside[n] or t in title for n, t in enumerate(wanted)):
             found.append((not (inside[-1] or whole in title), any(inside), r))
     found.sort(key=lambda f: f[0])                              # stable: newest first within each
-    return [{"id": r["id"], "title": r["title"], "archived": r["archived_at"] is not None,
-             "folder_id": r["folder_id"], "snippet": _said_in(r["id"], q, looked) if spoken else ""}
-            for _apart, spoken, r in found[:limit]]
+    out = []
+    for _apart, spoken, r in found:
+        if len(out) >= limit:
+            break
+        said_here = _said_in(r["id"], q, looked) if spoken else ""
+        if said_here is None and words.has_all(r["title"] or "", wanted):
+            said_here = ""
+        if said_here is not None:
+            out.append({"id": r["id"], "title": r["title"], "archived": r["archived_at"] is not None,
+                        "folder_id": r["folder_id"], "snippet": said_here})
+    return out
 
 
-def _said_in(conversation_id: str, q: str, looked: list[str]) -> str:
+def _said_in(conversation_id: str, q: str, looked: list[str]) -> str | None:
+    """A piece of what was said there, or None when the words are only in how a card is written: every chat
+    with a card has "title" and "text" in it, and most have "food"."""
     rows = db.connect().execute(
         "SELECT m.text FROM messages m JOIN turns t ON t.id = m.turn_id WHERE t.conversation_id = ?"
         f" AND ({' OR '.join(words.says('m.text', t) for t in looked)})"
         " ORDER BY t.seq_in_conversation", (conversation_id, *map(words.like, looked))).fetchall()
-    return snippet(*words.best_line([r["text"] for r in rows], q)) if rows else ""
+    said = [in_words(r["text"] or "") for r in rows]
+    if any(a != r["text"] for a, r in zip(said, rows)) and not any(words.has_all(t, [w]) for t in said for w in looked):
+        return None
+    line, needle = words.best_line(said, q)
+    plain = _unmark(line)                                   # "**Dentist: Fri 10:00**", as a card's words are
+    return snippet(plain if needle in " ".join(plain.lower().split()) else line, needle)
 
 
 def model_profile_of(conversation_id: str | None) -> str | None:

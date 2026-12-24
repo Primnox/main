@@ -119,6 +119,7 @@ import { NameDialog } from '../NameDialog';
 import { MarkdownMessage } from '../MarkdownMessage';
 import { PlainTurn, SafetyNet } from '../SafetyNet';
 import { SayContext } from '../ReplyCards';
+import { cardsInWords } from '../cards';
 import { AllowMore } from '../settings/SpendSection';
 import { cameBackWrong, stepSaid, workSaid } from '../code/plainWords';
 import { MODEL_CHANGED, ModelPicker } from '../ModelPicker';
@@ -1612,7 +1613,7 @@ function Session({
   /* While a request runs, a message without attachments steers it: Primnox
      reads it after its current step. Otherwise (or once it has finished) it
      is the next request. */
-  const send = async (text: string, assetIds: string[] = []) => {
+  const send = async (text: string, assetIds: string[] = [], typedHere = true) => {
     if (!text.trim() && !assetIds.length) return false;
     setActionError(null);
     setInfo(null);
@@ -1625,7 +1626,7 @@ function Session({
     sessionReadingAt.delete(session.id);
     /* `!npm test` runs the command as typed, with no model, and its output stays in the
        session for the next request (Claude Code's `!`). Only between requests. */
-    const typed = typedCommand(text);
+    const typed = typedHere ? typedCommand(text) : null;
     if (typed !== null && !assetIds.length && !running) {
       await api.codeShell(session.id, typed);
       setDraft('');
@@ -1634,17 +1635,18 @@ function Session({
     if (running && !assetIds.length) {
       const r = await api.sendNote(running.id, text).catch(() => 'finished' as const);
       if (r === 'accepted') {
-        setDraft('');
+        if (typedHere) setDraft('');
         return true;
       }
     }
     await code.send(text || 'Here are some files.', assetIds);
-    setDraft('');
+    if (typedHere) setDraft('');
     return true;
   };
 
-  /** A card's button: its words are the next message. */
-  const say = (text: string) => send(text).catch((e) => setActionError(codeError(e)));
+  /** A card's button: its words are the next message, and only words. The model wrote them, so a "!" in front runs
+   *  nothing: it goes to the model like any other, whose commands ask. What is half typed in the box stays. */
+  const say = (text: string) => send(text, [], false).catch((e) => { setActionError(codeError(e)); return false; });
 
   const SETUP: Record<string, SetupTab> = {
     hooks: 'rules', mcp: 'mcp', agents: 'agents', schedules: 'schedules', plugins: 'plugins',
@@ -1730,7 +1732,7 @@ function Session({
     if (action === 'copy') {
       const said = [...turns].reverse().flatMap((t) => t.items.filter((i) => i.k === 'text').map((i) => (i as { text: string }).text).slice(-1)).find(Boolean);
       if (!said) { setInfo('There is no reply to copy yet.'); return; }
-      navigator.clipboard.writeText(said).then(() => setInfo('Copied the last reply.'), () => setActionError('Couldn’t copy: the clipboard wasn’t available.'));
+      navigator.clipboard.writeText(cardsInWords(said)).then(() => setInfo('Copied the last reply.'), () => setActionError('Couldn’t copy: the clipboard wasn’t available.'));
       return;
     }
     if (action === 'loop') {

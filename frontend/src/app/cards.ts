@@ -155,13 +155,97 @@ export function isCardJson(source: string): boolean {
   return Array.isArray(cards) ? cards.length > 0 && cards.every(one) : one(cards);
 }
 
-/** The cards in a fence, or null when it isn't (yet) something to show. */
+const FENCED = /^(?:primnox-)?cards?$/i;
+/** Whether a fenced block of a reply is cards, by its name or by what is in it. */
+export const isCards = (language: string, code: string) => FENCED.test(language) || (/^(?:json[c5]?)?$/i.test(language) && isCardJson(code));
+
+/** A reply's cards where the page can find them: with the JSON on a line of its own, the fence closed on
+ *  one, and a fence at all when the reply is a card and nothing else. A closing fence on the last line of the JSON made
+ *  everything after it part of the card. */
+export function tidyCards(markdown: string, streaming = false): string {
+  if (/```+[ \t]*(?:primnox-)?cards?\b/i.test(markdown)) {
+    return markdown
+      .replace(/^([ \t]*```+)[ \t]*((?:primnox-)?cards?)[ \t]*(?=[[{])/gim, '$1$2\n')
+      .replace(/^([ \t]*)(```+(?:primnox-)?cards?[ \t]*\n(?:(?!\n[ \t]*```)[^`])*[}\]])[ \t]*(```+)/gim, '$1$2\n$1$3\n');
+  }
+  if (!/^\s*[[{]/.test(markdown)) return markdown;
+  const card = streaming ? /^\s*\[?\s*\{\s*"(?:cards|theme|title|big)"\s*:/.test(markdown) && /"(?:cards|theme|palette|big|drawing|buttons)"\s*:/.test(markdown) : isCardJson(markdown);
+  return card ? `\`\`\`cards\n${markdown.trim()}\n\`\`\`` : markdown;
+}
+
+/** Where a value ends in JSON that may stop anywhere, and what is open there. */
+function ends(source: string): { at: number; open: string }[] {
+  const found: { at: number; open: string }[] = [];
+  let open = '';
+  for (let i = 0; i < source.length; i++) {
+    const c = source[i];
+    if (c === '"') {
+      for (i++; i < source.length && source[i] !== '"'; i++) if (source[i] === '\\') i++;
+      if (i >= source.length) break;
+      found.push({ at: i + 1, open });
+    } else if (c === '{' || c === '[') open += c;
+    else if (c === '}' || c === ']') {
+      open = open.slice(0, -1);
+      found.push({ at: i + 1, open });
+    } else if (/[\del]/.test(c) && /[\s,}\]]/.test(source[i + 1] ?? '')) found.push({ at: i + 1, open });
+  }
+  return found;
+}
+const shut = (open: string) => [...open].reverse().map((c) => (c === '{' ? '}' : ']')).join('');
+
+/** The cards that are whole in JSON still being written, and whether there are more to come: each is shown as it is
+ *  done, where a list of six was a grey tile until its last bracket. */
+export function cardsSoFar(source: string): { whole: string; more: boolean } | null {
+  if (loose(source) !== null) return { whole: source, more: false };
+  const list = /^\s*\{\s*"cards"\s*:\s*\[/.test(source) ? '{[' : /^\s*\[/.test(source) ? '[' : '';
+  const last = ends(source).filter((e) => e.open === list && source[e.at - 1] === '}').pop();
+  return last ? { whole: source.slice(0, last.at) + shut(list), more: true } : null;
+}
+
+/** What there is of JSON that was cut off: a reply that was stopped, or ran out of room. */
+function mended(source: string): unknown {
+  if (source.length > 60_000) return null;
+  const found = ends(source).slice(-60).reverse();
+  for (const { at, open } of found) {
+    const data = open || at === source.trimEnd().length ? loose(source.slice(0, at) + shut(open)) : null;
+    if (data !== null) return data;
+  }
+  return null;
+}
+
+/** The cards in a fence, or null when it isn't something to show. */
 export function readCards(source: string): Card[] | null {
-  const data = loose(source);
+  const data = loose(source) ?? mended(source);
   if (data === null) return null;
   const raw = Array.isArray(data) ? data : Array.isArray(obj(data)?.cards) ? (obj(data)!.cards as unknown[]) : [data];
   const made = raw.slice(0, MAX_CARDS).map(card).filter((c): c is Card => !!c);
   return made.length ? made : null;
+}
+
+/** The same as Markdown, for a file, a document or another program. */
+function cardsAsMarkdown(source: string): string | null {
+  const cards = readCards(source);
+  return cards && cards
+    .map((c) =>
+      [
+        [[c.title, c.big].filter(Boolean).join(': ')].filter(Boolean).map((t) => `**${t}**`).join(''),
+        c.text,
+        [
+          ...c.rows.map(([a, b]) => `- ${a && b ? `${a}: ${b}` : a || b}`),
+          ...c.list.map((i) => `- ${i.done === undefined ? '' : i.done ? '[x] ' : '[ ] '}${i.text}`),
+          ...c.bars.map((b) => `- ${b.label}: ${b.shown}`),
+        ].join('\n'),
+      ].filter(Boolean).join('\n\n'),
+    )
+    .join('\n\n');
+}
+
+/** A reply with its cards in words, for wherever a tile can't go: a saved chat, the clipboard, a search. Kept the
+ *  same as backend/primnox2/context/cards.py in_words(). */
+export function cardsInWords(reply: string): string {
+  if (!/cards?\b|"(?:cards|big|drawing|buttons)"/i.test(reply)) return reply;
+  return tidyCards(reply).replace(/^([ \t]*)(```+|~~~+)[ \t]*([\w-]*)[^\n]*\n([\s\S]*?)(?:^[ \t]*\2[`~]*[ \t]*$|$(?![\s\S]))/gm, (all, _indent, _mark, language: string, code: string) =>
+    (isCards(language, code) ? cardsAsMarkdown(code) : null) ?? all);
 }
 
 /** The same in words, for copying, reading aloud and anywhere a tile can't go. */
