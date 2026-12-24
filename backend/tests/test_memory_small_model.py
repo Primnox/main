@@ -8,7 +8,7 @@ from datetime import date
 
 import pytest
 
-from primnox2.memory import lately, service as memory
+from primnox2.memory import grounded, lately, service as memory
 from test_memory_lately import Model, Reads, chat, facts, fresh, note  # noqa: F401 - `fresh` is a fixture
 
 
@@ -80,7 +80,7 @@ def test_but_not_on_a_wish_a_question_or_somebody_else(said):
                                         ("Interview is on 10 January 2027.", "Interview is on 10 January 2027."), ("Moved to Berlin in December 2026.", "Moved to Berlin in December 2026.")])
 def test_what_has_happened_did_not_happen_tomorrow(line, left):
     from datetime import date
-    assert lately._not_in_the_future(line, date(2026, 12, 24)) == left
+    assert grounded.not_in_the_future(line, date(2026, 12, 24)) == left
 
 
 def test_a_ring_for_the_anniversary_ends_no_marriage():
@@ -95,7 +95,7 @@ def test_a_ring_for_the_anniversary_ends_no_marriage():
 
 @pytest.mark.parametrize("old, said, now, ends", [
     ("Works at Zoho as a designer.", "my team won the hackathon", "Won a hackathon with the team.", False), ("Works at Zoho as a designer.", "got laid off", "Was a designer at Zoho until December 2026.", True), ("Lives in Pune, flat 402.", "painted the flat blue", "Painted the flat blue.", False),
-    ("Lives in Pune, flat 402.", "shifted to koti yesterday", "Lives in Koti.", True), ("Has a dog named Bruno.", "bruno learned to roll over", "Bruno can roll over.", False), ("Has a dog named Bruno.", "bruno chanipoyadu", "Had a dog named Bruno, who died in December 2026.", True),
+    ("Lives in Pune, flat 402.", "shifted to koti yesterday", "Lives in Koti.", True), ("Has a dog named Bruno.", "bruno learned to roll over", "Bruno can roll over.", False), ("Has a cat named Miso.", "miso is back!!! he was in the neighbour's garage all night", "Cat Miso is back home after a night in the neighbour's garage.", False), ("Has a dog named Bruno.", "bruno chanipoyadu", "Had a dog named Bruno, who died in December 2026.", True),
     ("Has a girlfriend named Riya.", "she said yes!!!", "Is engaged to Riya.", True), ("Has a girlfriend named Riya.", "riya and i had a fight about the dishes", "Had a fight with Riya.", False), ("Is vegetarian.", "i eat fish now", "Eats fish.", True)])
 def test_only_what_can_end_it_does(old, said, now, ends):
     memory.remember(old)
@@ -126,11 +126,11 @@ def test_monday_is_a_monday():
     from datetime import date
     said, thursday = [{"role": "user", "text": "interview at infosys on monday at 10"}], date(2026, 12, 24)
     line = {"text": "Interview at Infosys on Monday at 10", "when": "2026-12-25"}
-    lately._the_weekday_they_said(line, said, thursday)
+    grounded.the_weekday_they_said(line, said, thursday)
     assert line["when"] == "2026-12-28"
     for text, when in (("Interview at Infosys on Monday at 10", "2027-01-04"), ("Broke up last Monday.", "2026-12-21"), ("Interview on Monday 28 December.", "2026-12-28"), ("Exam on Monday or Tuesday.", "2026-12-25")):
         line = {"text": text, "when": when}
-        lately._the_weekday_they_said(line, said, thursday)
+        grounded.the_weekday_they_said(line, said, thursday)
         assert line["when"] == when
 
 
@@ -157,7 +157,7 @@ def test_with_no_such_message_it_stays_as_it_was(said):
     ("Flight on 6 January.", None, "out on 5 january, back on 9 january", "Flight on 6 January.", None), ("Wedding is on 3 May 2027.", "2027-05-03", "the wedding is in may, on the third", "Wedding is on 3 May 2027.", "2027-05-03")])
 def test_the_day_is_the_one_they_said(wrote, when, said, left, day):
     line = {"text": wrote, "when": when}
-    lately._the_day_they_said(line, "text", [{"role": "user", "text": said}])
+    grounded.the_day_they_said(line, "text", [{"role": "user", "text": said}])
     assert (line["text"], line["when"]) == (left, day)
 
 
@@ -198,7 +198,7 @@ def test_nor_a_name_or_a_day():
     ("Was a designer at Zoho until 3 May 2019, when the whole team was laid off.", "zoho let the team go", "Was a designer at Zoho, when the whole team was laid off."),
     ("Broke up with Kiran on 3 May after two years. Evenings are worst: he always called at ten.", "kiran left me", "Broke up with Kiran."), ("Was with Riya for three years; they broke up in May 2019.", "riya", "Was with Riya; they broke up.")])
 def test_what_the_examples_say_goes(line, seen, left):
-    assert lately._not_our_example(line, set(seen.split())) == left
+    assert grounded.not_our_example(line, set(seen.split())) == left
 
 
 def test_every_name_in_the_examples_is_known_as_ours():
@@ -206,4 +206,4 @@ def test_every_name_in_the_examples_is_known_as_ours():
 
     from primnox2.memory import kept_out
     examples = re.findall(r'"([A-Z][a-z][^"]{8,}[.])"', lately.SYSTEM) + re.findall(r'"((?:sister|boss) [A-Z][a-z]+)"', lately.SYSTEM)
-    assert len(examples) >= 6 and kept_out.names_in(examples) - {"evenings", "may"} <= lately._OUR_NAMES
+    assert len(examples) >= 6 and kept_out.names_in(examples) - {"evenings", "may"} <= grounded.OUR_NAMES

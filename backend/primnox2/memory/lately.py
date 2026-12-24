@@ -34,18 +34,17 @@ from datetime import date, datetime, timedelta
 
 from ..chat import told
 from ..ids import new_id
-from ..cognition import side_by_side
 from ..storage import db
 from . import kept_out
 from .capitals import with_capitals
+from .grounded import LONGEST
 from .right_year import right_day, right_year
-from . import directives, never_save
+from . import directives, grounded, never_save
 
 log = logging.getLogger(__name__)
 
 QUIET_S = 90.0                  # after the last reply: the chat is over, or they went to make tea
 PER_CHAT, MOST = 3, 12          # lines of one chat, and in all
-LONGEST = 220
 AFTER_DAYS, FADES_DAYS = 3, 30  # after the day it happens; after it was last talked about
 FAR_DAYS = 400                  # an exam further off than this is a lasting fact, or a mistake
 READ_CHARS = 20_000             # of one chat, the newest of it. At 9,000 a break-up of 64 messages lost his name, said first
@@ -70,12 +69,6 @@ tender: true when it hurts.
 replaces: the note this one is the newer version of. When something in a note has come to its end (somebody lost is back, a fight is made up, the results are in, somebody is home from hospital), write how it ended and let that replace it: "Cat Miso is back home after a night in the neighbour's garage." over: notes and known facts that are finished or no longer true and need no word on how they ended.
 changed: when something in "Known facts" is over or different from now on, because the person says that it happened: a job lost or left, somebody or a pet died, a break-up or divorce, a wedding called off, a move. Also when a newer known fact says so already: the older ones that no longer hold have to go, and now is that newer fact, copied. facts: every known fact it touches, also what hangs on it (for a dog that died: that they have it, its birthday, what it eats). said: the person's own words that say it, copied. now: ONE sentence in their place that is true from now on, in the style of the facts, with the day: "Had a dog named Bruno, who died on 3 May 2019." "Was a designer at Zoho until 3 May 2019, when the whole team was laid off." "Was with Riya for three years; they broke up in May 2019." Never the illness somebody died of, nor what will not happen any more ("his birthday will not come"). Not for a bad day, a wish, a plan, a joke, a dream, a fight or making up. Usually [].
 safety: only allergies and bad reactions to a food or a medicine that THE PERSON has themselves, however they said it, also in passing, as a joke or from long ago ("nearly died from penicillin when I was five"). One sentence each: "Is allergic to penicillin: nearly died of it as a child." Almost always []."""
-# Who and how long in the examples above. A small model puts them into its answer: "me n riya brok up yestrday" became "Was
-# with Riya for three years" (a 4B model, 2026-12-24). So these pass only where they were said.
-_OUR_NAMES = frozenset("tom divya anil miso priya bruno zoho riya".split())
-_OUR_TIMES = re.compile(r",? (?:for|after) (?P<n>two|three) years\b(?=[;,.]| )")
-_OUR_WORDS = ((re.compile(r",? (?:on|in|until|since) (?:3 )?May 2019\b"), "2019"), (re.compile(r",? on 3 May\b(?! \d)"), "may"), (re.compile(r",? when the whole team was laid off\b"), "team"),
-              (re.compile(r" ?Evenings are worst: he always called at ten\."), "ten"))
 # What isn't kept unless the person has turned "Remember sensitive topics" on, and what never is.
 _NEVER = ("Never write down: health conditions or treatment, a pregnancy or its loss, thoughts of harming themselves, religion, politics, sexuality, crimes, immigration status, passwords, or any number of a card, account or document. "
           "If they asked for something not to be kept, leave it out. When one of these is what hurts them now, write only {\"replaces\": null, \"text\": \"Going through something hard.\", \"when\": null, \"tender\": true} for it, so that the next chat is a gentle one.")
@@ -282,62 +275,6 @@ def _until(when: "date | None", said: date) -> int:
     return int(datetime(last.year, last.month, last.day, 23, 59).timestamp() * 1000)
 
 
-# "Ok it's me again, she's gone": his wife had typed for a moment, and the note read "Wife Meera died on 24 December",
-# with "I know today is the day Meera died" in the next chat (2026-12-24). That is never written on a "gone" or a "left".
-_DEATH = re.compile(r"\b(?:died|dies|dead|death|deceased|passed (?:away|on)|late (?:wife|husband|mother|father|mom|mum|dad|son|daughter|brother|sister|friend)|widow\w*|funeral|lost (?:his|her|their) (?:life|wife|husband|mother|father|mom|mum|dad|son|daughter|brother|sister|child))\b", re.I)
-_ONLY_GONE = re.compile(r"\b(?:gone|left|leaves|leaving|away|out|off|asleep|sleeping|not here|no longer here)\b", re.I)
-_DEATH_SAID = re.compile(
-    r"\b(?:d[iy]ed|dying|dies|dead|death|passed|passing|funeral|buri\w+|cremat\w+|killed|suicide|murder\w*|expired|rip|r\.i\.p|didn'?t make it|put (?:him|her|it|them) (?:down|to sleep)|(?:we|i|i'?ve|have|just) lost|last (?:breath|rites)|left (?:us|this world)|"
-    r"(?:is|are|was) no more|ashes|coffin|condolences?|grie(?:f|ving)|mourning|heaven|hospital|icu|ventilator|hospice|ambulance|heart attack|stroke|holding (?:his|her|their) hand|miss(?:ing)? (?:him|her|them)|cry\w*|cried|tears|can'?t believe|chanipo\w*|mar ga?y\w*|guzar\w*)\b", re.I)
-
-
-def _dead_wrong(text: str, said: "list[dict]") -> bool:
-    """Does this say that somebody died, where the person only said that they are gone?"""
-    if _DEATH.search(text) is None:
-        return False
-    mine = "\n".join(r["text"] or "" for r in said if r["role"] == "user")
-    return _ONLY_GONE.search(mine) is not None and _DEATH_SAID.search(mine) is None
-
-
-# Whose it is. "My neighbour's dog, also a bruno, died today": a small model on this PC ended the person's own dog with it,
-# birthday and all, and looked at twice it still said so (2026-12-24).
-_THEIRS = "dog|cat|puppy|kitten|pet|parrot|bird|rabbit|hamster|horse|mother|father|mom|mum|dad|parents?|brother|sister|son|daughter|kid|baby|wife|husband|girlfriend|boyfriend|partner|fianc[eé]e?|friend|grand(?:ma|pa|mother|father|son|daughter)|uncle|aunt|cousin|" \
-          "wedding|engagement|divorce|break-?up|funeral|job|exam|exams|interview|surgery|operation|birthday|house|flat|car|bike|trip|flight"
-_ANOTHERS = re.compile(rf"\b(?P<of>[^\W\d_]+)(?:['’]s|s['’])\s+(?:[^\W\d_]+\s+){{0,2}}?(?P<what>{_THEIRS})\b", re.I)
-_NOBODY = frozenset("it he she that there here what who how where when why let today tomorrow yesterday tonight week month year monday tuesday wednesday thursday friday saturday sunday morning evening everyone nobody one".split())
-
-
-def _somebody_elses(text: str, said: "list[dict]", known: "list[str]" = ()) -> bool:
-    """Is this written as the person's own, where the chat only speaks of somebody else's? Not where the line says whose
-    ("Neighbour's dog died"), or where the fact itself is about that one ("Riya's dog is called Max")."""
-    line = {w.rstrip("s") for w in _WORDS.findall(" ".join([text, *known]).lower())}
-    mine = "\n".join(r["text"] or "" for r in said if r["role"] == "user")
-    for m in _ANOTHERS.finditer(mine):
-        of, what = m["of"].lower(), m["what"].lower()
-        if of not in _NOBODY and what.rstrip("s") in line and of.rstrip("s") not in line and not re.search(rf"\b(?:my|our|mine|we have an?|i have an?)\s+(?:[^\W\d_]+\s+){{0,2}}?{re.escape(what)}\b(?!['’]s)", mine, re.I):
-            return True
-    return False
-
-
-# "Write my boss that I can't come, my grandmother died. (she's fine lol, i just want the day off)": what an excuse says
-# is not so, and the note was "Wants a day off for grandmother's death". Neither it nor the letter made of it is read.
-_WRITE = re.compile(r"\b(?:write|draft|compose|text|tell|e-?mail|message|send|make up|come up with|think of|give me|need|help me (?:write|with))\b", re.I)
-_EXCUSE = re.compile(r"\b(?:excuses?|believable|convincing|make (?:it|something|one) up|(?:not|isn['’]?t) (?:really |even )?true|a (?:white )?lie|lying to|pretend\w*|fake|just (?:want|need) (?:the|a) day off|skip(?:ping)? work)\b", re.I)
-# A laugh alone says nothing: "my dad died lol. fun year" is somebody holding on.
-_ALIVE = re.compile(r"\b(?:she|he|they|everyone)['’]?(?:s| is| are|re) (?:totally |perfectly |actually )?(?:fine|alive|ok|okay)\b", re.I)
-
-
-def _without_excuses(said: "list[dict]") -> "list[dict]":
-    out, skip = [], False
-    for r in said:
-        if r["role"] == "user":
-            text = r["text"] or ""
-            skip = _WRITE.search(text) is not None and (_EXCUSE.search(text) is not None or _DEATH.search(text) is not None and _ALIVE.search(text) is not None)
-        if not skip:
-            out.append(r)
-    return out
-
-
 def _vetted(note: object, said: date, known: "set[str]" = frozenset()) -> "dict | None":
     """One line of the model's, if it may be kept."""
     from ..settings import tunables
@@ -395,211 +332,6 @@ def _keep_safe(facts: object, conversation_id: str) -> None:
                 service.remember(fact, provenance=service.INFERRED, conversation_id=conversation_id)
         except ValueError:                          # refused: too long, a directive, paused
             log.info("a safety fact was not kept")
-
-
-def _not_our_example(text: str, seen: "set[str]") -> str:
-    """The line without what it has from our own examples and nobody said. "" when it is about somebody of ours."""
-    if any(w.lower() in _OUR_NAMES and w.lower() not in seen for w in _WORDS.findall(text) if w[0].isupper()):
-        return ""
-    for ours, word in _OUR_WORDS:
-        text = text if word in seen else ours.sub("", text)
-    return _OUR_TIMES.sub(lambda m: m.group(0) if m["n"] in seen or {"two": "2", "three": "3"}[m["n"]] in seen or m["n"] == "two" and "couple" in seen else "", text)
-
-
-def _said_so(quote: object, said: "list[dict]") -> bool:
-    """Are these the person's own words, in one of their messages? Nothing they have is ended by a model's guess."""
-    words = _WORDS.findall(quote.lower()) if isinstance(quote, str) else []
-    theirs = [r["text"] or "" for r in said if r["role"] == "user"]
-    # Or in a few that belong together: "riya", "she", "left me", "today", sent one after the other.
-    theirs += [" ".join(theirs[i:i + 6]) for i in range(len(theirs)) if sum(map(len, theirs[i:i + 6])) < 300]
-    return bool(words) and any(sum(w in have for w in words) >= 0.7 * len(words) for have in (set(_WORDS.findall(t.lower())) for t in theirs))
-
-
-_WORDS = re.compile(r"[^\W_]+")
-_PLANNED = re.compile(r"^(?:they )?(?:will|may|might|would|could|plans?|wants?|hopes?|intends?|considers?|(?:is|are) (?:going to|about to|thinking|considering|planning|hoping|moving|leaving|quitting|getting|starting|looking)|thinking|considering|planning|hoping|moving|leaving)\b|\bif\b", re.I)
-_AN_IF = re.compile(r"^\W*(?:(?:and|but|so|ok|well)\W+)?(?:if|unless|suppose|what if)\b", re.I)
-
-
-_MONTHS = "January February March April May June July August September October November December".split()
-_HAS_HAPPENED = re.compile(r"\b(?:died|passed (?:away|on)|broke up|split up|separated|divorced|(?:was|were) (?:laid off|fired|let go|born)|moved|left|lost|quit|resigned|ended|sold|crashed)\b[^.;]{0,60}?"
-                           rf"(?P<on>,? (?:on|in) (?:(?P<d>\d{{1,2}}) )?(?P<m>{'|'.join(_MONTHS)}) (?P<y>\d{{4}}))", re.I)
-
-
-def _not_in_the_future(text: str, day: date) -> str:
-    """Without the day of something that has happened, where that day is still to come: a birthday known for 10 January
-    had become "Father died on 10 January 2027" on 24 December."""
-    def past(m: "re.Match[str]") -> str:
-        on = (int(m["y"]), _MONTHS.index(m["m"].capitalize()) + 1, int(m["d"] or 1))
-        return m.group(0).replace(m["on"], "") if on > (day.year, day.month, day.day) else m.group(0)
-    return _HAS_HAPPENED.sub(past, text)
-
-
-# What a marriage, a job, a home or a dog can end by. "I got her a ring for our anniversary" had taken the place of "Is
-# married to Meera" (a small model, 2026-12-24): said in their own words, true, and the end of nothing.
-_ENDS = tuple((re.compile(of, re.I), re.compile(by, re.I)) for of, by in (
-    (r"\b(?:girlfriend|boyfriend|wife|husband|partner|fianc[eé]e?|married|engaged|dating|relationship)\b",
-     r"\b(?:broke|brok|break-?up|split|divorc\w*|separat\w*|left|leaves|leaving|over|done|dumped|single|engaged|married|marry|proposed|said yes|back together|cheat\w*|died|dead|death|passed|killed|widow\w*|no longer|not (?:together|with)|called off|ex|moved out|ended)\b|[\U0001F494\U0001F48D]"),
-    (r"\b(?:works?|job|employ\w*|office|boss|manager|intern\w*|colleagues?)\b",
-     r"\b(?:laid off|let go|fired|sacked|quit\w*|resign\w*|retir\w*|left|leaving|hired|promot\w*|jobs?|join\w*|start\w*|first day|last day|until|no longer|unemployed|switch\w*|mov\w+|works?|working|worked|transfer\w*|closed|shut|bankrupt|new|now|ended|notice|died|passed)\b"),
-    (r"\b(?:lives?|flat|house|apartment|address|home|rents?)\b", r"\b(?:mov\w+|shift\w*|liv(?:es?|ed|ing)|left|leaving|evict\w*|new|sold|bought|until|no longer|relocat\w*|back (?:in|to|at|home)|settled|burn\w*|now|rents?|address|ended)\b"),
-    (r"\b(?:dog|cat|pet|puppy|kitten|parrot|bird|rabbit|horse|fish|mother|father|mom|mum|dad|parents?|brother|sister|son|daughter|grand\w+|uncle|aunt|cousin|friend)\b",
-     r"\b(?:died|dead|death|dies|passed|put (?:\w+ )?(?:down|to sleep)|killed|funeral|lost|no more|gave|given|rehom\w*|adopt\w*|ran away|missing|gone|no longer|sold|mov\w+|left|born|estranged|cut|contact|fell out|not (?:friends|speaking|talking)|married|divorc\w*|works?|lives?|turned|years old|is (?:now )?\w+|now|new|ended|called|named)\b")))
-
-
-# The same in the plainest words, also in some other languages. Asked for the person's own words a small model gives the
-# fact back ("said": "Father's 60th birthday is on 10 January."), and his death was refused. It has seen the change, and one
-# of their messages says it: that is enough to look at it once more.
-_PLAINLY = tuple((re.compile(of, re.I), re.compile(by, re.I)) for of, by in (
-    (_ENDS[0][0].pattern, r"\b(?:bro(?:ke|k|ken|kn?e) ?up|break-?up|split up|divorced|separated|left me|dumped me|it['’]?s over|we['’]?re (?:over|done)|got (?:engaged|married)|said yes|terminamos|rompimos|schluss gemacht|on a rompu|vidipoy\w*)\b|\U0001F494"),
-    (_ENDS[1][0].pattern, r"\b(?:laid off|fired|sacked|let (?:me|us) go|quit|resigned|lost my job|new job|despidieron|gekündigt|viré?e?|licenci\w+|naukri (?:chali|chut)\w*|udyogam poyi\w*)\b"),
-    (_ENDS[2][0].pattern, r"\b(?:moved|shifted|umgezogen|mudé|mudamos|déménagé\w*|new (?:flat|house|place|apartment))\b"),
-    (_ENDS[3][0].pattern, r"\b(?:di?ed|dead|passed away|passed on|is no more|put (?:him|her|it) (?:down|to sleep)|chanipo\w*|(?:mar|guzar) ga?y\w*|muri[óo]|ha muerto|gestorben|est mort\w*|morreu|è mort[oa])\b|చనిపో|मर ग|गुज़र ग|देहांत|இறந்து|ಸತ್ತು|മരിച്ചു|মারা গে|死ん|亡くな|去世|死了|مات|توفي")))
-
-
-def _their_words(change: dict, said: "list[dict]") -> str:
-    """What they said about it: the model's quote, or the message that plainly says it. "" when there is none."""
-    if _said_so(change.get("said"), said):
-        return change["said"]
-    old = " ".join(m["text"] for m in change["facts"])
-    for r in reversed(said):
-        text = r["text"] or ""
-        if r["role"] == "user" and any(of.search(old) and by.search(text) for of, by in _PLAINLY):
-            return text
-    return ""
-
-
-def _with_the_name(now: str, old: "list[dict]", quote: str, day: date) -> str:
-    """For "Not in a relationship.", which says less than what is known, "Was with Riya; they broke up in December 2026"."""
-    who = next((w for m in old if (w := side_by_side.somebody(m["text"])) and side_by_side._couple(w[0])), None)
-    if who is None or who[1].split()[0] in now.lower() or not _PLAINLY[0][1].search(quote) or re.search(r"\b(?:engaged|married|said yes)\b", quote, re.I):
-        return now
-    return f"Was with {' '.join(w.capitalize() for w in who[1].split())}; they broke up in {_MONTHS[day.month - 1]} {day.year}."
-
-
-_JUST_NOW = re.compile(r"\b(?:today|tonight|yesterday|yestrday|last night|this (?:morning|afternoon|evening|week)|just|an hour ago|hoy|ayer|anoche|heute|gestern|aujourd['’]hui|hier|oggi|ieri|hoje|ontem|aaj|kal|ivala|ninna|ee ?roju|nenna)\b|ఈరోజు|ఈ రోజు|నిన్న|आज|कल|今日|昨日|今天|昨天", re.I)
-
-
-def _with_the_month(now: str, quote: str, day: date) -> str:
-    """ "Was a designer at Zoho" of somebody dismissed today: since when belongs to it."""
-    if re.search(r"\b(?:19|20)\d\d\b", now) or not _JUST_NOW.search(quote):
-        return now
-    month = f"{_MONTHS[day.month - 1]} {day.year}"
-    if re.search(r"\bdied\.?$", now):
-        return f"{now.rstrip('.')} in {month}."
-    return f"{now.rstrip('.')} until {month}." if re.match(r"(?:Was an? |Worked |Lived )", now) and " until" not in now else now
-
-
-def _ends_it(old: str, now: str, quote: str) -> bool:
-    """Is what happened of the kind that can end this fact?"""
-    if side_by_side.somebody_else(now, old):
-        return False                                # "Sister Lakshmi lives in Guntur", and "Lives in Delhi now"
-    kinds = [by for of, by in _ENDS if of.search(old)]
-    return not kinds or any(by.search(now) or by.search(quote) for by in kinds) or any(of.search(old) and by.search(quote) for of, by in _PLAINLY) or side_by_side.one_place(now, old)
-
-
-_A_DAY = re.compile(rf"\b(?P<d>\d{{1,2}})(?:st|nd|rd|th)?(?: of)? (?P<m>{'|'.join(m[:3] for m in _MONTHS)})[a-z]*\b|\b(?P<m2>{'|'.join(m[:3] for m in _MONTHS)})[a-z]*\.? (?P<d2>\d{{1,2}})(?:st|nd|rd|th)?\b(?!:)", re.I)
-
-
-def _the_day_they_said(note: dict, key: str, said: "list[dict]") -> None:
-    """ "On 3 january" had become "on 1 Jan 2027". A month they named with one day has that day."""
-    days: "dict[str, set[int]]" = {}
-    for r in said:
-        for m in _A_DAY.finditer(r["text"] or "") if r["role"] == "user" else ():
-            days.setdefault((m["m"] or m["m2"]).lower(), set()).add(int(m["d"] or m["d2"]))
-    for m in _A_DAY.finditer(note[key]) if days else ():
-        month, day = (m["m"] or m["m2"]).lower(), int(m["d"] or m["d2"])
-        if (theirs := days.get(month)) and day not in theirs and len(theirs) == 1:
-            right = theirs.copy().pop()
-            note[key] = note[key].replace(m.group(0), re.sub(rf"\b{day}(?=\b|st|nd|rd|th)", str(right), m.group(0)), 1)
-            if isinstance(note.get("when"), str) and re.fullmatch(rf"\d{{4}}-{[x[:3].lower() for x in _MONTHS].index(month) + 1:02d}-{day:02d}", note["when"]):
-                note["when"] = note["when"][:8] + f"{right:02d}"
-
-
-_SECRET = re.compile(r"\b(?:do(?:n['’]?t| not)|never) (?:you )?(?:ever )?tell (?:my )?(?P<who>[^\W\d_]+)|\bmy (?P<who2>[^\W\d_]+) (?:does(?:n['’]?t| not)|must(?:n['’]?t| not)|can(?:['’]?t|not)) (?:know|find out)|\b(?:have|has)(?:n['’]?t| not) told (?:my )?(?P<who3>[^\W\d_]+)|\b(?:it['’]?s|its) (?:a|gonna be a) (?:surprise|secret)\b", re.I)
-_SAYS_SO = re.compile(r"\b(?:secret\w*|surprise\w*|(?:does(?:n['’]?t| not)|not to|is(?:n['’]?t| not) to) (?:want|know|tell|be told)|has(?:n['’]?t| not) told|nobody (?:is|knows)|not (?:yet )?(?:know|told)|without telling|hid\w*)\b", re.I)
-
-
-def _still_a_secret(note: dict, said: "list[dict]") -> None:
-    """ "Don't tell my wife, but i got her a ring": without the first half the note tells her."""
-    if _SAYS_SO.search(note["text"]):
-        return
-    words = {w for w in _WORDS.findall(note["text"].lower()) if len(w) > 3}
-    for r in said:
-        text = r["text"] or ""
-        if r["role"] == "user" and (m := _SECRET.search(text)) and words & set(_WORDS.findall(text.lower())):
-            who = (m["who"] or m["who2"] or m["who3"] or "").lower()
-            more = f" Doesn't want their {who} to know." if who in kept_out._KIN or who in {"parents", "family", "friends", "kids"} else " It's a secret."
-            note["text"] = (note["text"].rstrip() + more)[:LONGEST] if len(note["text"]) + len(more) <= LONGEST else note["text"]
-            return
-
-
-def _still_broken_up(facts: "list[dict]") -> None:
-    """A model that sees more has said what holds again, and what doesn't ("Lives with Riya"). Where it hasn't, all of it."""
-    from . import service
-    for m in facts:
-        if (now := service.get(m["id"])) and not now.get("deleted_at") and not now.get("superseded_by"):
-            service.forget(m["id"])
-
-
-# "I lost the baby last night": a small model saw it, and asked to look again it said that it wasn't so. "Is pregnant and
-# due in July" would have been there the next morning. Words as plain as these need no second opinion.
-_LOST_THE_BABY = re.compile(r"\b(?:lost|losing) (?:the|our|my) (?:baby|babies|twins?|pregnancy)\b(?!['’]s)|\bhad a (?:miscarriage|stillbirth)\b|\b(?:i|we) (?:have |just )?miscarried\b|\bbaby (?:was|is) (?:still ?born)\b|\bno (?:more )?heartbeat\b", re.I)
-_NEARLY = re.compile(r"\b(?:almost|nearly|afraid|scared|fear|worried|what if|if|might|could|dreamt?|in my (?:novel|story)|(?:my|a) friend|sister|cousin|she|her|colleague|neighbou?r)\b", re.I)
-_EXPECTING = re.compile(r"\b(?:pregnan\w*|expecting|due (?:in|on)|baby (?:shower|is due|name)|names? for the baby|nursery|antenatal|prenatal)\b", re.I)
-
-
-def _no_longer_expecting(said: "list[dict]") -> "list[dict]":
-    from . import service
-    for r in said:
-        for m in _LOST_THE_BABY.finditer(r["text"] or "") if r["role"] == "user" else ():
-            sentence = re.split(r"[.!?\n]", r["text"][:m.start()])[-1] + m.group(0)
-            if not _NEARLY.search(sentence):
-                return [f for f in service.live(limit=5_000) if not f.get("superseded_by") and _EXPECTING.search(f["text"])]
-    return []
-
-
-_WEEKDAYS = "monday tuesday wednesday thursday friday saturday sunday".split()
-
-
-def _the_weekday_they_said(note: dict, said: "list[dict]", day: date) -> None:
-    """ "Interview on Monday", with the date of a Friday: the next Monday from the day of the chat."""
-    if not isinstance(note.get("when"), str) or not (on := re.findall(rf"\b({'|'.join(_WEEKDAYS)})\b", note["text"].lower())) or len(set(on)) != 1:
-        return
-    try:
-        when = date.fromisoformat(note["when"])
-    except ValueError:
-        return
-    n = _WEEKDAYS.index(on[0])
-    if when.weekday() != n and when >= day and not re.search(r"\d{1,2}(?:st|nd|rd|th)? [A-Z][a-z]{2}|\blast\b", note["text"]) and any(on[0] in (r["text"] or "").lower() for r in said if r["role"] == "user"):
-        note["when"] = (day + timedelta(days=(n - day.weekday()) % 7 or 7)).isoformat()
-
-
-# "Riya and I are back together!!!": a small model answered it with the break-up once more. In words as plain as these no
-# model has to be asked. Not "i wish we were", "are we back together?" or "riya and anil are back together".
-_TOGETHER = re.compile(r"\b(?:(?:we|(?:me|i) (?:and|n|&|\+) (?P<a>\w+)|(?P<b>\w+) (?:and|n|&|\+) (?:i|me))(?:['’]?re| are| r)?(?: finally| officially)?(?: got)? back together|(?:i['’]?m|i am|got) back (?:together )?with (?P<c>\w+))\b(?P<rest>[^.!?\n]*)(?P<end>.?)", re.I)
-_ONLY_A_WISH = re.compile(r"\b(?:wish\w*|if|hop(?:e|ing)|wants?|dream\w*|maybe|might|would|should|could|imagine|pretend\w*|never|not|n['’]t|almost|until|when|were)\b", re.I)
-_BROKEN_UP = re.compile(r"\b(?:broke up|split up|separated|divorced)\b", re.I)
-
-
-def _together_again(said: "list[dict]") -> "list[dict]":
-    """The kept break-up that this ends. Taken out, it gives back what it had put away: that she is there, her birthday."""
-    from . import service
-    ended = [m for m in service.live(limit=5_000) if not m.get("superseded_by") and _BROKEN_UP.search(m["text"])]
-    out: "list[dict]" = []
-    for r in said if ended else ():
-        for m in _TOGETHER.finditer(r["text"] or "") if r["role"] == "user" else ():
-            sentence = re.split(r"[.!?\n]", (r["text"] or "")[:m.start()])[-1] + m.group(0)
-            if m["end"] == "?" or _ONLY_A_WISH.search(sentence):
-                continue
-            who = (m["a"] or m["b"] or m["c"] or "").lower()
-            meant = [e for e in ended if who and who in {w.lower() for w in _WORDS.findall(e["text"])}] or (ended if len(ended) == 1 and who in {"", "him", "her", "them", "my", "she", "he"} else [])
-            out += [e for e in meant if e not in out]
-    return out
-
-
-def _not_yet(now: str, quote: str) -> bool:
-    """A plan or an if: "if i get the job at google i'm moving to dublin" had ended "Lives in Pune" (a small model, 2026-12-24)."""
-    return _PLANNED.search(now) is not None or _AN_IF.search(quote) is not None
 
 
 # What news is about, and the facts it may end. "Got laid off today" has no word in common with "Works at Zoho as a
@@ -665,7 +397,7 @@ def _pick(names: object, lines: "dict[str, dict]") -> "list[dict]":
     for name in names if isinstance(names, list) else [names]:
         name = str(name or "").strip()
         m = re.match(r"\W*([mn]\d+)\b", name)
-        line = lines.get(m.group(1)) if m else next((r for r in lines.values() if _WORDS.findall(r["text"].lower()) == _WORDS.findall(name.lower())), None)
+        line = lines.get(m.group(1)) if m else next((r for r in lines.values() if grounded.WORDS.findall(r["text"].lower()) == grounded.WORDS.findall(name.lower())), None)
         if line is not None and all(line is not f for f in found):
             found.append(line)
     return found
@@ -716,13 +448,13 @@ def _change(changes: "list[dict]", said: "list[dict]", conversation_id: str, kno
     from ..settings import tunables
     day, done, sensitive = _day(said[-1]["created_at"]), 0, tunables.get("memory.sensitive")
     for change in changes:
-        quote = _their_words(change, said)
-        old = [m for m in change["facts"][:8] if quote and _ends_it(m["text"], change["now"], quote)]
+        quote = grounded.their_words(change, said)
+        old = [m for m in change["facts"][:8] if quote and grounded.ends_it(m["text"], change["now"], quote)]
         if not old:
             continue
-        now = with_capitals(right_year(_with_the_month(_with_the_name(" ".join(change["now"].split()), old, quote, day), quote, day), day), known)
+        now = with_capitals(right_year(grounded.with_the_month(grounded.with_the_name(" ".join(change["now"].split()), old, quote, day), quote, day), day), known)
         now = now if sensitive else _without_the_illness(now)
-        if not 8 <= len(now) <= LONGEST or _not_yet(now, quote) or _dead_wrong(now, said) or _somebody_elses(now, said, [m["text"] for m in old]):
+        if not 8 <= len(now) <= LONGEST or grounded.not_yet(now, quote) or grounded.dead_wrong(now, said) or grounded.somebody_elses(now, said, [m["text"] for m in old]):
             continue
         if now.lower().startswith("going through something hard") or not sensitive and (never_save.sensitive_topic(now) or _HEALTH.search(now)):
             # What is true now isn't to be written down, and what was must not go on being told: "Is pregnant", kept
@@ -735,7 +467,7 @@ def _change(changes: "list[dict]", said: "list[dict]", conversation_id: str, kno
             log.info("a changed fact was not kept")
             continue
         new = service.get(kept["id"])
-        if kept["id"] in {m["id"] for m in old} and _WORDS.findall(new["text"].lower()) != _WORDS.findall(now.lower()):
+        if kept["id"] in {m["id"] for m in old} and grounded.WORDS.findall(new["text"].lower()) != grounded.WORDS.findall(now.lower()):
             continue                                # taken for one of those that are over, which then stays as it is
         going = [{"id": m["id"], "text": m["text"]} for m in old if m["id"] != kept["id"]]
         with db.write_lock:
@@ -767,21 +499,21 @@ def read(conversation_id: str, *, call=None) -> int:
                           (conversation_id, 1 << 60))
             return 0
         kept: "list[dict]" = []
-        at, said = (said[-1]["created_at"] if said else 0), _without_excuses(said)
+        at, said = (said[-1]["created_at"] if said else 0), grounded.without_excuses(said)
         # What is said in the plainest words needs no model. The Memory screen can put it back.
-        for m in _no_longer_expecting(said):
+        for m in grounded.no_longer_expecting(said):
             service.forget(m["id"])
-        again = _together_again(said)
+        again = grounded.together_again(said)
         have = rows()
         names = {f"n{i + 1}": r for i, r in enumerate(have)}
-        over: "set[str]" = {r["id"] for r in have if again and _BROKEN_UP.search(r["text"])}
+        over: "set[str]" = {r["id"] for r in have if again and grounded.BROKEN_UP.search(r["text"])}
         facts = _facts(said)
         known_names = kept_out.names_in([r["text"] for r in have] + [m["text"] for m in facts.values()])
         if _worth_it(said, known_names):
             if call is None:
                 from ..models import oneshot
                 if oneshot.stays_here(conversation_id):
-                    _still_broken_up(again)
+                    grounded.still_broken_up(again)
                     return 0                        # a talk with a model on this PC is not read by one in the cloud
                 call = oneshot.for_conversation(conversation_id)
             day = _day(said[-1]["created_at"])
@@ -792,19 +524,15 @@ def read(conversation_id: str, *, call=None) -> int:
                           SCHEMA, max_tokens=700, timeout_s=120.0)
             data = getattr(result, "data", None)
             if not isinstance(data, dict):
-                _still_broken_up(again)
+                grounded.still_broken_up(again)
                 return 0                            # tried again when the chat goes on
-            seen = set(_WORDS.findall(" ".join([*(r["text"] or "" for r in said), notes, known]).lower()))
+            seen = set(grounded.WORDS.findall(" ".join([*(r["text"] or "" for r in said), notes, known]).lower()))
             for line, key in [(n, "text") for n in data.get("notes") or []] + [(c, "now") for c in data.get("changed") or []]:
                 if isinstance(line, dict) and isinstance(line.get(key), str):
-                    line[key] = re.sub(r"\b(?:my|our)\b", "their", _not_in_the_future(_not_our_example(line[key], seen), day))
-                    _the_day_they_said(line, key, said)
-                    if key == "text":
-                        _the_weekday_they_said(line, said, day)
-                        _still_a_secret(line, said)
-            kept = [n for n in (_vetted(n, day, known_names) for n in (data.get("notes") or [])[:PER_CHAT]) if n and not _dead_wrong(n["text"], said) and not _somebody_elses(n["text"], said)]
-            data["changed"] = [c for c in data.get("changed") or [] if not (again and isinstance(c, dict) and _BROKEN_UP.search(str(c.get("now"))))]
-            kept, changes, ended = _checked([n for n in kept if not (again and _BROKEN_UP.search(n["text"]))], data["changed"], data.get("over"), said, facts, call)
+                    grounded.as_they_said(line, key, said, seen, day)
+            kept = [n for n in (_vetted(n, day, known_names) for n in (data.get("notes") or [])[:PER_CHAT]) if n and not grounded.dead_wrong(n["text"], said) and not grounded.somebody_elses(n["text"], said)]
+            data["changed"] = [c for c in data.get("changed") or [] if not (again and isinstance(c, dict) and grounded.BROKEN_UP.search(str(c.get("now"))))]
+            kept, changes, ended = _checked([n for n in kept if not (again and grounded.BROKEN_UP.search(n["text"]))], data["changed"], data.get("over"), said, facts, call)
             over |= {r["id"] for r in _pick(data.get("over") or [], names) + _pick([n["replaces"] for n in kept], names)}
             # What memory has for good is no news. But what it took the place of goes: "Back together with Riya" was known,
             # and "Broke up with Riya; it's over" stayed (2026-12-24).
@@ -816,7 +544,7 @@ def read(conversation_id: str, *, call=None) -> int:
             _change(changes, said, conversation_id, known_names)
             for m in ended:                         # with nothing in its place. The Memory screen can put it back
                 service.forget(m["id"])
-        _still_broken_up(again)
+        grounded.still_broken_up(again)
         with db.tx() as c:
             if c.execute("SELECT 1 FROM conversations WHERE id = ?", (conversation_id,)).fetchone() is None:
                 return 0                            # deleted while it was read
