@@ -1,0 +1,437 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  Primnox's own brain: a private folder for lessons and results, a role for the training machine, and a door that can do
+  the few things listed in it and nothing else. Deleting this stack takes all of it away.
+
+Parameters:
+  PassFingerprint:
+    Type: String
+    AllowedPattern: "^[0-9a-f]{64}$"
+    Description: SHA-256 of the pass. The pass itself is never written down here.
+  LimitUsd:
+    Type: Number
+    Default: 80
+    MinValue: 1
+    MaxValue: 1000
+    Description: What the door may spend in all, in dollars.
+
+Resources:
+  Folder:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Retain
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      LifecycleConfiguration:
+        Rules:
+          - Id: unfinished-uploads
+            Status: Enabled
+            AbortIncompleteMultipartUpload:
+              DaysAfterInitiation: 2
+
+  # What the models cost so far. Two answers at the same moment must both be counted, so it is a counter, not a file.
+  Counter:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: what
+          AttributeType: S
+      KeySchema:
+        - AttributeName: what
+          KeyType: HASH
+
+  # The training machine: its own folder, the ready-made images, its log, and the models Amazon sells itself.
+  TrainRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: sagemaker.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: training
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: s3:ListBucket
+                Resource: !GetAtt Folder.Arn
+              - Effect: Allow
+                Action: [s3:GetObject, s3:PutObject, s3:DeleteObject, s3:AbortMultipartUpload]
+                Resource: !Sub "${Folder.Arn}/*"
+              - Effect: Allow
+                Action: ecr:GetAuthorizationToken
+                Resource: "*"
+              - Effect: Allow
+                Action: [ecr:BatchCheckLayerAvailability, ecr:BatchGetImage, ecr:GetDownloadUrlForLayer]
+                Resource: !Sub "arn:${AWS::Partition}:ecr:*:763104351884:repository/*"
+              - Effect: Allow
+                Action: [logs:CreateLogGroup, logs:CreateLogStream, logs:DescribeLogStreams, logs:PutLogEvents]
+                Resource: !Sub "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/sagemaker/*"
+              - Effect: Allow
+                Action: cloudwatch:PutMetricData
+                Resource: "*"
+
+  DoorRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: door
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: s3:ListBucket
+                Resource: !GetAtt Folder.Arn
+              - Effect: Allow
+                Action: [s3:GetObject, s3:PutObject, s3:DeleteObject]
+                Resource: !Sub "${Folder.Arn}/*"
+              - Effect: Allow
+                Action: [dynamodb:GetItem, dynamodb:UpdateItem]
+                Resource: !GetAtt Counter.Arn
+              # Only these machines and never longer than twelve hours, whatever the code below says.
+              - Effect: Allow
+                Action: sagemaker:CreateTrainingJob
+                Resource: !Sub "arn:${AWS::Partition}:sagemaker:${AWS::Region}:${AWS::AccountId}:training-job/primnox-*"
+                Condition:
+                  ForAllValues:StringEquals:
+                    sagemaker:InstanceTypes: [ml.m5.xlarge, ml.g4dn.xlarge, ml.g4dn.2xlarge, ml.g5.xlarge, ml.g5.2xlarge, ml.g5.4xlarge,
+                                              ml.g6.xlarge, ml.g6.2xlarge, ml.g6.4xlarge, ml.g6e.xlarge, ml.g6e.2xlarge]
+                  "Null":
+                    sagemaker:InstanceTypes: "false"
+                  NumericLessThanEquals:
+                    sagemaker:MaxRuntimeInSeconds: 43200
+              - Effect: Allow
+                Action: [sagemaker:DescribeTrainingJob, sagemaker:StopTrainingJob]
+                Resource: !Sub "arn:${AWS::Partition}:sagemaker:${AWS::Region}:${AWS::AccountId}:training-job/primnox-*"
+              - Effect: Allow
+                Action: sagemaker:ListTrainingJobs
+                Resource: "*"
+              - Effect: Allow
+                Action: iam:PassRole
+                Resource: !GetAtt TrainRole.Arn
+                Condition:
+                  StringEquals:
+                    iam:PassedToService: sagemaker.amazonaws.com
+              - Effect: Allow
+                Action: [logs:DescribeLogStreams, logs:GetLogEvents]
+                Resource: !Sub "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/sagemaker/TrainingJobs*"
+              - Effect: Allow
+                Action: [logs:CreateLogGroup, logs:CreateLogStream, logs:PutLogEvents]
+                Resource: !Sub "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/*"
+              - Effect: Allow
+                Action: [servicequotas:GetServiceQuota, servicequotas:GetAWSDefaultServiceQuota, servicequotas:ListRequestedServiceQuotaChangeHistoryByQuota]
+                Resource: "*"
+              - Effect: Allow
+                Action: servicequotas:RequestServiceQuotaIncrease
+                Resource: !Sub "arn:${AWS::Partition}:servicequotas:${AWS::Region}:${AWS::AccountId}:sagemaker/*"
+              - Effect: Allow
+                Action: freetier:GetAccountPlanState
+                Resource: "*"
+              # The open models Amazon sells itself: those the credits pay for. None that is billed by somebody else.
+              - Effect: Allow
+                Action: bedrock:InvokeModel
+                Resource:
+                  - !Sub "arn:${AWS::Partition}:bedrock:*::foundation-model/deepseek.*"
+                  - !Sub "arn:${AWS::Partition}:bedrock:*::foundation-model/zai.*"
+                  - !Sub "arn:${AWS::Partition}:bedrock:*::foundation-model/moonshotai.*"
+                  - !Sub "arn:${AWS::Partition}:bedrock:*::foundation-model/qwen.*"
+                  - !Sub "arn:${AWS::Partition}:bedrock:*::foundation-model/openai.gpt-oss*"
+
+  Door:
+    Type: AWS::Lambda::Function
+    Properties:
+      Description: The door to the training of Primnox's own brain
+      Runtime: python3.13
+      Handler: index.handler
+      Role: !GetAtt DoorRole.Arn
+      MemorySize: 512
+      Timeout: 300
+      Environment:
+        Variables:
+          FOLDER: !Ref Folder
+          COUNTER: !Ref Counter
+          TRAIN_ROLE: !GetAtt TrainRole.Arn
+          PASS: !Ref PassFingerprint
+          LIMIT_USD: !Ref LimitUsd
+      Code:
+        ZipFile: |
+          """The door. Whoever has the pass can: put a file in the folder, take one out, start and stop a training machine,
+          read its log, ask one of a few models something, and see what is left of the credit. Nothing else.
+
+          Before anything that costs, it adds up what was spent and what the running machines may still cost, and refuses
+          what would go over the limit or into the last few dollars of the credit: a free account closes at zero."""
+          import base64, hashlib, hmac, json, os, re, time
+          from concurrent.futures import ThreadPoolExecutor
+
+          import boto3
+          from botocore.config import Config
+          from botocore.exceptions import BotoCoreError, ClientError
+
+          REGION, FOLDER, COUNTER = os.environ["AWS_REGION"], os.environ["FOLDER"], os.environ["COUNTER"]
+          TRAIN_ROLE, PASS, LIMIT = os.environ["TRAIN_ROLE"], os.environ["PASS"], float(os.environ["LIMIT_USD"])
+          KEEP = 5.0                      # dollars of the credit that stay
+          PATIENT = Config(retries={"max_attempts": 6, "mode": "adaptive"}, read_timeout=240, max_pool_connections=32)
+          # Dollars an hour, rounded up, in the dearest region. A machine that isn't here can't be started.
+          MACHINES = {"ml.m5.xlarge": 0.30, "ml.g4dn.xlarge": 0.95, "ml.g4dn.2xlarge": 1.20, "ml.g5.xlarge": 1.80, "ml.g5.2xlarge": 1.90,
+                      "ml.g5.4xlarge": 2.60, "ml.g6.xlarge": 1.40, "ml.g6.2xlarge": 1.50, "ml.g6.4xlarge": 2.00, "ml.g6e.xlarge": 3.40, "ml.g6e.2xlarge": 3.60}
+          QUOTAS = {"ml.g4dn.xlarge": "L-3F53BF0F", "ml.g4dn.2xlarge": "L-C2495BC4", "ml.g5.xlarge": "L-B6D80D9C", "ml.g5.2xlarge": "L-2D6DEB3C",
+                    "ml.g5.4xlarge": "L-FE869B40", "ml.g6.xlarge": "L-56AE9D73", "ml.g6.2xlarge": "L-A1025C0C", "ml.g6.4xlarge": "L-07B51BA0", "ml.g6e.2xlarge": "L-D1AFBF6F"}
+          # Dollars for a million tokens, read and written, rounded up.
+          MODELS = {"deepseek.v3.2": (0.80, 2.40), "deepseek.v3-v1:0": (0.80, 2.40), "zai.glm-4.7": (0.80, 2.80), "zai.glm-4.7-flash": (0.10, 0.60),
+                    "moonshotai.kimi-k2.5": (0.80, 3.80), "qwen.qwen3-235b-a22b-2507-v1:0": (0.40, 1.40), "openai.gpt-oss-120b-1:0": (0.20, 0.80)}
+          NAME = re.compile(r"(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9/_.=-]{0,240}")
+          JOB = re.compile(r"primnox-[a-z0-9-]{1,50}")
+          IMAGE = re.compile(r"763104351884\.dkr\.ecr\." + re.escape(REGION) + r"\.amazonaws\.com/[a-z0-9/_-]{1,100}:[A-Za-z0-9._-]{1,120}")
+
+          s3 = boto3.client("s3", endpoint_url=os.environ.get("AWS_ENDPOINT_URL") or f"https://s3.{REGION}.amazonaws.com",
+                            config=Config(signature_version="s3v4", s3={"addressing_style": "path"}))
+          sagemaker, logs, quotas = boto3.client("sagemaker"), boto3.client("logs"), boto3.client("service-quotas")
+          counter, bedrock = boto3.client("dynamodb"), boto3.client("bedrock-runtime", config=PATIENT)
+
+
+          class No(Exception):
+              """Refused, with a sentence that says why."""
+
+
+          def _fits(pattern, value, what):
+              if not isinstance(value, str) or not pattern.fullmatch(value):
+                  raise No(f"That {what} isn't one the door knows: {str(value)[:80]!r}.")
+              return value
+
+
+          def _jobs():
+              found = []
+              for page in sagemaker.get_paginator("list_training_jobs").paginate(NameContains="primnox-"):
+                  for j in page["TrainingJobSummaries"]:
+                      if JOB.fullmatch(j["TrainingJobName"]):
+                          found.append(sagemaker.describe_training_job(TrainingJobName=j["TrainingJobName"]))
+              return found
+
+
+          def _cost(job):
+              """What a job has cost, or may cost at most while it runs."""
+              hours = job["StoppingCondition"]["MaxRuntimeInSeconds"] / 3600 if job["TrainingJobStatus"] in ("InProgress", "Stopping") \
+                  else job.get("BillableTimeInSeconds", job.get("TrainingTimeInSeconds", 0)) / 3600
+              return hours * MACHINES.get(job["ResourceConfig"]["InstanceType"], 5.0)
+
+
+          def _asked():
+              item = counter.get_item(TableName=COUNTER, Key={"what": {"S": "models"}}, ConsistentRead=True).get("Item") or {}
+              return float(item.get("usd", {}).get("N", 0))
+
+
+          def _credit():
+              """What Amazon says is left of the credit, and until when. None where it won't say."""
+              try:
+                  plan = boto3.client("freetier", region_name="us-east-1").get_account_plan_state()
+              except (ClientError, BotoCoreError, AttributeError):          # an older boto3 doesn't know the call
+                  return {"plan": None, "left": None, "until": None}
+              left, until = plan.get("accountPlanRemainingCredits") or {}, plan.get("accountPlanExpirationDate")
+              return {"plan": plan.get("accountPlanType"), "left": left.get("amount"), "until": until.isoformat()[:10] if until else None}
+
+
+          def _room(jobs=None):
+              """How many dollars may still be promised."""
+              jobs = _jobs() if jobs is None else jobs
+              room, credit = LIMIT - sum(map(_cost, jobs)) - _asked(), _credit()
+              if credit["left"] is not None:
+                  # Amazon counts a few hours late: what still runs isn't in its number.
+                  room = min(room, credit["left"] - KEEP - sum(_cost(j) for j in jobs if j["TrainingJobStatus"] in ("InProgress", "Stopping")))
+              return room
+
+
+          _seen = [0.0, 0.0]                      # when the room was last worked out, and what it was
+
+
+          def _room_lately():
+              """For the questions to a model, which are many and small."""
+              if time.time() - _seen[0] > 120:
+                  _seen[:] = [time.time(), _room()]
+              return _seen[1]
+
+
+          def _allowed(machine):
+              if machine not in QUOTAS:
+                  return None
+              for ask in (quotas.get_service_quota, quotas.get_aws_default_service_quota):
+                  try:
+                      return ask(ServiceCode="sagemaker", QuotaCode=QUOTAS[machine])["Quota"]["Value"]
+                  except (ClientError, BotoCoreError):
+                      continue
+              return None
+
+
+          def state(_):
+              jobs = _jobs()
+              with ThreadPoolExecutor(9) as pool:
+                  allowed = dict(zip(QUOTAS, pool.map(_allowed, QUOTAS)))
+              return {"region": REGION, "credit": _credit(), "limit": LIMIT, "room": round(_room(jobs), 2), "asked_models_usd": round(_asked(), 4), "machines_allowed": allowed,
+                      "jobs": [{"name": j["TrainingJobName"], "status": j["TrainingJobStatus"], "machine": j["ResourceConfig"]["InstanceType"], "usd": round(_cost(j), 2)} for j in jobs]}
+
+
+          def put(b):
+              return {"url": s3.generate_presigned_url("put_object", Params={"Bucket": FOLDER, "Key": _fits(NAME, b.get("name"), "name")}, ExpiresIn=3600)}
+
+
+          def get(b):
+              return {"url": s3.generate_presigned_url("get_object", Params={"Bucket": FOLDER, "Key": _fits(NAME, b.get("name"), "name")}, ExpiresIn=3600)}
+
+
+          def files(b):
+              under = b.get("under") or ""
+              if under:
+                  _fits(NAME, under, "name")
+              found = [{"name": o["Key"], "size": o["Size"]} for page in s3.get_paginator("list_objects_v2").paginate(Bucket=FOLDER, Prefix=under) for o in page.get("Contents", [])]
+              return {"files": found[:2000], "all": len(found)}
+
+
+          def drop(b):
+              s3.delete_object(Bucket=FOLDER, Key=_fits(NAME, b.get("name"), "name"))
+              return {"dropped": b["name"]}
+
+
+          def train(b):
+              name, machine, hours = _fits(JOB, b.get("name"), "name for a job"), b.get("machine"), float(b.get("hours") or 0)
+              if machine not in MACHINES:
+                  raise No(f"That machine isn't on the list. These are: {', '.join(MACHINES)}.")
+              if not 0.1 <= hours <= 12:
+                  raise No("A job runs for a tenth of an hour at least and twelve hours at most.")
+              most, room = hours * MACHINES[machine], _room()
+              if most > room:
+                  raise No(f"That job could cost ${most:.2f}, and only ${max(room, 0):.2f} may still be spent.")
+              settings = {str(k): str(v) for k, v in (b.get("settings") or {}).items()}
+              sagemaker.create_training_job(
+                  TrainingJobName=name, RoleArn=TRAIN_ROLE,
+                  AlgorithmSpecification={"TrainingImage": _fits(IMAGE, b.get("image"), "image"), "TrainingInputMode": "File",
+                                          "ContainerEntrypoint": ["bash", "/opt/ml/input/data/code/run.sh"]},
+                  InputDataConfig=[{"ChannelName": c, "DataSource": {"S3DataSource": {"S3DataType": "S3Prefix", "S3DataDistributionType": "FullyReplicated",
+                                    "S3Uri": f"s3://{FOLDER}/{_fits(NAME, p, 'name')}"}}} for c, p in {"code": b.get("code"), **(b.get("data") or {})}.items()],
+                  OutputDataConfig={"S3OutputPath": f"s3://{FOLDER}/out"}, CheckpointConfig={"S3Uri": f"s3://{FOLDER}/keep/{name}"},
+                  ResourceConfig={"InstanceType": machine, "InstanceCount": 1, "VolumeSizeInGB": min(int(b.get("disk_gb") or 200), 220)},
+                  StoppingCondition={"MaxRuntimeInSeconds": int(hours * 3600)}, Environment=settings)
+              return {"started": name, "at_most_usd": round(most, 2)}
+
+
+          def job(b):
+              name = _fits(JOB, b.get("name"), "name for a job")
+              j = sagemaker.describe_training_job(TrainingJobName=name)
+              out = {"status": j["TrainingJobStatus"], "doing": j.get("SecondaryStatus"), "why": j.get("FailureReason"), "seconds": j.get("BillableTimeInSeconds"), "usd": round(_cost(j), 2), "log": []}
+              try:
+                  streams = logs.describe_log_streams(logGroupName="/aws/sagemaker/TrainingJobs", logStreamNamePrefix=name + "/")["logStreams"]
+                  for s in streams[:1]:
+                      out["log"] = [e["message"] for e in logs.get_log_events(logGroupName="/aws/sagemaker/TrainingJobs", logStreamName=s["logStreamName"], limit=min(int(b.get("lines") or 60), 2000))["events"]]
+              except ClientError:
+                  pass
+              return out
+
+
+          def stop(b):
+              sagemaker.stop_training_job(TrainingJobName=_fits(JOB, b.get("name"), "name for a job"))
+              return {"stopping": b["name"]}
+
+
+          def more(b):
+              """Ask Amazon for one machine of a kind where the account has none."""
+              if b.get("machine") not in QUOTAS:
+                  raise No(f"That machine isn't on the list. These are: {', '.join(QUOTAS)}.")
+              asked = quotas.request_service_quota_increase(ServiceCode="sagemaker", QuotaCode=QUOTAS[b["machine"]], DesiredValue=1.0)["RequestedQuota"]
+              return {"status": asked["Status"], "id": asked["Id"]}
+
+
+          def ask(b):
+              model, asks = b.get("model"), b.get("asks") or []
+              if model not in MODELS:
+                  raise No(f"That model isn't on the list. These are: {', '.join(MODELS)}.")
+              if not 1 <= len(asks) <= 24:
+                  raise No("One to 24 questions at a time.")
+              reads, writes = MODELS[model]
+              most = sum(len(json.dumps(a)) / 2.5 * reads + int(a.get("max_tokens") or 1000) * writes for a in asks) / 1e6
+              if most > _room_lately():
+                  raise No("That would go over what may still be spent.")
+
+              def one(a):
+                  try:
+                      r = bedrock.converse(modelId=model, system=[{"text": a["system"]}] if a.get("system") else [], messages=[{"role": m["role"], "content": [{"text": m["content"]}]} for m in a["messages"]],
+                                           inferenceConfig={"maxTokens": min(int(a.get("max_tokens") or 1000), 8000), "temperature": float(a.get("temperature", 0.7))})
+                      return {"text": "".join(c.get("text", "") for c in r["output"]["message"]["content"]), "stop": r.get("stopReason")}, r["usage"]["inputTokens"], r["usage"]["outputTokens"]
+                  except (ClientError, BotoCoreError, KeyError, TypeError) as e:
+                      return {"error": str(e)[:300]}, 0, 0
+              with ThreadPoolExecutor(24) as pool:
+                  done = list(pool.map(one, asks))
+              usd = sum(i * reads + o * writes for _, i, o in done) / 1e6
+              _seen[1] -= usd
+              counter.update_item(TableName=COUNTER, Key={"what": {"S": "models"}}, UpdateExpression="ADD usd :u", ExpressionAttributeValues={":u": {"N": f"{usd:.8f}"}})
+              return {"answers": [d[0] for d in done], "usd": round(usd, 6)}
+
+
+          DOES = {f.__name__: f for f in (state, put, get, files, drop, train, job, stop, more, ask)}
+
+
+          def _reply(code, body):
+              return {"statusCode": code, "headers": {"content-type": "application/json", "cache-control": "no-store"}, "body": json.dumps(body, default=str)}
+
+
+          def handler(event, _context=None):
+              given = (event.get("headers") or {}).get("authorization", "").removeprefix("Bearer ").strip()
+              if not hmac.compare_digest(hashlib.sha256(given.encode()).hexdigest(), PASS):
+                  time.sleep(1)
+                  return _reply(403, {"error": "The door is closed."})
+              try:
+                  raw = event.get("body") or "{}"
+                  body = json.loads(base64.b64decode(raw) if event.get("isBase64Encoded") else raw)
+                  do = DOES.get(event.get("rawPath", "/").strip("/") or "state")
+                  if do is None or not isinstance(body, dict):
+                      raise No(f"The door can do these: {', '.join(DOES)}.")
+                  return _reply(200, do(body))
+              except No as e:
+                  return _reply(400, {"error": str(e)})
+              except (ValueError, TypeError) as e:
+                  return _reply(400, {"error": f"That couldn't be read: {e}"})
+              except (ClientError, BotoCoreError) as e:
+                  return _reply(502, {"error": f"Amazon said: {e}"})
+
+  DoorAddress:
+    Type: AWS::Lambda::Url
+    Properties:
+      TargetFunctionArn: !Ref Door
+      AuthType: NONE
+
+  # Amazon asks nobody who comes by this address (AuthType NONE): the pass is checked in the first line of the door.
+  ReachAddress:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref Door
+      Action: lambda:InvokeFunctionUrl
+      Principal: "*"
+      FunctionUrlAuthType: NONE
+
+  ReachDoor:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref Door
+      Action: lambda:InvokeFunction
+      Principal: "*"
+      InvokedViaFunctionUrl: true
+
+Outputs:
+  Address:
+    Description: The address of the door. It is no secret, and useless without the pass.
+    Value: !GetAtt DoorAddress.FunctionUrl
+  Folder:
+    Value: !Ref Folder
