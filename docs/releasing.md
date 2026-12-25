@@ -68,7 +68,7 @@ By hand, on a Windows PC. (There was a GitHub workflow for it until 2026-12-11.)
    ```
 
    From a git worktree, the installer step (NSIS) can fail with `failed opening file` on
-   torch's licence files. The path passes Windows' 260-character limit through
+   a file deep in the backend. The path passes Windows' 260-character limit through
    `src-tauri\..\..\`. Pass a config that points `bundle.resources` at the backend's
    absolute path instead. From the main checkout the path is short enough.
 4. Write the manifest, then publish as a draft and only then make it public, so no

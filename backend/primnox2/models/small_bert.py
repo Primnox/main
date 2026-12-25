@@ -3,7 +3,7 @@
 They ran in PyTorch, which costs 470 MB of memory before it has done anything: more than three times the rest of
 Primnox, and it was loaded as the app starts, for everybody (measured 2026-12-25). Both are the plainest kind of
 model there is (BERT: 6 and 12 layers of 384 numbers), so the same files are read here and give the same vectors.
-PyTorch now comes only with what needs it, the Privacy Mirror's model.
+The Privacy Mirror's model is read the same way (small_deberta.py), so Primnox runs without PyTorch.
 """
 from __future__ import annotations
 
@@ -109,15 +109,12 @@ def load(name: str) -> "Callable[[list[str]], object]":
     """`name`'s embed callable: texts in, a row of 384 numbers each out (mean over the tokens, unit length)."""
     import numpy as np
     from safetensors.numpy import load_file
-    from tokenizers import Tokenizer
 
     from . import hub
 
     with open(hub.file(name, "config.json"), encoding="utf-8") as f:
         config = json.load(f)
-    tokenizer = Tokenizer.from_file(hub.file(name, "tokenizer.json"))
-    tokenizer.enable_truncation(MAX_TOKENS)
-    tokenizer.no_padding()                      # one of the files pads everything to 128
+    tokenizer = hub.words(hub.file(name, "tokenizer.json"), MAX_TOKENS)
     model = _Bert(config, load_file(hub.file(name, "model.safetensors")))
 
     def embed(texts: "list[str]"):

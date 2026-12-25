@@ -15,7 +15,7 @@ Output is `backend/dist/primnox_backend/`, which
 `primnox_backend` resource and `src-tauri/src/backend.rs` spawns at startup.
 Those three names must agree; changing one means changing all of them.
 
-ONEDIR, not onefile. A onefile build unpacks ~1.5 GB of torch to a temp
+ONEDIR, not onefile. A onefile build unpacks everything to a temp
 directory on every launch before the first line of Python runs, which reads as
 a hang. Onedir also lets the NSIS installer's own compression do the work
 once, at install time, instead of on every start.
@@ -66,29 +66,14 @@ datas += collect_data_files("primnox2", include_py_files=False)
 hiddenimports = []
 binaries = []
 
-# transformers and tokenizers ship data files and resolve a lot dynamically;
-# sentencepiece carries a native extension. collect_all is the blunt but
-# correct tool for all three.
-#
-# kernels: transformers imports it whenever it is installed, while loading any
-# model, and it reads kernels/_internals/python_depends.json as it is imported.
-# Static analysis took its code and not that file, so in 2.0.0-alpha.3 every
-# model failed to load: the tool shortlist showed every tool, memory search
-# fell back to words, and the Privacy Mirror ran on its patterns alone
-# (found in a tester's backend.log, 2026-12-20).
-for pkg in ("transformers", "tokenizers", "sentencepiece", "safetensors", "kernels"):
+# What the small models are read with (models/small_bert.py, small_deberta.py). tokenizers and safetensors carry native
+# code, and huggingface_hub loads its own parts by name, which static analysis cannot see: without this a build could not
+# fetch the memory search models, and would say nothing but "using word matching" in a log.
+for pkg in ("tokenizers", "safetensors", "huggingface_hub"):
     pkg_datas, pkg_binaries, pkg_hidden = collect_all(pkg)
     datas += pkg_datas
     binaries += pkg_binaries
     hiddenimports += pkg_hidden
-
-# Files a library opens as it is imported: missing one breaks every model load,
-# and nothing says so until someone reads a log. Refused here instead.
-_must_ship = ["kernels/_internals/python_depends.json"]
-_shipped = {Path(dest, Path(src).name).as_posix() for src, dest in datas}
-_missing = [f for f in _must_ship if f not in _shipped]
-if _missing:
-    raise SystemExit(f"These data files would not ship, and every model load would fail: {_missing}")
 
 # SQLCipher (storage/db.py): primnox.db itself when encryption is on. Its
 # native extension is the database driver, so unlike pywinpty there is no
@@ -149,20 +134,14 @@ for pkg in ("reportlab", "matplotlib", "pptx", "docx", "openpyxl"):
         print(f"WARNING: could not collect {pkg}: {exc}")
 
 # ── Exclusions ─────────────────────────────────────────────────────────────
-# Weight ~= install size ~= download size. None of these are imported by the
-# backend; torch pulls several in transitively and they cost hundreds of MB.
+# Weight ~= install size ~= download size. None of these are imported by the backend. PyTorch and transformers are named
+# because a computer that builds may have them (requirements-models.txt), and others ask for them when they are there.
 excludes = [
     "tkinter",
     "PyQt5", "PyQt6", "PySide2", "PySide6",
     "IPython", "jupyter", "notebook", "ipykernel",
     "pytest", "_pytest",
-    # TensorBoard is dead weight for single-process CPU inference. NOT
-    # torch.distributed: transformers' modeling_utils touches it at import, and
-    # excluding it made AutoModelForTokenClassification unimportable — the
-    # packaged Privacy Mirror silently fell back to regex on every machine.
-    "tensorboard",
-    # transformers imports these lazily behind `is_tf_available()` /
-    # `is_flax_available()` guards that are False here.
+    "torch", "transformers", "sentencepiece", "tensorboard",
     "tensorflow", "jax", "flax",
 ]
 
@@ -191,7 +170,7 @@ exe = EXE(                                               # noqa: F821
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
-    # UPX corrupts some torch DLLs and saves little on an already-compressed
+    # UPX corrupts some DLLs and saves little on an already-compressed
     # installer. Off deliberately, not by omission.
     upx=False,
     # No console window: Tauri spawns this as a child of a GUI app, and a

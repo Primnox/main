@@ -181,7 +181,7 @@ def about_to_be_written_to(conversation_id: str) -> None:
     message is going to need it.
 
     It was loaded for the first message to a hosted model, which waited for it: 4 to 5 s on a server, and
-    more on a laptop. Loading it as Primnox starts would take 700 MB from everybody who only came to read.
+    more on a laptop. Loading it as Primnox starts would take 500 MB from everybody who only came to read.
     It holds nothing up: 0.3 s at the longest while it loads (2026-12-23)."""
     from ..privacy import mirror
     if mirror.model_status() != "not_started":

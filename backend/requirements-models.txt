@@ -1,0 +1,7 @@
+# Not needed to run Primnox: for scripts/pii_model.py, scripts/privacy_model/ and the tests that check models/small_bert.py
+# and models/small_deberta.py against PyTorch (they are skipped without it).
+#   pip install torch --index-url https://download.pytorch.org/whl/cpu
+torch
+# 5.25: the last known way to make it run a stranger's code was closed there (GHSA-p9cj-vqc4-6qf6).
+transformers>=5.25.0
+sentencepiece

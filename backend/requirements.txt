@@ -27,22 +27,18 @@ markdownify
 feedparser
 youtube-transcript-api
 
-# Privacy Mirror (privacy/mirror.py) — regex fallback needs nothing extra;
-# the DeBERTa PII model needs the rest of this block.
-torch
-# 5.25: the last known way to make it run a stranger's code was closed there (GHSA-p9cj-vqc4-6qf6). The Mirror
-# loads one pinned model and serves nobody, so none of them reached it.
-transformers>=5.25.0
-sentencepiece
-numpy
-# models/small_bert.py reads its models with these. transformers brings them too; named because it is not asked there.
-tokenizers
+# The Privacy Mirror's name finder and memory search (models/small_deberta.py, models/small_bert.py). No PyTorch and no
+# transformers: 500 MB of memory and most of the installer. requirements-models.txt has them, for training, packing and
+# the tests that hold the two against each other.
+# Below 1.0: that one can't say where in the text a word stands, which is what the Mirror hides by. On a fresh install it
+# came by itself, the Mirror ran on its patterns alone, and a name was sent as it was (2026-12-25).
+tokenizers>=0.22,<1
 safetensors
 huggingface_hub
+numpy
 
 # Study's maths engine (study/engines/maths.py) works every line of algebra and
-# every point of a plot. torch already pulls it in; listed because Study
-# imports it directly.
+# every point of a plot. listed because Study imports it directly.
 sympy
 
 # Knowledge graph extraction (`graphifyy` on PyPI; the module name is

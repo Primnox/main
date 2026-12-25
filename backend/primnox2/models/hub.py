@@ -46,3 +46,15 @@ def file(name: str, filename: str) -> str:
     except (OSError, ValueError):
         # As in `load`: no connection, and a copy from before versions were fixed.
         return hf_hub_download(name, filename, local_files_only=True)
+
+
+def words(path: str, most: "int | None" = None) -> Any:
+    """The tokenizer in the file at `path`, at `most` tokens a text, filling nothing up. Said in the file's own terms."""
+    import json
+
+    from tokenizers import Tokenizer
+    with open(path, encoding="utf-8") as f:
+        said = json.load(f)
+    said["padding"] = None
+    said["truncation"] = {"direction": "Right", "max_length": most, "strategy": "LongestFirst", "stride": 0} if most else None
+    return Tokenizer.from_str(json.dumps(said, ensure_ascii=False))

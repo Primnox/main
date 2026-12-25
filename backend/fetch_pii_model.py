@@ -10,7 +10,7 @@ the destination moved under backend to match
 primnox2.privacy.mirror._resolve_model_source()'s bundled-path candidate.
 
 The weights are stored on disk as fp16 (~370 MB instead of ~760 MB). They're
-upcast back to fp32 in RAM at load time (transformers' default), so CPU inference
+upcast back to fp32 in RAM at load time (models/small_deberta.py), so CPU inference
 is unaffected — this only shrinks the shipped bundle, not runtime precision.
 
 Skips framework duplicates (TF/Flax/ONNX) to keep the bundle lean.
@@ -26,7 +26,7 @@ from primnox2.models.hub import VERSIONS
 MODEL_ID = "Isotonic/deberta-v3-base_finetuned_ai4privacy_v2"
 DEST = Path(__file__).resolve().parent / "models" / "pii"
 
-# Keep only what PyTorch inference needs.
+# Keep only what reading it needs.
 # No "*.bin": those can carry code, and the one there is the training's own settings.
 ALLOW = ["*.json", "*.safetensors", "*.model", "*.spm", "*.txt"]
 IGNORE = ["*.h5", "*.msgpack", "*.onnx", "*.tflite", "*.ot", "rust_model.ot"]
@@ -63,13 +63,15 @@ def main() -> None:
     )
     print(f"Downloaded fp32 ({_dir_mb():.0f} MB). Packing weights to fp16…")
 
-    # Load, halve, re-save (safetensors only). config.json gains torch_dtype=float16,
-    # but privacy/mirror.py loads with the default dtype (None) so RAM stays fp32 → CPU ok.
-    from transformers import AutoModelForTokenClassification
+    # config.json gains torch_dtype=float16, which is how this knows next time that it is done.
+    import numpy as np
+    from safetensors.numpy import load_file, save_file
 
-    model = AutoModelForTokenClassification.from_pretrained(str(DEST))
-    model = model.half()
-    model.save_pretrained(str(DEST), safe_serialization=True)
+    weights = DEST / "model.safetensors"
+    halved = {name: t.astype(np.float16) if t.dtype == np.float32 else t for name, t in load_file(weights).items()}
+    save_file(halved, weights, metadata={"format": "pt"})
+    config = json.loads((DEST / "config.json").read_text(encoding="utf-8"))
+    (DEST / "config.json").write_text(json.dumps({**config, "torch_dtype": "float16"}, indent=2), encoding="utf-8")
 
     files = sorted(p.name for p in DEST.glob("*") if p.is_file())
     print(f"Done. fp16 bundle: {_dir_mb():.0f} MB, {len(files)} files:")

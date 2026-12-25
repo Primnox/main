@@ -167,7 +167,7 @@ def _regex_redact(text: str) -> str:
 
 _MODEL_ID = "Isotonic/deberta-v3-base_finetuned_ai4privacy_v2"
 
-_pipeline = None          # transformers NER pipeline, set when ready
+_pipeline = None          # the name finder (models/small_deberta.py), set when ready
 _model_loading = False
 _model_failed = False
 _load_lock = threading.Lock()
@@ -460,7 +460,7 @@ def _resolve_model_source() -> str:
     - Frozen build: PyInstaller extracts datas under sys._MEIPASS → models/pii.
     - Dev run: backend/models/pii (not currently populated by anything —
       the HF-hub fallback below is what actually resolves today).
-    - Otherwise: the HF id, which transformers downloads (or reuses from
+    - Otherwise: the HF id, which is downloaded (or reused from
       cache) on first use.
     """
     candidates = []
@@ -482,36 +482,12 @@ def _load_model() -> None:
     try:
         model_src = _resolve_model_source()
         log.info(f"Loading PII model ({model_src})…")
-        from transformers import (
-            AutoModelForTokenClassification, AutoTokenizer, pipeline as hf_pipeline,
-        )
-        import torch
-
-        device = 0 if torch.cuda.is_available() else -1
-        # Weights ship fp16 on disk (~370 MB). CPU fp16 matmul is unsupported and
-        # raises "mat1 and mat2 must have the same dtype (Half vs Float)", which
-        # silently knocks PII detection down to the regex-only fallback (misses
-        # names, phones, etc.). Load the weights AS fp32 up front on CPU (fp16 on
-        # GPU for speed) — the dtype is then applied to every weight before the
-        # pipeline ever runs.
-        # Not int8, however tempting: dynamic quantization of its linear layers halves the
-        # time and the model then finds nothing (0 of 368 on 17 windows; per channel 22 of
+        # In numpy, without PyTorch (models/small_deberta.py). Not int8, however tempting: dynamic quantization of its
+        # linear layers halves the time and the model then finds nothing (0 of 368 on 17 windows; per channel 22 of
         # 344 stay the same, 41 with only the feed-forward layers done). Measured 2026-12-23.
-        load_dtype = torch.float16 if device == 0 else torch.float32
-        from ..models import hub
-        tok = hub.load(AutoTokenizer, model_src)
-        try:
-            mdl = hub.load(AutoModelForTokenClassification, model_src, dtype=load_dtype)
-        except TypeError:  # older transformers still uses torch_dtype
-            mdl = hub.load(AutoModelForTokenClassification, model_src, torch_dtype=load_dtype)
-        _pipeline = hf_pipeline(
-            "token-classification",
-            model=mdl,
-            tokenizer=tok,
-            aggregation_strategy="simple",  # merges B/I tokens → one span
-            device=device,
-        )
-        log.info(f"PII model ready (device={'cuda' if device == 0 else 'cpu'})")
+        from ..models import small_deberta
+        _pipeline = small_deberta.Finder(model_src)
+        log.info("PII model ready")
     except Exception as exc:
         _model_failed = True
         log.warning(f"PII model failed to load, using regex fallback: {exc}")
@@ -1041,7 +1017,7 @@ _found_by: object = None
 _found_lock = threading.Lock()
 
 
-# One scan at a time. torch already spreads one over every core, and two at once do not
+# One scan at a time. numpy already spreads one over every core, and two at once do not
 # share them, they fight over them. Measured 2026-12-22 on 4 cores: the lines of two web
 # pages took 7.5 s taking turns, and were not done after 75 s side by side; two chats each
 # changing a page waited five and a half minutes for this. Held for one batch, so a short
