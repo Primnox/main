@@ -99,9 +99,12 @@
           mirror: $('mirror').checked, memory: $('memory').checked,
         },
       });
-      $('done-says').textContent = done.missed.length
-        ? `Version ${done.version} is installed. ${done.missed.map((p) => (p === 'mirror' ? 'The Privacy Mirror' : 'Memory search')).join(' and ')} still has to download. Primnox does that by itself.`
-        : `Version ${done.version} is installed.`;
+      const later = {
+        '': '',
+        mirror: ' The Privacy Mirror still has to download. Primnox does that by itself.',
+        memory: ' Memory search still has to download. Primnox does that by itself.',
+      }[done.missed.length > 1 ? 'both' : done.missed.join()] ?? ' The Privacy Mirror and memory search still have to download. Primnox does that by itself.';
+      $('done-says').textContent = `Version ${done.version} is installed.${later}`;
       window.liquid.pour(1);
       show('done');
     } catch (why) {

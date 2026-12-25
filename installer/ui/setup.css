@@ -72,7 +72,7 @@ button.link:hover { text-decoration-color: currentColor; }
 #going p, #ink p, #done p, #failed p { margin-top: 16px; font-size: 18px; line-height: 27px; color: var(--soft); max-width: 36ch; font-variant-numeric: tabular-nums; }
 /* Seen as liquid; kept for whoever has the screen read out. */
 progress { position: absolute; width: 1px; height: 1px; opacity: 0; }
-#ink { inset: 0; left: 0; top: 0; width: 100%; height: 100vh; padding: 58px 0 0 52px; color: var(--ink); will-change: clip-path; }
+#ink { z-index: 1; inset: 0; left: 0; top: 0; width: 100%; height: 100vh; padding: 58px 0 0 52px; color: var(--ink); will-change: clip-path; }
 #ink h1, #ink p { width: 424px; }
 #ink p { color: var(--ink); max-width: 36ch; }
 /* The buttons stand low enough to be under the surface from the start; the words may have to wait for it. */
