@@ -1,0 +1,9 @@
+Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)
+
+You may share and adapt this model if you name its authors, link to this licence,
+say what you changed, and do not use it for commercial purposes. This is a
+summary, not the licence. The licence itself is at:
+
+https://creativecommons.org/licenses/by-nc/4.0/legalcode
+
+Who made it, where it comes from and what was changed is in NOTICE.txt.

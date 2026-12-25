@@ -10,6 +10,7 @@ macOS build but lack some pieces (desktop control, terminal, the Windows sandbox
 |---|---|
 | `frontend/` | The app UI (Vite, React 18, Fluent UI v9, Griffel `makeStyles`). `src/app/` screens, `src/lib/crs.ts` the API client and event reducer. |
 | `frontend/src-tauri/` | The desktop shell (Rust): windows, updater, native browser. |
+| `installer/` | Primnox Setup, the window people download: it asks, then runs the signed installer and fetches the models (Rust, plain HTML in `ui/`). `cargo test` there. |
 | `packages/ui/` | Shared components (`@primnox/ui`), imported from source. Includes the icon family in `src/icons/`. |
 | `backend/primnox2/` | The service: `app.py` routes, `kernel/scheduler.py` turns and failures, `context/` the prompt, `models/` providers and routing, `memory/`, `tools/`, `sandbox/`, `artifacts/`, `coding/` (Code sessions), `integrations/`, `account/` (sign-in, encrypted backup). `backend/sdl/` makes a synthetic life to test memory with. |
 | `backend/tests/` | pytest. `frontend/tests/`, `packages/ui/tests/`: vitest. |
@@ -72,7 +73,8 @@ install folders, `C:\` paths or `bubblewrap`. Anything else failing is real.
 - **Local never falls back to cloud.** `models/routing.py` keeps a local session's
   fallbacks on-device; `gateway.is_local_url` judges the parsed host. Off-device requests
   pass the Privacy Mirror, but for a Code session's own (`gateway._is_code_session`, the owner's decision of
-  2026-12-22): chats, and memory's reading of any conversation, always do.
+  2026-12-22): chats, and memory's reading of any conversation, always do. Without the Mirror's model nothing goes out,
+  unless the person chose to go without it (`models/parts.py`).
 - **Keys stay with their host.** The redirect handler in `models/gateway.py` drops key
   headers on a cross-host redirect; profile import never moves a saved profile to another host.
 - **Web fetches** (`integrations/net.py`) reach only public addresses and connect to the

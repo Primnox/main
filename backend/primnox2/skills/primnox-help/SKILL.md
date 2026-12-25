@@ -115,6 +115,11 @@ OpenRouter's model list for each model's window, pictures and tools.
 
 Code in a chat runs with the computer's own Python (python.org, 3.10 or newer).
 PDFs, Word and Excel files made by code, charts, data and video need libraries:
+Two downloads are optional, asked by the installer and changed in Settings: the
+Privacy Mirror's model (Privacy & Security › Detection model, about 370 MB; without
+it names and addresses reach cloud models) and the memory search models (General ›
+Memory search models, about 160 MB; without them memory is found by its words).
+
 Settings › General › Python libraries installs them once (about 330 MB) into
 Primnox's own folder, leaving the user's Python alone.
 

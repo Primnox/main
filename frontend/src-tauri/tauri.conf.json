@@ -45,6 +45,14 @@
       "icons/icon.icns",
       "icons/icon.ico"
     ],
+    "windows": {
+      "nsis": {
+        "installerIcon": "icons/icon.ico",
+        "headerImage": "windows/header.bmp",
+        "sidebarImage": "windows/sidebar.bmp",
+        "installerHooks": "windows/hooks.nsh"
+      }
+    },
     "category": "Productivity",
     "shortDescription": "Personal AI operating environment",
     "longDescription": "Primnox is a desktop-native AI assistant that runs entirely on your machine."

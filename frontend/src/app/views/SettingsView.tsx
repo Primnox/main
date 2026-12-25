@@ -31,6 +31,7 @@ import { InstructionsSection } from '../settings/InstructionsSection';
 import { PagesSection } from '../settings/PagesSection';
 import { WellbeingSection } from '../settings/WellbeingSection';
 import { LibrariesSection } from '../settings/LibrariesSection';
+import { PartRow } from '../settings/PartRow';
 import { readReduceMotion, readSerifReplies, setReduceMotion, setSerifReplies } from '../displayPrefs';
 import { BACKDROPS, getPalette, GooSpinner, PALETTES, PnxCheck, PnxCheckCircleFilled, PnxChevronDown, PnxChevronRight, PnxDesktop, PnxDismissCircleFilled, PnxMoon, PnxSun, pressedAt, wasMoved, primnoxTheme, ReadyChip, type Backdrop, type ThemeMode, useBackdrop, usePalette, useThemeMode } from '@primnox/ui';
 import { Drop } from '../Drop';
@@ -585,6 +586,7 @@ export function SettingsView({
                 </div>
               )}
               {health?.sandbox && <LibrariesSection />}
+              {!IS_WEB && <PartRow part="memory" />}
               {/* Only with the status in hand: a reply without it (an older or
                   restarting backend) blanked the whole app here. */}
               {described?.status && (

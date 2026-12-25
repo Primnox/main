@@ -14,6 +14,7 @@ type State =
   | { kind: 'loading' }
   | { kind: 'local'; profile: string }
   | { kind: 'on'; profile: string }
+  | { kind: 'partly'; profile: string }
   | { kind: 'off'; profile: string };
 
 /* Whether anything is protecting this turn, next to the thing that sends it.
@@ -42,7 +43,7 @@ export function PrivacyBadge({ compact = false }: { compact?: boolean } = {}) {
        flag, not from settings' provider.active_profile — that key goes stale
        (it read "OmniRoute" here while Ollama was serving every turn) and a
        badge built on it reported protection for unscrubbed turns. */
-    Promise.all([api.models(), api.settings()])
+    Promise.all([api.models(), api.describeSettings()])
       .then(([m, s]) => {
         if (!live) return;
         const active = (m.profiles ?? []).find((p: any) => p.active);
@@ -55,7 +56,9 @@ export function PrivacyBadge({ compact = false }: { compact?: boolean } = {}) {
         // Privacy reads it the same way. Requiring a stored 'on' told every
         // fresh install "Not protected" while each turn was being scrubbed.
         const mirror = s.stored?.['privacy.mirror_enabled'] ?? 'on';
-        setState({ kind: mirror !== 'off' ? 'on' : 'off', profile: name });
+        // Without its model (the person's choice) the Mirror knows no names: “Protected” would say too much.
+        const partly = s.status?.privacy_model === 'declined';
+        setState({ kind: mirror === 'off' ? 'off' : partly ? 'partly' : 'on', profile: name });
       })
       .catch(() => {
         // Unknown is not "off". Saying nothing is honest; claiming protection
@@ -80,19 +83,22 @@ export function PrivacyBadge({ compact = false }: { compact?: boolean } = {}) {
     );
   }
 
-  const on = state.kind === 'on';
+  const on = state.kind !== 'off';
+  const partly = state.kind === 'partly';
   return (
     <Tooltip
       content={
         on
-          ? `Personal details are replaced before anything reaches ${state.profile}`
+          ? partly
+            ? `Emails, phone numbers, cards and keys are replaced before anything reaches ${state.profile}. Names and addresses are not: the detection model isn’t installed`
+            : `Personal details are replaced before anything reaches ${state.profile}`
           : `Privacy Mirror is off — messages reach ${state.profile} unchanged`
       }
       relationship="label"
     >
       <span className={mergeClasses(styles.badge, on ? styles.on : styles.off)}>
         {on ? <PnxShieldFilled fontSize={14} /> : <PnxShieldProhibited fontSize={14} />}
-        {!compact && <Caption1>{on ? 'Protected' : 'Not protected'}</Caption1>}
+        {!compact && <Caption1>{partly ? 'Partly protected' : on ? 'Protected' : 'Not protected'}</Caption1>}
       </span>
     </Tooltip>
   );

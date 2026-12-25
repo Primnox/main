@@ -9,13 +9,13 @@ import { SETTINGS_TABS } from '../src/app/views/SettingsView';
 // Where each tab's words are written.
 const FILES: Record<string, string[]> = {
   Account: ['settings/AccountTab.tsx', 'settings/RemoteControlSection.tsx', 'settings/DevicesSection.tsx', '../web/remote/YourPcsSection.tsx'],
-  General: ['views/SettingsView.tsx', 'settings/WellbeingSection.tsx', 'settings/NotificationsSection.tsx', 'settings/PagesSection.tsx', 'settings/InstructionsSection.tsx', 'settings/CommandsSection.tsx', 'settings/LibrariesSection.tsx'],
+  General: ['views/SettingsView.tsx', 'settings/WellbeingSection.tsx', 'settings/NotificationsSection.tsx', 'settings/PagesSection.tsx', 'settings/InstructionsSection.tsx', 'settings/CommandsSection.tsx', 'settings/LibrariesSection.tsx', 'settings/PartRow.tsx'],
   Appearance: ['views/SettingsView.tsx', 'settings/CardsSection.tsx', 'settings/StyleSection.tsx'],
   Models: ['settings/SpendSection.tsx', 'settings/OmniRouteSection.tsx', 'settings/ProvidersSection.tsx', 'settings/CompareSection.tsx', 'settings/RoutingSection.tsx'],
   Tuning: ['settings/TuningTab.tsx'],
   Integrations: ['settings/IntegrationsTab.tsx'],
   Tools: ['views/SettingsView.tsx'],
-  'Privacy & Security': ['settings/PrivacyTab.tsx', 'settings/RoutingSection.tsx'],
+  'Privacy & Security': ['settings/PrivacyTab.tsx', 'settings/PartRow.tsx', 'settings/RoutingSection.tsx'],
   Advanced: ['settings/AdvancedTab.tsx'],
   Benchmark: ['settings/BenchmarkTab.tsx'],
   Help: ['settings/HelpTab.tsx'],

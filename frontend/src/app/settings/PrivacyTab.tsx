@@ -27,6 +27,7 @@ import { inTauri, restartApp } from '../../lib/updates';
 import { useAccount } from '../account/context';
 import { RecoveryWords } from '../account/RecoveryWords';
 import { GuideInline } from './GuideInline';
+import { PartRow } from './PartRow';
 import { Section, useSettingsStyles } from './shared';
 import { IS_REMOTE, IS_WEB } from '../../lib/platform';
 import { EncryptionSection } from '../../web/EncryptionSection';
@@ -36,21 +37,6 @@ const useStyles = makeStyles({
   vaultHead: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalS },
   vaultActions: { display: 'flex', flexWrap: 'wrap', gap: tokens.spacingHorizontalS },
 });
-
-const MODEL_STATUS: Record<string, { color: 'success' | 'warning' | 'danger' | 'informative'; label: string; note?: string }> = {
-  ready: { color: 'success', label: 'Ready' },
-  loading: {
-    color: 'warning',
-    label: 'Loading',
-    note: "Names and addresses aren't caught until this finishes — emails, IPs, cards and keys still are.",
-  },
-  failed: { color: 'danger', label: 'Failed', note: 'Running on pattern matching only — emails, IPs, cards and keys are still caught.' },
-  not_started: {
-    color: 'informative',
-    label: 'Not loaded yet',
-    note: 'The detection model loads the first time a turn goes to a cloud model or gateway.',
-  },
-};
 
 /* What leaves the device, and what is stored on it.
  *
@@ -69,7 +55,6 @@ export function PrivacyTab() {
   const styles = useStyles();
   const s = useSettingsStyles();
   const [mirrorOn, setMirrorOn] = useState<boolean | null>(null);
-  const [modelStatus, setModelStatus] = useState<string | null>(null);
   const [exporting, setExporting] = useState(false);
   const [exportNote, setExportNote] = useState<string | null>(null);
   const [exportDone, setExportDone] = useState<{ done: number; total: number } | null>(null);
@@ -133,7 +118,6 @@ export function PrivacyTab() {
       .then((d) => {
         // An absent value fails toward privacy on the backend, so it reads as on.
         setMirrorOn((d.stored?.['privacy.mirror_enabled'] ?? 'on') !== 'off');
-        setModelStatus(d.status?.privacy_model ?? null);
       })
       .catch(() => setMirrorError('Could not read the current privacy setting.'));
     loadVault();
@@ -224,7 +208,6 @@ export function PrivacyTab() {
     }
   };
 
-  const status = modelStatus ? MODEL_STATUS[modelStatus] ?? { color: 'informative' as const, label: modelStatus } : null;
   const backupOn = account.backup.state !== 'off' && account.backup.state !== 'needs_install';
 
   return (
@@ -259,17 +242,7 @@ export function PrivacyTab() {
             aria-label="Privacy Mirror"
           />
         </div>
-        {status && (
-          <div className={s.row}>
-            <div className={s.rowText}>
-              <Text weight="semibold">Detection model</Text>
-              {status.note && <Caption1 className={s.sub}>{status.note}</Caption1>}
-            </div>
-            <Badge appearance="tint" color={status.color}>
-              {status.label}
-            </Badge>
-          </div>
-        )}
+        <PartRow part="mirror" />
         {mirrorError && (
           <MessageBar intent="error" layout="multiline">
             <MessageBarBody>{mirrorError}</MessageBarBody>

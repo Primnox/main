@@ -59,9 +59,10 @@ about 300 MB, and the installer is larger):
    the token's two keys, and the endpoint shown beside them. For **no_check_bucket** say
    `true`. The keys stay in rclone's own file on that PC. Never in this repository.
 
-**The memory search models** are fetched the first time they are needed, from Cloudflare
-and then from Hugging Face, and used only when their SHA-256 is the one in
-`backend/primnox2/models/hub.py`. To put them there, or when one changes:
+**The models**, two that search memory and the Privacy Mirror's, are fetched by Primnox
+Setup or the first time they are needed, from Cloudflare and then from Hugging Face, and
+used only when their SHA-256 is the one in `backend/primnox2/models/files.json`. To put
+them there, or when one changes (with the backend's venv):
 
 ```
 python scripts/release/copy_models.py --out release --write-hashes
@@ -69,14 +70,17 @@ rclone copy release/models primnox:primnox-downloads/models --progress
 ```
 
 The first line checks each file and lays it out with its licence, which goes up with it.
-If it wrote hashes into `hub.py`, commit them. A new model needs its licence read first.
+If it wrote hashes into `files.json`, commit them **before building**: the app and Primnox
+Setup both carry that list. A new model needs its licence read first.
 
-**The Privacy Mirror's model** is in neither: it comes inside the installer.
+**The Privacy Mirror's model may not be used commercially** (CC BY-NC 4.0). Before Primnox
+earns money it needs another model, or its maker's permission.
 
 **What is free** (read on Cloudflare's pages, 2026-12-25): 10 GB kept in R2, all buckets
 together, 10 million reads a month, and 100,000 requests to Workers a day. Downloads
-themselves cost nothing. An installer is about 560 MB, so some 17 fit; beyond 10 GB is
-billed. Keep the last three (step 8). Past the day's requests Cloudflare answers with an
+themselves cost nothing. The models take about 0.5 GB. An installer was about 560 MB when
+the model and PyTorch were in it, and is smaller now; beyond 10 GB is billed. Keep the last
+three (step 8). Past the day's requests Cloudflare answers with an
 error, and copies ask GitHub.
 
 ## Each release
@@ -96,20 +100,16 @@ By hand, on a Windows PC. (There was a GitHub workflow for it until 2026-12-11.)
    git tag -a v2.0.1 -m "Sign-in works on the first launch" -m "Longer notes, one paragraph each."
    git push origin main v2.0.1
    ```
-2. Get the Privacy Mirror's model, so that it is in the installer. Without it a build only
-   warns, and that copy would have to download it before it can protect a message. Then
-   build the backend and check that it starts without a console (the packaged app has
+2. Build the backend, then check that it starts without a console (the packaged app has
    none):
 
    ```
    cd backend
-   ..\backend\venv\Scripts\python.exe fetch_pii_model.py
    ..\backend\venv\Scripts\python.exe -m PyInstaller primnox_backend.spec --clean -y
    ```
 
    Start `backend\dist\primnox_backend\primnox_backend.exe` with `PRIMNOX2_PORT=4155` and a
-   throwaway `PRIMNOX2_HOME`, and check that `/health` answers and that
-   `backend\dist\primnox_backend\_internal\models\pii\config.json` is there. The backend's output goes
+   throwaway `PRIMNOX2_HOME`, and check that `/health` answers. The backend's output goes
    to `<home>\logs\backend.log`.
 3. Build and sign the installer with the **MSVC** Rust toolchain. On a machine whose
    default is GNU, the link fails with "export ordinal too large".
@@ -124,6 +124,17 @@ By hand, on a Windows PC. (There was a GitHub workflow for it until 2026-12-11.)
    a file deep in the backend. The path passes Windows' 260-character limit through
    `src-tauri\..\..\`. Pass a config that points `bundle.resources` at the backend's
    absolute path instead. From the main checkout the path is short enough.
+   Then build **Primnox Setup**, the one people download. It is a program by itself and has
+   no signature: it checks Primnox's.
+
+   ```
+   cd installer
+   ..\frontend\node_modules\.bin\tauri build --no-bundle
+   copy target\release\primnox-setup.exe ..\Primnox-Setup.exe
+   ```
+
+   Run it on a PC or a user without Primnox, once with everything ticked and once with
+   nothing. It installs the newest *published* release.
 4. Write the two manifests, one for each place, naming the installer in that place:
 
    ```
@@ -134,7 +145,8 @@ By hand, on a Windows PC. (There was a GitHub workflow for it until 2026-12-11.)
 
    ```
    rclone copyto <installer> primnox:primnox-downloads/releases/vX/Primnox_X_x64-setup.exe --progress
-   gh release create vX --repo Primnox/public --draft --title "Primnox vX" --notes-file notes.md <installer>
+   rclone copyto Primnox-Setup.exe primnox:primnox-downloads/releases/vX/Primnox-Setup.exe
+   gh release create vX --repo Primnox/public --draft --title "Primnox vX" --notes-file notes.md <installer> Primnox-Setup.exe
    gh release upload vX --repo Primnox/public release/github/latest.json
    ```
 

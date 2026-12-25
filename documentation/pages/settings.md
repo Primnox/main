@@ -26,6 +26,7 @@ Open Settings with <kbd>Ctrl</kbd> <kbd>,</kbd> or from your name at the foot of
 | **Service** | Whether the engine is running. |
 | **Answering with** | The model that answers now. |
 | **Code sandbox** | What runs code safely on this computer: AppContainer, bubblewrap or nothing. |
+| **Memory search models** | The two small models that find a memory by its meaning, about 160 MB. Without them memory is searched only by its words. |
 | **Python libraries** | Whether the libraries for PDFs, Word and Excel files, charts, data and video are there. **Install** downloads them once, about 330 MB, into Primnox's own folder, not your Python. |
 | **Database** | The database's version. |
 | **Instructions for every chat** | What Primnox reads with every message: how you like answers, what you work on. |
@@ -85,7 +86,7 @@ Open Settings with <kbd>Ctrl</kbd> <kbd>,</kbd> or from your name at the foot of
 | Setting | What it does |
 |---|---|
 | **Privacy Mirror** | Swaps personal details for placeholders before anything goes to a hosted model. See [Privacy](privacy.html#the-privacy-mirror). |
-| **Detection model** | What looks for personal details on this computer: the small model, or only patterns. |
+| **Detection model** | The small model that finds names and addresses, about 370 MB. **Go without it** leaves only the patterns, and **Get it** fetches it. See [Privacy](privacy.html#the-privacy-mirror). |
 | **Export your chats** | Saves every chat as one Markdown file. |
 | **Encrypted database** | Encrypts everything Primnox keeps with a key made from 12 words. Takes effect when Primnox next starts. |
 | **What leaves this device** | A short guide to what is sent, and when. |

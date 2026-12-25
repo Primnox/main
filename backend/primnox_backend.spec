@@ -20,6 +20,7 @@ directory on every launch before the first line of Python runs, which reads as
 a hang. Onedir also lets the NSIS installer's own compression do the work
 once, at install time, instead of on every start.
 """
+import os
 from pathlib import Path
 
 from PyInstaller.utils.hooks import collect_all, collect_data_files, collect_submodules
@@ -36,18 +37,15 @@ REPO = BACKEND.parent
 # load-bearing, not cosmetic.
 datas = []
 
-# The DeBERTa PII model behind Privacy Mirror. Not in git (373 MB) — CI runs
-# `python fetch_pii_model.py` before this spec. A missing model is NOT fatal:
-# mirror.py falls back to the HF hub id, and below that to regex-only
-# scrubbing. So warn rather than fail, or a developer without the model
-# cannot build at all.
-pii_model = BACKEND / "models" / "pii"
-if (pii_model / "config.json").is_file():
+# The DeBERTa PII model behind Privacy Mirror (373 MB) is a download of its own:
+# the installer asks whether the person wants it (installer/, models/parts.py),
+# and no message goes to a hosted model until it is there or was turned down.
+# PRIMNOX_BUNDLE_MIRROR=1 puts it in all the same, for a PC without internet.
+if os.environ.get("PRIMNOX_BUNDLE_MIRROR") == "1":
+    pii_model = BACKEND / "models" / "pii"
+    if not (pii_model / "config.json").is_file():
+        raise SystemExit(f"no PII model at {pii_model}: run `python fetch_pii_model.py` first.")
     datas.append((str(pii_model), "models/pii"))
-else:
-    print(f"WARNING: no PII model at {pii_model} — "
-          "run `python fetch_pii_model.py` first. Privacy Mirror will fall "
-          "back to downloading it at runtime.")
 
 # BIP-39 wordlist for the vault's recovery phrase. Unlike the model there is
 # no fallback — vault.py raises FileNotFoundError — so this one is fatal.

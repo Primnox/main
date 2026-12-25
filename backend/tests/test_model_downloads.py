@@ -9,7 +9,7 @@ import types
 
 import pytest
 
-from primnox2.models import gateway, hub
+from primnox2.models import gateway, hub, parts
 from primnox2.privacy import mirror
 
 NAME = "thenlper/gte-small"
@@ -146,32 +146,126 @@ def test_a_file_without_a_hash_is_never_used(cloudflare, hugging_face):
     assert cloudflare.asked == [] and hugging_face.asked == []
 
 
-def test_the_privacy_mirrors_model_is_never_asked_of_cloudflare(cloudflare, hugging_face):
-    assert mirror._MODEL_ID not in hub.SHA256
-    hugging_face.gives = RIGHT                      # a copy run from source, without the installer's
-    hub.file(mirror._MODEL_ID, "config.json")
-    assert cloudflare.asked == []
+# ── The Privacy Mirror's model: wanted or not ───────────────────────────────
+
+@pytest.fixture
+def undecided(monkeypatch):
+    """Nobody was asked yet, and nothing is loaded."""
+    for name, value in (("_pipeline", None), ("_model_failed", False), ("_model_loading", False), ("_failed_at", None)):
+        monkeypatch.setattr(mirror, name, value)
+    # A copy of the model in the checkout would be found first.
+    monkeypatch.setattr(mirror.Path, "exists", lambda self: False if self.parent.name == "pii" else self.is_file())
 
 
-def test_a_message_waits_for_the_mirror_and_is_not_sent_without_it(monkeypatch):
+@pytest.fixture
+def packed(monkeypatch, cloudflare):
+    names = ("config.json", "tokenizer.json", "model.safetensors")
+    monkeypatch.setattr(hub, "MIRROR_PACKED", {n: hashlib.sha256(RIGHT + n.encode()).hexdigest() for n in names})
+    monkeypatch.setattr(hub, "MIRROR_ORIGINAL", {n: hashlib.sha256(RIGHT).hexdigest() for n in names})
+    at = f"/{hub.MIRROR}/{hub._MIRROR['packed']}"
+    cloudflare.files.update({f"{at}/{n}": RIGHT + n.encode() for n in names})
+    return at
+
+
+SAID = [{"role": "user", "content": "Riya lives at 4 Elm Street, riya@example.com"}]
+
+
+def test_the_mirrors_model_comes_from_cloudflare_and_says_how_far_it_is(cloudflare, hugging_face, packed, tmp_path):
+    came = []
+    folder = hub.mirror_folder(came.append)
+    assert _read(folder + "/model.safetensors") == RIGHT + b"model.safetensors"
+    assert came[-1] == sum(map(len, cloudflare.files.values()))
+    assert hub.mirror_folder() == folder and len(cloudflare.asked) == 3 and hugging_face.asked == []
+
+
+def test_a_changed_model_is_not_used_and_the_original_is(cloudflare, hugging_face, packed):
+    cloudflare.files[f"{packed}/model.safetensors"] = WRONG
+    hugging_face.gives = RIGHT
+    hub.mirror_folder()
+    assert [f for _, f, _ in hugging_face.asked] == ["config.json", "tokenizer.json", "model.safetensors"]
+    hugging_face.gives = WRONG
+    with pytest.raises(hub.WrongFile):
+        hub.mirror_folder()
+
+
+@pytest.mark.parametrize("state", ["loading", "failed", "not_started"])
+def test_a_message_is_not_sent_without_the_model_unless_the_person_said_so(undecided, monkeypatch, state):
     from primnox2.kernel import scheduler
-    monkeypatch.setattr(mirror, "_pipeline", None)
-    monkeypatch.setattr(mirror, "_model_failed", False)
-    monkeypatch.setattr(mirror, "_model_loading", True)                     # as while it downloads
     monkeypatch.setattr(mirror, "ensure_model_ready", lambda timeout=0: False)
+    monkeypatch.setattr(mirror, "model_status", lambda: state)
     with pytest.raises(gateway.MirrorNotReady) as held:
-        gateway._scrub_outbound([{"role": "user", "content": "Riya lives at 4 Elm Street"}])
+        gateway._scrub_outbound(SAID)
     code, said, again = scheduler._classify(held.value)
     assert (code, again) == ("privacy_not_ready", True)
     assert "not sent" in said
 
 
-@pytest.mark.parametrize("name, filename", [(n, f) for n, files in hub.SHA256.items() for f in files])
+def test_a_download_that_fails_holds_the_message_and_is_tried_again(undecided, cloudflare, hugging_face, packed, monkeypatch):
+    cloudflare.files.clear()
+    with pytest.raises(gateway.MirrorNotReady):
+        gateway._scrub_outbound(SAID)
+    assert mirror.model_status() == "failed"
+    asked = len(cloudflare.asked)
+    mirror._ensure_model_loading()
+    assert len(cloudflare.asked) == asked                                   # not at once
+    monkeypatch.setattr(mirror, "RETRY_S", 0.0)
+    mirror.ensure_model_ready(5)
+    assert len(cloudflare.asked) > asked
+
+
+def test_who_goes_without_it_has_the_patterns_and_nothing_is_downloaded(undecided, cloudflare, hugging_face, packed):
+    parts.choose("mirror", False)
+    assert mirror.model_status() == "declined"
+    _, sent = gateway._scrub_outbound(SAID)
+    assert "riya@example.com" not in str(sent) and "Elm Street" in str(sent)
+    assert cloudflare.asked == []
+
+
+def test_one_can_change_ones_mind(undecided, cloudflare, hugging_face, packed, monkeypatch):
+    from primnox2.models import small_deberta
+    monkeypatch.setattr(small_deberta, "Finder", lambda folder: folder)
+    parts.choose("mirror", False)
+    parts.choose("mirror", True)
+    assert mirror.ensure_model_ready(5) and mirror.model_status() == "ready"
+    parts.choose("mirror", False)
+    assert mirror.model_status() == "declined" and mirror._pipeline is None
+
+
+def test_the_routes_say_and_change_it(undecided, monkeypatch):
+    from fastapi.testclient import TestClient
+    from primnox2.app import app
+    client = TestClient(app, base_url="http://127.0.0.1")
+    for part in parts.PARTS:
+        said = client.post(f"/parts/{part}", json={"wanted": False}).json()
+        assert said[part]["status"] == "declined" and said[part]["bytes"] > 100_000_000
+    assert client.get("/parts").json() == said
+    assert client.post("/parts/mirror", json={}).status_code == 400
+    assert client.post("/parts/other", json={"wanted": True}).status_code == 404
+
+
+def test_without_the_memory_models_nothing_is_asked_for_and_the_other_choice_stays(cloudflare, hugging_face):
+    cloudflare.files[_path()] = RIGHT
+    parts.choose("mirror", False)
+    parts.choose("memory", False)
+    with pytest.raises(hub.NotWanted):
+        hub.file(NAME, "model.safetensors")
+    assert cloudflare.asked == [] and hugging_face.asked == []
+    parts.write("memory", True)
+    assert _read(hub.file(NAME, "model.safetensors")) == RIGHT
+    assert parts.declined("mirror")
+
+
+def test_a_choice_nobody_can_read_is_no_choice(tmp_path):
+    (tmp_path / "models").mkdir()
+    for said in ("", "[]", '{"mirror": true}', "\x00"):
+        (tmp_path / "models" / "choices.json").write_text(said, encoding="utf-8")
+        assert not parts.declined("mirror")
+
+
+@pytest.mark.parametrize("name, filename", [(n, f) for n, files in hub.SHA256.items() for f in files]
+                         + [("packed", f) for f in hub.MIRROR_PACKED] + [("original", f) for f in hub.MIRROR_ORIGINAL])
 def test_every_file_has_its_hash_written_down(name, filename):
-    """Read as the module was written, not as the fixture above changes it."""
-    import ast
-    from pathlib import Path
-    tree = ast.parse(Path(hub.__file__).read_text(encoding="utf-8"))
-    [written] = [ast.literal_eval(n.value) for n in tree.body
-                 if isinstance(n, ast.AnnAssign) and getattr(n.target, "id", "") == "SHA256"]
-    assert re.fullmatch(r"[0-9a-f]{64}", written[name][filename]), "run scripts/release/copy_models.py --write-hashes"
+    """Read from the list itself, not as the fixtures above change it."""
+    written = {**{n: a["files"] for n, a in hub._LIST["memory"].items()},
+               "packed": hub._MIRROR["files"], "original": hub._MIRROR["original"]}
+    assert re.fullmatch(r"[0-9a-f]{64}", written[name][filename]["sha256"]), "run scripts/release/copy_models.py --write-hashes"

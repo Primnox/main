@@ -1,19 +1,19 @@
 """
-Pre-download + fp16-pack the Privacy Mirror PII model into backend/models/pii/
-so it can be bundled into the PyInstaller build (primnox2_backend.spec) — no
-runtime download, no startup leak window.
+Download and fp16-pack the Privacy Mirror PII model into backend/models/pii/,
+where a copy run from source reads it (privacy/mirror.py:_resolve_model_source).
 
-Run once before building:   python fetch_pii_model.py
+    python fetch_pii_model.py
 
-Identical to V1's backend/fetch_pii_model.py (same model, same packing), only
-the destination moved under backend to match
-primnox2.privacy.mirror._resolve_model_source()'s bundled-path candidate.
+Since 2026-12-25 it is not in the installer: people choose whether they want it,
+and it is downloaded by itself (scripts/release/copy_models.py puts it there,
+packed by `pack` below). A build that should carry it, for a PC without internet,
+runs this first and sets PRIMNOX_BUNDLE_MIRROR=1 (primnox_backend.spec).
 
-The weights are stored on disk as fp16 (~370 MB instead of ~760 MB). They're
+The weights are stored on disk as fp16 (~370 MB instead of ~740 MB). They're
 upcast back to fp32 in RAM at load time (models/small_deberta.py), so CPU inference
-is unaffected — this only shrinks the shipped bundle, not runtime precision.
+is unaffected — this only shrinks the download, not runtime precision.
 
-Skips framework duplicates (TF/Flax/ONNX) to keep the bundle lean.
+Skips framework duplicates (TF/Flax/ONNX) to keep it lean.
 """
 
 import json
@@ -46,6 +46,19 @@ def _dir_mb() -> float:
     return sum(p.stat().st_size for p in DEST.rglob("*") if p.is_file()) / 1e6
 
 
+def pack(folder: Path) -> None:
+    """Halve the weights in `folder`, in place."""
+    # config.json gains torch_dtype=float16, which is how this knows next time that it is done.
+    import numpy as np
+    from safetensors.numpy import load_file, save_file
+
+    weights = folder / "model.safetensors"
+    halved = {name: t.astype(np.float16) if t.dtype == np.float32 else t for name, t in load_file(weights).items()}
+    save_file(halved, weights, metadata={"format": "pt"})
+    config = json.loads((folder / "config.json").read_text(encoding="utf-8"))
+    (folder / "config.json").write_text(json.dumps({**config, "torch_dtype": "float16"}, indent=2), encoding="utf-8", newline="\n")
+
+
 def main() -> None:
     # Idempotent: if the on-disk copy is already fp16, don't re-pull the fp32 file.
     if _already_fp16():
@@ -63,15 +76,7 @@ def main() -> None:
     )
     print(f"Downloaded fp32 ({_dir_mb():.0f} MB). Packing weights to fp16…")
 
-    # config.json gains torch_dtype=float16, which is how this knows next time that it is done.
-    import numpy as np
-    from safetensors.numpy import load_file, save_file
-
-    weights = DEST / "model.safetensors"
-    halved = {name: t.astype(np.float16) if t.dtype == np.float32 else t for name, t in load_file(weights).items()}
-    save_file(halved, weights, metadata={"format": "pt"})
-    config = json.loads((DEST / "config.json").read_text(encoding="utf-8"))
-    (DEST / "config.json").write_text(json.dumps({**config, "torch_dtype": "float16"}, indent=2), encoding="utf-8")
+    pack(DEST)
 
     files = sorted(p.name for p in DEST.glob("*") if p.is_file())
     print(f"Done. fp16 bundle: {_dir_mb():.0f} MB, {len(files)} files:")

@@ -11,7 +11,7 @@ Each installed copy reads one small file, `latest.json`, from Primnox's download
 1. Put the same version in three files: `frontend/src-tauri/tauri.conf.json`, `frontend/src-tauri/Cargo.toml` and `frontend/package.json`.
 2. Move the changelog's **Unreleased** part under the new version.
 3. Build the engine, start the packaged one with an empty data folder, and check that it answers.
-4. Build and sign the installer.
+4. Build and sign the installer, and build Primnox Setup, the window that people download.
 5. Write one `latest.json` for each place, and upload the installer to both.
 6. Upload `latest.json` last, in both places.
 7. Check that both name the new version and that the installers' addresses work.

@@ -735,6 +735,25 @@ def install_sandbox_libraries() -> dict:
     return pylibs.install()
 
 
+@app.get("/parts")
+def optional_parts() -> dict:
+    """The optional downloads (models/parts.py): the Privacy Mirror's model and the ones that search memory."""
+    from .models import parts
+    return parts.state()
+
+
+@app.post("/parts/{part}")
+def choose_part(part: str, payload: dict) -> dict:
+    """Get one, or go without it. Runs in the background; GET /parts reports how far it is."""
+    from .models import parts
+    if part not in parts.PARTS:
+        raise HTTPException(404, "Primnox has no such download.")
+    if not isinstance(payload.get("wanted"), bool):
+        raise HTTPException(400, "Say whether you want this download or not.")
+    parts.choose(part, payload["wanted"])
+    return parts.state()
+
+
 # ── Conversations and turns ──────────────────────────────────────────────────
 CHAT_LIST_LIMIT = 2000
 

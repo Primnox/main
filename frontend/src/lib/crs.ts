@@ -1178,6 +1178,15 @@ export interface SandboxLibraries {
   missing?: string[];
 }
 
+/** The optional downloads (backend models/parts.py). */
+export type Part = 'mirror' | 'memory';
+export interface PartState {
+  status: 'ready' | 'loading' | 'failed' | 'declined' | 'not_started';
+  /** Bytes downloaded so far, of `bytes`. */
+  came: number;
+  bytes: number;
+}
+
 export const api = {
   listConversations: () => fetch(`${API}/conversations`).then(json),
   createConversation: (title = 'New Chat', incognito = false) =>
@@ -1320,6 +1329,13 @@ export const api = {
   /** Downloads them into Primnox's own folder, in the background. */
   installSandboxLibraries: (): Promise<SandboxLibraries> =>
     fetch(`${API}/sandbox/libraries/install`, { method: 'POST' }).then(json),
+
+  parts: (): Promise<Record<Part, PartState>> => fetch(`${API}/parts`).then(json),
+  /** Get one, in the background, or go without it. */
+  choosePart: (part: Part, wanted: boolean): Promise<Record<Part, PartState>> =>
+    fetch(`${API}/parts/${part}`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ wanted }),
+    }).then(json),
 
   /** Returns as soon as the bytes are hashed; extraction is a job (§2.5). */
   upload: (file: File, conversationId?: string) => {

@@ -4,7 +4,7 @@ lead: Every route the local engine answers.
 ---
 <!-- Written by documentation/reference.py from the code. Change the code, not this page. -->
 
-The backend answers on `http://127.0.0.1:4109` and nowhere else. These are its 327 routes, read from the source.
+The backend answers on `http://127.0.0.1:4109` and nowhere else. These are its 329 routes, read from the source.
 
 :::warning
 This is how the app talks to its own engine, not a public API: routes change between versions without notice. The installed app's engine answers only a request that carries the key the app made when it started, in `X-Primnox-Key`; `/health` is open to all. One you started with `python run.py` has no key, and then a request that changes something must come from an origin Primnox knows, or with none at all.
@@ -380,6 +380,13 @@ Errors come back as `{"detail": "a sentence for a person"}`. Replies stream over
 | `POST` `/models/{name}/model` | Choose model. |
 | `POST` `/models/{name}/note` | A line of the user's own — which account it bills to, why it was added. |
 | `POST` `/models/{name}/test` | Probe a saved profile with its stored key. |
+
+## parts
+
+| Route | What it does |
+|---|---|
+| `GET` `/parts` | The optional downloads (models/parts.py): the Privacy Mirror's model and the ones that search memory. |
+| `POST` `/parts/{part}` | Get one, or go without it. |
 
 ## permissions
 

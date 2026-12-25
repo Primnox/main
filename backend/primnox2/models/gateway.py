@@ -2471,10 +2471,11 @@ def _scrub_outbound(messages: list[dict]) -> tuple["ScrubSession | None", list[d
     working, mirroring V1's own "log and continue unscrubbed" choice at this
     exact boundary.
 
-    One thing does hold the message back: a model that is still loading, or, in
-    a copy run from source, still downloading. The patterns alone know no names
+    One thing does hold the message back: a model that isn't there yet, because it
+    is loading or downloading or couldn't be. The patterns alone know no names
     or addresses, and after 45 s of waiting the message went out with only them.
-    It raises MirrorNotReady instead (2026-12-25).
+    It raises MirrorNotReady instead (2026-12-25). Who chose to go without the
+    model (models/parts.py) has said that the patterns are enough.
 
     Primnox's own system prompt, the FIRST message, is EXEMPT, and that is not
     a privacy hole: it contains none of the user's data, and it carries the
@@ -2501,9 +2502,14 @@ def _scrub_outbound(messages: list[dict]) -> tuple["ScrubSession | None", list[d
         # Waits for a cold-start model load so the FIRST cloud message of a
         # session is never sent unscrubbed. Normally instant once the model
         # has loaded once — see ensure_model_ready()'s own docstring.
-        if not ensure_model_ready(timeout=45) and model_status() == "loading":
-            raise MirrorNotReady("The Privacy Mirror is still getting ready, so your message was not sent. "
-                                 "Try again in a minute.")
+        if not ensure_model_ready(timeout=45):
+            state = model_status()
+            if state in ("loading", "not_started"):
+                raise MirrorNotReady("The Privacy Mirror is still getting its model, so your message was not sent. "
+                                     "Try again in a few minutes. Settings › Privacy & Security shows how far it is.")
+            if state != "declined":
+                raise MirrorNotReady("The Privacy Mirror couldn't get its model, so your message was not sent. Check your "
+                                     "connection and try again, or go on without it in Settings › Privacy & Security.")
         sess = ScrubSession()
         scrubbed = []
         own, back = _this_reply.get(), []

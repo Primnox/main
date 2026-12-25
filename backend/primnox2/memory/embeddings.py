@@ -166,6 +166,16 @@ def search_encoder(wait_s: float = 0.0):
     return _search_fn
 
 
+def chosen(wanted: bool) -> None:
+    """The person has just said whether they want the models for this (models/parts.py)."""
+    global _search_fn
+    with _search_lock:
+        _search_state["failed"] = False
+        if not wanted:
+            _search_fn = None
+    _search_done.clear()
+
+
 def _search_encode(texts: list[str]) -> bool:
     fn = _search_fn
     for i in range(0, len(texts), BATCH):

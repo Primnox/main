@@ -76,14 +76,19 @@ against Primnox's signing key before it may install. Installing always waits
 for you. Settings › About › Updates turns the automatic checks off; the
 **Check for updates** button still works when you want it.
 
-## The models that search memory
+## The models Primnox downloads
 
-Two small models find memories by meaning and pick the tools a message needs.
-They are downloaded once, about 160 MB, from the same Cloudflare address, or from
-Hugging Face when it doesn't answer. Each file is used only if it is exactly the
-one Primnox knows. Nothing you wrote is part of the request. They run on this PC.
+Two small models find memories by meaning and pick the tools a message needs
+(about 160 MB), and one finds names and addresses for the Privacy Mirror (about
+370 MB). The installer asks whether you want them. They are downloaded once, from
+the same Cloudflare address, or from Hugging Face when it doesn't answer. Each
+file is used only if it is exactly the one Primnox knows. Nothing you wrote is
+part of the request. They run on this PC.
 
-The Privacy Mirror's model is not downloaded: it comes with Primnox.
+Until the Privacy Mirror has its model, messages to cloud models are not sent. If
+you chose to go without it, they are, and only what has a fixed form is hidden:
+emails, phone numbers, cards, keys. Names and addresses go out as you wrote them.
+Settings › Privacy & Security › Detection model changes that.
 
 ## Opening pages, folders and documents
 

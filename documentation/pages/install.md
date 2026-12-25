@@ -13,13 +13,25 @@ lead: Get the app, sign in once, and keep it up to date.
 ## Install the app
 
 :::steps
-1. Download the installer from [the releases page](https://github.com/Primnox/public/releases).
-2. Run it and open Primnox.
+1. Download **Primnox-Setup.exe** from [the releases page](https://github.com/Primnox/public/releases).
+2. Run it. Choose what comes with Primnox, and press **Install**.
 3. Sign in with your email address or with GitHub. You do this once.
 4. Choose a model in **Settings › Models**.
 :::
 
 To run it from its source code instead, see [Build from source](build-from-source.html).
+
+## What the installer asks
+
+| | |
+|---|---|
+| **Privacy Mirror model**, about 370 MB | Hides names and addresses before a message goes to a cloud model. Without it they go out as you write them. |
+| **Memory search models**, about 160 MB | Find what you told Primnox by its meaning. Without them, only by the same words. |
+| **Desktop icon**, **Open when Windows starts**, **Folder** | Where it goes and how it opens. |
+
+You can change your mind about both models later: **Settings › Privacy & Security › Detection model** and **Settings › General › Memory search models**. If one couldn't be downloaded, Primnox is installed all the same and gets it when it needs it.
+
+Setup downloads Primnox while it runs, so it needs the internet. For a PC without it, take **Primnox_…_x64-setup.exe** from the same page: that is the app alone, in the ordinary Windows installer.
 
 ## Keep it up to date
 
@@ -31,4 +43,4 @@ Turn the checking off in **Settings › About**.
 
 In `Documents\Primnox2`, unless you set `PRIMNOX2_HOME` to another place. [Files and folders](files.html) says what each thing in there is.
 
-Uninstalling the app leaves that folder alone. Delete it yourself if you want everything gone.
+Uninstalling the app removes the downloaded models and leaves that folder alone. Delete it yourself if you want everything gone.
