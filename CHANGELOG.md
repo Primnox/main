@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Updates and models come from two places.** Primnox looks for a new version, and fetches the two models that search memory,
+  at its own downloads on Cloudflare first (`web/downloads/`), and at GitHub or Hugging Face when those don't answer. An
+  installer that can't be fetched from one, or fails its signature check, is asked of the other; the check itself is as it was.
+  A model's file is used only when its SHA-256 is the one in the code (`models/hub.py`). Every release now has a `latest.json`
+  for each place (`docs/releasing.md`).
+- **No message goes out before the Privacy Mirror is ready.** If its model took more than 45 seconds to load, a message was sent
+  with only the patterns run over it, which know no names. Now it isn't sent, and Primnox says so and offers to try again.
 - **Primnox takes a third of the memory.** Doing nothing it held 832 MB, and holds 248 now; after searching what it remembers,
   430 where it was 1,029. The two small models that search memory and the Privacy Mirror's own ran in PyTorch, which is 470 MB
   by itself. All three are read without it now and say the same (`models/small_bert.py`, `models/small_deberta.py`): of 568

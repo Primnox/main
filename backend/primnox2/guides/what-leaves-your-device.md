@@ -66,14 +66,24 @@ immediately afterward, which is why there is a test that fails if it regresses.
 
 The desktop app asks whether a newer Primnox has been published: when it
 starts, then every six hours. The request is a plain download of one small
-public file, `latest.json`, from `github.com/Primnox/public`. It carries nothing
-about you or your conversations — only what any download carries: your IP
+public file, `latest.json`, from Primnox's own downloads on Cloudflare
+(`downloads.primnox.workers.dev`), or from `github.com/Primnox/public` when those
+don't answer. It carries nothing about you or your conversations — only what any download carries: your IP
 address, and a user agent naming the updater.
 
 A new version downloads in the background from the same place and is checked
 against Primnox's signing key before it may install. Installing always waits
 for you. Settings › About › Updates turns the automatic checks off; the
 **Check for updates** button still works when you want it.
+
+## The models that search memory
+
+Two small models find memories by meaning and pick the tools a message needs.
+They are downloaded once, about 160 MB, from the same Cloudflare address, or from
+Hugging Face when it doesn't answer. Each file is used only if it is exactly the
+one Primnox knows. Nothing you wrote is part of the request. They run on this PC.
+
+The Privacy Mirror's model is not downloaded: it comes with Primnox.
 
 ## Opening pages, folders and documents
 

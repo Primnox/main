@@ -53,6 +53,7 @@
     "updater": {
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEMxQTVCMEYzM0U1MjJFMQpSV1RoSXVVekQxc2FES1hsMy8zWEhvVFprZmJ0SG9LUVlLaDB1Z3FaK21VNEVBN2pXQ243Y2F1ZQo=",
       "endpoints": [
+        "https://downloads.primnox.workers.dev/latest.json",
         "https://github.com/Primnox/public/releases/latest/download/latest.json"
       ],
       "windows": {

@@ -11,6 +11,7 @@ Set these before Primnox starts. Every [tuning](tuning.html) number can be set t
 | Variable | What it does |
 |---|---|
 | `PRIMNOX2_HOME` | The data folder. Default: `Documents/Primnox2` in your user folder. |
+| `PRIMNOX2_MODELS` | Where the models that search memory are kept. Default: `Primnox2\models` in your local app data. |
 | `PRIMNOX2_PORT` | The port of the installed app's engine. The app itself expects 4109. |
 | `PRIMNOX_URL` | Where the [terminal client](cli.html) looks for the engine. |
 | `PRIMNOX_SAVE_DIR` | Where the terminal client saves files Primnox makes. |

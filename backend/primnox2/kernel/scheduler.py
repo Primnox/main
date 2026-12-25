@@ -2716,6 +2716,8 @@ def _classify(exc: Exception) -> tuple[str, str, bool]:
         return "provider_unreachable", str(exc), True
     if isinstance(exc, spend.LimitReached):
         return "spend_limit", str(exc), False
+    if isinstance(exc, gateway.MirrorNotReady):
+        return "privacy_not_ready", str(exc), True
     text = str(exc).lower()
     code = lambda c: re.search(rf"(?<!\d){c}(?!\d)", text) is not None
     if "no api key is configured" in text:

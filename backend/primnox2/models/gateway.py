@@ -2456,6 +2456,10 @@ def _with_placeholder_note(messages: list[dict]) -> list[dict]:
     return [{"role": "system", "content": PLACEHOLDER_NOTE}] + out
 
 
+class MirrorNotReady(RuntimeError):
+    """The Privacy Mirror's model is still on its way, so nothing was sent."""
+
+
 def _scrub_outbound(messages: list[dict]) -> tuple["ScrubSession | None", list[dict]]:
     """Pseudonymize everything about to leave the device through one
     ScrubSession, so the cloud model sees consistent placeholders for repeated
@@ -2466,6 +2470,11 @@ def _scrub_outbound(messages: list[dict]) -> tuple["ScrubSession | None", list[d
     unchanged rather than blocking the turn on a privacy layer that isn't
     working, mirroring V1's own "log and continue unscrubbed" choice at this
     exact boundary.
+
+    One thing does hold the message back: a model that is still loading, or, in
+    a copy run from source, still downloading. The patterns alone know no names
+    or addresses, and after 45 s of waiting the message went out with only them.
+    It raises MirrorNotReady instead (2026-12-25).
 
     Primnox's own system prompt, the FIRST message, is EXEMPT, and that is not
     a privacy hole: it contains none of the user's data, and it carries the
@@ -2488,11 +2497,13 @@ def _scrub_outbound(messages: list[dict]) -> tuple["ScrubSession | None", list[d
     messages = _with_thinking(_without_images(messages), "")
 
     try:
-        from ..privacy.mirror import ScrubSession, ensure_model_ready
+        from ..privacy.mirror import ScrubSession, ensure_model_ready, model_status
         # Waits for a cold-start model load so the FIRST cloud message of a
         # session is never sent unscrubbed. Normally instant once the model
         # has loaded once — see ensure_model_ready()'s own docstring.
-        ensure_model_ready(timeout=45)
+        if not ensure_model_ready(timeout=45) and model_status() == "loading":
+            raise MirrorNotReady("The Privacy Mirror is still getting ready, so your message was not sent. "
+                                 "Try again in a minute.")
         sess = ScrubSession()
         scrubbed = []
         own, back = _this_reply.get(), []
@@ -2510,6 +2521,8 @@ def _scrub_outbound(messages: list[dict]) -> tuple["ScrubSession | None", list[d
         if sess.to_original:
             scrubbed = _with_placeholder_note(scrubbed)
         return sess, scrubbed
+    except MirrorNotReady:
+        raise
     except Exception as exc:
         import logging
         logging.getLogger("primnox2.privacy").warning(

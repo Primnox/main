@@ -33,15 +33,16 @@
 <div class="eyebrow">Working on it</div>
 <div class="head"><h1>Releases and updates</h1><button class="copy-page" type="button">Copy page</button></div>
 <p class="lead">How a new version reaches people, and why they can trust it.</p>
-<p>Each installed copy reads one small file, <code>latest.json</code>, from <a href="https://github.com/Primnox/public/releases">the public releases</a>. If it names a newer version, the installer is downloaded, its signature is checked against the key built into the app, and <strong>Update ready</strong> appears. Without a matching signature it is thrown away.</p>
+<p>Each installed copy reads one small file, <code>latest.json</code>, from Primnox&#39;s downloads on Cloudflare, or from <a href="https://github.com/Primnox/public/releases">the public releases on GitHub</a> when those don&#39;t answer. If it names a newer version, the installer is downloaded, its signature is checked against the key built into the app, and <strong>Update ready</strong> appears. Without a matching signature it is thrown away.</p>
 <h2 id="make-one"><a class="anchor" href="#make-one" aria-label="Link to this heading">#</a>Make one</h2>
 <div class="steps"><ol>
 <li>Put the same version in three files: <code>frontend/src-tauri/tauri.conf.json</code>, <code>frontend/src-tauri/Cargo.toml</code> and <code>frontend/package.json</code>.</li>
 <li>Move the changelog&#39;s <strong>Unreleased</strong> part under the new version.</li>
 <li>Build the engine, start the packaged one with an empty data folder, and check that it answers.</li>
 <li>Build and sign the installer.</li>
-<li>Publish the installer and <code>latest.json</code> as a draft, and make it public only when both are up.</li>
-<li>Check that <code>latest.json</code> names the new version and that its address works.</li>
+<li>Write one <code>latest.json</code> for each place, and upload the installer to both.</li>
+<li>Upload <code>latest.json</code> last, in both places.</li>
+<li>Check that both name the new version and that the installers&#39; addresses work.</li>
 </ol>
 </div>
 
@@ -59,7 +60,7 @@
 </main>
 <nav class="toc" aria-label="On this page"><h2>On this page</h2><ul><li class="d2"><a href="#make-one">Make one</a></li><li class="d2"><a href="#the-signing-key">The signing key</a></li></ul></nav>
 </div>
-<script type="text/markdown" id="source">"# Releases and updates\n\nHow a new version reaches people, and why they can trust it.\n\nEach installed copy reads one small file, `latest.json`, from [the public releases](https://github.com/Primnox/public/releases). If it names a newer version, the installer is downloaded, its signature is checked against the key built into the app, and **Update ready** appears. Without a matching signature it is thrown away.\n\n## Make one\n\n:::steps\n1. Put the same version in three files: `frontend/src-tauri/tauri.conf.json`, `frontend/src-tauri/Cargo.toml` and `frontend/package.json`.\n2. Move the changelog's **Unreleased** part under the new version.\n3. Build the engine, start the packaged one with an empty data folder, and check that it answers.\n4. Build and sign the installer.\n5. Publish the installer and `latest.json` as a draft, and make it public only when both are up.\n6. Check that `latest.json` names the new version and that its address works.\n:::\n\nThe commands, and what goes wrong with each, are in `docs/releasing.md` in the source.\n\n:::warning\nNever mark a release as a pre-release. Installed copies would not see it.\n:::\n\n## The signing key\n\nWhoever holds it can put code on every installed copy. It is never in the repository. If it is lost, no installed copy can be updated again, so there has to be a backup only the owner can read."</script>
+<script type="text/markdown" id="source">"# Releases and updates\n\nHow a new version reaches people, and why they can trust it.\n\nEach installed copy reads one small file, `latest.json`, from Primnox's downloads on Cloudflare, or from [the public releases on GitHub](https://github.com/Primnox/public/releases) when those don't answer. If it names a newer version, the installer is downloaded, its signature is checked against the key built into the app, and **Update ready** appears. Without a matching signature it is thrown away.\n\n## Make one\n\n:::steps\n1. Put the same version in three files: `frontend/src-tauri/tauri.conf.json`, `frontend/src-tauri/Cargo.toml` and `frontend/package.json`.\n2. Move the changelog's **Unreleased** part under the new version.\n3. Build the engine, start the packaged one with an empty data folder, and check that it answers.\n4. Build and sign the installer.\n5. Write one `latest.json` for each place, and upload the installer to both.\n6. Upload `latest.json` last, in both places.\n7. Check that both name the new version and that the installers' addresses work.\n:::\n\nThe commands, and what goes wrong with each, are in `docs/releasing.md` in the source.\n\n:::warning\nNever mark a release as a pre-release. Installed copies would not see it.\n:::\n\n## The signing key\n\nWhoever holds it can put code on every installed copy. It is never in the repository. If it is lost, no installed copy can be updated again, so there has to be a backup only the owner can read."</script>
 <script src="assets/search.js" defer></script>
 <script src="assets/docs.js" defer></script>
 </body>

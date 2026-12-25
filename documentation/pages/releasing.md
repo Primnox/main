@@ -3,7 +3,7 @@ title: Releases and updates
 nav: Releases
 lead: How a new version reaches people, and why they can trust it.
 ---
-Each installed copy reads one small file, `latest.json`, from [the public releases](https://github.com/Primnox/public/releases). If it names a newer version, the installer is downloaded, its signature is checked against the key built into the app, and **Update ready** appears. Without a matching signature it is thrown away.
+Each installed copy reads one small file, `latest.json`, from Primnox's downloads on Cloudflare, or from [the public releases on GitHub](https://github.com/Primnox/public/releases) when those don't answer. If it names a newer version, the installer is downloaded, its signature is checked against the key built into the app, and **Update ready** appears. Without a matching signature it is thrown away.
 
 ## Make one
 
@@ -12,8 +12,9 @@ Each installed copy reads one small file, `latest.json`, from [the public releas
 2. Move the changelog's **Unreleased** part under the new version.
 3. Build the engine, start the packaged one with an empty data folder, and check that it answers.
 4. Build and sign the installer.
-5. Publish the installer and `latest.json` as a draft, and make it public only when both are up.
-6. Check that `latest.json` names the new version and that its address works.
+5. Write one `latest.json` for each place, and upload the installer to both.
+6. Upload `latest.json` last, in both places.
+7. Check that both name the new version and that the installers' addresses work.
 :::
 
 The commands, and what goes wrong with each, are in `docs/releasing.md` in the source.
