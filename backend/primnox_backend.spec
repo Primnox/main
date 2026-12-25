@@ -8,7 +8,7 @@ what to exclude, which data files the frozen app resolves through
 
 Run from `backend/`:
 
-    pyinstaller primnox_backend.spec --clean -y
+    python -m PyInstaller primnox_backend.spec --clean -y      (not `pyinstaller`: it leaves the app's own files out)
 
 Output is `backend/dist/primnox_backend/`, which
 `frontend/src-tauri/tauri.bundle.conf.json` copies into the installer as the
