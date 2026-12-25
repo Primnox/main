@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import json
 
+from ..context.cards import in_words
 from ..storage import db
 
 MAX_RESULTS = 50
@@ -36,9 +37,13 @@ def search(query: str, limit: int = 20, folder: str | None = None) -> list[dict]
     for r in rows:
         if r["id"] in out:
             continue
+        # A card is searched by its words: every one has "title" and "text" in how it is written.
+        text = in_words(r["text"] or "")
+        if text != r["text"] and not all(w in text.lower() or w in (r["title"] or "").lower() for w in words):
+            continue
         out[r["id"]] = {"id": r["id"], "title": r["title"], "folder": r["folder"], "updated_at": r["updated_at"],
                         "archived": r["archived_at"] is not None, "turn_id": r["turn_id"],
-                        "role": r["role"], "snippet": _snippet(r["text"] or "", words)}
+                        "role": r["role"], "snippet": _snippet(text, words)}
         if len(out) >= limit:
             break
     return list(out.values())

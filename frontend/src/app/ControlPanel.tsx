@@ -10,6 +10,7 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
+import { askInWords } from './askInWords';
 import { formatElapsed, GooSpinner, PermissionPrompt, PnxCheckCircleFilled16, PnxErrorCircleFilled16, PnxExpand20, PnxPerson16, PnxRecordStopFilled20, PnxSendFilled20, PrimnoxMark, QuestionPrompt, TERMINAL, type ComputerSession, type ConversationState, type Turn, useElapsed } from '@primnox/ui';
 import { api } from '../lib/crs';
 import { isComposing } from '../lib/keys';
@@ -403,7 +404,7 @@ export function ControlPanel({
       {(pendingPermissions.length > 0 || openQuestions.length > 0) && (
         <div className={styles.prompts}>
           {pendingPermissions.map((p) => (
-            <PermissionPrompt key={p.id} request={p} onResolve={api.resolvePermission} />
+            <PermissionPrompt key={p.id} request={askInWords(p)} onResolve={api.resolvePermission} />
           ))}
           {openQuestions.map((q) => (
             <QuestionPrompt key={q.id} question={q} onAnswer={api.resolvePermission} />

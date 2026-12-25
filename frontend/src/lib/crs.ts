@@ -195,7 +195,7 @@ export function reduce(state: ConversationState, e: CrsEvent): ConversationState
       return { ...s, turns: upsert(s.turns, id, t => ({
         ...t,
         toolCalls: t.toolCalls.map((c, i) => i === t.toolCalls.length - 1
-          ? { ...c, status: e.payload.status || 'done', summary: e.payload.summary, links: e.payload.links }
+          ? { ...c, status: e.payload.status || 'done', summary: e.payload.summary, links: e.payload.links, ...(e.payload.todos ? { todos: e.payload.todos } : {}) }
           : c),
       })) };
 
@@ -882,7 +882,10 @@ export type MemoryRow = {
   updated_at: number;
   /** Set when a later, similar memory replaced this one (cognition/conflict.py). */
   superseded_by?: string | null;
+  /** The people, places and things it is about (memory/folders.py). Empty: it is about you, or was never filed. */
+  about?: MemoryAbout[];
 };
+export type MemoryAbout = { id: string; name: string; type: string; /** How it is tied to you: "sister". */ link: string };
 
 /** How the person likes to be answered (GET /memories/likes): one of two sides, or neither. */
 export type Like = {
@@ -959,6 +962,11 @@ export type WorkspaceRow = {
   current_version: number;
   created_at: number;
   updated_at: number;
+  /** Only when asked for (`starts`): how the file `path` begins, whether there is more of it, and how many files there are. */
+  start?: string;
+  cut?: boolean;
+  path?: string | null;
+  files?: number;
 };
 
 export type BenchmarkAgent = 'primnox' | 'reference';
@@ -1063,6 +1071,9 @@ export type SearchResults = {
   documents: { id: string; title: string; kind: string; snippet: string }[];
   /** Library files, by name and by what is in them. */
   files: { id: string; name: string; kind: string; created_at: number; snippet: string }[];
+  /** Absent from an older service, and on the web. */
+  events?: CalendarEvent[];
+  todos?: Todo[];
 };
 
 /** A connectable service from GET /integrations. Credentials never come back. */
@@ -1088,7 +1099,9 @@ export type Integration = {
 /** An event from GET /calendar/events. All-day `end` is the LAST day, inclusive. */
 export type CalendarEvent = {
   id: string;
-  source: 'local' | 'google';
+  /** 'link': one of the person's other calendars (OtherCalendars.tsx). Only 'local' can be changed here.
+      'todo': not an event, but due on the to-do list then (calendar/due.ts). */
+  source: 'local' | 'google' | 'link' | 'todo';
   calendar: string | null;
   color?: string | null;
   title: string;
@@ -1098,7 +1111,22 @@ export type CalendarEvent = {
   location: string | null;
   notes: string | null;
   url?: string | null;
+  /** Minutes before the start; null for no reminder. Primnox's own events only. */
+  remind_minutes?: number | null;
+  repeat?: Repeat | null;
+  /** The last day it repeats, if it ends. */
+  repeat_until?: string | null;
+  /** What Primnox does by itself then. */
+  ask?: string | null;
 };
+/** One read by its link; `host` is null for one read from a file. The link itself never comes back. */
+export type CalendarLink = { id: string; name: string; host: string | null; error: string | null; fetched_at: number };
+export type Repeat = 'daily' | 'weekdays' | 'weekly' | 'fortnightly' | 'monthly' | 'yearly';
+/** One to show now. `for` is the start it is about: a class is settled for this Tuesday, not for every one. With
+    `source` "todo" it is from the to-do list, and due then. */
+export type EventReminder = CalendarEvent & { for: number };
+/** Something the calendar had Primnox do, that the person hasn't been told about. */
+export type TaskReady = { event_id: string; title: string; conversation_id: string; turn_id: string; state: 'done' | 'failed' | 'waiting'; for: number };
 
 export type CalendarEventInput = {
   title: string;
@@ -1107,7 +1135,19 @@ export type CalendarEventInput = {
   all_day?: boolean;
   location?: string | null;
   notes?: string | null;
+  /** -1 for none. */
+  remind_minutes?: number;
+  repeat?: Repeat | 'never';
+  repeat_until?: string;
+  /** What Primnox does by itself then; '' for nothing. */
+  ask?: string;
+  /** Of one that repeats: every one of them, not only the day the id names. */
+  all?: boolean;
 };
+
+/** Something the person has to do (backend todos/). It leaves the list as done or dropped, never by being forgotten. */
+export type Todo = { id: number; text: string; state: 'open' | 'done' | 'dropped'; why: string | null; conversation_id: string | null; created_at: number; changed_at: number; /** When it has to be done by; with `all_day`, the midnight that day begins with. */ due?: number | null; all_day?: boolean };
+export type Todos = { open: Todo[]; settled: Todo[] };
 
 /* A wall-clock time with this device's offset, e.g. 2026-09-15T00:00:00+05:30.
    toISOString() would move a local midnight to the previous day in UTC. */
@@ -1289,7 +1329,7 @@ export const api = {
     return fetch(`${API}/assets`, { method: 'POST', body }).then(json);
   },
   asset: (id: string) => fetch(`${API}/assets/${id}`).then(json),
-  /** Newest first, capped server-side at 200; tool scratch files left out. */
+  /** Newest first, the newest five thousand; tool scratch files left out. */
   assets: (): Promise<{ assets: AssetRow[] }> =>
     fetch(`${API}/assets`)
       .then(json)
@@ -1305,7 +1345,9 @@ export const api = {
       web/office/edit.ts, kept with saveEdited. */
   preview: (id: string) => fetch(`${API}/assets/${id}/preview`).then(json),
 
-  workspaces: (): Promise<{ workspaces: WorkspaceRow[] }> => fetch(`${API}/workspaces`).then(json),
+  /** The newest hundred. `all`: up to a thousand; `starts`: each with how it begins. */
+  workspaces: ({ all = false, starts = false } = {}): Promise<{ workspaces: WorkspaceRow[] }> =>
+    fetch(`${API}/workspaces${all ? `?limit=1000${starts ? '&starts=true' : ''}` : ''}`).then(json),
 
   /* What chats and documents SAY, not only their titles. */
   search: (q: string): Promise<SearchResults> =>
@@ -1375,7 +1417,7 @@ export const api = {
       body: JSON.stringify({ client_id: clientId, client_secret: clientSecret }),
     }).then(json),
 
-  calendarEvents: (start: Date, end: Date): Promise<{ events: CalendarEvent[]; google: { connected: boolean; error?: string } }> =>
+  calendarEvents: (start: Date, end: Date): Promise<{ events: CalendarEvent[]; google: { connected: boolean; error?: string }; links?: CalendarLink[] }> =>
     fetch(`${API}/calendar/events?start=${encodeURIComponent(localIso(start))}&end=${encodeURIComponent(localIso(end))}`).then(json),
   createEvent: (event: CalendarEventInput): Promise<CalendarEvent> =>
     fetch(`${API}/calendar/events`, {
@@ -1385,8 +1427,27 @@ export const api = {
     fetch(`${API}/calendar/events/${encodeURIComponent(id)}`, {
       method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(changes),
     }).then(json),
-  deleteEvent: (id: string): Promise<CalendarEvent> =>
-    fetch(`${API}/calendar/events/${encodeURIComponent(id)}`, { method: 'DELETE' }).then(json),
+  deleteEvent: (id: string, all = false): Promise<CalendarEvent> =>
+    fetch(`${API}/calendar/events/${encodeURIComponent(id)}${all ? '?all=true' : ''}`, { method: 'DELETE' }).then(json),
+  addCalendar: (from: { url: string } | { text: string; name: string }): Promise<CalendarLink> =>
+    fetch(`${API}/calendar/links`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(from) }).then(json),
+  removeCalendar: (id: string): Promise<{ removed: boolean }> => fetch(`${API}/calendar/links/${encodeURIComponent(id)}`, { method: 'DELETE' }).then(json),
+  todos: (): Promise<Todos> => fetch(`${API}/todos`).then(json),
+  /** One thing, or a pasted list, a line each. */
+  addTodos: (what: string | { text: string; due?: string }[]): Promise<Todos & { added: number }> =>
+    fetch(`${API}/todos`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(typeof what === 'string' ? { text: what } : { items: what }) }).then(json),
+  changeTodo: (id: number, to: { state?: Todo['state']; text?: string; /** '' takes it away. */ due?: string }): Promise<Todos> =>
+    fetch(`${API}/todos/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(to) }).then(json),
+  /** What to say now, and when the next one is (this computer's clock, ms). */
+  reminders: (): Promise<{ now: number; next: number | null; due: EventReminder[]; ready?: TaskReady[] }> => fetch(`${API}/calendar/reminders`).then(json),
+  settleReminder: (r: EventReminder, snooze?: number): Promise<{ settled: boolean }> =>
+    fetch(`${API}/calendar/reminders/${encodeURIComponent(r.id)}`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ for: r.for, snooze }),
+    }).then(json),
+  settleReady: (t: TaskReady): Promise<{ settled: boolean }> =>
+    fetch(`${API}/calendar/ready/${encodeURIComponent(t.event_id)}`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ turn: t.turn_id, state: t.state }),
+    }).then(json),
 
   /** A note written outside a chat: a one-file markdown workspace. */
   createNote: (title: string, content: string) =>
@@ -1589,6 +1650,8 @@ export const api = {
     fetch(`${API}/code/sessions/${id}/files?q=${encodeURIComponent(q)}&limit=${limit}`).then(json),
   codeFile: (id: string, path: string): Promise<{ path: string; text: string; binary: boolean; too_large?: boolean; size: number }> =>
     fetch(`${API}/code/sessions/${id}/file?path=${encodeURIComponent(path)}`).then(json),
+  /** An address on this PC for a web page in the folder (backend coding/site.py). */
+  codePage: (id: string, path: string): Promise<{ url: string }> => postJson(`${API}/code/sessions/${id}/page`, { path }),
   codeInstructions: (id: string): Promise<{ file: string | null; candidates: string[]; files?: { name: string; chars: number }[]; limit?: number }> =>
     fetch(`${API}/code/sessions/${id}/instructions`).then(json),
   /* Git the person starts from the Changes panel. */
@@ -2472,6 +2535,7 @@ function fromBlocks(blocks: any[], turn: Turn): Partial<Turn> {
       name: b.name, status: b.status ?? 'done', arguments: b.arguments, summary: b.summary,
       // A reopened chat keeps the pages its web steps found (tracker 1.15).
       ...(Array.isArray(b.links) ? { links: b.links } : {}),
+      ...(Array.isArray(b.todos) ? { todos: b.todos } : {}),
     })),
     // A question still parked comes from the history row itself; keep it.
     permissions: [...stored, ...turn.permissions.filter(p => !stored.some(s => s.id === p.id))],

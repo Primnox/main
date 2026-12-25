@@ -211,12 +211,37 @@ def diff(workspace_id: str, a: int, b: int) -> dict[str, list[str]]:
     }
 
 
-def list_workspaces(limit: int = 100) -> list[dict]:
+def list_workspaces(limit: int = 100, *, starts: bool = False) -> list[dict]:
     rows = db.connect().execute(
         "SELECT id,kind,title,current_version,created_at,updated_at FROM workspaces"
         " ORDER BY updated_at DESC LIMIT ?", (limit,),
     )
-    return [dict(r) for r in rows]
+    found = [dict(r) for r in rows]
+    return _with_starts(found, limit) if starts and found else found
+
+
+# Several times what a tile in Notes has room for, and small enough that a thousand notes are still one quick answer.
+START_CHARS = 1200
+_PROSE = (".md", ".markdown", ".txt")
+
+
+def _with_starts(found: list[dict], limit: int) -> list[dict]:
+    """Each document with how it begins (`start`, and `cut` when there is more), the file that is from (`path`) and how
+    many it has (`files`). One query: the wall in Notes asked for each note by itself, and three hundred answers came."""
+    files: dict[str, list] = {}
+    for r in db.connect().execute(
+        "SELECT f.workspace_id, f.path, substr(f.content,1,?) AS start, length(f.content) AS size"
+        "  FROM (SELECT id, current_version FROM workspaces ORDER BY updated_at DESC LIMIT ?) w"
+        "  JOIN workspace_files f ON f.workspace_id = w.id AND f.version = w.current_version"
+        " ORDER BY f.path", (START_CHARS, limit)):
+        files.setdefault(r["workspace_id"], []).append(r)
+    for d in found:
+        # The one that opens to be read: the first in words, as Edit picks it, else the first.
+        mine = files.get(d["id"], [])
+        first = next((f for f in mine if f["path"].lower().endswith(_PROSE)), mine[0] if mine else None)
+        d.update(start=first["start"] if first else "", path=first["path"] if first else None,
+                 cut=bool(first) and first["size"] > START_CHARS, files=len(mine))
+    return found
 
 
 def search(q: str, limit: int = 20) -> list[dict]:

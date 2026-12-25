@@ -7,12 +7,13 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState, type A
 import { Menu, MenuDivider, MenuGroup, MenuGroupHeader, MenuItem, MenuList, MenuPopover, Tooltip, useAnnounce } from '@fluentui/react-components';
 import { PnxPin, PnxPinFilled, PnxPinOff } from '@primnox/ui';
 import { ago } from '../../lib/ago';
-import { api, type ArtifactRow, type CalendarEvent, type CodeSessionRow, type WorkspaceRow } from '../../lib/crs';
+import { api, type ArtifactRow, type CalendarEvent, type CodeSessionRow, type Todo, type WorkspaceRow } from '../../lib/crs';
 import { openInto, tradePlaces } from '../../lib/morph';
 import { IS_WEB } from '../../lib/platform';
 import { useMinute } from '../../lib/useMinute';
 import { ArtifactThumb } from '../ArtifactThumb';
 import { useReplyMarks } from '../data/replyMarks';
+import { seedOf, TileSkin } from '../liquid/Skin';
 import { COLOURS, dress, INK, prefer } from './colours';
 import { DeskArt } from './DeskArt';
 import { Motif } from './Motif';
@@ -31,12 +32,12 @@ export type DeskActions = {
   openFile: (id: string) => void;
   openCode: (id: string) => void;
   openNote: (id: string) => void;
-  go: (view: 'code' | 'study' | 'calendar' | 'library') => void;
+  go: (view: 'code' | 'study' | 'calendar' | 'library' | 'todo') => void;
 };
 /** Given by the app; without it (a test, an incognito chat) Home is the box alone. */
 export const DeskContext = createContext<DeskActions | null>(null);
 
-type Found = { files: ArtifactRow[]; code: CodeSessionRow[]; notes: WorkspaceRow[]; events: CalendarEvent[] };
+type Found = { files: ArtifactRow[]; code: CodeSessionRow[]; notes: WorkspaceRow[]; events: CalendarEvent[]; todos: Todo[] };
 // Shown again at once when you come back; looked up afresh behind it.
 let last: Found | null = null;
 
@@ -55,8 +56,9 @@ function useFound(chats: ChatRow[]): Found | null {
         IS_WEB ? [] : or(api.codeSessions(), (r) => r.sessions),
         or(api.workspaces(), (r) => r.workspaces),
         or(api.calendarEvents(now, week), (r) => r.events),
-      ]).then(([files, code, notes, events]) => {
-        last = { files, code, notes, events };
+        IS_WEB ? [] : or(api.todos(), (r) => r.open),
+      ]).then(([files, code, notes, events, todos]) => {
+        last = { files, code, notes, events, todos };
         if (live) setFound(last);
       });
     look();
@@ -175,7 +177,7 @@ export function Desk({ onStart, onHint }: { onStart: (text: string) => void; onH
     else if (t.kind === 'file') desk.openFile(t.id);
     else if (t.kind === 'code') desk.openCode(t.id);
     else if (t.kind === 'note') desk.openNote(t.id);
-    else desk.go('calendar');
+    else desk.go(t.kind === 'todo' ? 'todo' : 'calendar');
   };
   return (
     <>
@@ -209,6 +211,7 @@ export function Desk({ onStart, onHint }: { onStart: (text: string) => void; onH
               onFocus={hint ? () => onHint?.(hint) : undefined}
               onBlur={hint ? () => onHint?.(null) : undefined}
             >
+              <TileSkin colour={colours[i]} seed={seedOf(t.key)} stirs />
               {i < 2 && t.file && PICTURED.includes(t.file.kind) ? <Picture thing={t} big={i === 0} /> : <Art thing={t} colour={colours[i]} />}
               <span className="pnx-tile-title" id={`pnx-on-desk-${i}`}>{t.title}</span>
               {t.big ? <Rolling className="pnx-tile-big" text={t.big} /> : t.tile?.big && <span className="pnx-tile-big">{t.tile.big}</span>}

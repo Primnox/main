@@ -129,6 +129,11 @@ REGISTRY: dict[str, Tunable] = {t.key: t for t in [
        "never evicted regardless."),
 
     # ── Memory ───────────────────────────────────────────────────────────
+    _t("calendar.reminders", 1, int, 0, 1,
+       "Say so before something in your calendar starts.",
+       "On (1) by default: a reminder pops up on this computer while Primnox is open, ten minutes before unless "
+       "the event says otherwise, and one missed while it was closed shows when it opens. Off (0): the calendar "
+       "is silent, and a reply that adds an event says so."),
     _t("chats.search_past", 1, int, 0, 1,
        "Let Primnox search your earlier chats when you refer back to them.",
        "On (1) by default. Off (0): the search tool declines and answers only "

@@ -4,7 +4,7 @@ lead: Every route the local engine answers.
 ---
 <!-- Written by documentation/reference.py from the code. Change the code, not this page. -->
 
-The backend answers on `http://127.0.0.1:4109` and nowhere else. These are its 317 routes, read from the source.
+The backend answers on `http://127.0.0.1:4109` and nowhere else. These are its 327 routes, read from the source.
 
 :::warning
 This is how the app talks to its own engine, not a public API: routes change between versions without notice. The installed app's engine answers only a request that carries the key the app made when it started, in `X-Primnox-Key`; `/health` is open to all. One you started with `python run.py` has no key, and then a request that changes something must come from an origin Primnox knows, or with none at all.
@@ -84,8 +84,13 @@ Errors come back as `{"detail": "a sentence for a person"}`. Replies stream over
 |---|---|
 | `GET` `/calendar/events` | Calendar events. |
 | `POST` `/calendar/events` | Create event. |
-| `DELETE` `/calendar/events/{event_id}` | Delete event. |
+| `DELETE` `/calendar/events/{event_id}` | `all`: every one of an event that repeats, where the id names one day of it. |
 | `PATCH` `/calendar/events/{event_id}` | Update event. |
+| `POST` `/calendar/links` | Another calendar, by its link ({"url"}) or from a file ({"text"}). |
+| `DELETE` `/calendar/links/{link_id}` | Remove calendar. |
+| `POST` `/calendar/ready/{event_id}` | The person knows how a scheduled task went: {"turn": which run, "state": what they were told}. |
+| `GET` `/calendar/reminders` | The reminders to show now, when the next one is (agenda/rules.py), and what Primnox did by itself and hasn't said yet (agenda/doing.py). |
+| `POST` `/calendar/reminders/{event_id}` | The person has seen one: {"for": its start}, and "snooze": minutes to be told again. |
 
 ## chat-offers
 
@@ -169,6 +174,7 @@ Errors come back as `{"detail": "a sentence for a person"}`. Replies stream over
 | `PUT` `/code/sessions/{conversation_id}/memory` | Set session memory. |
 | `POST` `/code/sessions/{conversation_id}/open` | Open the session's folder in File Explorer or VS Code on this PC. |
 | `POST` `/code/sessions/{conversation_id}/open-file` | Open a file of the folder in VS Code at a line. |
+| `POST` `/code/sessions/{conversation_id}/page` | An address on this PC for a web page in the folder, to look at beside the session. |
 | `WS` `/code/sessions/{conversation_id}/pty` | The session's terminal (coding/pty.py), as a websocket. |
 | `POST` `/code/sessions/{conversation_id}/remember` | "# use pnpm, not npm": one line added to the project's instructions file. |
 | `GET` `/code/sessions/{conversation_id}/rewind` | What rewinding to `turn_id` would restore, and which files changed since. |
@@ -402,7 +408,7 @@ Errors come back as `{"detail": "a sentence for a person"}`. Replies stream over
 
 | Route | What it does |
 |---|---|
-| `GET` `/search` | Chats, documents and files by what they SAY, not only by their titles. |
+| `GET` `/search` | Chats, documents, files, the calendar and the to-do list by what they SAY, not only by their titles. |
 
 ## settings
 
@@ -432,6 +438,15 @@ Errors come back as `{"detail": "a sentence for a person"}`. Replies stream over
 | `GET` `/spend` | What paid models cost today, and the most they may (models/spend.py). |
 | `PUT` `/spend` | {limit}: dollars a day (0: no limit). |
 | `POST` `/spend/allow` | As much again as the limit, for today only. |
+
+## todos
+
+| Route | What it does |
+|---|---|
+| `GET` `/todos` | List todos. |
+| `POST` `/todos` | {"text"}: one thing, or several on lines of their own, as a pasted list is. |
+| `DELETE` `/todos/{todo_id}` | Delete todo. |
+| `PATCH` `/todos/{todo_id}` | Change todo. |
 
 ## tools
 
@@ -501,7 +516,7 @@ Errors come back as `{"detail": "a sentence for a person"}`. Replies stream over
 
 | Route | What it does |
 |---|---|
-| `GET` `/workspaces` | List workspaces. |
+| `GET` `/workspaces` | The newest documents. |
 | `POST` `/workspaces` | Create note. |
 | `GET` `/workspaces/{workspace_id}` | Get workspace. |
 | `GET` `/workspaces/{workspace_id}/diff` | Diff workspace. |

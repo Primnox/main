@@ -20,7 +20,7 @@ const useStyles = makeStyles({
     ':hover .pin-more, :focus-within .pin-more': { opacity: 1 },
     '@media (hover: none)': { '& .pin-more': { opacity: 1 } },
   },
-  on: { backgroundColor: tokens.colorNeutralBackground1Selected, ':hover': { backgroundColor: tokens.colorNeutralBackground1Selected } },
+  on: { backgroundColor: 'var(--pnx-desk-up)', ':hover': { backgroundColor: 'var(--pnx-desk-up)' } },
   open: {
     flex: 1, minWidth: 0, alignSelf: 'stretch', display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalMNudge,
     padding: `0 0 0 ${tokens.spacingHorizontalMNudge}`, border: 'none', background: 'none', cursor: 'pointer', textAlign: 'left',

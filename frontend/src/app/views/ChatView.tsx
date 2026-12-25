@@ -50,6 +50,7 @@ import { dayMarks } from '../../lib/dayMarks';
 import { addMark, markAt, placeOfPoint, placeOfRange, rangeOfPlace, removeMark, useMarks, type Mark } from '../../lib/marks';
 import { canMark, drawOver, useMarkers } from '../markers';
 import { MarginNotes, useMargin, type NoteDraft } from '../MarginNotes';
+import { Listed } from '../Listed';
 import { Remembered, useRemembered } from '../Remembered';
 import { knownColour } from '../desk/colours';
 import { replyTitle } from '../../lib/replyTitle';
@@ -63,7 +64,10 @@ import { SmoothTextarea } from '../SmoothTextarea';
 import { ComposerActions } from '../ComposerActions';
 import { ChatDrop } from '../ChatDrop';
 import { HiddenWords } from '../HiddenWords';
+import { askInWords } from '../askInWords';
+import { byItself } from '../../lib/byItself';
 import { StepsDone, WorkLine } from '../WorkLine';
+import { ThinkStage } from '../liquid/ThinkStage';
 import { stepsSaid } from '../../lib/stepsSaid';
 import { FilePreviewDialog, type PreviewTarget } from '../FilePreviewDialog';
 import { fixesPages, worthFixing } from '../../lib/autoFix';
@@ -71,6 +75,7 @@ import { madeByScript, madeFiles, newFilesToOpen } from '../../lib/autoOpenFiles
 import { SaveAsArtifactContext } from '../saveAsArtifact';
 import { MarkdownMessage } from '../MarkdownMessage';
 import { SayContext } from '../ReplyCards';
+import { cardsInWords } from '../cards';
 import { AllowMore } from '../settings/SpendSection';
 import { replyPrice } from '../UsagePanel';
 import { lastPrompt, wantsRecall } from '../promptRecall';
@@ -181,8 +186,10 @@ function PendingStatus({
     ? 'wait'
     : checking !== undefined ? 'gather' : doing ? workKindOf(doing.icon) : status === 'building_context' ? 'gather' : status === 'tool_running' ? 'run' : 'think';
   const steps = toolCalls.filter((c) => stepShown(c));
+  const waits = behindReply || waitingAhead > 0 || status === 'queued';
   return (
     <div className={styles.pending}>
+      {!waits && <ThinkStage used={toolCalls.map((c, i) => ({ key: `${c.name}-${i}`, words: toolWords(c.name, c.status, c.arguments).text, done: c.status !== 'running' }))} />}
       <WorkLine
         mark={<WorkMark kind={kind} />}
         label={label}
@@ -281,31 +288,21 @@ const useStyles = makeStyles({
     gap: tokens.spacingVerticalXL,
   },
   dropRow: { gap: 0, marginTop: '-8px' },
-  /* Your words in a bubble on the right, the reply as plain text across the
-     column — the user chose this over the reference's rows (2026-11-22),
-     where an avatar, name and time headed every message on both sides, so
-     nothing told what you said apart from what came back.
-     Fluent v9 has no chat-bubble primitive; this is built from its tokens:
-     the composer's own surface (what you typed it in), a hairline, and the
-     radius ramp. pre-wrap keeps your line breaks, and the bubble may run to
-     85% of the column, so a long message is not squeezed. */
+  /* What you asked heads its reply, in large letters with nothing round them; a long message sits on a
+     tile (.pnx-you, desk.css). pre-wrap keeps your line breaks. */
   userRow: { display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: tokens.spacingHorizontalXS },
   userBubble: {
     '--fontSizeBase300': 'calc(16px * var(--pnx-text, 1))',
     '--lineHeightBase300': 'calc(24px * var(--pnx-text, 1))',
-    maxWidth: '85%',
     minWidth: 0,
     boxSizing: 'border-box',
-    padding: `${tokens.spacingVerticalS} ${tokens.spacingHorizontalL}`,
-    borderRadius: tokens.borderRadius3XLarge,
-    // The lilac wash is .pnx-you's (fluid-surfaces.css).
-    backgroundColor: tokens.colorNeutralBackground1,
   },
   editBox: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXS, width: '100%',
     // As tall as the message: a long one was changed through three lines of it.
     '& .fui-Textarea': { maxHeight: 'none' },
     '& textarea': { fieldSizing: 'content', minHeight: '76px', maxHeight: '50vh' } },
   editActions: { display: 'flex', justifyContent: 'flex-end', gap: tokens.spacingHorizontalXS },
+  byItself: { display: 'block', color: tokens.colorNeutralForeground3 },
   userText: { display: 'block', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', color: tokens.colorNeutralForeground1 },
   // Who said what, for a screen reader: there are no visible names any more.
   speaker: {
@@ -510,6 +507,7 @@ export function ChatView({
   onRetryFocused,
   onOpenSearch,
   onOpenMemory,
+  onOpenTodo,
   contextOpen,
   onToggleContext,
   accountName,
@@ -550,6 +548,7 @@ export function ChatView({
   onRetryFocused?: (turnId: string) => Promise<unknown>;
   onOpenSearch: () => void;
   onOpenMemory: () => void;
+  onOpenTodo?: () => void;
   contextOpen: boolean;
   onToggleContext: () => void;
   accountName?: string;
@@ -1013,7 +1012,7 @@ export function ChatView({
   };
   const copyReply = async (turnId: string, text: string, plain = false) => {
     try {
-      await navigator.clipboard.writeText(plain ? markdownToPlain(text) : text);
+      await navigator.clipboard.writeText(plain ? markdownToPlain(text) : cardsInWords(text));
       setCopiedPlain(plain);
     } catch {
       // Permission-gated, and refused in some windows. Silence read as
@@ -1173,17 +1172,23 @@ export function ChatView({
      selection) goes to the chat as the next message. While a reply is still
      running it goes into the composer instead, to send when that is done —
      and nothing already typed there is thrown away. */
-  const askFromArtifact = (text: string) => {
+  const askFromArtifact = (text: string) => void sayFromCard(text);
+  /** The same for a card's button, which is told whether it went. */
+  const sayFromCard = async (text: string): Promise<boolean> => {
     if (runningTurn || draft.trim()) {
       setDraft((d) => (d.trim() ? `${d.trim()}\n\n${text}` : text));
       inputRef.current?.focus();
-      return;
+      return false;
     }
     followEnd.current = true;
-    onSend(text).catch((e) => {
+    try {
+      await onSend(text);
+      return true;
+    } catch (e) {
       setDraft(text);
       setComposerError(`Couldn\u2019t send. ${errorText(e, 'Try again.')}`);
-    });
+      return false;
+    }
   };
 
   /* The draft and chips are cleared before the request so a second Enter in
@@ -1989,7 +1994,7 @@ export function ChatView({
                       size="small"
                       appearance="subtle"
                       icon={copied === `you-${t.id}` ? <PnxCheck className="pnx-pop" /> : <PnxCopy />}
-                      onClick={() => void copyReply(`you-${t.id}`, t.userText)}
+                      onClick={() => void copyReply(`you-${t.id}`, byItself(t.userText).words)}
                     />
                   </Tooltip>
                 )}
@@ -2003,19 +2008,20 @@ export function ChatView({
                         size="small"
                         appearance="subtle"
                         icon={<PnxEdit />}
-                        onClick={() => setEditing({ id: t.id, text: t.userText, older: !latest })}
+                        onClick={() => setEditing({ id: t.id, text: byItself(t.userText).words, older: !latest })}
                       />
                     </Tooltip>
                   );
                 })()}
                 {i === 0 && !state.incognito && wordCount(t.userText) !== 'many' ? (
-                  <Cover id={state.id ?? t.id} text={t.userText} hidden={t.hidden} />
+                  <Cover id={state.id ?? t.id} text={byItself(t.userText).words} hidden={t.hidden} />
                 ) : (
-                <div data-jump="prompt" data-words={wordCount(t.userText)} className={mergeClasses('pnx-you', styles.userBubble, isFresh(t.createdAt) && 'pnx-bubble-in')}>
+                <div data-jump="prompt" data-words={wordCount(byItself(t.userText).words)} className={mergeClasses('pnx-you', styles.userBubble, isFresh(t.createdAt) && 'pnx-bubble-in')}>
                   <span className={styles.speaker}>You:</span>
                   <Body1 className={mergeClasses('pnx-you-words', styles.userText)} dir="auto">
-                    <HiddenWords text={t.userText} hidden={t.hidden} />
+                    <HiddenWords text={byItself(t.userText).words} hidden={t.hidden} />
                   </Body1>
+                  {byItself(t.userText).when && <Caption1 className={styles.byItself}>Asked by your calendar, {byItself(t.userText).when}</Caption1>}
                 </div>
                 )}
               </div>
@@ -2043,7 +2049,7 @@ export function ChatView({
                   <Reasoning thinking={t.thinking} live={!TERMINAL.includes(t.status)} />
                   {t.plan && <PlanNote plan={t.plan} />}
                   {t.permissions.map((p) => (
-                    <PermissionPrompt key={p.id} request={p} onResolve={api.resolvePermission} />
+                    <PermissionPrompt key={p.id} request={askInWords(p)} onResolve={api.resolvePermission} />
                   ))}
                   {t.questions.map((q) => (
                     <QuestionPrompt key={q.id} question={q} onAnswer={api.resolvePermission} />
@@ -2137,7 +2143,7 @@ export function ChatView({
                       instead of "Stopped before replying" with Try again. */}
                   {t.assistantText.trim() ? (
                     <>
-                      <SayContext.Provider value={askFromArtifact}>
+                      <SayContext.Provider value={sayFromCard}>
                         <MarkdownMessage text={t.assistantText} turnId={t.id} streaming={!TERMINAL.includes(t.status)} />
                       </SayContext.Provider>
                       {/* A reply cut short with Stop ended mid-word with
@@ -2210,6 +2216,7 @@ export function ChatView({
                   )}
 
                   <Remembered before={keptBefore[t.id]} now={t.remembered} onOpenMemory={onOpenMemory} />
+                  <Listed calls={t.toolCalls} onOpen={onOpenTodo} />
 
                   {/* A reply that is running but has shown nothing for two minutes. */}
                   <QuietNotice

@@ -46,6 +46,7 @@ except ImportError:                                      # pragma: no cover — 
     drawing = None
 from .. import integrations  # noqa: F401  — connected services and the web
 from ..agenda import tools as _agenda_tools  # noqa: F401  — the calendar
+from ..todos import tools as _todo_tools  # noqa: F401  — the to-do list
 
 # Computer Use registers its tools the same way, but conditionally: it is the
 # one subsystem with hard third-party dependencies (pywin32, uiautomation,
@@ -329,10 +330,19 @@ def _left_out(conversation_id: "str | None", user_text: "str | None", incognito:
             made = {"making"}
         else:
             made = set()
+        if not incognito and _has_todos(conversation_id):
+            made = made | {"todo"}
         wanted = families([*_exchanges(conversation_id), (user_text, next(iter(_last_exchange(conversation_id)), ""))])
         return set(FAMILIES) - wanted - made
     except Exception:                                        # noqa: BLE001 - then all are described
         return set()
+
+
+def _has_todos(conversation_id: str) -> bool:
+    """Anything open on the person's list, in a chat that is told of it (context/service.py, _todo_block)."""
+    from ..chat import turns
+    from ..todos import service as todos
+    return not turns.memory_is_off(conversation_id) and bool(todos.open_())
 
 
 def _exchanges(conversation_id: str) -> "list[tuple[str, str]]":
@@ -582,7 +592,7 @@ def _system_prompt(*, incognito: bool = False,
         "will be ignored: `run_python({...})`, `<run_python>...</run_python>`, "
         "`run_python{...}`.\n\n"
         "Rules:\n"
-        "- Calls that only read (read a file, list, search, recall) may go several in one reply, "
+        "- Calls that only read (read a file, list, search, recall), and changes to the calendar and the to-do list, may go several in one reply, "
         "each in its own block: they run together. Anything that changes something, runs code "
         "or asks the user: one call per reply, and wait for its result, unless a Code session says otherwise below.\n"
         "- The JSON must be valid and on its own lines.\n"
@@ -1765,11 +1775,15 @@ def execute(name: str, arguments: dict, ctx: ToolContext) -> dict:
         "summary": result.get("summary", ""),
     }
     # `diff`, `path`, `exit_code`: what a Code session's screen draws for an
-    # edit or a command (primnox2/coding/tools.py).
+    # edit or a command (primnox2/coding/tools.py), and `steps` the task list as it now stands.
     for key in ("result_ref", "workspace_id", "artifact_id", "execution_id", "changes", "links",
                 "diff", "path", "exit_code", "output_tail"):
         if result.get(key):
             payload[key] = result[key]
+    if name == "code_plan" and result.get("steps"):
+        payload["steps"] = result["steps"]
+    if name == "todo" and result.get("todos"):
+        payload["todos"] = result["todos"]
     if ctx.conversation_id:
         bus.emit("tool.result", payload, conversation_id=ctx.conversation_id, turn_id=ctx.turn_id)
 
@@ -1984,6 +1998,11 @@ def format_result(result: dict, *, reading: bool = False, request: str | None = 
             "If the task needs another step, send the next <tool ...> block "
             "now. Do not write a result you were not given: only the Summary "
             "above actually happened.")
+        # A real model (GLM 5.3, 2026-12-24) had finished, found nothing here for that, and copied this note out as its
+        # answer: three times of three.
+        lines.append(
+            "If it is finished, tell the user the outcome in your own words, in a sentence or two, in the language "
+            "they write in. They don't see this note: never repeat it, or an id in [brackets].")
     if result.get("result_ref"):
         lines.append(f'Full output stored as asset {result["result_ref"]}.')
     if output:

@@ -23,15 +23,15 @@ function show(run = vi.fn(), onClose = vi.fn()) {
 describe('palette commands', () => {
   it('matches a command by its label or its words, and Enter runs it', async () => {
     const { run, onClose } = show();
-    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'markdown' } });
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'markdown' } });
     await waitFor(() => expect(screen.getByRole('option', { name: /Export all chats/ })).toBeTruthy());
-    fireEvent.keyDown(screen.getByRole('searchbox'), { key: 'Enter' });
+    fireEvent.keyDown(screen.getByRole('combobox'), { key: 'Enter' });
     expect(run).toHaveBeenCalledTimes(1);
     expect(onClose).toHaveBeenCalled();
   });
   it('shows nothing for a command that does not match', async () => {
     show();
-    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'zzzz' } });
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'zzzz' } });
     await waitFor(() => expect(screen.queryByRole('option', { name: /Export all chats/ })).toBeNull());
   });
 });

@@ -6,6 +6,7 @@ import { Button, Caption1, Checkbox, DialogActions, DialogBody, DialogContent, D
 import { GooSpinner, PnxDelete16, PnxFolderOpen16 } from '@primnox/ui';
 import { api, type CodeBatch, type CodeDoctor, type CodeImport, type CodeInsights, type CodeStyles } from '../../lib/crs';
 import { COLOURS, INK } from '../desk/colours';
+import { TileSkin } from '../liquid/Skin';
 import { DeskTitle } from '../desk/DeskTitle';
 import { Dialog } from '../Dialog';
 import { codeError } from './errors';
@@ -365,6 +366,7 @@ export function BatchBoard({ sessionId, tick, onOpenSession, onGrow }: { session
                 const lit = u.status === 'completed' || u.status === 'merged';
                 return (
                   <li key={u.conversation_id} data-state={u.status} style={lit ? { backgroundColor: hue, color: INK } : undefined}>
+                    {lit && <TileSkin colour={hue} seed={2 + i} />}
                     <button type="button" className="pnx-batch-open" disabled={u.state !== 'open'} onClick={() => onOpenSession(u.conversation_id)} aria-label={`Open ${u.title}`}>
                       <b>{u.title}</b>
                       <span>{!final && <i className="pnx-tile-live" />}{PART_WORDS[u.status] ?? 'Working'}{u.files ? `, ${u.files} ${u.files === 1 ? 'file' : 'files'} (+${u.insertions} −${u.deletions})` : ''}</span>

@@ -26,13 +26,13 @@ describe('search', () => {
     const onOpen = show();
     const options = screen.getAllByRole('option');
     expect(options.map((o) => o.textContent)).toEqual(['Plan for today', 'Fix the login bug']);
-    fireEvent.keyDown(screen.getByRole('searchbox'), { key: 'Enter' });
+    fireEvent.keyDown(screen.getByRole('combobox'), { key: 'Enter' });
     expect(onOpen).toHaveBeenCalledWith('b');
   });
 
   it('marks the typed words in a result', async () => {
     show();
-    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'LOGIN' } });
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'LOGIN' } });
     await waitFor(() => expect(document.querySelector('[role=option] mark')?.textContent).toBe('login'));
   });
 

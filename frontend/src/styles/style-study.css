@@ -1,0 +1,21 @@
+/* Poured and Liquid (study). Selectors start at html[data-pnx-style] or a class only this screen has; flat is left as it is. */
+.pnx-carry { position: relative; isolation: isolate; box-sizing: border-box; min-height: 320px; padding: 34px 36px 32px; border-radius: 24px; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; container-type: inline-size; }
+.pnx-carry[data-way] { background: none !important; }
+.pnx-carry p { margin: 0; font-size: calc(16px * var(--pnx-text, 1)); line-height: 1.4; font-weight: 600; }
+.pnx-carry .pnx-carry-kind { font-size: calc(14px * var(--pnx-text, 1)); }
+.pnx-carry-title { margin: 0; max-width: 100%; font-size: clamp(30px, 6.4cqi, 56px); line-height: 1.04; font-weight: 700; letter-spacing: -0.045em; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; padding-bottom: 0.1em; }
+.pnx-carry-title[data-long] { font-size: clamp(24px, 4cqi, 34px); line-height: 1.12; }
+.pnx-carry-title[data-loose] { letter-spacing: 0; line-height: 1.35; }
+/* Beside the buttons, where there is room for it: never behind words. */
+.pnx-carry-art { position: absolute; z-index: -1; right: 28px; bottom: 58px; width: 190px; height: 132px; }
+.pnx-carry-do { margin-top: auto; padding-top: 14px; display: flex; flex-wrap: wrap; gap: 10px; }
+.pnx-carry-do button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 20px; border: 2px solid var(--pnx-ink); border-radius: 99px; background: transparent; color: var(--pnx-ink); font: inherit; font-size: calc(15px * var(--pnx-text, 1)); font-weight: 600; cursor: pointer; }
+.pnx-carry-do button[data-first] { background: var(--pnx-ink); color: #fff; }
+.pnx-carry-do button:focus-visible { outline: 3px solid var(--pnx-ink); outline-offset: 3px; }
+/* They shrink so that thirty fit on a phone. */
+.pnx-carry-beads { width: 100%; margin-top: 14px; display: flex; align-items: center; gap: clamp(2px, 0.8cqi, 8px); }
+.pnx-carry-beads i { flex: 0 1 14px; min-width: 0; aspect-ratio: 1; border-radius: 50%; background: var(--pnx-ink); opacity: 0.24; }
+.pnx-carry-beads i[data-done] { opacity: 1; }
+@container (max-width: 620px) { .pnx-carry-art { display: none; } }
+@media (max-width: 620px) { .pnx-carry { min-height: 280px; padding: 26px 26px 24px; } }
+@media (forced-colors: active) { .pnx-carry { border: 2px solid CanvasText; } .pnx-carry-beads i { border: 1px solid CanvasText; } .pnx-carry-beads i[data-done] { background: CanvasText; } }

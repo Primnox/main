@@ -86,11 +86,7 @@ def test_steps_with_tools_are_taken_too(strict):
     assert "".join(provider.stream([{"role": "system", "content": "a"}, {"role": "system", "content": "b"}, {"role": "user", "content": "hi"}, *step, *step])) == "hello"
 
 
-def test_what_goes_elsewhere_stays_as_it_was():
-    """One system message, none, or a picture among them; and hosted models, whose cache lives on these being apart."""
+def test_what_is_one_already_or_has_a_picture_stays_as_it_was():
     talk = [{"role": "user", "content": "hi"}]
-    for messages in (talk, [{"role": "system", "content": "a"}, *talk]):
+    for messages in (talk, [{"role": "system", "content": "a"}, *talk], [{"role": "system", "content": "a"}, {"role": "system", "content": [{"type": "text", "text": "c"}]}, *talk]):
         assert gateway._one_system(messages) is messages
-    parts = [{"role": "system", "content": "a"}, {"role": "system", "content": "b"}, {"role": "system", "content": [{"type": "text", "text": "c"}]}, *talk]
-    assert gateway._one_system(parts) == [{"role": "system", "content": "a\n\nb"}, *parts[2:]]
-    assert not gateway.OpenAICompatProvider("https://api.example.com/v1", "k", "m").is_local

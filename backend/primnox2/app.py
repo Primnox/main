@@ -55,6 +55,7 @@ from .account import escrow as account_escrow
 from .account import routes as account_routes
 from .study import routes as study_routes
 from .artifacts import routes as artifact_routes
+from .todos import routes as todo_routes
 from .artifacts import service as artifacts
 from .tools import registry as tool_registry
 from .tools import runtime as tools          # noqa: F401 — registers builtin tools
@@ -145,6 +146,7 @@ app.add_middleware(
 app.include_router(account_routes.router)
 app.include_router(study_routes.router)
 app.include_router(artifact_routes.router)
+app.include_router(todo_routes.router)
 from .remote import routes as remote_routes  # noqa: E402
 app.include_router(remote_routes.router)
 from .account import admin_proxy  # noqa: E402
@@ -338,6 +340,12 @@ async def _startup() -> None:
         _code_schedules.ensure_running()
     except Exception as exc:
         print(f"[boot] schedules not started: {exc}")
+    # And what the calendar has Primnox do by itself (agenda/doing.py), the same way.
+    try:
+        from .agenda import doing as _agenda_doing
+        _agenda_doing.ensure_running()
+    except Exception as exc:
+        print(f"[boot] scheduled tasks not started: {exc}")
 
     print(f"[boot] Primnox V2 ({CRS_VERSION}) on 127.0.0.1:{os.getenv('PRIMNOX2_PORT') or 4109} · db={APPDATA / 'primnox.db'}")
 
@@ -368,6 +376,11 @@ async def _shutdown() -> None:
     except Exception:
         pass
     try:
+        from .agenda import doing as _agenda_doing
+        _agenda_doing.stop()
+    except Exception:
+        pass
+    try:
         from .remote import connector as remote_connector
         remote_connector.shutdown()
     except Exception:
@@ -379,6 +392,8 @@ async def _shutdown() -> None:
     # found already running is never touched.
     from .models import ollama_server
     ollama_server.shutdown()
+    from .coding import site
+    site.shutdown()
     # The backup reads primnox.db through its own connection, which the
     # scheduler's join() knows nothing about; the vault lock below deletes
     # that file. Wait out a snapshot in progress and let no new one start.
@@ -798,10 +813,14 @@ async def allow_more_spend() -> dict:
 
 @app.get("/search")
 def search(q: str = "") -> dict:
-    """Chats, documents and files by what they SAY, not only by their titles."""
+    """Chats, documents, files, the calendar and the to-do list by what they SAY, not only by their titles."""
+    from .agenda import service as agenda
+    from .todos import service as todos
     return {"conversations": turns.search_conversations(q),
             "documents": workspaces.search(q),
-            "files": assets.find(q)}
+            "files": assets.find(q),
+            "events": agenda.find(q),
+            "todos": todos.search(q)}
 
 
 @app.post("/conversations")
@@ -862,6 +881,10 @@ def _code_session_ended(conversation_id: str, why: str) -> None:
     from .coding import goals, hooks, sessions as code_sessions
     try:
         goals.clear(conversation_id)
+        # Archived is put away, not gone: what was left to do on it is still there when it comes back.
+        if why == "deleted":
+            from .coding import todo
+            todo.clear(conversation_id)
         hooks.tell("SessionEnd", code_sessions.folder_for(conversation_id), conversation_id, {"reason": why})
     except Exception:
         logging.getLogger(__name__).warning("could not run the end hooks of %s", conversation_id, exc_info=True)
@@ -1477,8 +1500,9 @@ async def download_asset(asset_id: str, inline: bool = False, latest: bool = Fal
 
 # ── Workspaces ───────────────────────────────────────────────────────────────
 @app.get("/workspaces")
-async def list_workspaces() -> dict:
-    return {"workspaces": workspaces.list_workspaces()}
+async def list_workspaces(limit: int = 100, starts: bool = False) -> dict:
+    """The newest documents. `starts` gives each with how it begins, for the wall in Notes."""
+    return {"workspaces": await run_in_threadpool(workspaces.list_workspaces, max(1, min(limit, 1000)), starts=starts)}
 
 
 @app.get("/workspaces/{workspace_id}")
@@ -2289,8 +2313,10 @@ def vault_disable() -> dict:
 def list_memories(category: str | None = None, q: str | None = None) -> dict:
     # The tab is a view of history, so its search keeps retired memories that
     # `recall_memory` (a question about now) leaves out.
+    from .memory import folders
     rows = memory.search(q, include_superseded=True) if q else memory.live(category)
-    return {"memories": rows, "stats": memory.stats(),
+    about = folders.about(r["id"] for r in rows)
+    return {"memories": [{**r, "about": about.get(r["id"], [])} for r in rows], "stats": memory.stats(),
             "categories": list(memory.CATEGORIES)}
 
 

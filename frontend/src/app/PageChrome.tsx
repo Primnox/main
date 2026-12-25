@@ -11,6 +11,7 @@ import { Body1, Caption1, Subtitle1, Title2, makeStyles, mergeClasses, tokens } 
  *
  * Built from Fluent tokens only; nothing here sets a colour of its own. */
 import { INK } from './desk/colours';
+import { TileSkin } from './liquid/Skin';
 import { Scene, sceneColour, type SceneName } from './desk/Scene';
 
 const useStyles = makeStyles({
@@ -36,7 +37,8 @@ const useStyles = makeStyles({
     alignItems: 'center',
     gap: tokens.spacingHorizontalS,
     flexWrap: 'wrap',
-    '@media (max-width: 600px)': { width: '100%', flexWrap: 'nowrap', '& .fui-SearchBox': { flex: 1, minWidth: 0 } },
+    // The box has the row to itself where the others leave it less than this: beside two of them it was nothing at all.
+    '@media (max-width: 600px)': { width: '100%', '& .fui-SearchBox': { flex: '1 1 200px', minWidth: 0 } },
   },
   description: {
     display: 'block',
@@ -135,6 +137,7 @@ export function EmptyState({
   if (scene) {
     return (
       <div className="pnx-empty" data-compact={compact || undefined} style={{ backgroundColor: sceneColour(scene), color: INK, '--pnx-thing': sceneColour(scene) } as CSSProperties} role="status">
+        <TileSkin colour={sceneColour(scene)} seed={3} />
         <div className="pnx-empty-words">
           <p className="pnx-empty-title">{title}</p>
           {children && <p className="pnx-empty-body">{children}</p>}

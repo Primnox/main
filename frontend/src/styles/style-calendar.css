@@ -1,0 +1,87 @@
+/* Poured and Liquid (calendar). Selectors start at html[data-pnx-style] or a class only this screen has; flat is left as it is. */
+
+/* A new event as it was understood (app/calendar/EventSaid.tsx): the slab is its colour, and its own square was round it. */
+.pnx-event-seen[data-way] { background: none !important; }
+
+/* The week as a wave (app/calendar/WeekWave.tsx). Poured: ink on a card of the colour events have, pills in that colour.
+   Liquid: the drop's own liquid on the app's ground, the same pills in it. The canvas is behind; what is here is over it. */
+.pnx-week { --k: var(--pnx-text, 1); --say: var(--pnx-ink); --name: #E0A85C; --name-today: #fff; position: relative; isolation: isolate; container: pnx-week / inline-size; display: flex; flex-direction: column; border-radius: 24px; color: var(--say); }
+.pnx-week[data-way='liquid'] { --say: var(--colorNeutralForeground1); --name: var(--pnx-ink); --name-today: var(--pnx-ink); }
+.pnx-week-wave { z-index: -1; }
+
+.pnx-week-say { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px 32px; padding: 24px 28px 0; }
+.pnx-week-over { font-size: calc(18px * var(--k)); line-height: 1.2; font-weight: 600; letter-spacing: -0.02em; }
+.pnx-week-say h2 { margin: 0; font-size: calc(clamp(30px, 5.4cqi, 54px) * var(--k)); line-height: 1; font-weight: 700; letter-spacing: -0.05em; text-wrap: balance; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; padding-bottom: 0.14em; }
+/* Letters that carry marks over them, or join. */
+.pnx-week-say h2[data-script='other'] { letter-spacing: 0; line-height: 1.25; }
+.pnx-week-say p { margin: 0; font-size: calc(17px * var(--k)); line-height: 1.35; font-weight: 500; text-wrap: balance; }
+.pnx-week[data-words] .pnx-week-say { grid-template-columns: minmax(0, 1fr) minmax(0, 260px); }
+.pnx-week[data-words] .pnx-week-say > :is(h2, .pnx-week-over) { grid-column: 1; }
+.pnx-week[data-words] .pnx-week-say p { grid-column: 2; grid-row: 1 / span 2; text-align: end; padding-top: 6px; }
+.pnx-week[data-words] .pnx-week-say p:only-of-type { align-self: start; }
+
+/* Room above the fullest day for the drop. */
+.pnx-week-days { list-style: none; margin: 0; padding: 78px 8px 14px; flex: 1; display: flex; align-items: stretch; min-height: 190px; box-sizing: border-box; }
+.pnx-week[data-words] .pnx-week-days { padding: 88px 14px 18px; min-height: 280px; }
+.pnx-week-day { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column-reverse; justify-content: flex-start; cursor: pointer; }
+.pnx-week[data-words] .pnx-week-day { gap: 12px; padding: 0 4px; }
+/* Today has the most to say, and the room to say it. */
+.pnx-week[data-words] .pnx-week-day[data-today] { flex-grow: 1.45; }
+
+.pnx-week-name { text-align: center; flex: none; align-self: center; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; min-width: 56px; padding: 6px 10px 7px; border: 0; border-radius: 16px; background: none; font: inherit; color: var(--name); cursor: pointer; }
+.pnx-week-name b { font-size: calc(18px * var(--k)); line-height: 1.15; font-weight: 700; letter-spacing: -0.03em; }
+.pnx-week-date { font-size: calc(16px * var(--k)); line-height: 1.25; font-weight: 600; font-variant-numeric: tabular-nums; }
+.pnx-week-day[data-today] .pnx-week-name { color: var(--name-today); }
+.pnx-week-day[data-today] .pnx-week-name b { font-size: calc(22px * var(--k)); }
+.pnx-week-name:hover { background: color-mix(in srgb, var(--name) 16%, transparent); }
+.pnx-week-day[data-selected] .pnx-week-name { background: color-mix(in srgb, var(--name) 22%, transparent); box-shadow: inset 0 0 0 2px var(--name); }
+.pnx-week :is(.pnx-week-name, .pnx-week-pill):focus-visible { outline: 3px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 2px var(--pnx-ink); }
+
+/* On a narrow screen the day is all one button, and how many things there are stands in the water. */
+.pnx-week:not([data-words]) .pnx-week-name { align-self: stretch; flex: 1; min-width: 0; padding: 0 0 6px; }
+.pnx-week:not([data-words]) .pnx-week-name:hover { background: none; }
+.pnx-week:not([data-words]) .pnx-week-day[data-selected] .pnx-week-name { background: none; box-shadow: none; }
+.pnx-week:not([data-words]) .pnx-week-name b { font-size: calc(min(16px, 4.4cqi) * var(--k)); }
+.pnx-week:not([data-words]) .pnx-week-day[data-selected] .pnx-week-date { background: var(--name); color: var(--pnx-ink); }
+.pnx-week[data-way='liquid']:not([data-words]) .pnx-week-day[data-selected] .pnx-week-date { color: #fff; }
+.pnx-week:not([data-words]) .pnx-week-date { min-width: 30px; padding: 4px 2px; border-radius: 99px; box-sizing: border-box; }
+.pnx-week-count { flex: none; min-width: 32px; height: 32px; padding: 0 6px; box-sizing: border-box; display: grid; place-items: center; border-radius: 99px; background: #E0A85C; color: var(--pnx-ink); font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.pnx-week-pills { display: flex; flex-direction: column; align-items: stretch; gap: 6px; min-width: 0; animation: pnx-week-in 520ms 160ms var(--pnx-ease-out) backwards; }
+@keyframes pnx-week-in { from { opacity: 0; translate: 0 14px; } }
+.pnx-week-pill { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 0 7px; min-width: 0; min-height: 34px; padding: 6px 10px 7px; box-sizing: border-box; border: 0; border-radius: 16px; background: #E0A85C; color: var(--pnx-ink); font: inherit; font-size: calc(15px * var(--k)); line-height: 1.25; text-align: center; cursor: pointer; }
+.pnx-week-pill:hover { background: #EBBB78; }
+.pnx-week-pill[data-kind='ask'] { background: #3FB8AE; }
+.pnx-week-pill[data-kind='ask']:hover { background: #5CCBC1; }
+/* To do by then: a ring to tick, and not a block of the day. */
+.pnx-week-pill[data-kind='todo'] { background: none; color: var(--name); box-shadow: inset 0 0 0 2px var(--name); }
+.pnx-week-pill[data-kind='todo']:hover { background: color-mix(in srgb, var(--name) 18%, transparent); }
+.pnx-week-pill[data-kind='todo'] .pnx-week-title::before { content: ''; display: inline-block; width: 9px; height: 9px; margin-right: 7px; border-radius: 50%; border: 2px solid currentColor; vertical-align: 0; }
+.pnx-week-pill[data-kind='other'] { background: #8E95E1; }
+.pnx-week-pill[data-kind='other']:hover { background: #A5AAEA; }
+.pnx-week-title { min-width: 0; max-width: 100%; font-weight: 700; letter-spacing: -0.015em; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.pnx-week-time { font-size: calc(14px * var(--k)); font-weight: 500; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.pnx-week-day[data-today] .pnx-week-pill { font-size: calc(17px * var(--k)); min-height: 38px; }
+.pnx-week-day[data-today] .pnx-week-time { font-size: calc(15px * var(--k)); }
+/* Over, or there every day of the week: said more quietly. */
+.pnx-week-pill[data-quiet] { background: #493a2b; color: #f3e3cb; }
+.pnx-week-pill[data-quiet]:hover { background: #5b4833; }
+.pnx-week-pill[data-quiet][data-kind='ask'] { background: #1c3d3d; color: #cfeeea; }
+.pnx-week-pill[data-quiet][data-kind='other'] { background: #2e3049; color: #dfe1f8; }
+.pnx-week-pill.pnx-week-more { background: none; color: var(--name); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--name) 60%, transparent); font-weight: 700; }
+.pnx-week-pill.pnx-week-more:hover { background: color-mix(in srgb, var(--name) 18%, transparent); }
+
+/* In liquid: a bead of light along each, and what is another calendar's isn't the colour of the water. */
+.pnx-week[data-way='liquid'] .pnx-week-pill:not(.pnx-week-more, [data-kind='todo']), .pnx-week[data-way='liquid'] .pnx-week-count { box-shadow: inset 0 1.5px 1px rgb(255 255 255 / 0.42), inset 0 -2px 3px rgb(0 0 0 / 0.24); }
+.pnx-week[data-way='liquid'] .pnx-week-pill[data-kind='other']:not([data-quiet]) { background: #E4E2DC; }
+.pnx-week[data-way='liquid'] .pnx-week-pill[data-quiet] { background: #a7ace8; color: var(--pnx-ink); }
+
+html[data-pnx-motion='reduced'] .pnx-week-pills { animation: none; }
+@media (prefers-reduced-motion: reduce) { .pnx-week-pills { animation: none; } }
+/* Colours of the person's own choosing: no picture, and an edge for everything it gave one. */
+@media (forced-colors: active) {
+  .pnx-week { border: 2px solid CanvasText; }
+  .pnx-week-wave { display: none; }
+  .pnx-week-pill, .pnx-week-count { border: 1px solid CanvasText; }
+  .pnx-week-day[data-selected] .pnx-week-name { outline: 2px solid Highlight; }
+}

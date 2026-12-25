@@ -43,6 +43,7 @@ from websockets.sync.client import connect as ws_connect
 
 from . import local_key
 from .coding import safe_git
+from .context.cards import Live, in_words
 
 try:                                    # Windows: single-key prompts and paste detection.
     import msvcrt
@@ -558,6 +559,7 @@ class Follower:
         self.prompted: set[str] = set()
         self.stderr_tail: dict[str, list[str]] = {}
         self.held_ws = ""
+        self.cards = Live()
         self.cancel_sent = False
         self.last_event = time.monotonic()
 
@@ -788,7 +790,9 @@ class Follower:
         is held until real text follows it, dropped at the start of the reply
         or after a status line, and capped at one blank line elsewhere.
         """
-        held = self.held_ws + text
+        held = self.held_ws + self.cards.feed(text)
+        if self.cards.making:
+            self.activity = "making a card"
         if not held.strip():
             self.held_ws = held
             return
@@ -810,27 +814,34 @@ class Follower:
     def _completed(self, p: dict) -> None:
         self._close_thinking()
         final = ((p.get("assistant_message") or {}).get("text")) or ""
+        if self.streamed and final.startswith(self.streamed):
+            self._show_text(final[len(self.streamed):])     # with what is held back: a blank line, half a card
+            self.streamed = final
+        self._show_held()
         if final and not self.streamed:
             if not self.t.oneshot:
                 self.t.line("")
-            self.t.text(final)
+            self.t.text(in_words(final))
         elif final and final != self.streamed:
-            if final.startswith(self.streamed):
-                self.t.text(final[len(self.streamed):])
-            elif final.strip() not in self.streamed:
+            if final.strip() not in self.streamed:
                 # The runtime's final text is the record (crs.ts trusts it over
                 # the stream). When the stream never contained it, show it.
                 self.t.newline()
                 self.t.line("")
-                self.t.text(final)
+                self.t.text(in_words(final))
         self.t.end_text()
         self.t.newline()
         self.r.text = final or self.streamed
         self.r.usage = p.get("usage") or {}
         self.r.status = "completed"
 
+    def _show_held(self) -> None:
+        if rest := self.cards.end():
+            self._show_text(rest)
+
     def _failed(self, p: dict) -> None:
         self._close_thinking()
+        self._show_held()
         self.t.newline()
         self.r.error = {"code": p.get("code"), "message": p.get("message"),
                         "retryable": bool(p.get("retryable"))}
@@ -841,6 +852,7 @@ class Follower:
 
     def _cancelled(self, p: dict) -> None:
         self._close_thinking()
+        self._show_held()
         self.t.newline()
         self.r.text = p.get("partial_text") or self.streamed
         self.t.line("[yellow]cancelled[/]")
@@ -1242,7 +1254,7 @@ class Cli:
             self.term.line(f"[bold #4c8dff]›[/] [bold]{escape(user)}[/]")
             if reply:
                 self.term.line("")
-                self.term.text(reply.rstrip() + "\n")
+                self.term.text(in_words(reply).rstrip() + "\n")
             if row.get("status") == "failed" and row.get("error"):
                 self.term.line(f"[red]✗ {escape(str(row['error'].get('message') or 'failed'))}[/]")
             elif row.get("status") not in FINAL:
@@ -1643,7 +1655,7 @@ def export_conversation(backend: Backend, cid: str, title: str, fmt: str,
         reply = ((r.get("assistant_message") or {}).get("text")) or ""
         out += ["## You", "", user, ""]
         if reply:
-            out += ["## Primnox", "", reply, ""]
+            out += ["## Primnox", "", in_words(reply), ""]
         if r.get("status") == "failed" and r.get("error"):
             out += [f"> failed: {r['error'].get('message')}", ""]
         for a in r.get("assets") or []:

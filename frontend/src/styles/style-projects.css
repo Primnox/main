@@ -1,0 +1,122 @@
+/* Poured and Liquid (projects). Selectors start at html[data-pnx-style] or a class only this screen has; flat is left as it is. */
+
+/* ── The wall (app/projects/ProjectWall.tsx) ─────────────────────────────
+   Twelve across, and where each lies is worked out there (plan). Words, then the drawing under them in what room is
+   left: in the same column, so however long a name is it never runs over its drawing. */
+.pnx-wall-room { container: pnx-wall / inline-size; }
+.pnx-wall { --tall: clamp(196px, 27vh, 292px); list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(12, minmax(0, 1fr)); }
+.pnx-wall[data-n='6'] { --tall: clamp(176px, 21vh, 240px); }
+.pnx-wall-slot { position: relative; container: pnx-project / inline-size; display: flex; min-width: 0; min-height: 188px; grid-column: span var(--span); grid-row: span var(--rows); animation: pnx-tile-in 620ms var(--pnx-ease-spring) backwards; }
+.pnx-wall-slot[data-top] { min-height: calc(var(--tall) * var(--rows) + 12px * (var(--rows) - 1)); }
+/* Come back to, it is there already (as on Home: lib/morph.ts, foldInto). */
+.pnx-wall-room[data-back] .pnx-wall-slot { animation: none; }
+.pnx-wall-room[data-back] .pnx-draw { animation: none; stroke-dashoffset: 0; }
+
+.pnx-wall-tile.pnx-wall-tile { --most: 28px; --least: calc(18px * var(--pnx-text, 1)); --in: 48px; gap: 6px; padding: 22px 24px 18px; min-height: 0; }
+/* Its longest word fits (project.ts, widest); a name with many is set smaller. */
+.pnx-wall-name { position: relative; z-index: 1; align-self: flex-start; max-width: 100%; box-sizing: border-box; padding: 0 26px 0.08em 0; font-weight: 700; font-size: clamp(var(--least), (100cqi - var(--in) - 26px) / var(--ems), max(var(--least), var(--most))); line-height: 1.08; letter-spacing: -0.04em; text-align: start; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; overflow: hidden; flex: none; }
+.pnx-wall-tile[data-name='some'] { --most: 25px; }
+.pnx-wall-tile[data-name='long'] { --most: 21px; }
+.pnx-wall-tile[data-name='huge'] { --most: 19px; }
+.pnx-wall-line { position: relative; z-index: 1; font-size: calc(15px * var(--pnx-text, 1)); line-height: 1.35; font-weight: 600; flex: none; }
+.pnx-wall-slot[data-first] .pnx-wall-tile { --most: 62px; --least: calc(26px * var(--pnx-text, 1)); --in: 64px; padding: 30px 32px 26px; gap: 10px; }
+.pnx-wall-slot[data-first] .pnx-wall-tile[data-name='some'] { --most: 50px; }
+.pnx-wall-slot[data-first] .pnx-wall-tile[data-name='long'] { --most: 38px; }
+.pnx-wall-slot[data-first] .pnx-wall-tile[data-name='huge'] { --most: 30px; }
+.pnx-wall-slot[data-first] .pnx-wall-name { line-height: 1.02; letter-spacing: -0.05em; -webkit-line-clamp: 7; }
+.pnx-wall-slot[data-first] .pnx-wall-line { font-size: calc(17px * var(--pnx-text, 1)); }
+
+/* What a chat dragged from the sidebar would go into. */
+.pnx-wall-slot[data-over] .pnx-wall-tile, .pnx-project-head[data-over] { outline: 3px solid var(--colorNeutralForeground1); outline-offset: 3px; }
+.pnx-wall-slot[data-over] .pnx-wall-tile { transform: scale(1.02); }
+
+/* ── What a tile and an open project share ──────────────────────────────── */
+.pnx-project-art { position: relative; flex: 1 1 84px; min-height: 84px; margin-top: 2px; }
+.pnx-project-art svg { position: absolute; right: 0; bottom: 0; height: 100%; max-height: 300px; max-width: 100%; aspect-ratio: 4 / 3; }
+.pnx-project-art[data-drawn='pattern'] svg { height: 100%; max-height: none; aspect-ratio: 500 / 420; -webkit-mask-image: linear-gradient(90deg, transparent, #000 34%); mask-image: linear-gradient(90deg, transparent, #000 34%); }
+.pnx-project-marks { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 6px; padding-top: 4px; flex: none; }
+.pnx-project-marks > span { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px 3px 8px; border-radius: 99px; background: rgb(12 12 20 / 0.12); font-size: calc(14px * var(--pnx-text, 1)); line-height: 1.3; font-weight: 600; white-space: nowrap; }
+.pnx-project-marks > span[data-off] { background: var(--pnx-ink); color: #fff; }
+.pnx-project-menu { position: absolute; z-index: 2; top: 12px; right: 12px; }
+.fui-FluentProvider .pnx-project-menu .fui-Button { min-width: 40px; width: 40px; height: 40px; padding: 0; border-radius: 50%; color: var(--pnx-ink); background: transparent; }
+.fui-FluentProvider .pnx-project-menu .fui-Button :is(.fui-Button__icon, svg) { color: inherit; }
+.fui-FluentProvider .pnx-project-menu .fui-Button:is(:hover, [aria-expanded='true']) { background: var(--pnx-ink); color: #fff; }
+
+/* ── The rest of them ───────────────────────────────────────────────────── */
+.pnx-wall-more { margin: 26px 4px 10px; font-size: 16px; line-height: 1.3; font-weight: 600; color: var(--colorNeutralForeground2); }
+.pnx-wall-rest, .pnx-project-chats { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.pnx-wall-rest { gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); }
+:is(.pnx-wall-rest, .pnx-project-chats) > li { position: relative; display: flex; min-width: 0; }
+:is(.pnx-wall-rest, .pnx-project-chats) > li > button { flex: 1; min-width: 0; display: flex; align-items: center; gap: 14px; min-height: 48px; padding: 12px 18px; border: 0; border-radius: 16px; background: var(--pnx-desk); color: var(--colorNeutralForeground1); font: inherit; text-align: left; cursor: pointer; transition: background-color 160ms ease-out; }
+:is(.pnx-wall-rest, .pnx-project-chats) > li > button:hover { background: var(--pnx-desk-up); }
+:is(.pnx-wall-rest, .pnx-project-chats) > li > button:focus-visible { outline: 3px solid var(--colorNeutralForeground1); outline-offset: 2px; }
+.pnx-wall-rest > li[data-over] > button { outline: 3px solid var(--colorNeutralForeground1); background: var(--pnx-desk-up); }
+.pnx-wall-rest > li > button { padding: 16px 56px 16px 18px; border-radius: 24px; }
+.pnx-wall-rest > li > button > span { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.pnx-wall-rest .pnx-project-menu { top: 50%; right: 8px; translate: 0 -50%; }
+.fui-FluentProvider .pnx-wall-rest .pnx-project-menu .fui-Button:not(:hover, [aria-expanded='true']) { color: var(--colorNeutralForeground2); }
+:is(.pnx-wall-rest, .pnx-project-chats) :is(b, small) { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; text-align: start; }
+:is(.pnx-wall-rest, .pnx-project-chats) b { font-weight: 600; font-size: calc(16px * var(--pnx-text, 1)); line-height: 1.3; letter-spacing: -0.015em; }
+:is(.pnx-wall-rest, .pnx-project-chats) small { font-size: calc(14px * var(--pnx-text, 1)); line-height: 1.35; color: var(--colorNeutralForeground3); }
+.pnx-project-chats b { flex: 1; }
+.pnx-project-chats small { flex: none; }
+.fui-FluentProvider .pnx-wall-all.fui-Button { margin-top: 14px; min-height: 44px; border: 0; border-radius: 99px; background: var(--pnx-desk); }
+.fui-FluentProvider .pnx-wall-all.fui-Button:hover { background: var(--pnx-desk-up); }
+
+/* ── One of them, open (app/projects/ProjectPage.tsx) ───────────────────── */
+.pnx-project-page { container: pnx-wall / inline-size; display: flex; flex-direction: column; align-items: flex-start; }
+.pnx-project-page > :is(.pnx-project-head, .pnx-project-chats, .pnx-project-none) { width: 100%; box-sizing: border-box; }
+.fui-FluentProvider .pnx-project-back.fui-Button { min-height: 40px; margin: 0 0 12px -8px; padding: 0 14px 0 8px; border-radius: 99px; font-size: 16px; }
+.pnx-project-head { position: relative; isolation: isolate; display: flex; gap: 20px; min-height: 260px; padding: 30px 34px; border-radius: 24px; }
+.pnx-project-head[data-way] { background: none !important; }
+.pnx-project-words { position: relative; z-index: 1; flex: 1 1 60%; min-width: 0; container: pnx-project / inline-size; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.pnx-project-head h1 { --most: 60px; margin: 0; max-width: 100%; font-weight: 700; font-size: clamp(26px, 96cqi / var(--ems), var(--most)); line-height: 1.02; letter-spacing: -0.05em; overflow-wrap: anywhere; text-wrap: balance; outline: none; }
+.pnx-project-head[data-name='some'] h1 { --most: 48px; }
+.pnx-project-head[data-name='long'] h1 { --most: 36px; line-height: 1.08; letter-spacing: -0.04em; }
+.pnx-project-head[data-name='huge'] h1 { --most: 28px; line-height: 1.14; letter-spacing: -0.035em; }
+.pnx-project-words p { margin: 0; font-size: calc(17px * var(--pnx-text, 1)); line-height: 1.35; font-weight: 600; }
+.pnx-project-head .pnx-project-art { flex: 0 1 34%; min-height: 0; margin: 34px 0 0; }
+.fui-FluentProvider .pnx-project-new.fui-Button { margin-top: auto; min-height: 44px; padding: 0 20px; border: 0; border-radius: 99px; background: var(--pnx-ink); color: #fff; font-size: 16px; }
+.fui-FluentProvider .pnx-project-new.fui-Button:hover { background: #2a2a38; color: #fff; }
+.fui-FluentProvider .pnx-project-new.fui-Button .fui-Button__icon { color: inherit; }
+.pnx-project-chats { margin-top: 16px; }
+.pnx-project-none { margin-top: 16px; padding: 22px 26px; border-radius: 24px; background: var(--pnx-desk); }
+.pnx-project-none h2 { margin: 0 0 6px; font-size: 20px; line-height: 1.25; font-weight: 700; letter-spacing: -0.03em; }
+.pnx-project-none p { margin: 0; max-width: 60ch; font-size: calc(16px * var(--pnx-text, 1)); line-height: 1.5; color: var(--colorNeutralForeground2); }
+
+/* ── Less room ──────────────────────────────────────────────────────────── */
+@container pnx-wall (max-width: 860px) {
+  .pnx-wall { grid-template-columns: 1fr 1fr; }
+  .pnx-wall-slot, .pnx-wall-slot[data-top] { grid-column: auto; grid-row: auto; min-height: 196px; }
+  .pnx-wall-slot[data-first] { grid-column: 1 / -1; min-height: 280px; }
+  /* The first has a row of its own, so one of an even number is left by itself. */
+  .pnx-wall-slot:last-child:nth-child(even) { grid-column: 1 / -1; }
+}
+@container pnx-wall (max-width: 520px) {
+  .pnx-wall-tile.pnx-wall-tile { --in: 36px; padding: 18px 18px 14px; }
+  .pnx-wall-slot[data-first] .pnx-wall-tile { --in: 48px; --most: 46px; padding: 24px 24px 20px; }
+  .pnx-wall-slot[data-first] .pnx-wall-tile[data-name='some'] { --most: 38px; }
+  .pnx-wall-slot[data-first] .pnx-wall-tile[data-name='long'] { --most: 30px; }
+  .pnx-wall-slot[data-first] .pnx-wall-tile[data-name='huge'] { --most: 26px; }
+  .pnx-project-menu { top: 8px; right: 8px; }
+  .pnx-project-head { flex-direction: column; gap: 6px; min-height: 340px; padding: 24px 24px 20px; }
+  .pnx-project-words { flex: none; width: 100%; }
+  .pnx-project-head h1 { --most: 44px; padding-right: 26px; }
+  .pnx-project-head .pnx-project-art { flex: 1 1 130px; min-height: 130px; margin: 6px 0 0; }
+  .fui-FluentProvider .pnx-project-new.fui-Button { margin-top: 8px; }
+  .pnx-project-chats > li > button { gap: 12px; padding: 12px 14px; }
+}
+/* 320 px across: two to a row left room for eight letters. */
+@container pnx-wall (max-width: 320px) {
+  .pnx-wall { grid-template-columns: 1fr; }
+  .pnx-wall-slot:not([data-first]) { min-height: 176px; }
+}
+
+/* ── Where the tiles will be ────────────────────────────────────────────── */
+.pnx-wall-coming { border-radius: 24px; background: var(--pnx-desk); animation: pnx-ghost 1.4s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) { .pnx-wall-slot, .pnx-wall-coming { animation: none; } }
+@media (forced-colors: active) {
+  .pnx-project-head, .pnx-project-none, .pnx-wall-coming, :is(.pnx-wall-rest, .pnx-project-chats) > li > button { border: 2px solid ButtonText; }
+  .pnx-project-marks > span { border: 1px solid ButtonText; }
+}

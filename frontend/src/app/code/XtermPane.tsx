@@ -19,8 +19,11 @@ const useStyles = makeStyles({
     height: '300px',
     display: 'flex',
     flexDirection: 'column',
-    borderTop: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
-    backgroundColor: tokens.colorNeutralBackground1,
+    // A card like the panels: it ran edge to edge between the words and the box, square.
+    margin: '0 16px 4px',
+    borderRadius: '16px',
+    overflow: 'hidden',
+    backgroundColor: 'var(--pnx-desk)',
   },
   head: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalS, minHeight: '36px', padding: `0 ${tokens.spacingHorizontalS} 0 ${tokens.spacingHorizontalL}` },
   where: { flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: tokens.colorNeutralForeground3 },
@@ -57,7 +60,7 @@ function themeFrom(el: HTMLElement) {
   const css = getComputedStyle(el);
   const v = (name: string, fallback: string) => css.getPropertyValue(name).trim() || fallback;
   return {
-    background: v('--colorNeutralBackground1', '#141414'),
+    background: v('--pnx-desk', v('--colorNeutralBackground1', '#141414')), // the card's own
     foreground: v('--colorNeutralForeground1', '#e6e6e6'),
     cursor: v('--colorBrandForeground1', '#a6a6ff'),
     selectionBackground: v('--colorBrandBackground2', '#33335a'),

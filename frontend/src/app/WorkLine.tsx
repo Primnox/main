@@ -91,8 +91,9 @@ function Fold({ open, children }: { open: boolean; children: ReactNode }) {
 }
 
 /** Three steps or more, once done, are one line that opens: what was done, not a wall of it. */
-export function StepsDone({ said, children }: { said: string; children: ReactNode }) {
-  const [open, setOpen] = useState(false);
+export function StepsDone({ said, startOpen = false, children }: { said: string; startOpen?: boolean; children: ReactNode }) {
+  const [open, setOpen] = useState(startOpen);
+  useEffect(() => setOpen(startOpen), [startOpen]);
   return (
     <div className="pnx-work">
       <button type="button" className="pnx-work-line" aria-expanded={open} onClick={() => setOpen((o) => !o)}>

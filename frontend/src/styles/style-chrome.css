@@ -1,0 +1,56 @@
+/* Poured and Liquid (chrome). Selectors start at html[data-pnx-style] or a class only this screen has; flat is left as it is. */
+
+/* ── Search (GlobalSearch.tsx) ──────────────────────────────────────────────
+   Each result sits by a bead of its own colour, and the chosen row is one blob that is pulled from row to row
+   (LiquidSelection): flat and uneven in Poured, a bead with light on it in Liquid. Not in a person's own system
+   colours, where a picture behind the words would stay and its colour would not. */
+html[data-pnx-style] .pnx-find { --pnx-blob: var(--pnx-main, #8e95e1); --pnx-blob-edge: transparent; }
+/* On white the colour itself is under 3:1, so there its edge is what marks the row. */
+html[data-pnx-style][data-pnx-mode='light'] .pnx-find { --pnx-blob: var(--pnx-mark, #8e95e1); --pnx-blob-edge: color-mix(in srgb, var(--pnx-mark, #8e95e1) 60%, #0c0c14); }
+html[data-pnx-style] .pnx-find-results { position: relative; }
+html[data-pnx-style] .pnx-find-results .pnx-find-label { position: relative; z-index: 1; font-size: 14px; }
+html[data-pnx-style] .pnx-find-row { position: relative; z-index: 1; min-height: 44px; font-size: 16px; }
+html[data-pnx-style] .pnx-find-row .fui-Text { font-size: 16px; line-height: 22px; }
+html[data-pnx-style] :is(.pnx-find-body > span:not(.fui-Text), .pnx-find-meta, .pnx-find-foot) { font-size: 14px; line-height: 20px; }
+@media (max-width: 560px) {
+  /* What kind of file, and when, took the room its name needs. */
+  html[data-pnx-style] .pnx-find-row { flex-wrap: wrap; row-gap: 0; }
+  html[data-pnx-style] .pnx-find-body { flex: 1 1 calc(100% - 80px); }
+  html[data-pnx-style] .pnx-find-meta { flex: 1 1 100%; padding-inline-start: 40px; }
+  html[data-pnx-style] .pnx-find-row::after { display: none; }
+}
+
+@media (forced-colors: none) {
+  html[data-pnx-style] .pnx-find-bead { width: 28px; height: 28px; border-radius: 50%; background: var(--pnx-desk-up); }
+  html[data-pnx-style] .pnx-find-bead[data-own] { background: var(--pnx-own); color: var(--pnx-ink); }
+  html[data-pnx-style='liquid'] .pnx-find-bead { box-shadow: inset 0 1.5px 1px rgb(255 255 255 / 0.4), inset 0 -3px 4px rgb(0 0 0 / 0.2); }
+  html[data-pnx-style='liquid'] .pnx-find-bead[data-own] { background: radial-gradient(circle at 32% 24%, rgb(255 255 255 / 0.9), rgb(255 255 255 / 0) 34%), var(--pnx-own); }
+
+  html[data-pnx-style] .pnx-find-row[aria-selected='true'] { background: none; }
+  html[data-pnx-style] .pnx-find-row[aria-selected='true'] :is(.fui-Text, .pnx-find-body > span, .pnx-find-meta, mark) { color: var(--pnx-ink); }
+  html[data-pnx-style] .pnx-find-row[aria-selected='true']::after { color: var(--pnx-ink); }
+  html[data-pnx-style] .pnx-find-row[aria-selected='true'] mark { background: rgb(12 12 20 / 0.16); }
+  html[data-pnx-style] .pnx-find .pnx-liquid { background: var(--pnx-blob); border-radius: 30px 90px 34px 110px / 20px 24px 18px 22px; box-shadow: inset 0 0 0 1.5px var(--pnx-blob-edge); }
+  html[data-pnx-style='liquid'] .pnx-find .pnx-liquid { border-radius: 16px; background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.85) 18%, transparent) 14px 4px / 38% 2px no-repeat, linear-gradient(180deg, color-mix(in srgb, var(--pnx-blob) 82%, #fff), var(--pnx-blob) 50%, color-mix(in srgb, var(--pnx-blob) 90%, #000)); box-shadow: inset 0 0 0 1.5px var(--pnx-blob-edge), inset 0 1.5px 1px rgb(255 255 255 / 0.5), inset 0 -3px 4px rgb(0 0 0 / 0.18); }
+  /* The window itself: a rim of light along its top. */
+  html[data-pnx-style='liquid'] .pnx-find.fui-DialogSurface { box-shadow: 0 24px 80px -12px rgb(0 0 0 / 0.6), inset 0 1.5px 1px rgb(255 255 255 / 0.2), inset 0 0 0 1px rgb(255 255 255 / 0.05); }
+}
+@media (forced-colors: active) {
+  html[data-pnx-style] .pnx-find .pnx-liquid { display: none; }
+  html[data-pnx-style] .pnx-find-row[aria-selected='true'] { outline: 2px solid Highlight; outline-offset: -2px; }
+}
+
+/* ── Library's row of tabs, and the button you came for ─────────────────────
+   One pill for the row, pulled across from tab to tab as a drop is (LiquidSelection). */
+html[data-pnx-style] .pnx-library-tabs { position: relative; }
+html[data-pnx-style] .pnx-library-tabs .fui-Tab { position: relative; z-index: 1; }
+@media (forced-colors: none) {
+  html[data-pnx-style] .fui-FluentProvider .pnx-library-tabs .fui-Tab[aria-selected='true'] { background: none !important; }
+  html[data-pnx-style] .pnx-library-tabs .pnx-liquid { border-radius: 99px; background: var(--colorNeutralForeground1); box-shadow: none; transition: left 0.42s var(--pnx-ease-spring), width 0.42s var(--pnx-ease-spring), opacity 0.2s; }
+  html[data-pnx-style] .pnx-library-tabs .pnx-liquid[data-phase='stretch'] { transition: left 0.18s ease-out, width 0.18s ease-out, opacity 0.2s; }
+  /* Light along the top and shade under it, as on a tile. Fluent's focus ring is an outline and stays. */
+  html[data-pnx-style='liquid'] :is(.pnx-library-tabs .pnx-liquid, .fui-FluentProvider .pnx-primary:not(:disabled, [aria-disabled='true'])) { box-shadow: inset 0 1.5px 1px rgb(255 255 255 / 0.7), inset 0 -5px 7px -5px rgb(12 12 20 / 0.34), 0 4px 12px -7px rgb(0 0 0 / 0.5); }
+  html[data-pnx-style='liquid'][data-pnx-mode='light'] :is(.pnx-library-tabs .pnx-liquid, .fui-FluentProvider .pnx-primary:not(:disabled, [aria-disabled='true'])) { box-shadow: inset 0 1.5px 1px rgb(255 255 255 / 0.5), inset 0 -7px 9px -5px rgb(255 255 255 / 0.16), 0 5px 14px -7px rgb(12 12 20 / 0.5); }
+}
+@media (forced-colors: active) { html[data-pnx-style] .pnx-library-tabs .pnx-liquid { display: none; } }
+html[data-pnx-motion='reduced'] .pnx-library-tabs .pnx-liquid { transition: none !important; }

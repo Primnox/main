@@ -24,7 +24,7 @@ import {
 import { PnxImage, slugForHeading } from '@primnox/ui';
 import { API } from '../lib/crs';
 import { CodeBlock } from './CodeBlock';
-import { isCardJson } from './cards';
+import { isCards, tidyCards } from './cards';
 import { ReplyCards } from './ReplyCards';
 import { ReplyTable, SortBody, SortHead } from './ReplyTable';
 import { SourceLink } from './webSources';
@@ -401,7 +401,7 @@ function Reply({ text, turnId, streaming = false }: { text: string; turnId?: str
         const language = /language-([\w#+-]+)/.exec(className ?? '')?.[1] ?? '';
         if (language === 'mermaid') return <DiagramBlock source={code} streaming={streamingRef.current} />;
         // Cards the model designed for this reply (cards.ts).
-        if (/^(cards?|primnox-cards?)$/i.test(language) || (language === 'json' && isCardJson(code))) return <ReplyCards source={code} streaming={streamingRef.current} />;
+        if (isCards(language, code)) return <ReplyCards source={code} streaming={streamingRef.current} />;
         return <CodeBlock language={language} code={code} />;
       },
       // react-markdown wraps fenced code in <pre><code>; CodeBlock already
@@ -420,7 +420,7 @@ function Reply({ text, turnId, streaming = false }: { text: string; turnId?: str
         rehypePlugins={streaming ? REHYPE_LIVE : REHYPE}
         components={components}
       >
-        {bracketMath(protectCurrency(streaming ? healStreaming(text) : text))}
+        {bracketMath(protectCurrency(streaming ? healStreaming(tidyCards(text, true)) : tidyCards(text)))}
       </ReactMarkdown>
     </div>
   );

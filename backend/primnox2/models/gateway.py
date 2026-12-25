@@ -1049,18 +1049,6 @@ def _takes_tools(base_url: str, model: str) -> bool:
 LONGEST_DESCRIPTION = 1000
 
 
-def _one_system(messages: list[dict]) -> list[dict]:
-    """What stands before the talk, as one system message.
-
-    LM Studio and llama.cpp put a request through the template the model came with, and Qwen's (3.5 and later) refuses a
-    second system message: "System message must be at the beginning." Primnox sends its instructions, what it knows of the
-    person, their files and the summary in one each, so with a single fact remembered every chat with such a model ended in
-    an error (2026-12-24). In the same order and with nothing changed in them, the part a server has read before stays the
-    same. Ollama has its own templates, and hosted ones take them as they are."""
-    n = next((i for i, m in enumerate(messages) if m.get("role") != "system" or not isinstance(m.get("content"), str)), len(messages))
-    return messages if n < 2 else [{**messages[0], "content": "\n\n".join(m["content"] for m in messages[:n])}, *messages[n:]]
-
-
 def _without_catalogue(messages: list[dict], offered: "list | None") -> list[dict]:
     """The messages with the prompt's own description of each offered tool taken out.
 
@@ -1167,13 +1155,14 @@ class OpenAICompatProvider:
         # instructions and the model stopped emitting tool calls. The native
         # route is the one that honours `num_ctx`. It takes a string per
         # message, so structured content keeps the route that understands it.
+        # Not where the fixed part is marked to be kept by itself: together, what is on somebody's list would be in it.
+        if not (suppliers.is_openrouter(self.base_url) and needs_cache_markers(model or self.model)):
+            messages = _one_system(messages)
         steps = messages
         messages = _with_images(_with_thinking(messages, self.base_url), _can_see(self.base_url, model or self.model), "openai")
         if self.is_ollama and all(isinstance(m.get("content"), str) for m in messages):
             yield from self._stream_ollama(messages, model, usage, on_thinking)
             return
-        if self.is_local:
-            steps, messages = _one_system(steps), _one_system(messages)
 
         on_openrouter = suppliers.is_openrouter(self.base_url)
         skip = suppliers.to_skip(model or self.model) if on_openrouter else []
@@ -1491,6 +1480,18 @@ def _with_marker(content):
                 parts[i]["cache_control"] = marker
                 return parts
     return None
+
+
+def _one_system(messages: list[dict]) -> list[dict]:
+    """The preamble as one message. It is built in parts (the rules, the person's instructions, what is on their list), and
+    a chat with more than the first was refused outright by Qwen 3.5's own template in llama.cpp, which LM Studio and vLLM
+    run too: "System message must be at the beginning", a 500 the person read as the provider having trouble
+    (2026-12-25). The fixed part stays first, so what a server kept of it is still the start of the next request."""
+    first = next((i for i, m in enumerate(messages) if m.get("role") != "system"), len(messages))
+    lead = messages[:first]
+    if first < 2 or not all(isinstance(m.get("content"), str) for m in lead):
+        return messages
+    return [{**lead[0], "content": "\n\n".join(m["content"] for m in lead if m["content"])}, *messages[first:]]
 
 
 def _mark_for_cache(messages: list[dict]) -> list[dict]:
@@ -2319,7 +2320,13 @@ def stream_completion(messages: list[dict], usage: dict | None = None,
                     f"{'daily ' if daily else ''}rate limit, so Primnox is holding off for about "
                     f"{human_wait(first.get('opens_in_s') or 0)}. It will try again by itself; "
                     "pick another model in Settings to keep going now.")
-            why = ((first.get("error") or "").strip().splitlines() or [""])[0][:160]
+            if any(k in said for k in ("payment required", "402", "insufficient", "out of credit", "quota", "billing", "top up")):
+                # As above: `Payment Required {"error":{"message":"Top up at least…` was shown, cut in the middle of a word.
+                raise ProviderBenched(
+                    f"The account behind {first['model']} is out of credit or has used up its allowance, so Primnox is "
+                    f"holding off for about {human_wait(first.get('opens_in_s') or 0)}. Top it up with the provider, or "
+                    "pick another model in Settings to keep going now.")
+            why = ((first.get("error") or "").strip().splitlines() or [""])[0].split("{")[0].strip()[:160]
             raise ProviderBenched(
                 f"{first['provider']} ({first['model']}) is paused for about "
                 f"{max(1, round(first.get('opens_in_s') or 0))}s after repeated failures"

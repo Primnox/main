@@ -20,7 +20,7 @@ Did the landlord reply about the deposit?
 What changed in our repo since Monday?
 ```
 
-The screen for each app says what to do there and what it will be able to read. Google asks for a client ID of your own, because Google reserves reading Gmail for reviewed apps. Tokens are kept in your computer's keychain.
+The screen for each app says what to do there and what it will be able to read. Google asks for a client ID of your own, because Google reserves reading Gmail for reviewed apps. For your calendar alone you don't need one: [paste its link](notes-and-calendar.html#your-google-outlook-or-apple-calendar). Tokens are kept in your computer's keychain.
 
 ## Searching the web
 

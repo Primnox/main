@@ -58,15 +58,36 @@ Primnox asks when it needs to: to run something, or because your request could m
 
 ## Cards
 
-When an answer is better seen than read (a time, an amount, next steps, a few choices), Primnox designs a card for it: what it says, its colour, its drawing and its buttons. Pressing a button sends those words as your next message.
+When an answer is better seen than read (a time, an amount, next steps, a few choices), Primnox designs a card for it: what it says, its colours, its font, its drawing, its buttons, and what it is shaped like. A booking can be a ticket, a bill a receipt, a list a note, a date a page off a calendar; there are posters, scores and postcards too. You pick the look in **Settings › Appearance › Cards**, and the model designs inside it:
 
-Copying the reply gives you the same thing in plain words. A model with a small context window (under 12,000 tokens) goes without cards.
+- **Calm** has soft colours, like the rest of Primnox. This is how it starts.
+- **Loud** has bright colours, big fonts and patterns such as sun rays and confetti.
+- **Surprise me** makes up colours, a font and a pattern for each card, so no two look alike.
+- **No cards** leaves just words.
+
+Cards already in your chats keep their colours. With any of the first three you can still ask for something else in a chat: "show that as a receipt", "make it dark green and gold", "louder".
+
+Pressing a button sends those words as your next message; if you were typing, they join what is in the box instead. In a Code session too a button only ever sends a message: it can't run a command.
+
+Copying the reply, saving the chat, a search and a Word document give you the same thing in plain words. A model with a small context window (under 12,000 tokens) goes without cards.
+
+## Pick a style
+
+**Settings › Appearance › Style** changes what the whole app is made of: Home, the head of a chat, cards, and what you see while Primnox thinks.
+
+- **Flat** has solid tiles and line drawings. This is how it starts.
+- **Poured** gives the work to the drop: it grows and reaches out to what it is using (your memory, past chats, the web), then pours the answer out.
+- **Liquid** is the same in glossy liquid with light in it. Point at a tile or tap a card and it ripples.
+
+In Poured and Liquid, Calendar opens on your week as a wave, higher on fuller days. Press a day or an event to open it, or choose Month. [Memory](memory.html) puts you in the middle, with a circle round you for each person, place and thing it knows about. To do hangs what is left on a thread: tick something and it runs down into a pool that rises with what you finished this week, and Undo brings it back up. Notes and Projects are walls of tiles, the newest largest; press one to open it. In Code, the task list of a running request is beads on a thread, and one that is done sends a drop on to the next. In Settings each colour is a drop: press one and the whole app takes its colour.
+
+It is the same app with the same words, and you can go back at any time. A computer without the graphics for it stays flat, and Reduce motion keeps everything still.
 
 ## Keep chats in order
 
 Rename, pin, archive or delete a chat from its **…** menu, or put it in a folder. A **project** groups chats, notes and files about one thing; Primnox then looks for past chats inside the project first.
 
-<kbd>Ctrl</kbd> <kbd>K</kbd> searches everything: chats, files, notes and settings. It finds every word you type, in any order, also inside files; put words in "quotes" to find exactly those. <kbd>Ctrl</kbd> <kbd>F</kbd> searches the conversation you are in.
+<kbd>Ctrl</kbd> <kbd>K</kbd> searches everything: chats, files, notes, your calendar, your to-do list and settings. It finds every word you type, in any order, also inside files; put words in "quotes" to find exactly those. <kbd>Ctrl</kbd> <kbd>F</kbd> searches the conversation you are in.
 
 Deleting a chat deletes its messages, the artifacts made in it, and what Primnox had read for it. Other files stay in the Library, and what Primnox remembers stays in Memory.
 

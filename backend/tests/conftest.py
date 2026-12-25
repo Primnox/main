@@ -181,6 +181,21 @@ def default_tunables():
         tunables.reset()
 
 
+@pytest.fixture(autouse=True)
+def empty_calendar():
+    """What one test puts on the calendar or the to-do list is gone before the next.
+
+    Every chat is told both (context/service.py), so a "Weather" event another test left was in the prompt of one that
+    checks what a model is sent, and it failed only beside that other one (2026-12-24).
+    """
+    yield
+    conn = db.connect()
+    for table in ("todos", "calendar_events", "calendar_links"):
+        if conn.execute(f"SELECT 1 FROM {table} LIMIT 1").fetchone():
+            with db.tx() as c:
+                c.execute(f"DELETE FROM {table}")
+
+
 @pytest.fixture(scope="session", autouse=True)
 def no_beta_network():
     """A test run must never reach Supabase.

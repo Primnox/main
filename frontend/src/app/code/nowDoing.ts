@@ -6,6 +6,7 @@
 
 import type { StepKind } from '@primnox/ui';
 import type { Item, ToolItem } from './codeFold';
+import { commandFor } from './plainWords';
 import { parseSteps, type Task } from './SessionPanes';
 
 // Verbs whose last consonant doubles: run → running.
@@ -43,38 +44,46 @@ export function turnTasks(items: Item[]): Task[] {
 
 const clip = (s: string, n = 60) => (s.length > n ? s.slice(0, n - 1) + '…' : s);
 
-function toolPhrase(t: ToolItem): string | null {
+const file = (p: unknown) => String(p ?? '').replace(/[\\/]+$/, '').split(/[\\/]/).pop() || '';
+
+/** What a step is doing, as a sentence begins: the same words as when it is done (plainWords.ts), and no paths,
+ *  patterns or commands, which only told a programmer anything. */
+export function toolPhrase(t: ToolItem): string | null {
   const a = t.args ?? {};
+  const name = file(a.path);
   switch (t.name) {
     case 'code_read':
-      return a.path ? `Reading ${a.path}` : 'Reading';
+      return name ? `Reading ${name}` : 'Reading';
     case 'code_list':
-      return a.pattern ? `Finding ${clip(String(a.pattern))}` : `Looking in ${a.path || 'the project'}`;
+      return a.path && a.path !== '.' ? `Looking in ${name}` : 'Looking through the project';
+    case 'code_map':
+      return 'Getting to know the project';
     case 'code_search':
-      return a.pattern ? `Searching for “${clip(String(a.pattern), 40)}”` : 'Searching';
+      return 'Searching the project';
     case 'code_edit':
-      return a.path ? `Editing ${a.path}` : 'Editing';
+      return name ? `Changing ${name}` : 'Changing a file';
     case 'code_write':
-      return a.path ? `Writing ${a.path}` : 'Writing';
+      return name ? `Writing ${name}` : 'Writing a file';
     case 'code_check':
       return 'Checking the project';
     case 'code_batch':
       return 'Starting the parts';
     case 'code_agent': {
       const tasks = Array.isArray(a.tasks) ? a.tasks : a.tasks ? [a.tasks] : [];
-      return tasks.length > 1 ? `Sending ${tasks.length} helpers to look around` : `Sending a helper: ${clip(String(tasks[0] ?? ''), 50)}`;
+      return tasks.length > 1 ? `Sending ${tasks.length} helpers to look around` : 'Sending a helper to look around';
     }
     case 'code_add_folder':
-      return a.folder ? `Asking to add ${clip(String(a.folder), 60)}` : 'Asking for another folder';
+      return a.folder ? `Asking to add ${file(a.folder)}` : 'Asking for another folder';
     case 'code_output':
-      return `Checking on ${a.id ?? 'a command'}`;
+      return 'Checking on what is running';
     case 'code_stop':
-      return `Stopping ${a.id ?? 'a command'}`;
+      return 'Stopping what is running';
     case 'code_run':
-      if (a.background) return a.description ? String(a.description).replace(/\.$/, '') : 'Starting a server';
-      return a.command ? `Running ${clip(String(a.command).split('\n')[0], 48)}` : 'Running a command';
+      return gerund(clip(commandFor(t)));
     case 'code_browser':
-      return a.url ? `Opening ${clip(String(a.url).replace(/^https?:\/\//, ''), 48)}` : 'Opening the browser';
+      return 'Looking at the page';
+    case 'artifact_create':
+      return a.title ? `Making “${clip(String(a.title), 40)}”` : 'Making it';
     default:
       return null;
   }

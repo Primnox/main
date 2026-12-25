@@ -41,6 +41,20 @@
 /* Four things (the web has no Code to offer): the last takes the room of both. */
 .pnx-slot[data-slot='3']:last-child { grid-area: 1 / 10 / 5 / 13; }
 
+/* Code's start screen: what you were working on, and the two ways to begin (code/StartScreen.tsx). */
+.pnx-code-shelf { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); grid-auto-rows: 136px; container-type: inline-size; }
+.pnx-code-shelf .pnx-tile { padding: 16px 18px; }
+.pnx-code-shelf .pnx-tile .pnx-tile-title { font-size: 20px; -webkit-line-clamp: 2; }
+.pnx-code-shelf .pnx-tile .pnx-tile-line { font-size: 14px; white-space: normal; }
+.pnx-code-shelf .pnx-tile .pnx-tile-line { max-width: 100%; }
+/* The whole drawing in the corner: across a tile this low it lost its top. */
+.pnx-code-shelf .pnx-tile .pnx-tile-art { inset: auto 0 0 auto; width: auto; height: 74%; aspect-ratio: 500 / 420; mask-image: linear-gradient(to right, transparent, #000 45%); }
+.pnx-code-shelf .pnx-tile .pnx-tile-sign { position: absolute; right: 16px; bottom: 16px; color: var(--colorNeutralForeground3); }
+.pnx-code-shelf .pnx-tile[data-plain] { background: var(--pnx-desk); color: var(--colorNeutralForeground1); }
+.pnx-code-shelf .pnx-tile[data-plain] .pnx-tile-line { color: var(--colorNeutralForeground3); font-weight: 500; }
+.pnx-code-shelf .pnx-tile[data-plain]:hover { background: var(--pnx-desk-up); }
+.pnx-code-shelf .pnx-tile[aria-pressed='true'] { outline: 3px solid var(--colorNeutralForeground1); outline-offset: 2px; }
+
 .pnx-tile { position: relative; isolation: isolate; overflow: hidden; width: 100%; min-width: 0; display: flex; flex-direction: column; justify-content: flex-start; gap: 8px; padding: 20px 22px; border: 0; border-radius: 24px; font: inherit; text-align: left; cursor: pointer; transition: transform 420ms var(--pnx-ease-spring); }
 .pnx-tile:hover { transform: scale(1.012); }
 .pnx-tile:active { transform: scale(0.98); transition-duration: 90ms; }
@@ -197,6 +211,8 @@ html[data-pnx-trade]::view-transition-old(pnx-trade-1), html[data-pnx-trade]::vi
   /* Two to a row: a second line ran into the drawing, and so did the first under a title of two. */
   .pnx-slot.pnx-slot:not([data-slot='0'], [data-slot='1']) .pnx-tile-art { height: 38%; }
   .pnx-slot.pnx-slot:not([data-slot='0'], [data-slot='1']) .pnx-tile-line { display: block; white-space: nowrap; }
+  /* But a way to start has a title of one line, and room for two under it: "A trip, a week, a…" */
+  .pnx-slot.pnx-slot .pnx-tile[data-kind='start'] .pnx-tile-line { white-space: normal; text-wrap: balance; }
   .fui-FluentProvider .pnx-composer.pnx-askbox { min-height: 0; padding: 14px 12px 10px 20px; }
   .fui-FluentProvider .pnx-composer.pnx-askbox .fui-Textarea { max-width: none; }
   .fui-FluentProvider .pnx-composer.pnx-askbox textarea { font-size: 24px; min-height: 40px; }
@@ -273,6 +289,9 @@ main h1:is(.fui-Title1, .fui-Title2, .fui-Title3) { font-size: 40px; line-height
 .fui-FluentProvider .fui-Tab { border-radius: 99px; padding: 7px 14px; transition: background-color 220ms, color 220ms; }
 .fui-FluentProvider .fui-Tab::before, .fui-FluentProvider .fui-Tab::after { display: none; }
 .fui-FluentProvider .fui-TabList { gap: 2px; }
+/* Project setup has seven: the last one touched the dialog's edge. */
+.fui-FluentProvider .pnx-window .fui-TabList { flex-wrap: wrap; margin-inline: -6px; }
+.fui-FluentProvider .pnx-window .fui-Tab { padding-inline: 11px; }
 .fui-FluentProvider .fui-Tab:not([aria-selected='true']):hover { background: var(--pnx-desk-up); }
 .fui-FluentProvider .fui-Tab[aria-selected='true'] { background: var(--colorNeutralForeground1) !important; }
 .fui-FluentProvider .fui-Tab[aria-selected='true'] :is(.fui-Tab__content, .fui-Tab__icon) { color: var(--colorNeutralBackground3) !important; font-weight: 600; }
@@ -387,39 +406,40 @@ main h1:is(.fui-Title1, .fui-Title2, .fui-Title3) { font-size: 40px; line-height
 /* Flex and not a grid: the cards of every row fill it, also the last two of three. */
 .pnx-cards[data-many] { display: flex; flex-wrap: wrap; }
 .pnx-cards[data-many] > .pnx-card { flex: 1 1 230px; min-width: 0; }
-.pnx-card { position: relative; isolation: isolate; overflow: hidden; box-sizing: border-box; min-height: 150px; padding: 22px 24px; border-radius: 24px; display: flex; animation: pnx-tile-in 560ms var(--pnx-ease-spring) both; }
+.pnx-card { print-color-adjust: exact; direction: ltr; position: relative; isolation: isolate; overflow: hidden; box-sizing: border-box; min-height: 150px; padding: 22px 24px; border-radius: 24px; display: flex; animation: pnx-tile-in 560ms var(--pnx-ease-spring) both; }
 .pnx-card p { margin: 0; }
-.pnx-card-words { position: relative; z-index: 1; flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.pnx-card-words { text-align: start; position: relative; z-index: 1; flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
 .pnx-card[data-art][data-alone] .pnx-card-words { max-width: 64%; }
-.pnx-card-art { position: absolute; z-index: 0; right: 0; bottom: 0; width: 46%; height: 62%; }
+.pnx-card[data-edge] { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--pnx-ink) 16%, transparent); }
+.pnx-card-art { position: absolute; z-index: 0; color: var(--pnx-accent); right: 0; bottom: 0; width: 46%; height: 62%; }
 .pnx-card[data-alone] .pnx-card-art { width: 36%; height: 100%; }
 .pnx-card:not([data-alone])[data-art] { min-height: 230px; }
-.pnx-card-title { font-size: 26px; line-height: 1.1; font-weight: 700; letter-spacing: -0.042em; text-wrap: balance; }
-.pnx-card[data-alone] .pnx-card-title { font-size: clamp(26px, 5.4cqi, 38px); }
-.pnx-card-label { font-size: 16px; font-weight: 600; }
-.pnx-card-big { font-size: clamp(34px, 8cqi, 60px); line-height: 1; font-weight: 700; letter-spacing: -0.052em; overflow-wrap: anywhere; }
-.pnx-card:not([data-alone]) .pnx-card-big { font-size: clamp(30px, 6cqi, 42px); }
-.pnx-card-text { font-size: 16px; line-height: 1.42; font-weight: 500; text-wrap: pretty; }
+.pnx-card-title { font-size: calc(var(--pnx-text, 1) * var(--pnx-k, 1) * 26px); line-height: 1.1; font-weight: 700; letter-spacing: -0.042em; text-wrap: balance; }
+.pnx-card[data-alone] .pnx-card-title { font-size: calc(var(--pnx-text, 1) * var(--pnx-k, 1) * clamp(26px, 5.4cqi, 38px)); }
+.pnx-card-label { font-size: calc(16px * var(--pnx-text, 1)); line-height: 1.25; font-weight: 600; }
+.pnx-card-big { --size: calc(var(--pnx-text, 1) * var(--pnx-k, 1) * clamp(34px, 8cqi, 60px)); line-height: 1; font-weight: 700; letter-spacing: -0.052em; overflow-wrap: anywhere; }
+.pnx-card:not([data-alone]) .pnx-card-big { --size: calc(var(--pnx-text, 1) * var(--pnx-k, 1) * clamp(30px, 6cqi, 42px)); }
+.pnx-card-text { font-size: calc(16px * var(--pnx-text, 1)); line-height: 1.42; font-weight: 500; text-wrap: pretty; }
 .pnx-card-rows { margin: 4px 0 0; display: grid; }
-.pnx-card-rows > div { display: flex; justify-content: space-between; gap: 18px; padding: 8px 0; border-top: 2px solid rgba(12, 12, 20, 0.14); font-size: 16px; line-height: 1.35; }
+.pnx-card-rows > div { display: flex; justify-content: space-between; gap: 18px; padding: 8px 0; border-top: 2px solid color-mix(in srgb, var(--pnx-ink) 14%, transparent); font-size: calc(16px * var(--pnx-text, 1)); line-height: 1.35; }
 .pnx-card-rows dt { font-weight: 500; }
-.pnx-card-rows dd { margin: 0; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
-.pnx-card-list, .pnx-card-bars { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 8px; font-size: 16px; line-height: 1.4; font-weight: 500; }
-.pnx-card-list li { position: relative; padding-left: 26px; }
-.pnx-card-list li::before { content: ''; position: absolute; left: 2px; top: 0.42em; width: 10px; height: 10px; border-radius: 50%; background: var(--pnx-ink); }
-.pnx-card-list li[data-done='false']::before { background: none; box-shadow: inset 0 0 0 3px var(--pnx-ink); }
+.pnx-card-rows dd { margin: 0; font-weight: 700; text-align: end; font-variant-numeric: tabular-nums; }
+.pnx-card-list, .pnx-card-bars { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 8px; font-size: calc(16px * var(--pnx-text, 1)); line-height: 1.4; font-weight: 500; }
+.pnx-card-list li { position: relative; padding-inline-start: 26px; }
+.pnx-card-list li::before { content: ''; position: absolute; inset-inline-start: 2px; top: 0.42em; width: 10px; height: 10px; border-radius: 50%; background: var(--pnx-accent); }
+.pnx-card-list li[data-done='false']::before { background: none; box-shadow: inset 0 0 0 3px var(--pnx-accent); }
 .pnx-card-list li[data-done='true'] { text-decoration: line-through; opacity: 0.72; }
 .pnx-card-bars li { display: grid; grid-template-columns: minmax(70px, auto) 1fr auto; align-items: center; gap: 12px; }
-.pnx-card-bars li > i { height: 18px; border-radius: 9px; background: rgba(12, 12, 20, 0.12); overflow: hidden; }
-.pnx-card-bars li > i > i { display: block; height: 100%; border-radius: 9px; background: var(--pnx-ink); transform-origin: 0 50%; animation: pnx-bar-in 800ms 200ms var(--pnx-ease-out) both; }
+.pnx-card-bars li > i { height: 18px; border-radius: 9px; background: color-mix(in srgb, var(--pnx-ink) 12%, transparent); overflow: hidden; }
+.pnx-card-bars li > i > i { display: block; height: 100%; border-radius: 9px; background: var(--pnx-accent); transform-origin: 0 50%; animation: pnx-bar-in 800ms 200ms var(--pnx-ease-out) both; }
 @keyframes pnx-bar-in { from { transform: scaleX(0); } }
 .pnx-card-bars b { font-variant-numeric: tabular-nums; }
 .pnx-card-do { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 10px; }
-.pnx-card-do button { border: 0; border-radius: 99px; min-height: 38px; padding: 8px 16px; font: inherit; font-size: 15px; font-weight: 600; text-align: left; cursor: pointer; background: var(--pnx-ink); color: #fff; transition: background-color 160ms, transform 300ms var(--pnx-ease-spring); }
-.pnx-card-do button:hover:not(:disabled) { background: #2a2a38; }
+.pnx-card-do button { border: 0; border-radius: 99px; min-height: 38px; padding: 8px 16px; font: inherit; font-size: calc(15px * var(--pnx-text, 1)); line-height: 1.25; font-weight: 600; text-align: start; cursor: pointer; background: var(--pnx-accent); color: var(--pnx-on-accent); transition: background-color 160ms, transform 300ms var(--pnx-ease-spring); }
+.pnx-card-do button:hover:not(:disabled) { background: color-mix(in srgb, var(--pnx-accent) 88%, var(--pnx-card)); }
 .pnx-card-do button:active { transform: scale(0.96); }
 .pnx-card-do button:focus-visible { outline: 3px solid var(--pnx-ink); outline-offset: 2px; }
-.pnx-card-do button:disabled:not([data-sent]) { background: rgba(12, 12, 20, 0.14); color: var(--pnx-ink); cursor: default; }
+.pnx-card-do button:disabled:not([data-sent]) { background: color-mix(in srgb, var(--pnx-ink) 14%, transparent); color: var(--pnx-ink); cursor: default; }
 .pnx-card-ghost { background: var(--pnx-desk); animation: pnx-ghost 1.4s ease-in-out infinite; }
 @keyframes pnx-ghost { 50% { background: var(--pnx-desk-up); } }
 .pnx-hidden-words { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -515,5 +535,250 @@ main h1:is(.fui-Title1, .fui-Title2, .fui-Title3) { font-size: 40px; line-height
 /* Rows that are sentences. */
 .pnx-cards[data-many] > .pnx-card[data-wide] { flex-basis: 100%; }
 .pnx-card-rows[data-long] > div { justify-content: flex-start; }
-.pnx-card-rows[data-long] dt { flex: none; width: 88px; font-weight: 700; overflow-wrap: anywhere; }
-.pnx-card-rows[data-long] dd { text-align: left; font-weight: 500; }
+.pnx-card-rows[data-long] dt { flex: none; width: calc(88px * var(--pnx-text, 1)); font-weight: 700; overflow-wrap: anywhere; }
+.pnx-card-rows[data-long] dd { text-align: start; font-weight: 500; }
+
+/* Memory's box is the card itself: a field's own edge inside it was a box in a box. */
+.fui-FluentProvider .pnx-remember .fui-Textarea:not(.pnx-composer *, .fui-SearchBox) { border: 0; background: none; box-shadow: none; }
+
+/* What a reply put on the to-do list wears the list's teal, as what it remembered wears memory's violet. */
+.pnx-listed { --pnx-memory: #3fb8ae; }
+[data-pnx-mode='light'] .pnx-listed { --pnx-memory: #14756d; }
+/* Several at once are a list you can tick where it was made. */
+.pnx-listed-many { padding: 14px 10px 8px; border-radius: 16px; background: var(--pnx-desk); color: var(--colorNeutralForeground1); animation: pnx-rise 340ms var(--pnx-ease-out) both; }
+.pnx-listed .pnx-listed-many .pnx-kept-word.fui-Link { margin: 0 10px 4px; font-size: 14px; }
+.pnx-listed-many ul { margin: 4px 0 0; padding: 0; list-style: none; }
+.pnx-listed-many li button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px 10px; border: 0; border-radius: 12px; background: none; color: inherit; font: inherit; font-size: 16px; line-height: 22px; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+.pnx-listed-many li button:hover { background: var(--pnx-desk-up); }
+.pnx-listed-many small { display: block; font-size: 14px; line-height: 18px; color: var(--colorNeutralForeground3); }
+.pnx-listed-many li button:focus-visible { outline: 2px solid var(--colorStrokeFocus2); }
+.pnx-listed-many i { flex: none; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--colorNeutralForeground3); font-style: normal; }
+.pnx-listed-many li[data-state='done'] i { box-shadow: none; color: #3fb8ae; font-size: 22px; }
+.pnx-listed-many li:not([data-state='open']) span { color: var(--colorNeutralForeground3); text-decoration: line-through; }
+.pnx-listed-many + .pnx-kept-one { margin-top: 8px; }
+@media (prefers-reduced-motion: reduce) { .pnx-listed-many { animation: none; } }
+
+/* On a small card the picture has a place of its own under the words, not one behind them. */
+.pnx-card:not([data-alone], [data-theme='poster'])[data-art] .pnx-card-art { height: 92px; bottom: 8px; }
+.pnx-card:not([data-alone], [data-theme='poster'])[data-art]:not(:has(.pnx-card-do)) .pnx-card-words { padding-bottom: 82px; }
+
+/* ── What a card is shaped like (app/cards.ts, THEMES) ────────────────────
+   Cut from the tile's own flat colour, with its ink. Each still reads top to bottom as plain words. */
+
+/* A ticket: a stub torn along the dashes, with the picture on it. */
+.pnx-card[data-theme='ticket'] { --hole: 12px; border-radius: 18px; -webkit-mask: radial-gradient(circle var(--hole) at 0 50%, #0000 96%, #000) 0 0 / 51% 100% no-repeat, radial-gradient(circle var(--hole) at 100% 50%, #0000 96%, #000) 100% 0 / 51% 100% no-repeat; mask: radial-gradient(circle var(--hole) at 0 50%, #0000 96%, #000) 0 0 / 51% 100% no-repeat, radial-gradient(circle var(--hole) at 100% 50%, #0000 96%, #000) 100% 0 / 51% 100% no-repeat; }
+@container pnx-cards (min-width: 461px) {
+  .pnx-card[data-theme='ticket'][data-alone] { --stub: 68%; min-height: 190px; -webkit-mask: radial-gradient(circle var(--hole) at var(--stub) 0, #0000 96%, #000) 0 0 / 100% 51% no-repeat, radial-gradient(circle var(--hole) at var(--stub) 100%, #0000 96%, #000) 0 100% / 100% 51% no-repeat; mask: radial-gradient(circle var(--hole) at var(--stub) 0, #0000 96%, #000) 0 0 / 100% 51% no-repeat, radial-gradient(circle var(--hole) at var(--stub) 100%, #0000 96%, #000) 0 100% / 100% 51% no-repeat; }
+  .pnx-card[data-theme='ticket'][data-alone]::after { content: ''; position: absolute; left: var(--stub); top: 22px; bottom: 22px; border-left: 3px dashed color-mix(in srgb, var(--pnx-ink) 38%, transparent); translate: -50% 0; }
+  /* No picture asked for: a stub still has its bars. */
+  .pnx-card[data-theme='ticket'][data-alone]:not([data-art])::before { content: ''; position: absolute; right: 7%; top: 50%; width: 19%; height: 46%; max-height: 96px; translate: 0 -50%; background: linear-gradient(90deg, var(--pnx-accent) 0 6%, transparent 0 11%, var(--pnx-accent) 0 14%, transparent 0 22%, var(--pnx-accent) 0 31%, transparent 0 35%, var(--pnx-accent) 0 38%, transparent 0 47%, var(--pnx-accent) 0 53%, transparent 0 57%, var(--pnx-accent) 0 60%, transparent 0 66%, var(--pnx-accent) 0 75%, transparent 0 81%, var(--pnx-accent) 0 84%, transparent 0 93%, var(--pnx-accent) 0); }
+  .pnx-card[data-theme='ticket'][data-alone] .pnx-card-words { max-width: calc(66% - 20px); }
+  .pnx-card[data-theme='ticket'][data-alone] .pnx-card-art { width: 27%; height: 74%; right: 2.5%; bottom: 13%; }
+}
+
+/* A receipt: narrow, dotted across to the figures, the total under a rule, torn along the bottom. */
+.pnx-card[data-theme='receipt'] { border-radius: 14px 14px 0 0; padding-bottom: 38px; -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 18px 100%; mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 18px 100%; }
+.pnx-card[data-theme='receipt'][data-alone] { width: 100%; max-width: 430px; }
+.pnx-card[data-theme='receipt'][data-alone] .pnx-card-words { max-width: none; }
+.pnx-card[data-theme='receipt'] .pnx-card-title { font-size: calc(var(--pnx-text, 1) * var(--pnx-k, 1) * 26px); padding-bottom: 6px; }
+.pnx-card[data-theme='receipt'] .pnx-card-rows:not([data-long]) > div { padding: 5px 0; border: 0; gap: 0; background: radial-gradient(circle, color-mix(in srgb, var(--pnx-ink) 45%, transparent) 1.1px, transparent 1.6px) 0 calc(100% - 11px) / 7px 3px repeat-x; }
+.pnx-card[data-theme='receipt'] .pnx-card-rows:not([data-long]) :is(dt, dd) { background: var(--pnx-card); }
+.pnx-card[data-theme='receipt'] .pnx-card-rows:not([data-long]) dt { padding-inline-end: 8px; }
+.pnx-card[data-theme='receipt'] .pnx-card-rows:not([data-long]) dd { padding-inline-start: 8px; }
+.pnx-card[data-theme='receipt'] .pnx-card-big { order: 1; padding-top: 12px; border-top: 4px solid var(--pnx-accent); text-align: end; --size: calc(var(--pnx-text, 1) * var(--pnx-k, 1) * clamp(34px, 9cqi, 46px)); }
+.pnx-card[data-theme='receipt'] .pnx-card-do { order: 2; margin-top: 0; }
+.pnx-card[data-theme='receipt'] .pnx-card-art { display: none; }
+
+/* A note: ruled, its corner turned up, in the hand of the notes beside a chat. */
+.pnx-card[data-theme='note'] { --line: calc(35px * var(--pnx-text, 1)); border-radius: 6px; padding-right: 34px; background-image: repeating-linear-gradient(transparent 0 calc(var(--line) - 2px), color-mix(in srgb, var(--pnx-ink) 13%, transparent) calc(var(--line) - 2px) var(--line)); background-position: 0 24px; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 38px), calc(100% - 38px) 100%, 0 100%); rotate: -0.6deg; }
+.pnx-card[data-theme='note'][data-alone] { width: 100%; max-width: 470px; }
+.pnx-card[data-theme='note']:nth-child(even) { rotate: 0.7deg; }
+.pnx-card[data-theme='note']::after { content: ''; position: absolute; right: 0; bottom: 0; width: 38px; height: 38px; border-radius: 8px 0 0; background: color-mix(in srgb, var(--pnx-ink) 24%, var(--pnx-card)); }
+/* Everything on it takes a line of the paper, or two: what fell between them was hard to read. */
+.pnx-card[data-theme='note'] .pnx-card-words { gap: 0; }
+.pnx-card[data-theme='note'] :is(.pnx-card-title, .pnx-card-label, .pnx-card-text, .pnx-card-big, .pnx-card-list, .pnx-card-rows > div, .pnx-card-bars li) { margin: 0; line-height: var(--line); }
+.pnx-card[data-theme='note'] :is(.pnx-card-list, .pnx-card-rows, .pnx-card-bars) { margin: 0; gap: 0; }
+.pnx-card[data-theme='note'] .pnx-card-title { font-size: calc(28px * var(--pnx-k, 1) * var(--pnx-text, 1)); }
+.pnx-card[data-theme='note'] .pnx-card-big { --size: calc(31px * var(--pnx-k, 1) * var(--pnx-text, 1)); }
+.pnx-card[data-theme='note'] .pnx-card-text { font-size: calc(18px * var(--pnx-b, 1) * var(--pnx-text, 1)); }
+.pnx-card[data-theme='note'] :is(.pnx-card-label, .pnx-card-list, .pnx-card-rows > div, .pnx-card-bars) { font-size: calc(18px * var(--pnx-b, 1) * var(--pnx-text, 1)); }
+.pnx-card[data-theme='note'] .pnx-card-rows > div { padding: 0; border: 0; }
+.pnx-card[data-theme='note'] .pnx-card-do { padding-top: 16px; }
+.pnx-card[data-theme='note'] .pnx-card-list li { padding-inline-start: 34px; }
+.pnx-card[data-theme='note'] .pnx-card-list li::before { inset-inline-start: 0; top: calc(var(--line) / 2 - 10.5px); width: 20px; height: 20px; border-radius: 5px; background: none; box-shadow: inset 0 0 0 2.5px var(--pnx-accent); }
+.pnx-card[data-theme='note'] .pnx-card-list li:not([data-done])::before { inset-inline-start: 6px; top: calc(var(--line) / 2 - 4.5px); width: 9px; height: 9px; border-radius: 50%; background: var(--pnx-accent); box-shadow: none; }
+.pnx-card[data-theme='note'] .pnx-card-list li[data-done='true']::after { content: ''; position: absolute; inset-inline-start: 7px; top: calc(var(--line) / 2 - 9.5px); width: 6px; height: 12px; border: solid var(--pnx-accent); border-width: 0 3px 3px 0; rotate: 40deg; }
+
+/* A page off a calendar: what it is on the strip, the day as large as it goes. */
+.pnx-card[data-theme='page'] { border-radius: 20px; }
+.pnx-card[data-theme='page'][data-alone] { width: 100%; max-width: 400px; }
+.pnx-card[data-theme='page'] .pnx-card-words { max-width: none; align-items: center; text-align: center; }
+.pnx-card[data-theme='page'] .pnx-card-words > :is(dl, ul, .pnx-card-do) { align-self: stretch; text-align: start; }
+.pnx-card[data-theme='page'] .pnx-card-do { justify-content: center; }
+.pnx-card-strip { position: relative; align-self: stretch; margin: -22px -24px 12px !important; padding: 13px 44px 12px; background: var(--pnx-accent); color: var(--pnx-on-strip); font-size: calc(var(--pnx-text, 1) * var(--pnx-k, 1) * 18px); line-height: 1.25; font-weight: 700; letter-spacing: -0.02em; }
+.pnx-card-strip::before, .pnx-card-strip::after { content: ''; position: absolute; top: 50%; width: 11px; height: 11px; border-radius: 50%; background: var(--pnx-on-strip); translate: 0 -50%; }
+.pnx-card-strip::before { left: 20px; }
+.pnx-card-strip::after { right: 20px; }
+.pnx-card[data-theme='page'] .pnx-card-big { --size: calc(var(--pnx-text, 1) * var(--pnx-k, 1) * clamp(44px, 15cqi, 84px)); line-height: 0.98; }
+.pnx-card[data-theme='page'] .pnx-card-art { display: none; }
+
+/* A poster: a few words as large as they go, over their picture. */
+.pnx-card[data-theme='poster'][data-alone] { min-height: 360px; }
+.pnx-card[data-theme='poster'][data-art] .pnx-card-words { max-width: none; }
+.pnx-card[data-theme='poster'] :is(.pnx-card-title, .pnx-card-big) { font-size: calc(var(--pnx-text, 1) * var(--pnx-k, 1) * clamp(34px, 9.4cqi, 72px)); --size: calc(var(--pnx-text, 1) * var(--pnx-k, 1) * clamp(34px, 9.4cqi, 72px)); line-height: 0.95; letter-spacing: -0.056em; text-wrap: balance; }
+.pnx-card[data-theme='poster']:not([data-alone]) :is(.pnx-card-title, .pnx-card-big) { font-size: calc(var(--pnx-text, 1) * var(--pnx-k, 1) * clamp(30px, 6cqi, 44px)); --size: calc(var(--pnx-text, 1) * var(--pnx-k, 1) * clamp(30px, 6cqi, 44px)); }
+.pnx-card[data-theme='poster'] .pnx-card-text { max-width: 34ch; font-size: calc(18px * var(--pnx-text, 1)); }
+.pnx-card[data-theme='poster'][data-alone] .pnx-card-art { width: 56%; height: 58%; right: 1%; bottom: 1%; }
+
+/* A score: the figures side by side, as large as the longest allows. */
+.pnx-card[data-theme='score'] .pnx-card-words { max-width: none; align-items: center; text-align: center; }
+/* As many beside each other as there is room for at a size worth reading, and the rest under them. The line to the left
+   of the first in a row lies outside, and is cut off. */
+.pnx-card-score { container-type: inline-size; overflow: hidden; align-self: stretch; margin: 4px 0; display: grid; row-gap: 14px; grid-template-columns: repeat(auto-fit, minmax(max(100% / var(--n) - 1px, min(100%, var(--chars) * 11.5px + 20px)), 1fr)); }
+.pnx-card-score > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 7px; min-width: 0; margin-left: -2px; padding: 4px 8px; border-left: 2px solid color-mix(in srgb, var(--pnx-ink) 22%, transparent); }
+.pnx-card-score dt { font-size: calc(16px * var(--pnx-text, 1)); line-height: 1.25; font-weight: 600; overflow-wrap: anywhere; }
+.pnx-card-score dd { margin: 0; font-size: max(19px, min(84px, (100cqi / var(--n) - 26px) / (var(--chars) * 0.6))); line-height: 1.05; font-weight: 700; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pnx-card[data-theme='score'] .pnx-card-do { justify-content: center; }
+.pnx-card[data-theme='score'] .pnx-card-art { display: none; }
+
+/* A postcard: a stamp, a line down the middle, and lines for where it goes. */
+.pnx-card[data-theme='postcard'] { border-radius: 16px; padding: 30px 32px; }
+.pnx-card[data-theme='postcard']::before { content: ''; position: absolute; inset: 10px; border: 2px solid color-mix(in srgb, var(--pnx-ink) 26%, transparent); border-radius: 9px; pointer-events: none; }
+.pnx-card-stamp { position: absolute; z-index: 1; top: 26px; right: 28px; width: 130px; height: 104px; rotate: 3deg; background: var(--pnx-accent); color: var(--pnx-on-accent); }
+.pnx-card-stamp > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pnx-card-stamp > .pnx-card-stamped { inset: 13px; width: calc(100% - 26px); height: calc(100% - 26px); }
+.pnx-card[data-theme='postcard']:not([data-alone]) .pnx-card-stamp { width: 90px; height: 72px; }
+.pnx-card[data-theme='postcard']:has(.pnx-card-stamp) :is(.pnx-card-title, .pnx-card-label, .pnx-card-big) { margin-right: 92px; }
+/* What comes after them starts below it, however small the font sets them. */
+.pnx-card[data-theme='postcard']:has(.pnx-card-stamp) .pnx-card-label + .pnx-card-big { min-height: 44px; }
+@container pnx-cards (min-width: 461px) {
+  .pnx-card[data-theme='postcard'][data-alone] { min-height: 240px; background-image: linear-gradient(color-mix(in srgb, var(--pnx-ink) 26%, transparent) 0 0), repeating-linear-gradient(transparent 0 28px, color-mix(in srgb, var(--pnx-ink) 26%, transparent) 28px 30px); background-size: 2px calc(100% - 64px), 27% 90px; background-position: 63% 50%, calc(100% - 30px) calc(100% - 34px); background-repeat: no-repeat; }
+  .pnx-card[data-theme='postcard'][data-alone] .pnx-card-words { max-width: 57%; }
+  .pnx-card[data-theme='postcard'][data-alone]:has(.pnx-card-stamp) :is(.pnx-card-title, .pnx-card-label, .pnx-card-big) { margin-right: 0; }
+}
+@container pnx-cards (max-width: 460px) {
+  .pnx-card[data-theme='postcard'] { padding: 26px 26px; }
+  .pnx-card-stamp { top: 22px; right: 22px; width: 90px; height: 72px; }
+  .pnx-card-strip { margin: -18px -20px 10px !important; }
+  .pnx-card[data-theme='note'] { padding-right: 30px; }
+  .pnx-card[data-theme='poster'][data-alone] { min-height: 340px; }
+  .pnx-card[data-theme='poster'][data-alone] .pnx-card-art { display: block; opacity: 1; width: 78%; height: 46%; }
+}
+/* What is large is as large as its longest word has room for: "₹1,23,45,678.90" broke before its last nought. */
+.pnx-card { --room: max(182px, 33cqi - 56px); }
+.pnx-card[data-alone] { --room: calc(100cqi - 52px); }
+.pnx-card[data-alone][data-art] { --room: calc(64cqi - 32px); }
+.pnx-card[data-alone][data-theme='receipt'] { --room: calc(min(100cqi, 430px) - 50px); }
+.pnx-card[data-alone][data-theme='page'] { --room: calc(min(100cqi, 400px) - 50px); }
+.pnx-card[data-alone][data-theme='note'] { --room: calc(min(100cqi, 470px) - 64px); }
+.pnx-card[data-alone][data-theme='ticket'] { --room: calc(66cqi - 48px); }
+.pnx-card[data-alone][data-theme='postcard'] { --room: calc(57cqi - 40px); }
+@container pnx-cards (max-width: 460px) {
+  .pnx-card.pnx-card { --room: calc(100cqi - 46px); }
+  .pnx-card.pnx-card[data-theme='note'] { --room: calc(100cqi - 60px); }
+  .pnx-card.pnx-card[data-theme='postcard'] { --room: calc(100cqi - 148px); }
+  /* A faint picture behind a table is in its way. */
+  .pnx-card[data-alone][data-busy] .pnx-card-art { display: none; }
+}
+.pnx-card.pnx-card .pnx-card-words .pnx-card-big { font-size: max(19px, min(var(--size), var(--room) / (var(--w, 1) * var(--pnx-wide, 0.57)))); }
+.pnx-card[data-theme='receipt'] .pnx-card-big:only-child { border: 0; padding: 0; }
+/* Drawing letters together is for ours: others join, or carry marks over their heads. */
+.pnx-card.pnx-card.pnx-card[data-script='other'] :is(.pnx-card-title, .pnx-card-big, .pnx-card-strip, .pnx-card-score dd) { letter-spacing: 0; line-height: 1.25; }
+
+/* A pattern behind it (app/cards.ts, PATTERNS): one shape in the card's accent, faint where the words are and stronger
+   towards the far corner, so it is seen and never read through. */
+.pnx-card-pattern { position: absolute; inset: 0; z-index: -1; background: var(--pnx-accent); opacity: calc(var(--strong, 0.34) * var(--quiet, 1)); -webkit-mask: var(--shape), linear-gradient(118deg, rgb(0 0 0 / 0.16) 30%, #000 82%); mask: var(--shape), linear-gradient(118deg, rgb(0 0 0 / 0.16) 30%, #000 82%); -webkit-mask-composite: source-in; mask-composite: intersect; }
+.pnx-card-pattern[data-pattern='dots'] { --shape: radial-gradient(circle, #000 4.5px, #0000 5px) 0 0 / 22px 22px; }
+.pnx-card-pattern[data-pattern='stripes'] { --shape: repeating-linear-gradient(118deg, #000 0 12px, #0000 12.6px 34px); }
+.pnx-card-pattern[data-pattern='checks'] { --shape: repeating-conic-gradient(#000 0 25%, #0000 0 50%) 0 0 / 52px 52px; --strong: 0.16; }
+.pnx-card-pattern[data-pattern='grid'] { --shape: linear-gradient(#000 2px, #0000 2.5px) 0 0 / 30px 30px, linear-gradient(90deg, #000 2px, #0000 2.5px) 0 0 / 30px 30px; -webkit-mask-composite: source-over, source-in; mask-composite: add, intersect; }
+.pnx-card-pattern[data-pattern='waves'] { --shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='24'%3E%3Cpath d='M-30 12q15 12 30 0t30 0t30 0t30 0' fill='none' stroke='%23000' stroke-width='5'/%3E%3C/svg%3E") 0 0 / 60px 24px; }
+.pnx-card-pattern[data-pattern='rays'] { --shape: repeating-conic-gradient(from 3deg at 82% 88%, #000 0 9deg, #0000 9.4deg 18deg); --strong: 0.26; }
+.pnx-card-pattern[data-pattern='confetti'] { --shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='116' height='116'%3E%3Cg fill='%23000'%3E%3Crect x='8' y='14' width='16' height='6' rx='2' transform='rotate%2828 16 17%29'/%3E%3Ccircle cx='58' cy='20' r='5'/%3E%3Crect x='88' y='40' width='16' height='6' rx='2' transform='rotate%28-42 96 43%29'/%3E%3Cpath d='M30 58l10 3-7 8z'/%3E%3Crect x='60' y='66' width='16' height='6' rx='2' transform='rotate%2874 68 69%29'/%3E%3Ccircle cx='14' cy='92' r='4.5'/%3E%3Crect x='40' y='100' width='16' height='6' rx='2' transform='rotate%28-16 48 103%29'/%3E%3Cpath d='M92 92l11 2-6 9z'/%3E%3C/g%3E%3C/svg%3E"); --strong: 0.6; }
+.pnx-card-pattern[data-pattern='stars'] { --shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='112' height='112'%3E%3Cpath d='M24 9Q24 24 39 24Q24 24 24 39Q24 24 9 24Q24 24 24 9zM76 42Q76 62 96 62Q76 62 76 82Q76 62 56 62Q76 62 76 42zM30 83Q30 92 39 92Q30 92 30 101Q30 92 21 92Q30 92 30 83zM92 7Q92 14 99 14Q92 14 92 21Q92 14 85 14Q92 14 92 7z'/%3E%3C/svg%3E"); --strong: 0.5; }
+/* Fainter still behind a table. */
+.pnx-card[data-busy] { --quiet: 0.55; }
+
+/* Three side by side have no room for a drawing beside a button: it gets a row of its own above it. */
+@container pnx-cards (min-width: 461px) {
+  .pnx-cards:has(> :nth-child(3)) > .pnx-card[data-art]:has(.pnx-card-do):not([data-theme='poster']) .pnx-card-do { padding-top: 96px; }
+  .pnx-cards:has(> :nth-child(3)) > .pnx-card[data-art]:has(.pnx-card-do):not([data-theme='poster']) .pnx-card-art { bottom: 72px; height: 84px; }
+}
+
+/* Poured out by the drop, or liquid (app/liquid): the card is a picture behind its words, uneven at the edge and with
+   the drop over it, so nothing is cut to shape and there is room above. What a theme draws with an edge or a fold goes;
+   what it says, and how large, stays. */
+.pnx-card.pnx-card[data-way] { overflow: visible; background: none !important; -webkit-mask: none; mask: none; clip-path: none; border-radius: 30px; box-shadow: none; rotate: none; margin-top: 78px; padding: 26px 30px 28px; animation: none; }
+.pnx-card.pnx-card[data-way]:not([data-alone]) { margin-top: 48px; }
+.pnx-card.pnx-card[data-way]::before, .pnx-card.pnx-card[data-way]::after { content: none !important; }
+.pnx-card-skin { position: absolute; z-index: -2; pointer-events: none; max-width: none; }
+.pnx-card[data-way] .pnx-card-pattern { inset: 12px; border-radius: 20px; }
+.pnx-card[data-way='liquid'] .pnx-card-pattern { --quiet: 0.6; }
+.pnx-card[data-way] .pnx-card-strip { margin: 0 0 6px !important; padding: 0 60px; background: none; color: inherit; }
+.pnx-card[data-way] .pnx-card-strip::before, .pnx-card[data-way] .pnx-card-strip::after { content: none; }
+.pnx-card[data-way][data-theme='receipt'] :is(dt, dd) { background: none !important; }
+.pnx-card[data-way][data-theme='receipt'] .pnx-card-rows:not([data-long]) > div { background: none; }
+@container pnx-cards (min-width: 461px) { .pnx-card[data-way][data-theme='ticket'][data-alone] .pnx-card-words { max-width: 64%; } }
+.pnx-card-ghost.pnx-card-ghost[data-way] { background: var(--pnx-desk) !important; animation: pnx-ghost 1.4s ease-in-out infinite; }
+/* The words come up where it has got to (app/liquid says how far): by the clock they were there before it, in the dark. */
+.pnx-card[data-pouring] > :is(.pnx-card-words, .pnx-card-art, .pnx-card-stamp, .pnx-card-pattern) { filter: opacity(clamp(0, (var(--pour, 0) - 0.8) * 5.5, 1)); }
+/* Every other thing that is one colour (app/liquid/Skin.tsx, TileSkin): Home's tiles, the head of a chat or of a window,
+   an empty screen, a question. The picture is inside it, so the tile keeps its place and its size. */
+:is(.pnx-tile, .pnx-cover, .pnx-empty, .pnx-draft-head, .pnx-skill-ask, .pnx-approve, .pnx-reminder, .pnx-batch-parts > li, .fui-FluentProvider .pnx-window-head.fui-DialogTitle)[data-way] { position: relative; isolation: isolate; background: none !important; box-shadow: none; }
+/* Words and drawings keep off the rim. */
+.pnx-tile[data-way] { padding: 26px 28px; }
+.pnx-slot[data-slot='0'] .pnx-tile[data-way] { padding: 32px 34px; }
+.pnx-slot[data-slot='2'] .pnx-tile[data-way] { padding-block: 18px; }
+.pnx-code-shelf .pnx-tile[data-way] { padding: 20px 20px 18px 22px; gap: 4px; }
+.pnx-code-shelf .pnx-tile[data-way] .pnx-tile-art { height: 46%; }
+.pnx-reminder.pnx-reminder[data-way] { padding: 24px 26px; }
+.pnx-approve[data-way] { padding: 24px 28px; }
+:is(.pnx-tile, .pnx-cover, .pnx-window-head, .pnx-draft-head, .pnx-skill-ask)[data-way] > .pnx-tile-art { clip-path: inset(9px 9px 10px 9px round 18px); }
+/* A file's picture ran off the tile's corner, which is now a rim. */
+.pnx-tile[data-way] .pnx-tile-picture { margin: 10px 12px 12px 12%; overflow: hidden; border-radius: 14px; }
+.pnx-tile[data-way='liquid'] .pnx-tile-pin { background: transparent; }
+
+/* The drop, thinking (app/liquid/ThinkStage.tsx), and what it reaches for. */
+.pnx-think { position: relative; width: 100%; margin: 4px 0 2px; animation: pnx-think-in 420ms var(--pnx-ease-out) both; }
+@keyframes pnx-think-in { from { height: 0; opacity: 0; } }
+.pnx-think canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pnx-think > span { position: absolute; max-width: 23%; display: flex; flex-direction: column; translate: 0 -50%; font-size: 15px; line-height: 1.25; color: var(--colorNeutralForeground1); animation: pnx-think-said 420ms 380ms var(--pnx-ease-out) backwards; }
+@keyframes pnx-think-said { from { opacity: 0; } }
+.pnx-think > span[data-side='left'] { text-align: right; }
+.pnx-think > span[data-side='under'] { translate: -50% 0; max-width: 32%; text-align: center; font-size: 13px; }
+.pnx-think > span b { font-weight: 700; letter-spacing: -0.02em; }
+.pnx-think > span i { font-style: normal; color: var(--colorNeutralForeground3); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+/* What it is doing is said under it, in the middle, as large as it is. */
+.pnx-think + .pnx-work { width: 100%; }
+.pnx-think + .pnx-work .pnx-work-line { justify-content: center; width: 100%; font-size: 18px; }
+.pnx-think + .pnx-work .pnx-live-label { font-weight: 600; letter-spacing: -0.02em; }
+/* "Esc to stop", in Code. */
+.pnx-think ~ .fui-Caption1 { padding: 0; text-align: center; }
+/* One drop at a time: the small one at the foot of the chat has gone up to do this. */
+main:has(.pnx-think) .pnx-chat-drop { visibility: hidden; }
+
+/* Liquid all over: what isn't a tile catches a little of the same light, at its edge only, so words keep their ground. */
+html[data-pnx-style='liquid'] :is(.pnx-rail.fui-NavDrawer, .pnx-panel-card, .pnx-composer:not(.pnx-askbox)) { box-shadow: inset 0 1.5px 1px rgb(255 255 255 / 0.16), inset 0 -2px 3px rgb(0 0 0 / 0.22), inset 0 0 0 1px rgb(255 255 255 / 0.05) !important; }
+html[data-pnx-style='liquid'] :is(.pnx-card-do button, .fui-FluentProvider .pnx-approve .fui-Button) { box-shadow: inset 0 1.5px 1px rgb(255 255 255 / 0.32), inset 0 -2px 3px rgb(0 0 0 / 0.28); }
+html[data-pnx-style] .pnx-mini-tile { border-radius: 50%; }
+html[data-pnx-style='liquid'] .pnx-mini-tile { background-image: radial-gradient(circle at 34% 28%, rgb(255 255 255 / 0.85), rgb(255 255 255 / 0) 46%); }
+
+/* A computer that can't draw it: a plain slab, and a bead on it. */
+.pnx-card.pnx-card[data-way][data-plain] { background: var(--pnx-card) !important; margin-top: 14px; }
+.pnx-card.pnx-card[data-way='liquid'][data-plain] { box-shadow: inset 0 3px 3px rgb(255 255 255 / 0.5), inset 0 -4px 8px rgb(0 0 0 / 0.22), inset 0 0 0 1.5px color-mix(in srgb, var(--pnx-card) 60%, #fff); }
+@container pnx-cards (max-width: 460px) { .pnx-card.pnx-card[data-way] { padding: 22px 24px 24px; } }
+@media (forced-colors: active) { .pnx-card.pnx-card[data-way] { margin-top: 0; border: 2px solid CanvasText; } .pnx-card-skin { display: none; } }
+
+/* A font pair (app/cardFonts.ts): one for what is large, one for the rest, each set to look its size beside the others. */
+.pnx-card[data-font] { font-family: var(--pnx-body); }
+.pnx-card[data-font] :is(.pnx-card-title, .pnx-card-big, .pnx-card-strip, .pnx-card-score dd) { font-family: var(--pnx-head); font-weight: var(--pnx-weight); letter-spacing: var(--pnx-track); }
+.pnx-card[data-font]:not([data-theme='note']) :is(.pnx-card-title, .pnx-card-big, .pnx-card-score dd) { line-height: var(--pnx-lead); }
+.pnx-card[data-font]:not([data-theme='note']) :is(.pnx-card-text, .pnx-card-label, .pnx-card-rows > div, .pnx-card-list, .pnx-card-bars, .pnx-card-score dt) { font-size: calc(16px * var(--pnx-b, 1) * var(--pnx-text, 1)); }
+.pnx-card[data-font='handwritten'] :is(.pnx-card-text, .pnx-card-list, .pnx-card-label, dt, dd, button) { font-weight: 400; }
+/* Figures that stand on the line and are spaced as words are, but in a receipt, where they stand under each other. */
+.pnx-card[data-font] { font-variant-numeric: lining-nums; }
+.pnx-card[data-font]:not([data-theme='receipt'], [data-theme='score']) dd { font-variant-numeric: lining-nums; }
+/* Someone who has chosen a font to read by gets it here too. */
+html[data-pnx-reading='easy'] .pnx-card[data-font], html[data-pnx-reading='easy'] .pnx-card[data-font] :is(.pnx-card-title, .pnx-card-big, .pnx-card-strip, .pnx-card-score dd) { font-family: var(--fontFamilyBase); letter-spacing: 0; }
+/* Colours of the person's own choosing leave a cut-out shape no edge: a plain box is better than none. */
+@media (forced-colors: active) { .pnx-card[data-theme] { -webkit-mask: none; mask: none; clip-path: none; } }

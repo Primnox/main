@@ -2,6 +2,7 @@
  * A long message stays text to read, so it is never one (wordCount). */
 import { COLOURS, colourOf } from './colours';
 import { DeskArt } from './DeskArt';
+import { seedOf, TileSkin } from '../liquid/Skin';
 import type { HiddenSpan } from '@primnox/ui';
 import { HiddenWords } from '../HiddenWords';
 
@@ -16,6 +17,7 @@ const HIDDEN = { position: 'absolute', width: 1, height: 1, margin: -1, overflow
 export function Cover({ id, text, titled = false, hidden }: { id: string; text: string; titled?: boolean; hidden?: readonly HiddenSpan[] }) {
   return (
     <div data-jump={titled ? undefined : 'prompt'} className="pnx-cover" data-words={wordCount(text)} style={{ backgroundColor: colourOf(id) }}>
+      <TileSkin colour={colourOf(id)} seed={seedOf(id)} />
       <DeskArt seed={id} drawn={(COLOURS as readonly string[]).indexOf(colourOf(id))} />
       {!titled && <span style={HIDDEN}>You:</span>}
       <span className="pnx-cover-words" dir="auto"><HiddenWords text={text} hidden={hidden} /></span>

@@ -80,7 +80,10 @@ _FAMILY_RE = {
         r"anniversary|exams?|today|tonight|tomorrow|yesterday|weekend|week|month|mon|tues?|wed|thu(?:rs)?|fri|sat|"
         r"(?:mon|tues|wednes|thurs|fri|satur|sun)day|jan(?:uary)?|feb(?:ruary)?|march|april|june|july|aug(?:ust)?|"
         r"sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?|o'?clock|alarm|busy|free|postpone|cancel|booking|book|plans?|"
-        r"noon|midnight|morning|evening|\d{1,2}(?::\d\d)?\s?(?:am|pm)|\d{1,2}:\d\d|\d{1,2}(?:st|nd|rd|th))\b", re.I),
+        r"noon|midnight|mornings?|evenings?|daily|weekly|monthly|every ?day|each day|later|\d{1,2}(?::\d\d)?\s?(?:am|pm)|\d{1,2}:\d\d|\d{1,2}(?:st|nd|rd|th))\b", re.I),
+    "todo": re.compile(
+        r"\b(?:to[- ]?dos?|tasks?|chores?|errands?|check ?list|lists?|remind\w*|don'?t forget|remember to|"
+        r"(?:i|we) (?:need|have|want|must|should|gotta|got) (?:to )?|tick|cross (?:it |that )?off)\b", re.I),
     "own_tools": re.compile(
         r"\b(?:skills?|tools?|plugins?|automat\w*|every time|whenever|from now on|shortcut|install|uninstall|macro|workflow|"
         r"reus\w*|teach you|learn (?:how|to)|save (?:this|that|it)|command)\b", re.I),

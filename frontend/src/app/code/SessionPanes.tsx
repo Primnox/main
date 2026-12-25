@@ -30,7 +30,7 @@ import {
   tokens,
 } from '@fluentui/react-components';
 import { Dialog } from '../Dialog';
-import { GooSpinner, PnxAdd16, PnxBranch16, PnxCheck16, PnxCheckCircleFilled16, PnxChevronDown12, PnxCircle16, PnxContrast16, PnxCopy16, PnxDelete16, PnxDismiss20, PnxDocument16, PnxMention16, PnxOpen16, PnxRefresh16, PnxSearch20, PnxSend16, PnxUpload16 } from '@primnox/ui';
+import { GooSpinner, PnxAdd16, PnxBranch16, PnxCheck16, PnxCheckCircleFilled16, PnxChevronDown12, PnxCircle16, PnxContrast16, PnxCopy16, PnxDelete16, PnxDismiss16, PnxDismiss20, PnxDocument16, PnxMention16, PnxOpen16, PnxRefresh16, PnxSearch20, PnxSend16, PnxUpload16 } from '@primnox/ui';
 import { stamp } from '../stamp';
 import { api, type CodeGitStatus } from '../../lib/crs';
 import { codeError } from './errors';
@@ -66,17 +66,18 @@ const useStyles = makeStyles({
     display: 'flex',
     flexDirection: 'column',
     minHeight: 0,
-    borderLeft: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
-    backgroundColor: tokens.colorNeutralBackground2,
+    // A card like the sidebar (.pnx-panel-card), not a slab against the window's edge.
+    marginLeft: 0,
+    marginRight: '8px',
   },
-  /* Below the session's header, so its buttons stay reachable. */
-  tasksOverlay: { position: 'absolute', top: '56px', right: 0, bottom: 0, zIndex: 20, boxShadow: tokens.shadow28 },
+  /* Below the session's header, so its buttons stay reachable, and no taller than its list: the box under it is in use. */
+  tasksOverlay: { position: 'absolute', top: '48px', right: 0, maxHeight: 'calc(100% - 260px)', maxWidth: 'calc(100% - 16px)', zIndex: 20, outline: `1px solid ${tokens.colorNeutralStroke1}` },
   paneHead: {
     display: 'flex',
     alignItems: 'center',
     gap: tokens.spacingHorizontalS,
-    // The session bar's height, so a pane's title sits level with the session's.
-    minHeight: '56px',
+    // The session bar's height less the card's margin, so a pane's title sits level with the session's.
+    minHeight: '40px',
     padding: `0 ${tokens.spacingHorizontalS} 0 ${tokens.spacingHorizontalL}`,
     flexShrink: 0,
   },
@@ -108,8 +109,11 @@ const useStyles = makeStyles({
     height: '280px',
     display: 'flex',
     flexDirection: 'column',
-    borderTop: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
-    backgroundColor: tokens.colorNeutralBackground1,
+    // A card like the panels: it ran edge to edge between the words and the box, square.
+    margin: '0 16px 4px',
+    borderRadius: '16px',
+    overflow: 'hidden',
+    backgroundColor: 'var(--pnx-desk)',
   },
   termHead: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalS, minHeight: '36px', padding: `0 ${tokens.spacingHorizontalS} 0 ${tokens.spacingHorizontalL}` },
   termOut: {
@@ -203,15 +207,21 @@ const useStyles = makeStyles({
 
 /** A step of the task list. `activeForm` is how it reads while it runs
  *  ("Running the tests"), when the model gave one. */
-export type Task = { text: string; status: 'done' | 'active' | 'todo'; activeForm?: string };
-const MARKS: Record<string, Task['status']> = { x: 'done', '~': 'active', '>': 'active', ' ': 'todo', '': 'todo' };
+export type Task = { text: string; status: 'done' | 'active' | 'todo' | 'dropped'; activeForm?: string };
+const MARKS: Record<string, Task['status']> = { x: 'done', '~': 'active', '>': 'active', '-': 'dropped', ' ': 'todo', '': 'todo' };
+
+/** How far a list is. A step that turned out not to be needed counts as neither done nor left. */
+export function tally(tasks: Task[]): { done: number; of: number; open: Task[] } {
+  const wanted = tasks.filter((t) => t.status !== 'dropped');
+  return { done: wanted.filter((t) => t.status === 'done').length, of: wanted.length, open: wanted.filter((t) => t.status !== 'done') };
+}
 
 /* The same reading as coding/tools.py::parse_steps. */
 export function parseSteps(raw: unknown): Task[] {
   if (typeof raw === 'string') {
     return raw
       .split('\n')
-      .map((l) => l.match(/^\s*(?:[-*]|\d+[.)])?\s*(?:\[([ xX~>]?)\])?\s*(.+?)\s*$/))
+      .map((l) => l.match(/^\s*(?:[-*]|\d+[.)])?\s*(?:\[([ xX~>-]?)\])?\s*(.+?)\s*$/))
       .filter((m): m is RegExpMatchArray => !!m && !!m[2])
       .map((m) => ({ text: m[2], status: MARKS[(m[1] ?? '').toLowerCase()] ?? 'todo' }));
   }
@@ -223,7 +233,7 @@ export function parseSteps(raw: unknown): Task[] {
           : it && typeof it === 'object' && (it.text || it.step || it.content)
             ? {
                 text: String(it.text ?? it.step ?? it.content),
-                status: (({ completed: 'done', in_progress: 'active' }) as Record<string, Task['status']>)[it.status] ?? (['done', 'active'].includes(it.status) ? it.status : 'todo'),
+                status: (({ completed: 'done', in_progress: 'active', cancelled: 'dropped' }) as Record<string, Task['status']>)[it.status] ?? (['done', 'active', 'dropped'].includes(it.status) ? it.status : 'todo'),
                 ...(it.activeForm || it.active_form ? { activeForm: String(it.activeForm ?? it.active_form) } : {}),
               }
             : null,
@@ -235,20 +245,20 @@ export function parseSteps(raw: unknown): Task[] {
 
 /* A checklist written in a reply ("- [ ] step" lines), as plan mode asks for. */
 export function checklistIn(text: string): Task[] {
-  const lines = text.split('\n').filter((l) => /^\s*(?:[-*]|\d+[.)])\s*\[[ xX~>]?\]\s+\S/.test(l));
+  const lines = text.split('\n').filter((l) => /^\s*(?:[-*]|\d+[.)])\s*\[[ xX~>-]?\]\s+\S/.test(l));
   return lines.length >= 2 ? parseSteps(lines.join('\n')) : [];
 }
 
 /* The newest task list in the session: the last code_plan call, else the last
    checklist a reply wrote. */
-export function latestTasks(turns: CodeTurn[]): { tasks: Task[]; turnId: string } | null {
+export function latestTasks(turns: CodeTurn[]): { tasks: Task[]; turnId: string; kept?: boolean } | null {
   for (let t = turns.length - 1; t >= 0; t--) {
     const items = turns[t].items;
     for (let i = items.length - 1; i >= 0; i--) {
       const it = items[i];
       if (it.k === 'tool' && it.name === 'code_plan' && it.status !== 'error') {
         const tasks = parseSteps(it.args?.steps);
-        if (tasks.length) return { tasks, turnId: turns[t].id };
+        if (tasks.length) return { tasks, turnId: turns[t].id, kept: it.kept };
       }
       if (it.k === 'text') {
         const tasks = checklistIn(it.text);
@@ -264,6 +274,7 @@ export function TaskIcon({ status, className }: { status: Task['status']; classN
   // Named, so a task's state is heard and not only seen; every task read the same before.
   if (status === 'done') return <PnxCheckCircleFilled16 aria-label="Done:" className={mergeClasses(s.taskIcon, s.taskDoneIcon, className)} />;
   if (status === 'active') return <PnxContrast16 aria-label="Working on:" className={mergeClasses(s.taskIcon, s.taskActiveIcon, className)} />;
+  if (status === 'dropped') return <PnxDismiss16 aria-label="Not needed:" className={mergeClasses(s.taskIcon, className)} />;
   return <PnxCircle16 aria-label="To do:" className={mergeClasses(s.taskIcon, className)} />;
 }
 
@@ -276,7 +287,7 @@ export function TaskList({ tasks, animate = false }: { tasks: Task[]; animate?: 
       {tasks.map((t, i) => (
         <li key={i} className={s.task}>
           <TaskIcon key={animate ? t.status : undefined} status={t.status} className={animate && t.status !== 'todo' ? 'pnx-pop' : undefined} />
-          <Body1 className={mergeClasses(s.taskText, t.status === 'done' && s.taskDone, t.status === 'active' && s.taskActive)}>{t.text}</Body1>
+          <Body1 className={mergeClasses(s.taskText, (t.status === 'done' || t.status === 'dropped') && s.taskDone, t.status === 'active' && s.taskActive)}>{t.text}</Body1>
         </li>
       ))}
     </ol>
@@ -286,11 +297,11 @@ export function TaskList({ tasks, animate = false }: { tasks: Task[]; animate?: 
 export function TasksPane({ turns, overlay, onClose }: { turns: CodeTurn[]; overlay: boolean; onClose: () => void }) {
   const s = useStyles();
   const found = latestTasks(turns);
-  const done = found ? found.tasks.filter((t) => t.status === 'done').length : 0;
+  const { done, of } = tally(found?.tasks ?? []);
   const pane = usePaneWidth('code.tasks', 300, 240, 560);
   return (
     <aside
-      className={mergeClasses(s.tasks, overlay && s.tasksOverlay)}
+      className={mergeClasses('pnx-panel-card', s.tasks, overlay && s.tasksOverlay)}
       style={overlay ? undefined : { width: pane.width, maxWidth: '50%', position: 'relative' }}
       aria-label="Tasks"
     >
@@ -303,9 +314,9 @@ export function TasksPane({ turns, overlay, onClose }: { turns: CodeTurn[]; over
         {found ? (
           <>
             <Caption1 className={s.muted}>
-              {done} of {found.tasks.length} done
+              {done} of {of} done
             </Caption1>
-            <ProgressBar value={found.tasks.length ? done / found.tasks.length : 0} thickness="medium" aria-label={`${done} of ${found.tasks.length} tasks done`} />
+            <ProgressBar value={of ? done / of : 0} thickness="medium" aria-label={`${done} of ${of} tasks done`} />
             <TaskList tasks={found.tasks} />
           </>
         ) : (
@@ -513,6 +524,8 @@ export function QuickOpen({ sessionId, open, onClose, onPick }: { sessionId: str
   }, [open]);
   const choose = (f: string | undefined) => {
     if (!f) return;
+    // The file opens in a drawer, and the focus is its: sent back to the box behind it, Escape didn't close the file.
+    before.current = null;
     onPick(f);
     onClose();
   };

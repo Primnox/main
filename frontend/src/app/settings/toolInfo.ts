@@ -58,6 +58,8 @@ const T: Record<string, Info> = {
   code_check: { area: 'Code', label: 'Check the project', about: "Runs the check you set for the folder (lint, types or tests) after it changes files, and fixes what it reports." },
   code_output: { area: 'Code', label: 'Check a background command', about: 'Reads what a dev server or watcher printed since it last looked.' },
   code_stop: { area: 'Code', label: 'Stop a background command', about: 'Stops a dev server or watcher it started.' },
+  code_map: { area: 'Code', label: 'Map the project', about: 'Lists what the project’s files define, so it knows where to look.' },
+  code_schedule: { area: 'Code', label: 'Schedule a request', about: 'Runs a request again later in the session: every so often, or when files change.' },
   code_plan: { area: 'Code', label: 'Show its plan', about: 'Shows the steps it will take, and ticks them off as it goes.' },
   code_browser: { area: 'Code', label: 'Open the built-in browser', about: 'Opens a page beside the session, where you can see it too, and looks at the ones it built.' },
   graph_query: { area: 'Code', label: 'Search the code map', about: 'Looks up files, symbols and how a system fits together.' },
@@ -71,9 +73,11 @@ const T: Record<string, Info> = {
   recall_conversation: { area: 'Memory', label: 'Recall this chat', about: 'Looks back over what this chat has settled.' },
   session_note: { area: 'Memory', label: 'Take a note', about: 'Keeps track of goals and open questions for the task at hand.' },
 
+  todo: { area: 'Calendar', label: 'Your to-do list', about: 'Puts things on your to-do list, and takes off what is done or no longer needed.' },
   calendar_events: { area: 'Calendar', label: 'Read your calendar', about: 'Lists events in a date range, including Google Calendar if connected.' },
   calendar_add: { area: 'Calendar', label: 'Add an event', about: 'Adds an event to the Primnox calendar.' },
   calendar_update: { area: 'Calendar', label: 'Change an event', about: 'Moves or edits an event in the Primnox calendar.' },
+  schedule_task: { area: 'Calendar', label: 'Do something later', about: 'Has Primnox do something by itself at a time, once or every day. It always asks you first.' },
   calendar_delete: { area: 'Calendar', label: 'Delete an event', about: 'Deletes a Primnox calendar event, after asking you.' },
 
   github_search: { area: 'Connected apps', label: 'Search GitHub', about: 'Finds repositories, issues, pull requests and code.' },

@@ -80,7 +80,7 @@ def test_both_ends_of_a_key_exchange_reach_the_same_secret():
     ("POST", "/account/signout"), ("POST", "/account/backup/disable"), ("GET", "/account/oauth/callback?code=1"),
     ("POST", "/vault/phrase"), ("POST", "/vault/disable"),
     ("GET", "/models/export"), ("POST", "/models/import"),
-    ("POST", "/models/clis/claude/install"), ("POST", "/integrations/google/authorize"),
+    ("POST", "/models/clis/claude/install"), ("POST", "/code/sessions/abc/page"), ("POST", "/integrations/google/authorize"),
     ("GET", "/conversations/../remote"), ("GET", "/code//x"), ("GET", "/x/%2e%2e/remote"),
     ("TRACE", "/health"), ("GET", "relative"),
     # The same addresses with letters written as codes, which the backend reads as the letters.

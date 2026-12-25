@@ -6,7 +6,6 @@ import {
   MenuList,
   MenuPopover,
   MenuTrigger,
-  NavDivider,
   NavDrawer,
   NavDrawerBody,
   NavDrawerFooter,
@@ -49,7 +48,7 @@ const ChatMode = bundleIcon(PnxChatFilled20, PnxChat20);
 const CodeBold = (props: React.ComponentProps<typeof PnxCode20>) => <PnxCode20 {...props} strokeWidth={2.25} />;
 const CodeMode = bundleIcon(CodeBold, PnxCode20);
 
-export type RailView = 'chats' | 'code' | 'projects' | 'study' | 'memory' | 'notes' | 'calendar' | 'library' | 'skills' | 'admin';
+export type RailView = 'chats' | 'code' | 'projects' | 'study' | 'memory' | 'notes' | 'calendar' | 'todo' | 'library' | 'skills' | 'admin';
 
 /* The sidebar has two modes, Chat and Code, chosen by the switch in its header
  * (not by a place in the list): the list below it is that mode's own. */
@@ -68,7 +67,7 @@ const PLACES: { view: RailView; label: string; icon: React.ReactElement }[] = [
 ];
 
 /** The views that live inside Library, so the rail shows Library while you are in one. */
-export const LIBRARY_VIEWS: ReadonlySet<RailView> = new Set<RailView>(['library', 'skills', 'notes', 'projects', 'calendar', 'study']);
+export const LIBRARY_VIEWS: ReadonlySet<RailView> = new Set<RailView>(['library', 'skills', 'notes', 'projects', 'calendar', 'todo', 'study']);
 const railValue = (view: RailView): RailView => (LIBRARY_VIEWS.has(view) ? 'library' : view);
 
 const useStyles = makeStyles({
@@ -120,6 +119,8 @@ const useStyles = makeStyles({
     padding: `${tokens.spacingVerticalXL} ${tokens.spacingHorizontalM} ${tokens.spacingVerticalL} ${tokens.spacingHorizontalL}`,
   },
   headerWrap: { flexWrap: 'wrap', rowGap: tokens.spacingVerticalM },
+  // No box of its own: the open sidebar's header is drawn as it was.
+  top: { display: 'contents' },
   /* The Chat / Code switch: one pill, two equal segments. The mode you are in
      is lilac-tinted; the rest is quiet. */
   modeSwitch: {
@@ -131,6 +132,16 @@ const useStyles = makeStyles({
     backgroundColor: tokens.colorNeutralBackground3,
     border: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
   },
+  /* The strip slid open is the strip with its words: every row stays where its icon was. The two modes
+     side by side took one row where the strip has two, so everything under them moved up by one, and a
+     pointer on its way to Code was over Search by the time it pressed (Chat became New chat, and New
+     chat Library; 2026-12-23). */
+  modeSwitchPeek: { flexDirection: 'column', gap: tokens.spacingVerticalXS, padding: 0, border: 'none', backgroundColor: 'transparent' },
+  modePeek: { flex: 'none', width: '100%', height: '40px', minHeight: '40px', justifyContent: 'flex-start', paddingLeft: `calc(${tokens.spacingHorizontalMNudge} - ${tokens.strokeWidthThin})`, '& .fui-Button__icon': { marginRight: tokens.spacingHorizontalS, width: '20px', height: '20px' }, '& .fui-Button__icon svg': { width: '20px', height: '20px' } },
+  headerPeek: { padding: `${tokens.spacingVerticalXL} ${tokens.spacingHorizontalMNudge} ${tokens.spacingVerticalXS} ${tokens.spacingHorizontalSNudge}` },
+  topPeek: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalM, flexBasis: '100%', height: '32px', boxSizing: 'border-box', paddingLeft: tokens.spacingHorizontalS },
+  actionsPeek: { gap: tokens.spacingVerticalXS, marginBottom: tokens.spacingVerticalXS },
+  markStrip: { display: 'flex', alignItems: 'center', height: '32px' },
   modeSwitchCollapsed: { flexDirection: 'column', gap: tokens.spacingVerticalXS, flexBasis: 'auto', alignItems: 'center', padding: 0, border: 'none', backgroundColor: 'transparent' },
   mode: {
     flex: 1,
@@ -154,7 +165,7 @@ const useStyles = makeStyles({
     transitionDuration: '160ms',
     '@media (prefers-reduced-motion: reduce)': { transitionDuration: '0ms' },
   },
-  headerCollapsed: { flexDirection: 'column', padding: `${tokens.spacingVerticalXL} 0 ${tokens.spacingVerticalXS}` },
+  headerCollapsed: { flexDirection: 'column', gap: tokens.spacingVerticalM, padding: `${tokens.spacingVerticalXL} 0 ${tokens.spacingVerticalXS}` },
   /* The name, set as every heading is. */
   wordmark: {
     flex: 1,
@@ -213,9 +224,7 @@ const useStyles = makeStyles({
   actions: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXXS, marginBottom: tokens.spacingVerticalXXS },
   peekHost: { position: 'relative', display: 'flex', height: '100%', flexShrink: 0 },
   peek: { position: 'absolute', top: 0, left: 0, bottom: 0, zIndex: 40, display: 'flex' },
-  // Between the buttons, not a line cutting the strip in two.
-  stripDivider: { width: '24px', margin: `${tokens.spacingVerticalXS} auto` },
-  collapsedActions: { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: tokens.spacingVerticalXS },
+  collapsedActions: { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: tokens.spacingVerticalXS, marginBottom: tokens.spacingVerticalXS },
   /* At least ~5 rows tall. With minHeight 0 the fixed destinations above took
      the height first: at 375×812 the chat list got one row, at 320×640 none,
      so chats could not be reached at all. Now a short rail scrolls as a whole
@@ -259,7 +268,7 @@ const useStyles = makeStyles({
   // maxWidth: Persona sets justify-items: start, so the text sized to itself
   // (350px) rather than to its 195px column, and ran under the chevron.
   personaText: { display: 'block', minWidth: 0, maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
-  footerCollapsed: { alignItems: 'center', paddingLeft: 0, paddingRight: 0 },
+  footerCollapsed: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalS, alignItems: 'center', paddingLeft: 0, paddingRight: 0 },
 });
 
 /** A tablet or phone: nothing can rest on the strip to slide the sidebar out. */
@@ -367,12 +376,12 @@ export function FluentRail({
     return () => window.clearTimeout(t);
   }, [mode]);
 
-  const modeSwitch = (compact: boolean) => (
+  const modeSwitch = (compact: boolean, peeking = false) => (
     <div
       role="radiogroup"
       aria-label="Mode"
       onKeyDown={onModeKey}
-      className={mergeClasses('pnx-mode-switch', styles.modeSwitch, compact && styles.modeSwitchCollapsed)}
+      className={mergeClasses('pnx-mode-switch', styles.modeSwitch, compact && styles.modeSwitchCollapsed, peeking && styles.modeSwitchPeek)}
     >
       {MODES.map((m) => {
         /* Expanded (the open sidebar and the peek), the segment says its name,
@@ -385,7 +394,7 @@ export function FluentRail({
             }}
             appearance="subtle"
             size={compact ? 'large' : 'medium'}
-            className={mergeClasses('pnx-mode', styles.mode, compact && styles.modeStrip, mode === m.view && styles.modeOn)}
+            className={mergeClasses('pnx-mode', styles.mode, compact && styles.modeStrip, peeking && styles.modePeek, mode === m.view && styles.modeOn)}
             icon={m.icon}
             role="radio"
             aria-checked={mode === m.view}
@@ -508,14 +517,13 @@ export function FluentRail({
         onNavItemSelect={(_, data) => onNavigate(data.value as RailView)}
       >
         <NavDrawerHeader className={mergeClasses(styles.header, styles.headerCollapsed)}>
-          <PrimnoxMark size={26} />
+          <span className={styles.markStrip}><PrimnoxMark size={26} /></span>
           {/* The strip opens by resting the pointer on it, which a tablet has no way to do. */}
           {onToggleCollapsed && NO_HOVER && (
             <Tooltip content="Show sidebar" relationship="label" positioning="after">
               <Button appearance="subtle" icon={<PnxPanelLeft20 />} onClick={onToggleCollapsed} aria-label="Show sidebar" />
             </Tooltip>
           )}
-          {headerActions}
           {!chatOnly && modeSwitch(true)}
         </NavDrawerHeader>
         <NavDrawerBody>
@@ -530,7 +538,6 @@ export function FluentRail({
               </Tooltip>
             )}
           </div>
-          <NavDivider className={styles.stripDivider} />
           {(admin ? [...PLACES, ADMIN_PLACE] : PLACES).map((d) => (
             <Tooltip key={d.view} content={d.label} relationship="label" positioning="after">
               <NavItem value={d.view} icon={d.icon} aria-label={d.label} className={styles.item} />
@@ -538,6 +545,8 @@ export function FluentRail({
           ))}
         </NavDrawerBody>
         <NavDrawerFooter className={mergeClasses(styles.footer, styles.footerCollapsed)}>
+          {/* Beside the name when the sidebar is open; over the avatar here, where it moves no row. */}
+          {headerActions}
           {accountMenu(
             <Avatar
               name={name}
@@ -583,7 +592,8 @@ export function FluentRail({
       selectedValue={railValue(activeView)}
       onNavItemSelect={(_, data) => onNavigate(data.value as RailView)}
     >
-      <NavDrawerHeader className={mergeClasses(styles.header, styles.headerWrap)}>
+      <NavDrawerHeader className={mergeClasses(styles.header, styles.headerWrap, peeking && styles.headerPeek)}>
+        <div className={peeking ? styles.topPeek : styles.top}>
         <PrimnoxMark size={30} />
         <span className={styles.wordmark}>Primnox</span>
         {headerActions}
@@ -605,13 +615,14 @@ export function FluentRail({
               <Button appearance="subtle" icon={<PnxPanelLeftClose20 />} onClick={onToggleCollapsed} aria-label="Collapse sidebar" />
             </Tooltip>
           ))}
-        {!chatOnly && modeSwitch(false)}
+        </div>
+        {!chatOnly && modeSwitch(false, peeking)}
       </NavDrawerHeader>
 
       <NavDrawerBody>
         {/* N1: one liquid blob under the selected place, stretching to the next. */}
         <LiquidSelection selector={SELECTED} watch={activeView} />
-        <div className={styles.actions}>
+        <div className={mergeClasses(styles.actions, peeking && styles.actionsPeek)}>
           <Button
             appearance="subtle"
             icon={<PnxChatAdd24 className={styles.newChatIcon} />}

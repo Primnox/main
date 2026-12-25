@@ -1,0 +1,79 @@
+/* Poured and Liquid (notes). Selectors start at html[data-pnx-style] or a class only this screen has; flat is left as it is. */
+.pnx-jots { container: pnx-jots / inline-size; flex: 1; min-width: 0; min-height: 0; height: 100%; overflow-y: auto; }
+.pnx-jots-page { box-sizing: border-box; max-width: 1120px; margin: 0 auto; padding: var(--spacingVerticalXXXL) var(--spacingHorizontalXXXL); }
+.pnx-jots-said { margin-bottom: 16px; }
+.pnx-jots-none { margin: 0; font-size: 16px; overflow-wrap: anywhere; color: var(--colorNeutralForeground2); }
+.pnx-jot-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.pnx-jots-wall { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-auto-rows: minmax(118px, auto); }
+.pnx-jots-wall > * { grid-column: span var(--span, 4); }
+.pnx-jots-wall > :nth-child(1) { grid-area: 1 / 1 / 5 / 6; }
+.pnx-jots-wall > :nth-child(2) { grid-area: 1 / 6 / 4 / 10; }
+.pnx-jots-wall > :nth-child(3) { grid-area: 4 / 6 / 5 / 10; }
+.pnx-jots-wall > :nth-child(4) { grid-area: 1 / 10 / 3 / 13; }
+.pnx-jots-wall > :nth-child(5) { grid-area: 3 / 10 / 5 / 13; }
+.pnx-jots-wall[data-of='1'] > :nth-child(1) { grid-area: 1 / 1 / 4 / 13; }
+.pnx-jots-wall:is([data-of='2'], [data-of='3']) > :nth-child(1) { grid-area: 1 / 1 / 5 / 8; }
+.pnx-jots-wall[data-of='2'] > :nth-child(2) { grid-area: 1 / 8 / 5 / 13; }
+.pnx-jots-wall[data-of='3'] > :nth-child(2) { grid-area: 1 / 8 / 3 / 13; }
+.pnx-jots-wall[data-of='3'] > :nth-child(3) { grid-area: 3 / 8 / 5 / 13; }
+.pnx-jots-wall[data-of='4'] > :nth-child(2) { grid-area: 1 / 6 / 5 / 10; }
+.pnx-jots-wall[data-of='4'] > :nth-child(3) { grid-area: 1 / 10 / 3 / 13; }
+.pnx-jots-wall[data-of='4'] > :nth-child(4) { grid-area: 3 / 10 / 5 / 13; }
+.pnx-jots-wall > :nth-child(n + 6) { min-height: 200px; }
+.pnx-jot { position: relative; isolation: isolate; overflow: hidden; box-sizing: border-box; min-width: 0; display: flex; flex-direction: column; gap: 6px; padding: 24px 26px; border-radius: 24px; transition: transform 420ms var(--pnx-ease-spring); }
+.pnx-jot[data-way] { background: none !important; }
+.pnx-jot[data-arrives] { animation: pnx-tile-in 620ms calc(var(--at) * 45ms) var(--pnx-ease-spring) both; }
+.pnx-jot:hover { transform: scale(1.008); }
+.pnx-jot:has(.pnx-jot-open:focus-visible) { outline: 3px solid var(--colorNeutralForeground1); outline-offset: 3px; }
+.pnx-jot-title { margin: 0; padding-right: 34px; font-size: calc(21px * var(--pnx-text, 1)); line-height: 1.12; font-weight: 700; letter-spacing: -0.035em; }
+.pnx-jot[data-size='tall'] .pnx-jot-title { font-size: calc(25px * var(--pnx-text, 1)); }
+.pnx-jot[data-size='big'] .pnx-jot-title { font-size: calc(clamp(30px, 4.6cqi, 48px) * var(--pnx-text, 1)); line-height: 1.02; }
+.pnx-jot[data-size='big'] .pnx-jot-title[data-long] { font-size: calc(28px * var(--pnx-text, 1)); line-height: 1.1; }
+.pnx-jot-title[data-long='very'].pnx-jot-title { font-size: calc(20px * var(--pnx-text, 1)); }
+.pnx-jot-open { display: block; width: 100%; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-align: start; cursor: pointer; outline: none; }
+.pnx-jot-open::after { content: ''; position: absolute; inset: 0; z-index: 1; border-radius: 24px; }
+.pnx-jot-open > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; overflow-wrap: anywhere; padding-bottom: 0.1em; }
+.pnx-jot[data-size='strip'] .pnx-jot-open > span { -webkit-line-clamp: 2; }
+.pnx-jot-when { margin: 0; font-size: 14px; line-height: 1.35; font-weight: 600; }
+.pnx-jot-words { font-size: calc(16px * var(--pnx-text, 1)); line-height: 1.42; font-weight: 500; }
+.pnx-jot-words p, .pnx-jot-words ul { margin: 4px 0 0; padding: 0; list-style: none; }
+.pnx-jot-line { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; min-width: 0; }
+.pnx-jot-line[data-head] { font-weight: 700; }
+.pnx-jot-words li { display: flex; align-items: flex-start; gap: 9px; margin-top: 4px; }
+.pnx-jot-point { flex: none; font-style: normal; }
+.pnx-jot-tick { flex: none; display: grid; place-items: center; box-sizing: border-box; width: 18px; height: 18px; margin-top: 2px; border: 2px solid currentColor; border-radius: 4px; }
+.pnx-jot-words li[data-tick='done'] .pnx-jot-line { text-decoration: line-through; }
+.pnx-jot-and { font-size: 14px; font-weight: 600; }
+/* What the words leave, and nothing where they leave little. */
+.pnx-jot-art { position: relative; flex: 1 1 0; min-height: 0; margin: 6px -8px -8px; container-type: size; }
+.pnx-jot-art > svg { position: absolute; inset: 0 0 0 auto; width: 100%; height: 100%; }
+.pnx-jot-art > .pnx-jot-scene { width: 62%; }
+/* A pattern goes on past its room: it comes in softly under the words, where it was cut across. */
+.pnx-jot-art > .pnx-jot-pattern { -webkit-mask: linear-gradient(transparent, #000 46px); mask: linear-gradient(transparent, #000 46px); }
+@container (max-height: 70px) { .pnx-jot-art > svg { display: none; } }
+.pnx-jot-more { position: absolute; z-index: 2; top: 12px; right: 12px; width: 40px; height: 40px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; }
+.pnx-jot-more:is(:hover, [aria-expanded='true']) { background: rgb(12 12 20 / 0.14); }
+.pnx-jot-more:focus-visible { outline: 3px solid var(--pnx-ink); outline-offset: -3px; }
+.pnx-jot-ghost { border-radius: 24px; background: var(--pnx-desk); }
+.pnx-jots-earlier { margin: 28px 0 10px; font-size: 16px; font-weight: 600; color: var(--colorNeutralForeground2); }
+.pnx-jots-rest { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); }
+.pnx-jots-rest button { width: 100%; height: 100%; min-height: 64px; box-sizing: border-box; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 2px 8px; padding: 12px 16px; border: 0; border-radius: 16px; background: var(--pnx-desk); color: var(--colorNeutralForeground1); font: inherit; text-align: start; cursor: pointer; }
+.pnx-jots-rest button:hover { background: var(--pnx-desk-up); }
+.pnx-jots-rest button:focus-visible { outline: 3px solid var(--colorNeutralForeground1); outline-offset: 2px; }
+.pnx-jots-rest .pnx-mini-tile { margin: 0; }
+.pnx-jots-name { font-size: 16px; font-weight: 600; min-width: 0; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
+.pnx-jots-rest .pnx-jot-when { grid-column: 2; font-weight: 400; color: var(--colorNeutralForeground2); }
+/* Said five times over, to count for more than the places above, which know how many there are: with four notes the
+   others kept theirs in twelfths, and were strips. */
+@container pnx-jots (max-width: 780px) {
+  .pnx-jots-wall { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .pnx-jots-wall.pnx-jots-wall.pnx-jots-wall.pnx-jots-wall.pnx-jots-wall > * { grid-area: auto; min-height: 180px; }
+  .pnx-jots-wall.pnx-jots-wall.pnx-jots-wall.pnx-jots-wall.pnx-jots-wall > :first-child, .pnx-jots-wall.pnx-jots-wall.pnx-jots-wall.pnx-jots-wall[data-even] > :last-child { grid-column: 1 / -1; }
+}
+@container pnx-jots (max-width: 560px) {
+  .pnx-jots-page { padding: 20px 16px; }
+  .pnx-jots-wall { grid-template-columns: minmax(0, 1fr); }
+  .pnx-jots-wall.pnx-jots-wall.pnx-jots-wall.pnx-jots-wall.pnx-jots-wall > * { min-height: 130px; }
+}
+@media (prefers-reduced-motion: reduce) { .pnx-jot.pnx-jot { animation: none; transition: none; transform: none; } }
+@media (forced-colors: active) { .pnx-jot, .pnx-jots-rest button { border: 2px solid ButtonText; } }

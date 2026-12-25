@@ -358,3 +358,20 @@ def test_openrouter_is_not_sent_anthropic_headers():
     assert to_or["Authorization"] == "Bearer k" and "anthropic-version" not in to_or and "x-api-key" not in to_or
     elsewhere = _headers("k", "https://api.anthropic.com")
     assert elsewhere["x-api-key"] == "k" and elsewhere["anthropic-version"]
+
+
+# ── one preamble ───────────────────────────────────────────────────────────
+@pytest.mark.parametrize("url, model, apart", [
+    ("http://127.0.0.1:1234/v1", "qwen3.5-4b", False), ("https://api.example.com/v1", "qwen3.5-35b", False),
+    ("https://openrouter.ai/api/v1", "qwen/qwen3.5-35b", False), ("https://openrouter.ai/api/v1", "anthropic/claude-sonnet-5.5", True),
+])
+def test_the_instructions_are_one_message_at_the_start(sent, url, model, apart):
+    """Qwen 3.5's template answers a second system message with a 500, so every chat with something on the to-do list,
+    a project or a memory failed on LM Studio and llama.cpp (2026-12-25)."""
+    bodies, _ = sent
+    list(gateway.OpenAICompatProvider(url, "k", model, model != "x", False, kind="custom").stream(_conversation()))
+    roles = [m["role"] for m in bodies[0]["messages"]]
+    assert roles == ["system"] * (2 if apart else 1) + ["user", "assistant", "user"]
+    if not apart:
+        first = bodies[0]["messages"][0]["content"]
+        assert first.startswith("word ") and first.endswith("\n\nlooked up for this question")

@@ -1,0 +1,55 @@
+/* Poured and Liquid (memory). Selectors start at html[data-pnx-style] or a class only this screen has; flat is left as it is. */
+.pnx-memory-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 12px; }
+.pnx-memory-as { display: inline-flex; gap: 2px; margin: 0 0 16px auto; padding: 3px; border-radius: 99px; background: var(--pnx-desk); }
+.pnx-memory-as[data-away] { visibility: hidden; }
+.pnx-memory-as button { min-height: 34px; padding: 0 14px; border: 0; border-radius: 99px; background: none; color: var(--colorNeutralForeground2); font: 600 14px/1.2 var(--fontFamilyBase); cursor: pointer; }
+.pnx-memory-as button[aria-pressed='true'] { background: var(--pnx-desk-up); color: var(--colorNeutralForeground1); }
+/* What the organiser did comes after what is known. */
+.pnx-memory-tidied { margin-top: 28px; }
+/* Undo stays in sight however far down the row was. */
+.pnx-memory-note { position: sticky; top: 8px; z-index: 3; }
+
+.pnx-known { container: pnx-known / inline-size; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 20px; }
+.pnx-known-stage { position: relative; flex: 1 1 440px; min-width: 0; max-width: 100%; }
+@media (min-width: 1100px) { .pnx-known-stage { position: sticky; top: 16px; } }
+/* They fade before the edge, where they were cut off. */
+.pnx-known-rings { position: absolute; inset: 0; width: 100%; height: 100%; -webkit-mask: radial-gradient(circle farthest-side at var(--x) var(--y), #000 45%, transparent); mask: radial-gradient(circle farthest-side at var(--x) var(--y), #000 45%, transparent); }
+.pnx-known-rings circle { fill: none; stroke: var(--colorNeutralForeground1); stroke-opacity: 0.13; }
+.pnx-known-ball { position: absolute; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 3px 7px; border: 0; border-radius: 50%; overflow: hidden; background: none; color: var(--pnx-ink); font-family: var(--fontFamilyBase); text-align: center; cursor: pointer; }
+.pnx-known-ball b { max-width: 100%; font-weight: 700; line-height: 1.12; letter-spacing: -0.03em; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.pnx-known-ball span { font-size: calc(14px * var(--pnx-text, 1)); line-height: 1.25; font-weight: 600; }
+.pnx-known-ball:hover { background: rgb(255 255 255 / 0.14); }
+.pnx-known-ball:focus-visible { outline: 3px solid var(--colorStrokeFocus2); outline-offset: 2px; }
+/* You have no arm to be joined by: a ring, for when it is you that is picked. */
+.pnx-known-ball[data-you][aria-selected='true'] { outline: 2.5px solid color-mix(in srgb, var(--colorNeutralForeground1) 70%, transparent); outline-offset: 5px; }
+.pnx-known-ball[data-pale] { box-shadow: inset 0 0 0 1.5px rgb(12 12 20 / 0.28); }
+.pnx-known[data-paused] canvas { filter: saturate(0.35); }
+
+.pnx-known-panel { position: relative; isolation: isolate; box-sizing: border-box; flex: 1 1 340px; min-width: 0; max-width: 100%; padding: 26px 26px 24px; border-radius: 24px; }
+.pnx-known-panel[data-way] { background: none !important; }
+.pnx-known-panel h2 { margin: 0; font-size: 38px; line-height: 1.06; letter-spacing: -0.045em; font-weight: 700; overflow-wrap: anywhere; }
+.pnx-known-panel h3 { margin: 18px 0 10px; font-size: 20px; line-height: 1.2; font-weight: 700; overflow-wrap: anywhere; }
+.pnx-known-panel p { margin: 6px 0 12px; font-size: calc(16px * var(--pnx-text, 1)); line-height: 1.4; font-weight: 500; }
+/* The words, then where they came from with what can be done beside it: three to a screen where each had a line of buttons. */
+.pnx-known-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 14px 0; border-top: 1.5px solid rgb(12 12 20 / 0.2); }
+.pnx-known-body { display: contents; }
+.pnx-known-body > .fui-Textarea, .pnx-known-text { flex: 1 1 100%; }
+.pnx-known-text { font-size: calc(19px * var(--pnx-text, 1)); line-height: 1.32; font-weight: 700; letter-spacing: -0.015em; overflow-wrap: anywhere; }
+.pnx-known-text[data-long] { font-size: calc(16px * var(--pnx-text, 1)); line-height: 1.45; font-weight: 600; letter-spacing: 0; }
+.pnx-known-text[data-replaced] { text-decoration: line-through; }
+.pnx-known-from { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: calc(14px * var(--pnx-text, 1)); font-weight: 500; }
+.pnx-known-do { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
+.fui-FluentProvider .pnx-known-do .fui-Button { min-width: 0; padding-inline: 14px; }
+.fui-FluentProvider .pnx-known-panel .fui-Button { min-height: 36px; background: rgb(12 12 20 / 0.12); color: var(--pnx-ink); border-color: transparent; }
+.fui-FluentProvider .pnx-known-panel .fui-Button:hover { background: rgb(12 12 20 / 0.2); }
+.fui-FluentProvider .pnx-known-panel .fui-Button:disabled { color: rgb(12 12 20 / 0.6); }
+.fui-FluentProvider .pnx-known-panel .fui-Button:focus-visible { outline: 2px solid var(--pnx-ink); outline-offset: 2px; }
+.pnx-known-panel .fui-Badge { color: var(--pnx-ink); border-color: currentColor; }
+.pnx-known-panel .fui-Textarea { background: rgb(255 255 255 / 0.6); }
+.pnx-known-panel .fui-Textarea textarea { color: var(--pnx-ink); font-size: 16px; line-height: 1.4; }
+@media (pointer: coarse) { .fui-FluentProvider .pnx-known-panel .fui-Button, .pnx-memory-as button { min-height: 44px; } }
+@media (forced-colors: active) {
+  .pnx-known canvas { display: none; }
+  .pnx-known-ball, .pnx-known-panel { border: 2px solid ButtonText; }
+  .pnx-known-ball[aria-selected='true'] { border-color: Highlight; border-width: 4px; }
+}

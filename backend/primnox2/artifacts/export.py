@@ -21,6 +21,8 @@ import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from ..context.cards import in_words
+
 FORMATS = {
     "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
     "pptx": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
@@ -59,7 +61,8 @@ def _cells(line: str) -> list[str]:
 
 def parse(markdown: str) -> list[Block]:
     """Markdown as blocks. Forgiving: anything unrecognised is a paragraph."""
-    lines = markdown.replace("\r\n", "\n").split("\n")
+    # A reply kept in the Library brings its cards: their words, not their JSON.
+    lines = in_words(markdown.replace("\r\n", "\n")).split("\n")
     blocks: list[Block] = []
     para: list[str] = []
 

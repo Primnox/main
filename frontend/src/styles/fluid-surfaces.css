@@ -252,13 +252,7 @@
   background-color: color-mix(in srgb, var(--pnx-main, #8e95e1) 6%, transparent);
 }
 
-/* ── Chat: your words in a tinted bubble; steps on a thread ─────────────── */
-.pnx-you {
-  background-image: linear-gradient(135deg, color-mix(in srgb, var(--pnx-deep, #676ca3) 24%, transparent), transparent) !important;
-  /* No outline: with one the bubble read as a text field. A soft drop keeps
-     it lifted off the page instead. */
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18) !important;
-}
+/* ── Chat: steps on a thread (your words are desk.css's) ────────────────── */
 .pnx-thread { position: relative; display: flex; flex-direction: column; gap: 6px; padding-left: 18px; }
 .pnx-thread::before {
   content: "";
@@ -330,8 +324,8 @@
 
 /* ── Light mode: the colour itself, not its shade ──────────────────────────
    Light mode's three tones are dark steps, right for lines and words on white. As a
-   wash of colour they came out grey: the aurora was a smudge, your messages looked
-   dirty and the drop nearly black. These three take the palette's own colour. */
+   wash of colour they came out grey: the aurora was a smudge and the drop nearly
+   black. These take the palette's own colour. */
 [data-pnx-mode='light'] .pnx-aurora::before,
 [data-pnx-mode='light'] .pnx-aurora::after { opacity: 0.34; background: color-mix(in srgb, var(--pnx-mark, #8e95e1) 62%, #fff); }
 [data-pnx-mode='light'] .pnx-orbit,
@@ -339,11 +333,6 @@
   --pnx-main: var(--pnx-mark, #8e95e1);
   --pnx-light: color-mix(in srgb, var(--pnx-mark, #8e95e1) 50%, #fff);
   --pnx-deep: color-mix(in srgb, var(--pnx-mark, #8e95e1) 78%, #23264d);
-}
-[data-pnx-mode='light'] .pnx-you {
-  background-color: color-mix(in srgb, var(--pnx-mark, #8e95e1) 20%, #fff) !important;
-  background-image: none !important;
-  box-shadow: none !important;
 }
 
 /* ── Menus, dialogs, tooltips: one soft shape ──────────────────────────────
@@ -358,6 +347,8 @@
 .fui-Listbox .fui-Option { border-radius: 8px; min-height: 32px; }
 .fui-Tooltip__content.fui-Tooltip__content { border-radius: 8px; padding: 5px 10px; }
 .fui-DialogSurface.fui-DialogSurface { border-radius: 24px; }
+/* A drawer is a card as well, set in from the window as the sidebar is, not a slab the height of it. */
+.fui-OverlayDrawer.fui-OverlayDrawer { top: 8px; bottom: 8px; right: 8px; height: auto; max-width: calc(100vw - 16px); border: 0; border-radius: 24px; background-color: var(--pnx-desk); }
 /* The button you came for is nearest your thumb, and nothing touches the glass. */
 @media (max-width: 480px) {
   .fui-DialogSurface.fui-DialogSurface { width: calc(100vw - 24px); }

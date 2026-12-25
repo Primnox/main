@@ -165,7 +165,7 @@ def test_a_search_shows_a_small_file_whole_and_a_long_one_around_the_match(tmp_p
     (tmp_path / "long.py").write_text("".join(f"line_{n} = {n}\n" for n in range(1, 301)).replace("line_150 = 150", "needle = 150"))
     out = search(tmp_path, pattern="needle")
     text = out["output"]
-    assert out["summary"] == "2 match(es) in 2 file(s)"
+    assert out["summary"] == "2 matches in 2 files"
     assert "small.py, the whole file:\n    1  import x" in text and "    5      return needle" in text
     assert "long.py, lines 142–158 of 300:" in text and "  150  needle = 150" in text and "line_141" not in text
     # As code_read writes them, so an edit can be copied from either.

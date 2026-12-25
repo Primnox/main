@@ -1200,3 +1200,61 @@ CREATE TABLE IF NOT EXISTS memory_lately_read (
     through_seq     INTEGER NOT NULL
 );
 
+
+-- When an event of Primnox's calendar comes again, and when to say so (agenda/rules.py). A table of its own,
+-- not columns, for the same reason as artifact_pins: an older build still opens this database.
+CREATE TABLE IF NOT EXISTS calendar_rules (
+    event_id       TEXT PRIMARY KEY REFERENCES calendar_events(id) ON DELETE CASCADE,
+    remind_minutes INTEGER,                       -- before the start; -1 never; NULL the usual
+    alert_at       INTEGER,                       -- when to speak next; NULL nothing to say
+    alert_for      INTEGER,                       -- the start of the occurrence it is about
+    repeat         TEXT,                          -- daily, weekly, ...; NULL it happens once
+    repeat_until   INTEGER,                       -- no occurrence starts at or after this
+    skips          TEXT NOT NULL DEFAULT '[]'     -- days ("2026-12-30") taken out of the series
+);
+CREATE INDEX IF NOT EXISTS idx_calendar_rules_alert ON calendar_rules(alert_at) WHERE alert_at IS NOT NULL;
+
+-- What Primnox does by itself when an event of its calendar comes (agenda/doing.py).
+CREATE TABLE IF NOT EXISTS calendar_asks (
+    event_id        TEXT PRIMARY KEY REFERENCES calendar_events(id) ON DELETE CASCADE,
+    prompt          TEXT    NOT NULL,
+    conversation_id TEXT,                         -- no FK: a deleted chat is replaced at the next run
+    done_for        INTEGER NOT NULL,             -- the last start that was acted on
+    turn_id         TEXT,                         -- its request, and whether the person was told how it went
+    told            TEXT
+);
+
+-- Calendars kept elsewhere, by their link (agenda/links.py). The link itself is a key and lives in the keyring;
+-- `host` is null for one read once from a file.
+CREATE TABLE IF NOT EXISTS calendar_links (
+    id         TEXT    PRIMARY KEY,
+    name       TEXT    NOT NULL,
+    host       TEXT,
+    body       TEXT    NOT NULL,
+    fetched_at INTEGER NOT NULL,
+    error      TEXT,
+    created_at INTEGER NOT NULL
+);
+
+-- What the person has to do (todos/service.py). One leaves the list as done or as dropped, never by being forgotten.
+CREATE TABLE IF NOT EXISTS todos (
+    id              INTEGER PRIMARY KEY AUTOINCREMENT,   -- a number a model can say back
+    text            TEXT    NOT NULL,
+    state           TEXT    NOT NULL DEFAULT 'open',
+    why             TEXT,
+    conversation_id TEXT,                                -- where it came from; no FK: it outlives the chat
+    created_at      INTEGER NOT NULL,
+    changed_at      INTEGER NOT NULL,
+    CHECK (state IN ('open','done','dropped'))
+);
+CREATE INDEX IF NOT EXISTS idx_todos_state ON todos(state, changed_at);
+
+-- When one has to be done by, for those that say. A table of its own, as calendar_rules is: the schema version stays
+-- where it is, and an older build still opens this and shows the list without its times.
+CREATE TABLE IF NOT EXISTS todo_times (
+    todo_id  INTEGER PRIMARY KEY REFERENCES todos(id) ON DELETE CASCADE,
+    due_at   INTEGER NOT NULL,                           -- the midnight it begins with, for one due on a day
+    all_day  INTEGER NOT NULL DEFAULT 0,
+    alert_at INTEGER                                     -- when to say so; NULL it was said, or was late already
+);
+CREATE INDEX IF NOT EXISTS idx_todo_times_alert ON todo_times(alert_at) WHERE alert_at IS NOT NULL;

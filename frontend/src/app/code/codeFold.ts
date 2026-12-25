@@ -19,6 +19,8 @@ export type ToolItem = {
   diff?: string;
   path?: string;
   output: string[];
+  /** A task list as the service keeps it: what the model left off it put back (coding/todo.py). */
+  kept?: boolean;
   /** A deny rule or a hook stopped it before it ran. */
   blocked?: boolean;
   /** An MCP tool whose server this request had not called yet. */
@@ -153,6 +155,15 @@ export function foldCode(state: CodeState, e: CrsEvent): CodeState {
         if (last?.k === 'text') return { ...t, items: [...items.slice(0, -1), { k: 'text', text: last.text + text }] };
         return { ...t, items: [...items, { k: 'text', text }] };
       }
+      case 'reply.withdrawn': {
+        /* The model was sent back to do what it had only said, or to check it: what it said is no answer.
+           Only from where it stands at the end of a text, so a repeat of the words elsewhere stays. */
+        const gone = String(p.text ?? '');
+        const at = items.map((it) => it.k === 'text' && !!gone && it.text.endsWith(gone)).lastIndexOf(true);
+        if (at < 0 || items.slice(at + 1).some((it) => it.k === 'tool')) return t;
+        const text = (items[at] as { text: string }).text.slice(0, -gone.length) + String(p.keep ?? '');
+        return { ...t, items: text.trim() ? items.map((it, i) => (i === at ? { k: 'text', text } : it)) : items.filter((_, i) => i !== at) };
+      }
       case 'thinking': {
         const text = p.text ?? '';
         if (!text) return t;
@@ -182,6 +193,7 @@ export function foldCode(state: CodeState, e: CrsEvent): CodeState {
           ...prev,
           status: failed ? 'error' : 'success',
           ...(isBlocked(p) ? { blocked: true } : {}),
+          ...(Array.isArray(p.steps) ? { args: { ...prev.args, steps: p.steps }, kept: true } : {}),
           summary: p.summary, diff: p.diff, path: p.path,
           /* The live lines stop after a cap, and a reopened session has only
              what the result carried. */

@@ -20,14 +20,14 @@ export default defineConfig({
   expect: { timeout: 10_000 },
   workers: 1,
   reporter: 'list',
-  use: { baseURL: `http://localhost:${port}`, screenshot: 'only-on-failure', trace: 'retain-on-failure', actionTimeout: 10_000, viewport: { width: 1280, height: 800 }, ...(process.env.CHROMIUM && { launchOptions: { executablePath: process.env.CHROMIUM } }) },
+  use: { baseURL: `http://localhost:${port}`, screenshot: 'only-on-failure', trace: 'retain-on-failure', actionTimeout: 10_000, viewport: { width: 1280, height: 800 }, ...(process.env.CHROMIUM && { launchOptions: { executablePath: process.env.CHROMIUM, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] } }) },
   webServer: [
     {
       command: `"${process.env.PY ?? 'python'}" -m uvicorn primnox2.app:app --host 127.0.0.1 --port 4199 --log-level warning`,
       cwd: path.join(root, 'backend'),
       url: 'http://127.0.0.1:4199/health',
       timeout: 90_000,
-      env: { ...(process.env as Record<string, string>), ...off, PRIMNOX_PROVIDER: 'echo', PRIMNOX2_HOME: home, APPDATA: path.join(home, 'appdata'), LOCALAPPDATA: path.join(home, 'localappdata') },
+      env: { ...(process.env as Record<string, string>), ...off, PRIMNOX_PROVIDER: 'echo', PRIMNOX2_HOME: home, HOME: home, USERPROFILE: home, APPDATA: path.join(home, 'appdata'), LOCALAPPDATA: path.join(home, 'localappdata') },
     },
     {
       command: `npx vite --port ${port} --strictPort`,

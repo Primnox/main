@@ -20,8 +20,14 @@ read a page, a PDF or a mail, but not save a file, run code or show a picture
 of a window. Deleting a chat deletes its messages, its artifacts and what was
 read for it; other files stay in the Library.
 
-**Code**: sessions that work in a folder on this computer. Pick the folder,
-then ask. It reads, edits and runs commands in that folder.
+**Code**: sessions that work in a folder on this computer. Say what you want;
+something new gets a folder of its own (Primnox projects, in the home folder),
+and "Open a folder…" is for files you have. It reads, edits and runs commands
+in that folder. Each request ends with one line on what it did (press it for
+every step), the answer and the files that changed. A web page it made opens
+beside the session, or with "See the page". Browser, Terminal, Tasks, Changes
+and "Show every step" are under ⋯ at the top right. Steps left open on its
+task list stay under the reply as "Still to do", with "Carry on".
 - How much it asks first (Shift+Tab, or the menu under the box): Ask before
   edits; Edit automatically (commands still ask); Plan mode (read only,
   proposes a plan to approve).
@@ -122,13 +128,25 @@ kept on this device; unpinned tiles go on arranging themselves, newest largest.
 
 ## Library
 
-Tabs: Files (uploads), Notes (Ctrl+S saves), Projects, Calendar, Lessons
+Tabs: Files (uploads), Notes (Ctrl+S saves), Projects, Calendar (New event
+is one line, "Dinner with Meera Friday 8pm", with every box behind Change the
+details; events can repeat; a reminder pops up 10 minutes before, on this PC, while Primnox is
+open: change it in the event, or switch all off in General; Primnox can also
+do something by itself at a time, once or every day: say "every morning at 8,
+tell me the news" in a chat, or fill "Let Primnox do something then" in an
+event; it runs while Primnox is open; Google, Outlook and Apple calendars show
+too, read-only: press "Show that calendar here" and paste the calendar's private
+link), To do (one list across chats: things stay until done or not needed; say
+"put it on my to-do list", or "done with …" in any chat; "Book the van tomorrow
+5pm" has a time, and pops up then; every chat knows the list and the coming
+week's events, so "meera says 9 is better" moves the dinner), Lessons
 (step-by-step lessons that open from a chat).
 
 ## Settings
 
 Account, General, Appearance (theme and accent colour; Lavender is the
-default), Models (choose the provider and model, add a key or a local
+default; Style: what the whole app is made of, Flat, Poured or Liquid; Cards:
+the colours of the cards in a reply, Calm, Loud, Surprise me or No cards), Models (choose the provider and model, add a key or a local
 model), Integrations (connect GitHub, Google for Gmail, Drive and Calendar,
 Notion, Slack, web search; read-only), Tools (Skills at the top: Primnox's
 own, the ones you added with Remove, and Find to add one from a known

@@ -46,6 +46,20 @@ describe('how a reply is asked for on the web', () => {
     expect(t.systems[2]).not.toMatch(/instructions for every chat/);
   });
 
+  it('designs cards in the look you picked, and none when you want none', async () => {
+    const t = await start();
+    await t.call('PATCH', '/settings', { settings: { 'look.style': 'liquid' } });
+    await t.ask(await t.chat(), 'hi');
+    expect(t.systems.at(-1)).toContain('slab of glossy liquid');
+    await t.call('PATCH', '/settings', { settings: { 'look.style': 'flat' } });
+    for (const [look, has, not] of [[undefined, 'lavender', 'mango'], ['loud', 'mango', 'lavender'], ['surprise', 'nobody would expect', 'mango'], ['calm', 'lavender', 'mango'], ['off', 'You', 'Cards: when']] as const) {
+      if (look) await t.call('PATCH', '/settings', { settings: { 'chat.cards': look } });
+      await t.ask(await t.chat(), 'hi');
+      expect(t.systems.at(-1), look).toContain(has);
+      expect(t.systems.at(-1), look).not.toContain(not);
+    }
+  });
+
   it('asks for a shorter reply once, and takes no other words for it', async () => {
     const t = await start();
     const cid = await t.chat();

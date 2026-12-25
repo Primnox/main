@@ -119,10 +119,12 @@ In a [Code session](code-permissions.html) the session's mode and the project's 
 
 | Tool | What it does | Takes | Asks |
 |---|---|---|---|
-| `calendar_events` | Lists events, Google Calendar's too when it is connected | `from`?, `to`?, `query`? | no |
-| `calendar_add` | Adds an event to Primnox's calendar | `title`, `start`, `end`?, `all_day`?, `location`?, `notes`? | no |
-| `calendar_update` | Changes one | `event_id`, `title`?, `start`?, `end`?, `all_day`?, `location`?, `notes`? | no |
-| `calendar_delete` | Deletes one | `event_id` | when set to |
+| `todo` | Puts things on your to-do list, and takes off what is done or not needed | `add`?, `done`?, `drop`? | no |
+| `calendar_events` | Lists events, those of your other calendars too | `from`?, `to`?, `query`? | no |
+| `calendar_add` | Adds an event or a reminder, once or repeating | `title`, `start`, `end`?, `all_day`?, `location`?, `notes`?, `remind_minutes`?, `repeat`?, `repeat_until`? | no |
+| `schedule_task` | Does something by itself later, once or every day | `prompt`, `start`, `title`?, `repeat`?, `repeat_until`? | always |
+| `calendar_update` | Changes one, or every one of an event that repeats | `event_id`, `all`?, `title`?, `start`?, `end`?, `all_day`?, `location`?, `notes`?, `remind_minutes`?, `repeat`?, `repeat_until`? | no |
+| `calendar_delete` | Deletes one, or every one of an event that repeats | `event_id`, `all`? | when set to |
 
 ## Web and connected apps
 

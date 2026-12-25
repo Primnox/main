@@ -2,6 +2,140 @@
 
 ## Unreleased
 
+- **Cards look like what they are about.** A card in a reply was one shape, in five colours and one font. The model now picks
+  all of it: a palette, from sixteen of one family with Home's tiles, light and deep, or three colours of its own, drawn as
+  it picked them; a font, from those Primnox already speaks in (its serif, its mono, its hand); what it is shaped like (a
+  ticket, a receipt, a note, a page off a calendar, a poster, a score, a postcard, or the plain tile); and a picture of its
+  subject, from the drawings Home's tiles have (`app/cardColours.ts`, `app/cardFonts.ts`). On Primnox Web too. A long figure
+  is made to fit its card where it broke in two, a card in Arabic or Hebrew runs from the right, and a bar for nothing is
+  empty. What a model means is taken from how it writes it: "boarding pass" is a ticket, "₹12k" is 12,000, stars round a
+  word are not shown (`app/cardWords.ts`). And cards follow Settings › Appearance › Text size, which they ignored. Cards in
+  a list appear one by one as they are written, and one that was cut off keeps what it had.
+- **You pick how cards look, and the model designs inside it.** Settings › Appearance › Cards shows the same dinner four ways:
+  Calm (as above, and how it starts), Loud (twenty bright palettes, eight more fonts), Surprise me (colours, font and pattern
+  of the model's own for every card) and No cards. Loud and Surprise me can put a pattern behind the words: dots, stripes,
+  checks, a grid, waves, sun rays, confetti or stars. On Primnox Web too (`context/cards.py`, `settings/CardsSection.tsx`).
+- **Three styles for the whole app.** The three looks drawn for Primnox on 23 December, for people to choose from, in
+  Settings › Appearance › Style. Flat, as now and how it starts. Poured: while it thinks, the drop grows and reaches out to
+  what it is really using, then pours the answer out. Liquid: the same in glossy liquid that ripples when it is touched.
+  Home, the head of a chat, cards, Code's start, Skills, empty screens, questions and reminders all take it, and the model
+  puts the answer itself on a card, large. Drawn by the graphics card once and then still (`app/liquid/`); a computer that
+  can't stays flat, and Reduce motion leaves out what moves.
+- **Your week as a wave.** In Poured and Liquid, Calendar opens on the week: higher on fuller days, the drop at rest on today,
+  events standing in it, and one sentence worked out from them. Week or Month, remembered. Search there shows each result by
+  a bead of its own colour, and in every style the arrow keys keep the chosen row in sight.
+- **What Primnox knows, as circles.** In Poured and Liquid, Memory shows you in the middle and round you each person, place
+  and thing it knows about, by name and with what they are to you, larger where it knows more. Press one and the liquid
+  reaches out to it, with what it knows beside it to change or forget. List shows the plain list.
+- **To do, on a thread.** In Poured and Liquid each thing left to do is a bead. Tick it and it lets go and runs down into a
+  pool that stands higher the more you finished this week; Undo brings it back. It shows at once, and comes back up and says
+  why if it can't be saved.
+- **A new event in one line.** Type "Dinner with Meera at Ritz Friday 8pm" and the day, the time, the place and how often are
+  worked out as you type and shown before it is kept. "Tell me the news every morning at 8" has Primnox do it. Every box
+  is still there, behind Change the details. Read on this computer, with no model.
+- **To-dos and events by asking, tried with real models.** GLM 5.3 and DeepSeek were told what people say, and what went
+  wrong was mended. Everyday words for when are read as they are meant: "by the 30th" was refused and the to-do had no
+  date, "friday 8pm" became an all-day event and "tomorrow at 5" five in the morning (`agenda/when.py`). A reply that says a
+  to-do is done when nothing was ticked is sent back to do it, and says so if it still isn't. The app's own note to the
+  model is never shown as its answer, and a model that gives out after the event is made no longer leaves an error with a
+  Retry that made it twice. Every chat knows your coming week, "what do I have this week?" includes what is due, and
+  "cancel dinner" looks before it says there is none.
+- **More models work in LM Studio, llama.cpp and vLLM.** With Qwen 3.5, Gemma 3 and 3n, Ministral 3 and Mistral 7B any chat
+  with a to-do list, a project or a memory was refused: its instructions went in several messages, and their own rules
+  allow one. They go as one now (`models/gateway._one_system`).
+- **Where something goes is the AI's to decide.** Put on the to-do list with a time, "remind me to call the bank at 5" was
+  sent back to be made an event too. What wasn't said, which eight o'clock, how long, how early, is its call as well. An
+  event is meant by its name ("cancel dinner"), and with two that fit the AI sees both and picks or asks; several changes
+  go in one step; "forget the van" finds it on the to-do list; and a reply that only promises to add something is sent back
+  to do it or not to say so. Fourteen odd requests were tried with Qwen 3.5 4B on this: twelve come out right.
+- **To-dos with a time.** Type "Book the van tomorrow 5pm" and it is due then: what was read is shown before it is kept,
+  what is due comes first, it stands on its day in the calendar with a way to tick it, and when it comes Primnox says so on top of whatever is open, with Done there and then. A chat
+  can set or change the time too, and what is due today is on Home by name.
+- **Notes and Projects as walls.** In Poured and Liquid each is a wall of tiles in its own colour, the newest largest. A note
+  shows how it begins, ticks and lists included, and search finds those words too; a project shows what it is about, drawn.
+  Press one and it opens; a chat can be dropped on a project. Older ones are listed under them.
+- **The lesson to carry on with, as a tile.** In Poured and Liquid, Lessons opens on it: its name large, where you stopped
+  in words and as beads, and Carry on.
+- **Files on a shelf.** In Poured and Liquid, Files stand as pictures of what is really in them: the photo, a PDF's first
+  page, the first slide, cells or words. Swipe, press or use the arrow keys to flip through; the middle one has its name
+  under it with Open, Download and Delete, which asks once more. Drop files anywhere on the page to add them. List is one
+  press away.
+- **All your files.** Files and Search stopped at the newest two hundred and said nothing of the rest, in every style.
+- **Colours as drops.** In Poured and Liquid, Settings › Appearance › Colour is ten drops; the one you press grows, and the
+  app takes its colour.
+- **Every part of the Library in a narrow window.** Calendar, To do and Lessons were off the side of a phone or a narrow
+  window, and the row didn't scroll. It does, in every style, and so do Memory's tabs.
+- **Tiles that went blank.** A tile that went out of sight and came back quickly could stay empty, and all of them were lost
+  when the graphics driver restarted. They draw themselves again, or are flat with their words.
+- **Code at work.** In Poured and Liquid the task list of a running request is beads on a thread: one that is done sends a
+  drop down to the next. Without a list, the large drop reaches out to what it is reading or running, as in a chat.
+- **Search puts what you are looking for first.** Typing "b" had Export all chats under Enter, ahead of everything that
+  begins with one. A command comes first only when its own name is being typed.
+- **On a phone, a search box with room to type.** Beside two buttons, in Files, it had shrunk to nothing.
+- **Smaller things with it.** In Poured and Liquid the chosen tab in the Library slides across as one pill, and in Liquid
+  main buttons have light on them. A notice no longer lies over Undo. Styles pressed quickly end on the last one, and another open window follows. A printed chat has
+  its cards as dark words in a box. In Poured and Liquid a command that could delete something is shown whole, and Run is
+  no bolder than the other buttons.
+- **A card is its words wherever a tile can't go.** A saved chat, Copy as Markdown, a search result, a Word document and
+  the terminal showed `{"title": "Dentist", "big": …}`. They say "Dentist: Fri 10:00" and the rest (`cardsInWords`,
+  `context/cards.py`), and a search for "title" no longer finds every chat with a card in it.
+- **A card's button is a message and never a command.** In a Code session a message starting with `!` is run as typed, with
+  no question asked, and that went for a button the model had written too. It is now a message like any other. A button
+  whose message didn't go can be pressed again, the others stay usable, and what you had half typed is left alone.
+- **A to-do list that keeps what is on it.** A checklist in a chat could not be ticked, and was gone once it scrolled away.
+  There is now one list, yours: **To do** in the Library, on Home while anything is left, and in the chat that made it, to
+  tick there. A thing leaves it done or not needed, never forgotten: every chat is told what is open, and the model says
+  what became of it, with why. You can put back whatever it took off (`todos/`).
+- **Ctrl+K finds your calendar and your to-do list too.** The next event of that name comes first, and opens on its day.
+- **Your Google, Outlook or Apple calendar, by its link.** Seeing Google's events took a client id and secret from its
+  developer console. Now you paste the private link any calendar gives out, or choose an `.ics` file, and its events show
+  beside Primnox's, to you and to the model, read-only. The link is kept as a key is, and never shown again
+  (`agenda/links.py`, `agenda/ics.py`).
+- **"Every morning at 8, tell me the news."** A chat can have Primnox do something later, once or again and again. It shows
+  what and when, and schedules it when you say yes; it runs in that chat, and a card says **Ready**. It is an event in the
+  calendar, so it is moved, skipped and stopped like one, and can be started there. It runs while Primnox is open, once if
+  you were away. Only you can put one there: the tool always asks, and nothing else can change its words (`agenda/doing.py`).
+- **Approvals in chats have a heading in words.** It was the tool's own name, `run_python`.
+- **Primnox reminds you.** "Remind me at 6 to call mum" was a silent entry in the calendar, and the reply told you to set a
+  phone alarm. A reminder now pops up over whatever is open, with a sound, ten minutes before an event or when you asked,
+  and stays until you press **OK** or **Again in 10 minutes**. One that passed while Primnox was closed shows when it opens.
+  Nothing to set up; **Settings › General › Calendar reminders** switches it off (`agenda/rules.py`).
+- **Events come again.** Every day, weekday, week, two weeks, month or year, until a day or for good, said in a chat ("yoga
+  every Wednesday at 7") or picked in the event. Change or delete one and it asks: just this one, or all of them.
+- **A step on the list can't be forgotten.** In a Code session the model's own task list lost steps in three ways: it said
+  "Done." with some open, it sent a shorter list, or the next request began. A step now leaves the list done, or dropped with
+  why, and the model decides which; the rest is put back, asked about before the reply ends, and shown as **Still to do**
+  with **Carry on**. It is kept across requests and restarts (`coding/todo.py`).
+- **Memory is about you.** The screen began with three switches and a form, then said "The user drinks filter coffee" beside
+  a pencil and a bin. What Primnox knows now comes first, said to you ("You drink filter coffee"), with **Change** and
+  **Forget** in words. Forgetting can be undone, and how memory works is at the end.
+- **The calendar can be read.** A day in the month said "10:30 PM D…" of a dentist: it now says the name. Beside it, today's
+  next event is the big one, with how far off it is, and what is over says so.
+- **See the page.** A web page Code makes opens beside the session when it is done, with no server to approve or
+  address to type, and shows every later change by itself. It is served to this PC only, read-only, from an address of
+  its own: never hidden files, keys, or anything outside the project (`coding/site.py`).
+- **A reply Primnox took back is gone from a Code session too.** When a model says "Done, the tests pass." with nothing
+  run, it is sent back to do it; a chat then showed only the true answer, and Code showed both, stuck together.
+- **Code starts with a sentence, not a folder.** Its first screen shows your last projects as tiles, as Home does, and
+  ideas to press when there are none yet. Send without choosing a folder and the project gets one of its own, named from
+  what you asked for, in any language; it used to refuse with "Choose a folder for the session first."
+- **The folded sidebar opens without moving anything.** Its rows sat one place higher than their icons, so aiming at Code
+  pressed Search, at Chat pressed New chat, and at New chat pressed Library.
+- **Code says what it did in words anybody follows.** A request was a column of steps, diffs, `exit 0 · 0.2s` and remarks.
+  It is now one line, "Read 2 files, changed 3 and ran the tests", then the answer and the files that changed; the line
+  opens to every step, each a sentence too. The bar's ten small pictures are a menu with words, and the branch, the
+  tokens and the context show when they matter. **Show every step** under ⋯ keeps the steps open. What you said no to is
+  said, where a session used to answer "Done".
+- **Code fits its window, and looks like the rest of Primnox.** With the browser or the tasks open at the size the app
+  starts in, half the buttons at the top lay under the panel, out of reach, and Send dropped to a second row. The bar and
+  the box now go by the room they have. Tasks, the browser and the terminal are cards like the sidebar, an artifact opens
+  beside the session instead of over it, the open session is marked as an open chat is, and steps and words line up.
+- **Code finds a file the moment it is made.** "Find a file" and `@` kept their list for fifteen seconds, and said no file
+  had "theme" in its name right after Primnox wrote `theme.js`. Escape closes a file opened from there, a dialog opened at
+  its second tab marks only that one, and drawers are cards too.
+- **Light mode shows which chat is open,** and no longer draws a lilac box round what you asked. With Library open, only
+  Library is lit in the sidebar. On a phone, Home's tiles say their whole line.
+- **Primnox Web: starting over deletes attachments kept in Cloudflare R2 too.** They were sealed, but they stayed.
 - **Primnox gets to know you, and then stays the same.** Four things, all on this PC and all on the Memory screen:
   - *How you like your answers.* Ask for "shorter" a few times, or say "from now on keep it short", and every chat is that
     way. Seven such choices, learned from what you ask for and how you write. Once it is sure of one it no longer changes,
@@ -20,8 +154,6 @@
   Asha was forgotten wherever no model looked again: most of the words were the same. So were a second friend, dog, allergy
   or hobby, and a red Swift retired a daughter named Ruby, as two programming languages. Of 193 everyday pairs 54 lost
   something true, and none does now. What had been lost this way comes back once, listed on the Memory screen with an Undo.
-- **More models work in LM Studio and llama.cpp.** Gemma 3 and 3n, Ministral 3, Mistral 7B and Qwen 3.5 answered no chat at
-  all there once Primnox remembered a single thing about you: they take one set of instructions, and it sent several.
 - **A small model's own way of calling a tool is understood.** Gemma 4 E2B, the model Primnox suggests for a normal PC, writes
   `web_search{"query": "oslo"}` or `remember(text: Is vegetarian)`, and that was shown to you as the answer while nothing was
   looked up or saved. Of 79 first moves in our test it now gets 56 right instead of 46, and "Fact about Lena has been

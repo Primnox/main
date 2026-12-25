@@ -14,9 +14,10 @@ import html
 import webbrowser
 
 from fastapi import APIRouter, HTTPException, Request
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import HTMLResponse
 
-from ..agenda import service as agenda
+from ..agenda import doing, links, service as agenda
 from ..request_body import json_object
 from ..workspaces import service as workspaces
 from . import catalog, google
@@ -108,6 +109,12 @@ def google_callback(state: str = "", code: str = "", error: str = "") -> HTMLRes
 
 
 # ── calendar ─────────────────────────────────────────────────────────────────
+def _gone(exc: agenda.EventError) -> None:
+    """The model is told which id wasn't there; a person read "There is no Primnox calendar event 'cal_01…'."."""
+    if "no Primnox calendar event" in str(exc):
+        raise HTTPException(status_code=404, detail="That event no longer exists. It may have been deleted.") from None
+
+
 @router.get("/calendar/events")
 def calendar_events(start: str, end: str, q: str | None = None) -> dict:
     try:
@@ -122,7 +129,8 @@ async def create_event(request: Request) -> dict:
     body = await json_object(request)
     try:
         return agenda.create(body.get("title") or "", body.get("start"), body.get("end"),
-                             all_day=bool(body.get("all_day")), location=body.get("location"), notes=body.get("notes"))
+                             all_day=bool(body.get("all_day")), location=body.get("location"), notes=body.get("notes"),
+                             **{k: body.get(k) for k in ("remind_minutes", "repeat", "repeat_until", "ask")})
     except agenda.EventError as exc:
         _fail(exc)
 
@@ -132,18 +140,67 @@ async def update_event(event_id: str, request: Request) -> dict:
     body = await json_object(request)
     if event_id.startswith("google:"):
         _fail(IntegrationError("Google Calendar events are read-only in Primnox."), 403)
+    if event_id.startswith("link:"):
+        _fail(IntegrationError("Primnox only reads that calendar. Change the event where you keep it."), 403)
     try:
-        return agenda.update(event_id, **{k: body.get(k) for k in ("title", "start", "end", "all_day", "location", "notes")})
+        return agenda.update(event_id, all=bool(body.get("all")), **{k: body.get(k) for k in (
+            "title", "start", "end", "all_day", "location", "notes", "remind_minutes", "repeat", "repeat_until", "ask")})
     except agenda.EventError as exc:
-        _fail(exc, 404 if "no Primnox calendar event" in str(exc) else 400)
+        _gone(exc)
+        _fail(exc)
 
 
 @router.delete("/calendar/events/{event_id}")
-def delete_event(event_id: str) -> dict:
+def delete_event(event_id: str, all: bool = False) -> dict:
+    """`all`: every one of an event that repeats, where the id names one day of it."""
     try:
-        return agenda.delete(event_id)
+        return agenda.delete(event_id, all=all)
     except agenda.EventError as exc:
+        _gone(exc)
         _fail(exc, 404)
+
+
+@router.post("/calendar/links")
+async def add_calendar(request: Request) -> dict:
+    """Another calendar, by its link ({"url"}) or from a file ({"text"})."""
+    body = await json_object(request)
+    try:
+        return await run_in_threadpool(links.add, str(body.get("url") or ""), text=str(body.get("text") or ""),
+                                       name=str(body.get("name") or ""))
+    except (links.LinkError, NoKeyring) as exc:
+        _fail(exc)
+
+
+@router.delete("/calendar/links/{link_id}")
+def remove_calendar(link_id: str) -> dict:
+    if not links.remove(link_id):
+        raise HTTPException(status_code=404, detail="That calendar was already removed.")
+    return {"removed": True}
+
+
+@router.get("/calendar/reminders")
+def reminders() -> dict:
+    """The reminders to show now, when the next one is (agenda/rules.py), and what Primnox did by itself and hasn't
+    said yet (agenda/doing.py)."""
+    return agenda.reminders()
+
+
+@router.post("/calendar/reminders/{event_id}")
+async def settle_reminder(event_id: str, request: Request) -> dict:
+    """The person has seen one: {"for": its start}, and "snooze": minutes to be told again."""
+    body = await json_object(request)
+    try:
+        start, snooze = int(body.get("for") or 0), int(body.get("snooze") or 0)
+    except (TypeError, ValueError):
+        raise HTTPException(status_code=400, detail="That reminder could not be read. Try again.") from None
+    return {"settled": agenda.settle(event_id, start, snooze or None)}
+
+
+@router.post("/calendar/ready/{event_id}")
+async def settle_ready(event_id: str, request: Request) -> dict:
+    """The person knows how a scheduled task went: {"turn": which run, "state": what they were told}."""
+    body = await json_object(request)
+    return {"settled": doing.told(event_id, str(body.get("turn") or ""), str(body.get("state") or ""))}
 
 
 # ── notes ────────────────────────────────────────────────────────────────────

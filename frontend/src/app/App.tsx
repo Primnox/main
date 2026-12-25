@@ -16,7 +16,7 @@ import {
   tokens,
   useModalAttributes,
 } from '@fluentui/react-components';
-import { ConversationSkeleton, FluentRail, FluentTitleBar, GooSpinner, PnxDismiss, PnxPanelLeft20, PnxRefresh, type RailView } from '@primnox/ui';
+import { ConversationSkeleton, FluentRail, FluentTitleBar, GooSpinner, LiquidSelection, PnxDismiss, PnxPanelLeft20, PnxRefresh, type RailView } from '@primnox/ui';
 import { useChat } from './data/useChat';
 import { useLivePins } from './data/pinnedArtifacts';
 import { PinnedArtifacts } from './PinnedArtifacts';
@@ -28,6 +28,7 @@ import { RemoteBar } from '../web/remote/RemoteBar';
 import { ControlPanel } from './ControlPanel';
 import { useControlMode, useMissedNotes, useShellRegistration } from './useControlMode';
 import { GlobalSearch } from './GlobalSearch';
+import { useAppStyle } from './appStyle';
 import { RecentsPanel } from './RecentsPanel';
 import { CodeRailSlot } from './CodeRailSlot';
 import { EmptyState } from './PageChrome';
@@ -35,6 +36,8 @@ import { SafetyNet, Trouble } from './SafetyNet';
 import { ChatView } from './views/ChatView';
 import type { SettingsTab } from './views/SettingsView';
 import { WellbeingReminder } from './WellbeingReminder';
+import { EventReminder } from './EventReminder';
+import { TodoView } from './views/TodoView';
 import { BetaNotice } from '../web/BetaNotice';
 import { openedAt, usePlace, type Place } from '../web/place';
 import { SavingNotice } from '../web/SavingNotice';
@@ -84,18 +87,27 @@ const LIBRARY_TABS: { view: RailView; label: string }[] = ([
   { view: 'notes', label: 'Notes' },
   { view: 'projects', label: 'Projects' },
   { view: 'calendar', label: 'Calendar' },
+  { view: 'todo', label: 'To do' },
   { view: 'study', label: 'Lessons' },
 ] as { view: RailView; label: string }[]).filter((t) => !IS_WEB || t.view === 'library');
 
-function LibraryTabs({ active, onSelect }: { active: RailView; onSelect: (view: RailView) => void }) {
+export function LibraryTabs({ active, onSelect }: { active: RailView; onSelect: (view: RailView) => void }) {
+  const row = useRef<HTMLDivElement>(null);
+  // In a narrow window the one that is open may be off the side: opened from Search or the desk, it was.
+  useEffect(() => { row.current?.querySelector('[aria-selected="true"]')?.scrollIntoView?.({ block: 'nearest', inline: 'center' }); }, [active]);
+  const dressed = useAppStyle() !== 'flat';
   if (LIBRARY_TABS.length < 2) return null;
   return (
     <TabList
+      ref={row}
+      className={dressed ? 'pnx-fade-x pnx-library-tabs' : 'pnx-fade-x'}
       selectedValue={active}
       onTabSelect={(_, d) => onSelect(d.value as RailView)}
-      style={{ padding: '10px 28px 0', flex: 'none' }}
+      // Seven don't fit a phone or a narrow window, and the last three could not be got to.
+      style={{ padding: '10px 28px 0', flex: 'none', overflowX: 'auto', scrollbarWidth: 'none' }}
       aria-label="Library"
     >
+      {dressed && <LiquidSelection selector={'[aria-selected="true"]'} watch={active} keep="library" />}
       {LIBRARY_TABS.map((x) => (
         <Tab key={x.view} value={x.view}>
           {x.label}
@@ -113,6 +125,7 @@ const VIEW_TITLES: Record<RailView, string> = {
   memory: 'Memory',
   notes: 'Notes',
   calendar: 'Calendar',
+  todo: 'To do',
   library: 'Library',
   skills: 'Skills',
   admin: 'Admin',
@@ -566,6 +579,8 @@ function Shell() {
   //
   // Not an empty chat (it led to another blank "New Chat") and not an
   // incognito one (it offered back a chat that promised to keep nothing).
+  /* The day a search found something on. */
+  const [calendarAt, setCalendarAt] = useState<{ start: string; n: number } | null>(null);
   /* What Home's tiles open. */
   const [codeOpen, setCodeOpen] = useState<{ id: string; n: number } | null>(null);
   /* A message put in a new chat's box for you to send: a skill's "Try it". */
@@ -674,7 +689,8 @@ function Shell() {
       />
       <RecentsPanel
         chat={chat}
-        activeConversationId={openArtifact && !settingsOpen ? '' : state.id ?? ''}
+        // Only while it is what you are looking at: with Library open, Library and the last chat were both lit.
+        activeConversationId={(openArtifact || activeView !== 'chats') && !settingsOpen ? '' : state.id ?? ''}
         onOpen={goToConversation}
         onIncognito={() => {
           navigate('chats');
@@ -746,6 +762,15 @@ function Shell() {
     <div className={styles.frame}>
       <NoticeHost />
       <WellbeingReminder />
+      {!IS_WEB && (
+        <EventReminder
+          onOpenCalendar={() => navigate('calendar')}
+          onOpenTodo={() => navigate('todo')}
+          onOpenChat={goToConversation}
+          openChat={activeView === 'chats' && !settingsOpen ? state.id : null}
+          onReady={() => void chat.refreshList().catch(() => undefined)}
+        />
+      )}
       {IS_REMOTE && <RemoteBar />}
       {IS_WEB && <SavingNotice />}
       {IS_WEB && (
@@ -892,6 +917,7 @@ function Shell() {
                   onRetryFocused={chat.retryFocusedTurn}
                   onOpenSearch={openSearch}
                   onOpenMemory={() => navigate('memory')}
+                  onOpenTodo={() => navigate('todo')}
                   contextOpen={contextOpen}
                   onToggleContext={() => setContextOpen((v) => !v)}
                   accountName={accountName}
@@ -959,8 +985,10 @@ function Shell() {
               {activeView === 'skills' && <SkillsView onTry={tryText} />}
               {activeView === 'memory' && <MemoryView />}
               {activeView === 'notes' && <NotesView selectedId={documentId} onSelect={setDocumentId} />}
+              {activeView === 'todo' && <TodoView onOpenChat={goToConversation} />}
               {activeView === 'calendar' && (
                 <CalendarView
+                  openAt={calendarAt}
                   onConnectGoogle={() => {
                     setSettingsTab('Integrations');
                     setSettingsOpen(true);
@@ -1012,6 +1040,10 @@ function Shell() {
           navigate('notes');
         }}
         onNavigate={navigate}
+        onOpenDay={(start) => {
+          setCalendarAt((a) => ({ start, n: (a?.n ?? 0) + 1 }));
+          navigate('calendar');
+        }}
         commands={[
           { id: 'new-chat', label: 'New chat', words: 'start conversation', run: () => startNewChat.current() },
           { id: 'incognito', label: 'New incognito chat', words: 'private ghost not saved', run: () => { navigate('chats'); newChat(true); } },

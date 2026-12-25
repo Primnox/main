@@ -171,3 +171,21 @@ def test_deleting_a_memory_row_takes_its_filing_with_it():
     with db.tx() as c:
         c.execute("DELETE FROM memories WHERE id=?", (m,))
     assert folders.filing(m) is None
+
+
+def test_the_memory_screen_is_told_who_and_what_each_one_is_about():
+    from fastapi.testclient import TestClient
+    from primnox2 import app as app_module
+    me = folders.speaker()
+    ana = folders.new_folder("Ana", "person", link="my sister")
+    gone = folders.new_folder("Old club", "activity")
+    tram, both, plain = saved("I take the tram to work."), saved("Ana and I sing on Mondays."), saved("I drink tea.")
+    folders.file(tram, [me["id"]], f"{me['id']}.commute", "fact")
+    folders.file(both, [me["id"], ana["id"], gone["id"]], f"{ana['id']}.hobby", "fact")
+    with db.tx() as c:
+        c.execute("UPDATE memory_folders SET deleted_at=1 WHERE id=?", (gone["id"],))
+    # The user's own folder isn't somebody else, and a folder that went isn't there.
+    assert folders.about([tram, both, plain]) == {
+        both: [{"id": ana["id"], "name": "Ana", "type": "person", "link": "my sister"}]}
+    rows = {r["id"]: r["about"] for r in TestClient(app_module.app).get("/memories").json()["memories"]}
+    assert rows[tram] == [] and rows[plain] == [] and rows[both][0]["name"] == "Ana"

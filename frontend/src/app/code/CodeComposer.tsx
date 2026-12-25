@@ -30,28 +30,28 @@ export const MODES: { value: CodeMode; label: string; short: string; hint: strin
   {
     value: 'ask',
     label: 'Ask before edits',
-    short: 'Ask before edits',
+    short: 'Asks first',
     hint: 'Every change to a file is shown and approved first.',
     icon: <PnxShieldKey16 />,
   },
   {
     value: 'edits',
     label: 'Edit automatically',
-    short: 'Auto edits',
+    short: 'Edits by itself',
     hint: 'Edits apply straight away. Commands still ask.',
     icon: <PnxDocumentEdit16 />,
   },
   {
     value: 'auto',
     label: 'Auto',
-    short: 'Auto',
+    short: 'Works by itself',
     hint: 'Edits and commands both go ahead. It still asks before deleting, publishing, downloading or leaving the project folder.',
     icon: <PnxPlay16 />,
   },
   {
     value: 'plan',
     label: 'Plan mode',
-    short: 'Plan',
+    short: 'Only plans',
     hint: 'Read only. Primnox looks around and proposes a plan for you to approve before anything changes.',
     icon: <PnxTaskList16 />,
   },
@@ -177,7 +177,8 @@ export const COMMANDS: SlashCommand[] = [
 const REMEMBER = /^#\s+(\S[^\n]*)$/;
 
 const useStyles = makeStyles({
-  wrap: { position: 'relative', boxSizing: 'border-box', width: '100%', maxWidth: '840px', margin: '0 auto' },
+  wrap: { position: 'relative', boxSizing: 'border-box', width: '100%', // The words' own width (CodeView's column, less its padding): the box stood 20px out on either side of them.
+    maxWidth: '800px', margin: '0 auto' },
   composer: {
     display: 'flex',
     flexDirection: 'column',

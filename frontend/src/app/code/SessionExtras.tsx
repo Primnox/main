@@ -40,10 +40,11 @@ const useStyles = makeStyles({
     display: 'flex',
     flexDirection: 'column',
     minHeight: 0,
-    borderLeft: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
-    backgroundColor: tokens.colorNeutralBackground2,
+    // A card like the sidebar (.pnx-panel-card).
+    marginLeft: 0,
+    marginRight: '8px',
   },
-  paneOverlay: { position: 'absolute', top: '56px', right: 0, bottom: 0, width: 'min(100%, 560px)', zIndex: 20, boxShadow: tokens.shadow28 },
+  paneOverlay: { position: 'absolute', top: '48px', right: 0, bottom: 0, width: 'min(calc(100% - 16px), 560px)', zIndex: 20 },
   bar: {
     display: 'flex',
     alignItems: 'center',
@@ -53,9 +54,10 @@ const useStyles = makeStyles({
     borderBottom: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
   },
   url: { flex: 1, minWidth: 0, margin: `0 ${tokens.spacingHorizontalXS}` },
-  frameWrap: { flex: 1, minHeight: 0, position: 'relative', backgroundColor: '#fff' },
+  /* Set in from the card's round corners: on the desktop the page is a window of its own laid over this, with square ones. */
+  frameWrap: { flex: 1, minHeight: 0, position: 'relative', backgroundColor: '#fff', margin: '0 8px 8px' },
   frame: { position: 'absolute', inset: 0, width: '100%', height: '100%', border: 'none' },
-  frameNative: { backgroundColor: tokens.colorNeutralBackground2 },
+  frameNative: { backgroundColor: 'var(--pnx-desk)' },
   blank: {
     position: 'absolute',
     inset: 0,
@@ -66,7 +68,7 @@ const useStyles = makeStyles({
     gap: tokens.spacingVerticalM,
     padding: tokens.spacingHorizontalXL,
     textAlign: 'center',
-    backgroundColor: tokens.colorNeutralBackground2,
+    backgroundColor: 'var(--pnx-desk)',
     color: tokens.colorNeutralForeground3,
   },
   chips: { display: 'flex', flexWrap: 'wrap', gap: tokens.spacingHorizontalS, justifyContent: 'center' },
@@ -202,10 +204,13 @@ export function BrowserPane({
   overlay,
   suggestions,
   start,
+  changed = 0,
   onClose,
 }: {
   overlay: boolean;
   suggestions: string[];
+  /** Counts the requests that changed what the page is made of: each shows it anew. */
+  changed?: number;
   /** Opens on this address (a dev server that just started). */
   start?: string;
   onClose: () => void;
@@ -237,11 +242,19 @@ export function BrowserPane({
     setAt((a) => a + 1);
   };
   const local = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])/.test(url);
+  const seenChange = useRef(changed);
+  useEffect(() => {
+    if (seenChange.current === changed) return;
+    seenChange.current = changed;
+    if (!local) return;
+    if (real) void native.go('reload').catch(() => undefined);
+    else setNonce((n) => n + 1);
+  }, [changed, local, real]);
 
   return (
     <aside
-      className={mergeClasses(s.pane, overlay && s.paneOverlay)}
-      style={overlay ? undefined : { width: pane.width, maxWidth: '60%', position: 'relative' }}
+      className={mergeClasses('pnx-panel-card', s.pane, overlay && s.paneOverlay)}
+      style={overlay ? undefined : { width: pane.width, maxWidth: '52%', position: 'relative' }}
       aria-label="Browser"
     >
       {!overlay && <ResizeHandle pane={pane} edge="left" label="Resize browser" />}

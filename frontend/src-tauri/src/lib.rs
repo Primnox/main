@@ -54,6 +54,7 @@ pub fn run() {
             backend::restart_app,
             presence::shell_window,
             presence::control_mode,
+            presence::attention,
             browser::browser_open,
             browser::browser_bounds,
             browser::browser_go,

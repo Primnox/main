@@ -13,7 +13,9 @@ Remember that our release day is Thursday.
 Forget what I said about the Berlin trip.
 ```
 
-Or open **Memory** and add, change or delete facts yourself. Each one says where it came from and when. What Primnox filed or replaced in the last week is listed there too, with **Undo**.
+Or open **Memory**. What Primnox knows about you is listed there, with **Change** and **Forget** beside each fact, a box to add one, and where it came from and when. **Undo** brings back what you just forgot. What Primnox filed or replaced in the last week is listed there too, with **Undo**.
+
+In the Poured and Liquid [styles](chat.html#pick-a-style) Memory is a picture: you in the middle, and a circle for each person, place and thing it knows about, larger where it knows more. Press a circle to read, change or forget what is in it, or press **You** for what is only about you. **List** shows them one under the other.
 
 When a reply saves something, a line under it says what: **Remembered**: Lives in Pune. Press **Forget** beside it to take it out at once, or **Remembered** to open Memory.
 
@@ -88,7 +90,7 @@ Two of a kind both stay: a second daughter, two friends at the same company, one
 ## Turn it off
 
 - **For one chat:** switch memory off before the first message. Nothing of it is saved, and other chats don't find it either.
-- **For a while:** pause it under Memory. What is there is kept, but not used or added to.
+- **For a while:** pause it at the end of Memory. What is there is kept, but not used or added to.
 - **One part of it:** the switches beside **How you like your answers** and **Lately**.
 - **Altogether:** delete everything under Memory. What you asked never to be brought up stays on its list until you take it back.
 

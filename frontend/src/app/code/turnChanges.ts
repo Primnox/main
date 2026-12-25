@@ -5,7 +5,15 @@
 
 import type { Item } from './codeFold';
 
-export type FileChange = { path: string; added: number; removed: number };
+export type FileChange = { path: string; added: number; removed: number; made?: boolean };
+
+/** "3 lines added, 1 removed": what "+3 −1" says to who knows it. */
+export function changeSaid(f: FileChange): string {
+  if (f.made) return 'New';
+  const lines = (n: number) => `${n} line${n === 1 ? '' : 's'}`;
+  if (f.added && f.removed) return `${lines(f.added)} added, ${f.removed} removed`;
+  return f.added ? `${lines(f.added)} added` : f.removed ? `${lines(f.removed)} removed` : 'Changed';
+}
 
 /** Lines a diff adds and removes. A write's summary ("Wrote 24 lines") has no
  *  "+3 −1", so a new file counted +0 −0 on its row and in the card. */
@@ -35,6 +43,7 @@ export function turnChanges(items: Item[]): { files: FileChange[]; added: number
       f.added += d.added;
       f.removed += d.removed;
     }
+    if (/^Created\b/.test(it.summary ?? '')) f.made = true;
     byPath.set(path, f);
   }
   // The biggest change first: it is the one to look at.
@@ -45,3 +54,14 @@ export function turnChanges(items: Item[]): { files: FileChange[]; added: number
     removed: files.reduce((n, f) => n + f.removed, 0),
   };
 }
+
+/** The web page among these files that somebody would want to see: the front page, else the one nearest the top.
+ *  Templates are not pages: what fills them in is not running. */
+export function pageOf(files: FileChange[]): string | null {
+  const pages = files.map((f) => f.path).filter((p) => /\.html?$/i.test(p) && !/(^|\/)(templates?|node_modules|tests?|\.[^/]+)\//i.test(p));
+  const rank = (p: string) => p.split('/').length * 2 + (/(^|\/)index\.html?$/i.test(p) ? 0 : 1);
+  return pages.sort((a, b) => rank(a) - rank(b) || a.localeCompare(b))[0] ?? null;
+}
+
+/** Part of a page, so a change to it is a change to how the page looks. */
+export const partOfAPage = (path: string): boolean => /\.(html?|css|m?js|json|svg|png|jpe?g|gif|webp|avif|woff2?)$/i.test(path);

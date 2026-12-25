@@ -18,6 +18,7 @@ import {
   makeStyles,
   mergeClasses,
   tokens,
+  type DataGridProps,
   type TableColumnDefinition,
   type TableColumnId,
 } from '@fluentui/react-components';
@@ -33,6 +34,10 @@ import { FilePreviewDialog, type PreviewTarget } from '../FilePreviewDialog';
 import { fileIcon } from '../fileIcons';
 import { EmptyState, Page, PageHeader } from '../PageChrome';
 import { useElementWidth } from '../useWidth';
+import { useDressed } from '../liquid/Painted';
+import { refreshPins } from '../data/pinnedArtifacts';
+import { FilesShelf } from '../files/FilesShelf';
+import { shelfItems, type ShelfItem } from '../files/shelfItems';
 
 // Artifacts second: last, a phone showed only "Artif".
 const FILTERS = ['All', 'Artifacts', 'Documents', 'Images', 'Code', 'Others'] as const;
@@ -53,6 +58,7 @@ const useStyles = makeStyles({
   /* A phone is narrower than the six names: they scroll sideways. */
   filters: { overflowX: 'auto', scrollbarWidth: 'none' },
   grid: { marginTop: tokens.spacingVerticalM },
+  more: { display: 'flex', margin: `${tokens.spacingVerticalL} auto 0` },
   icon: { width: '20px', height: '20px' },
   /* An image file shows itself, not a generic icon. */
   thumb: { width: '20px', height: '20px', objectFit: 'cover', borderRadius: tokens.borderRadiusSmall },
@@ -96,6 +102,12 @@ const timeFormat = new Intl.DateTimeFormat(undefined, { timeStyle: 'short' });
  * conversation's record. When it refuses, this says so instead of pretending
  * the row went away.
  */
+/* Kept on this computer. */
+const AS = 'primnox.filesAs';
+const readAs = (): 'shelf' | 'list' => { try { return localStorage.getItem(AS) === 'list' ? 'list' : 'shelf'; } catch { return 'shelf'; } };
+/** So many in the table at first, and with each press on Show more. */
+const ROWS = 200;
+
 export function LibraryView({ onOpenArtifact }: { onOpenArtifact?: (a: ArtifactRow) => void } = {}) {
   const styles = useStyles();
   const [assets, setAssets] = useState<AssetRow[] | null>(null);
@@ -115,6 +127,15 @@ export function LibraryView({ onOpenArtifact }: { onOpenArtifact?: (a: ArtifactR
   const inputRef = useRef<HTMLInputElement>(null);
   const widthRef = useRef<HTMLDivElement>(null);
   const compact = useElementWidth(widthRef) < FILES_FULL_MIN;
+  const dressed = useDressed();
+  const [over, setOver] = useState(false);
+  /* A shelf to flip through or the list, in Poured and Liquid. Only the shelf has what Primnox made among the rest. */
+  const [as, setAs] = useState(readAs);
+  const shelf = !!dressed && as === 'shelf';
+  /** Null until it is known: the newest thing is first, and it may be one of these. */
+  const [works, setWorks] = useState<ArtifactRow[] | null>(null);
+  const [sure, setSure] = useState<string | null>(null);
+  const [rows, setRows] = useState(ROWS);
 
   const load = useCallback(async () => {
     try {
@@ -132,6 +153,8 @@ export function LibraryView({ onOpenArtifact }: { onOpenArtifact?: (a: ArtifactR
   useEffect(() => {
     load();
   }, [load]);
+  const loadWorks = useCallback(() => api.artifacts().then((d) => setWorks(d.artifacts ?? []), () => setWorks((was) => was ?? [])), []);
+  useEffect(() => { if (shelf) void loadWorks(); }, [shelf, loadWorks]);
 
   const upload = async (files: File[]) => {
     setUploading(true);
@@ -148,6 +171,31 @@ export function LibraryView({ onOpenArtifact }: { onOpenArtifact?: (a: ArtifactR
     setUploading(false);
     if (failed.length) setError(failed.join(' · '));
     await load();
+  };
+
+  /* A file dropped anywhere on the page is uploaded (Poured and Liquid). It was turned away, with the pointer saying so,
+     while the same drop in a chat was taken. */
+  const carries = (e: React.DragEvent) => Array.from(e.dataTransfer.types).includes('Files');
+  const drop = dressed && {
+    onDragOver: (e: React.DragEvent) => {
+      if (!carries(e)) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = uploading ? 'none' : 'copy';
+      if (!uploading) setOver(true);
+    },
+    onDragLeave: (e: React.DragEvent) => {
+      if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOver(false);
+    },
+    onDrop: (e: React.DragEvent) => {
+      if (!carries(e)) return;
+      e.preventDefault();
+      setOver(false);
+      const files = Array.from(e.dataTransfer.files);
+      if (uploading || !files.length) return;
+      // Among the artifacts it would arrive out of sight.
+      if (filter === 'Artifacts') setFilter('All');
+      void upload(files);
+    },
   };
 
   /* A one-time catch-up for Office files uploaded before their text could be
@@ -286,6 +334,45 @@ export function LibraryView({ onOpenArtifact }: { onOpenArtifact?: (a: ArtifactR
         (filter === 'All' || filter === 'Artifacts' || fileCategory(f.kind) === filter) && (!q || f.original_name.toLowerCase().includes(q)),
     );
   }, [assets, filter, query]);
+  /* All of them are sorted and the first of those are drawn: two thousand rows took the table seconds. */
+  const [sorted, setSorted] = useState<Parameters<NonNullable<DataGridProps['onSortChange']>>[1]>({ sortColumn: 'created', sortDirection: 'descending' });
+  const first = useMemo(() => {
+    if (files.length <= rows) return files;
+    const by = columns.find((c) => c.columnId === sorted.sortColumn)?.compare;
+    return (by ? [...files].sort((a, b) => by(a, b) * (sorted.sortDirection === 'ascending' ? 1 : -1)) : files).slice(0, rows);
+  }, [files, rows, sorted, columns]);
+
+  const stands = useMemo(() => {
+    if (!shelf) return [];
+    const q = query.trim().toLowerCase();
+    return shelfItems(filter === 'Artifacts' ? [] : files, filter === 'All' || filter === 'Artifacts' ? (works ?? []).filter((a) => !q || a.title.toLowerCase().includes(q)) : []);
+  }, [shelf, files, works, filter, query]);
+  const show = (next: 'shelf' | 'list') => {
+    setAs(next);
+    try { localStorage.setItem(AS, next); } catch { /* until the window closes */ }
+  };
+  const open = (it: ShelfItem) => (it.made ? setOpenArtifactId(it.id) : setPreview({ id: it.id, name: it.name }));
+  /* Large and beside Open, so it asks once more, on itself: there is no way back from it. */
+  const takeOut = async (it: ShelfItem) => {
+    if (sure !== it.key) return setSure(it.key);
+    setSure(null);
+    if (it.file) return remove(it.file);
+    try {
+      await api.deleteArtifact(it.id);
+      void refreshPins();
+      if (openArtifactId === it.id) setOpenArtifactId(null);
+      setWorks((all) => (all ?? []).filter((a) => a.id !== it.id));
+    } catch (e) {
+      setError(errorText(e, 'Could not delete that artifact.'));
+    }
+  };
+  const deeds = (it: ShelfItem) => (
+    <>
+      {it.file && <a {...assetLinkProps(it.id, it.name)}>Download</a>}
+      {it.made && onOpenArtifact && <button type="button" onClick={() => onOpenArtifact(it.made!)}>Its chat</button>}
+      <button type="button" data-sure={sure === it.key || undefined} onClick={() => void takeOut(it)} onBlur={() => setSure(null)}>{sure === it.key ? 'Delete it for good?' : 'Delete'}</button>
+    </>
+  );
 
   const actions = (
     <>
@@ -358,15 +445,23 @@ export function LibraryView({ onOpenArtifact }: { onOpenArtifact?: (a: ArtifactR
         actions={actions}
       />
 
-      <TabList className={mergeClasses('pnx-fade-x', styles.filters)} selectedValue={filter} onTabSelect={(_, data) => setFilter(data.value as Filter)}>
-        {FILTERS.map((f) => (
-          <Tab key={f} value={f}>
-            {f}
-          </Tab>
-        ))}
-      </TabList>
+      <div className={dressed ? 'pnx-files-top' : undefined}>
+        <TabList className={mergeClasses('pnx-fade-x', styles.filters)} selectedValue={filter} onTabSelect={(_, data) => { setFilter(data.value as Filter); setRows(ROWS); }}>
+          {FILTERS.map((f) => (
+            <Tab key={f} value={f}>
+              {f}
+            </Tab>
+          ))}
+        </TabList>
+        {dressed && (
+          <div className="pnx-memory-as" role="group" aria-label="Show as">
+            <button type="button" aria-pressed={shelf} onClick={() => show('shelf')}>Shelf</button>
+            <button type="button" aria-pressed={!shelf} onClick={() => show('list')}>List</button>
+          </div>
+        )}
+      </div>
 
-      {filter === 'Artifacts' ? (
+      {filter === 'Artifacts' && !stands.length ? (
         <ArtifactsList query={query} onOpen={(a) => setOpenArtifactId(a.id)} onOpenInChat={(a) => onOpenArtifact?.(a)} />
       ) : (
       <>
@@ -382,18 +477,21 @@ export function LibraryView({ onOpenArtifact }: { onOpenArtifact?: (a: ArtifactR
         </MessageBar>
       )}
 
-      {assets === null ? (
+      {assets === null || (shelf && works === null) ? (
         <div className={styles.loading}>
           <SkeletonRows rows={5} label="Loading files…" />
         </div>
+      ) : stands.length ? (
+        <FilesShelf items={stands} onOpen={open} onAdd={() => inputRef.current?.click()} actions={deeds} />
       ) : unread && assets.length === 0 ? null : files.length === 0 ? (
         filter === 'All' ? made(nothing) : nothing
       ) : (
         <DataGrid
-          items={files}
+          items={first}
           columns={columns}
           sortable
-          defaultSortState={{ sortColumn: 'created', sortDirection: 'descending' }}
+          sortState={sorted}
+          onSortChange={(_, next) => setSorted(next)}
           getRowId={(f) => f.id}
           focusMode="composite"
           className={styles.grid}
@@ -421,19 +519,25 @@ export function LibraryView({ onOpenArtifact }: { onOpenArtifact?: (a: ArtifactR
           </DataGridBody>
         </DataGrid>
       )}
-      {filter === 'All' && files.length > 0 && <div className={styles.made}>{made(null)}</div>}
+      {!stands.length && first.length < files.length && (
+        <Button className={styles.more} onClick={() => setRows((n) => n + ROWS)}>{`Show ${Math.min(ROWS, files.length - rows).toLocaleString()} more of ${files.length.toLocaleString()}`}</Button>
+      )}
+      {!stands.length && filter === 'All' && files.length > 0 && <div className={styles.made}>{made(null)}</div>}
 
       </>
       )}
 
-      <FilePreviewDialog target={preview} onClose={() => setPreview(null)} />
+      {/* Changed in there, it is another version of the file, with another picture. */}
+      <FilePreviewDialog target={preview} onClose={() => { setPreview(null); if (shelf) void load(); }} />
     </Page>
   );
 
-  if (!openArtifactId) return <div ref={frameRef} className={styles.frame}><div className={styles.pageSlot}>{page}</div></div>;
+  const takes = dressed && over && <p className="pnx-files-over" role="status">Drop to add to your files</p>;
+  if (!openArtifactId) return <div ref={frameRef} className={styles.frame} {...drop}><div className={styles.pageSlot}>{page}</div>{takes}</div>;
   return (
-    <div ref={frameRef} className={styles.frame}>
+    <div ref={frameRef} className={styles.frame} {...drop}>
       <div className={styles.pageSlot}>{page}</div>
+      {takes}
       {overlay && <div className={styles.scrim} onClick={() => setOpenArtifactId(null)} aria-hidden="true" />}
       <div className={overlay ? styles.overlay : undefined} style={overlay ? undefined : { display: 'contents' }}>
         <ArtifactPanel id={openArtifactId} onClose={() => setOpenArtifactId(null)} resizable={!overlay} focusToken={1} />

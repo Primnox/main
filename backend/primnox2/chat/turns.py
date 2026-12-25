@@ -12,6 +12,7 @@ import threading
 import time
 from typing import Any
 
+from ..context.cards import in_words
 from ..ids import CONV, MSG, TURN, new_id
 from ..kernel.events import bus
 from ..knowledge import live
@@ -91,6 +92,10 @@ def _record(event: dict) -> None:
                     {"title": _clip(str(l.get("title") or ""), 200), "url": str(l["url"])[:2000],
                      **({"snippet": _clip(str(l["snippet"]), 300)} if l.get("snippet") else {})}
                     for l in links]
+            # What was put on the to-do list or taken off it, said under the reply.
+            listed = [t for t in (p.get("todos") or []) if isinstance(t, dict) and t.get("text")][:50]
+            if listed:
+                rec["tools"][-1]["todos"] = listed
         elif kind == "thinking":
             rec["thinking"].append(p.get("text") or "")
         elif kind == "permission.request":
@@ -289,15 +294,32 @@ def search_conversations(q: str, limit: int = 20) -> list[dict]:
         if all(inside[n] or t in title for n, t in enumerate(wanted)):
             found.append((not (inside[-1] or whole in title), any(inside), r))
     found.sort(key=lambda f: f[0])                              # stable: newest first within each
-    return [{"id": r["id"], "title": r["title"], "archived": r["archived_at"] is not None,
-             "folder_id": r["folder_id"], "snippet": _said_in(r["id"], q, looked) if spoken else ""}
-            for _apart, spoken, r in found[:limit]]
+    out = []
+    for _apart, spoken, r in found:
+        if len(out) >= limit:
+            break
+        said_here = _said_in(r["id"], q, looked) if spoken else ""
+        if said_here is None and words.has_all(r["title"] or "", wanted):
+            said_here = ""
+        if said_here is not None:
+            out.append({"id": r["id"], "title": r["title"], "archived": r["archived_at"] is not None,
+                        "folder_id": r["folder_id"], "snippet": said_here})
+    return out
 
 
-def _said_in(conversation_id: str, q: str, looked: list[str]) -> str:
+def _said_in(conversation_id: str, q: str, looked: list[str]) -> str | None:
+    """A piece of what was said there, or None when the words are only in how a card is written: every chat
+    with a card has "title" and "text" in it, and most have "food"."""
     rows = db.connect().execute(told.in_chat(" OR ".join(words.says("m.text", t) for t in looked)),
                                 (conversation_id, *map(words.like, looked)) * 2).fetchall()
-    return snippet(*words.best_line([r["text"] for r in rows], q)) if rows else ""
+    if not rows:
+        return ""
+    said = [in_words(r["text"] or "") for r in rows]
+    if any(a != r["text"] for a, r in zip(said, rows)) and not any(words.has_all(t, [w]) for t in said for w in looked):
+        return None
+    line, needle = words.best_line(said, q)
+    plain = _unmark(line)                                   # "**Dentist: Fri 10:00**", as a card's words are
+    return snippet(plain if needle in " ".join(plain.lower().split()) else line, needle)
 
 
 def model_profile_of(conversation_id: str | None) -> str | None:

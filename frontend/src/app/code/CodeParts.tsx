@@ -25,6 +25,7 @@ import { CheckDialog } from './CheckDialog';
 import { ApiError, api, type CodeFileDiff, type CodeGitStatus } from '../../lib/crs';
 import { codeError } from './errors';
 import type { CodeTurn } from './codeFold';
+import { changeSaid } from './turnChanges';
 import { FileCheck, GitActions } from './SessionPanes';
 
 /* The parts of the Code tab around the transcript: what changed (by Primnox,
@@ -113,8 +114,6 @@ const useStyles = makeStyles({
   copyHost: { ':hover > button': { opacity: 1 } },
 
   noShrink: { flexShrink: 0 },
-  diffStat: { display: 'inline-flex', alignItems: 'baseline', gap: '6px', fontVariantNumeric: 'tabular-nums' },
-  statFiles: { color: tokens.colorNeutralForeground3 },
 
   drawer: { width: 'min(560px, 100vw)' },
   body: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalM, paddingBottom: tokens.spacingVerticalXL },
@@ -608,7 +607,7 @@ function SessionFile({ change, onComment }: { change: FileChange; onComment?: (p
           <SplitPath path={change.path} />
         </span>
         <span className={s.counts}>
-          <span className={s.added}>+{change.added}</span> <span className={s.removed}>−{change.removed}</span>
+          {changeSaid(change)}
         </span>
       </button>
       {open && (
@@ -639,6 +638,7 @@ export function ChangesDrawer({
   git,
   onRefreshGit,
   onComment,
+  branch,
 }: {
   open: boolean;
   onClose: () => void;
@@ -650,6 +650,8 @@ export function ChangesDrawer({
   onRefreshGit: () => void;
   /** A review note on a diff line, for the composer. */
   onComment?: (path: string, line: string, note: string) => void;
+  /** The branch and what to do with it: beside what Git holds, not in the session's bar. */
+  branch?: React.ReactNode;
 }) {
   const s = useStyles();
   const changes = useMemo(() => sessionChanges(turns), [turns]);
@@ -667,13 +669,13 @@ export function ChangesDrawer({
     const live = new Set(git.files.map((f) => f.path));
     setSelected((cur) => new Set([...cur].filter((p) => live.has(p))));
   }, [git]);
-  const totals = changes.reduce((a, c) => ({ added: a.added + c.added, removed: a.removed + c.removed }), { added: 0, removed: 0 });
   return (
     <OverlayDrawer position="end" open={open} onOpenChange={(_, d) => !d.open && onClose()} className={s.drawer}>
       <DrawerHeader>
         <DrawerHeaderTitle
           action={
             <div className={s.headActions}>
+              {branch}
               {tab === 'git' && (
                 <Tooltip content="Read git again" relationship="label">
                   <Button appearance="subtle" icon={<PnxRefresh16 />} onClick={onRefreshGit} />
@@ -695,8 +697,7 @@ export function ChangesDrawer({
           changes.length ? (
             <>
               <Caption1 className={s.lead}>
-                {changes.length} {changes.length === 1 ? 'file' : 'files'} changed in this session ·{' '}
-                <span className={s.added}>+{totals.added}</span> <span className={s.removed}>−{totals.removed}</span>
+                {changes.length} {changes.length === 1 ? 'file' : 'files'} changed in this session. Open one to see how.
               </Caption1>
               <div className={mergeClasses('pnx-stagger', s.list)}>
                 {changes.map((c) => (
@@ -748,43 +749,14 @@ export function ChangesDrawer({
 
 /* How much this session changed, the way a diff says it: "+12 −3" in green
    and red, and how many files. Before any change it is just "Changes". */
-export function ChangesButton({
-  count,
-  added = 0,
-  removed = 0,
-  onOpen,
-  compact = false,
-}: {
-  count: number;
-  added?: number;
-  removed?: number;
-  onOpen: () => void;
-  compact?: boolean;
-}) {
+export function ChangesButton({ count, onOpen, compact = false }: { count: number; onOpen: () => void; compact?: boolean }) {
   const s = useStyles();
-  const files = `${count} file${count === 1 ? '' : 's'}`;
+  const said = count ? `${count} file${count === 1 ? '' : 's'} changed` : 'Changes';
   return (
-    <Tooltip content={count ? `${files} changed in this session: +${added} −${removed} lines. Also shows what's uncommitted.` : "Files Primnox changed, and what's uncommitted"} relationship="description">
-      <Button
-        appearance="subtle"
-        size="small"
-        icon={<PnxDocumentEdit16 />}
-        className={s.noShrink}
-        onClick={onOpen}
-        aria-label={count ? `Changes: ${files}, ${added} lines added, ${removed} removed` : 'Changes'}
-      >
-        {count && compact ? (
-          // On a phone "+6216 −193" pushed More off the bar; the count of files is enough there.
-          <span className={s.diffStat}>{count}</span>
-        ) : count ? (
-          <span key={`${added}-${removed}`} className={mergeClasses(s.diffStat, 'pnx-pop')}>
-            <span className={s.added}>+{added}</span>
-            <span className={s.removed}>−{removed}</span>
-            {!compact && <span className={s.statFiles}>{files}</span>}
-          </span>
-        ) : compact ? null : (
-          'Changes'
-        )}
+    <Tooltip content="See what changed, and take back what you don't want" relationship="description">
+      <Button appearance="subtle" size="small" icon={<PnxDocumentEdit16 />} className={s.noShrink} onClick={onOpen} aria-label={count ? `Changes: ${count} file${count === 1 ? '' : 's'}` : 'Changes'}>
+        {/* On a phone the words pushed More off the bar; the count is enough there. */}
+        <span key={count} className={count ? 'pnx-pop' : undefined}>{compact ? count || null : said}</span>
       </Button>
     </Tooltip>
   );

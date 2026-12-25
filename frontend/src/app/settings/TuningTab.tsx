@@ -30,6 +30,7 @@ const GROUPS: Record<string, string> = {
   context: 'Context window',
   knowledge: 'Knowledge graph',
   live: 'Conversation graph',
+  calendar: 'Calendar',
   memory: 'Memory',
   facts: 'Facts graph',
   assets: 'Documents',

@@ -24,6 +24,9 @@ import { EASY_FONTS, readEasyFont, readEasyReading, setEasyFont, setEasyReading,
 import { NotificationsSection } from '../settings/NotificationsSection';
 import { InstallSection } from '../../web/InstallSection';
 import { CommandsSection } from '../settings/CommandsSection';
+import { CardsSection } from '../settings/CardsSection';
+import { ColourDrops } from '../settings/ColourDrops';
+import { StyleSection } from '../settings/StyleSection';
 import { InstructionsSection } from '../settings/InstructionsSection';
 import { PagesSection } from '../settings/PagesSection';
 import { WellbeingSection } from '../settings/WellbeingSection';
@@ -31,6 +34,7 @@ import { LibrariesSection } from '../settings/LibrariesSection';
 import { readReduceMotion, readSerifReplies, setReduceMotion, setSerifReplies } from '../displayPrefs';
 import { BACKDROPS, getPalette, GooSpinner, PALETTES, PnxCheck, PnxCheckCircleFilled, PnxChevronDown, PnxChevronRight, PnxDesktop, PnxDismissCircleFilled, PnxMoon, PnxSun, pressedAt, wasMoved, primnoxTheme, ReadyChip, type Backdrop, type ThemeMode, useBackdrop, usePalette, useThemeMode } from '@primnox/ui';
 import { Drop } from '../Drop';
+import { useDressed } from '../liquid/Painted';
 import { API, api, errorText, type SettingsDescription, type ToolSpec } from '../../lib/crs';
 import { CouldntLoad } from '../CouldntLoad';
 import { IS_WEB } from '../../lib/platform';
@@ -311,6 +315,12 @@ export function SettingsView({
   const { mode, setMode, effectiveMode } = useThemeMode();
   const { palette, setPalette, own, setOwn } = usePalette();
   const picking = useRef(0);
+  // Dragged through many: one a frame is all that can be seen.
+  const pickOwn = (hex: string) => {
+    cancelAnimationFrame(picking.current);
+    picking.current = requestAnimationFrame(() => setOwn(hex));
+  };
+  const dressed = useDressed();
   const { backdrop, setBackdrop } = useBackdrop();
   const [density, setDensity] = useDensity();
   const [textSize, setTextSize] = useTextSize();
@@ -325,7 +335,8 @@ export function SettingsView({
   const measureMore = useCallback(() => {
     const el = navRef.current;
     if (!el) return;
-    const before = el.scrollLeft > 1;
+    // Past the first tab's own edge, not only its margin: 8px along, nothing was hidden and Account was smudged.
+    const before = el.scrollLeft > (el.querySelector<HTMLElement>('[data-tab]')?.offsetLeft ?? 0) + 1;
     const after = el.scrollLeft + el.clientWidth < el.scrollWidth - 1;
     setMore((m) => (m.before === before && m.after === after ? m : { before, after }));
   }, []);
@@ -614,12 +625,14 @@ export function SettingsView({
                   </button>
                 ))}
               </div>
+              <StyleSection />
               {/* A section like every other tab's: the page-title size this heading
                   had made Colour read as a second page inside Appearance. */}
               <Section
                 title="Colour"
                 lead="The colour of everything that moves: loaders, the drop, the aurora and lessons. Works in light and dark."
               >
+              {dressed ? <ColourDrops onOwn={pickOwn} /> : (
               <div className={mergeClasses(styles.paletteCards, styles.colourCards)}>
                 {PALETTES.map((p) => (
                   <button
@@ -648,16 +661,12 @@ export function SettingsView({
                     value={own.toLowerCase()}
                     // Chosen before: a press goes back to it, and the picker opens to change it.
                     onClick={() => palette !== 'own' && setPalette('own')}
-                    // Dragged through many: one a frame is all that can be seen.
-                    onChange={(e) => {
-                      const hex = e.target.value;
-                      cancelAnimationFrame(picking.current);
-                      picking.current = requestAnimationFrame(() => setOwn(hex));
-                    }}
+                    onChange={(e) => pickOwn(e.target.value)}
                   />
                   {palette === 'own' && <PnxCheck fontSize={16} className={mergeClasses('pnx-pop', styles.cardCheck)} />}
                 </label>
               </div>
+              )}
               {palette === 'own' && wasMoved(own) && (
                 <Caption1 className={s.sub} role="status">Made a little {hexIsDark(own) ? 'lighter' : 'softer'} than you picked, so text in it can be read.</Caption1>
               )}
@@ -742,6 +751,7 @@ export function SettingsView({
                   ))}
                 </div>
               </Section>
+              <CardsSection />
               <Section
                 title="Easier reading"
                 lead="A wider font with more space between letters and words."

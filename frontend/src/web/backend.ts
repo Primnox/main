@@ -40,7 +40,8 @@ import {
   type ArtifactBlock,
   type ArtifactKind,
   type ArtifactRec, BY_HAND, SITTING_MS } from './artifacts';
-import { CARDS_PROMPT } from './cardsPrompt';
+import { cardsPrompt } from './cardsPrompt';
+import { cardsInWords } from '../app/cards';
 import { skillPrompt } from './skills';
 import * as spend from './spend';
 import { sameHost } from '../lib/sameHost';
@@ -858,7 +859,7 @@ export class WebBackend {
       for (let i = 0; i < all.length && conversations.length < 50; i += 16) {
         const found = await Promise.all(
           all.slice(i, i + 16).map(async (c) => {
-            const text = (await this.store.textOf?.(c.id)) ?? '';
+            const text = cardsInWords((await this.store.textOf?.(c.id)) ?? '');
             if (!has(`${c.title} ${text}`)) return null;
             const low = text.toLowerCase();
             const needle = [searchPhrase(typed), ...terms].find((n) => low.includes(n)) ?? '';
@@ -1408,8 +1409,8 @@ export class WebBackend {
     const searches = isOpenRouter(profile.base_url);
     const system =
       (keeps
-        ? SYSTEM_PROMPT + CARDS_PROMPT + ARTIFACT_PROMPT + artifactContext([...this.store.artifacts.values()].filter((a) => a.conversation_id === cid))
-        : SYSTEM_PROMPT + CARDS_PROMPT) +
+        ? SYSTEM_PROMPT + cardsPrompt(this.store.settings['chat.cards'], this.store.settings['look.style']) + ARTIFACT_PROMPT + artifactContext([...this.store.artifacts.values()].filter((a) => a.conversation_id === cid))
+        : SYSTEM_PROMPT + cardsPrompt(this.store.settings['chat.cards'], this.store.settings['look.style'])) +
       (searches ? webSearchPrompt(new Date()) : '') +
       personal(this.store.settings['chat.instructions']) +
       forProject(conv?.folder_id ? this.store.folders.get(conv.folder_id)?.instructions : '') +

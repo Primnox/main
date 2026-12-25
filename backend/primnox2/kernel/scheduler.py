@@ -513,6 +513,7 @@ class Scheduler:
         quiet_calls, next_think = 0, _THINK_AGAIN_AT
         unseen_pages: set[str] = set()          # .html files changed and not looked at since
         told_to_look = False
+        listed = told_what_is_left = False      # it kept a task list this turn; it was shown what is open on it
         # Whether a tool actually acted on a window this turn, and whether an
         # unbacked "it has been done" has already been challenged once.
         acted_on_screen = False
@@ -521,7 +522,14 @@ class Scheduler:
         made_sheet = False
         saved_memory = False
         changed_agenda = False
+        changed_todos = False
+        # What was done, in words for the person (a tool's `said`), for when the model doesn't say it. Only while all that
+        # was done has such words: half of it said would pass for the whole.
+        done_so_far: list[str] = []
+        totals["done_so_far"] = done_so_far
+        did_more = False
         any_tool_succeeded = False
+        looked_at_agenda = False
         claim_challenged = False
         # Times in a row the model went silent, and was asked to go on. Back to none
         # with every step that runs: counted over the whole turn, two blanks an hour's
@@ -662,7 +670,7 @@ class Scheduler:
                 found = tools.call_in_reasoning("".join(step_thinking))
                 if found is not None:
                     call, reply = found
-                    del visible_total[shown_before:]
+                    _take_back(visible_total, shown_before, conversation_id, turn_id)
                     _routing_log.info("turn %s: tool call %s taken from the model's reasoning",
                                       turn_id, call["name"])
             if call is not None:
@@ -672,7 +680,7 @@ class Scheduler:
                 shown = "".join(visible_total[shown_before:])
                 cleaned = tools.without_empty_fence(native_calls.strip(shown))
                 if cleaned != shown:
-                    visible_total[shown_before:] = [cleaned.rstrip()] if cleaned.strip() else []
+                    _take_back(visible_total, shown_before, conversation_id, turn_id, keep=cleaned.rstrip())
             if (call is None and not claim_challenged and step < max_steps
                     and (_ORPHAN_PARAMS_RE.fullmatch(reply.strip()) or _broken_call_markup(reply))):
                 # Measured 2026-11-24 (EV-005, Haiku via the Claude Code bridge):
@@ -681,7 +689,7 @@ class Scheduler:
                 # tell which tool it meant, and it reached the user as the
                 # answer. Held back, and the model is told once how to send it.
                 claim_challenged = True
-                del visible_total[shown_before:]
+                _take_back(visible_total, shown_before, conversation_id, turn_id)
                 step_prose.pop()
                 messages.append({"role": "assistant", "content": reply})
                 messages.append({"role": "user", "content":
@@ -709,7 +717,7 @@ class Scheduler:
                 # no provider sends one model's reasoning on to the next.
                 silences += 1
                 offer_next = offer_next or not overthought
-                del visible_total[shown_before:]
+                _take_back(visible_total, shown_before, conversation_id, turn_id)
                 step_prose.pop()
                 thought = "".join(step_thinking).strip()[-(4000 if overthought else 400):]
                 messages.append({"role": "assistant", "content": reply.strip() or "(no reply)",
@@ -746,6 +754,24 @@ class Scheduler:
                 _routing_log.info("turn %s went silent after %d tool call(s); asked to go on (%d)",
                                   turn_id, totals["tool_calls"], silences)
                 continue
+            if call is None and totals["tool_calls"] and _NOTE_TO_MODEL.search(reply):
+                # The app's own note to the model, sent back as the answer. What was done is known, so it is said as it is.
+                _routing_log.info("turn %s: the model repeated the tool's note as its reply", turn_id)
+                if done_so_far:
+                    own = "\n\n".join(done_so_far)
+                    _take_back(visible_total, shown_before, conversation_id, turn_id, keep=own)
+                    hosted_prose.discard(step_prose[-1])
+                    step_prose[-1] = reply = own
+                elif not claim_challenged and step < max_steps:
+                    claim_challenged = True
+                    _take_back(visible_total, shown_before, conversation_id, turn_id)
+                    step_prose.pop()
+                    messages.append({"role": "assistant", "content": reply})
+                    messages.append({"role": "user", "content":
+                                     "[check] Your reply repeated the app's note to you, which the user must not see, and "
+                                     "they did not see it. Answer them in your own words, from what the note says."
+                                     + "\n\nThe request is still: " + payload["text"]})
+                    continue
             if call is None:
                 claim = (None if claim_challenged or step >= max_steps
                          else _unbacked_claim(reply, conversation_id,
@@ -754,7 +780,8 @@ class Scheduler:
                                               changed_document=changed_document,
                                               saved_memory=saved_memory,
                                               any_tool_succeeded=any_tool_succeeded,
-                                              changed_agenda=changed_agenda))
+                                              changed_agenda=changed_agenda,
+                                              changed_todos=changed_todos or incognito))
                 if claim:
                     # Measured on qwen2.5:7b: "The Harness Player app has been
                     # paused." — nothing called, the player still playing. The
@@ -762,7 +789,7 @@ class Scheduler:
                     # final text, not the stream) and the model is told, once,
                     # to do it or to say plainly that it was not done.
                     claim_challenged = True
-                    del visible_total[shown_before:]
+                    _take_back(visible_total, shown_before, conversation_id, turn_id)
                     step_prose.pop()
                     messages.append({"role": "assistant", "content": reply})
                     messages.append({"role": "user", "content":
@@ -770,18 +797,33 @@ class Scheduler:
                                      "in this turn, so it did not happen. Do it now with a tool "
                                      "call, or tell the user plainly that it was not done. The user did not "
                                      "see your reply above, so do not refer to it."
+                                     + _how_on_the_list(claim)
                                      + "\n\nThe request is still: " + payload["text"]})
                     _routing_log.info("turn %s claimed %r with no tool behind it; challenged",
                                       turn_id, claim)
+                    continue
+                unseen = (None if claim_challenged or step >= max_steps or looked_at_agenda or incognito
+                          else _first_match(_NOT_ON_CALENDAR, reply))
+                if unseen:
+                    claim_challenged = True
+                    _take_back(visible_total, shown_before, conversation_id, turn_id)
+                    step_prose.pop()
+                    messages.append({"role": "assistant", "content": reply})
+                    messages.append({"role": "user", "content":
+                                     f'[check] You said "{unseen}", but you did not look in this turn. Look with '
+                                     "calendar_events (a query finds one by its name, in the past month and the coming year), "
+                                     "then do what was asked. The user did not see your reply above, so do not refer to it."
+                                     + "\n\nThe request is still: " + payload["text"]})
+                    _routing_log.info("turn %s said %r without looking; sent to look", turn_id, unseen)
                     continue
                 unmet = (None if claim_challenged or step >= max_steps
                          else _unmet_request(payload["text"], reply, incognito=incognito,
                                              saved_memory=saved_memory, changed_agenda=changed_agenda,
                                              changed_document=changed_document, made_file=bool(sandbox_made),
-                                             made_sheet=made_sheet))
+                                             made_sheet=made_sheet, changed_todos=changed_todos))
                 if unmet:
                     claim_challenged = True
-                    del visible_total[shown_before:]
+                    _take_back(visible_total, shown_before, conversation_id, turn_id)
                     messages.append({"role": "assistant", "content": reply})
                     messages.append({"role": "user", "content": (
                         "[check] The user asked for a file of data, and none was made in this turn. Make it "
@@ -789,15 +831,17 @@ class Scheduler:
                         "that generates them): the user edits it beside the chat and downloads it as .xlsx "
                         "or .csv from its menu. Or tell the user plainly that it was not done."
                         if unmet == "artifact_create" else
-                        f"[check] The user asked for this, and `{unmet}` does it, but no "
-                        "tool was called in this turn, so it has not happened. Call it now, "
-                        "or tell the user plainly that it was not done.")
+                        f"[check] This reads like something to keep or do, and `{unmet}` does it, but no "
+                        "tool was called in this turn, so nothing has happened. You decide: if they want it, call "
+                        "that or whichever tool suits better; if something is missing, ask; if they meant "
+                        "nothing of the kind, just answer them.")
                                      + " The user did not see your reply above, so do not refer to it."
                                      + "\n\nThe request is still: " + payload["text"]})
                     _routing_log.info("turn %s asked for %s and got no tool call; challenged", turn_id, unmet)
                     continue
                 promise = (None if claim_challenged or step >= max_steps
-                           else _promised_next(reply))
+                           else _promised_next(reply)
+                           or (None if changed_agenda or changed_todos or incognito else _promised_to_keep(reply)))
                 if promise:
                     # Measured 2026-11-24 (ST-022, ST-033, ST-034, Haiku via the
                     # Claude Code bridge): "Next I'll make the backup folder and
@@ -805,21 +849,33 @@ class Scheduler:
                     # copied. A reply with no call ends the turn, so the work it
                     # announces never happens. The model is told so, once.
                     claim_challenged = True
-                    del visible_total[shown_before:]
+                    _take_back(visible_total, shown_before, conversation_id, turn_id)
                     step_prose.pop()
                     messages.append({"role": "assistant", "content": reply})
                     messages.append({"role": "user", "content":
                                      f'[check] Your reply ends by announcing more work ("{promise}"), but a '
                                      "reply with no tool call ends the turn, so that work would never happen. "
-                                     "Do it now with a tool call. If it cannot be done, tell the user plainly "
-                                     "what was done and what was not. The user did not see your reply above, "
+                                     "Do it now with a tool call. If it cannot be done, or isn't settled enough to "
+                                     "do, which you decide, tell the user plainly what was done and what was not, "
+                                     "without saying you will. The user did not see your reply above, "
                                      "so do not refer to it."
                                      + "\n\nThe request is still: " + payload["text"]})
                     _routing_log.info("turn %s ended on a promise %r; challenged", turn_id, promise)
                     continue
+                left = _left_on_the_list(conversation_id) if listed and not told_what_is_left and step < max_steps else []
+                if left:
+                    told_what_is_left = True
+                    _take_back(visible_total, shown_before, conversation_id, turn_id)
+                    step_prose.pop()
+                    messages.append({"role": "assistant", "content": reply})
+                    messages.append({"role": "user", "content": _code_todo().at_the_end(left)
+                                     + " The user did not see your reply above, so do not refer to it."
+                                     + "\n\nThe request is still: " + payload["text"]})
+                    _routing_log.info("turn %s was ending with %d open on its list", turn_id, len(left))
+                    continue
                 if unseen_pages and not told_to_look and step < max_steps and _can_look():
                     told_to_look = True
-                    del visible_total[shown_before:]
+                    _take_back(visible_total, shown_before, conversation_id, turn_id)
                     step_prose.pop()
                     messages.append({"role": "assistant", "content": reply})
                     messages.append({"role": "user", "content":
@@ -841,7 +897,7 @@ class Scheduler:
                     # third time only to say plainly what still fails.
                     auto_checks += 1
                     gateway.think_harder()
-                    del visible_total[shown_before:]
+                    _take_back(visible_total, shown_before, conversation_id, turn_id)
                     step_prose.pop()
                     messages.append({"role": "assistant", "content": reply})
                     last = auto_checks >= _code_checks().MAX_AUTO
@@ -862,7 +918,7 @@ class Scheduler:
                 stopped = _stop_hook(ctx, stop_hooks > 0, reply) if stop_hooks < 2 and step < max_steps else None
                 if stopped:
                     stop_hooks += 1
-                    del visible_total[shown_before:]
+                    _take_back(visible_total, shown_before, conversation_id, turn_id)
                     step_prose.pop()
                     messages.append({"role": "assistant", "content": reply})
                     messages.append({"role": "user", "content":
@@ -995,10 +1051,19 @@ class Scheduler:
                     made_sheet = True
             if result.get("status", "success") == "success":
                 any_tool_succeeded = True
+                if result.get("said") and not did_more:
+                    done_so_far.append(result["said"])
+                elif not result.get("said") and get_tool(call["name"]) is not None and get_tool(call["name"]).persistent:
+                    did_more = True
+                    done_so_far.clear()
                 if call["name"] in _MEMORY_ACTIONS:
                     saved_memory = True
                 if call["name"] in _AGENDA_ACTIONS:
                     changed_agenda = True
+                if call["name"].startswith("calendar_"):
+                    looked_at_agenda = True
+                if call["name"] == "todo" and result.get("todos"):       # looking at the list changes nothing on it
+                    changed_todos = True
             seen_calls[key] = {"status": result.get("status", "success"),
                                "summary": result.get("summary", ""),
                                "hash": fingerprint, "streak": streak}
@@ -1155,6 +1220,10 @@ class Scheduler:
                                          "hash": _result_fingerprint(extra_result, None), "streak": 1}
                 if extra_result.get("status", "success") == "success":
                     any_tool_succeeded = True
+                    changed_agenda = changed_agenda or extra["name"] in _AGENDA_ACTIONS
+                    changed_todos = changed_todos or (extra["name"] == "todo" and bool(extra_result.get("todos")))
+                    if extra_result.get("said") and not did_more:
+                        done_so_far.append(extra_result["said"])
                 if extra["name"] in _EDITS and extra_result.get("status", "success") == "success":
                     edited_since_check = True
                 elif extra["name"] == "code_check":
@@ -1189,6 +1258,8 @@ class Scheduler:
             if in_code:
                 for c, r in ((call, result), *zip([c for c, _ in exchange[1:]], extra_results)):
                     if r.get("status", "success") == "success":
+                        if c["name"] == "code_plan":
+                            listed = True
                         if c["name"] == "code_browser":
                             unseen_pages.clear()
                         elif c["name"] in _EDITS and re.search(r"\.html?$", str((c.get("arguments") or {}).get("path") or ""), re.I):
@@ -1268,7 +1339,7 @@ class Scheduler:
                                turn_id, ", ".join(ledger.compacted),
                                ledger.stored_but_sent_whole)
 
-        final = _final_reply(step_prose)
+        final = _final_reply(step_prose) or "\n\n".join(done_so_far)
         if not final and ended_early:
             message = {
                 "step_limit": f"Stopped after {max_steps} tool steps without an answer. "
@@ -1381,6 +1452,10 @@ class Scheduler:
             turns.add_notice(turn_id, "check_failing",
                              "The project's check still fails after trying to fix it. "
                              "A stronger model may find what this one missed.")
+        if not changed_todos and not incognito and (claim := _todo_claim(final)):
+            # Told once and it still only says so: the person is told what is so.
+            turns.add_notice(turn_id, "todo_unchanged", "Your to-do list wasn't changed. Ask again, or tick it in To do.")
+            _routing_log.info("turn %s still claims %r with the list unchanged", turn_id, claim)
         sandboxed = _sandbox_notice(sandbox_made, final)
         if sandboxed:
             turns.add_notice(turn_id, "sandbox_files", sandboxed)
@@ -1388,6 +1463,7 @@ class Scheduler:
         chat_offers.on_reply(conversation_id, turn_id, payload["text"], final,
                              incognito=incognito, messages=messages)
         totals.pop("plans_stopped", None)
+        totals.pop("done_so_far", None)
         if (why := totals.pop("cut_off_why", None)):
             turns.add_notice(turn_id, "reply_cut_off", why)
         turns.complete(turn_id, final, usage=totals)
@@ -1710,8 +1786,24 @@ class Scheduler:
                     return self._stream_once(job, turn_id, conversation_id, messages,
                                              visible_total, totals, scrub_map_out,
                                              model_profile, thinking_out)
-            turns.fail(turn_id, code, message, retryable, partial_text="".join(visible_total))
             detail = str(exc)
+            done = (totals or {}).pop("done_so_far", None)
+            if done and retryable and not self._cancelled(job["id"]):
+                # The event is on the calendar and only the sentence about it is missing. An error with a Retry said it had
+                # failed, and pressing that added the event again.
+                own = "\n\n".join(done)
+                _take_back(visible_total, 0, conversation_id, turn_id, keep=own)
+                turns.add_notice(turn_id, "stopped_after_action",
+                                 "The model stopped answering after this. If you asked for more than that, ask for the rest.")
+                totals.pop("plans_stopped", None)
+                totals.pop("cut_off_why", None)
+                turns.complete(turn_id, own, usage=totals)
+                _routing_log.warning("turn %s: %s after what was asked was done; said so without the model", turn_id, code)
+                bus.emit("job.completed", {"job_id": job["id"], "status": "completed"},
+                         conversation_id=conversation_id, turn_id=turn_id)
+                self._finish(job["id"], "completed")
+                return "", True
+            turns.fail(turn_id, code, message, retryable, partial_text="".join(visible_total))
             request_id = _provider_request_id(exc)
             if request_id:
                 # What the provider's support asks for first.
@@ -1838,7 +1930,7 @@ def _sent_whole(name: str) -> bool:
     # A Code session's tools too: a file read or a test run IS what the model
     # asked for, and compacting it into a stub cost a read_result round trip
     # per file, measured on the first real-repo session.
-    return name in READING_TOOLS or name in SIGHT_TOOLS or name in _CODE_WHOLE or name in _FILE_WHOLE
+    return name in READING_TOOLS or name in SIGHT_TOOLS or name in _CODE_WHOLE or name in _FILE_WHOLE or name in _KEPT_WHOLE
 
 
 # The user's own files, read in place. Measured 2026-11-24 (RG-045, ST-018):
@@ -1882,6 +1974,15 @@ def _edits_go_together(conversation_id: str | None) -> bool:
         return False
 
 
+# What is on the calendar and the list, which the next call goes by. "Push everything tomorrow back an hour" was taken for
+# long work, so the listing came as a stub, "10:00–10:3…[truncated]", and nothing was moved (2026-12-25).
+_KEPT_WHOLE = frozenset({"calendar_events", "calendar_add", "calendar_update", "calendar_delete", "todo"})
+
+# Changes that stand alone, are taken back with one more, and ask nobody: "the van on Monday, class every Tuesday, and
+# mom's birthday" is three of them, and was four requests.
+_KEEPS = frozenset({"calendar_add", "calendar_update", "calendar_events", "todo"})
+
+
 def _batch(call: "dict | None", calls: list[dict], edits: bool = False) -> "tuple[list[dict], list[str]]":
     """The calls after `call` that run in the same step, and the names of those that don't.
 
@@ -1896,7 +1997,7 @@ def _batch(call: "dict | None", calls: list[dict], edits: bool = False) -> "tupl
     if call is None or len(calls) < 2:
         return [], []
     rest = [c for c in calls if c is not call and not c.get("malformed")]
-    may = _BATCHABLE | (_EDITS if edits else frozenset())
+    may = _BATCHABLE | _KEEPS | (_EDITS if edits else frozenset())
     body, last = ([call, *rest][:-1], rest[-1:]) if rest else ([call], [])
     reads = (not call.get("malformed") and all(c["name"] in may for c in body)
              and all(c["name"] in may or (edits and c["name"] in ("code_run", "code_check")) for c in last))
@@ -1992,6 +2093,18 @@ def _result_fingerprint(result: dict, earlier: "dict | None") -> str:
     return hashlib.sha256(text.encode("utf-8", "replace")).hexdigest()
 
 
+def _take_back(visible_total: list[str], since: int, conversation_id: str, turn_id: str, keep: str = "") -> None:
+    """Takes what a step said out of the reply, but for `keep`, and tells the screens that already show it.
+
+    A chat puts the finished reply in the stream's place, so it was right in the end. A Code session keeps what
+    was streamed, between its steps: a "Done, the tests pass." that was taken back and sent to be done for real
+    stayed there, with the true answer stuck to its last word (2026-12-23)."""
+    said = "".join(visible_total[since:])
+    visible_total[since:] = [keep] if keep.strip() else []
+    if said.strip():
+        bus.emit("reply.withdrawn", {"text": said, "keep": keep}, conversation_id=conversation_id, turn_id=turn_id)
+
+
 def _final_prose(step_prose: list[str]) -> str:
     """The step the closing reply is made from, as it was written."""
     return next((prose for prose in reversed(step_prose) if _strip_breadcrumbs(prose).strip()), "")
@@ -2019,6 +2132,17 @@ def _pictures(shown: list) -> dict:
     from ..context import images
     ready = [{**encoded, "name": says} for says, path in shown[:images.MAX_IMAGES] if (encoded := images._encode(Path(path)))]
     return {"images": ready, "pictured": "; ".join(p["name"] for p in ready)} if ready else {}
+
+
+def _code_todo():
+    from ..coding import todo
+    return todo
+
+
+def _left_on_the_list(conversation_id: str) -> list[str]:
+    """What the model's own task list still has open. Not in plan mode, where the list is what it proposes."""
+    from ..coding import sessions as code_sessions
+    return [] if code_sessions.mode_for(conversation_id) == "plan" else _code_todo().still_open(conversation_id)
 
 
 def _can_look() -> bool:
@@ -2129,7 +2253,7 @@ _NOT_A_NEW_SAVE = re.compile(
 # check covered reminders; 2.0's covered screens, notes and (above) memory,
 # but not the calendar, so a fake add went through and the event was never
 # there. Believed only when a calendar tool succeeded this turn.
-_AGENDA_ACTIONS = frozenset({"calendar_add", "calendar_update", "calendar_delete"})
+_AGENDA_ACTIONS = frozenset({"calendar_add", "calendar_update", "calendar_delete", "schedule_task"})
 _AGENDA_CLAIM = re.compile(
     r"\b(?:added|put|scheduled|booked|moved|deleted|removed|cancell?ed)\b[^.!?\n]{0,40}"
     r"\b(?:to|on|in|into|from) (?:your|the) calendar\b|"
@@ -2164,6 +2288,16 @@ _ASKED_FOR = (
         r"|\b(?:set|add|make|create|schedule) (?:a |an |my )?(?:reminder|appointment|event|meeting)\b"
         r"|\b(?:put|add) (?:it |this |that )?(?:on|in|to) (?:my |the )?calendar\b",
         re.IGNORECASE)),
+    # "Every morning at 8, tell me the news" was answered with this morning's news, once.
+    ("schedule_task", re.compile(
+        _LEAD + r"(?:every|each) (?:single )?(?:day|morning|evening|night|afternoon|week|month|weekday|"
+        r"(?:mon|tues|wednes|thurs|fri|satur|sun)day)(?: (?:morning|evening|night|afternoon))?"
+        r"(?:,? (?:at|around|by) [\w:.]+(?: ?[ap]\.?m\.?)?)?[,:]? (?:please |can you |could you )?"
+        r"(?:tell|give|send|show|check|look|find|write|summari[sz]e|make|ask|quiz|message|brief|search)\b", re.IGNORECASE)),
+    ("todo", re.compile(
+        r"\b(?:add|put)\b[^.!?\n]{0,80}\b(?:to|on|in|onto) (?:my |the |our )?to[- ]?dos?\b"
+        r"|\b(?:make|write|give|create|start|build) (?:me |us )?(?:a |an |my )(?:[\w-]+ ){0,2}to[- ]?do\b(?!(?: list)? (?:app|site|website|page|template|component|widget)\b)",
+        re.IGNORECASE)),
     # Adding to a list the person keeps. "make me a list of movie ideas" wants
     # the list in the reply, so making a list is not on its own a request to store one.
     ("create_workspace", re.compile(
@@ -2193,17 +2327,26 @@ _QUESTION_LEAD = re.compile(
 
 def _unmet_request(user_text: str, reply: str, *, incognito: bool, saved_memory: bool,
                    changed_agenda: bool, changed_document: bool, made_file: bool = False,
-                   made_sheet: bool = False) -> "str | None":
+                   made_sheet: bool = False, changed_todos: bool = False) -> "str | None":
     """The tool for something the person plainly asked for, when no tool of that kind
     succeeded this turn. None in incognito (those tools are not offered) and when the
     reply ends by asking the person something, which is a fair answer to any of them."""
     if incognito or (reply or "").rstrip().endswith("?") or _QUESTION_LEAD.match(user_text or ""):
         return None
-    done = {"remember": saved_memory, "calendar_add": changed_agenda, "create_workspace": changed_document,
+    # Whether it is an event, a thing to do or a note is the model's to decide, not these patterns'. "Remind me to call the
+    # bank at 5" was put on the to-do list with its time; sent back for an event too, the model kept both, and the person
+    # was told twice (2026-12-24).
+    kept = changed_agenda or changed_todos
+    done = {"remember": saved_memory, "calendar_add": kept, "schedule_task": changed_agenda, "create_workspace": changed_document or kept, "todo": kept,
             "run_python": made_file,
             # A .csv or .xlsx made with Python is a fair answer too.
             "artifact_create": made_sheet or made_file}
+    # What the calendar sent by itself is the doing, not a request to schedule it (agenda/doing.py).
+    from ..agenda import doing
+    by_itself = doing.SENT in (user_text or "")
     for tool, asked in _ASKED_FOR:
+        if by_itself and tool in ("calendar_add", "schedule_task"):
+            continue
         if not done[tool] and asked.search(user_text or "") and get_tool(tool) is not None:
             return tool
     return None
@@ -2300,6 +2443,26 @@ def _promised_next(reply: str) -> "str | None":
     return m.group(0).strip(" .!\n") if m else None
 
 
+# "I'll add it to your calendar as a tentative event.", and nothing was: a real model, twice in fourteen (2026-12-25).
+_KEEP_PROMISE = re.compile(
+    r"\b(?:i'?ll|i will|let me|i'?m going to)\s+(?:also\s+|just\s+|go ahead and\s+)?"
+    r"(?:(?:add|put|schedule|set|create|move|update|change|delete|remove|cancel|mark|tick|drop)\b[^.!?\n]{0,60}"
+    r"\b(?:calendar|to[- ]?do|list|reminder|events?)\b|(?:add|schedule|move|cancel|delete)\s+(?:it|that|this|them)\b|remind you\b)", re.I)
+_ONLY_IF = re.compile(r"\b(?:if|once|when|whenever|unless|until|want|tell me|let me know|say so|shall|should|after)\b|\?", re.I)
+
+
+def _promised_to_keep(reply: str) -> "str | None":
+    """What a reply says it will put, move or take off, with nothing done. "Tell me when and I'll add it" is an offer."""
+    reply = (reply or "").replace("’", "'")
+    if reply.rstrip().endswith("?"):
+        return None
+    for line in re.split(r"(?<=[.!?])\s+|\n+", reply):
+        m = _KEEP_PROMISE.search(line)
+        if m and not _ONLY_IF.search(line):
+            return m.group(0)
+    return None
+
+
 def _first_claim(reply: str, *patterns) -> "str | None":
     """The first match of any pattern whose sentence is not a denial or about an earlier turn."""
     for pattern in patterns:
@@ -2320,13 +2483,80 @@ def _memory_claim(reply: str, *, saved_memory: bool, any_tool_succeeded: bool) -
     return _first_claim(reply, _MEMORY_CLAIM, None if any_tool_succeeded else _SAVE_CLAIM)
 
 
+# "#1 Buy boxes — done. The list now shows 2 open tasks.": a real model on 2026-12-24, to "done with the boxes". It had only
+# looked at the list. The next message, "not returning the keys anymore", got "#3 Return the keys — dropped" and no call at
+# all. What is on the list is known here, so a thing said to be off it that is still on it is a claim, however it is worded.
+# Words only the model is told (tools/runtime.format_result, agenda/tools.py), and an event's id as a listing prints it.
+_NOTE_TO_MODEL = re.compile(
+    r"\bTool \w+ (?:completed successfully|failed)\.|If the task needs another step, send the next|Do not write a result you were not given"
+    r"|only the Summary above actually happened|\[cal_\w{8,}(?:@[\d-]+)?\]|say so only if they will be away from the computer")
+_TODO_OFF = re.compile(r"\b(?:done|dropped|removed|ticked|checked|crossed|completed?|finished|deleted|cleared|struck|gone|taken|off)\b|[✓✔✅☑]|~~|\[x\]", re.I)
+_TODO_STILL_ON = re.compile(
+    r"\b(?:not|never|still|left|remain\w*|open|pending|until|once|when|if|after|before|already|earlier|next|to be|needs?|should|want|shall|would|could|can)\b|n't\b|\?", re.I)
+_TODO_ADDED = re.compile(
+    r"\b(?:added|put)\b[^.!?\n]{0,60}\b(?:to|on) (?:your|the) (?:to[- ]?do )?list\b"
+    r"|\b(?:marked|ticked|crossed|checked|taken|took|removed|dropped)\b[^.!?\n]{0,60}\b(?:done|off|from (?:your|the) (?:to[- ]?do )?list)\b"
+    r"|\b(?:on|off) your to[- ]?do list(?: now)?\s*[.!]", re.I)
+
+
+# "Added drinks with Ravi on Friday 26 Dec at 8:00.", with no tool called at all: no word of a calendar in it, but something
+# was put somewhere, at a time (2026-12-25).
+_DID_CLAIM = re.compile(
+    r"(?:^|(?<=[.!?\n] )|(?<=\n))\W*(?:(?:done|ok|okay|sure|all set|got it)\W+)?(?:i(?:'ve| have)\s+)?(?:just\s+)?"
+    r"(?:added|scheduled|booked|moved|cancell?ed|deleted|removed|rescheduled)\b[^.!?\n]{0,90}?"
+    r"(?:\bcalendar\b|\breminder\b|\bto[- ]?do\b|\b(?:mon|tues|wednes|thurs|fri|satur|sun)day\b|\btomorrow\b|\btonight\b|\b\d{1,2}(?::\d\d| ?[ap]m\b))", re.I)
+
+
+# "I don't have a dinner event on your calendar", to "cancel dinner", with the dinner on it and no look taken.
+_NOT_ON_CALENDAR = re.compile(
+    r"\b(?:i|you|we) (?:don'?t|do not|can'?t|cannot|couldn'?t|could not|didn'?t|did not) (?:currently )?(?:have|see|find)\b[^.!?\n]{0,70}"
+    r"\b(?:calendar|events?|appointments?|meetings?)\b"
+    r"|\b(?:there(?:'s| is| are)|i see|you have|you've got) (?:no|nothing)\b[^.!?\n]{0,50}\b(?:on|in) (?:your|the) calendar\b"
+    r"|\bthere (?:isn'?t|aren'?t) (?:an?|any)\b[^.!?\n]{0,50}\b(?:on|in) (?:your|the) calendar\b", re.I)
+
+
+def _first_match(pattern: re.Pattern, reply: str) -> "str | None":
+    m = pattern.search((reply or "").replace("’", "'"))
+    return m.group(0) if m else None
+
+
+def _todo_claim(reply: str) -> "str | None":
+    """What the reply says it did to the to-do list, which was not touched in this turn."""
+    from ..todos import service as todos
+    try:
+        left = todos.open_()
+    except Exception:                                         # noqa: BLE001
+        return None
+    for line in re.split(r"(?<=[.!?])\s+|\n+", reply or ""):
+        for t in left:
+            named = re.search(rf"#{t['id']}\b|{re.escape(t['text'])}", line, re.I)
+            if named:
+                about = line[:named.start()] + line[named.end():]
+                if _TODO_OFF.search(about) and not _TODO_STILL_ON.search(about):
+                    return line.strip()[:160]
+    return _first_claim(reply or "", _TODO_ADDED) if left or "list" in (reply or "") else None
+
+
+def _how_on_the_list(claim: str) -> str:
+    """How to do what was claimed of the to-do list, for a model that only said it. Not which: that was here for a day,
+    written out from the claim, and "did everything except the landlord" had the landlord ticked with the rest, by a model
+    that was told to (2026-12-25)."""
+    from ..todos import service as todos
+    left = todos.open_()
+    named = any(re.search(rf"#{t['id']}\b|{re.escape(t['text'])}", claim, re.I) for t in left)
+    if not named and not _TODO_ADDED.search(claim):
+        return ""
+    return (" On the user's to-do list, `todo` does it: done, drop (no longer needed, with why) or add, by number. Which of "
+            "them it is, you decide, from what they said. Open now:\n" + (todos.lines(left) or "nothing"))
+
+
 def _unbacked_claim(reply: str, conversation_id: str, *, acted_on_screen: bool,
                     used_desktop: bool, changed_document: bool,
                     saved_memory: bool = True, any_tool_succeeded: bool = True,
-                    changed_agenda: bool = True) -> "str | None":
+                    changed_agenda: bool = True, changed_todos: bool = True) -> "str | None":
     """The phrase in `reply` claiming something was done that no tool did this
     turn — a screen action while the desktop is in play, a note change
-    while this conversation has a note, a calendar change, or a memory save.
+    while this conversation has a note, a calendar change, a change to the to-do list, or a memory save.
     Anything else is left alone."""
     reply = reply or ""
     m = None if acted_on_screen else _SCREEN_CLAIM.search(reply)
@@ -2335,7 +2565,8 @@ def _unbacked_claim(reply: str, conversation_id: str, *, acted_on_screen: bool,
     m = None if changed_document else _DOCUMENT_CLAIM.search(reply)
     if m and _has_workspace(conversation_id):
         return m.group(0)
-    claim = None if changed_agenda else _first_claim(reply, _AGENDA_CLAIM)
+    claim = None if changed_agenda else _first_claim(reply, _AGENDA_CLAIM, None if any_tool_succeeded or changed_todos else _DID_CLAIM)
+    claim = claim or (None if changed_todos else _todo_claim(reply))
     if claim:
         return claim
     return _memory_claim(reply, saved_memory=saved_memory, any_tool_succeeded=any_tool_succeeded)

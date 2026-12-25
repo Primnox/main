@@ -331,6 +331,15 @@ def labels(memory_ids) -> dict[str, str]:
     return out
 
 
+def about(memory_ids) -> dict[str, list[dict]]:
+    """Who or what each filed memory is about, for the Memory screen: every folder it
+    sits in but the user's own. What isn't here is about the user, or was never filed."""
+    names = {f["id"]: {"id": f["id"], "name": f["name"], "type": f["type"], "link": f["link"]}
+             for f in folders() if f["id"] != SPEAKER}
+    found = {mid: [names[f] for f in entry["folders"] if f in names] for mid, entry in filings(memory_ids).items()}
+    return {mid: them for mid, them in found.items() if them}
+
+
 def grouped(rows: list[dict], *, safety) -> str:
     """The prompt's memory lines, under one heading per folder, each with the day
     it was said. Safety facts come first, under their own heading, so a clipped

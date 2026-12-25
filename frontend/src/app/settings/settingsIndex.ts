@@ -31,10 +31,12 @@ export const SETTINGS_INDEX: SettingEntry[] = [
   { tab: 'General', label: 'Database', words: 'schema storage' },
   // Appearance
   { tab: 'Appearance', label: 'Appearance', words: 'theme dark mode light mode system' },
+  { tab: 'Appearance', label: 'Style', words: 'look aesthetic flat poured drop liquid glossy 3d glass tiles cards theme skin' },
   { tab: 'Appearance', label: 'Colour', words: 'color accent palette' },
   { tab: 'Appearance', label: 'Background', words: 'backdrop black charcoal tinted dark surface day light time evening dusk warm' },
   { tab: 'Appearance', label: 'Density', words: 'compact spacious spacing padding' },
   { tab: 'Appearance', label: 'Text size', words: 'font size bigger larger smaller zoom letters accessibility' },
+  { tab: 'Appearance', label: 'Cards', words: 'reply card tile look style calm loud bright neon surprise none off pattern palette fonts design' },
   { tab: 'Appearance', label: 'Easier reading', words: 'dyslexia dyslexic font legible letters spacing accessibility' },
   { tab: 'Appearance', label: 'Response font', words: 'serif typeface georgia replies reading' },
   { tab: 'Appearance', label: 'Motion', words: 'reduce motion animation vestibular accessibility' },
@@ -42,6 +44,7 @@ export const SETTINGS_INDEX: SettingEntry[] = [
   { tab: 'General', label: 'Your commands', words: 'slash command shortcut prompt template saved snippets reuse' },
   { tab: 'General', label: 'Fix broken pages', words: 'artifact error auto fix repair automatically crash blank' },
   { tab: 'General', label: 'Notifications', words: 'notify alert reply ready finished banner sound' },
+  { tab: 'General', label: 'Calendar reminders', words: 'remind alarm alert event notify before meeting appointment sound pop up' },
   { tab: 'General', label: 'Break reminders', words: 'wellbeing rest time focus screen' },
   { tab: 'General', label: 'Quiet hours', words: 'wellbeing night sleep schedule do not disturb' },
   // Models
@@ -84,7 +87,7 @@ export const SETTINGS_INDEX: SettingEntry[] = [
 const DESKTOP_ONLY = new Set([
   'Encrypted backup', 'Your 12 recovery words', 'GitHub for backup', 'Beta', 'Service', 'Answering with', 'Code sandbox', 'Python libraries', 'Database', 'OmniRoute', 'Compare', 'Routing',
   'Privacy Mirror', 'Detection model', 'Encrypted database', 'What leaves this device', 'Check for updates automatically', 'Stronger model for hard questions',
-  'Remote control',
+  'Remote control', 'Calendar reminders',
 ]);
 /* And what only the web build has: a PC lists the browsers' way in under its own name. */
 const WEB_ONLY = new Set(['Your PCs']);
