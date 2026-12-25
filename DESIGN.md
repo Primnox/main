@@ -314,7 +314,10 @@ Home is a desk, not an empty chat: up to five tiles of what you are working on, 
 The installer's window is the vessel (`installer/ui/`). What is chosen hangs in it as drops of the desk's colours, joined to
 Primnox: periwinkle is the app, teal the Privacy Mirror, violet memory. Left out, a drop lets go and turns grey. Installing lets
 them fall, and the window fills: **the level is the progress**, each part a layer as thick as it is large, and words turn to ink
-where the liquid stands over them. Nothing else moves. Without a graphics card it is the same, flat (`liquid.js`).
+where the liquid stands over them. The download itself pours in from above, in the colour of what is coming: **as
+thick as the line is fast**, and gone when nothing arrives, which the words then say. At the end the layers run together into
+Primnox's own colour and the mark comes up. A drop can be pressed like its tick. Without a graphics card it is the same, flat; with
+less motion wanted only the level changes (`liquid.js`).
 
 ## Direction, not built yet
 

@@ -9,6 +9,10 @@
 <canvas id="liquid" aria-hidden="true"></canvas>
 <div class="grip" data-tauri-drag-region></div>
 
+<!-- The drops can be pressed as well as the words beside them. -->
+<label class="touch" for="mirror" aria-hidden="true"></label>
+<label class="touch" for="memory" aria-hidden="true"></label>
+
 <svg id="mark" viewBox="0 0 48 56" aria-hidden="true">
   <path d="M22 8 C22 6.3 20.6 5 18.9 5.4 L15.2 6.3 C13.8 6.6 12.8 7.9 12.8 9.3 L12.8 42.5 C12.8 44.6 15.3 45.7 16.8 44.2 L21.4 39.6 C21.8 39.2 22 38.7 22 38.1 Z"/>
   <path d="M26 3.6 C26 2.1 27.6 1.1 28.9 1.8 L34.3 4.6 C35.3 5.1 36 6.2 36 7.4 L36 24.6 C36 25.8 35.3 26.9 34.3 27.4 L28.9 30.2 C27.6 30.9 26 29.9 26 28.4 Z"/>
@@ -39,7 +43,7 @@
     <div class="foot">
       <button id="install" type="button" class="main">Install</button>
       <p class="folder">
-        <span>Goes in <output id="folder"></output></span>
+        <output id="folder" aria-label="Folder"></output>
         <button id="change" type="button" class="link">Change folder</button>
         <span id="folder-fault" class="fault" role="alert" hidden></span>
       </p>
