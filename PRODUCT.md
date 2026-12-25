@@ -105,8 +105,10 @@ Confirmed capabilities on `main`:
   a knowledge graph over them with scoped queries and a fact list.
 - **Notes and canvases.** Notes the model creates and edits, each with its full
   version history. Restoring a version never loses anything.
-- **Calendar.** Primnox events the user and the model share, alongside Google
-  Calendar when it is connected.
+- **Calendar and to-dos.** Primnox events the user and the model share, typed as
+  one line, with reminders and repeats, alongside a Google, Outlook or Apple
+  calendar added by its link. A to-do list that keeps what is on it, with times.
+  "Every morning at 8, tell me the news" is done by itself.
 - **Study.** A topic becomes a lesson that is drawn as it is told: sorting,
   stacks and queues, BFS and DFS, binary search trees and more. The model
   decides what to show; code computes every drawn state, so a drawing cannot

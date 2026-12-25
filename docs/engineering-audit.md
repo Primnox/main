@@ -30,7 +30,7 @@ My judgement from the evidence below, out of 10, with the weights proposed. Not 
 | Scorecard | Weight | Score | Why |
 |---|---|---|---|
 | Architecture and code quality | 25% | 7 | 254 modules, no import-time cycles; but 77 of them depend on each other in a ring once late imports count, and `_run_chat` is 941 lines with 201 paths through it |
-| Runtime and performance | 20% | 7 | Very low overhead and no leaks; 820 MB at rest, and the Mirror's cost on new text |
+| Runtime and performance | 20% | 7 | Very low overhead and no leaks; 820 MB at rest (about 250 MB since 25 December: no PyTorch), and the Mirror's cost on new text |
 | Agent intelligence | 25% | 7 | Same results as Claude Code on the same model, in about as many calls, on small tasks; on 16 hard ones 15 done against 16, and quicker on nine |
 | Reliability and security | 20% | 8 | Survives a kill, a cut line, a refused model; 5,655 tests pass. Until today most dropped connections weren't recognised |
 | Developer experience | 10% | 5 | Unusually good comments and tests; no CI, unpinned builds |
@@ -204,7 +204,7 @@ not for speed.
 | 7 | Tools | Good | Read: every call checked against its parameters; output kept whole or stored with a handle |
 | 8 | Security | Strong | A separate audit today: nine holes closed, each with a test, and two more above |
 | 9 | Database | Good | Measured: every frequent query uses an index. The event log is never trimmed: about 9 times the size of the words it carried |
-| 10 | Performance | Mixed | Measured: no leak over 600 turns (823 to 831 MB). **820 MB at rest**, nearly all the Mirror's model. GPU not checked: none here |
+| 10 | Performance | Mixed | Measured: no leak over 600 turns (823 to 831 MB). **820 MB at rest**, which was put down to the Mirror's model and was mostly PyTorch, loaded for memory search. Gone since 25 December: about 250 MB. GPU not checked: none here |
 | 11 | Frontend | Partly checked | Measured: 83 KB to first paint, then 683 KB (compressed) for the app; 1,316 tests and 203 browser tests pass. Read: 9 memoised components beside 339 effects; long chats skip drawing what is off screen but keep it all in memory. Rerenders not profiled |
 | 12 | Providers | Good | Read: adapters by wire format, health, breakers; local never falls back to cloud. See the first two rows above |
 | 13 | Reliability | Strong | Measured: killed mid-reply, the database is intact, 151 of about 150 words kept, the next message works |
@@ -248,7 +248,7 @@ not for speed.
 | 1 | **CI**: run the tests on Windows and Linux at every push | Over 8,000 tests exist and nothing runs them by itself | Small |
 | 2 | **Fix the versions** of Python packages | Two builds a week apart can differ; a bad release of any of 33 packages is picked up unseen | Small |
 | 3 | **The Mirror on new text**: 1 ms a word-piece, 9 s for 300 new lines | Most of Primnox's own time. A smaller model trained for the job, or a GPU where there is one. Not int8 | Large |
-| 4 | **Load the Mirror's model only when a hosted model is used** | 700 MB saved for people on local models | Small |
+| 4 | **Load the Mirror's model only when a hosted model is used** | Done: it loads with the first message to a hosted model, and takes about 400 MB without PyTorch | Done |
 | 5 | **Find callers and definitions** (a language server, or tree-sitter) | The clearest gap to Claude Code and Cursor in big projects | Medium |
 | 6 | **A second round of the hard tasks**, both side by side | One run a task can be luck | Small, about $1 |
 | 7 | **Trim the event log**: join the word-by-word events of old replies | It only grows | Medium |

@@ -309,6 +309,21 @@ Home is a desk, not an empty chat: up to five tiles of what you are working on, 
   be read. Tested on 461 colours in both modes.
 - **The greeting keeps to the clock and the calendar** ("Still up", "Happy New Year"), never a guess at your mood.
 
+## Three styles for the whole app (2026-12-24)
+
+Settings › Appearance › Style (`app/appStyle.ts`). A style is what things are made of, never what they mean: colours,
+words and places stay as they are.
+
+- **Flat** is how it starts: solid tiles and line drawings, as above.
+- **Poured**: while it thinks, the drop grows and reaches out to what it is really using, then pours the answer out.
+- **Liquid**: the same in glossy liquid that ripples when it is touched.
+- **Drawn once, then still** (`app/liquid/`): the graphics card draws a surface and lets go of it. A computer that can't
+  stays flat, and Reduce motion leaves out what moves.
+- **Each screen has one shape of its own** in Poured and Liquid: the calendar a wave, Memory circles round you, to-dos beads
+  on a thread, Files a shelf, Notes and Projects walls of tiles. The plain list is always one press away or under it.
+- **Cards** (`app/cardColours.ts`, `app/cardFonts.ts`) are the one place the model picks colour, font and shape itself,
+  inside the look the person chose. The ink is held to where it can be read.
+
 ## Direction, not built yet
 
 Nothing at the moment. The notebook features recorded in the design notes were all built by 2026-12-22: redaction

@@ -56,7 +56,20 @@ Everything that happens is an event with a number, kept in the database and then
 | `artifacts`, `workspaces`, `assets` | What you and Primnox make and keep |
 | `sandbox` | Running code shut in |
 | `computer` | Reading and working windows |
+| `agenda`, `todos` | The calendar, its reminders and what Primnox does by itself; the to-do list |
 | `study` | Lessons and the code that draws them |
 | `storage`, `account` | The database, encryption, signing in, backup |
+
+## The small models inside
+
+Three small models run on your computer whatever model you chat with. All are read with numpy; Primnox doesn't need PyTorch.
+
+| What for | When it loads | Memory |
+|---|---|---|
+| Finding a name in a message, for the Privacy Mirror | With the first message to a hosted model | about 400 MB |
+| Finding memories by meaning | As Primnox starts | part of the 250 MB Primnox takes at rest |
+| Finding them better | With the first search of memory | about 190 MB |
+
+Measured on Linux on 25 December 2026.
 
 The full rules a turn follows are in `docs/CONVERSATION_RUNTIME_SPEC.md` in the source.

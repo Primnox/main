@@ -11,7 +11,7 @@ macOS build but lack some pieces (desktop control, terminal, the Windows sandbox
 | `frontend/` | The app UI (Vite, React 18, Fluent UI v9, Griffel `makeStyles`). `src/app/` screens, `src/lib/crs.ts` the API client and event reducer. |
 | `frontend/src-tauri/` | The desktop shell (Rust): windows, updater, native browser. |
 | `packages/ui/` | Shared components (`@primnox/ui`), imported from source. Includes the icon family in `src/icons/`. |
-| `backend/primnox2/` | The service: `app.py` routes, `kernel/scheduler.py` turns and failures, `context/` the prompt, `models/` providers and routing, `memory/`, `tools/`, `sandbox/`, `artifacts/`, `coding/` (Code sessions), `integrations/`, `account/` (sign-in, encrypted backup). `backend/sdl/` makes a synthetic life to test memory with. |
+| `backend/primnox2/` | The service: `app.py` routes, `kernel/scheduler.py` turns and failures, `context/` the prompt, `models/` providers and routing, and the three small models read with numpy (`small_bert.py`, `small_deberta.py`: no PyTorch), `memory/`, `tools/`, `sandbox/`, `artifacts/`, `coding/` (Code sessions), `agenda/` (calendar, reminders), `todos/`, `integrations/`, `account/` (sign-in, encrypted backup). `backend/sdl/` makes a synthetic life to test memory with. |
 | `backend/tests/` | pytest. `frontend/tests/`, `packages/ui/tests/`: vitest. |
 | `design-system/` | The icon family: `icons/FAMILY.md` is its contract, `icons/specimen/` its drawings and generators. |
 | `documentation/` | The documentation site: `pages/*.md`, built by `build.mjs`. Tools, settings, shortcuts, commands, tuning and routes are written from the code (`reference.py`, `build.mjs`); a new tool or setting needs words in `tool_words.py` or `settings-words.json`. |
@@ -33,7 +33,7 @@ npx tsc --noEmit       # typecheck: run after every frontend change
 npx vitest run         # tests (also in packages/ui/)
 
 # backend (from backend/)
-pip install -r requirements.txt
+pip install -r requirements.txt    # requirements-models.txt too, to check the small models against PyTorch
 python run.py          # serves on 127.0.0.1:4109
 python -m pytest -q    # fast suite; `-m computer` runs the Windows desktop tests
 ```

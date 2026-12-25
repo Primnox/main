@@ -75,6 +75,13 @@ against Primnox's signing key before it may install. Installing always waits
 for you. Settings › About › Updates turns the automatic checks off; the
 **Check for updates** button still works when you want it.
 
+## The small models
+
+Two small models find your memories by their meaning. They run on this computer, and what they read stays on it. Primnox
+downloads their files once from `huggingface.co`, about 160 MB together: the first when it starts, the second with the
+first search of memory. The request carries what any download carries, and nothing about you. The Privacy Mirror's model
+comes with the installer; run from source, it is downloaded from the same place the first time it is needed.
+
 ## Opening pages, folders and documents
 
 When you ask Primnox to show you something — "search youtube for lofi", "open my

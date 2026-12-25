@@ -172,7 +172,7 @@ REGISTRY: dict[str, Tunable] = {t.key: t for t in [
        "Blend meaning-based matching into memory search. 1 is on.",
        "On, 'what pets do I have' finds 'My dog is called Biscuit'. The first "
        "search after startup answers by words alone while the encoder loads "
-       "in the background (seconds of CPU, about 90 MB), and so does any search "
+       "in the background (well under a second once it is downloaded), and so does any search "
        "that would first have to embed a store of more than a few dozen "
        "memories: that is done on a thread. Every search after it pays one "
        "query encoding and a comparison with each memory, under 10 ms at a "
@@ -184,7 +184,8 @@ REGISTRY: dict[str, Tunable] = {t.key: t for t in [
        "members ('what creative hobbies do I do' / 'I knit'), so such questions came "
        "back empty; on the dev questions this took search from 35/45 to 42/45. Loads "
        "in the background on the first search; until then, and if it fails, search "
-       "ranks as before. Each memory is encoded once per run of the app."),
+       "ranks as before. Each memory is encoded once per run of the app. It adds about "
+       "190 MB of memory while Primnox runs."),
     _t("memory.search_min_similarity", 0.80, float, 0.0, 1.0,
        "Similarity to a question that a memory needs to count as a meaning-based "
        "match, on the search encoder's own scale (it runs 0.7-0.9, not 0.2-0.6).",
