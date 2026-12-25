@@ -184,7 +184,7 @@ see and delete them in Memory. By itself it learns two more things, both shown t
   in Memory > Never brought up.
   Somebody close has another name now, or it was written wrongly: say it once ("Rohan is called Riya now, she's my daughter",
   "my daughter's name is Ayesha, not Aisha") and all that is known goes along, with Undo.
-- Somebody else types and says so ("hi, this is his sister"): nothing is learned from it and nothing about the owner is shown,
+- Somebody else types and says so ("hi, this is his sister"): nothing is learned from it and nothing about the owner is shown (memory, to-do list, calendar),
   until "it's me again", an hour later, or in another chat. What only a file or a web page says is not remembered by itself.
   A Code session gets only what has to do with the work; it can look up the rest when asked.
 - **Forgotten** things are out at once, can be put back for 30 days (Memory, at the foot), and are erased for good then or by

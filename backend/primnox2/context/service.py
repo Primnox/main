@@ -401,7 +401,7 @@ def build(
         bundle.retrieved.append(label)
         spent += cost
 
-    todo_block = _todo_block(conversation_id)
+    todo_block = "" if a_guest else _todo_block(conversation_id)
     if todo_block and spent + estimate_tokens(todo_block) <= bundle.budget:
         retrieval_blocks.append(todo_block)
         bundle.retrieved.append("todos")

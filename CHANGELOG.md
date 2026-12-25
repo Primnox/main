@@ -48,6 +48,8 @@
   event is meant by its name ("cancel dinner"), and with two that fit the AI sees both and picks or asks; several changes
   go in one step; "forget the van" finds it on the to-do list; and a reply that only promises to add something is sent back
   to do it or not to say so. Fourteen odd requests were tried with Qwen 3.5 4B on this: twelve come out right.
+- **Your list and your week are yours.** When somebody says that they aren't you ("hi, this is his sister"), what is on your
+  to-do list and calendar is kept from them, as what Primnox remembers already was (`chat/guest.py`).
 - **To-dos with a time.** Type "Book the van tomorrow 5pm" and it is due then: what was read is shown before it is kept,
   what is due comes first, it stands on its day in the calendar with a way to tick it, and when it comes Primnox says so on top of whatever is open, with Done there and then. A chat
   can set or change the time too, and what is due today is on Home by name.

@@ -105,7 +105,7 @@ def test_a_noted_reply_gets_one_nudge_then_the_tool_runs(conversation, monkeypat
     assert wait_for_turn(tid) == "completed"
     assert len(sent) == 3
     nudge = sent[1][-1]["content"]
-    assert nudge.startswith("[check] The user asked for this, and `remember` does it")
+    assert nudge.startswith("[check] This reads like something to keep or do, and `remember` does it")
     assert "remember my moms bday is march 3" in nudge
     assert "did not see your reply above" in nudge
     row = next(t for t in turns.get_history(conversation) if t["turn_id"] == tid)

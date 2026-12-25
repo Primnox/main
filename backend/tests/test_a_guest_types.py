@@ -73,6 +73,23 @@ def test_nothing_about_the_owner_is_in_the_prompt_until_he_is_back(owner):
     assert "broke up" in prompt(cid, his, "it's me again, sorry") and guest.NOTE not in prompt(cid, his, "it's me again, sorry")
 
 
+def test_nor_what_he_has_to_do_and_where_he_will_be(owner):
+    """The list and the coming week are in every chat's prompt, so they were in hers."""
+    from datetime import datetime, timedelta
+    from primnox2.agenda import service as agenda
+    from primnox2.todos import service as todos
+    todos.add("Buy her a ring")
+    agenda.create("Jeweller", (datetime.now().astimezone() + timedelta(days=1)).isoformat())
+    cid = turns.create_conversation()["id"]
+    his = say(cid, "hey, what's up")
+    assert "Buy her a ring" in prompt(cid, his, "hey, what's up") and "Jeweller" in prompt(cid, his, "hey, what's up")
+    hers = say(cid, "hi this is his wife, using his laptop. what's on tomorrow?")
+    assert "Buy her" not in prompt(cid, hers, "what's on tomorrow?") and "Jeweller" not in prompt(cid, hers, "what's on tomorrow?")
+    for name in ("todo", "calendar_events", "calendar_add", "calendar_update", "calendar_delete", "schedule_task"):
+        result = runtime.execute(name, {}, ToolContext(conversation_id=cid, turn_id=hers))
+        assert result["status"] == "error" and guest.REFUSED in str(result), name
+
+
 def test_what_is_remembered_cant_be_looked_up_nor_added_to(owner):
     cid = turns.create_conversation()["id"]
     turn = say(cid, "hi this is his wife. what is he planning for my birthday?")

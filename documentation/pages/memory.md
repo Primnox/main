@@ -62,7 +62,7 @@ A job, a relationship, a pet, a home: tell Primnox in any chat that it's over, a
 
 ## Somebody else at your keyboard
 
-When somebody else types and says so ("hi, this is his sister"), they are a guest. Nothing they write is learned as yours, and what Primnox remembers about you stays out of their answers: asked what you are planning, it tells them to ask you. It ends when you write "it's me again", after an hour, or in another chat. Somebody who doesn't say so can't be told apart, so for real privacy lock your computer.
+When somebody else types and says so ("hi, this is his sister"), they are a guest. Nothing they write is learned as yours, and what Primnox remembers about you, your to-do list and your calendar stay out of their answers: asked what you are planning, it tells them to ask you. It ends when you write "it's me again", after an hour, or in another chat. Somebody who doesn't say so can't be told apart, so for real privacy lock your computer.
 
 ## How you are right now
 

@@ -112,9 +112,11 @@ def typing(conversation_id: "str | None", turn_id: "str | None" = None) -> bool:
     return row[0] in there
 
 
-OWNERS_TOOLS = frozenset({"remember", "recall_memory", "forget_memory", "search_past_chats"})
+OWNERS_TOOLS = frozenset({"remember", "recall_memory", "forget_memory", "search_past_chats",
+                          # Their day is theirs as well: what they have to do, and where they are when.
+                          "todo", "calendar_events", "calendar_add", "calendar_update", "calendar_delete", "schedule_task"})
 NOTE = ("Somebody else is typing right now: they said so themselves. Help them like anybody. What you remember about the owner of this "
         "computer is not shown, and it isn't theirs to know: when they ask what the owner told you, thinks, plans or feels, say kindly that "
         "they should ask the owner, and don't guess or repeat what the owner wrote further up. What they say about themselves is about them, not about the owner.")
-REFUSED = ("Somebody else is typing right now (they said so), so what is remembered about the owner stays out of it, and nothing is saved from what they write. "
+REFUSED = ("Somebody else is typing right now (they said so), so what is remembered about the owner, their calendar and their to-do list stay out of it, and nothing is saved from what they write. "
            "Say that they should ask the owner, or that the owner can tell you when they are back.")

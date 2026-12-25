@@ -89,8 +89,8 @@ def test_what_does_not_fit_is_in_the_summary():
 
 
 def test_nothing_is_summarised_while_it_all_fits():
-    cid = chat(5)
-    b = context.build(cid, "hi", budget=12_288, extra_system="a rule or a tool, in a few words. " * 800)
+    cid = chat(5)                       # 770, not the 800 above: what is said about cards grew by 258 tokens, and five turns only just fitted
+    b = context.build(cid, "hi", budget=12_288, extra_system="a rule or a tool, in a few words. " * 770)
     assert b.dropped_turns == 0 and not compaction.due(b.tokens, 12_288, 0, b.room) and summarise(cid, 12_288, b.room) == (None, [])
 
 
