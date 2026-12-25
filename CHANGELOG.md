@@ -40,6 +40,10 @@
   model is never shown as its answer, and a model that gives out after the event is made no longer leaves an error with a
   Retry that made it twice. Every chat knows your coming week, "what do I have this week?" includes what is due, and
   "cancel dinner" looks before it says there is none.
+- **Qwen 3.5 in LM Studio, llama.cpp and vLLM.** Any chat with a to-do list, a project or a memory was refused: its
+  instructions went in several messages, and Qwen's own rules allow one. They go as one now (`models/gateway._one_system`).
+- **Where something goes is the AI's to decide.** Put on the to-do list with a time, "remind me to call the bank at 5" was
+  sent back to be made an event too. What wasn't said, which eight o'clock, how long, how early, is its call as well.
 - **To-dos with a time.** Type "Book the van tomorrow 5pm" and it is due then: what was read is shown before it is kept,
   what is due comes first, it stands on its day in the calendar with a way to tick it, and when it comes Primnox says so on top of whatever is open, with Done there and then. A chat
   can set or change the time too, and what is due today is on Home by name.

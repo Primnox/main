@@ -162,7 +162,8 @@ def _add(args: dict, ctx: ToolContext) -> dict:
         there = _same(args)
         if there is not None:
             return {"status": "success", "summary": f"{there['title']} is there already", "said": plain.event(there, "Already on your calendar"),
-                    "output": "That is on the calendar already, so nothing was added. To change it, use calendar_update:\n"
+                    "output": "That is on the calendar already, at that time, so nothing was added. To change it, use "
+                              "calendar_update; if they do want two, give this one a name that tells them apart:\n"
                               + _fmt(there, full=True)}
         event = service.create(
             str(args.get("title") or ""), args.get("start"), args.get("end"),
@@ -187,7 +188,9 @@ register(ToolSpec(
     description=("Add an event or a reminder to the Primnox calendar, once or repeating. Times without an offset are the "
                  "user's local time. Primnox reminds the user before it starts. When the user mentions something of their own "
                  "that is settled and has a day (a flight, an exam, an appointment), add it without being asked and say so in "
-                 "a few words; not what is only an idea, a question or somebody else's."),
+                 "a few words; not what is only an idea, a question or somebody else's. What they didn't say (which "
+                 "eight o'clock, how long, how early to remind) you decide, from what it is; ask only when a wrong guess "
+                 "would cost them something."),
     parameters={
         "title": {"type": "string", "required": True},
         "start": {"type": "string", "required": True,

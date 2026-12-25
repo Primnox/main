@@ -1135,6 +1135,9 @@ class OpenAICompatProvider:
         # instructions and the model stopped emitting tool calls. The native
         # route is the one that honours `num_ctx`. It takes a string per
         # message, so structured content keeps the route that understands it.
+        # Not where the fixed part is marked to be kept by itself: together, what is on somebody's list would be in it.
+        if not (suppliers.is_openrouter(self.base_url) and needs_cache_markers(model or self.model)):
+            messages = _one_system(messages)
         steps = messages
         messages = _with_images(_with_thinking(messages, self.base_url), _can_see(self.base_url, model or self.model), "openai")
         if self.is_ollama and all(isinstance(m.get("content"), str) for m in messages):
@@ -1454,6 +1457,18 @@ def _with_marker(content):
                 parts[i]["cache_control"] = marker
                 return parts
     return None
+
+
+def _one_system(messages: list[dict]) -> list[dict]:
+    """The preamble as one message. It is built in parts (the rules, the person's instructions, what is on their list), and
+    a chat with more than the first was refused outright by Qwen 3.5's own template in llama.cpp, which LM Studio and vLLM
+    run too: "System message must be at the beginning", a 500 the person read as the provider having trouble
+    (2026-12-25). The fixed part stays first, so what a server kept of it is still the start of the next request."""
+    first = next((i for i, m in enumerate(messages) if m.get("role") != "system"), len(messages))
+    lead = messages[:first]
+    if first < 2 or not all(isinstance(m.get("content"), str) for m in lead):
+        return messages
+    return [{**lead[0], "content": "\n\n".join(m["content"] for m in lead if m["content"])}, *messages[first:]]
 
 
 def _mark_for_cache(messages: list[dict]) -> list[dict]:

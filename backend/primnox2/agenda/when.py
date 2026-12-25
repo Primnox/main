@@ -102,7 +102,7 @@ def _day(w: _Words, today: date) -> "tuple[date | None, bool]":
     if m := w.take(r"(\d{1,2})[/.-](\d{1,2})(?:[/.-](\d{4}|\d{2}))?"):
         a, b = int(m[1]), int(m[2])
         if a <= 12 and b <= 12 and a != b:
-            raise Unclear(f"{m[0].strip()} could be {a} {_MONTHS[b - 1].title()} or {b} {_MONTHS[a - 1].title()}. Which one is meant?")
+            raise Unclear(f"{m[0].strip()} could be {a} {_MONTHS[b - 1].title()} or {b} {_MONTHS[a - 1].title()}. Which one is meant? Decide from what was said, or ask.")
         day, month = (a, b) if a > 12 or a == b else (b, a)
         if month > 12:
             raise Unclear(f"{m[0].strip()} isn't a date. Which one is meant?")

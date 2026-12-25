@@ -60,7 +60,8 @@ register(ToolSpec(
     description=("The user's own to-do list, which lasts across chats. Use it for things the user will do: when they ask for "
                  "a to-do list, say what they have to do, or say one is done. With no arguments it lists what "
                  "is open. One can have a time it has to be done by, and the user is told when it comes. What happens at a time "
-                 "(a dinner, a class) is calendar_add; never put one thing in both. Not for your own steps, or facts to remember."),
+                 "(a dinner, a class) is calendar_add. One with a time shows on the calendar and reminds them by itself, so it "
+                 "needs no event as well. Whether something belongs here, there or nowhere is yours to decide. Not for your own steps, or facts to remember."),
     parameters={
         "add": {"type": "array", "required": False, "items": {"type": "object"},
                 "description": "Things to do, each short and starting with a verb, with due when the user said when, in their own words if unsure: "

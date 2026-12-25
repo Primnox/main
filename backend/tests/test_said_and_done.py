@@ -141,12 +141,14 @@ def test_asked_for_again_it_is_not_there_twice():
     assert len(agenda.combined(agenda.parse("2027-03-05"), agenda.parse("2027-03-06"))["events"]) == 3
 
 
-def test_a_reminder_is_one_thing_not_two():
+def test_where_it_goes_is_the_models_to_decide():
     unmet = lambda text, **did: scheduler._unmet_request(text, "Done.", incognito=False, saved_memory=False, changed_document=False,
                                                          **{"changed_agenda": False, **did})
     assert unmet("remind me to call the bank tomorrow at 5") == "calendar_add"
-    assert unmet("remind me to call the bank tomorrow at 5", changed_todos=True) is None
-    assert unmet("add an appointment with the dentist on friday", changed_todos=True) == "calendar_add"
+    for text in ("remind me to call the bank tomorrow at 5", "add an appointment with the dentist on friday", "put the van on my to-do"):
+        assert unmet(text, changed_todos=True) is None and unmet(text, changed_agenda=True) is None, text
+    # A reminder is not Primnox doing something by itself, and saying so isn't either.
+    assert unmet("every morning at 8, tell me the news", changed_todos=True) == "schedule_task"
 
 
 # ── "what do I have this week?" ──────────────────────────────────────────────

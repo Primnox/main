@@ -842,9 +842,10 @@ class Scheduler:
                         "that generates them): the user edits it beside the chat and downloads it as .xlsx "
                         "or .csv from its menu. Or tell the user plainly that it was not done."
                         if unmet == "artifact_create" else
-                        f"[check] The user asked for this, and `{unmet}` does it, but no "
-                        "tool was called in this turn, so it has not happened. Call it now, "
-                        "or tell the user plainly that it was not done.")
+                        f"[check] This reads like something to keep or do, and `{unmet}` does it, but no "
+                        "tool was called in this turn, so nothing has happened. You decide: if they want it, call "
+                        "that or whichever tool suits better; if something is missing, ask; if they meant "
+                        "nothing of the kind, just answer them.")
                                      + " The user did not see your reply above, so do not refer to it."
                                      + "\n\nThe request is still: " + payload["text"]})
                     _routing_log.info("turn %s asked for %s and got no tool call; challenged", turn_id, unmet)
@@ -2311,10 +2312,11 @@ def _unmet_request(user_text: str, reply: str, *, incognito: bool, saved_memory:
     reply ends by asking the person something, which is a fair answer to any of them."""
     if incognito or (reply or "").rstrip().endswith("?") or _QUESTION_LEAD.match(user_text or ""):
         return None
-    # "Remind me to call the bank at 5" is as well a thing to do with a time, which says so when it comes. Asked for the
-    # event too, a real model kept both and the person was told twice (2026-12-24).
-    reminded = changed_todos and re.search(r"\bremind(?:er)?\b", user_text or "", re.I) is not None
-    done = {"remember": saved_memory, "calendar_add": changed_agenda or reminded, "schedule_task": changed_agenda, "create_workspace": changed_document or changed_todos, "todo": changed_todos,
+    # Whether it is an event, a thing to do or a note is the model's to decide, not these patterns'. "Remind me to call the
+    # bank at 5" was put on the to-do list with its time; sent back for an event too, the model kept both, and the person
+    # was told twice (2026-12-24).
+    kept = changed_agenda or changed_todos
+    done = {"remember": saved_memory, "calendar_add": kept, "schedule_task": changed_agenda, "create_workspace": changed_document or kept, "todo": kept,
             "run_python": made_file,
             # A .csv or .xlsx made with Python is a fair answer too.
             "artifact_create": made_sheet or made_file}
