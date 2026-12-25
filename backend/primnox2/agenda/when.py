@@ -127,6 +127,8 @@ def _day(w: _Words, today: date) -> "tuple[date | None, bool]":
         return today.replace(day=monthrange(today.year, today.month)[1]), False
     if w.take(r"(?:the )?end of (?:the |this )?week|(?:this |the )?weekend"):
         return today + timedelta(days=(5 - today.weekday()) % 7), False
+    if m := w.take(rf"({_DAY}) week") or w.take(rf"(?:a )?week on ({_DAY})"):      # "Friday week": the one after this one
+        return today + timedelta(days=(_DAYS.index(m[1][:3]) - today.weekday()) % 7 + 7), False
     if m := w.take(rf"(next |this |coming )?({_DAY})"):
         on = _DAYS.index(m[2][:3])
         if m[1] == "next ":                                  # of the week after this one, which begins on Sunday

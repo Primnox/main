@@ -27,7 +27,7 @@ def said(text: str, hint: str = "") -> str:
     ("8pm friday", "2026-12-25 20:00"), ("noon tomorrow", "2026-12-25 12:00"), ("tomorrow at 5", "2026-12-25 17:00"),
     ("tomorrow evening", "2026-12-25 19:00"), ("monday morning", "2026-12-28 09:00"), ("tonight", "2026-12-24 20:00"),
     # And the rest.
-    ("friday", "2026-12-25"), ("by friday", "2026-12-25"), ("next friday", "2027-01-01"), ("tomorrow", "2026-12-25"),
+    ("friday", "2026-12-25"), ("by friday", "2026-12-25"), ("next friday", "2027-01-01"), ("friday week at 8pm", "2027-01-01 20:00"), ("a week on monday", "2027-01-04"), ("tomorrow", "2026-12-25"),
     ("day after tomorrow", "2026-12-26"), ("sunday 6am", "2026-12-27 06:00"), ("every tuesday at 6pm", "2026-12-29 18:00"),
     ("25 dec 8pm", "2026-12-25 20:00"), ("dec 25 8pm", "2026-12-25 20:00"), ("jan 5th 10:30", "2027-01-05 10:30"),
     ("Friday, December 25, 8:00 PM", "2026-12-25 20:00"), ("tomorrow, 5 p.m.", "2026-12-25 17:00"), ("3 march", "2027-03-03"),

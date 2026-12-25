@@ -302,6 +302,28 @@ def _event_id(args: dict) -> str:
     return str(args.get("event_id") or "").strip().strip("[]()<>'\"`,. ")
 
 
+def _which(args: dict) -> "tuple[str, dict | None]":
+    """The id of the event that is meant, or what to answer instead. By its name when it is not an id: one that fits is it,
+    and with two the model is shown both and decides."""
+    said = _event_id(args)
+    refused = _read_only(said)
+    if refused or service.get(said) is not None:
+        return said, refused
+    fit = service.called(str(args.get("event_id") or ""))
+    if len(fit) == 1:
+        return fit[0]["id"], None
+    if fit:
+        return said, {"status": "error", "summary": f"{len(fit)} events could be meant",
+                      "output": "More than one fits. Decide which from what was said and pass its id, or ask the user:\n"
+                                + "\n".join(_fmt(e) for e in fit[:10])}
+    now = service.local_now()
+    near = service.in_range(now - timedelta(days=1), now + timedelta(days=14))
+    return said, {"status": "error", "summary": f"no event {said!r}",
+                  "output": f"No Primnox calendar event is {said!r}, so nothing was changed. "
+                            + ("What is there in the next two weeks:\n" + "\n".join(_fmt(e) for e in near[:15]) if near
+                               else "Nothing is there in the next two weeks. calendar_events with a query looks further.")}
+
+
 def _read_only(event_id: str) -> dict | None:
     if str(event_id).startswith("google:"):
         return {"status": "error", "summary": "Google events are read-only here",
@@ -317,11 +339,11 @@ ALL = {"type": "boolean", "required": False, "description": "For one that repeat
 
 
 def _update(args: dict, ctx: ToolContext) -> dict:
-    refused = _read_only(_event_id(args))
+    event_id, refused = _which(args)
     if refused:
         return refused
     try:
-        event = service.update(_event_id(args), **{k: args.get(k) for k in ("title", "start", "end", "location", "notes", *RULE_ARGS)},
+        event = service.update(event_id, **{k: args.get(k) for k in ("title", "start", "end", "location", "notes", *RULE_ARGS)},
                                all_day=None if args.get("all_day") in (None, "") else _yes(args["all_day"]),
                                all=_yes(args.get("all")))
     except service.EventError as exc:
@@ -335,7 +357,7 @@ register(ToolSpec(
     description=("Change a Primnox calendar event — only the fields you pass change. Moving the start keeps its length. "
                  "One that repeats has an id for each day: only that day changes, unless you pass all."),
     parameters={
-        "event_id": {"type": "string", "required": True, "description": "An id from calendar_events."},
+        "event_id": {"type": "string", "required": True, "description": "Its id, or its name, with the day if several have it."},
         "all": ALL,
         "title": {"type": "string", "required": False},
         # RG-051 (2026-11-24): "change the deadline to 5 december at 6pm" reached
@@ -355,11 +377,11 @@ register(ToolSpec(
 
 
 def _delete(args: dict, ctx: ToolContext) -> dict:
-    refused = _read_only(_event_id(args))
+    event_id, refused = _which(args)
     if refused:
         return refused
     try:
-        event = service.delete(_event_id(args), all=_yes(args.get("all")))
+        event = service.delete(event_id, all=_yes(args.get("all")))
     except service.EventError as exc:
         return {"status": "error", "summary": str(exc), "output": str(exc)}
     return {"status": "success", "summary": f"deleted {event['title']}", "said": plain.event(event, "Taken off your calendar", reminds=False),
@@ -367,7 +389,7 @@ def _delete(args: dict, ctx: ToolContext) -> dict:
 
 
 def _delete_prompt(args: dict) -> str:
-    event = service.get(_event_id(args))
+    event = service.get(_which(args)[0])
     if event is None:
         return f"Delete calendar event {args.get('event_id')!r}? (It doesn't seem to exist.)"
     which = "this event" if not event["repeat"] else "every one of these" if _yes(args.get("all")) or "@" not in event["id"] else "this one (the others stay)"
@@ -377,5 +399,5 @@ def _delete_prompt(args: dict) -> str:
 register(ToolSpec(
     name="calendar_delete", danger=MEDIUM, persistent=True, handler=_delete, prompt=_delete_prompt,
     description="Delete a Primnox calendar event. Asks the user first. Of one that repeats, only the day its id names, unless you pass all.",
-    parameters={"event_id": {"type": "string", "required": True, "description": "An id from calendar_events."}, "all": ALL},
+    parameters={"event_id": {"type": "string", "required": True, "description": "Its id, or its name, with the day if several have it."}, "all": ALL},
 ))

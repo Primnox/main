@@ -770,6 +770,20 @@ def _shares_words(query: str, fact: str) -> bool:
     return sum(found(w) for w in wanted) * 3 >= len(wanted) * 2
 
 
+def _kept_elsewhere(query: str) -> str:
+    """What of that name is on the to-do list or the calendar. "Forget the van, Meera's lending us hers" was looked for in
+    memory, and the answer was that nothing was stored about a van, with "Book the van" on the list (2026-12-25)."""
+    from ..agenda import service as agenda
+    from ..todos import service as todos
+
+    try:
+        found = [f"- {todos.lines([t])[2:]} (to-do list: todo drops it)" for t in todos.open_() if _shares_words(query, t["text"])]
+        found += [f"- {e['title']}, {e['start'][:10]} (calendar: calendar_delete)" for e in agenda.called(query)]
+    except Exception:                                         # noqa: BLE001: a hint, not the answer
+        return ""
+    return "\nBut kept elsewhere, if that is what they mean, which you decide:\n" + "\n".join(found[:5]) if found else ""
+
+
 def _forget_memory(args: dict, ctx: ToolContext) -> dict:
     """Remove stored facts about the user, from the conversation.
 
@@ -790,9 +804,10 @@ def _forget_memory(args: dict, ctx: ToolContext) -> dict:
     # Retired versions too: "forget what I said about coffee" means every
     # version of it, not just the current one.
     hits = memory.search(query, limit=int(args.get("limit") or 5), include_superseded=True)
+    elsewhere = _kept_elsewhere(query)
     if not hits:
         return {"status": "success", "summary": "nothing matched",
-                "output": f"No stored fact matches {query!r}."}
+                "output": f"No stored fact matches {query!r}." + elsewhere}
     # Measured 2026-11-24 (ST-013, EV-028 twice): "forget my hostel room" also
     # removed the locker number, and another forget took "Favourite colour is
     # teal". search() ranks by meaning and always returns its top few, so every
@@ -803,7 +818,7 @@ def _forget_memory(args: dict, ctx: ToolContext) -> dict:
         return {"status": "success", "summary": "nothing clearly matched",
                 "output": (f"No stored fact clearly matches {query!r}, so nothing was forgotten. "
                            f"Closest saved facts:\n{closest}\nIf one of these is meant, call forget_memory "
-                           "again with words from that fact; otherwise tell the user nothing matched.")}
+                           "again with words from that fact; otherwise tell the user nothing matched." + elsewhere)}
     forgotten = [h["text"] for h in matching if memory.forget(h["id"])]
     if not forgotten:
         return {"status": "success", "summary": "nothing matched",

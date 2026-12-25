@@ -495,6 +495,42 @@ def combined(start: datetime, end: datetime, query: str | None = None) -> dict:
     return {"events": events, "google": google_state, "links": links.all_()}
 
 
+# What says when in "Sat 26 Dec 20:00 Dinner with Meera", and what says nothing: the rest is its name.
+_NOT_THE_NAME = re.compile(
+    r"\b(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*\b|\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b|\b\d[\w:.]*\b"
+    r"|\b(?:today|tonight|tomorrow|morning|afternoon|evening|night|noon|next|this|the|my|a|an|at|on|in|to|with|for|of|event|appointment|am|pm)\b", re.I)
+
+
+def called(said: str) -> list[dict]:
+    """The events somebody means by a name, and a day if they say one: "dinner", or the line a listing gave, "Sat 26 Dec
+    20:00 Dinner with Meera, at Ritz". A real model passed that line as the id and was told there is no such event
+    (2026-12-25). Each that repeats is there once, as its next one or the one on the day said."""
+    words = lambda text: set(re.findall(r"[^\W_]+", _NOT_THE_NAME.sub(" ", text).lower()))
+    now = local_now()
+    wanted = words(said)
+    if not wanted:
+        return []
+    try:
+        got = when.read(said, now)
+    except when.Unclear:
+        got = None
+    found, series = [], set()
+    for e in in_range(now - timedelta(days=1), now + timedelta(days=366)):
+        name = words(e["title"])
+        if not name or not (name <= wanted or wanted <= name | words(e["location"] or "")):
+            continue
+        base = e["id"].split("@")[0]
+        if got and got.day and parse(e["start"]).date() != got.day:
+            continue
+        if base in series:
+            continue
+        series.add(base)
+        found.append(e)
+    # "Dinner with Meera" is that one, and not the plain "Dinner" as well.
+    exact = [e for e in found if words(e["title"]) == wanted]
+    return exact if len(exact) == 1 else found
+
+
 COMING_DAYS, COMING_SHOWN = 7, 8
 
 
@@ -522,7 +558,7 @@ def prompt() -> str:
         return ""
     more = f"\n- and {len(lines) - COMING_SHOWN} more" if len(lines) > COMING_SHOWN else ""
     return ("On the user's calendar in the next seven days:\n" + "\n".join(lines[:COMING_SHOWN]) + more + "\n"
-            "calendar_events has the rest, and the id that changing or deleting one needs." + elsewhere +
+            "calendar_events has the rest. To change or delete one, its name will do." + elsewhere +
             " Don't bring these up unless they bear on what is asked.")
 
 

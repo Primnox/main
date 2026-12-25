@@ -851,7 +851,8 @@ class Scheduler:
                     _routing_log.info("turn %s asked for %s and got no tool call; challenged", turn_id, unmet)
                     continue
                 promise = (None if claim_challenged or step >= max_steps
-                           else _promised_next(reply))
+                           else _promised_next(reply)
+                           or (None if changed_agenda or changed_todos or incognito else _promised_to_keep(reply)))
                 if promise:
                     # Measured 2026-11-24 (ST-022, ST-033, ST-034, Haiku via the
                     # Claude Code bridge): "Next I'll make the backup folder and
@@ -865,8 +866,9 @@ class Scheduler:
                     messages.append({"role": "user", "content":
                                      f'[check] Your reply ends by announcing more work ("{promise}"), but a '
                                      "reply with no tool call ends the turn, so that work would never happen. "
-                                     "Do it now with a tool call. If it cannot be done, tell the user plainly "
-                                     "what was done and what was not. The user did not see your reply above, "
+                                     "Do it now with a tool call. If it cannot be done, or isn't settled enough to "
+                                     "do, which you decide, tell the user plainly what was done and what was not, "
+                                     "without saying you will. The user did not see your reply above, "
                                      "so do not refer to it."
                                      + "\n\nThe request is still: " + payload["text"]})
                     _routing_log.info("turn %s ended on a promise %r; challenged", turn_id, promise)
@@ -1229,6 +1231,10 @@ class Scheduler:
                                          "hash": _result_fingerprint(extra_result, None), "streak": 1}
                 if extra_result.get("status", "success") == "success":
                     any_tool_succeeded = True
+                    changed_agenda = changed_agenda or extra["name"] in _AGENDA_ACTIONS
+                    changed_todos = changed_todos or (extra["name"] == "todo" and bool(extra_result.get("todos")))
+                    if extra_result.get("said") and not did_more:
+                        done_so_far.append(extra_result["said"])
                 if extra["name"] in _EDITS and extra_result.get("status", "success") == "success":
                     edited_since_check = True
                 elif extra["name"] == "code_check":
@@ -1924,7 +1930,7 @@ def _sent_whole(name: str) -> bool:
     # A Code session's tools too: a file read or a test run IS what the model
     # asked for, and compacting it into a stub cost a read_result round trip
     # per file, measured on the first real-repo session.
-    return name in READING_TOOLS or name in SIGHT_TOOLS or name in _CODE_WHOLE or name in _FILE_WHOLE
+    return name in READING_TOOLS or name in SIGHT_TOOLS or name in _CODE_WHOLE or name in _FILE_WHOLE or name in _KEPT_WHOLE
 
 
 # The user's own files, read in place. Measured 2026-11-24 (RG-045, ST-018):
@@ -1965,6 +1971,15 @@ def _edits_go_together(conversation_id: str | None) -> bool:
         return False
 
 
+# What is on the calendar and the list, which the next call goes by. "Push everything tomorrow back an hour" was taken for
+# long work, so the listing came as a stub, "10:00–10:3…[truncated]", and nothing was moved (2026-12-25).
+_KEPT_WHOLE = frozenset({"calendar_events", "calendar_add", "calendar_update", "calendar_delete", "todo"})
+
+# Changes that stand alone, are taken back with one more, and ask nobody: "the van on Monday, class every Tuesday, and
+# mom's birthday" is three of them, and was four requests.
+_KEEPS = frozenset({"calendar_add", "calendar_update", "calendar_events", "todo"})
+
+
 def _batch(call: "dict | None", calls: list[dict], edits: bool = False) -> "tuple[list[dict], list[str]]":
     """The calls after `call` that run in the same step, and the names of those that don't.
 
@@ -1979,7 +1994,7 @@ def _batch(call: "dict | None", calls: list[dict], edits: bool = False) -> "tupl
     if call is None or len(calls) < 2:
         return [], []
     rest = [c for c in calls if c is not call and not c.get("malformed")]
-    may = _BATCHABLE | (_EDITS if edits else frozenset())
+    may = _BATCHABLE | _KEEPS | (_EDITS if edits else frozenset())
     body, last = ([call, *rest][:-1], rest[-1:]) if rest else ([call], [])
     reads = (not call.get("malformed") and all(c["name"] in may for c in body)
              and all(c["name"] in may or (edits and c["name"] in ("code_run", "code_check")) for c in last))
@@ -2422,6 +2437,26 @@ def _promised_next(reply: str) -> "str | None":
     return m.group(0).strip(" .!\n") if m else None
 
 
+# "I'll add it to your calendar as a tentative event.", and nothing was: a real model, twice in fourteen (2026-12-25).
+_KEEP_PROMISE = re.compile(
+    r"\b(?:i'?ll|i will|let me|i'?m going to)\s+(?:also\s+|just\s+|go ahead and\s+)?"
+    r"(?:(?:add|put|schedule|set|create|move|update|change|delete|remove|cancel|mark|tick|drop)\b[^.!?\n]{0,60}"
+    r"\b(?:calendar|to[- ]?do|list|reminder|events?)\b|(?:add|schedule|move|cancel|delete)\s+(?:it|that|this|them)\b|remind you\b)", re.I)
+_ONLY_IF = re.compile(r"\b(?:if|once|when|whenever|unless|until|want|tell me|let me know|say so|shall|should|after)\b|\?", re.I)
+
+
+def _promised_to_keep(reply: str) -> "str | None":
+    """What a reply says it will put, move or take off, with nothing done. "Tell me when and I'll add it" is an offer."""
+    reply = (reply or "").replace("’", "'")
+    if reply.rstrip().endswith("?"):
+        return None
+    for line in re.split(r"(?<=[.!?])\s+|\n+", reply):
+        m = _KEEP_PROMISE.search(line)
+        if m and not _ONLY_IF.search(line):
+            return m.group(0)
+    return None
+
+
 def _first_claim(reply: str, *patterns) -> "str | None":
     """The first match of any pattern whose sentence is not a denial or about an earlier turn."""
     for pattern in patterns:
@@ -2458,6 +2493,14 @@ _TODO_ADDED = re.compile(
     r"|\b(?:on|off) your to[- ]?do list(?: now)?\s*[.!]", re.I)
 
 
+# "Added drinks with Ravi on Friday 26 Dec at 8:00.", with no tool called at all: no word of a calendar in it, but something
+# was put somewhere, at a time (2026-12-25).
+_DID_CLAIM = re.compile(
+    r"(?:^|(?<=[.!?\n] )|(?<=\n))\W*(?:(?:done|ok|okay|sure|all set|got it)\W+)?(?:i(?:'ve| have)\s+)?(?:just\s+)?"
+    r"(?:added|scheduled|booked|moved|cancell?ed|deleted|removed|rescheduled)\b[^.!?\n]{0,90}?"
+    r"(?:\bcalendar\b|\breminder\b|\bto[- ]?do\b|\b(?:mon|tues|wednes|thurs|fri|satur|sun)day\b|\btomorrow\b|\btonight\b|\b\d{1,2}(?::\d\d| ?[ap]m\b))", re.I)
+
+
 # "I don't have a dinner event on your calendar", to "cancel dinner", with the dinner on it and no look taken.
 _NOT_ON_CALENDAR = re.compile(
     r"\b(?:i|you|we) (?:don'?t|do not|can'?t|cannot|couldn'?t|could not|didn'?t|did not) (?:currently )?(?:have|see|find)\b[^.!?\n]{0,70}"
@@ -2489,13 +2532,16 @@ def _todo_claim(reply: str) -> "str | None":
 
 
 def _how_on_the_list(claim: str) -> str:
-    """How to do what was claimed of a thing on the to-do list, for a model that only looked at it."""
+    """How to do what was claimed of the to-do list, for a model that only said it. Not which: that was here for a day,
+    written out from the claim, and "did everything except the landlord" had the landlord ticked with the rest, by a model
+    that was told to (2026-12-25)."""
     from ..todos import service as todos
-    named = [t for t in todos.open_() if re.search(rf"#{t['id']}\b|{re.escape(t['text'])}", claim, re.I)]
-    if not named:
-        return " On the user's to-do list, `todo` does it." if _TODO_ADDED.search(claim) else ""
-    ids = ", ".join(f'"#{t["id"]}"' for t in named)
-    return f' On the to-do list, done is todo with {{"done": [{ids}]}}; no longer needed is todo with "drop", and why.'
+    left = todos.open_()
+    named = any(re.search(rf"#{t['id']}\b|{re.escape(t['text'])}", claim, re.I) for t in left)
+    if not named and not _TODO_ADDED.search(claim):
+        return ""
+    return (" On the user's to-do list, `todo` does it: done, drop (no longer needed, with why) or add, by number. Which of "
+            "them it is, you decide, from what they said. Open now:\n" + (todos.lines(left) or "nothing"))
 
 
 def _unbacked_claim(reply: str, conversation_id: str, *, acted_on_screen: bool,
@@ -2513,7 +2559,7 @@ def _unbacked_claim(reply: str, conversation_id: str, *, acted_on_screen: bool,
     m = None if changed_document else _DOCUMENT_CLAIM.search(reply)
     if m and _has_workspace(conversation_id):
         return m.group(0)
-    claim = None if changed_agenda else _first_claim(reply, _AGENDA_CLAIM)
+    claim = None if changed_agenda else _first_claim(reply, _AGENDA_CLAIM, None if any_tool_succeeded or changed_todos else _DID_CLAIM)
     claim = claim or (None if changed_todos else _todo_claim(reply))
     if claim:
         return claim

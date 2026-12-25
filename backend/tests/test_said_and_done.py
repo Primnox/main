@@ -78,7 +78,7 @@ def test_only_looked_at_it_is_sent_back_and_then_done(conversation, monkeypatch)
                   f'<tool name="todo">{{"done": ["#{one["id"]}"]}}</tool>', "Ticked off. Only the landlord is left.")
     assert wait_for_turn(run_turn(conversation, "done with the boxes")) == "completed"
     assert [t["text"] for t in todos.open_()] == ["Tell the landlord"]
-    assert "Only listed: nothing was changed" in sent[1][-1]["content"] and f'{{"done": ["#{one["id"]}"]}}' in sent[2][-1]["content"]
+    assert "Only listed: nothing was changed" in sent[1][-1]["content"] and f"- #{one['id']} Buy boxes" in sent[2][-1]["content"]
     assert answer(conversation) == ("Ticked off. Only the landlord is left.", [])
 
 
@@ -211,3 +211,113 @@ def test_every_chat_is_told_the_coming_week():
     assert "Dentist, at MG Road" in said and "Market" in said and "Far away" not in said
     assert said.count("Pills") == 1 and "Pills (every day)" in said
     assert "Dentist" not in told(incognito=True) and "Dentist" not in told(memory_off=True)
+
+
+# ── the odd ones: the model decides, and is given what it needs to ───────────
+# Fourteen things people say, tried with Qwen 3.5 4B over the real service on 2026-12-25. What the app got in the way of:
+
+def week(**more) -> dict:
+    """Two dinners and a class, and what they are called."""
+    return {"meera": agenda.create("Dinner with Meera", "2027-03-05T20:00", location="Ritz"),
+            "team": agenda.create("Team dinner", "2027-03-12T19:00"),
+            "class": agenda.create("Guitar class", "2027-03-02T18:00", repeat="weekly"), **more}
+
+
+@pytest.fixture
+def march(monkeypatch):
+    from datetime import datetime
+    now = datetime(2027, 3, 1, 9, 0).astimezone()
+    monkeypatch.setattr(agenda, "local_now", lambda: now)
+
+
+@pytest.mark.parametrize("said,which", [
+    ("Dinner with Meera", "meera"), ("dinner with meera", "meera"), ("Fri 5 Mar 20:00 Dinner with Meera, at Ritz", "meera"),
+    ("meera", "meera"), ("team dinner", "team"), ("dinner on friday 12 march", "team"), ("the dinner at Ritz", "meera"),
+    ("guitar class", "class"), ("guitar", "class"),
+])
+def test_an_event_is_meant_by_its_name(march, said, which):
+    e = week()[which]
+    out = runtime.execute("calendar_update", {"event_id": said, "notes": "bring the book"}, CTX)
+    assert out["status"] == "success", out["output"]
+    assert agenda.get(e["id"].split("@")[0]) is not None and e["title"] in out["output"]
+
+
+def test_two_that_fit_are_shown_and_none_is_changed(march):
+    both = week()
+    out = runtime.execute("calendar_update", {"event_id": "dinner", "start": "9pm"}, CTX)
+    assert out["status"] == "error" and both["meera"]["id"] in out["output"] and both["team"]["id"] in out["output"]
+    assert "Decide which" in out["output"] and agenda.get(both["meera"]["id"])["start"][11:16] == "20:00"
+
+
+def test_none_that_fits_says_what_there_is(march):
+    both = week()
+    out = runtime.execute("calendar_update", {"event_id": "dentist", "start": "9pm"}, CTX)
+    assert out["status"] == "error" and "nothing was changed" in out["output"] and both["meera"]["id"] in out["output"]
+
+
+def test_a_name_is_asked_about_as_the_event_it_is(march):
+    from primnox2.tools import registry
+    week()
+    prompt = registry.get("calendar_delete").prompt
+    assert "Dinner with Meera" in prompt({"event_id": "dinner with meera"}) and "the others stay" in prompt({"event_id": "guitar class"})
+
+
+def test_several_changes_go_in_one_step_and_what_was_listed_is_whole(conversation, monkeypatch):
+    a, b = agenda.create("Dentist", "2027-03-05T10:00"), agenda.create("Dinner", "2027-03-05T20:00")
+    move = '<tool name="calendar_update">{{"event_id": "{}", "start": "{}"}}</tool>'
+    sent = script(monkeypatch, '<tool name="calendar_events">{"from": "2027-03-05", "to": "2027-03-05"}</tool>',
+                  move.format(a["id"], "2027-03-05T11:00") + "\n" + move.format(b["id"], "2027-03-05T21:00"), "Both are an hour later.")
+    assert wait_for_turn(run_turn(conversation, "push everything on friday 5 march back an hour")) == "completed"
+    assert a["id"] in sent[1][-1]["content"] and b["id"] in sent[1][-1]["content"] and "truncated" not in sent[1][-1]["content"]
+    assert [agenda.get(e["id"])["start"][11:16] for e in (a, b)] == ["11:00", "21:00"] and len(sent) == 3
+
+
+def test_several_done_and_then_silence_are_all_said(conversation, monkeypatch):
+    add = '<tool name="calendar_add">{{"title": "{}", "start": "{}"}}</tool>'
+    script(monkeypatch, add.format("Van", "2027-03-05T09:00") + add.format("Class", "2027-03-09T18:00"), busy())
+    assert wait_for_turn(run_turn(conversation, "van friday, class tuesday")) == "completed"
+    assert "Van, Friday 5 March" in answer(conversation)[0] and "Class, Tuesday 9 March" in answer(conversation)[0]
+
+
+def test_forget_looks_beyond_memory():
+    todos.add(["Book the van"])
+    out = runtime.execute("forget_memory", {"query": "van"}, CTX)
+    assert "Book the van" in out["output"] and "you decide" in out["output"] and len(todos.open_()) == 1
+    assert "kept elsewhere" not in runtime.execute("forget_memory", {"query": "zebra"}, CTX)["output"]
+
+
+@pytest.mark.parametrize("reply,promised", [
+    ("I'll add it to your calendar as a tentative event.", True), ("I’ll add that to your calendar.", True), ("Sure, I'll remind you.", True),
+    ("Let me move it.", True), ("I'll take the boxes off the list.", False),
+    ("Tell me the time and I'll add it.", False), ("If it's settled, I'll add it to your calendar.", False), ("I'll add it to your calendar. Which day?", False),
+    ("I'll keep that in mind.", False), ("I'll add a joke at the end.", False), ("Have fun at the beach!", False),
+])
+def test_what_is_promised_and_not_done(reply, promised):
+    assert bool(scheduler._promised_to_keep(reply)) is promised
+
+
+def test_an_idea_it_promised_to_keep_is_left_to_it(conversation, monkeypatch):
+    sent = script(monkeypatch, "I'll add it to your calendar as a tentative event.", "Sounds good. Say so when it's settled, and it goes in.")
+    assert wait_for_turn(run_turn(conversation, "maybe i'll go to the beach on saturday, not sure yet")) == "completed"
+    assert "which you decide" in sent[1][-1]["content"] and answer(conversation)[0].startswith("Sounds good")
+
+
+def test_which_of_them_is_never_said_for_it(conversation, monkeypatch):
+    boxes, landlord, van = todos.add(["Buy boxes", "Tell the landlord", "Book the van"])
+    sent = script(monkeypatch, f"Done: #{boxes['id']}, #{van['id']} marked as done; #{landlord['id']} is for you.",
+                  f'<tool name="todo">{{"done": ["#{boxes["id"]}", "#{van["id"]}"]}}</tool>', "Two done. The landlord is left.")
+    assert wait_for_turn(run_turn(conversation, "did everything on the list except the landlord")) == "completed"
+    asked = sent[1][-1]["content"]
+    assert "you decide" in asked and '{"done"' not in asked and "Tell the landlord" in asked
+    assert [t["text"] for t in todos.open_()] == ["Tell the landlord"]
+
+
+@pytest.mark.parametrize("reply,claimed", [
+    ("Added drinks with Ravi on Friday 26 Dec at 8:00.", True), ("Added dentist appointment to calendar.", True), ("Done! I've moved it to 9pm.", True),
+    ("Cancelled. See you Friday.", False), ("The museum added a room on Friday.", False), ("I haven't added it to your calendar.", False),
+    ("Removed from the menu in 2020.", False), ("It was already added on Friday.", False),
+])
+def test_done_at_a_time_with_nothing_called(reply, claimed):
+    got = scheduler._unbacked_claim(reply, "c", acted_on_screen=True, used_desktop=False, changed_document=True, saved_memory=True,
+                                    any_tool_succeeded=False, changed_agenda=False, changed_todos=False)
+    assert bool(got) is claimed

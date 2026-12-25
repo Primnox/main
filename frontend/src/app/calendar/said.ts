@@ -87,6 +87,7 @@ export function readSaid(text: string, now: Date, locale?: string): SaidEvent {
     if (take(`${lead}(?:the )?day after tomorrow`)) return plus(today, 2);
     if (take(`${lead}(?:today)`)) return today;
     if (take(`${lead}(?:tomorrow|tomorow|tommorow|tommorrow|tmrw|tmr)`)) return plus(today, 1);
+    if ((m = take(`${lead}((?:sun|mon|tues|wednes|thurs|fri|satur)day) week`))) return plus(coming(m[1]), 7);
     if ((m = take(`${lead}(next |this |coming )(${DAY})`))) return coming(m[2], /next/i.test(m[1]));
     // Shortened, only where it can't be another word: "sat" and "sun" are.
     if ((m = take(`${lead}((?:sun|mon|tues|wednes|thurs|fri|satur)day)s?`))) return coming(m[1]);
@@ -139,7 +140,8 @@ export function readSaid(text: string, now: Date, locale?: string): SaidEvent {
   } else if ((m = take(`in ${NUMBER} ?(day|week|month)s?`))) {
     const n = Math.round(number(m[1])) || 1;
     out.day = /^m/i.test(m[2]) ? new Date(today.getFullYear(), today.getMonth() + n, today.getDate()) : plus(today, n * (/^w/i.test(m[2]) ? 7 : 1));
-  } else if (take('next week')) out.day = plus(today, 7);
+  } else if ((m = take(`(?:a )?week on (${DAY})`))) out.day = plus(coming(m[1]), 7);
+  else if (take('next week')) out.day = plus(today, 7);
   else if (take('(?:this |at the |on the )?weekend')) { out.day = coming('sat'); out.lastDay = plus(out.day, 1); }
   else {
     const on = aDay('(?:on|from|by) ') ?? aDay('');

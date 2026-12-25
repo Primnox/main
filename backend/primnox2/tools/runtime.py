@@ -545,7 +545,7 @@ def _system_prompt(*, incognito: bool = False,
         "will be ignored: `run_python({...})`, `<run_python>...</run_python>`, "
         "`run_python{...}`.\n\n"
         "Rules:\n"
-        "- Calls that only read (read a file, list, search, recall) may go several in one reply, "
+        "- Calls that only read (read a file, list, search, recall), and changes to the calendar and the to-do list, may go several in one reply, "
         "each in its own block: they run together. Anything that changes something, runs code "
         "or asks the user: one call per reply, and wait for its result, unless a Code session says otherwise below.\n"
         "- The JSON must be valid and on its own lines.\n"

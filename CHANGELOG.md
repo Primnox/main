@@ -43,7 +43,10 @@
 - **Qwen 3.5 in LM Studio, llama.cpp and vLLM.** Any chat with a to-do list, a project or a memory was refused: its
   instructions went in several messages, and Qwen's own rules allow one. They go as one now (`models/gateway._one_system`).
 - **Where something goes is the AI's to decide.** Put on the to-do list with a time, "remind me to call the bank at 5" was
-  sent back to be made an event too. What wasn't said, which eight o'clock, how long, how early, is its call as well.
+  sent back to be made an event too. What wasn't said, which eight o'clock, how long, how early, is its call as well. An
+  event is meant by its name ("cancel dinner"), and with two that fit the AI sees both and picks or asks; several changes
+  go in one step; "forget the van" finds it on the to-do list; and a reply that only promises to add something is sent back
+  to do it or not to say so. Fourteen odd requests were tried with Qwen 3.5 4B on this: twelve come out right.
 - **To-dos with a time.** Type "Book the van tomorrow 5pm" and it is due then: what was read is shown before it is kept,
   what is due comes first, it stands on its day in the calendar with a way to tick it, and when it comes Primnox says so on top of whatever is open, with Done there and then. A chat
   can set or change the time too, and what is due today is on Home by name.

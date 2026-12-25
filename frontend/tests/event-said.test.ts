@@ -42,6 +42,8 @@ describe('days', () => {
     ['Goa trip January 3 to 6', 'Goa trip | 2027-01-03..2027-01-06 | all day'],
     ['Away from Monday to Wednesday', 'Away | 2026-12-28..2026-12-30 | all day'],
     ['Conference next Friday for 2 days', 'Conference | 2027-01-01..2027-01-02 | all day'],
+    ['Market a week on Saturday', 'Market | 2027-01-02 | all day'],
+    ['Drinks Friday week', 'Drinks | 2027-01-01 | all day'],
     ['Rent due 1 January', 'Rent due | 2027-01-01 | all day'],
     ['Holiday 28 Dec until 2 Jan', 'Holiday | 2026-12-28..2027-01-02 | all day'],
     ['Pay tax in 2 weeks', 'Pay tax | 2027-01-07 | all day'],
