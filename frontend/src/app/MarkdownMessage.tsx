@@ -2,10 +2,8 @@ import { memo, useMemo, useRef, useState } from 'react';
 import ReactMarkdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
-import rehypeKatex from 'rehype-katex';
-import rehypeRaw from 'rehype-raw';
 import rehypeSanitize, { defaultSchema } from 'rehype-sanitize';
-import 'katex/dist/katex.min.css';
+import { useRichMarkdown, wantsRich } from './richMarkdown';
 import {
   Body1,
   Body1Strong,
@@ -258,8 +256,14 @@ export function rehypeLiveWords() {
     if (last) split(last);
   };
 }
-const REHYPE = [rehypeRaw, [rehypeSanitize, SANITIZE_SCHEMA], rehypeKatex] as NonNullable<React.ComponentProps<typeof ReactMarkdown>['rehypePlugins']>;
-const REHYPE_LIVE = [...REHYPE, rehypeLiveWords] as typeof REHYPE;
+type Plugins = NonNullable<React.ComponentProps<typeof ReactMarkdown>['rehypePlugins']>;
+
+/* Order matters: raw HTML is parsed, then sanitised, and only then is math rendered, so KaTeX's own markup is not
+ * stripped by the allowlist. Until the two are here, what they would draw is left out or shown as it was written. */
+function rehypeFor(rich: ReturnType<typeof useRichMarkdown>, streaming: boolean): Plugins {
+  const clean: Plugins = [[rehypeSanitize, SANITIZE_SCHEMA]];
+  return [...(rich ? [rich.rehypeRaw, ...clean, rich.rehypeKatex] : clean), ...(streaming ? [rehypeLiveWords] : [])] as Plugins;
+}
 
 /* Assistant replies arrive as markdown — headings, fenced code, lists, tables,
  * math, diagrams. This maps each node onto the Fluent type ramp and real
@@ -294,6 +298,8 @@ function Reply({ text, turnId, streaming = false }: { text: string; turnId?: str
   const streamingRef = useRef(streaming);
   streamingRef.current = streaming;
   const rootRef = useRef<HTMLDivElement>(null);
+  const rich = useRichMarkdown(wantsRich(text));
+  const rehype = useMemo(() => rehypeFor(rich, streaming), [rich, streaming]);
 
   /* Ids come from the heading's own text, exactly as extractOutline derives
      them — so the two agree without either one counting. Anything positional
@@ -415,9 +421,7 @@ function Reply({ text, turnId, streaming = false }: { text: string; turnId?: str
         // One tilde is "about" or a range ("1~3"), as models write it, not
         // strikethrough; two still strike.
         remarkPlugins={[[remarkGfm, { singleTilde: false }], remarkMath, remarkSoftBreaks]}
-        // Order matters: raw HTML is parsed, then sanitised, and only then is
-        // math rendered, so KaTeX's own markup is not stripped by the allowlist.
-        rehypePlugins={streaming ? REHYPE_LIVE : REHYPE}
+        rehypePlugins={rehype}
         components={components}
       >
         {bracketMath(protectCurrency(streaming ? healStreaming(tidyCards(text, true)) : tidyCards(text)))}

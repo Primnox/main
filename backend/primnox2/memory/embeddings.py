@@ -123,6 +123,11 @@ _search_done = threading.Event()
 _search_vectors: dict[str, array] = {}
 
 
+def _newest(limit: int) -> list[str]:
+    return [r["text"] for r in db.connect().execute(
+        "SELECT text FROM memories WHERE deleted_at IS NULL ORDER BY created_at DESC LIMIT ?", (limit,))]
+
+
 def _load_search_encoder() -> None:
     global _search_fn
     with _search_lock:
@@ -133,25 +138,12 @@ def _load_search_encoder() -> None:
     def work() -> None:
         global _search_fn
         try:
-            import torch
-            from transformers import AutoModel, AutoTokenizer
-            from ..models import hub
-            tokenizer = hub.load(AutoTokenizer, SEARCH_ENCODER)
-            # .float(): gte-small's checkpoint is float16, and recent
-            # transformers keep a checkpoint's dtype. In the backend that met
-            # float32 activations and every search raised "mat1 and mat2 must
-            # have the same dtype, but got Float and Half" (2026-11-23), so
-            # ranking fell back to MiniLM. float32 is also faster on a CPU.
-            model = hub.load(AutoModel, SEARCH_ENCODER).float().eval()
-
-            def embed(texts: list[str]):
-                batch = tokenizer(texts, padding=True, truncation=True, max_length=256, return_tensors="pt")
-                with torch.no_grad():
-                    hidden = model(**batch).last_hidden_state
-                mask = batch["attention_mask"].unsqueeze(-1).float()
-                pooled = (hidden * mask).sum(1) / mask.sum(1).clamp(min=1e-9)
-                return torch.nn.functional.normalize(pooled, dim=1)
-
+            from ..models import small_bert
+            embed = small_bert.load(SEARCH_ENCODER)
+            # What is remembered is read before a search is given this one: MiniLM ranks until then, as it did
+            # while this loaded. The first search paid for it, up to 2 s for 512 memories.
+            for i in range(0, len(texts := _newest(SEARCH_SYNC_LIMIT)), BATCH):
+                _search_vectors.update(zip(texts[i:i + BATCH], (_unit(array("f", row)) for row in embed(texts[i:i + BATCH]).tolist())))
             with _search_lock:
                 _search_fn, _search_state["loading"] = embed, False
         except Exception:

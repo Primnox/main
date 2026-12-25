@@ -145,31 +145,10 @@ def _still_failed() -> bool:
 
 def _build_encoder():
     """The embed callable: MiniLM, mean-pooled and normalised."""
-    import torch
-    from transformers import AutoModel, AutoTokenizer
+    from ..models import small_bert
+    return small_bert.load(ENCODER)
 
-    from ..models import hub
 
-    tokenizer = hub.load(AutoTokenizer, ENCODER)
-    # float32 whatever the checkpoint ships as: a float16 checkpoint on CPU is
-    # the "Float and Half" crash the Privacy Mirror and the memory search
-    # encoder both hit (see memory/embeddings.py).
-    model = hub.load(AutoModel, ENCODER).float()
-    model.eval()
-
-    def embed(texts: list[str]):
-        batch = tokenizer(texts, padding=True, truncation=True,
-                          max_length=256, return_tensors="pt")
-        with torch.no_grad():
-            hidden = model(**batch).last_hidden_state
-        # Mean pooling over real tokens only. Counting padding drags
-        # every vector toward the pad embedding and compresses the
-        # distances this depends on.
-        mask = batch["attention_mask"].unsqueeze(-1).float()
-        pooled = (hidden * mask).sum(1) / mask.sum(1).clamp(min=1e-9)
-        return torch.nn.functional.normalize(pooled, dim=1)
-
-    return embed
 _vectors = None                # cached tool matrix
 _owner: list[int] = []          # row -> index into the spec list it came from
 _vector_names: list[str] = []   # the registry the cache was built against

@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Primnox takes a third of the memory.** Doing nothing it held 832 MB, and holds 248 now; after searching what it remembers,
+  430 where it was 1,029. Two small models that search memory ran in PyTorch, which is 470 MB by itself; the same models now
+  run without it and give the same answers (`models/small_bert.py`). The Privacy Mirror still needs PyTorch, so a chat with
+  a hosted model takes more, from the first message on. What is remembered is also read before the first search, not during it.
+- **Primnox Web opens lighter.** The document editors, maths and HTML in replies were part of the first screen's code. They
+  come once it is up, or when they are needed: 772 KB until you can type, where it was 974.
 - **Cards look like what they are about.** A card in a reply was one shape, in five colours and one font. The model now picks
   all of it: a palette, from sixteen of one family with Home's tiles, light and deep, or three colours of its own, drawn as
   it picked them; a font, from those Primnox already speaks in (its serif, its mono, its hand); what it is shaped like (a

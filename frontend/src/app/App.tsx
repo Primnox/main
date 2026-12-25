@@ -33,7 +33,9 @@ import { RecentsPanel } from './RecentsPanel';
 import { CodeRailSlot } from './CodeRailSlot';
 import { EmptyState } from './PageChrome';
 import { SafetyNet, Trouble } from './SafetyNet';
+import { ArtifactPanel } from './artifactScreen';
 import { ChatView } from './views/ChatView';
+import { richMarkdown } from './richMarkdown';
 import type { SettingsTab } from './views/SettingsView';
 import { WellbeingReminder } from './WellbeingReminder';
 import { EventReminder } from './EventReminder';
@@ -50,7 +52,6 @@ const MemoryView = screen(() => import('./views/MemoryView').then((m) => m.Memor
 const SkillsView = screen(() => import('./views/SkillsView').then((m) => m.SkillsView));
 const NotesView = screen(() => import('./views/NotesView').then((m) => m.NotesView));
 const CalendarView = screen(() => import('./views/CalendarView').then((m) => m.CalendarView));
-const ArtifactPanel = screen(() => import('./ArtifactPanel').then((m) => m.ArtifactPanel));
 const LibraryView = screen(() => import('./views/LibraryView').then((m) => m.LibraryView));
 // For admins and managers, in Primnox Web and on the desktop.
 const AdminView = screen(() => import('../web/AdminView').then((m) => m.AdminView));
@@ -731,8 +732,8 @@ function Shell() {
     { view: activeView, chat: state.id && state.turns.length && !state.incognito ? state.id : null, settings: settingsOpen ? settingsTab : null, artifact: openArtifact },
     showPlace,
   );
-  // The two screens everyone opens, fetched once the chats are up (lib/screen.tsx).
-  useEffect(() => (conversationsLoaded ? preloadWhenIdle([SettingsView, LibraryView]) : undefined), [conversationsLoaded]);
+  // What everyone opens or reads sooner or later, fetched once the chats are up (lib/screen.tsx).
+  useEffect(() => (conversationsLoaded ? preloadWhenIdle([richMarkdown, ArtifactPanel, SettingsView, LibraryView]) : undefined), [conversationsLoaded]);
   const openedPlace = useRef(false);
   // With the shortcuts above, so that nothing can be asked for before the page's own address is.
   useLayoutEffect(() => {

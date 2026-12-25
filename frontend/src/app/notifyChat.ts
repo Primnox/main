@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import type { Turn } from '@primnox/ui';
-import { useNotifyOnChange } from './code/SessionExtras';
+import { useNotifyOnChange } from './notifyAway';
 
 /* A chat reply that finishes, fails, or stops to ask while Primnox is in the
  * background says so (tracker 7.4), the way Code sessions already did: a

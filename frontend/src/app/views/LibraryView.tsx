@@ -28,7 +28,7 @@ import { api, type ArtifactRow, type AssetRow, errorText } from '../../lib/crs';
 import { CouldntLoad } from '../CouldntLoad';
 import { AssetImage, assetLinkProps } from '../../lib/assetUrl';
 import { IS_WEB } from '../../lib/platform';
-import { ArtifactPanel } from '../ArtifactPanel';
+import { ArtifactPanel } from '../artifactScreen';
 import { ArtifactsList } from '../ArtifactsList';
 import { FilePreviewDialog, type PreviewTarget } from '../FilePreviewDialog';
 import { fileIcon } from '../fileIcons';

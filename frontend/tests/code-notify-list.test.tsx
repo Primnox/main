@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderHook } from '@testing-library/react';
-import { useNotifyFromList } from '../src/app/code/SessionExtras';
+import { useNotifyFromList } from '../src/app/notifyAway';
 
 const shown: string[] = [];
 beforeEach(() => {

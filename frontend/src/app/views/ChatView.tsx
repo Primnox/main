@@ -5,7 +5,7 @@ import { useReadAloud } from '../speech';
 import { useTranscriptJumps } from '../transcriptJump';
 import { FindBar, openFind } from '../findInTranscript';
 import { useNotifyChat } from '../notifyChat';
-import { askToNotify } from '../code/SessionExtras';
+import { askToNotify } from '../notifyAway';
 import { startTransition, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   Body1,
@@ -38,7 +38,7 @@ import { STATUS_COPY, pastRuns, type PastRun, useElapsed, GooSpinner, busyButton
 import { api, errorText, type Adjust, type ConversationState, type TurnFeedback } from '../../lib/crs';
 import { IS_WEB } from '../../lib/platform';
 import { ArtifactCard } from '../ArtifactCard';
-import { ArtifactPanel } from '../ArtifactPanel';
+import { ArtifactPanel } from '../artifactScreen';
 import { lastFileOf } from '../workspace/tabs';
 import { freshName, fromComputer, type NewFile } from '../workspace/newFiles';
 import { pastedAsFile } from '../../lib/longPaste';

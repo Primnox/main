@@ -36,3 +36,13 @@ def load(cls: Any, name: str, **kw) -> Any:
         # No connection. A computer that fetched it before versions were fixed has a
         # copy under another hash, and that one served it well until now.
         return read(name, local_files_only=True, **kw)
+
+
+def file(name: str, filename: str) -> str:
+    """Where one file of `name` is on this computer, at its fixed version; fetched the first time."""
+    from huggingface_hub import hf_hub_download
+    try:
+        return hf_hub_download(name, filename, revision=VERSIONS.get(name))
+    except (OSError, ValueError):
+        # As in `load`: no connection, and a copy from before versions were fixed.
+        return hf_hub_download(name, filename, local_files_only=True)

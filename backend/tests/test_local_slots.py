@@ -152,7 +152,7 @@ def _use_local(monkeypatch, url: str, slots: int):
     monkeypatch.setenv("PRIMNOX2_MODELS_OLLAMA_PARALLEL", str(slots))
 
 
-def _two_turns_at_once():
+def _two_turns_at_once(state):
     from conftest import run_turn, wait_for_turn
     from primnox2.chat import turns
     waiting: dict[str, list[int]] = {}
@@ -160,7 +160,10 @@ def _two_turns_at_once():
                         if e.get("kind") == "turn.waiting" else None)
     try:
         a = run_turn(turns.create_conversation("one")["id"], "hi")
-        time.sleep(0.4)
+        # Once the first is with the model: 0.4 s was not always enough for that on a busy machine, and the second went first.
+        until = time.time() + 15
+        while not state["total"] and time.time() < until:
+            time.sleep(0.02)
         b = run_turn(turns.create_conversation("two")["id"], "hello")
         assert wait_for_turn(a) == "completed" and wait_for_turn(b) == "completed"
     finally:
@@ -171,7 +174,7 @@ def _two_turns_at_once():
 def test_with_one_slot_the_second_chat_waits_in_primnox_and_says_so(monkeypatch, slow_ollama):
     url, state = slow_ollama
     _use_local(monkeypatch, url, slots=1)
-    first, second, waiting = _two_turns_at_once()
+    first, second, waiting = _two_turns_at_once(state)
     assert state["most"] == 1                       # Ollama never had two at once
     assert waiting.get(second) == [1, 0]            # "1 ahead", then sent
     assert first not in waiting                     # the first never waited
@@ -180,7 +183,7 @@ def test_with_one_slot_the_second_chat_waits_in_primnox_and_says_so(monkeypatch,
 def test_with_two_slots_both_chats_run_at_once(monkeypatch, slow_ollama):
     url, state = slow_ollama
     _use_local(monkeypatch, url, slots=2)
-    _, _, waiting = _two_turns_at_once()
+    _, _, waiting = _two_turns_at_once(state)
     assert state["most"] == 2 and waiting == {}
 
 

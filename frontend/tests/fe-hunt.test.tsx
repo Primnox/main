@@ -2,7 +2,7 @@
  * these through the UI. Each probe states what a user saw and what must hold
  * instead, and was written to fail against the code as it stood. */
 import { resetDraftStore } from '../src/app/data/draftStore';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, render, renderHook, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { PermissionPrompt, PrimnoxFluentProvider } from '@primnox/ui';
@@ -10,11 +10,15 @@ import { api, emptyState, emptyTurn, reduce, turnsFromHistory, type Conversation
 import { useChat } from '../src/app/data/useChat';
 import { ChatView, messageStamp } from '../src/app/views/ChatView';
 import { MarkdownMessage } from '../src/app/MarkdownMessage';
+import { richMarkdown } from '../src/app/richMarkdown';
 import { protectCurrency } from '../src/app/markdownText';
 import { dayGroup } from '../src/app/RecentsPanel';
 import { GlobalSearch } from '../src/app/GlobalSearch';
 import { NameDialog } from '../src/app/NameDialog';
 import { AdvancedTab } from '../src/app/settings/AdvancedTab';
+
+// Fetched on their own (richMarkdown.ts); tests/rich-markdown.test.tsx has what is shown before.
+beforeAll(() => richMarkdown.preload());
 
 class FakeWS {
   static instances: FakeWS[] = [];

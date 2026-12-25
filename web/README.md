@@ -44,5 +44,7 @@ cd qa/web     && npx playwright test      # the built app in real browsers, agai
    key and its JWKS address.
 2. **Render, the server**: a web service from `web/server`, with the values in `server/.env.example`.
 3. **Render, the app**: a static site from `frontend`: `npm ci && npm run build:web`, publish `dist-web`, with the values in
-   `client/.env.example`.
+   `client/.env.example`. Under **Headers**, add path `/assets/*`, name `Cache-Control`, value
+   `public, max-age=31536000, immutable`: those files never change under the same name, and without it a browser asks for
+   each of them again on every visit.
 4. The address people sign in at goes into the server's `CLIENT_ORIGIN` and into Supabase's redirect addresses.

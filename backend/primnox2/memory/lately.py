@@ -355,7 +355,9 @@ def _facts(said: "list[dict]") -> "dict[str, dict]":
     have = [m for m in service.live(limit=5_000) if not m.get("superseded_by") and not service._is_safety_fact(m["text"])]
     if len(have) > MOST_FACTS:
         # A word that few of the facts have says more: one dog, and seventy things done "with friend Anil".
-        news = {m["id"]: {k.group(0).lower() for says, of in _TOUCHES if says.search(told_us) for k in of.finditer(m["text"])} for m in have}
+        # What was said is looked through once, not again for every fact: with 600 of them that was 0.4 s of the 0.5.
+        touched = [of for says, of in _TOUCHES if says.search(told_us)]
+        news = {m["id"]: {k.group(0).lower() for of in touched for k in of.finditer(m["text"])} for m in have}
         often = Counter(k for found in news.values() for k in found)
         weight = {m["id"]: max((math.log(1 + len(have) / often[k]) for k in news[m["id"]]), default=0.0) + len(mine & service._row_stems(m["text"]))
                   + any(of.search(m["text"]) for _, of in _TOUCHES) for m in have}

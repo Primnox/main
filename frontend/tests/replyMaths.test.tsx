@@ -1,10 +1,14 @@
 /* Bugs other chat apps have had with model replies: the \( \) maths most
  * models write, "~5" ranges struck through, and maths that starts with a digit
  * mistaken for a price. */
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { render } from '@testing-library/react';
 import { PrimnoxFluentProvider } from '@primnox/ui';
 import { MarkdownMessage } from '../src/app/MarkdownMessage';
+import { richMarkdown } from '../src/app/richMarkdown';
+
+// Fetched on their own (richMarkdown.ts); tests/rich-markdown.test.tsx has what is shown before.
+beforeAll(() => richMarkdown.preload());
 
 const show = (text: string) =>
   render(<PrimnoxFluentProvider><MarkdownMessage text={text} /></PrimnoxFluentProvider>).container;

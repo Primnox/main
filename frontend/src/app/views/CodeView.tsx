@@ -47,7 +47,8 @@ import { ago } from '../../lib/ago';
 import { Dialog } from '../Dialog';
 import { CODE_MOOD_LABEL, codeMoodFor, CodeReadLoader, ConversationSkeleton, PnxAdd16, PnxAdd20, PnxArchive16, PnxArrowDown, PnxBranch16, PnxCheckCircleFilled16, PnxChevronDown16, PnxChevronRight12, PnxChevronRight16, PnxCollapse16, PnxCopy16, PnxDelete16, PnxDismissCircleFilled16, PnxDocument16, PnxDocumentEdit16, PnxDocumentSearch16, PnxDownload16, PnxFolder16, PnxGlobe16, PnxHistory20, PnxMemory16, PnxMore16, PnxOpen16, PnxPeople16, PnxPin16, PnxPinFilled12, PnxPinOff16, PnxRefresh16, PnxRename16, PnxSearch16, PnxShield16, PnxSparkle16, PnxTaskList16, PnxTerminal20, PnxUndo16, PnxUsage16, PnxWarning16, QuestionPrompt, QueuedLoader, RailListSkeleton, StepBlocked, StepDone, StepFailed, StepGlyph } from '@primnox/ui';
 import { ArtifactCard } from '../ArtifactCard';
-import { ArtifactPanel } from '../ArtifactPanel';
+import { ArtifactPanel } from '../artifactScreen';
+import { askToNotify, useNotifyFromList } from '../notifyAway';
 import { kindIcon, kindLabel } from '../artifactMeta';
 import { stripToolEcho } from '../code/echo';
 import { api, type CodeEffort, type CodeMode, type CodeSearchHit, type CodeSessionRow } from '../../lib/crs';
@@ -93,12 +94,10 @@ import {
   ReviewDialog,
   StatusDialog,
   RulesDialog,
-  askToNotify,
   isCompactTurn,
   localUrlsIn, browserCallsIn,
   summaryOf,
   useNotifyWhenDone,
-  useNotifyFromList,
 } from '../code/SessionExtras';
 import { CheckDialog } from '../code/CheckDialog';
 import { BatchBoard, CodeSheet, SHEETS, type SheetName } from '../code/CodeSheets';

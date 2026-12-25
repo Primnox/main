@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render } from '@testing-library/react';
 import { readNotifyWhenReady, setNotifyWhenReady } from '../src/app/notifyPref';
-import { useNotifyOnChange } from '../src/app/code/SessionExtras';
+import { useNotifyOnChange } from '../src/app/notifyAway';
 
 function Probe({ state }: { state: string }) {
   useNotifyOnChange('My chat', [{ id: 't1', state }], 'Primnox');

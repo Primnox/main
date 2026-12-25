@@ -35,6 +35,10 @@ torch
 transformers>=5.25.0
 sentencepiece
 numpy
+# models/small_bert.py reads its models with these. transformers brings them too; named because it is not asked there.
+tokenizers
+safetensors
+huggingface_hub
 
 # Study's maths engine (study/engines/maths.py) works every line of algebra and
 # every point of a plot. torch already pulls it in; listed because Study

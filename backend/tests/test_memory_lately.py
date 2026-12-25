@@ -684,7 +684,11 @@ def test_what_the_news_is_about_is_among_the_facts_that_are_shown(full, said, fa
 
 def test_and_it_is_quick(full):
     said = [{"role": "user", "text": "got laid off today and she left me and he died " * 80, "created_at": 1}]
-    lately._facts(said)                 # where the encoder is there, it reads the facts once
+    from primnox2.memory import embeddings
+    if embeddings.prepare(20):          # where the encoder is there, it reads the facts once, on a thread: not what is timed
+        with embeddings._filling:
+            embeddings.fill()
+    lately._facts(said)
     began = time.perf_counter()
     lately._facts(said)
     assert time.perf_counter() - began < 1.0
