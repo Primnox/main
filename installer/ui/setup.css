@@ -1,7 +1,10 @@
-/* Primnox's own look (DESIGN.md): black planes that lift, one periwinkle, a drop that fills. */
+/* One idea: the window is the vessel. What is chosen hangs in it as drops, and installing pours them in
+ * until it is full (liquid.js). Everything else is words, set large and quiet, on the app's own black.
+ * Colours are the desk's (DESIGN.md): periwinkle is Primnox, teal the Mirror, violet memory, ink on all. */
+@font-face { font-family: "DM Sans"; src: url(dm-sans.woff2) format("woff2"); font-weight: 100 1000; }
 :root {
-  --deep: #676ca3; --main: #8e95e1; --light: #c2c4ef;
-  --card: #181818; --raised: #232323; --text: #f2f2f5; --soft: #c8c8d0; --hint: #9a9aa6;
+  --ink: #0c0c14; --bone: #e4e2dc; --text: #f2f2f5; --soft: #b9b9c4; --hint: #9a9aa6;
+  --app: #8e95e1; --mirror: #3fb8ae; --memory: #b98cf0; --clay: #f0a48f;
   --out: cubic-bezier(0.23, 1, 0.32, 1);
   color-scheme: dark;
 }
@@ -9,98 +12,81 @@
 [hidden] { display: none !important; }
 html, body { height: 100%; overflow: hidden; }
 body {
-  display: grid; grid-template-columns: 280px 1fr;
-  background: #000; color: var(--text);
-  font: 14px/20px "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
-  user-select: none; cursor: default;
+  background: #000; color: var(--text); user-select: none; cursor: default;
+  font: 400 15px/22px "DM Sans", "Segoe UI Variable Text", "Segoe UI", "Nirmala UI", sans-serif;
 }
+#liquid, .grip { position: fixed; inset: 0; width: 100%; height: 100%; }
+#mark { position: fixed; left: 0; top: 0; width: 92px; fill: var(--ink); pointer-events: none; will-change: transform, opacity; }
 
-.side { position: relative; overflow: hidden; background: #0b0b0f; }
-.mark { position: absolute; left: 50%; top: 50%; width: 104px; transform: translate(-50%, -50%); pointer-events: none; }
-.pool { position: absolute; inset: 0; filter: blur(34px); pointer-events: none; }
-.pool i { position: absolute; border-radius: 50%; opacity: .75; animation: drift 16s ease-in-out infinite alternate; }
-.pool i:nth-child(1) { width: 260px; height: 260px; left: -90px; bottom: -70px; background: var(--deep); }
-.pool i:nth-child(2) { width: 190px; height: 190px; right: -70px; bottom: 60px; background: var(--main); opacity: .45; animation-duration: 21s; }
-.pool i:nth-child(3) { width: 130px; height: 130px; left: 70px; top: -60px; background: var(--light); opacity: .22; animation-duration: 26s; }
-@keyframes drift { to { transform: translate(26px, -34px) scale(1.12); } }
+/* Only what can be used stands in the way of moving the window. */
+main { position: relative; pointer-events: none; }
+label, button { pointer-events: auto; }
+section, #ink { position: absolute; left: 52px; top: 58px; width: 424px; height: 474px; display: flex; flex-direction: column; }
 
-.bar { position: fixed; top: 0; right: 0; left: 280px; height: 40px; display: flex; justify-content: flex-end; }
-.bar button { width: 46px; height: 32px; background: none; border: 0; border-radius: 0; color: var(--soft); }
-.bar button:hover { background: var(--raised); }
-#close:hover { background: #c42b1c; color: #fff; }
-.bar svg { width: 12px; stroke: currentColor; stroke-width: 1.1; fill: none; }
+h1 { font-size: 62px; line-height: 60px; font-weight: 700; letter-spacing: -.032em; outline: none; margin-left: -3px; text-wrap: balance; }
+#failed h1 { font-size: 56px; line-height: 54px; }
 
-main { padding: 44px 40px 28px; height: 100vh; }
-section { height: 100%; display: flex; flex-direction: column; animation: arrive .28s var(--out); }
-@keyframes arrive { from { opacity: 0; transform: translateY(8px); } }
-h1 { font: 600 26px/34px "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; letter-spacing: -.01em; outline: none; }
-.lead { color: var(--soft); margin: 4px 0 16px; max-width: 46ch; }
+.parts { margin-top: 26px; display: grid; gap: 14px; }
+.part { display: grid; grid-template-columns: 26px 1fr; column-gap: 14px; align-items: center; }
+.part input { grid-row: 1; }
+.name { font-size: 18px; line-height: 26px; font-weight: 600; letter-spacing: -.01em; }
+.name em { font: 400 14px/26px "DM Sans", sans-serif; letter-spacing: 0; color: var(--hint); margin-left: 6px; }
+.says { grid-column: 2; font-size: 14px; line-height: 20px; color: var(--soft); min-height: 40px; }
+.says.loss { color: var(--clay); }
 
-.row {
-  display: grid; grid-template-columns: 20px 1fr auto; gap: 14px; align-items: start;
-  padding: 12px 16px; margin-bottom: 8px; border-radius: 12px; background: var(--card);
-  transition: background .15s;
-}
-.row:not(.fixed):hover { background: var(--raised); }
-.row b { font-weight: 600; display: block; }
-.row small { font-size: 12px; line-height: 16px; color: var(--hint); display: block; }
-.row small.warn { color: #f0b49a; }
-.row em { font-style: normal; font-size: 12px; color: var(--soft); white-space: nowrap; }
-
+/* A tick is a drop of its colour. Left out, it is the empty ring of one. */
 input[type=checkbox] {
-  appearance: none; width: 20px; height: 20px; border-radius: 6px; flex: none;
-  border: 1.5px solid #8a8a96; background: transparent; display: inline-grid; place-content: center;
-  transition: background .15s, border-color .15s;
+  appearance: none; flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-content: center;
+  color: var(--bone); box-shadow: inset 0 0 0 2px #77778a; transition: box-shadow .18s, background .18s;
 }
+input[type=checkbox]:checked { background: currentColor; box-shadow: inset 0 0 0 2px currentColor; }
 input[type=checkbox]::after {
-  content: ""; width: 10px; height: 5px; border: solid #101018; border-width: 0 0 2px 2px;
-  transform: translateY(-1px) rotate(-45deg) scale(.8); opacity: 0; transition: .15s var(--out);
+  content: ""; width: 11px; height: 6px; border: solid var(--ink); border-width: 0 0 2.5px 2.5px;
+  transform: translateY(-1.5px) rotate(-45deg) scale(.5); opacity: 0; transition: .18s var(--out);
 }
-input[type=checkbox]:checked { background: var(--main); border-color: var(--main); }
-input[type=checkbox]:checked::after { opacity: 1; transform: translateY(-1px) rotate(-45deg); }
-input[type=checkbox]:disabled { opacity: .55; }
+input[type=checkbox]:checked::after { opacity: 1; transform: translateY(-1.5px) rotate(-45deg); }
+label:hover input:not(:checked) { box-shadow: inset 0 0 0 2px var(--bone); }
+.mirror input { color: var(--mirror); }
+.memory input { color: var(--memory); }
 
-.options { display: flex; gap: 24px; margin: 8px 0 12px; }
+.options { display: flex; gap: 26px; margin-top: 18px; font-size: 14px; }
 .options label { display: flex; align-items: center; gap: 10px; }
-.folder { display: flex; align-items: center; gap: 12px; color: var(--hint); }
-.folder output { flex: 1; min-width: 0; color: var(--soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.fault { color: #f1a9a0; font-size: 12px; margin-top: 6px; }
+.options input[type=checkbox] { width: 18px; height: 18px; }
+.options input[type=checkbox]::after { width: 8px; height: 4px; border-width: 0 0 2px 2px; }
 
-.foot { margin-top: auto; display: flex; flex-direction: row-reverse; gap: 12px; }
-button { font: inherit; font-weight: 600; border: 0; border-radius: 24px; color: inherit; cursor: pointer; transition: background .15s, transform .15s var(--out); }
-button.main { min-width: 148px; height: 44px; padding: 0 28px; color: #fff; background: linear-gradient(180deg, #676ca3, #4f527b); }
-button.main:hover { background: linear-gradient(180deg, #7076ae, #575b88); }
-button.quiet { height: 32px; padding: 0 16px; background: var(--raised); color: var(--text); font-weight: 400; }
-.foot .quiet { height: 44px; padding: 0 24px; }
-button.quiet:hover { background: #2e2e2e; }
-button:active { transform: scale(.97); }
-:focus-visible { outline: 2px solid var(--light); outline-offset: 2px; }
-
-#going { align-items: center; text-align: center; }
-#going h1 { margin-top: 28px; }
-#far { color: var(--soft); min-height: 20px; }
-#going .foot { align-self: flex-end; }
-.drop {
-  position: relative; width: 150px; height: 150px; margin-top: 56px; overflow: hidden;
-  border-radius: 50% 50% 50% 50% / 58% 58% 44% 44%; background: var(--card);
-  box-shadow: inset 0 0 0 1px #ffffff14, inset 0 14px 24px #ffffff0a;
+.foot { margin-top: auto; display: flex; align-items: center; gap: 20px; }
+button { font: inherit; border: 0; background: none; color: inherit; cursor: pointer; }
+button.main {
+  flex: none; height: 52px; padding: 0 30px; border-radius: 26px; background: var(--text); color: var(--ink);
+  font-size: 17px; font-weight: 600; letter-spacing: -.01em; transition: transform .16s var(--out), background .16s;
 }
-.drop i {
-  position: absolute; left: -25%; width: 150%; height: 150%; top: 100%; border-radius: 42%;
-  background: linear-gradient(180deg, var(--light), var(--main) 18%, var(--deep) 70%);
-  transition: top .6s var(--out); animation: turn 7s linear infinite;
-}
-@keyframes turn { to { transform: rotate(360deg); } }
-progress { appearance: none; width: 320px; height: 4px; margin: 16px 0 10px; border: 0; border-radius: 4px; overflow: hidden; background: var(--raised); }
-progress::-webkit-progress-bar { background: var(--raised); }
-progress::-webkit-progress-value { background: var(--main); border-radius: 4px; }
-progress:indeterminate { background: linear-gradient(90deg, var(--raised), var(--main), var(--raised)) 0 / 200% 100%; animation: pass 1.4s linear infinite; }
-progress:indeterminate::-webkit-progress-bar { background: none; }
-@keyframes pass { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+button.main:hover { background: #fff; }
+button.main:active { transform: scale(.97); }
+button.link { padding: 0; text-decoration: underline; text-decoration-color: #8888; text-underline-offset: 4px; }
+button.link:hover { text-decoration-color: currentColor; }
+.folder { min-width: 0; font-size: 13px; line-height: 19px; color: var(--hint); }
+.folder > span { display: block; }
+.folder output { color: var(--soft); overflow-wrap: anywhere; }
+.folder .fault { color: var(--clay); }
 
-#done, #failed { justify-content: center; }
-#done .foot, #failed .foot { margin-top: 20px; flex-direction: row; }
+#going p, #ink p, #done p, #failed p { margin-top: 16px; font-size: 18px; line-height: 27px; color: var(--soft); max-width: 36ch; font-variant-numeric: tabular-nums; }
+/* Seen as liquid; kept for whoever has the screen read out. */
+progress { position: absolute; width: 1px; height: 1px; opacity: 0; }
+#ink { inset: 0; left: 0; top: 0; width: 100%; height: 100vh; padding: 58px 0 0 52px; color: var(--ink); will-change: clip-path; }
+#ink h1, #ink p { width: 424px; }
+#ink p { color: var(--ink); max-width: 36ch; }
+#done, #done p { color: var(--ink); }
+#done button.main { background: var(--ink); color: var(--text); }
 
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition: none !important; }
-}
+.bar { position: fixed; top: 0; right: 0; display: flex; transition: color .3s; }
+.bar button { width: 46px; height: 34px; }
+.bar button:hover { background: #ffffff1f; }
+.bar #close:hover { background: #c42b1c; color: #fff; }
+.bar svg { width: 12px; stroke: currentColor; stroke-width: 1.2; fill: none; }
+.under .bar { color: var(--ink); }
+
+:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+.under :focus-visible { outline-color: var(--ink); }
+.bar :focus-visible { outline-offset: -3px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media (forced-colors: active) { #liquid, #mark, #ink { display: none; } progress { position: static; width: 100%; height: 16px; opacity: 1; } }

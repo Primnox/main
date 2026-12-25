@@ -6,6 +6,7 @@ installer, checks it, runs it without its window, and fetches the models that we
 | File | What it does |
 |---|---|
 | `ui/` | The window: plain HTML, CSS and JavaScript, no build step |
+| `ui/liquid.js` | The drops, and the liquid that fills the window as things arrive |
 | `src/setup.rs` | The installation, step by step, and what the installer is told |
 | `src/fetch.rs` | Downloads and checks: Primnox by its signature, a model by its SHA-256 |
 | `src/list.rs` | What there is, read at build time from the app's own `tauri.conf.json` and `files.json` |

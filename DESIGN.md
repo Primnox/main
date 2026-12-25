@@ -309,6 +309,13 @@ Home is a desk, not an empty chat: up to five tiles of what you are working on, 
   be read. Tested on 461 colours in both modes.
 - **The greeting keeps to the clock and the calendar** ("Still up", "Happy New Year"), never a guess at your mood.
 
+## Primnox Setup (2026-12-25)
+
+The installer's window is the vessel (`installer/ui/`). What is chosen hangs in it as drops of the desk's colours, joined to
+Primnox: periwinkle is the app, teal the Privacy Mirror, violet memory. Left out, a drop lets go and turns grey. Installing lets
+them fall, and the window fills: **the level is the progress**, each part a layer as thick as it is large, and words turn to ink
+where the liquid stands over them. Nothing else moves. Without a graphics card it is the same, flat (`liquid.js`).
+
 ## Direction, not built yet
 
 Nothing at the moment. The notebook features recorded in the design notes were all built by 2026-12-22: redaction

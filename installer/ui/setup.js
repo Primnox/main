@@ -12,46 +12,72 @@
 
   function show(name) {
     for (const s of document.querySelectorAll('section')) s.hidden = s.id !== name;
+    $('ink').hidden = name !== 'going';
     $(name).querySelector('h1').focus();
   }
 
   /* What each part does, and what it means to leave it out. */
   function explain() {
-    const say = (id, on, off) => {
-      $(`${id}-says`).textContent = $(id).checked ? on : off;
-      $(`${id}-says`).classList.toggle('warn', !$(id).checked);
+    const say = (id, on, off, loss) => {
+      const wanted = $(id).checked;
+      $(`${id}-says`).textContent = wanted ? on : off;
+      $(`${id}-says`).classList.toggle('loss', loss && !wanted);
+      window.liquid.choose(id, wanted);
     };
     say('mirror',
       'Hides names and addresses before a message goes to a cloud model.',
-      'Without it, names and addresses go to cloud models as you write them. Emails, cards and keys are still hidden.');
+      'Names and addresses go to cloud models as you write them. Emails, cards and keys are still hidden.', true);
     say('memory',
       'Finds what you told Primnox by its meaning.',
-      'Without them, memory is searched only by the same words.');
+      'Memory is searched only by the same words. You can add this later.', false);
   }
 
   const STEP = {
     download: 'Downloading Primnox',
-    install: 'Installing',
-    memory: 'Getting the memory search models',
-    mirror: 'Getting the Privacy Mirror model',
+    install: 'Putting it in place',
+    memory: 'Adding memory search',
+    mirror: 'Adding the Privacy Mirror',
   };
+  const size = { app: 300e6, memory: 0, mirror: 0 };   // the app's is learnt when its download starts
+
+  /* The window fills with everything that was chosen: Primnox first, then each part on top of it. */
+  function pour(step, came) {
+    const parts = ['app', 'memory', 'mirror'].filter((p) => p === 'app' || $(p).checked);
+    const all = parts.reduce((sum, p) => sum + size[p], 0);
+    const reached = parts.indexOf(step);
+    let [below, sum] = [0, 0];
+    const layers = parts.map((part, i) => {
+      if (i < reached) below += size[part];
+      sum += size[part];
+      return { part, to: sum / all };
+    });
+    const share = Math.min(1, (below + came) / all);
+    // A little is there from the start, and the brim is kept for the end.
+    window.liquid.pour(.05 + share * .9, layers.map((l) => ({ ...l, to: .05 + l.to * .9 })));
+    $('progress').value = share * 100;
+  }
+
+  function words(doing, far) {
+    if ($('doing').textContent !== doing) $('doing').textContent = doing;
+    $('far').textContent = far;
+    $('ink').querySelector('h1').textContent = doing;
+    $('ink').querySelector('p').textContent = far;
+  }
 
   function tell(p) {
-    if ($('doing').textContent !== STEP[p.step]) $('doing').textContent = STEP[p.step];
     // Files being put in place can't be stopped half way.
     $('cancel').hidden = p.step === 'install';
     // Primnox is there already: what is left can also be fetched by the app.
     $('cancel').textContent = p.step === 'download' ? 'Cancel' : 'Skip the rest';
-    if (p.total) {
-      const part = Math.min(1, p.came / p.total);
-      $('progress').value = part * 100;
-      $('level').style.top = `${100 - part * 100}%`;
-      $('far').textContent = `${mb(p.came)} of ${mb(p.total)} MB`;
-    } else {
-      $('progress').removeAttribute('value');
-      $('level').style.top = '45%';
-      $('far').textContent = p.step === 'install' ? 'This takes a minute or two.' : `${mb(p.came || 0)} MB`;
+    if (p.step === 'install') {
+      pour('app', size.app);
+      words(STEP.install, 'This takes a minute or two.');
+      return;
     }
+    const part = p.step === 'download' ? 'app' : p.step;
+    if (p.total) size[part] = p.total;
+    pour(part, p.came);
+    words(STEP[p.step], p.total ? `${mb(p.came)} of ${mb(p.total)} MB` : p.came ? `${mb(p.came)} MB` : 'Looking for the newest version…');
   }
 
   async function install() {
@@ -69,11 +95,13 @@
         },
       });
       $('done-says').textContent = done.missed.length
-        ? `Version ${done.version} is installed. ${done.missed.length > 1 ? 'The models are' : `The ${done.missed[0] === 'mirror' ? 'Privacy Mirror model is' : 'memory search models are'}`} not here yet. Primnox gets the rest by itself when it needs it.`
+        ? `Version ${done.version} is installed. ${done.missed.map((p) => (p === 'mirror' ? 'The Privacy Mirror' : 'Memory search')).join(' and ')} still has to download. Primnox does that by itself.`
         : `Version ${done.version} is installed.`;
+      window.liquid.pour(1);
       show('done');
     } catch (why) {
       $('why').textContent = typeof why === 'string' ? why : 'Something went wrong. Try again.';
+      window.liquid.drain();
       show('failed');
     } finally {
       going = false;
@@ -121,6 +149,8 @@
 
   explain();
   invoke('start').then((s) => {
+    size.mirror = s.mirrorBytes || 370e6;
+    size.memory = s.memoryBytes;
     $('mirror-size').textContent = `${mb(s.mirrorBytes) || 'about 370'} MB`;
     $('memory-size').textContent = `${mb(s.memoryBytes)} MB`;
     return useFolder(s.folder);
