@@ -12,7 +12,8 @@
 
   function show(name) {
     for (const s of document.querySelectorAll('section')) s.hidden = s.id !== name;
-    $('ink').hidden = name !== 'going';
+    $('ink').hidden = name !== 'going' && name !== 'done';
+    if (name === 'done') inInk($('done').querySelector('h1').textContent, $('done-says').textContent);
     $(name).querySelector('h1').focus();
   }
 
@@ -57,11 +58,15 @@
     $('progress').value = share * 100;
   }
 
+  function inInk(title, line) {
+    $('ink').querySelector('h1').textContent = title;
+    $('ink').querySelector('p').textContent = line;
+  }
+
   function words(doing, far) {
     if ($('doing').textContent !== doing) $('doing').textContent = doing;
     $('far').textContent = far;
-    $('ink').querySelector('h1').textContent = doing;
-    $('ink').querySelector('p').textContent = far;
+    inInk(doing, far);
   }
 
   function tell(p) {

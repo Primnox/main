@@ -75,7 +75,8 @@ progress { position: absolute; width: 1px; height: 1px; opacity: 0; }
 #ink { inset: 0; left: 0; top: 0; width: 100%; height: 100vh; padding: 58px 0 0 52px; color: var(--ink); will-change: clip-path; }
 #ink h1, #ink p { width: 424px; }
 #ink p { color: var(--ink); max-width: 36ch; }
-#done, #done p { color: var(--ink); }
+/* The buttons stand low enough to be under the surface from the start; the words may have to wait for it. */
+#done .foot, #done #open-fault { color: var(--ink); }
 #done button.main { background: var(--ink); color: var(--text); }
 
 .bar { position: fixed; top: 0; right: 0; display: flex; transition: color .3s; }
