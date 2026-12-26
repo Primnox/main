@@ -535,7 +535,7 @@ class TestWeakModelFailureModes:
         assert "after 1 step," in row["error_message"]
 
     def test_an_unfinished_tool_block_fails_rather_than_replying_blank(
-            self, conversation, scripted):
+            self, conversation, scripted, caplog):
         """2 of 8 turns completed with an empty assistant message: the model
         opened a tool block and never closed it, the filter correctly withheld
         the markup, and there was no prose behind it. A turn that finishes
@@ -548,6 +548,8 @@ class TestWeakModelFailureModes:
             "SELECT error_code, error_retryable FROM turns WHERE id=?", (tid,)).fetchone()
         assert row["error_code"] == "empty_reply"
         assert row["error_retryable"] == 1
+        withheld = next(r.getMessage() for r in caplog.records if "withheld reply" in r.getMessage())
+        assert "<tool" in withheld and "print" not in withheld, "the log says how it was built, not what it said"
 
     def test_a_silent_execution_says_so_instead_of_looking_successful(
             self, conversation, scripted, sandbox_ready):

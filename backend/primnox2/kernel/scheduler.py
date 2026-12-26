@@ -19,6 +19,7 @@ import time
 import traceback
 from contextlib import nullcontext
 
+from .. import logs
 from ..chat import ephemeral, titles, told, turns
 from ..ids import JOB, new_id
 from ..memory import capitals
@@ -1425,11 +1426,11 @@ class Scheduler:
             if "".join(raw_total).strip():
                 # Which markup it was is the whole diagnosis, and nothing else
                 # records it: the filter withheld every character from the
-                # stream. The ends only, kept in this machine's log, so the
-                # opener and how it stopped show without the whole reply.
+                # stream. The ends only, and of those the markup only: the log
+                # is a plain file, and an incognito reply was quoted here too.
                 raw = "".join(raw_total)
                 _routing_log.warning("turn %s withheld reply, %d chars: starts %r … ends %r",
-                                     turn_id, len(raw), raw[:160], raw[-120:])
+                                     turn_id, len(raw), logs.markup_only(raw[:160]), logs.markup_only(raw[-120:]))
             turns.fail(turn_id, "empty_reply", message, retryable=True)
             self._finish(job["id"], "failed", error=reason)
             return

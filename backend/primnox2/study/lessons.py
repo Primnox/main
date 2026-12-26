@@ -354,7 +354,7 @@ def _material(course_id: str | None, topic: str) -> list[dict]:
     try:
         return material.pick(course_id, topic)
     except Exception:
-        log.exception("couldn't pick course material for %r", topic)
+        log.exception("couldn't pick course material for a lesson")      # not its topic: the log is a plain file (logs.py)
         return []
 
 

@@ -48,6 +48,7 @@ from .sandbox import manager as sandbox
 from .sandbox import supervisor
 from .kernel.trace import recorder
 from .request_body import json_object
+from . import logs
 from .storage import db, vault
 from .account import backup as account_backup
 from .account import checkin as account_checkin
@@ -110,6 +111,7 @@ def allowed_hosts(testing: bool) -> list[str]:
 ALLOWED_ORIGINS = allowed_origins(frozen=bool(getattr(sys, "frozen", False)))
 
 app = FastAPI(title="Primnox V2")
+logs.hide_queries()
 
 
 # Registered first, so it sits inside CORS: an unexpected crash still answers

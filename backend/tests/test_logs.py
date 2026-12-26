@@ -66,6 +66,35 @@ def test_a_search_that_fails_is_not_written_with_its_words(written, monkeypatch)
     assert "divorce" not in written.getvalue()
 
 
+@pytest.mark.parametrize("logger, line, args", [
+    ("uvicorn.access", '%s - "%s %s HTTP/%s" %d', ("127.0.0.1:1", "GET", "/search?q=divorce+lawyer", "1.1", 200)),
+    ("uvicorn.error", '%s - "WebSocket %s" [accepted]', ("127.0.0.1:1", "/ws?after=divorce")),
+])
+def test_what_was_searched_for_is_not_in_the_request_line(logger, line, args, monkeypatch):
+    logs.hide_queries()
+    logs.hide_queries()
+    log, out = logging.getLogger(logger), io.StringIO()
+    handler = logging.StreamHandler(out)
+    monkeypatch.setattr(log, "level", logging.INFO)
+    log.addHandler(handler)
+    try:
+        log.info(line, *args)
+        log.info(line, *(a.split("?")[0] if isinstance(a, str) else a for a in args))
+    finally:
+        log.removeHandler(handler)
+    first, second = out.getvalue().splitlines()
+    assert "divorce" not in first and "?…" in first, "which address was asked for is still said"
+    assert "?" not in second
+
+
+def test_a_reply_that_could_not_be_shown_leaves_its_markup_and_no_words():
+    said = '<|tool_call|>[TOOL_CALLS] {"name": "remember", "text": "Asha is ill"}\n<think>divorce lawyer</think>```json'
+    kept = logs.markup_only(said)
+    assert not re.search(r"Asha|ill|divorce|lawyer|remember", kept)
+    for shape in ("<|tool_call|", "[TOOL_CALLS]", "<think", "</think", "```json", '{"·": "·"'):
+        assert shape in kept
+
+
 def test_no_info_line_quotes_anything():
     """`%r` is how a line quotes. The name a person gave a model profile is the one thing that may be."""
     quoting = []
