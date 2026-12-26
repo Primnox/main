@@ -93,5 +93,7 @@ def test_a_reply_that_crashes_outside_the_model_call_still_ends_failed(conversat
 
     turn_id = run_turn(conversation, "hello")
     assert wait_for_turn(turn_id, timeout=15) == "failed"
+    # Said to whoever listens once it is written down, so a moment after the turn reads as failed.
+    wait_until(lambda: events.of_kind("turn.failed", turn_id), what="the event about it")
     failed = events.of_kind("turn.failed", turn_id)
     assert failed and failed[0]["payload"]["retryable"] is True
