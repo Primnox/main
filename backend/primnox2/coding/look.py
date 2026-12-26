@@ -269,5 +269,11 @@ def look(url: str) -> "dict | None":
             proc.wait(timeout=5)
         except subprocess.TimeoutExpired:
             pass
-        shutil.rmtree(profile, ignore_errors=True)
+        # On Windows a killed browser's helpers hold on to its files for a moment longer, and one try left the
+        # folder there for good, with what the page had stored (the first run of the tests there, 2026-12-26).
+        for pause in (0, 0.2, 0.5, 1, 2):
+            time.sleep(pause)
+            shutil.rmtree(profile, ignore_errors=True)
+            if not profile.exists():
+                break
     return found
