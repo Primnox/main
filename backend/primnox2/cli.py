@@ -1725,8 +1725,7 @@ def run_doctor(con: Console, backend: Backend) -> int:
             svc = SERVICES.get(port, "the model server")
             fix = f"{svc} is not listening on {port}."
             if port == 4119:
-                fix += (f"\nStart it from PowerShell:\n  & \"{REPO / 'backend' / 'venv' / 'Scripts' / 'python.exe'}\" "
-                        f"\"{REPO / 'backend' / 'claude_code_bridge.py'}\"")
+                fix += "\nPrimnox starts it with itself: restart Primnox, or connect it again in Settings, Models."
             elif port == 11434:
                 fix += "\nStart Ollama (ollama serve), or pick another model with: primnox models set <name>"
             bad(f"model {active or m.get('provider')}", fix + "\nor switch model: primnox models")

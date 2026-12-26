@@ -27,7 +27,7 @@ The tests that hold the small models against PyTorch are skipped without it. To 
 
 ## At every push
 
-GitHub runs them by itself (`.github/workflows/tests.yml`): the engine's on Windows, the interface's and Primnox Web's on Linux, and a copy of the web's database made and put back. Look under **Actions** in the repository. Desktop control, whole pages in real browsers and anything that costs money are still run by hand.
+GitHub runs them by itself (`.github/workflows/tests.yml`): the engine's on Windows, the interface's and Primnox Web's on Linux, and a copy of the web's database made and put back. When what the installer is made of changes, the engine is also packed on Windows, started and used (`scripts/packaged_check.py`). Look under **Actions** in the repository. Desktop control, whole pages in real browsers and anything that costs money are still run by hand.
 
 ## What a good test is here
 

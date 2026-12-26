@@ -144,6 +144,15 @@
   its second tab marks only that one, and drawers are cards too.
 - **Light mode shows which chat is open,** and no longer draws a lilac box round what you asked. With Library open, only
   Library is lit in the sidebar. On a phone, Home's tiles say their whole line.
+- **Subscriptions connect in the installed app.** Claude Code, Codex and Antigravity could be connected from the source only:
+  the part of Primnox that talks to them was never in the build, and the hint blamed a port. The app is its own bridge now
+  (`--bridge`), and when it can't start one it says what is really in the way: another Primnox, another program, or neither.
+- **Nobody else can use your subscription.** That part answered whoever asked on this PC. A page posing as another website
+  got a chat answered and could switch it off. Pages are always refused now, and programs need a key that Primnox makes at each
+  start (`claude_code_bridge.py`, `tests/test_bridge_guard.py`). It ends with Primnox, where it stayed on after it.
+- **A reply that couldn't be read is no longer kept in the temp folder.** Whole replies from a subscription were, for good, from
+  incognito chats too. What is there is cleared.
+- **Looking at a page leaves nothing behind on Windows.** The browser's folder often stayed in the temp folder.
 - **Bring your backup back.** The encrypted backup could be made but not used: opening one took Python and a script from the
   source. Now choose **Restore a backup**, on the first screen of a new computer or in Settings › Account: it finds the
   backups in your GitHub, asks for the 12 words, says what it replaces, and puts it in place at the next start. Until then

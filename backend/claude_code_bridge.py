@@ -9,18 +9,25 @@ the request's `tools` are described in the system prompt, Claude answers with
 <tool_call> blocks, and those are returned as standard OpenAI `tool_calls`.
 Claude Code's own built-in tools stay disabled; Primnox runs the tools.
 
-Run:  backend/venv/Scripts/python.exe backend/claude_code_bridge.py
-Then: the "Claude Code (local)" profile at http://127.0.0.1:4119/v1
+Primnox starts it (settings/cli_connections.py `ensure_bridge`), as this script or, in the
+installed app, as the app itself with --bridge (pyinstaller_entry.py), and it goes when that
+Primnox does. By hand: backend/venv/Scripts/python.exe backend/claude_code_bridge.py
+
+WHO MAY ASK. It answers with the person's own subscription, so not everybody. A web page is
+always refused, and so is a name that only resolves to this PC; and one that Primnox started
+answers only who has the key it was given. Started by hand it has none and asks for none.
 """
 
 import asyncio
 import contextlib
+import hmac
 import json
 import logging
 import os
 import re
 import shutil
 import tempfile
+import threading
 import time
 import uuid
 from pathlib import Path
@@ -30,9 +37,11 @@ import sys
 import uvicorn
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from primnox2 import logs  # noqa: E402
 from primnox2.settings import cli_connections as clis  # noqa: E402
 from fastapi import FastAPI, HTTPException, Request  # noqa: E402
-from fastapi.responses import JSONResponse, StreamingResponse
+from fastapi.responses import JSONResponse, StreamingResponse  # noqa: E402
+from starlette.datastructures import Headers  # noqa: E402
 
 PORT = int(os.getenv("CLAUDE_BRIDGE_PORT", "4119"))
 # Just under the gateway's 600 s for this provider (providers.json reply_timeout_s),
@@ -188,12 +197,12 @@ def _parse_calls(text: str) -> tuple[str, list[dict]]:
         invoked = True
     if not calls and ("<tool_call" in text or "invoke name=" in text):
         # Markup came back and none of it parsed. Primnox then withholds the
-        # markup and fails the turn as "an unfinished tool call", so the text
-        # is the only evidence of why. Kept locally, never sent anywhere.
-        fd, path = tempfile.mkstemp(prefix="claude-bridge-unparsed-", suffix=".txt")
-        with os.fdopen(fd, "w", encoding="utf-8") as f:
-            f.write(text)
-        log.warning("tool markup in a %d-char reply did not parse; saved to %s", len(text), path)
+        # markup and fails the turn as "an unfinished tool call", so how the reply
+        # was built is the only evidence of why. Its words are left out: until
+        # 2026-12-26 the whole reply went into a file in the temp folder, for good,
+        # an incognito one too.
+        log.warning("tool markup in a %d-char reply did not parse: %s … %s", len(text),
+                    logs.markup_only(text[:200]), logs.markup_only(text[-120:]))
     rest = TOOL_CALL_RE.sub("", text) if calls else text
     if invoked:
         rest = INVOKE_RE.sub("", rest)
@@ -300,6 +309,7 @@ class _WarmAgy:
     async def tend(self) -> None:
         """Replace a waiting process that died or grew old."""
         while True:
+            _sweep()
             await asyncio.sleep(WARM_TEND_S)
             if self.last and time.monotonic() - self.used_at >= WARM_IDLE_S:
                 self.last = None
@@ -418,6 +428,8 @@ async def _run(model: str, system: str, prompt: str, cli_id: str = "claude") -> 
 @contextlib.asynccontextmanager
 async def _lifespan(_app):
     tending = asyncio.ensure_future(_WARM.tend())
+    if (owner := os.environ.pop(clis.OWNER_ENV, "")).isdigit():
+        threading.Thread(target=_go_with, args=(int(owner), asyncio.get_running_loop()), daemon=True).start()
     try:
         yield
     finally:
@@ -425,7 +437,74 @@ async def _lifespan(_app):
         await _WARM.aclose()
 
 
+def _wait_for_the_end_of(pid: int) -> None:
+    """Returns once the process that started this one is gone, however it went."""
+    if os.name == "nt":
+        import ctypes
+        kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+        kernel.OpenProcess.restype = ctypes.c_void_p
+        handle = kernel.OpenProcess(0x00100000, False, pid)             # SYNCHRONIZE: to wait on it, nothing else
+        if handle:
+            kernel.WaitForSingleObject(ctypes.c_void_p(handle), 0xFFFFFFFF)
+        return
+    while os.getppid() == pid:
+        time.sleep(0.5)
+
+
+def _go_with(owner: int, loop: asyncio.AbstractEventLoop) -> None:
+    _wait_for_the_end_of(owner)
+    try:
+        asyncio.run_coroutine_threadsafe(_WARM.aclose(), loop).result(timeout=3)
+    except Exception:                                   # noqa: BLE001: it is going either way
+        pass
+    os._exit(0)
+
+
+def _sweep() -> None:
+    """What a bridge that was cut off left in the temp folder: a request's instructions, with what is remembered in
+    them, and until 2026-12-26 replies. Only what is older than anything in use can be."""
+    nobodys = time.time() - max(TIMEOUT_S, WARM_MAX_AGE_S) - 2 * WARM_TEND_S
+    for left in Path(tempfile.gettempdir()).glob("*-bridge-*"):
+        with contextlib.suppress(OSError):
+            if left.name.startswith(("claude-bridge-", "codex-bridge-", "agy-bridge-")) and left.stat().st_mtime < nobodys:
+                if left.is_dir():
+                    shutil.rmtree(left, ignore_errors=True)
+                else:
+                    left.unlink()
+
+
+# Fixed lists and "I am here": nothing that costs, or says, anything.
+_OPEN = re.compile(r"^/(?:health|(?:[a-z]+/)?v1/models)$")
+_HERE = {"127.0.0.1", "localhost", "[::1]"}
+
+
+def refused(method: str, path: str, headers) -> tuple[int, str] | None:
+    """Why this request isn't answered, or None when it is."""
+    # A browser says which page is asking with everything that could do something here, and no page is Primnox's:
+    # its window asks the engine, and the engine asks this. "null" is a page as well.
+    if "origin" in headers or re.sub(r":\d+$", "", headers.get("host", "")).lower() not in _HERE:
+        return 403, "Web pages can't use this."
+    if not clis.GIVEN_KEY or (method == "GET" and _OPEN.match(path)):
+        return None
+    if hmac.compare_digest(headers.get(clis.KEY_HEADER, "").encode(), clis.GIVEN_KEY.encode()):
+        return None
+    return 401, "Only the Primnox that started this connection can use it. Close any other Primnox and try again."
+
+
+class _Guard:
+    """Outside everything else, and not a FastAPI middleware: a reply is streamed through here untouched."""
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] == "http" and (no := refused(scope["method"], scope["path"], Headers(scope=scope))):
+            return await JSONResponse({"detail": no[1]}, status_code=no[0])(scope, receive, send)
+        return await self.app(scope, receive, send)
+
+
 app = FastAPI(lifespan=_lifespan)
+app.add_middleware(_Guard)
 
 
 DEFAULT_MODELS = {"claude": ["opus", "sonnet", "haiku"], "codex": ["default"], "agy": ["default"]}
@@ -575,10 +654,10 @@ async def _chat(cli_id: str, request: Request):
     return StreamingResponse(gen(), media_type="text/event-stream")
 
 
-# Which copy of this file is running. The bridge is started detached and outlives
-# Primnox, so a changed bridge (the agy warm start of 2026-12-18) never ran until
-# the PC restarted: Primnox found the old one answering and kept it.
-CODE = str(Path(__file__).resolve().stat().st_mtime_ns)
+# Which copy of this file is running. One started by hand outlives a Primnox, so a changed
+# bridge (the agy warm start of 2026-12-18) never ran until the PC restarted: Primnox found
+# the old one answering and kept it.
+CODE = clis.bridge_code()
 
 
 @app.post("/quit")
@@ -601,8 +680,11 @@ async def agy_warm(request: Request):
 
 
 @app.get("/health")
-async def health():
-    return {"ok": True, "clis": [c["id"] for c in clis.CLIS], "code": CODE}
+async def health(request: Request):
+    """`yours`: whether whoever asks has this bridge's key; absent when it has none."""
+    given = request.headers.get(clis.KEY_HEADER, "").encode()
+    yours = {"yours": hmac.compare_digest(given, clis.GIVEN_KEY.encode())} if clis.GIVEN_KEY else {}
+    return {"ok": True, "clis": [c["id"] for c in clis.CLIS], "code": CODE, **yours}
 
 
 # The old paths keep meaning Claude Code, so a profile saved before there were
@@ -627,5 +709,9 @@ async def chat_for(cli_id: str, request: Request):
     return await _chat(cli_id, request)
 
 
-if __name__ == "__main__":
+def main() -> None:
     uvicorn.run(app, host="127.0.0.1", port=PORT)
+
+
+if __name__ == "__main__":
+    main()

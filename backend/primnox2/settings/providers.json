@@ -67,7 +67,7 @@
       "kind": "gateway",
       "needs_key": false,
       "website": "https://claude.com/claude-code",
-      "hint": "The Claude account logged into the Claude Code CLI on this machine, through backend/claude_code_bridge.py. Start the bridge first. Each reply starts a fresh CLI process, so it is slower than a resident model.",
+      "hint": "The Claude account logged into the Claude Code CLI on this machine. Connect it from Settings, Models. Each reply starts a fresh CLI process, so it is slower than a resident model.",
       "fallback_models": ["sonnet", "opus", "haiku"],
       "reply_timeout_s": 600
     },

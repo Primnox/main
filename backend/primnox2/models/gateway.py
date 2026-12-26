@@ -64,7 +64,20 @@ class _KeySafeRedirect(urllib.request.HTTPRedirectHandler):
         return new
 
 
-urllib.request.install_opener(urllib.request.build_opener(_KeySafeRedirect, keep_alive.Https, keep_alive.Http))
+class _BridgeKey(urllib.request.BaseHandler):
+    """Says the key of Primnox's own bridge to the subscriptions (settings/cli_connections.py) to that address and no
+    other. Here, because a dozen places ask a model something, each with a request of its own. Not redirected: urllib
+    leaves these headers behind."""
+
+    def http_request(self, req):
+        from ..settings import cli_connections as clis
+        if clis.is_bridge(req.full_url):
+            req.add_unredirected_header(clis.KEY_HEADER, clis.BRIDGE_KEY)
+        return req
+
+
+urllib.request.install_opener(
+    urllib.request.build_opener(_KeySafeRedirect, _BridgeKey, keep_alive.Https, keep_alive.Http))
 
 
 # ── Effort (tracker 9.16) ────────────────────────────────────────────────────

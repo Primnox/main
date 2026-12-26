@@ -16,7 +16,9 @@ from __future__ import annotations
 import json
 import logging
 import os
+import secrets
 import shutil
+import socket
 import subprocess
 import sys
 import threading
@@ -427,6 +429,17 @@ BRIDGE_START_WAIT_S = 15.0
 # A CLI starts a process per reply, so the first answer is slow on purpose.
 TEST_MESSAGE_TIMEOUT_S = 180.0
 _BRIDGE_SCRIPT = Path(__file__).resolve().parents[2] / "claude_code_bridge.py"
+# The bridge spends the person's subscription, and loopback is open to every program and, for a request it
+# needn't read the answer to, every web page: one posing as another site was answered, and could shut the
+# bridge down (2026-12-26). So the Primnox that starts a bridge gives it a key, and says it with each request
+# (models/gateway.py `_BridgeKey`). One started by hand is given none and asks for none, as local_key.py does.
+KEY_ENV = "PRIMNOX2_BRIDGE_KEY"
+KEY_HEADER = "x-primnox-bridge-key"
+GIVEN_KEY = os.environ.pop(KEY_ENV, "").strip()      # in the bridge itself; taken out, so the CLIs don't inherit it
+BRIDGE_KEY = GIVEN_KEY or secrets.token_urlsafe(32)
+# The bridge goes when the Primnox that started it does. It used to outlive it: an old one went on answering
+# after an update, and in the installed app it would hold on to the very files an update replaces.
+OWNER_ENV = "PRIMNOX2_BRIDGE_FOR"
 
 # Claude keeps the profile name it already had, so a saved choice still resolves.
 _PROFILE_NAMES = {"claude": "Claude Code (local)", "codex": "Codex", "agy": "Antigravity"}
@@ -452,37 +465,70 @@ def profile_for(cli_id: str) -> dict:
     }
 
 
-def bridge_healthy() -> bool:
+def is_bridge(url: str) -> bool:
+    return url.startswith(_bridge_base() + "/")
+
+
+def _frozen() -> bool:
+    return bool(getattr(sys, "frozen", False))
+
+
+def bridge_code() -> str:
+    """Which copy of the bridge this is: when its file was last changed. Said by a running one at /health.
+    Packed, there is no such file, and the program it is a part of stands for it."""
+    return str((Path(sys.executable) if _frozen() else _BRIDGE_SCRIPT).stat().st_mtime_ns)
+
+
+def _bridge_argv() -> list[str] | None:
+    """The command that starts one, or None when this copy of Primnox has none. The installed app has no Python to
+    run a script with: `sys.executable` is the app, which is its own bridge when asked (pyinstaller_entry.py)."""
+    if _frozen():
+        return [sys.executable, "--bridge"]
+    return [sys.executable, str(_BRIDGE_SCRIPT)] if _BRIDGE_SCRIPT.is_file() else None
+
+
+def _ask_health() -> dict | None:
+    """What answers on the bridge's port says of itself. {} when it isn't a bridge, None when nothing answers."""
+    req = urllib.request.Request(_bridge_base() + "/health", headers={KEY_HEADER: BRIDGE_KEY})
     try:
-        with urllib.request.urlopen(_bridge_base() + "/health", timeout=1.5) as r:
-            return r.status == 200
+        with urllib.request.urlopen(req, timeout=1.5) as r:
+            said = json.loads(r.read())
+            return said if isinstance(said, dict) and "clis" in said else {}
+    except (urllib.error.HTTPError, ValueError):
+        return {}
     except (OSError, urllib.error.URLError):
-        return False
-
-
-def _bridge_code() -> str | None:
-    """Which copy of the bridge's code is answering (its file's mtime), or None."""
-    try:
-        with urllib.request.urlopen(_bridge_base() + "/health", timeout=1.5) as r:
-            return str(json.loads(r.read()).get("code") or "")
-    except (OSError, urllib.error.URLError, ValueError):
         return None
 
 
+def bridge_healthy() -> bool:
+    """One is answering, and will answer this Primnox: another's says that it isn't ours."""
+    said = _ask_health()
+    return bool(said) and said.get("yours") is not False
+
+
+def _bridge_code() -> str | None:
+    """Which copy of the bridge's code is answering, or None."""
+    said = _ask_health()
+    return str(said.get("code") or "") if said else None
+
+
+def _bridge_request(path: str, body: dict) -> urllib.request.Request:
+    return urllib.request.Request(_bridge_base() + path, data=json.dumps(body).encode(),
+                                  headers={"Content-Type": "application/json", KEY_HEADER: BRIDGE_KEY})
+
+
 def _retire_stale_bridge() -> None:
-    """A bridge answering with older code is asked to quit, and waited for. It is
-    started detached and outlives Primnox, so without this a changed bridge only
-    ran after the PC restarted. A bridge too old to know /quit is left running."""
+    """A bridge answering with older code is asked to quit, and waited for: one started by
+    hand, or by a Primnox from before a bridge went with it. One too old to know /quit is left running."""
     running = _bridge_code()
     try:
-        current = str(_BRIDGE_SCRIPT.stat().st_mtime_ns)
+        current = bridge_code()
     except OSError:
         return
     if running is None or running == current:
         return
-    req = urllib.request.Request(_bridge_base() + "/quit", data=b"{}", headers={"Content-Type": "application/json"})
     try:
-        urllib.request.urlopen(req, timeout=3).close()
+        urllib.request.urlopen(_bridge_request("/quit", {}), timeout=3).close()
     except (OSError, urllib.error.URLError) as exc:
         log.info("the running bridge could not be asked to make way: %s", exc)
         return
@@ -491,35 +537,82 @@ def _retire_stale_bridge() -> None:
         time.sleep(0.2)
 
 
+_started: subprocess.Popen | None = None
+_starting = threading.Lock()
+
+
 def ensure_bridge() -> bool:
     """Start the bridge if it is not answering. True once it is."""
-    _retire_stale_bridge()
-    if bridge_healthy():
-        return True
-    if not _BRIDGE_SCRIPT.is_file():
-        return False
-    flags = 0
-    if os.name == "nt":
-        flags = subprocess.CREATE_NO_WINDOW | subprocess.DETACHED_PROCESS | subprocess.CREATE_NEW_PROCESS_GROUP
-    subprocess.Popen(
-        [sys.executable, str(_BRIDGE_SCRIPT)], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL, creationflags=flags, env=child_env(CLAUDE_BRIDGE_PORT=str(BRIDGE_PORT)),
-    )
-    deadline = time.monotonic() + BRIDGE_START_WAIT_S
-    while time.monotonic() < deadline:
+    global _started
+    with _starting:                             # the start at launch, and a click on Use meanwhile
+        _retire_stale_bridge()
         if bridge_healthy():
             return True
-        time.sleep(0.4)
-    return False
+        argv = _bridge_argv()
+        if argv is None:
+            return False
+        # The last Primnox's bridge goes a moment after it, and a restart is quicker than that.
+        deadline = time.monotonic() + 5
+        while (_ask_health() or {}).get("yours") is False:
+            if time.monotonic() > deadline:
+                return False
+            time.sleep(0.2)
+        flags = 0
+        if os.name == "nt":
+            flags = subprocess.CREATE_NO_WINDOW | subprocess.DETACHED_PROCESS | subprocess.CREATE_NEW_PROCESS_GROUP
+        _started = subprocess.Popen(
+            argv, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=flags,
+            env=child_env(CLAUDE_BRIDGE_PORT=str(BRIDGE_PORT),
+                          **{KEY_ENV: BRIDGE_KEY, OWNER_ENV: str(os.getpid())}),
+        )
+        deadline = time.monotonic() + BRIDGE_START_WAIT_S
+        while time.monotonic() < deadline:
+            if bridge_healthy():
+                return True
+            if _started.poll() is not None:
+                return False                    # it gave up: there is nothing to wait for
+            time.sleep(0.4)
+        return False
+
+
+def stop_bridge() -> None:
+    """The one this Primnox started, when Primnox closes. It would go by itself a moment later."""
+    global _started
+    ours, _started = _started, None
+    if ours is None or ours.poll() is not None:
+        return
+    try:
+        # Asked first: it has a CLI waiting to be let go of (claude_code_bridge._WarmAgy).
+        urllib.request.urlopen(_bridge_request("/quit", {}), timeout=2).close()
+        ours.wait(timeout=3)
+    except (OSError, urllib.error.URLError, subprocess.TimeoutExpired):
+        ours.terminate()
+
+
+def why_no_bridge() -> str:
+    """For the person, once ensure_bridge() said no."""
+    said = _ask_health()
+    if said is None:
+        try:
+            # Something that listens and doesn't speak HTTP is no answer to the question above, but is in the way.
+            socket.create_connection(("127.0.0.1", BRIDGE_PORT), timeout=1).close()
+            said = {}
+        except OSError:
+            return ("Primnox couldn't start its connection to your subscriptions. Restart Primnox and try again. If it "
+                    "goes on, bridge.log in Primnox's data folder says why.")
+    if said.get("yours") is False:
+        return ("Another Primnox that is open on this PC is using the connection to your subscriptions. Close it, then "
+                "try again.")
+    return (f"Another program is using port {BRIDGE_PORT}, which Primnox needs for your subscriptions. Close it, then "
+            "try again.")
 
 
 def ask_ok(cli_id: str, model: str) -> str:
     """One tiny message through the bridge. Raises CliError with the reason."""
     profile = profile_for(cli_id)
-    body = json.dumps({"model": model or profile["model"] or None,
-                       "messages": [{"role": "user", "content": "Reply with OK"}]}).encode()
-    req = urllib.request.Request(profile["base_url"] + "/chat/completions", data=body,
-                                 headers={"Content-Type": "application/json"})
+    req = _bridge_request(profile["base_url"].removeprefix(_bridge_base()) + "/chat/completions",
+                          {"model": model or profile["model"] or None,
+                           "messages": [{"role": "user", "content": "Reply with OK"}]})
     name = _NAMES[cli_id]
     try:
         with urllib.request.urlopen(req, timeout=TEST_MESSAGE_TIMEOUT_S) as r:
@@ -550,8 +643,7 @@ def use(cli_id: str) -> dict:
     if state == "needs_sign_in":
         raise CliError("signed_out", f"{cli['name']} is not signed in. Sign in first.")
     if not ensure_bridge():
-        raise CliError("unknown", "Primnox could not start its bridge to the CLIs. Is port "
-                                  f"{BRIDGE_PORT} used by another program?")
+        raise CliError("unknown", why_no_bridge())
     ask_ok(cli_id, "")
     profile = profile_for(cli_id)
     profile["models"] = list_models(cli_id)
@@ -570,9 +662,7 @@ def warm_agy(model: str = "") -> None:
     """Ask the bridge to start Antigravity before the first reply. agy spends
     6-7 s starting before it reads a prompt (claude_code_bridge._WarmAgy);
     without this the first reply after a launch always paid it."""
-    body = json.dumps({"model": model or profile_for("agy")["model"]}).encode()
-    req = urllib.request.Request(_bridge_base() + "/agy/warm", data=body,
-                                 headers={"Content-Type": "application/json"})
+    req = _bridge_request("/agy/warm", {"model": model or profile_for("agy")["model"]})
     try:
         urllib.request.urlopen(req, timeout=3).close()
     except (OSError, urllib.error.URLError) as exc:  # only a speed-up: the reply starts cold instead

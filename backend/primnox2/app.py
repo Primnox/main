@@ -396,6 +396,7 @@ async def _shutdown() -> None:
     ollama_server.shutdown()
     from .coding import site
     site.shutdown()
+    cli_connections.stop_bridge()
     # The backup reads primnox.db through its own connection, which the
     # scheduler's join() knows nothing about; the vault lock below deletes
     # that file. Wait out a snapshot in progress and let no new one start.

@@ -32,6 +32,8 @@ It listens on `127.0.0.1` only, and answers only Primnox's own window. The app m
 
 The [terminal client](cli.html) reads the key from a file in your data folder that only your account can open. So this doesn't stop a program you run yourself that looks for that file. An engine you start by hand with `python run.py` has no key and asks for none.
 
+The part of Primnox that talks to Claude Code, Codex and Antigravity listens there too, on a port of its own, and spends your subscription with them. It has a key of its own, answers no web page at all, and closes with Primnox.
+
 ## Remote control
 
 A browser reaches your PC only when the PC has [remote control](remote-control.html) on and both are signed in to the same account. What passes between them is encrypted end to end with keys they agree on; the server in between can't read it. Account, backup, encryption, key export and sign-in changes are refused from a browser, by the PC itself.
