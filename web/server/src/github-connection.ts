@@ -12,10 +12,9 @@
    token. */
 
 import { createAppAuth } from '@octokit/auth-app';
-import { Octokit } from '@octokit/rest';
 import { config } from './config.js';
 import { pool } from './db.js';
-import { OctokitGitHubClient, type GitHubClient } from './github.js';
+import { githubApi, githubFetch, OctokitGitHubClient, type GitHubClient } from './github.js';
 
 const DATA_REPO = 'primnox-data';
 
@@ -47,12 +46,13 @@ export async function resolveInstallation(installationId: string, repoId: number
   const auth = createAppAuth({
     appId: config.githubAppId,
     privateKey: config.githubAppPrivateKey,
+    request: githubApi().request,
   });
   // For the one repository that was connected, not everything the installation covers: an
   // "all repositories" install listed its repositories here and the first one was written to.
   const { token } = await auth({ type: 'installation', installationId: Number(installationId), repositoryIds: [repoId] });
 
-  const kit = new Octokit({ auth: token });
+  const kit = githubApi(token);
   const { data } = await kit.apps.listReposAccessibleToInstallation({ per_page: 2 });
   const repo = data.repositories.find((r) => r.id === repoId);
   if (!repo) throw new Error('the installation grants access to no repository');
@@ -65,7 +65,7 @@ async function exchangeUserCode(code: string): Promise<string> {
   if (!config.githubAppClientId || !config.githubAppClientSecret) {
     throw new Error('GitHub App OAuth is not configured on the server');
   }
-  const res = await fetch('https://github.com/login/oauth/access_token', {
+  const res = await githubFetch('https://github.com/login/oauth/access_token', {
     method: 'POST',
     headers: { 'content-type': 'application/json', accept: 'application/json' },
     body: JSON.stringify({
@@ -120,7 +120,7 @@ export async function bootstrapUserRepo(
   installationId?: string,
 ): Promise<{ repoFullName: string; repoId: number; installationId: string }> {
   const userToken = await exchangeUserCode(code);
-  const asUser = new Octokit({ auth: userToken });
+  const asUser = githubApi(userToken);
 
   const { data: me } = await asUser.users.getAuthenticated();
   const owner = me.login;

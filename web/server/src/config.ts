@@ -15,12 +15,14 @@ function num(name: string, fallback: number): number {
   return n;
 }
 
-// A GitHub App private key pasted into an env var keeps its newlines as "\n".
+// A key or certificate pasted into an env var keeps its newlines as "\n".
 const pem = (v: string | undefined): string => (v ? v.replace(/\\n/g, '\n') : '');
 
 export const config = {
   port: num('PORT', 8787),
   databaseUrl: req('DATABASE_URL'),
+  // The authority that signs the database's certificate, as PEM. Unset: Supabase's own, for a Supabase address (db.ts).
+  databaseCaCert: pem(process.env.DATABASE_CA_CERT),
   supabaseJwksUrl: req('SUPABASE_JWKS_URL'),
   supabaseJwtIss: process.env.SUPABASE_JWT_ISS ?? '',
   originGraceSeconds: num('ORIGIN_GRACE_SECONDS', 45),

@@ -25,12 +25,17 @@ export interface OpenRouterKeys {
   setLimit(hash: string, limitUsd: number): Promise<void>;
 }
 
+/* Without a limit of its own a call that is never answered held on for the five minutes Node waits, and with it the
+   person asking for a key, or the sweep that pauses spent ones (tester-limits-db.ts), which goes one at a time. */
+const OPENROUTER_MS = 15_000;
+
 export function openRouterKeys(managementKey: string, fetchImpl: typeof fetch = fetch): OpenRouterKeys {
   const call = async (url: string, method: string, body: unknown): Promise<unknown> => {
     const res = await fetchImpl(url, {
       method,
       headers: { authorization: `Bearer ${managementKey}`, 'content-type': 'application/json' },
       body: body === undefined ? undefined : JSON.stringify(body),
+      signal: AbortSignal.timeout(OPENROUTER_MS),
     });
     // OpenRouter's own words go in the log: every beta key on the live site failed here,
     // with nothing to say why (2026-12-15). Its error bodies never echo the key.

@@ -7,6 +7,24 @@
 
 import { Octokit } from '@octokit/rest';
 
+/** How long GitHub may take over one request. A file of the mirror can be a few MB, so more than a bare question needs. */
+const GITHUB_MS = 30_000;
+
+/** `fetch` for GitHub, which gives up in the end: Octokit sets no limit. What it throws then is shown to the person
+    connecting GitHub (routes.ts), so it is a sentence. `fetch` is looked up at each call, for the tests that stand in for it. */
+export async function githubFetch(url: string | URL | Request, init?: RequestInit): Promise<Response> {
+  const limit = AbortSignal.timeout(GITHUB_MS);
+  try {
+    return await fetch(url, { ...init, signal: limit });
+  } catch (e) {
+    if (limit.aborted) throw new Error('GitHub took too long to answer. Try again in a minute.', { cause: e });
+    throw e;
+  }
+}
+
+/** GitHub's API, as whoever `token` belongs to; without one, as nobody. */
+export const githubApi = (token?: string): Octokit => new Octokit({ auth: token, request: { fetch: githubFetch } });
+
 export interface RepoFile {
   path: string;
   /** utf-8 text (sync writes NDJSON of ciphertext rows + the manifest) */
@@ -35,7 +53,7 @@ export class OctokitGitHubClient implements GitHubClient {
   private readonly committer: { name: string; email: string };
 
   constructor(opts: OctokitGitHubOptions) {
-    this.kit = new Octokit({ auth: opts.token });
+    this.kit = githubApi(opts.token);
     this.owner = opts.owner;
     this.repo = opts.repo;
     this.branch = opts.branch ?? 'main';

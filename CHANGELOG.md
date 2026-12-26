@@ -144,6 +144,14 @@
   its second tab marks only that one, and drawers are cards too.
 - **Light mode shows which chat is open,** and no longer draws a lilac box round what you asked. With Library open, only
   Library is lit in the sidebar. On a phone, Home's tiles say their whole line.
+- **Primnox Web's server outlives its database's restarts.** Nobody listened for a lost connection, and Node ends a process
+  over that: when the database restarted, or its pooler let a connection go, the whole server went, and every remote control
+  session with it. It says so in its log now and opens another (`web/server/src/db.ts`).
+- **Primnox Web's server knows its database.** The connection was encrypted, but the certificate wasn't checked, so somebody on
+  the way could have answered in the database's place. Supabase's own authority is built in; `DATABASE_CA_CERT` is for
+  another. With a certificate that isn't right the server doesn't start.
+- **Primnox Web's server waits no longer than it should.** The database, OpenRouter's keys and GitHub had no time limit of ours:
+  one call that was never answered held everything behind it for minutes, or for good.
 - **Primnox Web: starting over deletes attachments kept in Cloudflare R2 too.** They were sealed, but they stayed.
 - **Primnox gets to know you, and then stays the same.** Four things, all on this PC and all on the Memory screen:
   - *How you like your answers.* Ask for "shorter" a few times, or say "from now on keep it short", and every chat is that

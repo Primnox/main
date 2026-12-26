@@ -42,7 +42,9 @@ cd qa/web     && npx playwright test      # the built app in real browsers, agai
 
 1. **Supabase**: a new project with email sign-in. Apply `supabase/migrations/` in order. Note the project's address, its anon
    key and its JWKS address.
-2. **Render, the server**: a web service from `web/server`, with the values in `server/.env.example`.
+2. **Render, the server**: a web service from `web/server`, with the values in `server/.env.example`. It checks the database's
+   certificate and doesn't start when that isn't right. For Supabase there is nothing to set; `DATABASE_CA_CERT` is for a
+   database elsewhere, or for the day Supabase changes its authority. Leave `sslmode=` out of `DATABASE_URL`.
 3. **Render, the app**: a static site from `frontend`: `npm ci && npm run build:web`, publish `dist-web`, with the values in
    `client/.env.example`. Under **Headers**, add path `/assets/*`, name `Cache-Control`, value
    `public, max-age=31536000, immutable`: those files never change under the same name, and without it a browser asks for
