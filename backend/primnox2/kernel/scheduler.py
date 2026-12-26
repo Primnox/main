@@ -799,8 +799,8 @@ class Scheduler:
                                      "see your reply above, so do not refer to it."
                                      + _how_on_the_list(claim)
                                      + "\n\nThe request is still: " + payload["text"]})
-                    _routing_log.info("turn %s claimed %r with no tool behind it; challenged",
-                                      turn_id, claim)
+                    # That it did, not its words: the log is a plain file (logs.py). So for the three below.
+                    _routing_log.info("turn %s claimed something with no tool behind it; challenged", turn_id)
                     continue
                 unseen = (None if claim_challenged or step >= max_steps or looked_at_agenda or incognito
                           else _first_match(_NOT_ON_CALENDAR, reply))
@@ -814,7 +814,7 @@ class Scheduler:
                                      "calendar_events (a query finds one by its name, in the past month and the coming year), "
                                      "then do what was asked. The user did not see your reply above, so do not refer to it."
                                      + "\n\nThe request is still: " + payload["text"]})
-                    _routing_log.info("turn %s said %r without looking; sent to look", turn_id, unseen)
+                    _routing_log.info("turn %s spoke of the calendar without looking; sent to look", turn_id)
                     continue
                 unmet = (None if claim_challenged or step >= max_steps
                          else _unmet_request(payload["text"], reply, incognito=incognito,
@@ -860,7 +860,7 @@ class Scheduler:
                                      "without saying you will. The user did not see your reply above, "
                                      "so do not refer to it."
                                      + "\n\nThe request is still: " + payload["text"]})
-                    _routing_log.info("turn %s ended on a promise %r; challenged", turn_id, promise)
+                    _routing_log.info("turn %s ended on a promise; challenged", turn_id)
                     continue
                 left = _left_on_the_list(conversation_id) if listed and not told_what_is_left and step < max_steps else []
                 if left:
@@ -1455,7 +1455,7 @@ class Scheduler:
         if not changed_todos and not incognito and (claim := _todo_claim(final)):
             # Told once and it still only says so: the person is told what is so.
             turns.add_notice(turn_id, "todo_unchanged", "Your to-do list wasn't changed. Ask again, or tick it in To do.")
-            _routing_log.info("turn %s still claims %r with the list unchanged", turn_id, claim)
+            _routing_log.info("turn %s still claims a change with the list unchanged", turn_id)
         sandboxed = _sandbox_notice(sandbox_made, final)
         if sandboxed:
             turns.add_notice(turn_id, "sandbox_files", sandboxed)

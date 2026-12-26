@@ -82,12 +82,16 @@ def test_only_looked_at_it_is_sent_back_and_then_done(conversation, monkeypatch)
     assert answer(conversation) == ("Ticked off. Only the landlord is left.", [])
 
 
-def test_one_that_only_goes_on_saying_so_is_told_on(conversation, monkeypatch):
+def test_one_that_only_goes_on_saying_so_is_told_on(conversation, monkeypatch, caplog):
+    caplog.set_level("INFO", logger="primnox2")
     one = todos.add(["Buy boxes"])[0]
     script(monkeypatch, "Buy boxes is done!", "Yes, Buy boxes is done.")
     assert wait_for_turn(run_turn(conversation, "done with the boxes")) == "completed"
     assert todos.get(one["id"])["state"] == "open"
     assert answer(conversation)[1] == ["todo_unchanged"]
+    noted = [r.getMessage() for r in caplog.records if r.name == "primnox2.routing.scheduler"]
+    assert any("claimed something" in m for m in noted) and any("still claims" in m for m in noted)
+    assert "boxes" not in " ".join(noted).lower(), "the log is a plain file (logs.py)"
 
 
 # ── the app's note to the model as its answer ────────────────────────────────

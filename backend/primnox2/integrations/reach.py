@@ -131,10 +131,10 @@ def _stack_exchange(host: str, parts, ctx) -> dict | None:
         q = questions[0]
         answers = _se_get(f"/questions/{number}/answers", site, filter="withbody",
                           sort="votes", order="desc", pagesize=6)
-    except net.IntegrationError as exc:
+    except net.IntegrationError:
         # The API is rate-limited per address and occasionally down; the page
         # itself is still there to be read the ordinary way.
-        log.info("stack exchange api failed, reading the page instead: %s", exc)
+        log.info("stack exchange api failed, reading the page instead")
         return None
 
     title = htmllib.unescape(q.get("title", ""))
@@ -596,7 +596,7 @@ def _youtube(host: str, parts, ctx) -> dict | None:
         return _ok(f"{title} (no transcript)", f"{head}\n\nThere is no transcript to read: {why}. Say so rather "
                                                 "than guessing what the video says from its title.", url, title)
     except Exception as exc:  # the library speaks to YouTube over its own HTTP stack
-        log.info("youtube transcript failed for %s: %s", video_id, exc)
+        log.info("youtube transcript failed (%s)", type(exc).__name__)
         return _ok(f"{title} (no transcript)", f"{head}\n\nThe transcript couldn't be fetched "
                                                 f"({type(exc).__name__}). Say so; don't guess.", url, title)
     return _ok(f"{title} — transcript", f"{head}\nTranscript ({language}):\n\n{text}", url, title)
@@ -638,7 +638,7 @@ def _github(host: str, parts, ctx) -> dict | None:
         page_has_it = not rest or rest[0] in ("blob", "tree")
         if "404" in str(exc) or "doesn't exist" in str(exc) or not page_has_it:
             return catalog.failure(exc)
-        log.info("github api failed, reading the page instead: %s", exc)
+        log.info("github api failed, reading the page instead")
         return _github_page(repo, parts.geturl())
     return None
 

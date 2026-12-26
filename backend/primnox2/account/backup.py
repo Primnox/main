@@ -352,7 +352,7 @@ def _push(home: Path | None, force: bool) -> dict:
 
     _record(home, last_pushed_at=_iso(), last_snapshot_sha256=snap.plaintext_sha256,
             last_key_id=snap.key_id, last_error=None)
-    log.info("backup pushed to %s (%d bytes)", repo, size)
+    log.info("backup pushed (%d bytes)", size)
     return view(state.load(home))
 
 

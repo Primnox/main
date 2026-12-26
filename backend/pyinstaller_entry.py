@@ -51,6 +51,11 @@ _give_streams_somewhere_to_go()
 
 import uvicorn  # noqa: E402 — after the streams exist; its logging reads them
 
+from primnox2 import logs  # noqa: E402
+
+if __name__ == "__main__":
+    logs.start()                        # first, so what importing the app has to say is kept too
+
 from primnox2.app import app  # noqa: E402
 
 if __name__ == "__main__":

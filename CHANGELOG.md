@@ -152,6 +152,9 @@
   another. With a certificate that isn't right the server doesn't start.
 - **Primnox Web's server waits no longer than it should.** The database, OpenRouter's keys and GitHub had no time limit of ours:
   one call that was never answered held everything behind it for minutes, or for good.
+- **The engine's log says what happened.** Which model was tried, why another took over and when a provider was given up on were
+  written nowhere, only warnings, with no time on them. They are in `backend.log` now. That is a plain file, so these lines
+  never quote a chat, a search or a page (`backend/primnox2/logs.py`).
 - **Primnox Web: starting over deletes attachments kept in Cloudflare R2 too.** They were sealed, but they stayed.
 - **Primnox gets to know you, and then stays the same.** Four things, all on this PC and all on the Memory screen:
   - *How you like your answers.* Ask for "shorter" a few times, or say "from now on keep it short", and every chat is that

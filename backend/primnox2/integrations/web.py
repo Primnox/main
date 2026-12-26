@@ -119,7 +119,8 @@ def _search_results(query: str, limit: int) -> list[dict]:
             rows = DDGS(timeout=10).text(query, max_results=limit, backend=backend) or []
         except Exception as exc:
             last = exc
-            log.info("web search via %s failed: %s", backend, exc)
+            # The kind only: the error names the address, which is the words searched for (logs.py).
+            log.info("web search via %s failed (%s)", backend, type(exc).__name__)
             continue
         # Some answers carry the engine's own relative redirect (`/go/v1/…`)
         # instead of the page's address, which nothing can open.

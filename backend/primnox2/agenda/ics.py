@@ -75,8 +75,8 @@ def _zones(lines: list[str]) -> dict[str, tzinfo]:
     try:
         known = tzical(io.StringIO("\n".join(block) + "\n"))
         return {name: known.get(name) for name in known.keys()}
-    except Exception:                                           # noqa: BLE001: a zone it can't read isn't a file it can't
-        log.info("a calendar's time zones could not be read", exc_info=True)
+    except Exception as exc:                                    # noqa: BLE001: a zone it can't read isn't a file it can't
+        log.info("a calendar's time zones could not be read (%s)", type(exc).__name__)
         return {}
 
 
@@ -210,7 +210,7 @@ def _starts(e: dict, begin: datetime, end: datetime) -> list[datetime]:
                 found.add(at)
             # DTSTART is the first one, whether or not the rule would have picked it.
         except Exception:                                       # noqa: BLE001: a rule that can't be read leaves the event itself
-            log.info("a repeating rule could not be read: %s", rule[:120])
+            log.info("a repeating rule could not be read")
     if begin <= first < end:
         found.add(first)
     found.update(w for w in (_wall(r, e["zone"]) for r in e["r"]) if begin <= w < end)
