@@ -92,11 +92,12 @@ def test_a_submodules_own_config_does_not_run(repo, tmp_path):
 
 def test_a_commits_signature_is_not_checked_with_the_folders_program(repo, tmp_path):
     folder, _program, ran, run = repo
-    body = subprocess.run([git, "-C", str(folder), "cat-file", "commit", "HEAD"], capture_output=True, text=True).stdout
-    head, _, message = body.partition("\n\n")
-    signed = f"{head}\ngpgsig -----BEGIN PGP SIGNATURE-----\n \n x\n -----END PGP SIGNATURE-----\n\n{message}"
+    # In bytes: as text, Windows makes each \\n two characters, and git refuses that commit as damaged.
+    body = subprocess.run([git, "-C", str(folder), "cat-file", "commit", "HEAD"], capture_output=True).stdout
+    head, _, message = body.partition(b"\n\n")
+    signed = head + b"\ngpgsig -----BEGIN PGP SIGNATURE-----\n \n x\n -----END PGP SIGNATURE-----\n\n" + message
     sha = subprocess.run([git, "-C", str(folder), "hash-object", "-t", "commit", "-w", "--stdin"], input=signed,
-                         capture_output=True, text=True).stdout.strip()
+                         capture_output=True, check=True).stdout.decode().strip()
     run("update-ref", "HEAD", sha)
     gpg = tmp_path / "gpg.sh"
     gpg.write_text(f"#!/bin/sh\necho ran >> '{(tmp_path / 'ran.txt').as_posix()}'\n")
