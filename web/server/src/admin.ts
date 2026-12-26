@@ -117,6 +117,10 @@ async function spentSince(since: Date): Promise<number> {
   return Math.max(0, Number(rows[0]?.s ?? 0));
 }
 
+/** What 95 in 100 stayed under. An average hides the replies people wait for: nine at a second and one at a minute
+    read as seven seconds. */
+const P95 = (column: 'first_token_ms' | 'total_ms') => `percentile_cont(0.95) WITHIN GROUP (ORDER BY ${column})`;
+
 async function overview() {
   const now = new Date();
   const today = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
@@ -140,12 +144,14 @@ async function overview() {
     pool.query(
       `SELECT count(*) AS turns, count(*) FILTER (WHERE status = 'failed') AS failed,
               avg(first_token_ms) AS first_token_ms, avg(total_ms) AS total_ms,
+              ${P95('first_token_ms')} AS first_token_p95_ms, ${P95('total_ms')} AS total_p95_ms,
               sum(input_tokens) AS input_tokens, sum(output_tokens) AS output_tokens
          FROM turn_stats WHERE at > now() - interval '7 days'`,
     ),
     pool.query(
       `SELECT model, count(*) AS turns, count(*) FILTER (WHERE status = 'failed') AS failed,
-              avg(first_token_ms) AS first_token_ms, sum(output_tokens) AS output_tokens
+              avg(first_token_ms) AS first_token_ms, ${P95('first_token_ms')} AS first_token_p95_ms,
+              sum(output_tokens) AS output_tokens
          FROM turn_stats WHERE at > now() - interval '7 days'
         GROUP BY model ORDER BY count(*) DESC LIMIT 12`,
     ),
@@ -159,6 +165,7 @@ async function overview() {
   const c = counts.rows[0] ?? {};
   const rp = replies.rows[0] ?? {};
   const n = (x: unknown) => Number(x ?? 0);
+  const ms = (x: unknown) => (x === null || x === undefined ? null : Math.round(Number(x)));
   return {
     people: {
       accounts: n(c.accounts),
@@ -175,8 +182,10 @@ async function overview() {
     replies_7d: {
       turns: n(rp.turns),
       failed: n(rp.failed),
-      first_token_ms: rp.first_token_ms === null ? null : Math.round(Number(rp.first_token_ms)),
-      total_ms: rp.total_ms === null ? null : Math.round(Number(rp.total_ms)),
+      first_token_ms: ms(rp.first_token_ms),
+      first_token_p95_ms: ms(rp.first_token_p95_ms),
+      total_ms: ms(rp.total_ms),
+      total_p95_ms: ms(rp.total_p95_ms),
       input_tokens: n(rp.input_tokens),
       output_tokens: n(rp.output_tokens),
     },
@@ -184,7 +193,8 @@ async function overview() {
       model: m.model,
       turns: n(m.turns),
       failed: n(m.failed),
-      first_token_ms: m.first_token_ms === null ? null : Math.round(Number(m.first_token_ms)),
+      first_token_ms: ms(m.first_token_ms),
+      first_token_p95_ms: ms(m.first_token_p95_ms),
       output_tokens: n(m.output_tokens),
     })),
     daily: daily.rows.map((d) => ({ day: d.day, turns: n(d.turns), failed: n(d.failed) })),

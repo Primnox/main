@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { WEB_API, WebBackend } from '../src/web/backend';
 import { httpAdminApi, memoryAdminApi } from '../src/web/admin';
 import { memoryKV } from '../src/web/store';
+import { slowest } from '../src/web/AdminView';
 
 const call = (b: WebBackend, method: string, path: string, body?: unknown) => b.handle(method, new URL(WEB_API + path), body);
 
@@ -176,5 +177,13 @@ describe('the full dashboard', () => {
     const out = await call(b, 'POST', '/web/admin/docs');
     expect(out.status).toBe(403);
     expect(JSON.stringify(out.json)).toContain('admins and managers');
+  });
+});
+
+describe('how long replies take', () => {
+  it('says what 95 in 100 stayed within, and only the average from a server that doesn’t', () => {
+    expect(slowest(4200)).toBe('on average, 95% within 4.2 s');
+    expect(slowest(undefined)).toBe('on average');
+    expect(slowest(null)).toBe('on average');
   });
 });

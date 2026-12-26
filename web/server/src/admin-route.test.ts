@@ -18,6 +18,9 @@ vi.mock('./db.js', () => ({
       if (/INSERT INTO admin_log/.test(sql)) logged.push(args[1]!);
       if (/UPDATE tester_model_keys SET disabled_at/.test(sql)) keys.find((k) => k.id === args[0])!.disabled = true;
       if (/FROM tester_model_keys k JOIN/.test(sql)) return { rows: keys.filter((k) => !k.disabled) };
+      if (/percentile_cont\(0\.95\).*AS total_p95_ms/.test(sql))
+        return { rows: [{ turns: '10', failed: '1', first_token_ms: '910.4', first_token_p95_ms: 4200.6, total_ms: null, total_p95_ms: null }] };
+      if (/percentile_cont/.test(sql)) return { rows: [{ model: 'm', turns: '10', failed: '1', first_token_ms: '910.4', first_token_p95_ms: 4200.6 }] };
       if (/FROM roles/.test(sql)) return { rows: roles[args[0]!] ? [{ role: roles[args[0]!] }] : [] };
       return { rows: [], rowCount: 0 };
     },
@@ -47,6 +50,14 @@ beforeEach(() => {
   registerAdmin(app);
 });
 afterEach(() => app.close());
+
+describe('how long replies take', () => {
+  it('says what 95 in 100 stayed within, beside the average', async () => {
+    const o = (await app.inject({ method: 'GET', url: '/admin/overview' })).json();
+    expect(o.replies_7d).toMatchObject({ first_token_ms: 910, first_token_p95_ms: 4201, total_ms: null, total_p95_ms: null });
+    expect(o.models[0]).toMatchObject({ model: 'm', first_token_p95_ms: 4201 });
+  });
+});
 
 const removeRole = (email: string) =>
   app.inject({ method: 'PUT', url: `/admin/people/${encodeURIComponent(email)}`, payload: { role: null } });

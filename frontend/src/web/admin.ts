@@ -66,10 +66,13 @@ export type Overview = {
     failed: number;
     first_token_ms: number | null;
     total_ms: number | null;
+    /** 95 in 100 took no longer. Absent from a server older than this page. */
+    first_token_p95_ms?: number | null;
+    total_p95_ms?: number | null;
     input_tokens: number;
     output_tokens: number;
   };
-  models: { model: string; turns: number; failed: number; first_token_ms: number | null; output_tokens: number }[];
+  models: { model: string; turns: number; failed: number; first_token_ms: number | null; first_token_p95_ms?: number | null; output_tokens: number }[];
   daily: { day: string; turns: number; failed: number }[];
 };
 

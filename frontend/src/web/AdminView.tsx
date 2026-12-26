@@ -113,6 +113,8 @@ const who = (email: string) => `/people/${encodeURIComponent(email)}`;
 
 const usd = (n: number | null | undefined) => (n === null || n === undefined ? '—' : `$${n < 1 ? n.toFixed(3).replace(/0$/, '') : n.toFixed(2)}`);
 const secs = (ms: number | null | undefined) => (ms === null || ms === undefined ? '—' : `${(ms / 1000).toFixed(1)} s`);
+/** Under an average, what 95 in 100 stayed within; only "on average" from a server that doesn't say. */
+export const slowest = (ms: number | null | undefined) => (ms === null || ms === undefined ? 'on average' : `on average, 95% within ${secs(ms)}`);
 const big = (n: number) => (n >= 1_000_000 ? `${(n / 1_000_000).toFixed(1)}M` : n >= 1000 ? `${(n / 1000).toFixed(1)}k` : String(n));
 const when = (iso: string | null) => {
   if (!iso) return '—';
@@ -195,8 +197,8 @@ function OverviewTab() {
       <Subtitle1>Replies, last 7 days</Subtitle1>
       <div className={s.tiles}>
         <Tile label="Replies" value={big(r.turns)} note={r.turns ? `${Math.round((100 * r.failed) / r.turns)}% failed` : undefined} />
-        <Tile label="First word after" value={secs(r.first_token_ms)} note="on average" />
-        <Tile label="Whole reply" value={secs(r.total_ms)} note="on average" />
+        <Tile label="First word after" value={secs(r.first_token_ms)} note={slowest(r.first_token_p95_ms)} />
+        <Tile label="Whole reply" value={secs(r.total_ms)} note={slowest(r.total_p95_ms)} />
         <Tile label="Tokens" value={`${big(r.input_tokens)} in`} note={`${big(r.output_tokens)} out`} />
       </div>
 
@@ -224,6 +226,7 @@ function OverviewTab() {
                 <TableHeaderCell>Replies</TableHeaderCell>
                 <TableHeaderCell>Failed</TableHeaderCell>
                 <TableHeaderCell>First word after</TableHeaderCell>
+                <TableHeaderCell>95% within</TableHeaderCell>
                 <TableHeaderCell>Tokens out</TableHeaderCell>
               </TableRow>
             </TableHeader>
@@ -234,6 +237,7 @@ function OverviewTab() {
                   <TableCell>{m.turns}</TableCell>
                   <TableCell>{m.failed}</TableCell>
                   <TableCell>{secs(m.first_token_ms)}</TableCell>
+                  <TableCell>{secs(m.first_token_p95_ms ?? null)}</TableCell>
                   <TableCell>{big(m.output_tokens)}</TableCell>
                 </TableRow>
               ))}
