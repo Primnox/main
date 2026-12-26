@@ -14,7 +14,8 @@ import { GooSpinner, PnxOpen } from '@primnox/ui';
 import { ApiError, api, friendlyError } from '../../lib/crs';
 import { useAccount } from './context';
 import { RecoveryWords } from './RecoveryWords';
-import { CONNECT_ENDINGS, DeviceCodePanel } from './DeviceCodePanel';
+import { ConnectGitHub } from './ConnectGitHub';
+import { RestoreBackup } from './RestoreBackup';
 
 const useStyles = makeStyles({
   panel: { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: tokens.spacingVerticalL, width: '100%' },
@@ -25,7 +26,7 @@ const useStyles = makeStyles({
   fine: { color: tokens.colorNeutralForeground3 },
 });
 
-type Step = 'offer' | 'words' | 'connect' | 'working' | 'install' | 'done';
+type Step = 'offer' | 'words' | 'connect' | 'working' | 'install' | 'done' | 'restore';
 
 /* Turning on the encrypted backup, start to finish.
  *
@@ -80,15 +81,6 @@ export function BackupSetup({ variant, onClose }: { variant: 'first-run' | 'sett
         message: friendlyError(e, 'Backup could not be turned on.'),
       });
       setStep('done');
-    }
-  };
-
-  const connect = async () => {
-    setError(null);
-    try {
-      setAccount(await api.githubConnect());
-    } catch (e) {
-      setError({ code: e instanceof ApiError ? e.code : null, message: friendlyError(e, 'Could not start.') });
     }
   };
 
@@ -186,9 +178,11 @@ export function BackupSetup({ variant, onClose }: { variant: 'first-run' | 'sett
             <Button appearance="primary" onClick={begin}>
               Turn on backup
             </Button>
+            {/* On a new computer this screen is the first thing after signing in, which is when it's wanted. */}
+            <Button onClick={() => setStep('restore')}>Restore a backup</Button>
             <Button onClick={onClose}>Not now</Button>
           </div>
-          <Caption1 className={styles.fine}>You can turn it on later in Settings › Account.</Caption1>
+          <Caption1 className={styles.fine}>You can do either later in Settings › Account.</Caption1>
         </>
       )}
 
@@ -209,38 +203,15 @@ export function BackupSetup({ variant, onClose }: { variant: 'first-run' | 'sett
       )}
 
       {step === 'connect' && (
-        <>
-          <Title2 as="h1">Connect GitHub for backup</Title2>
-          <Body1 className={styles.lead}>
-            Backup writes to a private repository in your own GitHub account. Connecting GitHub doesn't change how you sign
-            in to Primnox.
-          </Body1>
-          {account.github.device?.status === 'pending' ? (
-            <DeviceCodePanel account={account} onChange={setAccount} />
-          ) : (
-            <>
-              {account.github.device && CONNECT_ENDINGS[account.github.device.status] && (
-                <MessageBar intent="warning" layout="multiline">
-                  <MessageBarBody>{CONNECT_ENDINGS[account.github.device.status]}</MessageBarBody>
-                </MessageBar>
-              )}
-              <div className={styles.actions}>
-                <Button appearance="primary" onClick={connect}>
-                  Connect GitHub
-                </Button>
-                <Button appearance="subtle" onClick={onClose}>
-                  {variant === 'first-run' ? 'Not now' : 'Cancel'}
-                </Button>
-              </div>
-            </>
-          )}
-          {error && (
-            <MessageBar intent="error" layout="multiline">
-              <MessageBarBody>{error.message}</MessageBarBody>
-            </MessageBar>
-          )}
-        </>
+        <ConnectGitHub
+          title="Connect GitHub for backup"
+          lead="Backup writes to a private repository in your own GitHub account. Connecting GitHub doesn't change how you sign in to Primnox."
+          leave={variant === 'first-run' ? 'Not now' : 'Cancel'}
+          onLeave={onClose}
+        />
       )}
+
+      {step === 'restore' && <RestoreBackup variant="first-run" onClose={() => setStep('offer')} />}
 
       {step === 'working' && (
         <>

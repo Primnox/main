@@ -28,6 +28,7 @@ import { Dialog } from '../Dialog';
 import { GooSpinner, PnxOpen, PnxSync } from '@primnox/ui';
 import { api, ApiError, friendlyError, type Account } from '../../lib/crs';
 import { BackupSetup } from '../account/BackupSetup';
+import { RestoreBackup } from '../account/RestoreBackup';
 import { useAccount } from '../account/context';
 import { CONNECT_ENDINGS, DeviceCodePanel } from '../account/DeviceCodePanel';
 import { Section, useSettingsStyles } from './shared';
@@ -83,6 +84,7 @@ export function AccountTab() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [settingUp, setSettingUp] = useState(false);
+  const [restoring, setRestoring] = useState(false);
   const [confirmSignOut, setConfirmSignOut] = useState(false);
   const [confirmDisconnect, setConfirmDisconnect] = useState(false);
   const [confirmEscrow, setConfirmEscrow] = useState(false);
@@ -280,7 +282,11 @@ export function AccountTab() {
       </Section>
 
       <Section boxed title="Encrypted backup" lead="A copy of your chats, memory and settings in a private primnox-data repository. Only encrypted data is uploaded. Files you attached or Primnox made aren't included yet, so keep your own copies of those.">
-        {settingUp ? (
+        {restoring || backup.restore_from ? (
+          <Card className={styles.card}>
+            <RestoreBackup variant="settings" onClose={() => setRestoring(false)} />
+          </Card>
+        ) : settingUp ? (
           <Card className={styles.card}>
             <BackupSetup variant="settings" onClose={() => setSettingUp(false)} />
           </Card>
@@ -311,6 +317,9 @@ export function AccountTab() {
             <div className={styles.actions}>
               <Button appearance="primary" disabled={busy || gh.reauth_needed} onClick={() => setSettingUp(true)}>
                 Turn on backup
+              </Button>
+              <Button disabled={busy} onClick={() => setRestoring(true)}>
+                Restore a backup
               </Button>
             </div>
           </div>
@@ -358,6 +367,9 @@ export function AccountTab() {
               </Button>
               <Button disabled={busy} onClick={() => run(api.backupDisable)}>
                 Turn off backup
+              </Button>
+              <Button disabled={busy || backup.state === 'running'} onClick={() => setRestoring(true)}>
+                Restore a backup
               </Button>
             </div>
             <Caption1 className={s.sub}>

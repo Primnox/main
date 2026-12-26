@@ -107,6 +107,9 @@ def default_backup() -> dict:
         "last_key_id": None,
         # The installation covers every repository, not only primnox-data.
         "all_repos": False,
+        # When the backup was made that waits to be put in place (restore.py). Counts only while
+        # the file is there: backup.view() asks the vault.
+        "restore_from": None,
         "last_error": None,
     }
 

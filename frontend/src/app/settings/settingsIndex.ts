@@ -17,6 +17,7 @@ export const SETTINGS_INDEX: SettingEntry[] = [
   // Account
   { tab: 'Account', label: 'Primnox account', words: 'sign in sign out login email profile' },
   { tab: 'Account', label: 'Encrypted backup', words: 'backup restore sync' },
+  { tab: 'Account', label: 'Restore a backup', words: 'bring back recover new computer lost laptop broken' },
   { tab: 'Account', label: 'Your 12 recovery words', words: 'recovery phrase seed words lost' },
   { tab: 'Account', label: 'GitHub for backup', words: 'github repository backup' },
   { tab: 'Account', label: 'Beta', words: 'beta tester check in' },
@@ -85,7 +86,7 @@ export const SETTINGS_INDEX: SettingEntry[] = [
 
 /* What the web build leaves out of Settings, so a search there never lands on nothing. */
 const DESKTOP_ONLY = new Set([
-  'Encrypted backup', 'Your 12 recovery words', 'GitHub for backup', 'Beta', 'Service', 'Answering with', 'Code sandbox', 'Python libraries', 'Database', 'OmniRoute', 'Compare', 'Routing',
+  'Encrypted backup', 'Restore a backup', 'Your 12 recovery words', 'GitHub for backup', 'Beta', 'Service', 'Answering with', 'Code sandbox', 'Python libraries', 'Database', 'OmniRoute', 'Compare', 'Routing',
   'Privacy Mirror', 'Detection model', 'Encrypted database', 'What leaves this device', 'Check for updates automatically', 'Stronger model for hard questions',
   'Remote control', 'Calendar reminders',
 ]);

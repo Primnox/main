@@ -267,6 +267,23 @@ def attach_repo(installation_id: int, repo_id: int) -> bool:
         raise
 
 
+# ── reading a backup back ────────────────────────────────────────────────────
+def branches(repo: str, prefix: str) -> dict[str, str]:
+    """Every branch whose name starts with `prefix` → the commit it points at."""
+    refs = _api("GET", f"/repos/{repo}/git/matching-refs/heads/{prefix}?per_page={_PAGE}")
+    return {r["ref"].removeprefix("refs/heads/"): r["object"]["sha"] for r in refs} if isinstance(refs, list) else {}
+
+
+def tree_files(repo: str, commit_sha: str) -> dict[str, str]:
+    """The files of a commit: path → blob sha."""
+    body = _api("GET", f"/repos/{repo}/git/trees/{commit_sha}?recursive=1")
+    return {f["path"]: f["sha"] for f in body.get("tree", []) if f.get("type") == "blob"}
+
+
+def read_blob(repo: str, sha: str) -> bytes:
+    return base64.b64decode(_api("GET", f"/repos/{repo}/git/blobs/{sha}")["content"])
+
+
 # ── git data: one orphan commit per push ─────────────────────────────────────
 def create_blob(repo: str, data: bytes) -> str:
     body = _api("POST", f"/repos/{repo}/git/blobs", json={

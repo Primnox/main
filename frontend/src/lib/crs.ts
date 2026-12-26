@@ -643,6 +643,15 @@ export type AccountBackup = {
       only primnox-data — the screens promise one repository, so this says
       when that isn't true. */
   access_warning?: string | null;
+  /** When the backup was made that waits for the next start to take this data's place. */
+  restore_from?: string | null;
+};
+
+/** GET /account/backup/list: the backups in the person's GitHub, newest first, one a computer. */
+export type BackupsFound = {
+  backups: { id: string; this_computer: boolean; created_at: string | null; bytes: number | null; newer: boolean }[];
+  /** How many chats on this computer one would replace. */
+  chats_here: number;
 };
 
 export type DeviceCode = {
@@ -2021,6 +2030,10 @@ export const api = {
   backupDisable: () => post('/account/backup/disable'),
   backupRun: () => post('/account/backup/run'),
   backupConfirmOwner: () => post('/account/backup/confirm_owner'),
+  backups: (): Promise<BackupsFound> => fetch(`${API}/account/backup/list`).then(json),
+  /** Lays it ready; the next start puts it in place. The words go to the local backend only. */
+  backupRestore: (id: string, words: string) => post('/account/backup/restore', { id, words }),
+  backupRestoreCancel: () => post('/account/backup/restore/cancel'),
   /** The two beta switches. Turning escrow on uploads the keys and turning it
       off deletes them before this answers, so what comes back is what is
       actually true, not what was asked for. */

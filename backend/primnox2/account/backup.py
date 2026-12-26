@@ -114,6 +114,8 @@ def view(data: dict) -> dict:
             "On GitHub, Primnox is installed on all of your repositories, not only primnox-data. "
             "Change it to \"Only select repositories\" to limit what it can reach."
             if b.get("all_repos") and status != OFF else None),
+        # A backup is ready and takes the place of what is here at the next start.
+        "restore_from": b["restore_from"] if vault.restore_waiting(_db(None)) else None,
         # disable() clears the error, so one still present while "off" is the
         # reason backup switched itself off (encryption was turned off).
         "last_error": b["last_error"] if status in (ERROR, OFF, NEEDS_INSTALL) else None,

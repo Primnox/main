@@ -74,6 +74,8 @@ VERSION = 0x01
 _KEYRING_SERVICE = "primnox2-vault"
 _KEYRING_USER = "vault-key"
 _KEYRING_USER_PHRASE = "vault-phrase"
+# The key of a backup that waits to be put in place at the next start.
+_KEYRING_USER_RESTORE = "vault-key-restore"
 
 _SALT = b"primnox2-local"
 
@@ -236,18 +238,18 @@ def derive_key(mnemonic: str) -> bytes:
 
 # ── OS keychain helpers ─────────────────────────────────────────────────────
 
-def _keychain_store(key: bytes) -> None:
+def _keychain_store(key: bytes, user: str = _KEYRING_USER) -> None:
     try:
         import keyring
-        keyring.set_password(_KEYRING_SERVICE, _KEYRING_USER, key.hex())
+        keyring.set_password(_KEYRING_SERVICE, user, key.hex())
     except Exception as e:
         log.warning(f"Could not store vault key in keychain: {e}")
 
 
-def _keychain_load() -> Optional[bytes]:
+def _keychain_load(user: str = _KEYRING_USER) -> Optional[bytes]:
     try:
         import keyring
-        val = keyring.get_password(_KEYRING_SERVICE, _KEYRING_USER)
+        val = keyring.get_password(_KEYRING_SERVICE, user)
         return bytes.fromhex(val) if val else None
     except Exception:
         return None
@@ -707,10 +709,11 @@ def _verify(src: Path, src_key: Optional[bytes], dst: Path, dst_key: Optional[by
         b.close()
 
 
-def _convert(db_path: Path, src: Path, src_key: Optional[bytes], dst_key: Optional[bytes]) -> bool:
+def _convert(db_path: Path, src: Path, src_key: Optional[bytes], dst_key: Optional[bytes],
+             to: str = "ready") -> bool:
     """src → db_path.ready, verified. False (and nothing left behind) if the
     export or the check fails; the source is untouched either way."""
-    converting, ready = _sidecar(db_path, "converting"), _sidecar(db_path, "ready")
+    converting, ready = _sidecar(db_path, "converting"), _sidecar(db_path, to)
     _remove(converting, secure=dst_key is None)
     try:
         _export(src, src_key, converting, dst_key)
@@ -783,6 +786,75 @@ def _require_key(db_path: Path) -> bytes:
     return key
 
 
+# ── A backup brought back (account/restore.py) ──────────────────────────────
+#
+# The running app holds the database open, so a backup is only laid beside it:
+#   .restore       the backup, verified, already encrypted with ITS words' key
+# and that key in a keychain slot of its own. The next start puts both in
+# place. In that order, so a crash between any two steps leaves either the old
+# database with the old key, or the new one with its key still in the slot.
+
+def stage_restore(db_path: Path, plain: Path, key: bytes) -> bool:
+    """Lay the backup at `plain` (a plaintext database) ready for the next start. False, with nothing
+    left behind, when it doesn't pass the check or this computer's keychain can't keep the key."""
+    drop_restore(db_path)
+    if not _convert(db_path, plain, None, key, to="restore"):
+        return False
+    _keychain_store(key, _KEYRING_USER_RESTORE)
+    if _keychain_load(_KEYRING_USER_RESTORE) != key:
+        drop_restore(db_path)
+        return False
+    return True
+
+
+def restore_waiting(db_path: Path) -> bool:
+    return _sidecar(db_path, "restore").exists()
+
+
+def drop_restore(db_path: Path) -> None:
+    """Think better of it: the database stays as it is."""
+    _remove(_sidecar(db_path, "restore"), secure=False)          # ciphertext
+    _keychain_forget(_KEYRING_USER_RESTORE)
+
+
+def _opens(path: Path, key: bytes) -> bool:
+    try:
+        _cipher_connect(path, key).close()
+        return True
+    except Exception:
+        return False
+
+
+def _place_restore(db_path: Path) -> bool:
+    """Put a waiting backup in the database's place. Whether one was."""
+    waiting, old = _sidecar(db_path, "restore"), _sidecar(db_path, "old")
+    key = _keychain_load(_KEYRING_USER_RESTORE)
+    if waiting.exists():
+        if key is None or not _opens(waiting, key):
+            log.warning("the backup that was to be restored could not be opened; Primnox goes on with the data it had")
+            if old.exists() and not db_path.exists():
+                for suffix in ("", "-wal", "-shm"):          # stopped half way, last time
+                    if Path(f"{old}{suffix}").exists():
+                        os.replace(f"{old}{suffix}", f"{db_path}{suffix}")
+            drop_restore(db_path)
+            return False
+        _place_ready(db_path, waiting)
+    elif key is None:
+        return False
+    elif not _opens(db_path, key):
+        _keychain_forget(_KEYRING_USER_RESTORE)              # a key with no backup to it
+        return False
+    # Both speak of the database that is gone: one would be decrypted over this one, the other
+    # would take this one's encryption off.
+    vault_path(db_path).unlink(missing_ok=True)
+    decrypt_marker(db_path).unlink(missing_ok=True)
+    _keychain_store(key)
+    _keychain_clear_phrase()                                 # the old words, kept only for beta escrow
+    _keychain_forget(_KEYRING_USER_RESTORE)
+    log.info("a backup was put in the database's place")
+    return True
+
+
 def prepare(db_path: Path) -> Optional[bytes]:
     """Run once at startup, before storage.db.configure(): finish or redo any
     conversion, then return the key to open primnox.db with (None when it is
@@ -791,6 +863,7 @@ def prepare(db_path: Path) -> Optional[bytes]:
     db_path = Path(db_path)
     if _sidecar(db_path, "ready").exists():
         _finish(db_path)
+    _place_restore(db_path)                      # before .old goes: it may have to come back
     _remove(_sidecar(db_path, "converting"), secure=True)
     _remove(_sidecar(db_path, "legacy-plain"), secure=True)
     _remove(_sidecar(db_path, "old"), secure=True)
