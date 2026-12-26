@@ -47,11 +47,9 @@ function stateLine(c: SubscriptionCli): string {
     case 'needs_sign_in':
       return `Installed, but not signed in to ${c.vendor}.`;
     case 'ready':
-      return c.sign_in_unverified
-        ? 'Installed. Primnox will find out on the first message whether you are signed in.'
-        : `Signed in${c.plan ? `, ${c.plan} plan` : ''}.`;
+      return 'Signed in.';
     case 'in_use':
-      return `Connected and in use${c.plan ? `, ${c.plan} plan` : ''}.`;
+      return 'Connected and in use.';
     case 'problem':
       return c.problem?.message ?? 'Something went wrong.';
   }
@@ -156,8 +154,8 @@ export function CliConnectionsSection({ refreshKey }: { refreshKey: number }) {
 
   return (
     <Section
-      title="Your AI subscriptions"
-      lead="Use the Claude, ChatGPT or Google subscription you already pay for. Primnox asks each one's own app whether you are signed in. It never sees or keeps your login."
+      title="Your AI subscription"
+      lead="Use the ChatGPT subscription you already pay for, through Codex. Primnox asks Codex whether you are signed in. It never sees or keeps your login. Anthropic and Google don't let other apps use a Claude plan or Antigravity this way: add those models below, with an API key."
       actions={
         <Button
           appearance="subtle"

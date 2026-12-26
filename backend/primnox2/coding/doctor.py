@@ -26,9 +26,12 @@ def _row(state: str, title: str, detail: str = "", command: str | None = None) -
 
 def _model() -> list[dict]:
     from ..models import gateway
+    from ..settings import cli_connections
     provider, model = gateway.active_provider()
     if getattr(provider, "name", "") == "echo":
         return [_row("bad", "No model is chosen", "Choose one in Settings › Models. Until then replies only repeat what you type.", "model")]
+    if why := cli_connections.plan_refused(getattr(provider, "base_url", "")):
+        return [_row("bad", "This model can't be used any more", why, "model")]
     return [_row("ok", "Model", str(model or "chosen by the provider"))]
 
 

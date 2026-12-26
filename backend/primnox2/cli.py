@@ -58,7 +58,7 @@ REPO = Path(__file__).resolve().parents[2]
 FINAL = {"completed", "failed", "cancelled"}
 SPIN = "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏"
 # Ports the doctor probes, named after what normally listens there.
-SERVICES = {4119: "Claude Code bridge", 20128: "OmniRoute", 11434: "Ollama"}
+SERVICES = {4119: "The Codex bridge", 20128: "OmniRoute", 11434: "Ollama"}
 
 EXIT_OK, EXIT_FAIL, EXIT_USAGE, EXIT_DOWN, EXIT_CANCELLED = 0, 1, 2, 3, 130
 
@@ -1718,7 +1718,10 @@ def run_doctor(con: Console, backend: Backend) -> int:
         active = None
     port = urlparse(base).port if base else None
     host = urlparse(base).hostname if base else None
-    if port and host in ("127.0.0.1", "localhost"):
+    from .settings.cli_connections import plan_refused
+    if why := plan_refused(base):
+        bad(f"model {active or m.get('provider')}", why + "\nSwitch with: primnox models set <name>")
+    elif port and host in ("127.0.0.1", "localhost"):
         if _port_open(port):
             ok(f"model {active or m.get('provider')}", f"{m.get('model')} at {base}")
         else:
@@ -1726,7 +1729,7 @@ def run_doctor(con: Console, backend: Backend) -> int:
             fix = f"{svc} is not listening on {port}."
             if port == 4119:
                 fix += (f"\nStart it from PowerShell:\n  & \"{REPO / 'backend' / 'venv' / 'Scripts' / 'python.exe'}\" "
-                        f"\"{REPO / 'backend' / 'claude_code_bridge.py'}\"")
+                        f"\"{REPO / 'backend' / 'cli_bridge.py'}\"")
             elif port == 11434:
                 fix += "\nStart Ollama (ollama serve), or pick another model with: primnox models set <name>"
             bad(f"model {active or m.get('provider')}", fix + "\nor switch model: primnox models")

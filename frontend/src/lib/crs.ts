@@ -771,10 +771,8 @@ export type RemoteControl = {
 
 /** What paid models cost today, and the most they may (backend models/spend.py). `limit` 0: none. */
 export type Spend = { limit: number; spent: number; requests: number; unpriced: number; allowed: number; reached: boolean };
-/** What is left of one subscription limit (backend settings/cli_connections.py): `remaining` 0-1. */
-export type UsageLimit = { group: string; name: string; window: string; remaining: number; resets_at: string | null };
-/** GET /limits: today's spend for paid models, and each connected subscription's limits. */
-export type Limits = { spend: Spend | null; quotas: { profile: string; limits: UsageLimit[] }[] };
+/** GET /limits: today's spend for paid models. */
+export type Limits = { spend: Spend | null };
 
 export type CodeHookRow = { event: string; matcher: string; command: string; timeout?: number; source: string; type?: 'command' | 'http' | 'prompt'; if?: string; async?: boolean };
 export type CodeDirs = { folders: { folder: string; exists: boolean }[] };
@@ -2364,13 +2362,11 @@ export type RouteStep = {
  *  "running with nothing behind it", which a status code cannot. */
 export type SubscriptionCliState = 'not_installed' | 'needs_sign_in' | 'ready' | 'in_use' | 'problem';
 export type SubscriptionCli = {
-  id: 'claude' | 'codex' | 'agy';
+  id: 'codex';
   name: string;
   vendor: string;
   state: SubscriptionCliState;
   version: string | null;
-  plan?: string;
-  sign_in_unverified?: boolean;
   install_command: string;
   sign_in_command: string;
   profile: string;

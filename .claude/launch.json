@@ -10,10 +10,10 @@
       "port": 4109
     },
     {
-      "name": "claude-code-bridge",
+      "name": "cli-bridge",
       "runtimeExecutable": "backend/venv/Scripts/python.exe",
       "runtimeArgs": [
-        "backend/claude_code_bridge.py"
+        "backend/cli_bridge.py"
       ],
       "port": 4119
     },

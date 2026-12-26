@@ -1036,7 +1036,7 @@ def activate(name: str) -> dict:
     # whether the Privacy Mirror applies — so it travels with the rest.
     os.environ["PRIMNOX_PROVIDER_KIND"] = profile.get("kind", "")
     # How long one reply may take, when the catalogue says this provider is
-    # slower than the cloud default (the Claude Code bridge answers only when
+    # slower than the cloud default (the Codex bridge answers only when
     # the CLI has finished the whole reply). Read from the catalogue, not the
     # saved profile, so a profile saved before the field existed still gets it.
     entry = next((e for e in catalogue()
@@ -1076,6 +1076,21 @@ def apply_active() -> str | None:
         return name
     except KeyError:
         return None
+
+
+@_alone
+def drop_refused_plans() -> list[str]:
+    """Take saved profiles for a plan Primnox may not use any more out of the list, at launch. Returns their names.
+
+    The one in use stays until the person picks another: gone, their next message would be answered by the echo
+    provider, or by a model they never chose, and nothing would say why. The gateway sends it nothing, and says so.
+    """
+    from .cli_connections import plan_refused
+    active = active_name()
+    gone = [p["name"] for p in profiles() if p["name"] != active and plan_refused(p.get("base_url"))]
+    if gone:
+        _write(PROFILES_KEY, [p for p in profiles() if p["name"] not in gone])
+    return gone
 
 
 def describe() -> dict:

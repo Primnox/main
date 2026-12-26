@@ -18,7 +18,7 @@ Everything you say to Primnox and everything it remembers is in one database on 
 - **Use your apps** (Windows, experimental). Primnox works a window for you after you say yes to that window. Holding **Esc** takes control back.
 - **Run code.** Python, Node and shell, shut in by the operating system: a Windows AppContainer, or bubblewrap on Linux. Where there is neither, it doesn't run.
 - **Read what you connect.** GitHub, Google, Notion, Slack and the web. It can't send or change anything there.
-- **Any model.** Ollama and other local ones, any service that speaks OpenAI's or Anthropic's API, or a subscription you already pay for (Claude Code, Codex, Antigravity).
+- **Any model.** Ollama and other local ones, any service that speaks OpenAI's or Anthropic's API, or a ChatGPT subscription you already pay for, through Codex.
 - **Elsewhere.** In a [terminal](documentation/pages/cli.md), in a browser as [Primnox Web](documentation/pages/web.md), or from a browser on [your own PC](documentation/pages/remote-control.md).
 
 ## Privacy and security

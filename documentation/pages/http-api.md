@@ -319,7 +319,7 @@ Errors come back as `{"detail": "a sentence for a person"}`. Replies stream over
 
 | Route | What it does |
 |---|---|
-| `GET` `/limits` | Every limit on what can be sent: today's for paid models (models/spend.py) and what is left of each connected subscription (settings/cli_connections.py). |
+| `GET` `/limits` | Every limit on what can be sent: today's for paid models (models/spend.py). |
 
 ## margin-notes
 
@@ -359,7 +359,7 @@ Errors come back as `{"detail": "a sentence for a person"}`. Replies stream over
 | `GET` `/models` | List model profiles. |
 | `POST` `/models` | Save model profile. |
 | `GET` `/models/capabilities` | What each configured provider can actually do, side by side. |
-| `GET` `/models/clis` | Claude Code, Codex and Antigravity: installed, signed in, or neither. |
+| `GET` `/models/clis` | Codex, the subscription Primnox can use: installed, signed in, or neither. |
 | `POST` `/models/clis/{cli_id}/disconnect` | Disconnect subscription cli. |
 | `POST` `/models/clis/{cli_id}/install` | Install subscription cli. |
 | `POST` `/models/clis/{cli_id}/sign-in` | Sign in subscription cli. |

@@ -167,8 +167,8 @@ def test_final_scrub_removes_orphans():
 
 
 def _bridge():
-    path = Path(__file__).resolve().parent.parent / "claude_code_bridge.py"
-    spec = importlib.util.spec_from_file_location("claude_code_bridge_under_test", path)
+    path = Path(__file__).resolve().parent.parent / "cli_bridge.py"
+    spec = importlib.util.spec_from_file_location("cli_bridge_under_test", path)
     mod = importlib.util.module_from_spec(spec)
     try:
         spec.loader.exec_module(mod)

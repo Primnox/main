@@ -1,15 +1,20 @@
-"""Which subscription CLIs can Primnox connect, and what state is each in?
+"""The subscription CLI Primnox can connect, and what state it is in.
 
-Claude Code, Codex and Antigravity each keep their own login on this machine.
-Primnox never stores a vendor credential; it only asks each CLI whether it is
-signed in, and shows the answer as one state per CLI:
+Codex keeps its own login on this machine. Primnox never stores a vendor
+credential; it only asks the CLI whether it is signed in, and shows the answer
+as one state:
 
   not_installed  -> the card offers the install command
   needs_sign_in  -> the card offers to open the CLI's login
   ready          -> the card offers Use
   problem        -> the card says why, in words
 
-Detection only. Starting a bridge and sending a turn are separate steps.
+Claude Code and Antigravity were here too until 2026-12-26. Each was run with its
+own tools off, as a plain model behind Primnox's requests, and that is what their
+makers rule out: Anthropic does not let another app route requests through a
+Claude plan (code.claude.com/docs/en/legal-and-compliance), Google does not let
+Antigravity be "a raw model proxy" (antigravity.google/terms). Running either as
+itself, with Primnox round it, is another matter: docs/todo.md.
 """
 from __future__ import annotations
 
@@ -19,9 +24,9 @@ import os
 import shutil
 import subprocess
 import sys
-import threading
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -32,19 +37,7 @@ log = logging.getLogger("primnox2.cli_connections")
 # A status call that takes longer than this is a CLI that is hung, not slow.
 STATUS_TIMEOUT_S = 20.0
 
-# Parent-session routing makes a CLI answer as that session instead of as the
-# user's own login. Same prefixes the bridge strips.
-_STRIP_PREFIXES = ("CLAUDE", "ANTHROPIC")
-
 CLIS = [
-    {
-        "id": "claude",
-        "name": "Claude Code",
-        "vendor": "Claude",
-        "exe": "claude",
-        "install_command": "irm https://claude.ai/install.ps1 | iex",
-        "sign_in_command": "claude auth login",
-    },
     {
         "id": "codex",
         "name": "Codex",
@@ -53,58 +46,17 @@ CLIS = [
         "install_command": "npm i -g @openai/codex",
         "sign_in_command": "codex login",
     },
-    {
-        "id": "agy",
-        "name": "Antigravity",
-        "vendor": "Google",
-        "exe": "agy",
-        "install_command": "irm https://antigravity.google/cli/install.ps1 | iex",
-        "sign_in_command": "agy",
-    },
 ]
-
-
-def _home() -> Path:
-    return Path.home()
-
-
-def _local_appdata() -> Path:
-    return Path(os.environ.get("LOCALAPPDATA") or _home() / "AppData" / "Local")
-
-
-def clean_env() -> dict:
-    return {k: v for k, v in child_env().items() if not k.upper().startswith(_STRIP_PREFIXES)}
 
 
 def _run(argv: list[str], **kwargs):
     return subprocess.run(
-        argv, capture_output=True, text=True, timeout=STATUS_TIMEOUT_S, env=clean_env(), **kwargs
+        argv, capture_output=True, text=True, timeout=STATUS_TIMEOUT_S, env=child_env(), **kwargs
     )
 
 
-def _exe_names(name: str) -> list[str]:
-    return [f"{name}.exe", name] if os.name == "nt" else [name]
-
-
-def _default_folders(cli_id: str) -> list[Path]:
-    """Where an installer puts the CLI before a new terminal has it on PATH."""
-    if cli_id == "claude":
-        return [_home() / ".local" / "bin"]
-    if cli_id == "agy":
-        return [_local_appdata() / "agy" / "bin"]
-    return []
-
-
 def find(cli: dict) -> str | None:
-    on_path = shutil.which(cli["exe"])
-    if on_path:
-        return on_path
-    for folder in _default_folders(cli["id"]):
-        for name in _exe_names(cli["exe"]):
-            candidate = folder / name
-            if candidate.is_file():
-                return str(candidate)
-    return None
+    return shutil.which(cli["exe"])
 
 
 def _version(exe: str) -> str | None:
@@ -115,21 +67,9 @@ def _version(exe: str) -> str | None:
     return out.split()[0] if out else None
 
 
-def _signed_in(cli_id: str, exe: str) -> tuple[bool, dict]:
-    """(signed in?, extra facts). Raises on a CLI that cannot be asked."""
-    if cli_id == "claude":
-        done = _run([exe, "auth", "status", "--json"])
-        try:
-            data = json.loads(done.stdout)
-        except json.JSONDecodeError:
-            return False, {}
-        extra = {"plan": data["subscriptionType"]} if data.get("subscriptionType") else {}
-        return bool(data.get("loggedIn")), extra
-    if cli_id == "codex":
-        return _run([exe, "login", "status"]).returncode == 0, {}
-    # Antigravity documents no status command. Installed counts as worth trying;
-    # the first test message is what finds out whether it is signed in.
-    return True, {"sign_in_unverified": True}
+def _signed_in(exe: str) -> bool:
+    """Raises on a CLI that cannot be asked."""
+    return _run([exe, "login", "status"]).returncode == 0
 
 
 def detect(cli: dict) -> dict:
@@ -143,7 +83,7 @@ def detect(cli: dict) -> dict:
         return {**base, "state": "not_installed"}
     base["version"] = _version(exe)
     try:
-        signed_in, extra = _signed_in(cli["id"], exe)
+        signed_in = _signed_in(exe)
     except (TimeoutError, subprocess.TimeoutExpired):
         return {**base, "state": "problem",
                 "problem": {"kind": "timeout", "message": f"{cli['name']} didn't answer. Try again."}}
@@ -151,7 +91,7 @@ def detect(cli: dict) -> dict:
         log.warning("%s status failed: %s", cli["id"], exc)
         return {**base, "state": "problem",
                 "problem": {"kind": "unknown", "message": f"{cli['name']} couldn't be started."}}
-    return {**base, **extra, "state": "ready" if signed_in else "needs_sign_in"}
+    return {**base, "state": "ready" if signed_in else "needs_sign_in"}
 
 
 def _chosen_model(profile_name: str) -> str:
@@ -165,113 +105,8 @@ def _chosen_model(profile_name: str) -> str:
 
 
 def list_models(cli_id: str) -> list[str]:
-    """What the model dropdown offers. Antigravity lists its own; the others have
-    a fixed set. "default" is always there for the CLIs that have one."""
-    base = list(_DEFAULT_MODELS[cli_id])
-    if cli_id != "agy":
-        return base
-    exe = find(_cli("agy"))
-    if not exe:
-        return base
-    try:
-        done = _run([exe, "models"])
-    except (OSError, subprocess.SubprocessError, TimeoutError):
-        return base
-    if done.returncode != 0:
-        return base
-    slugs = [line.split("	")[0].strip() for line in done.stdout.splitlines() if "	" in line]
-    return base + [m for m in slugs if m and m not in base]
-
-
-# ── How much of a subscription is left ──────────────────────────────────────
-# Antigravity says (`agy usage --json`: a weekly and a five-hour limit per group
-# of models, as the fraction left and when it refills). Nothing in Primnox asked,
-# so the limits were shown nowhere and a reply that hit one was the first sign.
-# Asking takes as long as agy's start-up (7 s measured), so the answer is kept
-# for a while and asked off the request path.
-QUOTA_TTL_S = 120.0
-_quota_cache: dict[str, tuple[float, list[dict] | None]] = {}
-
-_WINDOW_NAMES = {"weekly": "Weekly", "5h": "Five-hour", "daily": "Daily"}
-
-
-def parse_agy_usage(out: str) -> list[dict]:
-    """[{group, name, window, remaining, resets_at}] from `agy usage --json`."""
-    try:
-        data = json.loads(out)
-    except (json.JSONDecodeError, TypeError):
-        return []
-    groups = (((data or {}).get("command") or {}).get("data") or {}).get("groups") or []
-    found = []
-    for g in groups if isinstance(groups, list) else []:
-        for b in (g.get("buckets") or []) if isinstance(g, dict) else []:
-            if not isinstance(b, dict) or not isinstance(b.get("remaining_fraction"), (int, float)):
-                continue
-            window = str(b.get("window") or "")
-            found.append({
-                "group": str(g.get("name") or ""),
-                "name": _WINDOW_NAMES.get(window, str(b.get("name") or window or "Limit")),
-                "window": window,
-                "remaining": max(0.0, min(1.0, float(b["remaining_fraction"]))),
-                "resets_at": b.get("reset_time"),
-            })
-    return found
-
-
-_quota_refreshing: set[str] = set()
-
-
-def quota(cli_id: str, *, fresh: bool = False) -> list[dict] | None:
-    """What is left of this CLI's subscription, or None when it cannot say
-    (only Antigravity has a command for it). An answer older than QUOTA_TTL_S is
-    still given at once while a newer one is asked for in the background."""
-    if cli_id != "agy":
-        return None
-    cached = _quota_cache.get(cli_id)
-    if cached and not fresh:
-        if time.monotonic() - cached[0] >= QUOTA_TTL_S and cli_id not in _quota_refreshing:
-            _quota_refreshing.add(cli_id)
-
-            def again() -> None:
-                try:
-                    _ask_quota(cli_id)
-                finally:
-                    _quota_refreshing.discard(cli_id)
-            threading.Thread(target=again, name="agy-quota", daemon=True).start()
-        return cached[1]
-    return _ask_quota(cli_id)
-
-
-def _ask_quota(cli_id: str) -> list[dict] | None:
-    now = time.monotonic()
-    exe = find(_cli("agy"))
-    result: list[dict] | None = None
-    if exe:
-        try:
-            done = _run([exe, "usage", "--json"])
-            result = parse_agy_usage(done.stdout) if done.returncode == 0 else None
-        except (OSError, subprocess.SubprocessError, TimeoutError):
-            result = None
-    _quota_cache[cli_id] = (now, result)
-    return result
-
-
-def connected_quotas() -> list[dict]:
-    """[{profile, limits}] for each subscription CLI with a saved profile that
-    can say what is left."""
-    from . import models as store
-    try:
-        saved = {str(p.get("name") or "") for p in store.profiles()}
-    except Exception as exc:  # settings unreadable: no quotas rather than an error
-        log.warning("could not read the model profiles: %s", exc)
-        return []
-    out = []
-    for cli_id, name in _PROFILE_NAMES.items():
-        if name in saved:
-            limits = quota(cli_id)
-            if limits:
-                out.append({"profile": name, "limits": limits})
-    return out
+    """What the model dropdown offers."""
+    return list(_DEFAULT_MODELS[cli_id])
 
 
 def _active_profile() -> str | None:
@@ -332,42 +167,19 @@ def classify_failure(name: str, text: str) -> tuple[str, str]:
 _NAMES = {c["id"]: c["name"] for c in CLIS}
 
 
-def build_argv(cli_id: str, exe: str, model: str, *, system_file: str | None = None) -> list[str]:
+def build_argv(cli_id: str, exe: str, model: str) -> list[str]:
     """The command for one headless turn. The prompt always goes on stdin: a
     Windows command line stops at 32K and Primnox's prompts run well past it."""
-    if cli_id == "claude":
-        argv = [exe, "-p", "--model", model, "--output-format", "json", "--tools", ""]
-        if system_file:
-            argv += ["--system-prompt-file", system_file]
-        return argv
     if cli_id == "codex":
         argv = [exe, "exec", "-", "--json", "--sandbox", "read-only", "--skip-git-repo-check", "--ephemeral"]
         return argv + (["-m", model] if model and model != DEFAULT_MODEL else [])
-    if cli_id == "agy":
-        argv = [exe, "-p", "", "--output-format", "stream-json", "--input-format", "stream-json",
-                "--mode", "plan", "--sandbox"]
-        return argv + (["--model", model] if model and model != DEFAULT_MODEL else [])
     raise ValueError(f"Primnox doesn't know a command-line tool called \"{cli_id}\".")
 
 
-# It runs in plan mode so it cannot touch the machine, and left alone that also
-# makes it answer a request with a plan and "shall I proceed?".
-_AGY_NO_TOOLS = ("You are a plain chat model. Do not use any tools, commands or files of your own. "
-                 "Reply in text, using the tool_call format below when the instructions offer tools. "
-                 "Do not write a plan for approval or ask for permission to proceed: when asked to make "
-                 "something, make it in this reply.\n\n")
-
-
-def stdin_for(cli_id: str, system: str, prompt: str) -> str:
-    """What goes on stdin. Claude has a system-prompt flag; the others get the
-    instructions at the top of the prompt."""
-    if cli_id == "claude":
-        return prompt
-    text = f"{system}\n\n{prompt}" if system else prompt
-    if cli_id == "agy":
-        text = _AGY_NO_TOOLS + text
-        return json.dumps({"event": "user", "message": {"content": text}}) + "\n"
-    return text
+def stdin_for(system: str, prompt: str) -> str:
+    """What goes on stdin: Codex has no system-prompt flag, so the instructions
+    stand at the top of the prompt."""
+    return f"{system}\n\n{prompt}" if system else prompt
 
 
 def _lines(out: str) -> list[dict]:
@@ -387,38 +199,20 @@ def _lines(out: str) -> list[dict]:
 def parse_output(cli_id: str, out: str) -> str:
     """The reply text from what the CLI printed. Raises CliError on a failure."""
     name = _NAMES.get(cli_id, cli_id)
-    if cli_id == "claude":
-        try:
-            data = json.loads(out)
-        except json.JSONDecodeError:
-            raise CliError(*classify_failure(name, out))
-        if data.get("is_error"):
-            raise CliError(*classify_failure(name, str(data.get("result") or data.get("terminal_reason") or "")))
-        return data.get("result", "")
     events = _lines(out)
     if not events:
         raise CliError(*classify_failure(name, out))
-    if cli_id == "codex":
-        for e in events:
-            if e.get("type") in ("turn.failed", "error"):
-                err = e.get("error")
-                text = err.get("message") if isinstance(err, dict) else (err or e.get("message"))
-                raise CliError(*classify_failure(name, str(text or "")))
-        replies = [e["item"]["text"] for e in events
-                   if e.get("type") == "item.completed" and isinstance(e.get("item"), dict)
-                   and e["item"].get("type") == "agent_message" and e["item"].get("text")]
-        if not replies:
-            raise CliError("unknown", f"{name} finished without a reply.")
-        return replies[-1]
     for e in events:
-        if e.get("event") == "result":
-            res = e.get("result") if isinstance(e.get("result"), dict) else e
-            if res.get("status", "SUCCESS") == "SUCCESS" and str(res.get("response") or "").strip():
-                return str(res["response"])
-            if res.get("status", "SUCCESS") == "SUCCESS":
-                raise CliError("unknown", f"{name} finished without a reply.")
-            raise CliError(*classify_failure(name, str(res.get("error") or res.get("status") or "")))
-    raise CliError("unknown", f"{name} finished without a reply.")
+        if e.get("type") in ("turn.failed", "error"):
+            err = e.get("error")
+            text = err.get("message") if isinstance(err, dict) else (err or e.get("message"))
+            raise CliError(*classify_failure(name, str(text or "")))
+    replies = [e["item"]["text"] for e in events
+               if e.get("type") == "item.completed" and isinstance(e.get("item"), dict)
+               and e["item"].get("type") == "agent_message" and e["item"].get("text")]
+    if not replies:
+        raise CliError("unknown", f"{name} finished without a reply.")
+    return replies[-1]
 
 
 # ── Use: the bridge, the profile, the test message ───────────────────────────
@@ -426,14 +220,13 @@ BRIDGE_PORT = int(os.environ.get("CLAUDE_BRIDGE_PORT", "4119"))
 BRIDGE_START_WAIT_S = 15.0
 # A CLI starts a process per reply, so the first answer is slow on purpose.
 TEST_MESSAGE_TIMEOUT_S = 180.0
-_BRIDGE_SCRIPT = Path(__file__).resolve().parents[2] / "claude_code_bridge.py"
+_BRIDGE_SCRIPT = Path(__file__).resolve().parents[2] / "cli_bridge.py"
 
-# Claude keeps the profile name it already had, so a saved choice still resolves.
-_PROFILE_NAMES = {"claude": "Claude Code (local)", "codex": "Codex", "agy": "Antigravity"}
+_PROFILE_NAMES = {"codex": "Codex"}
 # "default" = no model flag, the CLI uses the one the account is set to. It is a
 # name, not an empty string, because the gateway reads an empty model as "no provider".
 DEFAULT_MODEL = "default"
-_DEFAULT_MODELS = {"claude": ["sonnet", "opus", "haiku"], "codex": [DEFAULT_MODEL], "agy": [DEFAULT_MODEL]}
+_DEFAULT_MODELS = {"codex": [DEFAULT_MODEL]}
 
 
 def _bridge_base() -> str:
@@ -443,10 +236,9 @@ def _bridge_base() -> str:
 def profile_for(cli_id: str) -> dict:
     if cli_id not in _PROFILE_NAMES:
         raise ValueError(f"Primnox doesn't know a command-line tool called \"{cli_id}\".")
-    path = "/v1" if cli_id == "claude" else f"/{cli_id}/v1"
     models = _DEFAULT_MODELS[cli_id]
     return {
-        "name": _PROFILE_NAMES[cli_id], "base_url": _bridge_base() + path, "api_type": "openai",
+        "name": _PROFILE_NAMES[cli_id], "base_url": _bridge_base() + f"/{cli_id}/v1", "api_type": "openai",
         # Gateway, not local: the text leaves this machine, so the Privacy Mirror applies.
         "kind": "gateway", "model": models[0] if models else "", "models": models,
     }
@@ -464,9 +256,11 @@ def _bridge_code() -> str | None:
     """Which copy of the bridge's code is answering (its file's mtime), or None."""
     try:
         with urllib.request.urlopen(_bridge_base() + "/health", timeout=1.5) as r:
-            return str(json.loads(r.read()).get("code") or "")
+            said = json.loads(r.read())
     except (OSError, urllib.error.URLError, ValueError):
         return None
+    # Asked at every launch, so another program on this port must not be taken for the bridge and told to quit.
+    return str(said["code"]) if isinstance(said, dict) and said.get("code") and "clis" in said else None
 
 
 def _retire_stale_bridge() -> None:
@@ -557,8 +351,6 @@ def use(cli_id: str) -> dict:
     profile["models"] = list_models(cli_id)
     store.save(profile)
     store.activate(profile["name"])
-    if cli_id == "agy":
-        warm_agy()
     return profile
 
 
@@ -566,28 +358,35 @@ def is_cli_profile(name: str | None) -> bool:
     return name in _PROFILE_NAMES.values()
 
 
-def warm_agy(model: str = "") -> None:
-    """Ask the bridge to start Antigravity before the first reply. agy spends
-    6-7 s starting before it reads a prompt (claude_code_bridge._WarmAgy);
-    without this the first reply after a launch always paid it."""
-    body = json.dumps({"model": model or profile_for("agy")["model"]}).encode()
-    req = urllib.request.Request(_bridge_base() + "/agy/warm", data=body,
-                                 headers={"Content-Type": "application/json"})
-    try:
-        urllib.request.urlopen(req, timeout=3).close()
-    except (OSError, urllib.error.URLError) as exc:  # only a speed-up: the reply starts cold instead
-        log.info("could not ask the bridge to start Antigravity early: %s", exc)
-
-
 def start_bridge_for_active(active_name: str | None) -> None:
     """At launch: if a CLI is the active model, its bridge has to be up before
-    the first message, or the first chat after every restart fails. Its quota is
-    read now too, so the usage panel has it when first opened."""
-    if active_name == _PROFILE_NAMES["agy"]:
-        threading.Thread(target=quota, args=("agy",), name="agy-quota", daemon=True).start()
+    the first message, or the first chat after every restart fails."""
     if is_cli_profile(active_name):
-        if ensure_bridge() and active_name == _PROFILE_NAMES["agy"]:
-            warm_agy(_chosen_model(active_name))
+        ensure_bridge()
+    else:
+        # A bridge outlives Primnox, so one from before 2026-12-26 would go on
+        # offering Claude and Antigravity to whatever asked it.
+        _retire_stale_bridge()
+
+
+# ── Plans Primnox may not send requests through ──────────────────────────────
+_CLAUDE_PLAN = ("Primnox no longer sends messages through a Claude plan, because Anthropic doesn't let other apps do that. "
+                "Pick another model, or add Claude with an API key in Settings › Models.")
+_ANTIGRAVITY = ("Primnox no longer sends messages through Antigravity, because Google doesn't let other apps use it as "
+                "their model. Pick another model, or add Gemini with an API key in Settings › Models.")
+# The first part of each one's old address on the bridge. "v1" is Claude's, from before there were three.
+_REFUSED = {"v1": _CLAUDE_PLAN, "claude": _CLAUDE_PLAN, "agy": _ANTIGRAVITY}
+
+
+def plan_refused(base_url: str | None) -> str | None:
+    """Why a saved address can't be used, or None when it can. By address, not
+    by name: a profile can be renamed, and an imported one brings its address."""
+    try:
+        at = urllib.parse.urlsplit(str(base_url or ""))
+        ours = at.port == BRIDGE_PORT and at.hostname in ("127.0.0.1", "localhost", "::1")
+    except ValueError:
+        return None
+    return _REFUSED.get(at.path.strip("/").split("/")[0].lower()) if ours else None
 
 
 def disconnect(cli_id: str) -> bool:
@@ -617,43 +416,3 @@ def open_sign_in(cli_id: str) -> None:
 
 def open_install(cli_id: str) -> None:
     _open_terminal(_cli(cli_id)["install_command"])
-
-
-# ── Streaming ────────────────────────────────────────────────────────────────
-def agy_text_delta(line: str) -> str | None:
-    """The new text in one line of Antigravity's stream, or None."""
-    line = line.strip()
-    if not line.startswith("{"):
-        return None
-    try:
-        e = json.loads(line)
-    except json.JSONDecodeError:
-        return None
-    step = e.get("step_update") if isinstance(e, dict) else None
-    if isinstance(step, dict) and step.get("step_type") == "agent_response" and step.get("text_delta"):
-        return str(step["text_delta"])
-    return None
-
-
-class MarkupHold:
-    """Lets plain text through as it arrives and holds back everything from the
-    first '<' on. Primnox's tool calls arrive as text markup, so they can only
-    be parsed once the reply is whole; plain replies never contain one."""
-
-    def __init__(self) -> None:
-        self.held = ""
-
-    def feed(self, delta: str) -> str:
-        if self.held:
-            self.held += delta
-            return ""
-        cut = delta.find("<")
-        if cut == -1:
-            return delta
-        self.held = delta[cut:]
-        return delta[:cut]
-
-    def finish(self) -> str:
-        """What was held, for a reply that turned out to hold no tool call."""
-        rest, self.held = self.held, ""
-        return rest

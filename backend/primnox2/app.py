@@ -281,6 +281,8 @@ async def _startup() -> None:
                      name="primnox2-cli-bridge", daemon=True).start()
     if active_profile:
         print(f"[boot] model profile: {active_profile}")
+    if dropped := model_profiles.drop_refused_plans():
+        print(f"[boot] model profiles no longer allowed: {', '.join(dropped)}")
 
     swept = db.sweep_on_boot()
     swept["executions_failed"] = sandbox.sweep_on_boot()
@@ -777,14 +779,13 @@ async def usage_summary(since: int | None = Query(None, ge=0, le=db.MAX_INT), se
 
 @app.get("/limits")
 async def usage_limits() -> dict:
-    """Every limit on what can be sent: today's for paid models (models/spend.py)
-    and what is left of each connected subscription (settings/cli_connections.py)."""
+    """Every limit on what can be sent: today's for paid models (models/spend.py)."""
     def read() -> dict:
         try:
             today = spend.summary()
         except Exception:                                     # noqa: BLE001 - no database yet
             today = None
-        return {"spend": today, "quotas": cli_connections.connected_quotas()}
+        return {"spend": today}
     return await run_in_threadpool(read)
 
 
@@ -2006,7 +2007,7 @@ def model_capabilities() -> dict:
 
 @app.get("/models/clis")
 async def list_subscription_clis() -> dict:
-    """Claude Code, Codex and Antigravity: installed, signed in, or neither.
+    """Codex, the subscription Primnox can use: installed, signed in, or neither.
 
     Its own route, and run on a thread: each check starts a CLI process, and a
     hung CLI must not hold the event loop.

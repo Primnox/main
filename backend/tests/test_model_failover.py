@@ -397,6 +397,18 @@ def test_a_missing_key_on_the_active_provider_is_named_precisely(monkeypatch):
     assert keyless.calls == 0
 
 
+@pytest.mark.parametrize("wrong", [http_error(400, "bad request"), http_error(401, "no")])
+def test_a_missing_key_is_still_what_is_said_when_the_fallback_fails_too(monkeypatch, wrong):
+    """The fallback's own failure replaced it, and the person read about a model they never chose (2026-12-26)."""
+    keyless = FakeProvider(base_url="https://api.example.com/v1")
+    keyless.is_local, keyless.requires_key = False, True
+    down = FakeProvider(raises=wrong)
+    monkeypatch.setattr(routing, "chain", chain_of(candidate("active", keyless), candidate("backup", down)))
+
+    with pytest.raises(RuntimeError, match="^No API key is configured"):
+        list(gateway.stream_completion([{"role": "user", "content": "hi"}]))
+
+
 def test_the_route_log_records_latency_for_the_provider_that_answered(monkeypatch):
     monkeypatch.setattr(routing, "chain", chain_of(candidate("only", FakeProvider())))
     route: list = []

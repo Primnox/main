@@ -110,7 +110,9 @@ Asked for a CSV or Excel file, it makes a Sheet that saves as either.
 A model that can see is sent attached pictures (with the Privacy Mirror off;
 with it on, only the text read from them). Code sessions don't use the Privacy
 Mirror: a hosted model gets files, output and pictures there as they are, so for
-private data in a project suggest a local model. Through OpenRouter, Primnox reads
+private data in a project suggest a local model. A ChatGPT plan can be used through
+Codex (Settings › Models). A Claude plan or Antigravity can't: their makers don't let
+another app use them that way, so Claude or Gemini needs an API key. Through OpenRouter, Primnox reads
 OpenRouter's model list for each model's window, pictures and tools.
 
 Code in a chat runs with the computer's own Python (python.org, 3.10 or newer).

@@ -158,8 +158,11 @@ def _active_endpoint() -> "tuple[str, dict, str] | None":
     """(chat/completions URL, headers, model) of the active chat profile, or
     None when it is not an OpenAI-compatible provider."""
     from ..models import gateway
+    from ..settings.cli_connections import plan_refused
     provider, _ = gateway.active_provider()
     base = getattr(provider, "base_url", "")
+    if plan_refused(base):       # this asks the address itself, past the gateway's own check
+        return None
     model = getattr(provider, "model", "")
     if not base or not model or getattr(provider, "api_type", "openai") == "anthropic":
         return None

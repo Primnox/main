@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **Primnox no longer sends messages through a Claude plan or Antigravity.** It ran Claude Code and Antigravity with their own
+  tools off, as plain models behind its own requests, and that is what their makers rule out: Anthropic doesn't let another app
+  route requests through a Claude plan, Google doesn't let Antigravity be "a raw model proxy". Both are gone from Settings ›
+  Models. If you had chosen one, your next message says why and what to do: pick another model, or add Claude or Gemini with an
+  API key. Nothing is sent through either in the meantime, not by a fallback or by memory. Codex works as before. The usage
+  panel's weekly and five-hour limits were Antigravity's, and went with it.
+- **The reason you read is the one about the model you chose.** When it had no key and the model tried next failed as well, the
+  message was about the second one ("Couldn't reach the model provider").
 - **Primnox takes a third of the memory.** Doing nothing it held 832 MB, and holds 248 now; after searching what it remembers,
   430 where it was 1,029. The two small models that search memory and the Privacy Mirror's own ran in PyTorch, which is 470 MB
   by itself. All three are read without it now and say the same (`models/small_bert.py`, `models/small_deberta.py`): of 568

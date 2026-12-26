@@ -2001,6 +2001,8 @@ def failover_notice(route: list) -> str | None:
         return f"{r.get('provider')} ({r.get('model')}, {where})"
 
     first = failed[0]
+    if first.get("reason") == "plan_not_allowed":
+        return f"{first.get('error')} This reply came from {name(answered)}."
     why = first.get("reason") or first.get("status")
     return (f"Model fallback: {first.get('provider')} ({first.get('model')}) unavailable "
             f"({why}); answered by {name(answered)}")
@@ -2082,6 +2084,7 @@ def stream_completion(messages: list[dict], usage: dict | None = None,
     # `thinking` from `settings_service` too, but only to decide whether it's
     # worth bothering — it never sends anything different because of it.
     from ..settings import service as settings_service
+    from ..settings.cli_connections import plan_refused
     thinking = settings_service.get("model.thinking_enabled", "off") == "on"
 
     if (own := _this_reply.get()) is not None:
@@ -2135,6 +2138,15 @@ def stream_completion(messages: list[dict], usage: dict | None = None,
                     f"No API key is configured for "
                     f"{getattr(cand.provider, 'base_url', 'this provider')}. "
                     "Add one in Settings — the model name is not the problem.")
+            continue
+
+        # A profile from before 2026-12-26 that sends requests through a Claude plan or Antigravity, which their
+        # makers don't allow (settings/cli_connections.py). Said, as a missing key is: the person chose it.
+        if why := plan_refused(getattr(cand.provider, "base_url", "")):
+            log.error("%s (%s) is a plan Primnox may not send requests through", cand.label, cand.model)
+            note(provider=cand.label, model=cand.model, status="skipped", reason="plan_not_allowed", error=why)
+            if first_exception is None:
+                first_exception = PlanNotAllowed(why)
             continue
 
         # Raised, not skipped: the next provider would cost money as well, and a
@@ -2239,7 +2251,10 @@ def stream_completion(messages: list[dict], usage: dict | None = None,
                  reason=failure.type, retryable=failure.retryable,
                  error=failure.message[:300], ms=round(elapsed))
             if first_failure is None:
-                first_failure, first_exception = failure, exc
+                first_failure = failure
+                # Kept when the chosen model was passed over for a reason of its own (no key, a plan not allowed):
+                # a fallback that then failed replaced it, and the person read about a model they never chose.
+                first_exception = first_exception or exc
 
             # A per-minute limit that clears in seconds is waited out once, on the
             # same route, before giving up on it: measured on Groq's free tier
@@ -2263,6 +2278,8 @@ def stream_completion(messages: list[dict], usage: dict | None = None,
             if not failures.should_failover(failure, policy):
                 log.error("%s failed with %s and the chain stops here: %s",
                           cand.label, failure.summary, failure.message[:300])
+                if _passed_over(first_exception):
+                    raise first_exception from exc
                 raise
             log.warning("%s failed with %s after %dms; trying the next provider",
                         cand.label, failure.summary, round(elapsed))
@@ -2336,9 +2353,9 @@ def stream_completion(messages: list[dict], usage: dict | None = None,
         raise RuntimeError(
             "No provider is configured. Add one in Settings — Primnox has "
             "nothing to send this turn to.")
-    if len(attempts) <= 1:
+    if len(attempts) <= 1 or first_failure is None or _passed_over(first_exception):
         raise first_exception
-    label = first_failure.provider if first_failure else "the active provider"
+    label = first_failure.provider
     raise RuntimeError(
         f"All {len(attempts)} providers failed this turn. "
         f"{label}: {first_exception}"
@@ -2372,6 +2389,15 @@ def _wait_out(seconds: float, on_wait: "Callable[[int], bool] | None") -> bool:
             return False
         time.sleep(min(0.5, max(0.0, deadline - time.time())))
     return True
+
+
+def _passed_over(first: BaseException | None) -> bool:
+    """Whether the first model was never asked (no key, a plan not allowed). It has said why in words of its own."""
+    return first is not None and getattr(first, "primnox_failure", None) is None
+
+
+class PlanNotAllowed(RuntimeError):
+    """The chosen model is a plan whose maker doesn't let another app use it. The message is for the person."""
 
 
 class ProviderBenched(RuntimeError):

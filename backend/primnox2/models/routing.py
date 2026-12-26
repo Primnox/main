@@ -293,7 +293,8 @@ def fallback_candidates(allow_cloud: bool, *, exclude: str | None = None) -> lis
     """
     try:
         from ..settings import models as profile_store
-        rows = profile_store.chain(exclude=exclude)
+        from ..settings.cli_connections import plan_refused
+        rows = [r for r in profile_store.chain(exclude=exclude) if not plan_refused(r.get("base_url"))]
     except Exception as exc:                                  # noqa: BLE001
         log.debug("no profile store (%s); the chain is the active provider alone", exc)
         return []

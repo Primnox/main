@@ -60,18 +60,6 @@
       "fallback_models": []
     },
     {
-      "name": "Claude Code (local)",
-      "id": "claude-code",
-      "base_url": "http://127.0.0.1:4119/v1",
-      "api_type": "openai",
-      "kind": "gateway",
-      "needs_key": false,
-      "website": "https://claude.com/claude-code",
-      "hint": "The Claude account logged into the Claude Code CLI on this machine, through backend/claude_code_bridge.py. Start the bridge first. Each reply starts a fresh CLI process, so it is slower than a resident model.",
-      "fallback_models": ["sonnet", "opus", "haiku"],
-      "reply_timeout_s": 600
-    },
-    {
       "name": "Codex",
       "id": "codex",
       "base_url": "http://127.0.0.1:4119/codex/v1",
@@ -80,18 +68,6 @@
       "needs_key": false,
       "website": "https://developers.openai.com/codex",
       "hint": "The ChatGPT account signed in to the Codex CLI on this machine. Connect it from Settings, Models.",
-      "fallback_models": [],
-      "reply_timeout_s": 600
-    },
-    {
-      "name": "Antigravity",
-      "id": "antigravity",
-      "base_url": "http://127.0.0.1:4119/agy/v1",
-      "api_type": "openai",
-      "kind": "gateway",
-      "needs_key": false,
-      "website": "https://antigravity.google",
-      "hint": "The Google account signed in to the Antigravity CLI on this machine. Connect it from Settings, Models.",
       "fallback_models": [],
       "reply_timeout_s": 600
     },

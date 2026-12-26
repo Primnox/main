@@ -12,6 +12,14 @@
    Hugging Face second, each file held against a fixed hash. The Mirror's model stays in the installer: nothing may go out
    unprotected while it is fetched. `primnox.tech` isn't on Cloudflare, so the address is a `workers.dev` one.
 
+## To plan first
+
+- **Claude Code and Antigravity as themselves.** Neither may be a plain model behind Primnox's requests, so that went on
+  2026-12-26. Their makers do allow the unmodified program with its own tools and the person's own sign-in: Google names
+  "wrapping it with a third-party UI" (antigravity.google/terms), Anthropic "running Claude Code in your products", under its
+  Commercial Terms (code.claude.com/docs/en/legal-and-compliance). So: a Code session one of them works in, Primnox round it, and
+  Primnox's memory offered to it over MCP. Antigravity first; ask Anthropic before Claude Code. Not started.
+
 ## Then
 
 4. **The rest of the November branch** `claude/cool-ramanujan-jbjy7z`: a board, "save to Desktop, Documents or Downloads" and
