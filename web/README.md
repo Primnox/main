@@ -49,4 +49,6 @@ cd qa/web     && npx playwright test      # the built app in real browsers, agai
    `client/.env.example`. Under **Headers**, add path `/assets/*`, name `Cache-Control`, value
    `public, max-age=31536000, immutable`: those files never change under the same name, and without it a browser asks for
    each of them again on every visit.
-4. The address people sign in at goes into the server's `CLIENT_ORIGIN` and into Supabase's redirect addresses.
+4. **A copy every night**: `deploy/backup.md`. The chats are in this one database and nowhere else, so do this before anybody relies
+   on it.
+5. The address people sign in at goes into the server's `CLIENT_ORIGIN` and into Supabase's redirect addresses.

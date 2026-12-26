@@ -1,0 +1,46 @@
+# A sealed copy of Primnox Web's database every night, kept for 14 days in Cloudflare R2. How to switch it on, and how
+# to put a copy back: web/deploy/backup.md. Until the variable WEB_BACKUP is "on" it does nothing.
+#
+# This repository is public, and so is what a workflow keeps as an artifact: the copy goes to R2 and nowhere else, and
+# it is sealed before that. Nothing here can open one.
+name: Web backup
+
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: web-backup
+
+jobs:
+  copy:
+    if: vars.WEB_BACKUP == 'on'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - name: Postgres 17's tools, age and rclone
+        run: |
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y -q postgresql-client-17 age rclone
+      - name: Copy and seal
+        env:
+          BACKUP_DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
+          BACKUP_AGE_RECIPIENT: ${{ vars.BACKUP_AGE_RECIPIENT }}
+        run: PATH=/usr/lib/postgresql/17/bin:$PATH web/deploy/backup.sh sealed
+      - name: Put it in R2, then let go of those older than 14 days
+        env:
+          RCLONE_CONFIG_R2_TYPE: s3
+          RCLONE_CONFIG_R2_PROVIDER: Cloudflare
+          RCLONE_CONFIG_R2_ENDPOINT: https://${{ vars.BACKUP_R2_ACCOUNT_ID }}.r2.cloudflarestorage.com
+          RCLONE_CONFIG_R2_ACCESS_KEY_ID: ${{ secrets.BACKUP_R2_ACCESS_KEY_ID }}
+          RCLONE_CONFIG_R2_SECRET_ACCESS_KEY: ${{ secrets.BACKUP_R2_SECRET_ACCESS_KEY }}
+          RCLONE_S3_NO_CHECK_BUCKET: 'true'
+          TO: r2:${{ vars.BACKUP_R2_BUCKET }}/web
+        run: |
+          rclone copy sealed "$TO"
+          rclone check sealed "$TO" --one-way
+          rclone delete "$TO" --min-age 14d
