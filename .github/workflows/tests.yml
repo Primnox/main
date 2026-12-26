@@ -1,0 +1,92 @@
+# Runs the tests at every push, and nothing else: no installer, no release, no key.
+#
+# The engine's on Windows, where Primnox is mainly used and where every one of them is meant to pass; on Linux a
+# handful fail by design (CLAUDE.md). In four parts, side by side: one after the other they take about ten minutes.
+# The two files left out there need Linux, or a race too long for a shared machine (documentation/pages/testing.md).
+name: Tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push to the same branch is the one to look at.
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  interface:
+    name: ${{ matrix.folder }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        folder: [frontend, packages/ui, web/client, web/server]
+    defaults:
+      run:
+        working-directory: ${{ matrix.folder }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: ${{ matrix.folder }}/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      # packages/ui is read from source, so its types are checked with the frontend's.
+      - if: matrix.folder != 'packages/ui'
+        run: npx tsc --noEmit
+      - run: npx vitest run
+
+  engine:
+    name: engine, part ${{ matrix.part }} of 4
+    runs-on: windows-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
+    defaults:
+      run:
+        shell: bash
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - run: python -m pip install -r requirements.txt pytest
+      - name: pytest
+        run: |
+          ls tests/test_*.py | grep -v -e test_code_race.py -e test_sandbox_bubblewrap.py \
+            | awk 'NR % 4 == ${{ matrix.part }} - 1' > part.txt
+          python -m pytest -q $(cat part.txt)
+
+  web-backup:
+    name: a copy of the web's database comes back
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 2s --health-timeout 5s --health-retries 20
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+    steps:
+      - uses: actions/checkout@v5
+      - name: Postgres 17's tools, and age
+        run: |
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y -q postgresql-client-17 age
+      - run: PATH=/usr/lib/postgresql/17/bin:$PATH web/deploy/backup.test.sh

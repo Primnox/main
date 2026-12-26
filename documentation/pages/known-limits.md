@@ -21,7 +21,7 @@ If something must not leave your computer, use a [local model](local-models.html
 
 ## Encryption
 
-If you encrypt the database and your computer's keychain loses the key, the app has no screen for getting back in with your 12 words yet. Keep a copy of what matters.
+If you encrypt the database and your computer's keychain loses the key, the app has no screen for getting back in with your 12 words yet. Keep a copy of what matters. An [encrypted backup](privacy.html#bring-a-backup-back) can be brought back with the words.
 
 ## Using your apps
 

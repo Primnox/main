@@ -144,6 +144,20 @@
   its second tab marks only that one, and drawers are cards too.
 - **Light mode shows which chat is open,** and no longer draws a lilac box round what you asked. With Library open, only
   Library is lit in the sidebar. On a phone, Home's tiles say their whole line.
+- **Bring your backup back.** The encrypted backup could be made but not used: opening one took Python and a script from the
+  source. Now choose **Restore a backup**, on the first screen of a new computer or in Settings › Account: it finds the
+  backups in your GitHub, asks for the 12 words, says what it replaces, and puts it in place at the next start. Until then
+  you can call it off, and a start that is cut off half way is finished by the next one (`account/restore.py`,
+  `storage/vault.py`).
+- **Primnox Web's chats can have a copy every night.** They were in one database and nowhere else. A copy is made at night,
+  sealed so that only the owner's key opens it, kept for 14 days, and can be put back; every push makes one and puts it back
+  to see that it still works. It is off until its keys are set: `web/deploy/backup.md`.
+- **What you search for isn't written in the engine's log.** Each pause in typing left a line with the words in `backend.log`,
+  a plain file on the disk. So did a reply that couldn't be shown, with its first and last words, from an incognito chat
+  too. Now the log has the address without the words, and of such a reply only its markup.
+- **Admin says how long the slow replies take.** Beside the average, what 95 in 100 stayed within: an average hides the ones
+  people wait for.
+- **The tests run by themselves**, at every push: the engine's on Windows, the rest on Linux (`.github/workflows/tests.yml`).
 - **Primnox Web's server outlives its database's restarts.** Nobody listened for a lost connection, and Node ends a process
   over that: when the database restarted, or its pooler let a connection go, the whole server went, and every remote control
   session with it. It says so in its log now and opens another (`web/server/src/db.ts`).

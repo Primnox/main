@@ -12,6 +12,7 @@ Open Settings with <kbd>Ctrl</kbd> <kbd>,</kbd> or from your name at the foot of
 |---|---|
 | **Primnox account** | Who is signed in, and signing out. |
 | **Encrypted backup** | Keeps an encrypted copy of your chats, memory and settings in your own GitHub. See [Privacy](privacy.html#back-up). |
+| **Restore a backup** | Brings your chats, memory and settings back from GitHub with the 12 words, on a new computer or this one. See [Privacy](privacy.html#bring-a-backup-back). |
 | **Your 12 recovery words** | Shows the words that open your encrypted database. Keep them on paper. |
 | **GitHub for backup** | Which GitHub account the backup is written to. It isn't how you sign in. |
 | **Beta** | The two things the beta may send, each with its own switch. |

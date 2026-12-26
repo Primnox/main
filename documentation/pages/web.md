@@ -33,6 +33,8 @@ With your own passphrase, write the words down. Forget both and nobody can open 
 
 Each account has room for about 50 MB of chats, which is a great many: a long conversation is a few hundred KB. If yours fills up, Primnox says so, keeps new messages in that browser, and saves them once you delete chats you don't need. Attached files have a limit of their own. A file you sent stays with its chat; once that chat is deleted you can delete the file in the Library.
 
+Primnox may keep a nightly copy of its database, in case that is ever lost. The copy is sealed, and is gone after 14 days: so a chat you delete can be in one for that long.
+
 ## Use it like an app
 
 In the browser's menu choose **Install** or **Add to Home Screen**. It then opens in a window of its own, on a phone as well.

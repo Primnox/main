@@ -55,6 +55,8 @@ In a Code session, `/hooks` shows what is in force. A project's own allow rules,
 - Incognito chats are never saved, and end when Primnox closes.
 - Archived chats are out of the sidebar, not gone. The **…** menu beside **Chats** shows them.
 
+- On a new computer, or after a disk was replaced, [bring your backup back](privacy.html#bring-a-backup-back).
+
 ## Report a problem
 
 Say what you did, what happened and what you expected, and add the end of `backend.log`. Read it before you send it: it can name your files.

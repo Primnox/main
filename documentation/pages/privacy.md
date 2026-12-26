@@ -56,6 +56,21 @@ It stays encrypted on the disk while the app is open as well. The key is held in
 
 Primnox can keep an encrypted copy of your chats, memory and settings in a private repository in your own GitHub account. It needs the encrypted database, so only scrambled data is ever uploaded. Files you attached and files Primnox made **aren't in it yet**.
 
+### Bring a backup back
+
+On a new computer: install Primnox, sign in, and choose **Restore a backup** on the first screen. On one you already use it is in **Settings › Account › Encrypted backup**.
+
+1. Connect the GitHub account the backup is in, if it isn't connected.
+2. Pick a backup. There is one for each computer that made any, with its day.
+3. Type its 12 words: those you wrote down on the computer that made it.
+4. Restart Primnox. The backup is put in place as it starts.
+
+:::warning
+It takes the place of **everything** Primnox has on that computer, and that can't be undone. Primnox says how many chats that is before you agree. Until you restart you can still choose **Keep what is here**.
+:::
+
+Everything is as it was that day: what you deleted or asked Primnox to forget since then is back, so ask again. The computer is encrypted with the backup's 12 words from then on. The keys of your models are kept in each computer's own keychain and not in a backup, so add those again. A backup made by a newer Primnox waits until you have updated.
+
 ## Take it with you, or delete it
 
 **Export your chats** saves all of them as one Markdown file. To remove everything, close Primnox and delete [the data folder](files.html).

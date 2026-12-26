@@ -25,6 +25,10 @@ On Linux a handful fail on purpose: they need PowerShell, Windows folders or bub
 
 The tests that hold the small models against PyTorch are skipped without it. To run them too: `pip install -r requirements-models.txt` in `backend/`.
 
+## At every push
+
+GitHub runs them by itself (`.github/workflows/tests.yml`): the engine's on Windows, the interface's and Primnox Web's on Linux, and a copy of the web's database made and put back. Look under **Actions** in the repository. Desktop control, whole pages in real browsers and anything that costs money are still run by hand.
+
 ## What a good test is here
 
 It checks what a person would notice, and it fails without the change. Many carry the date and the measurement of the fault they came from; keep that when you change one.
