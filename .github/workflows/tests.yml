@@ -1,7 +1,8 @@
 # Runs the tests at every push, and nothing else: no installer, no release, no key.
 #
 # The engine's on Windows, where Primnox is mainly used and where every one of them is meant to pass; on Linux a
-# handful fail by design (CLAUDE.md). In four parts, side by side: one after the other they take about ten minutes.
+# handful fail by design (CLAUDE.md). In parts, side by side: one after the other they take twenty minutes. The one
+# that reads the whole engine again in nearly every test has a part of its own, or the others wait for it.
 # The two files left out there need Linux, or a race too long for a shared machine (documentation/pages/testing.md).
 name: Tests
 
@@ -48,13 +49,13 @@ jobs:
       - run: npx vitest run
 
   engine:
-    name: engine, part ${{ matrix.part }} of 4
+    name: engine, ${{ matrix.part }}
     runs-on: windows-latest
     timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2, 3, 4]
+        part: [1, 2, 3, 4, knowledge graph]
     defaults:
       run:
         shell: bash
@@ -69,9 +70,15 @@ jobs:
       - run: python -m pip install -r requirements.txt pytest
       - name: pytest
         run: |
-          ls tests/test_*.py | grep -v -e test_code_race.py -e test_sandbox_bubblewrap.py \
-            | awk 'NR % 4 == ${{ matrix.part }} - 1' > part.txt
+          if [ "$PART" = 'knowledge graph' ]; then
+            ls tests/test_knowledge_graph.py > part.txt
+          else
+            ls tests/test_*.py | grep -v -e test_code_race.py -e test_sandbox_bubblewrap.py -e test_knowledge_graph.py \
+              | awk -v part="$PART" 'NR % 4 == part - 1' > part.txt
+          fi
           python -m pytest -q $(cat part.txt)
+        env:
+          PART: ${{ matrix.part }}
 
   web-backup:
     name: a copy of the web's database comes back
