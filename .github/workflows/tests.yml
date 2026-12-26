@@ -38,6 +38,10 @@ jobs:
           cache: npm
           cache-dependency-path: ${{ matrix.folder }}/package-lock.json
       - run: npm ci --no-audit --no-fund
+      # Its engine in the page is made of web/client's parts, read from source.
+      - if: matrix.folder == 'frontend'
+        run: npm ci --no-audit --no-fund
+        working-directory: web/client
       # packages/ui is read from source, so its types are checked with the frontend's.
       - if: matrix.folder != 'packages/ui'
         run: npx tsc --noEmit

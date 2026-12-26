@@ -1,0 +1,45 @@
+# The engine as people install it: packed on Windows, started, and used (scripts/packaged_check.py). What works from the
+# source can be missing from a build, and the tests, which run from the source, can't see it: no installed Primnox could
+# connect a subscription until 2026-12-26. No installer is made and nothing is published or kept.
+#
+# Only when something it is made of changes: it takes about ten minutes.
+name: Packaged engine
+
+on:
+  push:
+    paths:
+      - backend/primnox_backend.spec
+      - backend/pyinstaller_entry.py
+      - backend/claude_code_bridge.py
+      - backend/requirements.txt
+      - backend/primnox2/settings/cli_connections.py
+      - scripts/packaged_check.py
+      - .github/workflows/packaged.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: packaged-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - run: python -m pip install -r backend/requirements.txt pyinstaller
+      # Without the Privacy Mirror's model, which is not in git: the build says so and goes on.
+      - run: python -m PyInstaller primnox_backend.spec --clean -y
+        working-directory: backend
+      - run: python scripts/packaged_check.py backend/dist/primnox_backend/primnox_backend.exe
