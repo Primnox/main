@@ -55,6 +55,18 @@ def test_a_check_is_offered_only_where_there_is_one(tmp_path):
     contextvars.copy_context().run(_offered_or_not, tmp_path)
 
 
+@pytest.mark.parametrize("ranked", [["remember"], ["code_check"], ["code_edit"], ["artifact_update", "github_issue"]])
+def test_a_shortlist_with_nothing_on_it_opens_nothing_hidden(tmp_path, monkeypatch, ranked):
+    """The encoder's five best were all left out of a Code session, and it was offered everything, hidden ones too."""
+    def offered():
+        code_tools.ACTIVE.set(tmp_path)
+        return runtime._system_prompt(conversation_id=conv, request="fix the bug", user_text="fix the bug", code_folder=tmp_path)
+    monkeypatch.setattr(runtime, "_shortlist", lambda request: ranked)
+    conv = sessions.create(str(tmp_path), mode="plan")["id"]
+    prompt = contextvars.copy_context().run(offered)
+    assert not [n for n in ("code_check", "code_edit", "code_write") if f'<tool name="{n}">' in prompt]
+
+
 def _offered_or_not(tmp_path):
     conv = sessions.create(str(tmp_path), mode="auto")["id"]
     code_tools.ACTIVE.set(tmp_path)

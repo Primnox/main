@@ -8,9 +8,7 @@ from __future__ import annotations
 import json
 import os
 import re
-import subprocess
 import sys
-import threading
 import time
 from pathlib import Path
 
@@ -212,6 +210,7 @@ def test_in_edits_the_project_is_open_and_the_rest_of_the_computer_is_not(agy):
     assert "outside the project folder" in of(c, "permission.request")[1]["detail"]
 
 
+@pytest.mark.skipif(os.name == "nt", reason="making links needs a permission on Windows")
 def test_a_link_out_of_the_project_is_outside(agy):
     (agy.home / "secret.txt").write_text("two")
     os.symlink(agy.home / "secret.txt", agy.project / "link.txt")

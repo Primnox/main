@@ -9,6 +9,7 @@ the meaning arm may retire once it has the words and the guards.
 from __future__ import annotations
 
 import re
+import threading
 
 import pytest
 
@@ -294,9 +295,13 @@ CONCEPTS = {
 class _Encoder:
     def __init__(self):
         self.seen: list[str] = []
+        self.here: list[str] = []            # of those, what the test's own thread had to wait for
+        self._thread = threading.get_ident()
 
     def __call__(self, texts):
         self.seen.extend(texts)
+        if threading.get_ident() == self._thread:
+            self.here.extend(texts)
         return [[1.0 if set(re.findall(r"[a-z]+", t.lower())) & g else 0.0 for g in CONCEPTS.values()] + [0.05]
                 for t in texts]
 
@@ -343,9 +348,9 @@ def test_a_store_never_embedded_is_filled_behind_the_callers_back(encoder, clean
         memory.remember(f"Note {i}: I drive a car on road {i}.")
     monkeypatch.setenv("PRIMNOX2_MEMORY_EMBEDDINGS", "1")
     rows = [{"id": r["id"], "text": r["text"]} for r in memory.live()]
-    encoder.seen.clear()
+    encoder.here.clear()
     assert embeddings.vectors(rows) is None          # too many to encode inline
-    assert encoder.seen == []                        # and none were, on this thread
+    assert encoder.here == []                        # and none were, on this thread: another may have begun already
     embeddings.fill()
     assert embeddings.vectors(rows) is not None      # now every one is cached
     assert len(embeddings.vectors(rows)) == len(rows)

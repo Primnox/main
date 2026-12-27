@@ -771,6 +771,7 @@ export function FolderMenu({
   onError,
   children,
   onCheck,
+  withCheck = true,
 }: {
   sessionId: string;
   folder: string;
@@ -779,6 +780,8 @@ export function FolderMenu({
   children: React.ReactElement;
   /** Told when the project's check after changes is set or turned off. */
   onCheck?: (command: string | null) => void;
+  /** Whether this session has one: another agent's doesn't. */
+  withCheck?: boolean;
 }) {
   const [checkOpen, setCheckOpen] = useState(false);
   const open = async (target: 'explorer' | 'vscode') => {
@@ -811,9 +814,11 @@ export function FolderMenu({
             >
               Copy path
             </MenuItem>
-            <MenuItem icon={<PnxShield16 />} onClick={() => setCheckOpen(true)}>
-              Check after changes…
-            </MenuItem>
+            {withCheck && (
+              <MenuItem icon={<PnxShield16 />} onClick={() => setCheckOpen(true)}>
+                Check after changes…
+              </MenuItem>
+            )}
           </MenuList>
         </MenuPopover>
       </Menu>

@@ -6,7 +6,7 @@
   works as itself, with its own tools, models and sign-in, which is how Google lets another app use it. Primnox shows its steps
   on the cards you know, puts its questions to you, and holds it to the session's mode: in Asks first every edit is shown before
   it is made, Plan changes nothing, and Auto stops at the risky commands. Undo, notes while it works, your project's rules and
-  instructions, and copies of a session work as ever. It can look up what Primnox remembers about how you work, and nothing else
+  instructions, and copies of a session work as ever, and a new session started from one is Antigravity's too. It can look up what Primnox remembers about how you work, and nothing else
   of Primnox's. Left alone, Antigravity 1.6.4 changes files without asking even in the mode its own pages say asks, so Primnox
   starts it with rules that make it ask, and stops it if it ever doesn't. A downloaded project can carry hooks and servers that it
   would run by itself the moment it starts: Primnox shows you those first. Sign in under Settings › Models.

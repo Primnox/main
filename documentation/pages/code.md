@@ -68,7 +68,7 @@ It asks before it edits and before it runs a command, until you say otherwise. <
 If you have a Google plan with **Antigravity**, it can work in a session in Primnox's place, as itself: with its own tools, its own Gemini models and your own sign-in. Primnox shows its steps, asks you before it changes anything, and lends it what it remembers about how you work.
 
 1. In **Settings › Models**, install Antigravity or sign in to it. Google's own page opens in your browser; Primnox never sees your login.
-2. On Code's start screen, press **Primnox** under the box and choose **Antigravity**. The choice holds for that session.
+2. On Code's start screen, press **Primnox** under the box and choose **Antigravity**. The choice holds for that session, and for a new one you start from it.
 
 In the session you choose its model and how hard it thinks, where Primnox's would be. [Modes](code-permissions.html), your project's rules, diffs, **Undo** and notes while it works are the same as ever. Five things to know:
 

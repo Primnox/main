@@ -167,6 +167,38 @@ def workers_running():
 
 
 @pytest.fixture(autouse=True)
+def nothing_answers_after_its_test():
+    """A reply one test leaves running ends with it, and so does what it did to a provider's record.
+
+    A test that looks at the first step of a turn is done before the turn is, and with nobody to answer, a turn goes on
+    asking for three seconds. The next test had its scripted answers taken by it, or its fake network called by it: another
+    test failed in each full run, each fine by itself (2026-12-27). So did those that came after enough failures to pause
+    "active" for two minutes.
+
+    Nor is a chat read for memory in a later test: starting the app queues the unread ones (lately.catch_up) on a thread
+    that is sometimes quicker than _chats_are_not_read_afterwards below, and ninety seconds on they took another's answers.
+    """
+    yield
+    from primnox2.chat import ephemeral
+    from primnox2.memory import lately
+    from primnox2.models import health
+    from primnox2.tools.permissions import broker
+
+    left = [r["turn_id"] for r in db.connect().execute(
+        "SELECT DISTINCT turn_id FROM jobs WHERE kind = 'chat.reply' AND status IN ('queued', 'running') AND turn_id IS NOT NULL")]
+    left += [i for i, t in list(ephemeral._turns.items()) if t["status"] not in turns.TERMINAL]
+    for turn_id in left:
+        turns.cancel(turn_id)
+        broker.cancel_for_turn(turn_id)
+    with lately._lock:
+        lately._due.clear()
+    deadline = time.time() + 10
+    while ((left and scheduler_module.replies_in_progress()) or lately._reading) and time.time() < deadline:
+        time.sleep(0.02)
+    health.reset()
+
+
+@pytest.fixture(autouse=True)
 def default_tunables():
     """A tunable one test stores is gone before the next.
 
@@ -183,14 +215,15 @@ def default_tunables():
 
 @pytest.fixture(autouse=True)
 def empty_calendar():
-    """What one test puts on the calendar or the to-do list is gone before the next.
+    """What one test puts on the calendar or the to-do list, or teaches about answers, is gone before the next.
 
     Every chat is told both (context/service.py), so a "Weather" event another test left was in the prompt of one that
-    checks what a model is sent, and it failed only beside that other one (2026-12-24).
+    checks what a model is sent, and it failed only beside that other one (2026-12-24). So are the lines on how they like
+    to be answered: test_moment.py's "keep it short" took test_memory.py's 500-token prompt over its limit (2026-12-27).
     """
     yield
     conn = db.connect()
-    for table in ("todos", "calendar_events", "calendar_links"):
+    for table in ("todos", "calendar_events", "calendar_links", "memory_likes"):
         if conn.execute(f"SELECT 1 FROM {table} LIMIT 1").fetchone():
             with db.tx() as c:
                 c.execute(f"DELETE FROM {table}")

@@ -553,6 +553,7 @@ def _system_prompt(*, incognito: bool = False,
     left_out = set() if focus == "desktop" else _left_out(conversation_id, user_text, incognito)
     left_out_names = frozenset(n for f in left_out for n in FAMILIES[f][1])
     rare: "dict[str, frozenset[str]]" = {}
+    hidden: "frozenset[str]" = frozenset()
     if code_folder:
         from ..coding.sessions import mode_for
         from ..coding.tools import HIDDEN_IN_CODE, PLAN_HIDDEN, rare_now
@@ -561,8 +562,8 @@ def _system_prompt(*, incognito: bool = False,
         if not checks.get(code_folder):
             # There is none to run: offered anyway, it was called, and answered with an error.
             hidden = hidden | {"code_check"}
-        only = [s.name for s in all_specs()
-                if s.name not in hidden and (only is None or s.name in only)]
+        # Left out below, not taken off the shortlist here: a shortlist with nothing left on it means "show everything",
+        # and everything had these in it, in Plan mode the tools that edit too (2026-12-27).
         if user_text is not None and conversation_id:
             said = "\n".join([*(a for a, _b in _exchanges(conversation_id)), user_text])
             rare = rare_now(said)
@@ -627,7 +628,7 @@ def _system_prompt(*, incognito: bool = False,
         "downloadable file. Do not tell them a filesystem path; just name the file.\n\n") +
         "Available tools:\n" + describe_for_prompt(
             exclude_persistent=incognito, focus=focus,
-            only=only, exclude=(_memory_tools_if_off(conversation_id) or frozenset()) | left_out_names)
+            only=only, exclude=(_memory_tools_if_off(conversation_id) or frozenset()) | left_out_names | hidden)
         + (named_only(left_out, exclude_persistent=incognito, others=rare) if only is None or code_folder else "")
     )
 

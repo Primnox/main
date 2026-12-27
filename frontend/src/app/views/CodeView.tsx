@@ -1089,7 +1089,8 @@ export function CodeView({
             vscode={list.editors.vscode}
             onNewSession={(folder, text) =>
               void list
-                .create(folder, { mode: active.mode })
+                // By who worked here too: "Summarise into a fresh session" had gone on with another model.
+                .create(folder, { mode: active.mode, engine: active.engine })
                 .then(async (row) => {
                   if (text) await api.send(row.id, text);
                   open(row.id);
@@ -1411,7 +1412,7 @@ function Session({
       .catch(() => undefined);
   }, [session.id, session.folder]);
   const checkOffer: CheckOffer | undefined =
-    check && !check.command && check.suggestions[0] && !offerDeclined && lastChanged >= 0
+    engine === 'primnox' && check && !check.command && check.suggestions[0] && !offerDeclined && lastChanged >= 0
       ? {
           command: check.suggestions[0],
           onYes: () =>
@@ -1960,9 +1961,11 @@ function Session({
                   <MenuItemCheckbox name="view" value="steps">
                     Show every step
                   </MenuItemCheckbox>
-                  <MenuItem icon={<PnxMemory16 />} onClick={() => openMenu('Effort')}>
-                    How hard it thinks…
-                  </MenuItem>
+                  {engine === 'primnox' && (
+                    <MenuItem icon={<PnxMemory16 />} onClick={() => openMenu('Effort')}>
+                      How hard it thinks…
+                    </MenuItem>
+                  )}
                   <MenuItem icon={<PnxShield16 />} onClick={() => setRulesOpen(true)}>
                     Commands that run without asking…
                   </MenuItem>
@@ -2342,6 +2345,8 @@ function Session({
                 folder={session.folder}
                 vscode={vscode}
                 onError={setActionError}
+                // Primnox runs the check when it has done the work itself (kernel/scheduler.py).
+                withCheck={engine === 'primnox'}
                 onCheck={(c) => {
                   setCheck((v) => (v ? { ...v, command: c } : v));
                   setInfo(c ? `Primnox will run ${c} after it changes files, and fix what it reports.` : 'The check after changes is off.');
