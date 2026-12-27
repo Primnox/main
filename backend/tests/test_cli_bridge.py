@@ -29,7 +29,7 @@ def bridge(monkeypatch, tmp_path):
     script.write_text(FAKE_CODEX, encoding="utf-8")
     monkeypatch.setattr(mod.clis, "find", lambda cli: "fake-codex")
     monkeypatch.setattr(mod.clis, "build_argv", lambda *a, **k: [sys.executable, str(script)])
-    with TestClient(mod.app) as client:
+    with TestClient(mod.app, headers={"Authorization": f"Bearer {mod.clis.bridge_key()}"}) as client:
         yield client
 
 
@@ -54,6 +54,18 @@ def test_a_claude_plan_and_antigravity_are_refused_with_the_reason(bridge, path,
     """Here as well as in Primnox: a program that kept the old address is told why."""
     for got in (ask(bridge, f"{path}/chat/completions"), bridge.get(f"{path}/models")):
         assert got.status_code == 410 and who in got.json()["detail"]
+
+
+@pytest.mark.parametrize("headers", [
+    {"Authorization": ""}, {"Authorization": "Bearer wrong"},
+    {"Authorization": "", "Origin": "https://evil.example", "Content-Type": "text/plain"},
+])
+def test_a_web_page_or_another_program_can_not_use_the_plan_or_stop_the_bridge(bridge, monkeypatch, headers):
+    """Until 2026-12-27 it asked for nothing: any page a browser had open could spend the person's plan."""
+    monkeypatch.setattr("os._exit", lambda code: pytest.fail("the bridge was stopped"))
+    for path in ("/codex/v1/chat/completions", "/quit"):
+        got = bridge.post(path, content='{"messages": [{"role": "user", "content": "hi"}]}', headers=headers)
+        assert got.status_code == 401 and "Open Primnox" in got.json()["detail"]
 
 
 def test_a_name_nobody_knows_is_a_404(bridge):

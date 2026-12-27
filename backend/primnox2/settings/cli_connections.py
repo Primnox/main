@@ -21,6 +21,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import secrets
 import shutil
 import subprocess
 import sys
@@ -229,6 +230,53 @@ DEFAULT_MODEL = "default"
 _DEFAULT_MODELS = {"codex": [DEFAULT_MODEL]}
 
 
+KEY_FILE = "bridge-key"
+
+
+def bridge_key() -> str:
+    """What a request to the bridge must carry. Made once and kept in a file only this person can read.
+
+    The bridge listens on loopback, where every program and every web page a browser has open can reach it. Until
+    2026-12-27 it asked for nothing: a page could spend the person's plan, or tell the bridge to stop. A file, and not
+    a key for each launch, because the bridge outlives Primnox and the next Primnox has to be able to talk to it.
+    """
+    path = Path(os.getenv("PRIMNOX2_HOME") or Path.home() / "Documents" / "Primnox2") / KEY_FILE
+    for _ in range(3):
+        try:
+            if key := path.read_text(encoding="ascii").strip():
+                return key
+            path.unlink()                           # cut off while it was written
+        except (OSError, ValueError):
+            pass
+        try:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            # O_EXCL: Primnox and the bridge may both be the first to ask, and must end with the same one.
+            fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+            with os.fdopen(fd, "w", encoding="ascii") as fh:
+                fh.write(secrets.token_urlsafe(32))
+        except FileExistsError:
+            time.sleep(0.05)
+        except OSError as exc:
+            log.warning("the bridge's key could not be kept (%s)", type(exc).__name__)
+            break
+    # Never "": a bridge that compared with nothing would let everyone in. This one only lets nobody in.
+    return secrets.token_urlsafe(32)
+
+
+def key_for(base_url: str | None) -> str:
+    """The bridge's key when that is where a request goes, else "": it is sent nowhere else."""
+    try:
+        at = urllib.parse.urlsplit(str(base_url or ""))
+        ours = at.scheme == "http" and at.port == BRIDGE_PORT and at.hostname in ("127.0.0.1", "localhost", "::1")
+    except ValueError:
+        return ""
+    return bridge_key() if ours and at.path.strip("/").split("/")[0] in _PROFILE_NAMES else ""
+
+
+def _bridge_headers() -> dict[str, str]:
+    return {"Content-Type": "application/json", "Authorization": f"Bearer {bridge_key()}"}
+
+
 def _bridge_base() -> str:
     return f"http://127.0.0.1:{BRIDGE_PORT}"
 
@@ -274,7 +322,7 @@ def _retire_stale_bridge() -> None:
         return
     if running is None or running == current:
         return
-    req = urllib.request.Request(_bridge_base() + "/quit", data=b"{}", headers={"Content-Type": "application/json"})
+    req = urllib.request.Request(_bridge_base() + "/quit", data=b"{}", headers=_bridge_headers())
     try:
         urllib.request.urlopen(req, timeout=3).close()
     except (OSError, urllib.error.URLError) as exc:
@@ -313,7 +361,7 @@ def ask_ok(cli_id: str, model: str) -> str:
     body = json.dumps({"model": model or profile["model"] or None,
                        "messages": [{"role": "user", "content": "Reply with OK"}]}).encode()
     req = urllib.request.Request(profile["base_url"] + "/chat/completions", data=body,
-                                 headers={"Content-Type": "application/json"})
+                                 headers=_bridge_headers())
     name = _NAMES[cli_id]
     try:
         with urllib.request.urlopen(req, timeout=TEST_MESSAGE_TIMEOUT_S) as r:

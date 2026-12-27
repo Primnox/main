@@ -17,6 +17,7 @@ Then: the "Codex" profile at http://127.0.0.1:4119/codex/v1
 """
 
 import asyncio
+import hmac
 import json
 import logging
 import os
@@ -225,6 +226,15 @@ async def _run(cli_id: str, model: str, system: str, prompt: str) -> str:
 
 
 app = FastAPI()
+
+
+@app.middleware("http")
+async def _only_primnox(request: Request, call_next):
+    """Everything that does something needs Primnox's key (cli_connections.bridge_key). Reading what is running doesn't."""
+    given = request.headers.get("authorization", "").removeprefix("Bearer ")
+    if request.method not in ("GET", "HEAD") and not hmac.compare_digest(given.encode(), clis.bridge_key().encode()):
+        return JSONResponse({"detail": "Only Primnox itself can ask for that. Open Primnox and do it there."}, 401)
+    return await call_next(request)
 
 
 def _sse(cid: str, now: int, model: str, delta: dict, fin: str | None = None) -> str:

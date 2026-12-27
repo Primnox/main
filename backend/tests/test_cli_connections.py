@@ -280,6 +280,33 @@ def test_another_program_on_the_bridges_port_is_not_told_to_quit(monkeypatch):
     assert cc._bridge_code() == "7"
 
 
+# ── The bridge's key ─────────────────────────────────────────────────────────
+def test_the_bridges_key_is_made_once_and_only_the_person_can_read_it(monkeypatch, tmp_path):
+    monkeypatch.setenv("PRIMNOX2_HOME", str(tmp_path / "new"))
+    key = cc.bridge_key()
+    assert len(key) > 30 and cc.bridge_key() == key, "the bridge outlives Primnox, so the next launch needs the same one"
+    path = tmp_path / "new" / cc.KEY_FILE
+    if os.name != "nt":
+        assert path.stat().st_mode & 0o077 == 0
+    path.write_text("")
+    assert cc.bridge_key(), "a file cut off while it was written is made again, never taken for no key"
+
+
+def test_with_nowhere_to_keep_a_key_nobody_gets_in(monkeypatch, tmp_path):
+    (tmp_path / "a file").write_text("")
+    monkeypatch.setenv("PRIMNOX2_HOME", str(tmp_path / "a file"))
+    assert cc.bridge_key() and cc.bridge_key() != cc.bridge_key()
+
+
+def test_the_key_goes_to_the_bridge_and_nowhere_else():
+    from primnox2.models.gateway import OpenAICompatProvider
+    bridge = f"http://127.0.0.1:{cc.BRIDGE_PORT}/codex/v1"
+    assert OpenAICompatProvider(bridge, "", "default", kind="gateway").api_key == cc.bridge_key()
+    for other in ("http://127.0.0.1:11434/v1", f"http://example.com:{cc.BRIDGE_PORT}/codex/v1", "https://api.openai.com/v1",
+                  f"http://127.0.0.1:{cc.BRIDGE_PORT}/other/v1", "", "http://["):
+        assert OpenAICompatProvider(other, "", "m").api_key == ""
+
+
 # ── The two plans Primnox may not send requests through ──────────────────────
 BRIDGE = f"http://127.0.0.1:{cc.BRIDGE_PORT}"
 

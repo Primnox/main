@@ -1095,8 +1095,9 @@ class OpenAICompatProvider:
     def __init__(self, base_url: str, api_key: str, model: str,
                  on_device: bool | None = None, needs_key: bool | None = None,
                  kind: str = "") -> None:
+        from ..settings.cli_connections import key_for
         self.base_url = base_url.rstrip("/")
-        self.api_key = api_key
+        self.api_key = api_key or key_for(base_url)      # Primnox's own bridge has a key nobody types in
         self.model = model
         self.kind = kind
         # Models OpenRouter may move to by itself when this one is busy or down (its `models`).
@@ -1123,7 +1124,7 @@ class OpenAICompatProvider:
         if self.is_local:
             return _LOCAL_READ_TIMEOUT_S, _LOCAL_STREAM_DEADLINE_S
         # A provider the catalogue marks slow (settings.models.activate). The
-        # Claude Code bridge sends nothing until the CLI has written the whole
+        # Codex bridge sends nothing until the CLI has written the whole
         # reply; measured 2026-11-22, an animated 9-slide HTML deck passed the
         # 120 s read timeout, the turn failed over to a provider with no credit,
         # and the user got "Something went wrong".

@@ -8,6 +8,9 @@
   Models. If you had chosen one, your next message says why and what to do: pick another model, or add Claude or Gemini with an
   API key. Nothing is sent through either in the meantime, not by a fallback or by memory. Codex works as before. The usage
   panel's weekly and five-hour limits were Antigravity's, and went with it.
+- **Nobody else can use your ChatGPT plan through Primnox.** The small program that passes messages to Codex answered anyone on
+  the computer, web pages open in a browser included: one could have spent the plan, or stopped the program. It now asks for a
+  key only Primnox has.
 - **The reason you read is the one about the model you chose.** When it had no key and the model tried next failed as well, the
   message was about the second one ("Couldn't reach the model provider").
 - **Primnox takes a third of the memory.** Doing nothing it held 832 MB, and holds 248 now; after searching what it remembers,
