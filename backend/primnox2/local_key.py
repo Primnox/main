@@ -44,6 +44,8 @@ _key: str = os.environ.pop("PRIMNOX2_LOCAL_KEY", "").strip()
 _OPEN = re.compile(r"^/(?:health|assets/[^/]+/(?:download|slide-image/[^/]+)|benchmark/runs/[^/]+/report"
                    r"|account/oauth/callback|integrations/google/callback)$")
 
+_SHARED_MEMORY = "/code/shared-memory"
+
 
 def _right(given: str | None) -> bool:
     return bool(given) and hmac.compare_digest(given.encode(), _key.encode())
@@ -54,6 +56,10 @@ def allows(method: str, path: str, headers) -> bool:
     # OPTIONS is the browser asking whether it may send the header at all. It can't carry it, and
     # nothing here does anything on one (app.py's CORS answers it).
     if not _key or method == "OPTIONS" or _right(headers.get(HEADER)):
+        return True
+    # Asks for a key of its own, good for that one address and one Code session (coding/shared_memory.py). Who holds it
+    # runs commands a model wrote, so this one is not for them.
+    if method == "POST" and path == _SHARED_MEMORY:
         return True
     return method in ("GET", "HEAD") and bool(_OPEN.match(path))
 

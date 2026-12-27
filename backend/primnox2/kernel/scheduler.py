@@ -390,6 +390,11 @@ class Scheduler:
         if not self._await_assets(job, turn_id, conversation_id, assets):
             return
 
+        # A Code session where another agent does the work (coding/engines.py): from here on it is that one's turn.
+        from ..coding import engines
+        if engines.run(conversation_id, self, job, payload):
+            return
+
         incognito = turns.is_incognito(conversation_id)
 
         from ..study import chat_offers

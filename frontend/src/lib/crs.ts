@@ -737,9 +737,25 @@ export type CodeSessionRow = {
   /** coding/sessions.py MODES. */
   mode?: CodeMode;
   effort?: CodeEffort;
+  /** Who does the work (coding/engines.py). Left out by an older service: Primnox. */
+  engine?: CodeEngineId;
   /** Its newest request, seen from elsewhere: still working, stopped to ask, or failed. */
   activity?: 'working' | 'waiting' | 'failed' | null;
 };
+
+export type CodeEngineId = 'primnox' | 'antigravity';
+/** An agent that can work in a Code session as itself, and whether it is there (coding/antigravity.py `state`). */
+export type CodeEngine = {
+  id: Exclude<CodeEngineId, 'primnox'>;
+  name: string;
+  vendor: string;
+  state: 'not_installed' | 'needs_sign_in' | 'ready' | 'problem';
+  version: string | null;
+  install_command: string;
+  problem: string | null;
+};
+/** A choice the engine offers in its session: its model, how hard it thinks. */
+export type EngineOption = { id: string; name: string; value: string | null; choices: { value: string; name: string }[] };
 
 /** How a Code session works: edits approved first, edits applied, or read-only planning. */
 export type CodeMode = 'ask' | 'edits' | 'auto' | 'plan';
@@ -1618,7 +1634,7 @@ export const api = {
     }).then(json),
   createCodeSession: (
     folder: string,
-    opts: { mode?: CodeMode; worktree?: boolean; worktreeName?: string; branch?: string } = {},
+    opts: { mode?: CodeMode; worktree?: boolean; worktreeName?: string; branch?: string; engine?: CodeEngineId } = {},
   ): Promise<CodeSessionRow> =>
     postJson(`${API}/code/sessions`, {
       folder,
@@ -1626,7 +1642,19 @@ export const api = {
       worktree: opts.worktree || undefined,
       worktree_name: opts.worktreeName,
       branch: opts.branch || undefined,
+      engine: opts.engine,
     }),
+  /** Who else can work in a session. `fresh` asks again now: the answer is kept for two minutes. */
+  codeEngines: (fresh = false): Promise<{ engines: CodeEngine[] }> => fetch(`${API}/code/engines${fresh ? '?fresh=true' : ''}`).then(json),
+  codeEngineAction: (id: CodeEngine['id'], action: 'install' | 'sign-in'): Promise<{ opened: boolean }> => postJson(`${API}/code/engines/${id}/${action}`, {}),
+  /** `ask` starts the engine when it isn't running, to learn what it offers. */
+  codeSessionEngine: (id: string, ask = false): Promise<{ engine: CodeEngineId; options: EngineOption[] }> =>
+    fetch(`${API}/code/sessions/${id}/engine${ask ? '?ask=true' : ''}`).then(json),
+  setCodeSessionEngine: (id: string, option: string, value: string): Promise<{ engine: CodeEngineId; options: EngineOption[] }> =>
+    fetch(`${API}/code/sessions/${id}/engine`, {
+      method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ option, value }),
+    }).then(json),
   /** A folder's branches before a session exists (the start screen's Branch menu). */
   codeFolderBranches: (folder: string): Promise<{ branches: string[]; current: string | null; repo: boolean }> =>
     fetch(`${API}/code/folder-branches?folder=${encodeURIComponent(folder)}`).then(json),

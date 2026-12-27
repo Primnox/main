@@ -63,6 +63,23 @@ A dev server or a watcher runs in the background, up to four at once. Each one s
 
 It asks before it edits and before it runs a command, until you say otherwise. <kbd>Shift</kbd> <kbd>Tab</kbd> changes how much it asks. [Modes and permissions](code-permissions.html) has all of it.
 
+## Let Antigravity do the work
+
+If you have a Google plan with **Antigravity**, it can work in a session in Primnox's place, as itself: with its own tools, its own Gemini models and your own sign-in. Primnox shows its steps, asks you before it changes anything, and lends it what it remembers about how you work.
+
+1. In **Settings › Models**, install Antigravity or sign in to it. Google's own page opens in your browser; Primnox never sees your login.
+2. On Code's start screen, press **Primnox** under the box and choose **Antigravity**. The choice holds for that session.
+
+In the session you choose its model and how hard it thinks, where Primnox's would be. [Modes](code-permissions.html), your project's rules, diffs, **Undo** and notes while it works are the same as ever. Five things to know:
+
+- **Say no and it stops there.** That is how Antigravity takes a no. Tell it what to do instead.
+- **A project can bring programs of its own for it**, in a folder called `.agents`: hooks and servers that run as soon as Antigravity starts. Primnox shows you them and asks before any of them runs, and again when they change. Say yes only to a project you trust.
+- **It gets your project's instructions.** `AGENTS.md` it reads by itself, and Primnox gives it `PRIMNOX.md` or `CLAUDE.md`.
+- **Its own commands work.** `/goal` and `/compact` are Antigravity's in its sessions. Primnox's goal, check after changes, `/btw` and named agents aren't there.
+- **Google gets what it works on, as it is**, like any hosted model in Code. Antigravity also keeps its own copy of the conversation, which deleting the session here doesn't remove: `agy conversations` in a terminal lists and cleans them.
+
+Primnox starts it with rules of its own that make it ask first, in a small file beside Antigravity's settings. Your settings there stay as they are, and what you forbade it stays forbidden.
+
 ## Next
 
 :::cards

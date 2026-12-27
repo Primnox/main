@@ -2,10 +2,18 @@
 
 ## Unreleased
 
+- **Antigravity can do the work in a Code session, on your own Google plan.** Choose it on Code's start screen, under the box. It
+  works as itself, with its own tools, models and sign-in, which is how Google lets another app use it. Primnox shows its steps
+  on the cards you know, puts its questions to you, and holds it to the session's mode: in Asks first every edit is shown before
+  it is made, Plan changes nothing, and Auto stops at the risky commands. Undo, notes while it works, your project's rules and
+  instructions, and copies of a session work as ever. It can look up what Primnox remembers about how you work, and nothing else
+  of Primnox's. Left alone, Antigravity 1.6.4 changes files without asking even in the mode its own pages say asks, so Primnox
+  starts it with rules that make it ask, and stops it if it ever doesn't. A downloaded project can carry hooks and servers that it
+  would run by itself the moment it starts: Primnox shows you those first. Sign in under Settings › Models.
 - **Primnox no longer sends messages through a Claude plan or Antigravity.** It ran Claude Code and Antigravity with their own
   tools off, as plain models behind its own requests, and that is what their makers rule out: Anthropic doesn't let another app
-  route requests through a Claude plan, Google doesn't let Antigravity be "a raw model proxy". Both are gone from Settings ›
-  Models. If you had chosen one, your next message says why and what to do: pick another model, or add Claude or Gemini with an
+  route requests through a Claude plan, Google doesn't let Antigravity be "a raw model proxy". Neither is a model to choose for
+  chats any more. If you had chosen one, your next message says why and what to do: pick another model, or add Claude or Gemini with an
   API key. Nothing is sent through either in the meantime, not by a fallback or by memory. Codex works as before. The usage
   panel's weekly and five-hour limits were Antigravity's, and went with it.
 - **Nobody else can use your ChatGPT plan through Primnox.** The small program that passes messages to Codex answered anyone on

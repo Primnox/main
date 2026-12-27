@@ -37,7 +37,7 @@ import {
   PnxHistory20,
   PnxSearch16,
 } from '@primnox/ui';
-import { api, type CodeEffort, type CodeMode, type CodeProject } from '../../lib/crs';
+import { api, type CodeEffort, type CodeEngineId, type CodeMode, type CodeProject } from '../../lib/crs';
 import { firstName } from '../ChatHome';
 import { codeError } from './errors';
 import { homeShort } from './paths';
@@ -46,6 +46,7 @@ import { COLOURS, INK, dress } from '../desk/colours';
 import { DeskArt } from '../desk/DeskArt';
 import { seedOf, TileSkin } from '../liquid/Skin';
 import { ModelPicker } from '../ModelPicker';
+import { WhoWorks } from './EnginePicker';
 import { CodeComposer } from './CodeComposer';
 import { Drop } from '../Drop';
 import { homeMood } from '../dropMood';
@@ -67,6 +68,7 @@ export type StartChoices = {
   /** null: stay on what the folder has checked out. */
   branch: string | null;
   effort: CodeEffort;
+  engine: CodeEngineId;
 };
 
 const baseName = (folder: string) => folder.replace(/[\\/]+$/, '').split(/[\\/]/).pop() || folder;
@@ -200,6 +202,7 @@ export function StartScreen({
   const folder = picked === undefined ? (projects[0]?.folder ?? null) : picked;
   const [mode, setMode] = useState<CodeMode>('ask');
   const [effort, setEffort] = useState<CodeEffort>('auto');
+  const [engine, setEngine] = useState<CodeEngineId>('primnox');
   const [draft, setDraft] = useState('');
   const [worktree, setWorktree] = useState(false);
   const [branches, setBranches] = useState<{ branches: string[]; current: string | null; repo: boolean } | null>(null);
@@ -287,7 +290,7 @@ export function StartScreen({
       const into = folder ?? (await newProject(text));
       if (!folder) setFolder(into);
       const switchTo = branch && branch !== branches?.current ? branch : null;
-      await onStart({ folder: into, mode, text, assetIds, worktree, branch: worktree ? branch : switchTo, effort });
+      await onStart({ folder: into, mode, text, assetIds, worktree, branch: worktree ? branch : switchTo, effort, engine });
       return true;
     } catch (e) {
       setError(codeError(e));
@@ -492,8 +495,10 @@ export function StartScreen({
                     {folderPicker}
                     {runsOn}
                     <span className={s.spacer} />
-                    <ModelPicker onManage={onManageModels} />
-                    {effortPicker}
+                    <WhoWorks value={engine} onChange={setEngine} onManage={onManageModels} disabled={busy !== null} />
+                    {/* Antigravity has models and thinking levels of its own, chosen in its session. */}
+                    {engine === 'primnox' && <ModelPicker onManage={onManageModels} />}
+                    {engine === 'primnox' && effortPicker}
                   </div>
                   {pasting && (
                     <form

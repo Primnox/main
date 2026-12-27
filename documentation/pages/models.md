@@ -11,6 +11,7 @@ Everything here is in **Settings › Models**. Each thing you connect is saved u
 | Nothing to leave your computer | A [local model](local-models.html) |
 | The best answers | A hosted model with your own key |
 | To use a ChatGPT plan you already pay for | Codex on this computer |
+| To use a Google plan you already pay for | [Antigravity in a Code session](code.html#let-antigravity-do-the-work) |
 | Not to think about it | OpenRouter with DeepSeek V4.1 Flash (`deepseek/deepseek-v4.1-flash-1214`), cheap and quick |
 
 ## A service you have a key for
@@ -27,7 +28,9 @@ If you are signed in to **Codex**, OpenAI's command-line app, with your ChatGPT 
 
 Primnox asks Codex whether you are signed in. It never sees your login. Each reply starts Codex afresh, so it is slower than a direct connection.
 
-**A Claude plan and Antigravity can't be used this way.** Anthropic and Google don't let another app send its own requests through them, so Primnox stopped on 26 December 2026. If you had chosen one, your next message says so: pick another model, or add Claude or Gemini with an API key, as [above](#a-service-you-have-a-key-for).
+**Antigravity** works in [Code sessions](code.html#let-antigravity-do-the-work), as itself. It can't answer your chats: Google doesn't let another app use it as a plain model.
+
+**A Claude plan can't be used.** Anthropic doesn't let another app send its own requests through one. If you had chosen either as your model, your next message says so: pick another model, or add Claude or Gemini with an API key, as [above](#a-service-you-have-a-key-for).
 
 ## OmniRoute
 

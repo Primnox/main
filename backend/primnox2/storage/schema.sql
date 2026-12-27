@@ -1079,6 +1079,18 @@ CREATE TABLE IF NOT EXISTS code_session_effort (
     updated_at      INTEGER NOT NULL
 );
 
+-- Who does the work in a Code session, when it isn't Primnox itself (coding/engines.py): 'antigravity', run as itself
+-- with its own tools and the person's own sign-in. `session` is its name for the conversation, so that it can go on after
+-- a restart. Its own table for the same reason as code_session_settings: no migration; no row means Primnox.
+CREATE TABLE IF NOT EXISTS code_session_engine (
+    conversation_id TEXT    PRIMARY KEY REFERENCES conversations(id) ON DELETE CASCADE,
+    engine          TEXT    NOT NULL,
+    session         TEXT,
+    model           TEXT,
+    thinking        TEXT,
+    updated_at      INTEGER NOT NULL
+);
+
 -- Commands a Code session may run without asking (coding/sessions.py): the
 -- person chose "Always allow" on one. A rule is the command's first words; it
 -- matches that command with other arguments, never one chained to another.

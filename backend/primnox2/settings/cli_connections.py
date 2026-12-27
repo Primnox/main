@@ -14,7 +14,7 @@ own tools off, as a plain model behind Primnox's requests, and that is what thei
 makers rule out: Anthropic does not let another app route requests through a
 Claude plan (code.claude.com/docs/en/legal-and-compliance), Google does not let
 Antigravity be "a raw model proxy" (antigravity.google/terms). Running either as
-itself, with Primnox round it, is another matter: docs/todo.md.
+itself, with Primnox round it, is another matter: coding/antigravity.py does that.
 """
 from __future__ import annotations
 
@@ -421,7 +421,8 @@ def start_bridge_for_active(active_name: str | None) -> None:
 _CLAUDE_PLAN = ("Primnox no longer sends messages through a Claude plan, because Anthropic doesn't let other apps do that. "
                 "Pick another model, or add Claude with an API key in Settings › Models.")
 _ANTIGRAVITY = ("Primnox no longer sends messages through Antigravity, because Google doesn't let other apps use it as "
-                "their model. Pick another model, or add Gemini with an API key in Settings › Models.")
+                "their model. It can still do the work in a Code session. Here, pick another model, or add Gemini with an API key in "
+                "Settings › Models.")
 # The first part of each one's old address on the bridge. "v1" is Claude's, from before there were three.
 _REFUSED = {"v1": _CLAUDE_PLAN, "claude": _CLAUDE_PLAN, "agy": _ANTIGRAVITY}
 

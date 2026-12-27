@@ -126,6 +126,7 @@ import { cardsInWords } from '../cards';
 import { AllowMore } from '../settings/SpendSection';
 import { cameBackWrong, stepSaid, workSaid } from '../code/plainWords';
 import { MODEL_CHANGED, ModelPicker } from '../ModelPicker';
+import { ENGINE_NAMES, EngineOptions, NOT_FOR_ENGINES } from '../code/EnginePicker';
 import { useElementWidth } from '../useWidth';
 import { riskOf } from '../code/risk';
 import { ResizeHandle, usePaneWidth } from '../ResizeHandle';
@@ -778,6 +779,7 @@ export function CodeView({
       worktree: o.worktree,
       worktreeName: o.text.split(/\s+/).slice(0, 4).join('-'),
       branch: o.branch ?? undefined,
+      engine: o.engine,
     });
     // Chosen before the first message, as the model is; a new session starts on "auto".
     if (o.effort && o.effort !== 'auto') await api.setCodeEffort(row.id, o.effort).catch(failed('The session started, but its effort could not be set.'));
@@ -868,7 +870,7 @@ export function CodeView({
                 </Caption1>
               ) : (
                 <Caption1 className={styles.rowMeta}>
-                  {s.pinned_at ? `${baseName(s.folder)} · ` : ''}{ago(s.updated_at)}
+                  {s.pinned_at ? `${baseName(s.folder)} · ` : ''}{ago(s.updated_at)}{s.engine && s.engine !== 'primnox' ? ` · ${ENGINE_NAMES[s.engine]}` : ''}
                 </Caption1>
               )}
             </button>
@@ -1167,6 +1169,8 @@ function Session({
   const styles = useStyles();
   const code = useCodeSession(session.id, onSettled);
   const { turns } = code.state;
+  const engine = session.engine ?? 'primnox';
+  const worker = ENGINE_NAMES[engine];
   const running = turns.find((t) => !isFinal(t.status));
   const [draft, setDraftState] = useState(() => sessionDrafts.get(session.id) ?? '');
   const setDraft = (text: string) => {
@@ -2042,7 +2046,7 @@ function Session({
             if (at < 0) return;
             const before = turns[at - 1];
             try {
-              const row = before ? await api.codeFork(session.id, before.id) : await api.createCodeSession(session.folder, { mode: session.mode });
+              const row = before ? await api.codeFork(session.id, before.id) : await api.createCodeSession(session.folder, { mode: session.mode, engine: session.engine });
               sessionDrafts.set(row.id, turns[at].userText);
               onOpenSession(row.id);
             } catch (e) {
@@ -2302,6 +2306,7 @@ function Session({
             )}
             onSend={send}
             onCommand={command}
+            without={engine === 'primnox' ? undefined : NOT_FOR_ENGINES}
             onRemember={(text) =>
               api
                 .codeRemember(session.id, text)
@@ -2323,7 +2328,7 @@ function Session({
             autoFocus
             placeholder={
               running
-                ? 'Primnox is working. Type to steer it…'
+                ? `${worker} is working. Type to steer it…`
                 : mode === 'plan'
                   ? `Describe what to plan in ${baseName(session.folder)}…`
                   : // The hint wrapped onto a second line in a phone's box; the keys still work there.
@@ -2351,10 +2356,16 @@ function Session({
               <>
                 {/* Only when it matters: "54%" and "12.9k" said nothing to anybody the rest of the time (More has both). */}
                 {ctxPct >= 70 && ctxChip}
-                <span className={effort === 'auto' ? styles.unseen : undefined}>
-                  <EffortPicker effort={effort} onChange={setEffort} />
-                </span>
-                <ModelPicker onManage={onManageModels} />
+                {engine === 'primnox' ? (
+                  <>
+                    <span className={effort === 'auto' ? styles.unseen : undefined}>
+                      <EffortPicker effort={effort} onChange={setEffort} />
+                    </span>
+                    <ModelPicker onManage={onManageModels} />
+                  </>
+                ) : (
+                  <EngineOptions sessionId={session.id} settled={settled} onError={setActionError} />
+                )}
               </>
             }
           />
@@ -3133,17 +3144,21 @@ export function PermissionCard({
 }) {
   const styles = useStyles();
   const [busy, setBusy] = useState(false);
+  /* What is asked, and under it what else there is to know ("This is outside the project folder."). */
+  const [head, ...more] = item.detail.split('\n\n');
   const title =
     item.action === 'code_run'
-      ? /: (.+)$/.test(item.detail)
-        ? `${item.detail.replace(/^[^:]*: /, '').replace(/\.$/, '')}?`
+      ? /: (.+)$/.test(head)
+        ? `${head.replace(/^[^:]*: /, '').replace(/\.$/, '')}?`
         : 'Run this command?'
       : item.action === 'code_edit' || item.action === 'code_write'
-        ? `${item.detail.replace(/^(Edit|Write) (.+)$/, (_, how: string, path: string) => `${how === 'Edit' ? 'Change' : 'Write'} ${path.split(/[\\/]/).pop()}`) || 'Change a file'}?`
+        ? `${head.replace(/^(Edit|Write) (.+)$/, (_, how: string, path: string) => `${how === 'Edit' ? 'Change' : 'Write'} ${path.split(/[\\/]/).pop()}`) || 'Change a file'}?`
         : item.action === 'code_batch'
           ? `${item.detail.replace(/ at once for: [\s\S]*$/, '') || 'Start these sessions'}?`
           : item.action === 'code_add_folder'
             ? 'Add this folder to the session?'
+            : item.action === 'agent_step'      // another agent's, which has said what it is (coding/antigravity.py)
+              ? head.endsWith('?') ? head : `Allow “${head}”?`
             : `Allow ${item.action.replace(/_/g, ' ')}?`;
   const isDiff = !!item.code && /^(---|\+\+\+|@@)/m.test(item.code);
   const folder = useContext(FolderContext);
@@ -3189,9 +3204,10 @@ export function PermissionCard({
           <PnxWarning16 aria-hidden /> {risk.text}
         </Caption1>
       )}
-      {!['code_edit', 'code_write', 'code_run', 'code_batch'].includes(item.action) && item.detail && (
+      {!['code_edit', 'code_write', 'code_run', 'code_batch', 'agent_step'].includes(item.action) && item.detail && (
         <Caption1>{item.detail}</Caption1>
       )}
+      {(['code_edit', 'code_write', 'agent_step'].includes(item.action) || (item.action === 'code_run' && !risk)) && more.map((line) => <Caption1 key={line}>{line}</Caption1>)}
       {item.code && (isDiff ? <DiffView text={item.code} /> : <Output lines={item.code.split('\n')} copyLabel={item.action === 'code_run' ? 'Copy command' : undefined} />)}
       <div className={styles.cardActions}>
         {/* Not the inviting default when it could destroy something. */}

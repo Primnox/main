@@ -4,7 +4,7 @@ lead: Every route the local engine answers.
 ---
 <!-- Written by documentation/reference.py from the code. Change the code, not this page. -->
 
-The backend answers on `http://127.0.0.1:4109` and nowhere else. These are its 327 routes, read from the source.
+The backend answers on `http://127.0.0.1:4109` and nowhere else. These are its 332 routes, read from the source.
 
 :::warning
 This is how the app talks to its own engine, not a public API: routes change between versions without notice. The installed app's engine answers only a request that carries the key the app made when it started, in `X-Primnox-Key`; `/health` is open to all. One you started with `python run.py` has no key, and then a request that changes something must come from an origin Primnox knows, or with none at all.
@@ -105,6 +105,9 @@ Errors come back as `{"detail": "a sentence for a person"}`. Replies stream over
 |---|---|
 | `POST` `/code/batches/{batch_id}/discard` | {conversation_id}: throw one part away. |
 | `POST` `/code/batches/{batch_id}/merge` | {conversation_id}: keep one finished part. |
+| `GET` `/code/engines` | The agents that can work in a Code session besides Primnox itself, and whether each is installed and signed in. |
+| `POST` `/code/engines/{engine}/install` | A terminal window running its maker's installer. |
+| `POST` `/code/engines/{engine}/sign-in` | The agent opens its maker's own sign-in page. |
 | `GET` `/code/folder-branches` | A folder's branches before a session exists (the start screen's Branch menu). |
 | `GET` `/code/import` | What other coding apps on this PC have that Primnox can use. |
 | `POST` `/code/import` | {ids}: copy these. |
@@ -143,6 +146,8 @@ Errors come back as `{"detail": "a sentence for a person"}`. Replies stream over
 | `GET` `/code/sessions/{conversation_id}/dirs` | The other folders this session may read and change. |
 | `POST` `/code/sessions/{conversation_id}/dirs` | {folder}: let this session work there too. |
 | `GET` `/code/sessions/{conversation_id}/doctor` | What is wrong with this session's setup, and what to do about it. |
+| `GET` `/code/sessions/{conversation_id}/engine` | Who works in this session, with the models and thinking levels it offers. |
+| `PATCH` `/code/sessions/{conversation_id}/engine` | Choose its model or thinking level: {"option": "model", "value": "…"}. |
 | `GET` `/code/sessions/{conversation_id}/events` | The session's stored events, for drawing it again on reopen. |
 | `GET` `/code/sessions/{conversation_id}/file` | One file's text, for the preview (read-only). |
 | `GET` `/code/sessions/{conversation_id}/files` | Files in the folder matching `q`, for quick open and @-mentions. |

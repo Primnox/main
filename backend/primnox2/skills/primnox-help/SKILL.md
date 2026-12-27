@@ -111,8 +111,12 @@ A model that can see is sent attached pictures (with the Privacy Mirror off;
 with it on, only the text read from them). Code sessions don't use the Privacy
 Mirror: a hosted model gets files, output and pictures there as they are, so for
 private data in a project suggest a local model. A ChatGPT plan can be used through
-Codex (Settings › Models). A Claude plan or Antigravity can't: their makers don't let
-another app use them that way, so Claude or Gemini needs an API key. Through OpenRouter, Primnox reads
+Codex (Settings › Models). A Google plan can be used through Antigravity, in Code
+sessions only: sign in under Settings › Models, then on Code's start screen press
+"Primnox" under the box and choose Antigravity. It works with its own tools and models,
+asks in Primnox before it changes anything, and can look up what Primnox remembers. A
+Claude plan can't be used: Anthropic doesn't let another app use one, so Claude needs an
+API key, and so does Gemini in chats. Through OpenRouter, Primnox reads
 OpenRouter's model list for each model's window, pictures and tools.
 
 Code in a chat runs with the computer's own Python (python.org, 3.10 or newer).

@@ -48,6 +48,7 @@ export const SETTINGS_INDEX: SettingEntry[] = [
   { tab: 'General', label: 'Break reminders', words: 'wellbeing rest time focus screen' },
   { tab: 'General', label: 'Quiet hours', words: 'wellbeing night sleep schedule do not disturb' },
   // Models
+  { tab: 'Models', label: 'Your AI subscriptions', words: 'codex chatgpt plus pro antigravity google gemini claude plan subscription sign in' },
   { tab: 'Models', label: 'OmniRoute', words: 'gateway router' },
   { tab: 'Models', label: 'Your providers', words: 'api key ollama openai anthropic local model add provider profile' },
   { tab: 'Models', label: 'Daily limit', words: 'spend spending money cost price budget dollars cap expensive openrouter' },

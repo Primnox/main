@@ -383,7 +383,10 @@ export function CodeComposer({
   handle,
   rows = 2,
   dropDown = false,
+  without,
 }: {
+  /** Built-in commands this session doesn't have. Typed all the same, they are sent as they are. */
+  without?: ReadonlySet<string>;
   /** Null on the start screen: no folder to list files from yet. */
   sessionId: string | null;
   value: string;
@@ -463,9 +466,9 @@ export function CodeComposer({
   const commands = useMemo(
     () =>
       token?.kind === '/'
-        ? [...COMMANDS.filter((c) => sessionId || !c.action), ...projectCommands].filter((c) => c.name.toLowerCase().startsWith(token.query) || (!!token.query && !!c.also?.startsWith(token.query)))
+        ? [...COMMANDS.filter((c) => (sessionId || !c.action) && !without?.has(c.name)), ...projectCommands].filter((c) => c.name.toLowerCase().startsWith(token.query) || (!!token.query && !!c.also?.startsWith(token.query)))
         : [],
-    [token?.kind, token?.query, sessionId, projectCommands],
+    [token?.kind, token?.query, sessionId, projectCommands, without],
   );
   const showCommands = token?.kind === '/' && commands.length > 0 && dismissed !== tokenKey;
 
@@ -571,7 +574,7 @@ export function CodeComposer({
   const submit = async (text = value, typed = text === value) => {
     // "/name args" typed out and sent: a prompt command is filled in here.
     const m = typed ? /^\/([a-z0-9:_.-]+)(?:\s+([\s\S]*))?$/i.exec(text.trim()) : null;
-    const known = m && [...COMMANDS, ...projectCommands].find((c) => c.name.toLowerCase() === m[1].toLowerCase());
+    const known = m && [...COMMANDS.filter((c) => !without?.has(c.name)), ...projectCommands].find((c) => c.name.toLowerCase() === m[1].toLowerCase());
     if (m && known?.action && known.takesArgs && onCommand) {
       onChange('');
       onCommand(known.action, (m[2] ?? '').trim());

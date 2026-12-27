@@ -39,4 +39,31 @@ describe('the approval card for a command', () => {
     expect(screen.getByText(/Not answered · Run the tests/)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Run' })).not.toBeInTheDocument();
   });
+
+  const asks = (action: string, detail: string, code = 'x') =>
+    render(
+      <FluentProvider theme={webLightTheme}>
+        <PermissionCard
+          item={{ k: 'permission', id: 'j2', action, detail, code, options: [{ id: 'allow_once', label: 'Allow once' }], resolved: null }}
+          onAnswer={vi.fn(async () => undefined)}
+        />
+      </FluentProvider>,
+    );
+
+  it('says what else there is to know, and doesn’t put it in the title', () => {
+    asks('code_write', 'Write C:/Users/me/notes.txt\n\nThis is outside the project folder.');
+    expect(screen.getByText('Write notes.txt?')).toBeInTheDocument();
+    expect(screen.getByText('This is outside the project folder.')).toBeInTheDocument();
+    asks('code_run', 'Run this command in the project folder: Say hi\n\nAuto mode stops here because it is too long to check.', 'echo hi');
+    expect(screen.getByText('Say hi?')).toBeInTheDocument();
+    expect(screen.getByText(/too long to check/)).toBeInTheDocument();
+  });
+
+  it('asks about a step of another agent’s in its words', () => {
+    asks('agent_step', 'Let this project run its own programs?\n\nIt brings hooks for Antigravity.');
+    expect(screen.getByText('Let this project run its own programs?')).toBeInTheDocument();
+    expect(screen.getByText('It brings hooks for Antigravity.')).toBeInTheDocument();
+    asks('agent_step', 'Open example.com');
+    expect(screen.getByText('Allow “Open example.com”?')).toBeInTheDocument();
+  });
 });

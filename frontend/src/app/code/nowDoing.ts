@@ -64,6 +64,8 @@ export function toolPhrase(t: ToolItem): string | null {
       return name ? `Changing ${name}` : 'Changing a file';
     case 'code_write':
       return name ? `Writing ${name}` : 'Writing a file';
+    case 'agent_step':
+      return clip(String(a.title ?? 'Working'));
     case 'code_check':
       return 'Checking the project';
     case 'code_batch':

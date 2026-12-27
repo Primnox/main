@@ -389,6 +389,8 @@ async def _shutdown() -> None:
         pass
     global _loop, _push_sub_id
     scheduler.scheduler.stop()
+    from .coding import engines
+    engines.close_all()                 # first: a turn that waits for one ends with it, and the worker can
     clean = scheduler.scheduler.join(timeout=10.0)
     # The Ollama Primnox started for a local profile goes with it; one it
     # found already running is never touched.
@@ -879,7 +881,7 @@ def design_conversation_tile(conversation_id: str) -> dict:
 
 def _code_session_ended(conversation_id: str, why: str) -> None:
     """A Code session is closed: its goal goes, and the project's SessionEnd hooks run."""
-    from .coding import goals, hooks, sessions as code_sessions
+    from .coding import engines, goals, hooks, sessions as code_sessions
     try:
         goals.clear(conversation_id)
         # Archived is put away, not gone: what was left to do on it is still there when it comes back.
@@ -887,6 +889,7 @@ def _code_session_ended(conversation_id: str, why: str) -> None:
             from .coding import todo
             todo.clear(conversation_id)
         hooks.tell("SessionEnd", code_sessions.folder_for(conversation_id), conversation_id, {"reason": why})
+        engines.close(conversation_id)
     except Exception:
         logging.getLogger(__name__).warning("could not run the end hooks of %s", conversation_id, exc_info=True)
 

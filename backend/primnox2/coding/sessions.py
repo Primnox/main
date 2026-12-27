@@ -43,7 +43,7 @@ def _real_folder(folder: str) -> Path:
     return real
 
 
-def create(folder: str, mode: str = DEFAULT_MODE) -> dict:
+def create(folder: str, mode: str = DEFAULT_MODE, engine: str = "") -> dict:
     """A new conversation bound to `folder`.
 
     Titled "New Chat" on purpose: the runtime retitles that from the first
@@ -53,12 +53,19 @@ def create(folder: str, mode: str = DEFAULT_MODE) -> dict:
     real = _real_folder(folder)
     if (mode or DEFAULT_MODE) not in MODES:
         raise FolderError(f"Unknown mode {mode!r}. Use one of: {', '.join(MODES)}.")
+    from . import engines
+    try:
+        who = engines.check(engine)
+    except engines.EngineError as exc:
+        raise FolderError(str(exc))
     conv = turns.create_conversation(title="New Chat")
     with db.tx() as c:
         c.execute("INSERT INTO code_sessions (conversation_id, folder, created_at) VALUES (?,?,?)",
                   (conv["id"], str(real), int(time.time() * 1000)))
     mode = set_mode(conv["id"], mode)
-    return {**conv, "folder": str(real), "turn_count": 0, "mode": mode, "effort": DEFAULT_EFFORT}
+    if who:
+        engines.keep(conv["id"], who)
+    return {**conv, "folder": str(real), "turn_count": 0, "mode": mode, "effort": DEFAULT_EFFORT, "engine": who or engines.PRIMNOX}
 
 
 def mode_for(conversation_id: str | None) -> str | None:
@@ -146,12 +153,14 @@ def list_sessions(limit: int = 200, archived: bool = False) -> list[dict]:
         "SELECT c.id, c.title, c.created_at, c.updated_at, c.pinned_at, c.archived_at, s.folder,"
         "       COALESCE(st.mode, 'ask') AS mode,"
         "       COALESCE(e.effort, 'auto') AS effort,"
+        "       COALESCE(g.engine, 'primnox') AS engine,"
         "       (SELECT COUNT(*) FROM turns t WHERE t.conversation_id = c.id) AS turn_count,"
         "       (SELECT t.status FROM turns t WHERE t.conversation_id = c.id"
         "         ORDER BY t.seq_in_conversation DESC LIMIT 1) AS last_status"
         "  FROM code_sessions s JOIN conversations c ON c.id = s.conversation_id"
         "  LEFT JOIN code_session_settings st ON st.conversation_id = s.conversation_id"
         "  LEFT JOIN code_session_effort e ON e.conversation_id = s.conversation_id"
+        "  LEFT JOIN code_session_engine g ON g.conversation_id = s.conversation_id"
         f" WHERE c.archived_at IS {'NOT ' if archived else ''}NULL"
         " ORDER BY c.updated_at DESC LIMIT ?", (limit,)).fetchall()
     out = []
@@ -303,8 +312,13 @@ def fork(conversation_id: str, up_to_turn_id: str | None = None) -> dict:
         + (" AND seq_in_conversation <= ?" if limit is not None else "") + " ORDER BY seq_in_conversation",
         (conversation_id, limit) if limit is not None else (conversation_id,)).fetchall()
     title = f"{(src['title'] if src else 'Session')} (fork)"
-    row = create(str(folder), mode_for(conversation_id) or DEFAULT_MODE)
+    from . import engines
+    worker = engines.row(conversation_id)
+    row = create(str(folder), mode_for(conversation_id) or DEFAULT_MODE, worker["engine"] if worker else "")
     new_conv = row["id"]
+    if worker:
+        # The same agent, model and thinking. It starts a conversation of its own and is told this one (_said_before).
+        engines.keep(new_conv, worker["engine"], model=worker["model"], thinking=worker["thinking"])
     with db.tx() as c:
         c.execute("UPDATE conversations SET title = ? WHERE id = ?", (title, new_conv))
         for i, t in enumerate(turn_rows, start=1):

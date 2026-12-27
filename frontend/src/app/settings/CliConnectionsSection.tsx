@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Badge, Button, Caption1, Card, Dropdown, MessageBar, MessageBarBody, Option, Text, makeStyles, tokens } from '@fluentui/react-components';
 import { PnxCheck, PnxCheckCircleFilled, PnxCopy, PnxRefresh } from '@primnox/ui';
 import { GooSpinner } from '@primnox/ui';
-import { api, errorText, type SubscriptionCli } from '../../lib/crs';
+import { api, errorText, type CodeEngine, type SubscriptionCli } from '../../lib/crs';
 import { Section, StatusDot, type Tone } from './shared';
 import { IS_REMOTE } from '../../lib/platform';
 
@@ -76,6 +76,71 @@ function CopyCommand({ command }: { command: string }) {
   );
 }
 
+const ENGINE_TONE: Record<CodeEngine['state'], Tone> = { not_installed: 'idle', needs_sign_in: 'warn', ready: 'ok', problem: 'bad' };
+
+/** An agent that works in Code sessions as itself (backend coding/antigravity.py). Nothing here makes it a chat model. */
+function EngineCard({ engine: e, onChanged }: { engine: CodeEngine; onChanged: () => void }) {
+  const s = useStyles();
+  const [busy, setBusy] = useState(false);
+  const [waiting, setWaiting] = useState(false);
+  const [failure, setFailure] = useState<string | null>(null);
+  /* Signing in happens in the browser and installing in a terminal, so ask now and then until it is done. */
+  useEffect(() => {
+    if (!waiting || e.state === 'ready') return undefined;
+    const until = Date.now() + 5 * 60_000;
+    const id = window.setInterval(() => (Date.now() > until ? setWaiting(false) : onChanged()), 6000);
+    return () => window.clearInterval(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [waiting, e.state]);
+  const act = async (action: 'install' | 'sign-in') => {
+    setBusy(true);
+    setFailure(null);
+    try {
+      await api.codeEngineAction(e.id, action);
+      setWaiting(true);
+    } catch (err) {
+      setFailure(errorText(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+  const line = {
+    not_installed: 'Not installed on this computer.',
+    needs_sign_in: `Installed, but not signed in to ${e.vendor}.`,
+    ready: 'Signed in. Choose it when you start a Code session.',
+    problem: e.problem ?? 'Something went wrong.',
+  }[e.state];
+  return (
+    <Card className={s.card}>
+      <div className={s.head}>
+        <StatusDot tone={ENGINE_TONE[e.state]} />
+        <Text weight="semibold">{e.name}</Text>
+        {e.version && <Badge appearance="outline" size="small">{e.version}</Badge>}
+      </div>
+      <Caption1>{line}</Caption1>
+      {e.state === 'not_installed' && <CopyCommand command={e.install_command} />}
+      {(e.state === 'not_installed' || e.state === 'needs_sign_in') &&
+        (IS_REMOTE ? (
+          <Caption1>That opens a window on the PC, so do it there.</Caption1>
+        ) : waiting ? (
+          <Caption1>
+            <GooSpinner size="extra-tiny" /> {e.state === 'not_installed' ? 'Finish installing in the terminal that opened.' : 'Finish signing in in your browser.'}
+          </Caption1>
+        ) : (
+          <Button appearance="primary" disabled={busy} onClick={() => void act(e.state === 'not_installed' ? 'install' : 'sign-in')}>
+            {e.state === 'not_installed' ? 'Install in a terminal' : 'Sign in'}
+          </Button>
+        ))}
+      {failure && (
+        <MessageBar intent="error" layout="multiline">
+          <MessageBarBody>{failure}</MessageBarBody>
+        </MessageBar>
+      )}
+      <Caption1>{`Works with its own tools on your own ${e.vendor} plan, and asks you in Primnox before it changes anything. Its limits apply.`}</Caption1>
+    </Card>
+  );
+}
+
 export function CliConnectionsSection({ refreshKey }: { refreshKey: number }) {
   const s = useStyles();
   const [clis, setClis] = useState<SubscriptionCli[] | null>(null);
@@ -85,6 +150,14 @@ export function CliConnectionsSection({ refreshKey }: { refreshKey: number }) {
   const [signingIn, setSigningIn] = useState<string | null>(null);
   const [failure, setFailure] = useState<{ id: string; message: string } | null>(null);
   const poll = useRef<number | null>(null);
+  const [engines, setEngines] = useState<CodeEngine[]>([]);
+  const loadEngines = useCallback(
+    (fresh: boolean) => Promise.resolve(api.codeEngines?.(fresh)).then((r) => setEngines(r?.engines ?? []), () => undefined),
+    [],
+  );
+  useEffect(() => {
+    void loadEngines(false);
+  }, [loadEngines, refreshKey]);
 
   const load = useCallback(async () => {
     setChecking(true);
@@ -154,14 +227,17 @@ export function CliConnectionsSection({ refreshKey }: { refreshKey: number }) {
 
   return (
     <Section
-      title="Your AI subscription"
-      lead="Use the ChatGPT subscription you already pay for, through Codex. Primnox asks Codex whether you are signed in. It never sees or keeps your login. Anthropic and Google don't let other apps use a Claude plan or Antigravity this way: add those models below, with an API key."
+      title="Your AI subscriptions"
+      lead="Use a subscription you already pay for. Codex answers in chats and in Code. Antigravity works in Code sessions, as itself. Primnox asks each one whether you are signed in, and never sees or keeps your login. Anthropic doesn't let other apps use a Claude plan: add Claude below, with an API key."
       actions={
         <Button
           appearance="subtle"
           icon={checking ? <GooSpinner size="extra-tiny" /> : <PnxRefresh />}
           disabled={checking}
-          onClick={() => void load()}
+          onClick={() => {
+            void load();
+            void loadEngines(true);
+          }}
         >
           Check again
         </Button>
@@ -264,6 +340,9 @@ export function CliConnectionsSection({ refreshKey }: { refreshKey: number }) {
             )}
             <Caption1>{`Uses your own ${c.vendor} subscription. Its limits apply.`}</Caption1>
           </Card>
+        ))}
+        {engines.map((e) => (
+          <EngineCard key={e.id} engine={e} onChanged={() => void loadEngines(true)} />
         ))}
       </div>
     </Section>

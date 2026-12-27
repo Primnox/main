@@ -14,11 +14,13 @@
 
 ## To plan first
 
-- **Claude Code and Antigravity as themselves.** Neither may be a plain model behind Primnox's requests, so that went on
-  2026-12-26. Their makers do allow the unmodified program with its own tools and the person's own sign-in: Google names
-  "wrapping it with a third-party UI" (antigravity.google/terms), Anthropic "running Claude Code in your products", under its
-  Commercial Terms (code.claude.com/docs/en/legal-and-compliance). So: a Code session one of them works in, Primnox round it, and
-  Primnox's memory offered to it over MCP. Antigravity first; ask Anthropic before Claude Code. Not started.
+- **Claude Code as itself**, the way Antigravity works in a Code session since 2026-12-27 (`coding/antigravity.py`). Anthropic
+  allows "running Claude Code in your products" with the person's own sign-in, under its Commercial Terms, and rules out routing
+  requests through a plan (code.claude.com/docs/en/legal-and-compliance). The line between the two is thin: ask them first.
+- **Antigravity with a real plan.** Everything but the sign-in and a real model's replies was tried with the real program (1.6.4)
+  on Linux. To do on a Windows PC: sign in, one session in each mode, and a command in its own sandbox.
+- **Codex by OpenAI's own way in.** "Sign in with ChatGPT" is for open-source and local apps; a paid one asks first
+  (developers.openai.com/siwc). Primnox still runs `codex exec`.
 
 ## Then
 

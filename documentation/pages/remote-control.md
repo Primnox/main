@@ -35,7 +35,7 @@ A browser using your PC can't change:
 - your account: signing out, backup, GitHub
 - the encrypted database and its twelve words
 - exporting or importing your model keys
-- installing or signing in to Codex
+- installing or signing in to Codex or Antigravity
 - signing in to Google
 
 Those are hidden in the browser, and the PC refuses them even if asked. Do them at the PC.

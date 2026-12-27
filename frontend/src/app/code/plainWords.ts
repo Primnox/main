@@ -106,6 +106,8 @@ export function stepSaid(t: ToolItem): string {
       return `Changed “${clip(String(a.title ?? 'what it made'))}”`;
     case 'web_search':
       return a.query ? `Searched the web for “${clip(String(a.query))}”` : 'Searched the web';
+    case 'agent_step':          // a step of another agent's that has no card of its own (coding/antigravity.py)
+      return clip(String(a.title ?? 'Took a step'));
     default:
       return past(toolInfo(t.name).label);
   }

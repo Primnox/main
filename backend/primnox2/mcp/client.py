@@ -34,7 +34,7 @@ MAX_ANSWER_BYTES = 16 * 1024 * 1024
 
 
 class McpError(RuntimeError):
-    pass
+    code: "int | None" = None           # the JSON-RPC code, when the other side sent an error
 
 
 class _SessionGone(McpError):
@@ -112,7 +112,9 @@ def _answer_server_request(msg: dict, roots: list[str]) -> dict:
 
 def _rpc_error(msg: dict) -> McpError:
     err = msg.get("error")
-    return McpError(str((err.get("message") if isinstance(err, dict) else None) or err or "error"))
+    said = McpError(str((err.get("message") if isinstance(err, dict) else None) or err or "error"))
+    said.code = err.get("code") if isinstance(err, dict) and isinstance(err.get("code"), int) else None
+    return said
 
 
 def _result(name: str, msg: dict) -> dict:
@@ -194,11 +196,8 @@ class StdioClient(_Base):
                 continue
             if not isinstance(msg, dict):
                 continue
-            if "method" in msg and "id" in msg:      # the server asks us something
-                try:
-                    self._send(_answer_server_request(msg, self.roots))
-                except McpError:
-                    pass
+            if "method" in msg:
+                self._asked(msg) if "id" in msg else self._told(msg)
                 continue
             if "id" in msg and ("result" in msg or "error" in msg):
                 with self._cond:
@@ -208,6 +207,17 @@ class StdioClient(_Base):
                         self._cond.notify_all()
         with self._cond:
             self._cond.notify_all()
+
+    # Called on the reading thread, so neither may wait for anything. coding/acp.py has its own.
+    def _asked(self, msg: dict) -> None:
+        """The server asks us something."""
+        try:
+            self._send(_answer_server_request(msg, self.roots))
+        except McpError:
+            pass
+
+    def _told(self, msg: dict) -> None:
+        """The server tells us something: nothing here needs it."""
 
     def _read_err(self) -> None:
         for raw in iter(self.proc.stderr.readline, b""):

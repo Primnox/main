@@ -9,11 +9,12 @@ import sys
 from fastapi import APIRouter, HTTPException, Request, WebSocket, WebSocketDisconnect
 from fastapi.concurrency import run_in_threadpool
 
-from . import aside, background, checks, dirs, goals, hooks, project, routes_setup, sessions, site
+from . import aside, background, checks, dirs, engines, goals, hooks, project, routes_setup, sessions, shared_memory, site
 from . import tools as _tools  # noqa: F401 - registers the code_* tools
 
 router = APIRouter()
 router.include_router(routes_setup.router)
+router.include_router(shared_memory.router)
 
 # A native "choose folder" dialog, in its own process so a Tk window never
 # shares a thread with the server. Topmost, because it opens from a request
@@ -76,7 +77,7 @@ async def create_code_session(request: Request) -> dict:
             # there and what is checked out in `folder` is left alone.
             real = sessions._real_folder(folder)
             folder = str(await run_in_threadpool(project.add_worktree, real, str(body.get("worktree_name") or ""), branch))
-        return sessions.create(folder, mode)
+        return sessions.create(folder, mode, str(body.get("engine") or ""))
     except sessions.FolderError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
     except project.GitError as exc:
@@ -265,6 +266,64 @@ async def update_code_session(conversation_id: str, request: Request) -> dict:
         raise HTTPException(status_code=400, detail=str(exc))
     return {"id": conversation_id, "mode": sessions.mode_for(conversation_id),
             "effort": sessions.effort_for(conversation_id)}
+
+
+# ── Who does the work (engines.py) ───────────────────────────────────────────
+@router.get("/code/engines")
+async def list_engines(fresh: bool = False) -> dict:
+    """The agents that can work in a Code session besides Primnox itself, and whether each is installed and signed in.
+    On a thread: asking starts the program."""
+    return {"engines": await run_in_threadpool(engines.choices, fresh)}
+
+
+def _known_engine(name: str) -> str:
+    if name not in engines.NAMES:
+        raise HTTPException(status_code=404, detail="Primnox doesn't know that agent. Choose Primnox or Antigravity.")
+    return name
+
+
+@router.post("/code/engines/{engine}/sign-in")
+async def sign_in_engine(engine: str) -> dict:
+    """The agent opens its maker's own sign-in page. Nothing of it passes through Primnox."""
+    try:
+        await run_in_threadpool(engines.sign_in, _known_engine(engine))
+    except engines.EngineError as exc:
+        raise HTTPException(status_code=502, detail=str(exc))
+    return {"opened": True}
+
+
+@router.post("/code/engines/{engine}/install")
+async def install_engine(engine: str) -> dict:
+    """A terminal window running its maker's installer."""
+    from ..settings import cli_connections
+    from . import antigravity
+    _known_engine(engine)
+    try:
+        await run_in_threadpool(cli_connections._open_terminal, antigravity.INSTALL)
+    except cli_connections.CliError as exc:
+        raise HTTPException(status_code=502, detail=exc.message)
+    return {"opened": True}
+
+
+@router.get("/code/sessions/{conversation_id}/engine")
+async def session_engine(conversation_id: str, ask: bool = False) -> dict:
+    """Who works in this session, with the models and thinking levels it offers. `ask` starts it to find out."""
+    _session_folder(conversation_id)
+    try:
+        return await run_in_threadpool(engines.options, conversation_id, ask)
+    except engines.EngineError as exc:
+        raise HTTPException(status_code=502, detail=str(exc))
+
+
+@router.patch("/code/sessions/{conversation_id}/engine")
+async def set_session_engine(conversation_id: str, request: Request) -> dict:
+    """Choose its model or thinking level: {"option": "model", "value": "…"}."""
+    _session_folder(conversation_id)
+    body = await _body(request)
+    try:
+        return await run_in_threadpool(engines.choose, conversation_id, str(body.get("option") or ""), str(body.get("value") or ""))
+    except engines.EngineError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
 
 
 @router.get("/code/sessions/{conversation_id}/commands")
