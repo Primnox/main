@@ -50,6 +50,10 @@ getrandom = "0.3"
 # Win32_UI_Shell: ShellExecuteW opens a link in the default browser (src/links.rs).
 windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
 
+[dev-dependencies]
+# An app without a window, for the updater's tests (src/updater.rs).
+tauri = { version = "2", features = ["test"] }
+
 [profile.release]
 codegen-units = 1
 lto = true

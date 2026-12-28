@@ -1,0 +1,37 @@
+{
+  "cloudflare": "https://downloads.primnox.workers.dev/models",
+  "memory": {
+    "sentence-transformers/all-MiniLM-L6-v2": {
+      "version": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+      "files": {
+        "config.json": {"bytes": 612, "sha256": ""},
+        "tokenizer.json": {"bytes": 466247, "sha256": ""},
+        "model.safetensors": {"bytes": 90868376, "sha256": "53aa51172d142c89d9012cce15ae4d6cc0ca6895895114379cacb4fab128d9db"}
+      }
+    },
+    "thenlper/gte-small": {
+      "version": "17e1f347d17fe144873b1201da91788898c639cd",
+      "files": {
+        "config.json": {"bytes": 583, "sha256": ""},
+        "tokenizer.json": {"bytes": 711661, "sha256": ""},
+        "model.safetensors": {"bytes": 66746168, "sha256": "9a1eb90bbac323ea08aa5629b624fe6ae75db121b904799c2266a1e2c2de22d2"}
+      }
+    }
+  },
+  "mirror": {
+    "Isotonic/deberta-v3-base_finetuned_ai4privacy_v2": {
+      "version": "9814d1113e03f72e8d383423188a51b43d5534c9",
+      "packed": "9814d1113e03f72e8d383423188a51b43d5534c9-fp16",
+      "files": {
+        "config.json": {"bytes": 0, "sha256": ""},
+        "tokenizer.json": {"bytes": 0, "sha256": ""},
+        "model.safetensors": {"bytes": 0, "sha256": ""}
+      },
+      "original": {
+        "config.json": {"bytes": 6097, "sha256": ""},
+        "tokenizer.json": {"bytes": 8656646, "sha256": ""},
+        "model.safetensors": {"bytes": 735692028, "sha256": "179e55224bbc3ff4521c89e7c2e7cad1e7074c73b37eedd1cfde0c79848f2862"}
+      }
+    }
+  }
+}

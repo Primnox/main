@@ -4,7 +4,7 @@ lead: Every route the local engine answers.
 ---
 <!-- Written by documentation/reference.py from the code. Change the code, not this page. -->
 
-The backend answers on `http://127.0.0.1:4109` and nowhere else. These are its 333 routes, read from the source.
+The backend answers on `http://127.0.0.1:4109` and nowhere else. These are its 335 routes, read from the source.
 
 :::warning
 This is how the app talks to its own engine, not a public API: routes change between versions without notice. The installed app's engine answers only a request that carries the key the app made when it started, in `X-Primnox-Key`; `/health` is open to all. One you started with `python run.py` has no key, and then a request that changes something must come from an origin Primnox knows, or with none at all.
@@ -320,12 +320,6 @@ Errors come back as `{"detail": "a sentence for a person"}`. Replies stream over
 | `POST` `/lessons/{lesson_id}/state/restore` | Restore state. |
 | `POST` `/lessons/{lesson_id}/step` | Set step. |
 
-## limits
-
-| Route | What it does |
-|---|---|
-| `GET` `/limits` | Every limit on what can be sent: today's for paid models (models/spend.py). |
-
 ## margin-notes
 
 | Route | What it does |
@@ -374,7 +368,6 @@ Errors come back as `{"detail": "a sentence for a person"}`. Replies stream over
 | `GET` `/models/health` | What routing currently believes about every endpoint it has called. |
 | `POST` `/models/health/reset` | Forget what routing believes — for someone who has just fixed the thing a breaker is waiting out and does not want to wait for the cooldown. |
 | `POST` `/models/import` | Import model profiles. |
-| `GET` `/models/omniroute` | Is the gateway up, and what is behind it? |
 | `GET` `/models/telemetry` | The header of Mission Control. |
 | `POST` `/models/test` | Try an endpoint and key BEFORE committing them to a profile. |
 | `POST` `/models/test-all` | Test all model profiles. |
@@ -385,6 +378,13 @@ Errors come back as `{"detail": "a sentence for a person"}`. Replies stream over
 | `POST` `/models/{name}/model` | Choose model. |
 | `POST` `/models/{name}/note` | A line of the user's own — which account it bills to, why it was added. |
 | `POST` `/models/{name}/test` | Probe a saved profile with its stored key. |
+
+## parts
+
+| Route | What it does |
+|---|---|
+| `GET` `/parts` | The optional downloads (models/parts.py): the Privacy Mirror's model and the ones that search memory. |
+| `POST` `/parts/{part}` | Get one, or go without it. |
 
 ## permissions
 
@@ -436,14 +436,6 @@ Errors come back as `{"detail": "a sentence for a person"}`. Replies stream over
 | `DELETE` `/skills/{name}` | Remove skill. |
 | `GET` `/skills/{name}` | Read one skill. |
 | `POST` `/skills/{name}/switch` | Switch skill. |
-
-## spend
-
-| Route | What it does |
-|---|---|
-| `GET` `/spend` | What paid models cost today, and the most they may (models/spend.py). |
-| `PUT` `/spend` | {limit}: dollars a day (0: no limit). |
-| `POST` `/spend/allow` | As much again as the limit, for today only. |
 
 ## todos
 
@@ -514,6 +506,11 @@ Errors come back as `{"detail": "a sentence for a person"}`. Replies stream over
 | `GET` `/web/admin/people/{email}/chats` | Admin chats. |
 | `PUT` `/web/admin/people/{email}/credit` | Admin set credit. |
 | `POST` `/web/admin/people/{email}/fresh-key` | Admin fresh key. |
+| `GET` `/web/admin/requests` | Admin requests. |
+| `POST` `/web/admin/requests/{request_id}` | Admin answer. |
+| `GET` `/web/beta-credit` | Whether this account has AI credits, when a break ends, and what became of a request for them. |
+| `POST` `/web/beta-credit/request` | Ask for credit. |
+| `POST` `/web/beta-credit/use` | A key of this PC's own, kept in its keychain like any other, and never handed to a screen. |
 | `GET` `/web/devices` | Devices. |
 | `POST` `/web/devices/sign-out-others` | Devices sign out others. |
 | `DELETE` `/web/devices/{session_id}` | Device sign out. |

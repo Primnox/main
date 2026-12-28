@@ -78,6 +78,11 @@ def pytest_collection_modifyitems(config, items):
 # whole runtime at the developer's REAL database and the suite starts writing to
 # it. Pinning it here makes that impossible rather than merely discouraged.
 TEST_HOME = Path(tempfile.mkdtemp(prefix="primnox2-verify-"))
+# Nor may a test download the models. The Privacy Mirror's is turned down here, so that messages go
+# out with the patterns alone; the tests about the model say otherwise themselves.
+os.environ["PRIMNOX2_MODELS"] = str(TEST_HOME / "models")
+(TEST_HOME / "models").mkdir()
+(TEST_HOME / "models" / "choices.json").write_text('{"mirror": "no"}', encoding="utf-8")
 os.environ["PRIMNOX2_HOME"] = str(TEST_HOME)
 # No background memory probes against whatever provider a test configures
 # (models/memory_probe.py) — tests that want one call probe() directly.

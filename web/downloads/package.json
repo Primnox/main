@@ -1,0 +1,7 @@
+{
+  "name": "primnox-downloads",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test" },
+  "devDependencies": { "miniflare": "^4.0.0" }
+}

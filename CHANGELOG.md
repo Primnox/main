@@ -18,6 +18,20 @@
   Ollama already has is one press.
 - **The download comes from Cloudflare.** The website and the docs give 2.0.0-alpha.5 from `downloads.primnox.workers.dev`, 435 MB
   where the last one was 560.
+- **An installer of Primnox's own.** Primnox Setup (`installer/`) asks in one window what you want: the Privacy Mirror's
+  model, the memory search models, a desktop icon, opening with Windows, the folder. It downloads and checks Primnox, then puts
+  it in place with the same signed installer that updates use. The models are no longer inside that one, so an update is
+  some 370 MB smaller.
+- **The Privacy Mirror's model is yours to choose.** Without it names and addresses go to cloud models as you write them, and the
+  badge says "Partly protected". With it, no message goes out before it is there. Settings › Privacy & Security › Detection model
+  gets it, or goes without; the memory search models have the same in Settings › General (`models/parts.py`).
+- **Updates and models come from two places.** Primnox looks for a new version, and fetches the two models that search memory,
+  at its own downloads on Cloudflare first (`web/downloads/`), and at GitHub or Hugging Face when those don't answer. An
+  installer that can't be fetched from one, or fails its signature check, is asked of the other; the check itself is as it was.
+  A model's file is used only when its SHA-256 is the one in the code (`models/hub.py`). Every release now has a `latest.json`
+  for each place (`docs/releasing.md`).
+- **No message goes out before the Privacy Mirror is ready.** If its model took more than 45 seconds to load, or couldn't be
+  loaded, a message was sent with only the patterns run over it, which know no names. Now it isn't sent, and Primnox says so.
 
 ## 2.0.0-alpha.5 — 2026-12-28
 

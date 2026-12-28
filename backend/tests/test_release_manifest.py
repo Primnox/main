@@ -59,30 +59,44 @@ def _installer(tmp_path: Path, version: str = "2.0.1", sig: str | None = "c2lnbm
     return exe
 
 
-def test_writes_latest_json_from_the_installer_and_its_sig(tmp_path):
+def test_writes_one_latest_json_for_each_place_pointing_at_its_own_installer(tmp_path):
     notes = tmp_path / "notes.md"
     notes.write_text("Fixes sign-in.", encoding="utf-8")
-    out = tmp_path / "latest.json"
+    out = tmp_path / "out"
     code = um.main(["--installer", str(_installer(tmp_path)), "--version", "2.0.1", "--tag", "v2.0.1",
-                    "--notes-file", str(notes), "--out", str(out)])
+                    "--notes-file", str(notes), "--out-dir", str(out)])
     assert code == 0
-    data = json.loads(out.read_text(encoding="utf-8"))
-    assert data["notes"] == "Fixes sign-in."
-    assert data["platforms"]["windows-x86_64"]["signature"] == "c2lnbmF0dXJl"
-    assert data["platforms"]["windows-x86_64"]["url"].endswith("/v2.0.1/Primnox_2.0.1_x64-setup.exe")
+    said = {place: json.loads((out / place / "latest.json").read_text(encoding="utf-8")) for place in ("cloudflare", "github")}
+    urls = {place: {p.pop("url") for p in data["platforms"].values()} for place, data in said.items()}
+    assert urls == {
+        "cloudflare": {"https://downloads.primnox.workers.dev/releases/v2.0.1/Primnox_2.0.1_x64-setup.exe"},
+        "github": {"https://github.com/Primnox/public/releases/download/v2.0.1/Primnox_2.0.1_x64-setup.exe"}}
+    # The rest is the same, the signature above all: it is one installer in two places.
+    assert said["cloudflare"] == said["github"]
+    assert said["github"]["notes"] == "Fixes sign-in."
+    assert said["github"]["platforms"]["windows-x86_64"] == {"signature": "c2lnbmF0dXJl"}
+
+
+def test_the_app_asks_where_the_manifests_are_put():
+    root = Path(__file__).resolve().parents[2]
+    config = json.loads((root / "frontend/src-tauri/tauri.conf.json").read_text(encoding="utf-8"))
+    from primnox2.models import hub
+    assert config["plugins"]["updater"]["endpoints"] == [
+        f"{um.CLOUDFLARE}/latest.json", f"https://github.com/{um.REPO}/releases/latest/download/latest.json"]
+    assert hub.CLOUDFLARE == f"{um.CLOUDFLARE}/models"
 
 
 def test_an_installer_without_its_sig_writes_nothing(tmp_path):
-    out = tmp_path / "latest.json"
+    out = tmp_path / "out"
     assert um.main(["--installer", str(_installer(tmp_path, sig=None)), "--version", "2.0.1",
-                    "--tag", "v2.0.1", "--notes-file", str(tmp_path / "none"), "--out", str(out)]) == 1
+                    "--tag", "v2.0.1", "--notes-file", str(tmp_path / "none"), "--out-dir", str(out)]) == 1
     assert not out.exists()
 
 
 def test_the_installer_must_be_the_version_being_released(tmp_path):
-    out = tmp_path / "latest.json"
+    out = tmp_path / "out"
     assert um.main(["--installer", str(_installer(tmp_path, version="2.0.0")), "--version", "2.0.1",
-                    "--tag", "v2.0.1", "--out", str(out)]) == 1
+                    "--tag", "v2.0.1", "--out-dir", str(out)]) == 1
     assert not out.exists()
 
 

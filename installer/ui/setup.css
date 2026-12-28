@@ -1,0 +1,97 @@
+/* One idea: the window is the vessel. What is chosen hangs in it as drops, and installing pours them in
+ * until it is full (liquid.js). Everything else is words, set large and quiet, on the app's own black.
+ * Colours are the desk's (DESIGN.md): periwinkle is Primnox, teal the Mirror, violet memory, ink on all. */
+@font-face { font-family: "DM Sans"; src: url(dm-sans.woff2) format("woff2"); font-weight: 100 1000; }
+:root {
+  --ink: #0c0c14; --bone: #e4e2dc; --text: #f2f2f5; --soft: #b9b9c4; --hint: #9a9aa6;
+  --app: #8e95e1; --mirror: #3fb8ae; --memory: #b98cf0; --clay: #f0a48f;
+  --out: cubic-bezier(0.23, 1, 0.32, 1);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+html, body { height: 100%; overflow: hidden; }
+body {
+  background: #000; color: var(--text); user-select: none; cursor: default;
+  font: 400 15px/22px "DM Sans", "Segoe UI Variable Text", "Segoe UI", "Nirmala UI", sans-serif;
+}
+#liquid, .grip { position: fixed; inset: 0; width: 100%; height: 100%; }
+#mark { position: fixed; left: 0; top: 0; width: 230px; fill: var(--ink); pointer-events: none; will-change: transform, opacity; }
+
+/* Only what can be used stands in the way of moving the window. */
+main { position: relative; pointer-events: none; }
+label, button { pointer-events: auto; }
+section, #ink { position: absolute; left: 52px; top: 58px; width: 424px; height: 474px; display: flex; flex-direction: column; }
+
+h1 { font-size: 62px; line-height: 60px; font-weight: 700; letter-spacing: -.032em; outline: none; margin-left: -3px; text-wrap: balance; }
+#failed h1 { font-size: 56px; line-height: 54px; }
+
+.touch { position: fixed; left: 0; top: 0; border-radius: 50%; }
+.parts { margin-top: 30px; display: grid; gap: 16px; }
+.part { display: grid; grid-template-columns: 26px 1fr; column-gap: 14px; align-items: center; }
+.part input { grid-row: 1; }
+.name { font-size: 18px; line-height: 26px; font-weight: 600; letter-spacing: -.01em; }
+.name em { font: 400 14px/26px "DM Sans", sans-serif; letter-spacing: 0; color: var(--hint); margin-left: 6px; }
+.says { grid-column: 2; font-size: 14px; line-height: 20px; color: var(--soft); min-height: 40px; }
+.says.loss { color: var(--clay); }
+
+/* A tick is a drop of its colour. Left out, it is the empty ring of one. */
+input[type=checkbox] {
+  appearance: none; flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-content: center;
+  color: var(--bone); box-shadow: inset 0 0 0 2px #77778a; transition: box-shadow .18s, background .18s;
+}
+input[type=checkbox]:checked { background: currentColor; box-shadow: inset 0 0 0 2px currentColor; }
+input[type=checkbox]::after {
+  content: ""; width: 11px; height: 6px; border: solid var(--ink); border-width: 0 0 2.5px 2.5px;
+  transform: translateY(-1.5px) rotate(-45deg) scale(.5); opacity: 0; transition: .18s var(--out);
+}
+input[type=checkbox]:checked::after { opacity: 1; transform: translateY(-1.5px) rotate(-45deg); }
+label:hover input:not(:checked) { box-shadow: inset 0 0 0 2px var(--bone); }
+.mirror input { color: var(--mirror); }
+.memory input { color: var(--memory); }
+
+.options { display: flex; gap: 26px; margin-top: auto; font-size: 14px; }
+#choose .foot { margin-top: 24px; }
+.options label { display: flex; align-items: center; gap: 10px; }
+.options input[type=checkbox] { width: 18px; height: 18px; }
+.options input[type=checkbox]::after { width: 8px; height: 4px; border-width: 0 0 2px 2px; }
+
+.foot { margin-top: auto; display: flex; align-items: center; gap: 20px; }
+button { font: inherit; border: 0; background: none; color: inherit; cursor: pointer; }
+button.main {
+  flex: none; height: 52px; padding: 0 30px; border-radius: 26px; background: var(--text); color: var(--ink);
+  font-size: 17px; font-weight: 600; letter-spacing: -.01em; transition: transform .16s var(--out), background .16s;
+}
+button.main:hover { background: #fff; }
+button.main:active { transform: scale(.97); }
+button.link { padding: 0; text-decoration: underline; text-decoration-color: #8888; text-underline-offset: 4px; }
+button.link:hover { text-decoration-color: currentColor; }
+.folder { min-width: 0; font-size: 13px; line-height: 19px; color: var(--hint); }
+.folder > span, .folder output { display: block; }
+.folder output { color: var(--soft); overflow-wrap: anywhere; }
+.folder .fault { color: var(--clay); }
+
+#going p, #ink p, #done p, #failed p { margin-top: 16px; font-size: 18px; line-height: 27px; color: var(--soft); max-width: 36ch; font-variant-numeric: tabular-nums; }
+/* Seen as liquid; kept for whoever has the screen read out. */
+progress { position: absolute; width: 1px; height: 1px; opacity: 0; }
+#ink { z-index: 1; inset: 0; left: 0; top: 0; width: 100%; height: 100vh; padding: 58px 0 0 52px; color: var(--ink); will-change: clip-path; }
+#ink h1, #ink p { width: 424px; }
+#ink p { color: var(--ink); max-width: 36ch; }
+/* The buttons stand low enough to be under the surface from the start; the words may have to wait for it. */
+#done .foot, #done #open-fault { color: var(--ink); }
+#done button.main { background: var(--ink); color: var(--text); }
+
+.bar { position: fixed; top: 0; right: 0; display: flex; transition: color .3s; }
+.bar button { width: 46px; height: 34px; }
+.bar button:hover { background: #ffffff1f; }
+.bar #close:hover { background: #c42b1c; color: #fff; }
+.bar svg { width: 12px; stroke: currentColor; stroke-width: 1.2; fill: none; }
+.under .bar { color: var(--ink); }
+
+:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+/* A title takes the focus so that it is read out; it can't be pressed. */
+h1:focus-visible { outline: none; }
+.under :focus-visible { outline-color: var(--ink); }
+.bar :focus-visible { outline-offset: -3px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media (forced-colors: active) { #liquid, #mark, #ink { display: none; } progress { position: static; width: 100%; height: 16px; opacity: 1; } }

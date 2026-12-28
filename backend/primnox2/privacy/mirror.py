@@ -22,6 +22,7 @@ import logging
 import re
 import sys
 import threading
+import time
 from collections import OrderedDict
 from functools import lru_cache
 from contextlib import contextmanager
@@ -170,6 +171,9 @@ _MODEL_ID = "Isotonic/deberta-v3-base_finetuned_ai4privacy_v2"
 _pipeline = None          # the name finder (models/small_deberta.py), set when ready
 _model_loading = False
 _model_failed = False
+_failed_at: "float | None" = None   # when it failed; after RETRY_S the next message tries again
+RETRY_S = 60.0
+_model_came = 0           # bytes of it downloaded so far, while it loads
 _load_lock = threading.Lock()
 
 # Entity types the model returns that we want to redact.
@@ -452,16 +456,12 @@ _LANGUAGE_NAMES = {
 
 
 def _resolve_model_source() -> str:
-    """Prefer a bundled/local copy of the model (no network, no startup-leak
-    window); fall back to the HF hub id so dev runs still work — and reuse
-    whatever V1 already downloaded, since both backends share one machine's
-    HF cache.
+    """Where the model is, as a folder.
 
-    - Frozen build: PyInstaller extracts datas under sys._MEIPASS → models/pii.
-    - Dev run: backend/models/pii (not currently populated by anything —
-      the HF-hub fallback below is what actually resolves today).
-    - Otherwise: the HF id, which is downloaded (or reused from
-      cache) on first use.
+    - A build that carries it: PyInstaller extracts datas under sys._MEIPASS → models/pii.
+    - Dev run: backend/models/pii, where fetch_pii_model.py puts it.
+    - Otherwise the copy the installer or Primnox itself downloaded, fetched now if it
+      isn't there yet (models/hub.py). Until it is, no message goes to a hosted model.
     """
     candidates = []
     base = getattr(sys, "_MEIPASS", None)
@@ -473,31 +473,59 @@ def _resolve_model_source() -> str:
         if (path / "config.json").exists():
             log.info(f"Using bundled PII model at {path}")
             return str(path)
-    log.info("No bundled PII model found — falling back to HF download/cache")
-    return _MODEL_ID
+    from ..models import hub
+
+    def tell(came: int) -> None:
+        global _model_came
+        _model_came = came
+
+    return hub.mirror_folder(tell)
 
 
 def _load_model() -> None:
-    global _pipeline, _model_loading, _model_failed
+    global _pipeline, _model_loading, _model_failed, _failed_at, _model_came
     try:
+        _model_came = 0
         model_src = _resolve_model_source()
         log.info(f"Loading PII model ({model_src})…")
         # In numpy, without PyTorch (models/small_deberta.py). Not int8, however tempting: dynamic quantization of its
         # linear layers halves the time and the model then finds nothing (0 of 368 on 17 windows; per channel 22 of
         # 344 stay the same, 41 with only the feed-forward layers done). Measured 2026-12-23.
         from ..models import small_deberta
-        _pipeline = small_deberta.Finder(model_src)
+        finder = small_deberta.Finder(model_src)
+        # Turned down while it was loading: it stays out.
+        _pipeline = None if declined() else finder
         log.info("PII model ready")
     except Exception as exc:
-        _model_failed = True
-        log.warning(f"PII model failed to load, using regex fallback: {exc}")
+        _model_failed, _failed_at = True, time.monotonic()
+        log.warning(f"PII model failed to load; messages to hosted models wait: {exc}")
     finally:
         _model_loading = False
 
 
+def declined() -> bool:
+    """The person chose to go without the model: then the patterns are all there is, and they know it."""
+    from ..models import parts
+    return parts.declined("mirror")
+
+
+def chosen(wanted: bool) -> None:
+    """The person has just said whether they want the model (models/parts.py)."""
+    global _pipeline, _model_failed, _failed_at
+    _model_failed, _failed_at = False, None
+    if wanted:
+        _ensure_model_loading()
+    else:
+        _pipeline = None
+
+
 def _ensure_model_loading() -> None:
-    global _model_loading
+    global _model_loading, _model_failed
+    if declined():
+        return
     with _load_lock:
+        if _model_failed and _failed_at is not None and time.monotonic() - _failed_at > RETRY_S:
+            _model_failed = False
         if _pipeline is None and not _model_loading and not _model_failed:
             _model_loading = True
             t = threading.Thread(target=_load_model, daemon=True, name="pii-model-loader")
@@ -738,17 +766,17 @@ def ensure_model_ready(timeout: float = 6.0) -> bool:
     it hasn't started, then blocks up to `timeout` seconds for it to become
     ready.
 
-    Returns True if the model is ready, False if it's still loading or failed —
-    in which case the caller proceeds with the regex backstop (so emails / IPs /
-    cards / keys are still caught, just not names/addresses until the model
-    lands). The wait only ever happens while the model is mid-load; once ready
+    Returns True if the model is ready, False if it's still loading, failed, or
+    not wanted. Only in the last case does the caller go on with the regex
+    backstop (emails / IPs / cards / keys, but not names or addresses): see
+    gateway._scrub_outbound. The wait only ever happens while the model is mid-load; once ready
     it returns instantly.
     """
     if _pipeline is not None:
         return True
-    if _model_failed:
+    _ensure_model_loading()             # a failure long enough ago is tried again
+    if _model_failed or not _model_loading and _pipeline is None:
         return False
-    _ensure_model_loading()
     import time as _t
     deadline = _t.time() + max(0.0, timeout)
     while _t.time() < deadline:
@@ -763,6 +791,8 @@ def ensure_model_ready(timeout: float = 6.0) -> bool:
 def model_status() -> str:
     if _pipeline is not None:
         return "ready"
+    if declined():
+        return "declined"
     if _model_failed:
         return "failed"
     if _model_loading:

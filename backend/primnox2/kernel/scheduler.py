@@ -2717,6 +2717,8 @@ def _classify(exc: Exception) -> tuple[str, str, bool]:
         return "provider_unreachable", str(exc), True
     if isinstance(exc, gateway.PlanNotAllowed):
         return "model_unavailable", str(exc), False
+    if isinstance(exc, gateway.MirrorNotReady):
+        return "privacy_not_ready", str(exc), True
     text = str(exc).lower()
     code = lambda c: re.search(rf"(?<!\d){c}(?!\d)", text) is not None
     # A break switches the credits' key off, which the provider tells like a wrong key: nothing in Settings puts that right.

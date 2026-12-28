@@ -1,11 +1,20 @@
 # Releasing Primnox desktop
 
-Installed copies of Primnox update themselves from the releases on
-[Primnox/public](https://github.com/Primnox/public/releases). Each copy asks for
-`releases/latest/download/latest.json` when it starts and every six hours, downloads the
-installer that file names, checks its signature against the public key built into the
-app, and offers **Update ready** in the title bar. Nothing installs until the person says
-so.
+Every release goes to two places, and installed copies ask them in this order:
+
+| | `latest.json` | The installer |
+|---|---|---|
+| 1. Cloudflare | `https://downloads.primnox.workers.dev/latest.json` | `/releases/vX/Primnox_X_x64-setup.exe` there |
+| 2. GitHub | [Primnox/public](https://github.com/Primnox/public/releases), `releases/latest/download/latest.json` | in the same release |
+
+Each copy asks when it starts and every six hours, downloads the installer that file
+names, checks its signature against the public key built into the app, and offers
+**Update ready** in the title bar. Nothing installs until the person says so. The second
+place is asked when the first doesn't answer, answers with something else, or its
+installer can't be fetched or fails the check (`frontend/src-tauri/src/updater.rs`). It is
+not asked when the first says that there is nothing newer, so a release that reached only
+GitHub is not found by copies that ask Cloudflare: both, every time. Builds up to
+2.0.0-alpha.4 ask GitHub alone.
 
 The first build a tester installs must already have the updater. Every build after that
 reaches them on its own.
@@ -29,6 +38,50 @@ they accept only installers signed with the key they were built with. It has no 
 
 To regenerate: `npx --prefix frontend tauri signer generate -w %USERPROFILE%\.tauri\primnox-updater.key`,
 then put the new `.pub` into `tauri.conf.json`.
+
+## Once: the downloads on Cloudflare
+
+A public R2 bucket, `primnox-downloads`, and a small Worker in front of it that only gives
+files out (`web/downloads/`; its tests: `npm install && npm test` there). It serves
+`latest.json`, `releases/` and `models/`, and nothing else that may lie in the bucket.
+**Put only installers and models there: everyone can read it.** Chat attachments have a
+private bucket of their own. The address is built into every installed copy, so the Worker
+stays named `downloads` and the account's workers.dev name stays `primnox`.
+
+After a change to the Worker: `npx wrangler deploy` in `web/downloads/`.
+
+To upload, a PC needs [rclone](https://rclone.org) once (Cloudflare's own tools stop at
+about 300 MB, and the installer is larger):
+
+1. In Cloudflare, **R2 › Manage R2 API tokens**, make a token with **Object Read & Write**
+   for the bucket `primnox-downloads` alone.
+2. Run `rclone config`: a new remote named `primnox`, type `s3`, provider `Cloudflare`,
+   the token's two keys, and the endpoint shown beside them. For **no_check_bucket** say
+   `true`. The keys stay in rclone's own file on that PC. Never in this repository.
+
+**The models**, two that search memory and the Privacy Mirror's, are fetched by Primnox
+Setup or the first time they are needed, from Cloudflare and then from Hugging Face, and
+used only when their SHA-256 is the one in `backend/primnox2/models/files.json`. To put
+them there, or when one changes (with the backend's venv):
+
+```
+python scripts/release/copy_models.py --out release --write-hashes
+rclone copy release/models primnox:primnox-downloads/models --progress
+```
+
+The first line checks each file and lays it out with its licence, which goes up with it.
+If it wrote hashes into `files.json`, commit them **before building**: the app and Primnox
+Setup both carry that list. A new model needs its licence read first.
+
+**The Privacy Mirror's model may not be used commercially** (CC BY-NC 4.0). Before Primnox
+earns money it needs another model, or its maker's permission.
+
+**What is free** (read on Cloudflare's pages, 2026-12-25): 10 GB kept in R2, all buckets
+together, 10 million reads a month, and 100,000 requests to Workers a day. Downloads
+themselves cost nothing. The models take about 0.5 GB. An installer was about 560 MB when
+the model and PyTorch were in it, and is smaller now; beyond 10 GB is billed. Keep the last
+three (step 8). Past the day's requests Cloudflare answers with an
+error, and copies ask GitHub.
 
 ## Each release
 
@@ -83,20 +136,53 @@ By hand:
    a file deep in the backend. The path passes Windows' 260-character limit through
    `src-tauri\..\..\`. Pass a config that points `bundle.resources` at the backend's
    absolute path instead. From the main checkout the path is short enough.
-4. Write the manifest, then publish as a draft and only then make it public, so no
-   installed copy ever sees a `latest.json` whose installer is still uploading:
+   Then build **Primnox Setup**, the one people download. It is a program by itself and has
+   no signature: it checks Primnox's.
 
    ```
-   python scripts/release/update_manifest.py --installer <…>/Primnox_X_x64-setup.exe --version X --tag vX --out latest.json
-   gh release create vX --repo Primnox/public --draft --title "Primnox vX" --notes-file notes.md <installer> latest.json
+   cd installer
+   ..\frontend\node_modules\.bin\tauri build --no-bundle
+   copy target\release\primnox-setup.exe ..\Primnox-Setup.exe
+   ```
+
+   Run it on a PC or a user without Primnox, once with everything ticked and once with
+   nothing. It installs the newest *published* release.
+4. Write the two manifests, one for each place, naming the installer in that place:
+
+   ```
+   python scripts/release/update_manifest.py --installer <…>/Primnox_X_x64-setup.exe --version X --tag vX --out-dir release
+   ```
+5. Upload the installer to both places. `latest.json` is last in both, so no installed
+   copy ever sees one whose installer is still uploading. On GitHub the draft does that too:
+
+   ```
+   rclone copyto <installer> primnox:primnox-downloads/releases/vX/Primnox_X_x64-setup.exe --progress
+   rclone copyto Primnox-Setup.exe primnox:primnox-downloads/releases/vX/Primnox-Setup.exe
+   gh release create vX --repo Primnox/public --draft --title "Primnox vX" --notes-file notes.md <installer> Primnox-Setup.exe
+   gh release upload vX --repo Primnox/public release/github/latest.json
+   ```
+
+   Check that what Cloudflare gives out is what was built. The two lines must be the same:
+
+   ```
+   certutil -hashfile <installer> SHA256
+   curl -fsSLo check.exe https://downloads.primnox.workers.dev/releases/vX/Primnox_X_x64-setup.exe && certutil -hashfile check.exe SHA256
+   ```
+6. Make it public, GitHub first, then Cloudflare's `latest.json`, the last file of all:
+
+   ```
    gh release edit vX --repo Primnox/public --draft=false --latest
+   rclone copyto release/cloudflare/latest.json primnox:primnox-downloads/latest.json
    ```
 
    Never mark it a pre-release: `releases/latest` skips pre-releases, so installed copies
    would not see it.
-5. Check that `https://github.com/Primnox/public/releases/latest/download/latest.json`
-   names the new version, and that the installer URL in it answers.
-6. Add a line to the table below, and change the download and what's new pages of the
+7. Check that both addresses in the table at the top name the new version (Cloudflare's
+   within a minute), and that the installer each one names answers.
+8. Take installers older than the last three out of the bucket:
+   `rclone lsf primnox:primnox-downloads/releases`, then
+   `rclone purge primnox:primnox-downloads/releases/v<old>`. GitHub keeps them all.
+9. Add a line to the table below, and change the download and what's new pages of the
    website ([The website](../documentation/pages/website.md)).
 
 ## Released

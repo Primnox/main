@@ -324,6 +324,16 @@ words and places stay as they are.
 - **Cards** (`app/cardColours.ts`, `app/cardFonts.ts`) are the one place the model picks colour, font and shape itself,
   inside the look the person chose. The ink is held to where it can be read.
 
+## Primnox Setup (2026-12-25)
+
+The installer's window is the vessel (`installer/ui/`). What is chosen hangs in it as drops of the desk's colours, joined to
+Primnox: periwinkle is the app, teal the Privacy Mirror, violet memory. Left out, a drop lets go and turns grey. Installing lets
+them fall, and the window fills: **the level is the progress**, each part a layer as thick as it is large, and words turn to ink
+where the liquid stands over them. The download itself pours in from above, in the colour of what is coming: **as
+thick as the line is fast**, and gone when nothing arrives, which the words then say. At the end the layers run together into
+Primnox's own colour and the mark comes up. A drop can be pressed like its tick. Without a graphics card it is the same, flat; with
+less motion wanted only the level changes (`liquid.js`).
+
 ## Direction, not built yet
 
 Nothing at the moment. The notebook features recorded in the design notes were all built by 2026-12-22: redaction
