@@ -29,8 +29,11 @@ export interface RouteDeps {
   sync: SyncQueue;
 }
 
-const ID = /^[a-z]{2,5}_[0-9a-f-]{8,}$/i;
+// Ids have a longest length because room.ts counts what is in a row, not what it is called. With none, 2,600 letters of
+// anybody's text went into an event's conversation_id: 1.6 MB kept, 0.15 counted, so 50 MB of room held about 540 (2026-12-28).
+const ID = /^[a-z]{2,5}_[0-9a-f-]{8,64}$/i;
 const badId = (s: unknown): boolean => typeof s !== 'string' || !ID.test(s);
+const badChatId = (s: unknown): boolean => typeof s !== 'string' || !/^[\w-]{1,100}$/.test(s);
 
 interface StartTurnBody {
   turn_id: string;
@@ -168,7 +171,7 @@ export function registerRoutes(app: FastifyInstance, deps: RouteDeps): void {
         const userId = req.principal!.userId;
         const conversationId = req.params.id;
         const b = req.body;
-        if (badId(b.turn_id) || badId(b.user_message_id) || badId(b.turn_created_event_id)) {
+        if (badChatId(conversationId) || badId(b.turn_id) || badId(b.user_message_id) || badId(b.turn_created_event_id)) {
           return reply.code(400).send({ error: 'malformed id' });
         }
 
@@ -210,7 +213,7 @@ export function registerRoutes(app: FastifyInstance, deps: RouteDeps): void {
       async (req, reply) => {
         const userId = req.principal!.userId;
         const b = req.body;
-        if (badId(b.event_id) || badId(b.turn_id)) {
+        if (badChatId(b.conversation_id) || badId(b.event_id) || badId(b.turn_id)) {
           return reply.code(400).send({ error: 'malformed id' });
         }
         if (!ALLOWED_EVENT_KINDS.has(b.kind)) {
@@ -235,7 +238,7 @@ export function registerRoutes(app: FastifyInstance, deps: RouteDeps): void {
         const userId = req.principal!.userId;
         const turnId = req.params.id;
         const b = req.body;
-        if (badId(turnId) || badId(b.assistant_message_id) || badId(b.completion_event_id)) {
+        if (badChatId(b.conversation_id) || badId(turnId) || badId(b.assistant_message_id) || badId(b.completion_event_id)) {
           return reply.code(400).send({ error: 'malformed id' });
         }
 

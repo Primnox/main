@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import type { StreamEvent } from '../../web/client/src/model';
 import { WebBackend } from '../src/web/backend';
-import { Engine } from '../src/web/engine/engine';
+import { Engine, nextBatch } from '../src/web/engine/engine';
 import { HttpFail, MemoryLiveHub, MemoryRecordsApi, memoryCache, type Cache, type RecordsApi } from '../src/web/engine/io';
 import { openRecord, sealRecord } from '../src/web/engine/seal';
 import { memoryKV, type ProfileRow } from '../src/web/store';
@@ -291,5 +291,29 @@ describe('an account whose storage is full', () => {
     await d.engine.flush();
     expect(w.api.rows.has(fresh.id)).toBe(true);
     expect(told.at(-1)![0]).toBe(true);
+  });
+});
+
+describe('what goes to the server at once', () => {
+  const row = (id: string, chars: number) => ({ id, kind: 'turn' as const, conversation_id: 'conv_a', seq: 0, ts: 1, deleted: false, body: 'x'.repeat(chars) });
+
+  it('is under the 256 KB the server keeps room for, and nothing is left out or sent twice', () => {
+    const rows = Array.from({ length: 160 }, (_, i) => row(`turn_${i}`, 12_000));
+    const sent: string[] = [];
+    let left = rows;
+    while (left.length) {
+      const batch = nextBatch(left);
+      expect(JSON.stringify({ records: batch }).length).toBeLessThan(256 * 1024);
+      sent.push(...batch.map((r) => r.id));
+      left = left.slice(batch.length);
+    }
+    expect(sent).toEqual(rows.map((r) => r.id));
+  });
+
+  it('sends a record bigger than that by itself, and at most 200 small ones', () => {
+    expect(nextBatch([row('turn_big', 900_000), row('turn_b', 10)]).map((r) => r.id)).toEqual(['turn_big']);
+    expect(nextBatch([row('turn_a', 10), row('turn_big', 900_000)]).map((r) => r.id)).toEqual(['turn_a']);
+    expect(nextBatch(Array.from({ length: 500 }, (_, i) => row(`turn_${i}`, 10)))).toHaveLength(200);
+    expect(nextBatch([])).toEqual([]);
   });
 });

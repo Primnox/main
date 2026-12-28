@@ -63,6 +63,22 @@ const ARTIFACT_PREFIX = 'set_';
 const isFolderRecord = (id: string) => id.startsWith('set_folder_');
 const isArtifactRecord = (id: string) => id.startsWith('set_art_');
 const MAX_BATCH = 200;
+/* The server keeps room of their own for saves up to 256 KB (web/server/src/inflight.ts), so that big uploads can't
+   keep them out. As one 2 MB save on a slow line, with six accounts pushing uploads at the server, two people in five got
+   nothing through in three tries (2026-12-28). In pieces this size each is in within seconds, and what got through stays. */
+const MAX_BATCH_BYTES = 200 * 1024;
+
+/** The next records to send, oldest first: at least one, however big it is. */
+export function nextBatch(rows: Iterable<Row>): Row[] {
+  const batch: Row[] = [];
+  let bytes = 0;
+  for (const r of rows) {
+    bytes += (r.body?.length ?? 0) + 250; // sealed text is plain letters; 250 for the ids and names around it
+    if (batch.length && (bytes > MAX_BATCH_BYTES || batch.length >= MAX_BATCH)) break;
+    batch.push(r);
+  }
+  return batch;
+}
 /** The server takes 512 KB a record (web/server records.ts MAX_BODY). */
 const MAX_SEALED = 512 * 1024;
 /** Said only once it has lasted: a blip that fixes itself is nobody's business. */
@@ -383,7 +399,7 @@ export class Engine implements ChatStore {
     const run = (async () => {
       try {
         while (this.outbox.size) {
-          const batch = [...this.outbox.values()].slice(0, MAX_BATCH);
+          const batch = nextBatch(this.outbox.values());
           this.stats.requests++;
           const head = await this.send(batch);
           this.retryMs = 0;

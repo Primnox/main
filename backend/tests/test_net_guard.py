@@ -17,6 +17,7 @@ from primnox2.integrations import net
     # IPv4 addresses inside IPv6 ones, and ranges Python calls global (2026-12-22).
     "http://[::ffff:127.0.0.1]/",
     "http://[64:ff9b::7f00:1]/",
+    "http://[::ffff:0:127.0.0.1]/",
     "http://[64:ff9b::c0a8:101]/",
     "http://[64:ff9b::a9fe:a9fe]/",
     "http://[::127.0.0.1]/",

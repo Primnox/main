@@ -237,6 +237,8 @@ async function who(req: FastifyRequest): Promise<Who> {
 const refuse = (reply: FastifyReply, code: number, error: string) => reply.code(code).send({ error });
 
 /** Inside the authenticated scope (routes.ts). */
+const STATS_A_DAY = 5000;
+
 export function registerAdmin(r: FastifyInstance): void {
   r.get('/admin/me', async (req) => ({ role: (await who(req)).role }));
 
@@ -443,13 +445,16 @@ export function registerAdmin(r: FastifyInstance): void {
   });
 
   // How a reply on beta credit went: no text. Kept only for people with a role.
+  // A row a reply, and nobody gets this many in a day. They aren't in the account's 50 MB (room.ts), so without an end
+  // one tester's page could add hundreds of MB a day.
   r.post<{ Body: unknown }>('/telemetry/turn', async (req, reply) => {
     const stat = parseTurnStat(req.body);
     if (!stat) return refuse(reply, 400, 'That isn’t a reply summary.');
     if (!(await roleOf(req.principal?.email))) return reply.code(204).send();
     await pool.query(
       `INSERT INTO turn_stats (user_id, model, input_tokens, output_tokens, first_token_ms, total_ms, status, error_code, tier, rerouted, served_model, reason)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)`,
+       SELECT $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12
+        WHERE (SELECT count(*) FROM turn_stats WHERE user_id = $1 AND at > now() - interval '1 day') < ${STATS_A_DAY}`,
       [
         req.principal!.userId,
         stat.model,

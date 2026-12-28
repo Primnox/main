@@ -23,17 +23,17 @@ Primnox works through the task by itself. It still stops for a command that:
 
 - deletes files, or throws away work or changes the history in git
 - sends something out: `git push`, `npm publish`, a deploy, `ssh`, looking up a name with `ping` or `nslookup`
-- reaches the internet with `curl` and the like, or downloads something from an address: `git clone`, `npx -y`, a package from a URL (installing a package by name goes ahead)
+- reaches the internet with `curl` and the like, or downloads something from an address: `git clone`, a package from a URL, `npx` with a program your project doesn't have (installing a package by name goes ahead)
 - has code written into it that opens a connection or starts another program, such as `python -c` or `node -e`
 - talks to Primnox itself
 - changes the computer: programs, services, the registry, global installs
 - may show a password or key
-- reaches outside the project folder
-- hides what it runs, or may change a file that runs by itself later
+- reaches outside the project folder, or makes a link that could lead there
+- hides what it runs or opens, such as a name put together from pieces, or may change a file that runs by itself later
 
 It says which of these it was. Your project's `deny` and `ask` rules hold as well.
 
-This reads the command, not what a script does once it is running, so use Auto in a project you trust and have in git. A session starts in **Auto** only if you pick it.
+This reads the command, not what a script does once it is running. A script Primnox writes and then starts can do more than its command says, so use Auto in a project you trust and have in git. A session starts in **Auto** only if you pick it.
 
 ## Rules for a project
 
