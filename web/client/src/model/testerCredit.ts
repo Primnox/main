@@ -124,14 +124,14 @@ export function whenFree(t: number, now: number, locale?: string): string {
 /** Why a beta-credit reply was refused, as a sentence; null when no limit explains it. */
 export function limitMessage(u: TesterUsage, now: number, locale?: string): string | null {
   if (u.pausedUntil !== null && u.pausedWindow === 'five_hour') {
-    return `Your beta credit is taking a break. It starts again at ${whenFree(u.pausedUntil, now, locale)}.`;
+    return `Your AI credits are taking a break. They start again at ${whenFree(u.pausedUntil, now, locale)}.`;
   }
   if (u.pausedUntil !== null && u.pausedWindow === 'week') {
-    return `Your beta credit is taking a break. It starts again ${whenFree(u.pausedUntil, now, locale)}.`;
+    return `Your AI credits are taking a break. They start again ${whenFree(u.pausedUntil, now, locale)}.`;
   }
   if ((u.pausedUntil !== null && u.pausedWindow === 'month') || (u.month.usedUsd !== null && u.month.usedUsd >= u.month.limitUsd - 0.001)) {
     const on = new Date(u.month.resetsAt).toLocaleDateString(locale, { month: 'long', day: 'numeric', timeZone: 'UTC' });
-    return `Your beta credit is taking a break. It starts again on ${on}.`;
+    return `Your AI credits are taking a break. They start again on ${on}.`;
   }
   return null;
 }

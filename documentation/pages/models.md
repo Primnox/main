@@ -13,7 +13,18 @@ Everything here is in **Settings › Models**. Each thing you connect is saved u
 | To use a ChatGPT plan you already pay for | Codex on this computer |
 | To use a Google plan you already pay for | [Antigravity in a Code session](code.html#let-antigravity-do-the-work) |
 | To use a Claude plan you already pay for | [Claude Code in the terminal](code.html#use-claude-code-with-your-claude-plan) |
+| To pay for nothing yet | [AI credits from Primnox](#ai-credits-from-primnox) |
 | Not to think about it | OpenRouter with DeepSeek V4.1 Flash (`deepseek/deepseek-v4.1-flash-1214`), cheap and quick |
+
+The first time Primnox opens without a model, it asks what should answer you. A model Ollama already has on this computer is one press.
+
+## AI credits from Primnox
+
+With AI credits, Primnox pays for your replies: no key, and no model of your own. Press **Ask for AI credits** in **Settings › Account**. Somebody on the Primnox team reads what you wrote and answers, and the answer shows up in the same place.
+
+Once you have them, **Use them here** sets them up on this computer. Its key is kept in the computer's keychain like any other. They work in one desktop app at a time, and on the web beside it. When they are used up for now they take a break; Primnox says when they start again, and you can ask for more.
+
+Replies go through OpenRouter to a hosted model, after the [Privacy Mirror](privacy.html) if it is on.
 
 ## A service you have a key for
 
@@ -48,7 +59,7 @@ OpenRouter passes each request to one of many companies. Some of them send nothi
 
 ## What it costs
 
-The usage panel shows replies, tokens and cost. Cost is what the service reported, never a guess, so a service that doesn't report it shows none.
+Primnox doesn't count tokens or money in front of you. What a service charged is on its own page.
 
 ### How long a job may run
 
@@ -62,7 +73,7 @@ A reply that uses tools is several requests, and each sends the conversation aga
 - **The repeated part is cached.** The start of every request (Primnox's instructions, the tools, the conversation so far) stays the same from step to step, so the service reads it from its cache at a fraction of the price. DeepSeek, OpenAI, Grok and Gemini do this by themselves; Primnox marks the request for Claude and Qwen, which need asking. Through OpenRouter, each conversation also stays with one provider, so its cache is there next time.
 - **Old turns are summarised** once a conversation fills 80% of the room the model's window leaves for it. The summary begins with how you asked to be answered and what matters most to you. The provider is asked how big that window is. One that doesn't say is judged by the model's name, from a list of what each model holds that comes with Primnox.
 
-The usage panel shows how much came from the cache.
+
 
 ### How it calls tools
 

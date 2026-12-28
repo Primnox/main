@@ -104,7 +104,7 @@ every one, and it never opens a program, script or shortcut this way.
 - **Telemetry.** There is none. No usage reporting, no crash uploads, no
   analytics endpoint.
 - **Your database.** `primnox.db` is never uploaded anywhere by Primnox.
-- **Your usage.** The Usage panel's replies, tokens and costs are counted from
+- **Your usage.** Replies, tokens and costs are counted from
   your own database, on this machine, and shown only to you.
 - **Provider exports.** The export in Settings deliberately contains no keys, so
   the file is safe to mail to yourself or attach to a bug report.

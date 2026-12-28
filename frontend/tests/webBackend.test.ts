@@ -145,7 +145,7 @@ describe('the in-page web backend', () => {
     const h = await settle(b, cid);
     expect(h.turns[0].status).toBe('failed');
     expect(h.turns[0].error).toMatchObject({ code: 'usage_limit', retryable: false });
-    expect(h.turns[0].error.message).toMatch(/^Your beta credit is taking a break\. It starts again at /);
+    expect(h.turns[0].error.message).toMatch(/^Your AI credits are taking a break\. They start again at /);
     expect(h.turns[0].error.message).not.toContain('$');
     // Settings › Account says the same, with no figures either.
     expect((await call(b, 'GET', '/web/beta-credit')).json).toEqual({ has: true, paused_until: usage.pausedUntil, request: null, can_ask: false, in_use: true });

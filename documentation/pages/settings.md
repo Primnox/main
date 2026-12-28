@@ -11,6 +11,7 @@ Open Settings with <kbd>Ctrl</kbd> <kbd>,</kbd> or from your name at the foot of
 | Setting | What it does |
 |---|---|
 | **Primnox account** | Who is signed in, and signing out. |
+| **AI credits** | Whether Primnox pays for your replies, and a way to ask for that. See [Connect a model](models.html#ai-credits-from-primnox). |
 | **Encrypted backup** | Keeps an encrypted copy of your chats, memory and settings in your own GitHub. See [Privacy](privacy.html#back-up). |
 | **Your 12 recovery words** | Shows the words that open your encrypted database. Keep them on paper. |
 | **GitHub for backup** | Which GitHub account the backup is written to. It isn't how you sign in. |

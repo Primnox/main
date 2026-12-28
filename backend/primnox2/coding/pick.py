@@ -9,6 +9,8 @@ from __future__ import annotations
 import subprocess
 import sys
 
+from ..child_env import child_env
+
 TITLE = "Choose a project folder for Primnox"
 TIMEOUT_S = 600
 
@@ -102,7 +104,8 @@ _TK = (
 def _tk() -> "str | None":
     from ..sandbox import interpreter
     try:
-        done = subprocess.run([interpreter.python_executable(), "-I", "-c", _TK, TITLE], capture_output=True, text=True, timeout=TIMEOUT_S)
+        done = subprocess.run([interpreter.python_executable(), "-I", "-c", _TK, TITLE], capture_output=True, text=True, timeout=TIMEOUT_S,
+                              env=child_env())
     except subprocess.TimeoutExpired:
         return None
     except (OSError, interpreter.NoInterpreter) as exc:

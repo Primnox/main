@@ -5,6 +5,9 @@
 
 ## Next
 
+0. **With the release after alpha.5**: the website's front page and Pricing still promise a daily limit, which alpha.5 has and the next
+   version hasn't (`website/index.html`, `website/pricing/index.html`). Migration `0014_credit_requests.sql`, then the web server, before
+   anybody is told they can ask for AI credits. The signing key: without it neither updates nor Primnox Setup take a new version.
 1. **A release.** Everything under Unreleased in the CHANGELOG is in no download yet: `docs/releasing.md`, on a Windows PC.
 2. **Real-model test set.** The checks run on 2026-12-21 (deck, CSV, 84-slide deck, picture, PDF, data, app, memory, web,
    Code fix, `!` command) as a repeatable script with expected outcomes. Paid: run only with a yes.

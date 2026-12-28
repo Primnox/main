@@ -16,6 +16,7 @@ export type SettingEntry = { tab: SettingsTab; label: string; words?: string };
 export const SETTINGS_INDEX: SettingEntry[] = [
   // Account
   { tab: 'Account', label: 'Primnox account', words: 'sign in sign out login email profile' },
+  { tab: 'Account', label: 'AI credits', words: 'beta credit free ask request primnox pays money tokens' },
   { tab: 'Account', label: 'Encrypted backup', words: 'backup restore sync' },
   { tab: 'Account', label: 'Your 12 recovery words', words: 'recovery phrase seed words lost' },
   { tab: 'Account', label: 'GitHub for backup', words: 'github repository backup' },

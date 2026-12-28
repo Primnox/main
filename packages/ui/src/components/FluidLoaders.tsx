@@ -256,7 +256,7 @@ let stood: { left: number; top: number; flag: { x: number; y: number }; ms: numb
 /** A start quicker than this never got as far as a whole logo: the app is simply there. */
 const WORTH_OPENING_MS = 1100;
 /** The way out, from its first frame to its last (fluid-loaders.css, pnx-splash-open). */
-export const OPENING_MS = 720;
+const OPENING_MS = 720;
 
 export function SplashLoader({ label = 'Starting Primnox…', leaving = false }: { label?: string; leaving?: boolean }) {
   const logo = useRef<HTMLSpanElement>(null);
