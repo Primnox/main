@@ -39,7 +39,7 @@ It misses some. In our own test of hard cases about one in thirty-five got throu
 
 In chats it's on by default. The switch is in **Settings › Privacy & Security**.
 
-**The model is yours to choose.** It is about 370 MB and comes with the installer. Where it is missing it is downloaded, and no message goes to a hosted model until it is there: Primnox says that the message wasn't sent, and how far the download is. If you go without it, only the patterns work, so emails, phone numbers, cards and keys are still hidden, but **names and addresses go out as you wrote them**, and the badge in a chat says **Partly protected**. Change your mind under **Detection model** in the same place.
+**The model is yours to choose.** It is about 370 MB, and Primnox downloads it when it first opens. No message goes to a hosted model until it is there: Primnox says that the message wasn't sent, and how far the download is. If you go without it, only the patterns work, so emails, phone numbers, cards and keys are still hidden, but **names and addresses go out as you wrote them**, and the badge in a chat says **Partly protected**. Change your mind under **Detection model** in the same place.
 
 While it's on, pictures you attach stay on your computer: a placeholder can go in place of a name, but not in place of a face or a photographed letter. A hosted model gets the text Primnox read in the picture, checked like the rest. With it off, a model that can see gets the picture itself.
 

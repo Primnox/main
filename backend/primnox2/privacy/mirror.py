@@ -174,6 +174,8 @@ _model_failed = False
 _failed_at: "float | None" = None   # when it failed; after RETRY_S the next message tries again
 RETRY_S = 60.0
 _model_came = 0           # bytes of it downloaded so far, while it loads
+_fetching = False         # its files are on their way, before anybody needs them (fetch_ahead)
+_fetch_lock = threading.Lock()      # one download at a time: a message that comes meanwhile waits for the one there is
 _load_lock = threading.Lock()
 
 # Entity types the model returns that we want to redact.
@@ -463,6 +465,23 @@ def _resolve_model_source() -> str:
     - Otherwise the copy the installer or Primnox itself downloaded, fetched now if it
       isn't there yet (models/hub.py). Until it is, no message goes to a hosted model.
     """
+    if carried := _carried():
+        log.info(f"Using bundled PII model at {carried}")
+        return carried
+    from ..models import hub
+
+    def tell(came: int) -> None:
+        global _model_came
+        if declined():                  # "Go without it", said while it was on its way
+            raise hub.NotWanted("the Privacy Mirror's model was turned down")
+        _model_came = came
+
+    with _fetch_lock:
+        return hub.mirror_folder(tell)
+
+
+def _carried() -> "str | None":
+    """The model that came with this build or this checkout, if one did."""
     candidates = []
     base = getattr(sys, "_MEIPASS", None)
     if base:
@@ -471,15 +490,32 @@ def _resolve_model_source() -> str:
     candidates.append(Path(__file__).resolve().parents[2] / "models" / "pii")
     for path in candidates:
         if (path / "config.json").exists():
-            log.info(f"Using bundled PII model at {path}")
             return str(path)
-    from ..models import hub
+    return None
 
-    def tell(came: int) -> None:
-        global _model_came
-        _model_came = came
 
-    return hub.mirror_folder(tell)
+def fetch_ahead(pauses: "tuple[float, ...]" = (0, 60, 300, 900)) -> None:
+    """Fetches the model's files as Primnox opens, if they aren't here. Blocks: app.py gives it a thread.
+
+    The installer doesn't carry them, and with the first message their 370 MB began only when somebody had written it:
+    it waited 45 s and was refused (2026-12-28). Now they come while the person signs in and chooses a model. Onto the
+    disk only: in memory it is 500 MB, which who only came to read shouldn't pay (gateway.about_to_be_written_to).
+    `pauses`: Primnox may open with Windows, before there is a connection."""
+    global _fetching
+    from ..settings import service as settings_service
+    for pause in pauses:
+        time.sleep(pause)
+        if (_pipeline is not None or declined() or _carried()
+                or settings_service.get("privacy.mirror_enabled", "on") != "on"):
+            return
+        _fetching = True
+        try:
+            _resolve_model_source()
+            return
+        except Exception as exc:                            # noqa: BLE001 - the next try, or the first message, asks again
+            log.warning(f"PII model not fetched yet: {exc}")
+        finally:
+            _fetching = False
 
 
 def _load_model() -> None:
@@ -793,10 +829,10 @@ def model_status() -> str:
         return "ready"
     if declined():
         return "declined"
+    if _model_loading or _fetching:
+        return "loading"
     if _model_failed:
         return "failed"
-    if _model_loading:
-        return "loading"
     return "not_started"
 
 

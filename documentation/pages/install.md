@@ -23,7 +23,7 @@ To run it from its source code instead, see [Build from source](build-from-sourc
 
 ## The small models
 
-The **Privacy Mirror's model** comes with the installer. The two **memory search models**, about 160 MB, are downloaded once, the first time they are needed. You can go without either: **Settings › Privacy & Security › Detection model** and **Settings › General › Memory search models**.
+They aren't in the installer. The **Privacy Mirror's model**, about 370 MB, is downloaded once, when Primnox first opens. Until it is there, messages to a cloud model aren't sent, and Primnox says so. The two **memory search models**, about 160 MB, are downloaded in the background too. You can go without either: **Settings › Privacy & Security › Detection model** and **Settings › General › Memory search models**.
 
 ## Keep it up to date
 

@@ -7,7 +7,7 @@ names can't be changed. Safetensors only: the other format can carry code.
 
 They are fetched from Primnox's own downloads on Cloudflare, and from Hugging Face when
 those don't answer: the two that search memory the first time they are needed, the Privacy
-Mirror's by the installer or before the first message to a hosted model, if the person
+Mirror's by Primnox Setup or as Primnox opens (mirror.fetch_ahead), if the person
 wants it (parts.py). Whichever place gives a file, it is used only when its SHA-256 is the
 one in files.json. The installer reads the same list (installer/src/).
 
@@ -21,6 +21,7 @@ import json
 import logging
 import os
 import tempfile
+import time
 import urllib.request
 from pathlib import Path
 from typing import Any, Callable
@@ -148,6 +149,12 @@ def _is(path: Path, want: str) -> bool:
 def _fetch(url: str, to: Path, want: str, tell: "Callable[[int], None]" = lambda size: None) -> None:
     """`url` into `to`, which appears only once it is whole and right."""
     to.parent.mkdir(parents=True, exist_ok=True)
+    for left in to.parent.glob("*.part"):                   # Primnox was closed in the middle: up to 370 MB nobody will read
+        try:
+            if time.time() - left.stat().st_mtime > 3600:
+                left.unlink()
+        except OSError:
+            pass
     handle, part = tempfile.mkstemp(dir=to.parent, suffix=".part")
     try:
         got, size = hashlib.sha256(), 0

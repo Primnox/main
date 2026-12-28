@@ -38,8 +38,8 @@ REPO = BACKEND.parent
 datas = []
 
 # The DeBERTa PII model behind Privacy Mirror (373 MB) is a download of its own:
-# the installer asks whether the person wants it (installer/, models/parts.py),
-# and no message goes to a hosted model until it is there or was turned down.
+# Primnox fetches it as it first opens (privacy/mirror.py fetch_ahead), Primnox Setup
+# asks whether the person wants it (installer/, models/parts.py), and no message goes to a hosted model until it is there or was turned down.
 # PRIMNOX_BUNDLE_MIRROR=1 puts it in all the same, for a PC without internet.
 if os.environ.get("PRIMNOX_BUNDLE_MIRROR") == "1":
     pii_model = BACKEND / "models" / "pii"

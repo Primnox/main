@@ -231,6 +231,90 @@ def test_one_can_change_ones_mind(undecided, cloudflare, hugging_face, packed, m
     assert mirror.model_status() == "declined" and mirror._pipeline is None
 
 
+def test_the_model_is_fetched_as_primnox_opens_and_not_loaded(undecided, cloudflare, hugging_face, packed, monkeypatch):
+    from primnox2.models import small_deberta
+    monkeypatch.setattr(small_deberta, "Finder", lambda folder: folder)
+    mirror.fetch_ahead()
+    assert len(cloudflare.asked) == 3
+    assert mirror.model_status() == "not_started" and mirror._pipeline is None      # 500 MB of memory nobody asked for
+    assert mirror.ensure_model_ready(5) and len(cloudflare.asked) == 3              # the first message has them here
+
+
+def test_a_message_that_comes_meanwhile_waits_for_the_same_download(undecided, cloudflare, hugging_face, packed, monkeypatch):
+    from primnox2.models import small_deberta
+    monkeypatch.setattr(small_deberta, "Finder", lambda folder: folder)
+    begun, go_on, fetch = threading.Event(), threading.Event(), hub._fetch
+
+    def slowly(*a, **kw):
+        begun.set()
+        assert go_on.wait(10)
+        fetch(*a, **kw)
+
+    monkeypatch.setattr(hub, "_fetch", slowly)
+    opening = threading.Thread(target=mirror.fetch_ahead)
+    opening.start()
+    assert begun.wait(5) and mirror.model_status() == "loading"
+    assert mirror.ensure_model_ready(0.3) is False                                  # still held back
+    go_on.set()
+    assert mirror.ensure_model_ready(5)
+    opening.join(5)
+    assert len(cloudflare.asked) == 3
+
+
+def test_opened_before_there_is_a_connection_it_tries_again(undecided, cloudflare, hugging_face, packed, monkeypatch):
+    there, cloudflare.files = cloudflare.files, {}
+    waited = []
+
+    def pause(seconds):
+        waited.append(seconds)
+        if len(waited) == 3:
+            cloudflare.files = there
+
+    monkeypatch.setattr(mirror, "time", types.SimpleNamespace(sleep=pause, monotonic=mirror.time.monotonic))
+    mirror.fetch_ahead((0, 60, 300, 900))
+    assert waited == [0, 60, 300]
+    assert mirror.model_status() == "not_started" and (parts.folder() / hub.MIRROR).is_dir()
+
+
+def test_going_without_it_stops_a_download_that_is_on_its_way(undecided, cloudflare, hugging_face, packed, monkeypatch):
+    fetch = hub._fetch
+
+    def turned_down_meanwhile(url, to, want, tell):
+        parts.write("mirror", False)
+        fetch(url, to, want, tell)
+
+    monkeypatch.setattr(hub, "_fetch", turned_down_meanwhile)
+    mirror.fetch_ahead((0, 0))
+    assert len(cloudflare.asked) == 1 and hugging_face.asked == []
+    assert mirror.model_status() == "declined"
+    assert [p.name for p in parts.folder().rglob("*") if p.is_file()] == ["choices.json"]
+
+
+@pytest.mark.parametrize("why", ["the Mirror is off", "it was turned down", "this build carries it"])
+def test_nothing_is_fetched_for_who_does_not_need_it(undecided, cloudflare, hugging_face, packed, monkeypatch, why):
+    from primnox2.settings import service
+    if why == "the Mirror is off":
+        monkeypatch.setattr(service, "get", lambda key, default=None: "off" if key == "privacy.mirror_enabled" else default)
+    elif why == "it was turned down":
+        parts.write("mirror", False)
+    else:
+        monkeypatch.setattr(mirror, "_carried", lambda: "here")
+    mirror.fetch_ahead()
+    assert cloudflare.asked == []
+
+
+def test_what_a_download_left_that_was_cut_off_is_cleared_away(cloudflare, hugging_face, packed):
+    import os
+    folder = parts.folder() / hub.MIRROR / hub._MIRROR["packed"]
+    folder.mkdir(parents=True)
+    old, new = folder / "old.part", folder / "new.part"
+    for left in (old, new):
+        left.write_bytes(b"half of it")
+    os.utime(old, (1_000_000_000, 1_000_000_000))
+    hub.mirror_folder()
+    assert not old.exists() and new.exists()                                        # another Primnox may be writing that one
+
+
 def test_the_routes_say_and_change_it(undecided, monkeypatch):
     from fastapi.testclient import TestClient
     from primnox2.app import app

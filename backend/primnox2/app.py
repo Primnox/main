@@ -311,6 +311,7 @@ async def _startup() -> None:
     # Same treatment, for the same reason.
     _spawn_local_model_warm_once()
     _spawn_retrieval_warm_once()
+    _spawn_mirror_fetch_once()
 
     # A packaged backend that was killed outright left the Cua Driver's cursor
     # on screen (it lives in the driver's process). Dev runs and tests start
@@ -551,6 +552,20 @@ def _spawn_retrieval_warm_once() -> None:
         _retrieval_warm_started = True
     from .tools import retrieval
     retrieval.warm()
+
+
+_mirror_fetch_started = False
+
+
+def _spawn_mirror_fetch_once() -> None:
+    """Get the Privacy Mirror's model while the person signs in, once per process. No message goes to a hosted model
+    before it is here (privacy/mirror.py fetch_ahead). The test suite has turned the model down (tests/conftest.py)."""
+    global _mirror_fetch_started
+    if _mirror_fetch_started:
+        return
+    _mirror_fetch_started = True
+    from .privacy import mirror
+    threading.Thread(target=mirror.fetch_ahead, name="primnox2-mirror-fetch", daemon=True).start()
 
 
 def _push_to_clients(event: dict) -> None:

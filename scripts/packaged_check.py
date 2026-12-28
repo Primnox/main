@@ -104,6 +104,10 @@ def main(exe: Path) -> int:
     chat = {"model": "default", "messages": [{"role": "user", "content": "hi"}]}
     try:
         check(until(lambda: ask(f"{base}/health", timeout=3)[0] == 200, 120), "the engine starts")
+        mirror = lambda: json.loads(ask(f"{base}/parts", **mine)[1] or "{}").get("mirror", {})         # noqa: E731
+        began = time.time()
+        came = until(lambda: mirror().get("status") not in (None, "loading"), 300)
+        check(came, f"the Privacy Mirror's model comes by itself ({time.time() - began:.0f} s)", mirror())
         status, said = ask(f"{base}/models/clis/codex/use", {}, timeout=120, **mine)
         check(status == 200, "a ChatGPT plan connects", said)
         status, said = ask(f"{base}/conversations", {}, **mine)
@@ -111,6 +115,7 @@ def main(exe: Path) -> int:
         ask(f"{base}/conversations/{chat_id}/turns", {"text": "Say hello to the zeppelin"}, **mine)
         history = lambda: ask(f"{base}/conversations/{chat_id}/history", **mine)[1]                 # noqa: E731
         check(until(lambda: "OK from the stand-in" in history(), 60), "a message is answered by it", history())
+        check(mirror().get("status") == "ready", "and the Privacy Mirror had its model for it", mirror())
         status, said = ask(f"{base}/search/messages?q=zeppelin&who=me", **mine)
         check(status == 200 and json.loads(said).get("total") == 1, "Search finds the message", said)
         status, said = ask(f"{base}/code/engines", timeout=90, **mine)

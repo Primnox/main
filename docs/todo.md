@@ -6,12 +6,11 @@
 ## Next
 
 0. **The signing key.** Without it neither updates nor Primnox Setup take a new version, and people install each one by hand.
-   When Primnox Setup is what people download, take `PRIMNOX_BUNDLE_MIRROR` out of the Installer workflow and `build.ps1` again.
 1. **A release.** Everything under Unreleased in the CHANGELOG is in no download yet: `docs/releasing.md`, on a Windows PC.
 2. **Real-model test set.** The checks run on 2026-12-21 (deck, CSV, 84-slide deck, picture, PDF, data, app, memory, web,
    Code fix, `!` command) as a repeatable script with expected outcomes. Paid: run only with a yes.
 3. **Downloads on Cloudflare as well as GitHub.** Updates and the memory search models from Cloudflare first, GitHub or
-   Hugging Face second, each file held against a fixed hash. The Mirror's model stays in the installer: nothing may go out
+   Hugging Face second, each file held against a fixed hash. The Mirror's model comes as Primnox first opens: nothing goes out
    unprotected while it is fetched. `primnox.tech` isn't on Cloudflare, so the address is a `workers.dev` one.
 
 ## To plan first
