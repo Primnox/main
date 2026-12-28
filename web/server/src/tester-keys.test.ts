@@ -6,7 +6,7 @@ const USER = '11111111-2222-3333-4444-555555555555';
 const me = { userId: USER, email: 'Tester@Example.com' };
 
 function makeDeps(over: Partial<TesterKeyDeps> = {}) {
-  const rows: IssuedRow[] = [];
+  const rows: (IssuedRow & { place: string })[] = [];
   const created: Array<{ name: string; limitUsd: number }> = [];
   const disabled: string[] = [];
   let n = 0;
@@ -16,10 +16,10 @@ function makeDeps(over: Partial<TesterKeyDeps> = {}) {
     reissuesPer30d: 2,
     now: () => NOW,
     isTester: async (email) => email.toLowerCase() === 'tester@example.com',
-    activeKey: async (userId) => rows.find((r) => r.userId === userId && !r.disabledAt) ?? null,
-    issuedSince: async (userId, since) => rows.filter((r) => r.userId === userId && r.createdAt >= since).length,
+    activeKey: async (userId, place) => rows.find((r) => r.userId === userId && r.place === place && !r.disabledAt) ?? null,
+    issuedSince: async (userId, since, place) => rows.filter((r) => r.userId === userId && r.place === place && r.createdAt >= since).length,
     saveKey: async (row) => {
-      if (rows.some((r) => r.userId === row.userId && !r.disabledAt)) throw new Error('unique violation');
+      if (rows.some((r) => r.userId === row.userId && r.place === row.place && !r.disabledAt)) throw new Error('unique violation');
       rows.push({ ...row, id: `row${rows.length + 1}`, createdAt: NOW, disabledAt: null });
     },
     markDisabled: async (id) => {
@@ -45,6 +45,19 @@ function makeDeps(over: Partial<TesterKeyDeps> = {}) {
 }
 
 describe('giving a tester their own capped key', () => {
+  it('the desktop app gets one of its own, and the web’s goes on working', async () => {
+    const { deps, rows, disabled } = makeDeps();
+    expect((await issueTesterKey(deps, me, { replace: false })).ok).toBe(true);
+    expect((await testerKeyStatus(deps, me, 'desktop')).issued).toBe(false);
+    expect((await issueTesterKey(deps, me, { replace: false, place: 'desktop' })).ok).toBe(true);
+    expect(disabled).toEqual([]);
+    expect(rows.filter((r) => !r.disabledAt).map((r) => r.place)).toEqual(['web', 'desktop']);
+    // A second PC: the first one's key goes, and the web's still doesn't.
+    expect(await issueTesterKey(deps, me, { replace: false, place: 'desktop' })).toEqual({ ok: false, code: 'already_issued' });
+    expect((await issueTesterKey(deps, me, { replace: true, place: 'desktop' })).ok).toBe(true);
+    expect(disabled).toEqual(['hash2']);
+  });
+
   it('no replacement key while a 5-hour or weekly window is spent', async () => {
     const { deps, created } = makeDeps({ isPaused: async () => true });
     expect((await issueTesterKey(deps, me, { replace: false })).ok).toBe(true);

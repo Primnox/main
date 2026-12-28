@@ -19,74 +19,57 @@ from primnox2.models import failures, health                    # noqa: E402
 from primnox2.settings import connections, models                # noqa: E402
 
 
-# ── The gateway is the primary provider ──────────────────────────────────────
-def test_the_shipped_catalogue_is_the_decision_primnox_owns():
-    """It briefly held 346 entries ported from OmniRoute. Only 103 of them
-    carried a callable endpoint, and the rest would have needed hand-tracking
-    someone else's release cycle to stay a worse copy. What is left is the
-    choice Primnox still makes: gateway, or entirely on this machine."""
+# ── What ships ──────────────────────────────────────────────────────────────
+def test_the_shipped_catalogue_is_short_and_has_no_gateway_of_somebody_elses():
+    """It briefly held 346 entries ported from another program's, of which 103 could be called. Then it held that
+    program itself, OmniRoute, which Primnox started and sent every hosted message through, until 2026-12-28."""
     names = {e["name"] for e in models.catalogue()}
-    assert "OmniRoute" in names and "Ollama (local)" in names
+    assert "Ollama (local)" in names and "Direct endpoint" in names
+    assert not any("omni" in n.lower() for n in names)
     assert len(models.catalogue()) < 10, "the ported catalogue is back"
 
 
-def test_omniroute_is_marked_primary_and_is_the_only_one():
-    primary = [e for e in models.catalogue() if e.get("primary")]
-    assert len(primary) == 1 and primary[0]["name"] == "OmniRoute"
-    assert models.primary_name() == "OmniRoute"
+def test_a_first_run_has_ollama_and_chooses_it_only_if_it_has_a_model(monkeypatch):
+    from primnox2.storage import db
+
+    kept = {k: models._read(k, None) for k in (models.PROFILES_KEY, models.ACTIVE_KEY)}
+
+    def forget():
+        with db.tx() as c:
+            c.execute("DELETE FROM settings WHERE key IN (?,?)", (models.PROFILES_KEY, models.ACTIVE_KEY))
+    try:
+        forget()
+        monkeypatch.setattr(models, "ollama_status", lambda: {"models": []})
+        assert [p["name"] for p in models.profiles()] == ["Ollama (local)"] and models.active_name() is None
+        forget()
+        monkeypatch.setattr(models, "ollama_status", lambda: {"models": [{"name": "gemma4:9b"}]})
+        assert models.profiles()[0]["model"] == "gemma4:9b" and models.active_name() == "Ollama (local)"
+    finally:
+        forget()
+        for k, v in kept.items():
+            if v is not None:
+                models._write(k, v)
 
 
-def test_the_gateway_is_seeded_and_active_on_a_first_run():
-    """A fresh install used to answer every message with "point Settings at a
-    real provider" while a perfectly good route sat configured beside it."""
-    seeded = {row["name"] for row in models._seed()}
-    assert {"OmniRoute", "Ollama (local)"} <= seeded
+# ── OmniRoute, for whoever had it ────────────────────────────────────────────
+OLD = {"name": "OmniRoute", "base_url": "http://127.0.0.1:20128/v1", "api_type": "openai", "kind": "gateway", "model": "auto"}
 
 
-def test_the_gateway_needs_no_key_here_because_its_keys_live_in_it():
-    from primnox2.models import gateway
-
-    entry = models.primary_entry()
-    assert entry["needs_key"] is False
-    assert gateway.requires_key_for(entry["kind"], entry["base_url"]) is False
-
-
-def test_the_gateway_is_still_off_device_however_local_its_address():
-    """The single most consequential line in the pivot: every hosted turn now
-    goes through 127.0.0.1:20128, so if that ever reads as on-device the
-    Privacy Mirror stops applying to all of it at once."""
-    from primnox2.models import gateway
-
-    entry = models.primary_entry()
-    assert entry["kind"] == "gateway"
-    assert gateway.on_device_for(entry["kind"], entry["base_url"]) is False
-
-
-def test_an_unreachable_gateway_reports_how_to_install_it(monkeypatch):
-    """Not installed is the expected state of a fresh machine, so the probe
-    answers with a command rather than an error."""
-    monkeypatch.setattr(models, "_fetch", lambda *a, **k: None)
-    status = models.omniroute_status()
-    assert status["running"] is False and status["configured"] is False
-    assert "npm install -g omniroute" in status["install"]
-
-
-def test_running_with_nothing_behind_it_is_not_reported_as_healthy(monkeypatch):
-    """Reachable with zero models is indistinguishable from healthy by status
-    code, and a turn sent into it fails in a way that reads as Primnox's
-    fault."""
-    monkeypatch.setattr(models, "_fetch", lambda *a, **k: {"data": []})
-    status = models.omniroute_status()
-    assert status["running"] is True and status["configured"] is False
-
-
-def test_the_routing_channels_are_offered_rather_than_the_whole_model_list(monkeypatch):
-    monkeypatch.setattr(models, "_fetch", lambda *a, **k: {"data": [
-        {"id": "auto"}, {"id": "auto/coding"}, {"id": "gpt-5"}, {"id": "claude-sonnet-5"},
-    ]})
-    status = models.omniroute_status()
-    assert status["channels"] == ["auto", "auto/coding"]
-    assert status["model_count"] == 4
+def test_the_saved_omniroute_leaves_the_list_and_stays_while_it_is_the_one_in_use(monkeypatch):
+    models.save(OLD)
+    models.save(OLD | {"name": "My own gateway", "base_url": "http://127.0.0.1:4000/v1"})
+    try:
+        monkeypatch.setattr(models, "active_name", lambda: "OmniRoute")
+        assert models.drop_refused_plans() == []
+        why = models.refused("http://127.0.0.1:20128/v1/")
+        assert "nothing was sent" in why and "Settings › Models" in why
+        monkeypatch.setattr(models, "active_name", lambda: "My own gateway")
+        assert models.drop_refused_plans() == ["OmniRoute"]
+        # The address is nobody's any more: a gateway somebody runs themselves is theirs to use.
+        assert models.refused("http://127.0.0.1:20128/v1") is None and models.refused("http://127.0.0.1:4000/v1") is None
+    finally:
+        for name in ("OmniRoute", "My own gateway"):
+            models.delete(name)
 
 
 @pytest.fixture(autouse=True)
@@ -303,8 +286,8 @@ def test_the_http_surface_answers(monkeypatch):
     from primnox2.app import app
 
     with TestClient(app) as c:
-        assert c.get("/models").json()["primary"] == "OmniRoute"
-        assert "install" in c.get("/models/omniroute").json()
+        assert "profiles" in c.get("/models").json()
+        assert c.get("/models/omniroute").status_code in (404, 405)
         assert c.get("/models/export").json()["primnox_profiles"] == 1
         assert c.get("/guides").json()["guides"]
         assert c.get("/guides/routing-and-failover").status_code == 200
@@ -315,7 +298,7 @@ def test_the_http_surface_answers(monkeypatch):
         # DELETE, so the path exists and the method does not. Either way it no
         # longer serves a catalogue, which is what this asserts.
         assert c.get("/models/catalogue").status_code in (404, 405)
-        assert c.post("/models/catalogue/omniroute", json={}).status_code == 404
+        assert c.post("/models/catalogue/anything", json={}).status_code == 404
 
 
 

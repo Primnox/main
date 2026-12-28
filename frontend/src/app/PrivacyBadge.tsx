@@ -40,7 +40,7 @@ export function PrivacyBadge({ compact = false }: { compact?: boolean } = {}) {
     let live = true;
     /* Which profile is actually serving turns comes from /models' `active`
        flag, not from settings' provider.active_profile — that key goes stale
-       (it read "OmniRoute" here while Ollama was serving every turn) and a
+       (it read the name of a hosted one here while Ollama was serving every turn) and a
        badge built on it reported protection for unscrubbed turns. */
     Promise.all([api.models(), api.settings()])
       .then(([m, s]) => {

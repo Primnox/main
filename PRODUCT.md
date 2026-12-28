@@ -120,7 +120,7 @@ Confirmed capabilities on `main`:
   runs. Desktop control (still experimental) drives apps through accessibility
   trees: the screen edge glows while it does, and holding Esc stops it.
 - **Models.** Per-provider model profiles. Any OpenAI-compatible or Anthropic
-  endpoint, Ollama and LlamaCpp locally, and the OmniRoute gateway. Local
+  endpoint, Ollama and LlamaCpp locally, and a ChatGPT plan. Local
   models share Ollama's slots fairly between chats. A rate limit says how long
   to wait and whether it is a daily cap, and a short per-minute limit is sat
   out rather than failing the turn.

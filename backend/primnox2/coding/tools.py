@@ -713,11 +713,7 @@ def _agent(args: dict, ctx: ToolContext) -> dict:
     found = [(t, r) for t, r, _ in counted]
     n = len(found)
     usage = agents.total_usage([u for _, _, u in counted])
-    tokens = sum(usage.get(k, 0) for k in ("input_tokens", "output_tokens", "cache_read_input_tokens",
-                                           "cache_creation_input_tokens"))
-    spent = (f" · {tokens:,} tokens" if tokens else "") + (
-        f" · ${usage['cost_usd']:.4f}" if usage.get("cost_usd") else "")
-    return _result("success", f"{n} helper{'s' if n > 1 else ''} reported back{spent}", agents.as_text(found),
+    return _result("success", f"{n} helper{'s' if n > 1 else ''} reported back", agents.as_text(found),
                    helpers=[{"task": t, "report": r, "usage": u} for t, r, u in counted],
                    usage=usage)
 

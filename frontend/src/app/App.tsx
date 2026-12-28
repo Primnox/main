@@ -133,7 +133,6 @@ const VIEW_TITLES: Record<RailView, string> = {
 };
 import { AccountGate } from './account/AccountGate';
 import { UpdateButton } from './updates/UpdateButton';
-import { UsageButton } from './UsagePanel';
 import { NoticeHost } from './NoticeHost';
 import { failed } from '../lib/notice';
 import { UpdateProvider } from './updates/UpdateContext';
@@ -659,7 +658,6 @@ function Shell() {
       accountName={accountName}
       // Nothing counts usage on the web: the panel only ever said the service had a
       // problem. What's left of the beta credit is in Settings › Account.
-      headerActions={IN_APP || IS_WEB ? undefined : <UsageButton onOpenConversation={goToConversation} />}
       onSettings={() =>
         glide(() => {
           setSettingsTab('Account');
@@ -787,7 +785,6 @@ function Shell() {
         center={activeView === 'study' && !settingsOpen ? studyTitle : undefined}
         trailing={
           <>
-            <UsageButton onOpenConversation={goToConversation} />
             <UpdateButton />
           </>
         }

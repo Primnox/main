@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+- **Choosing a folder in Code works in the installed app.** Nothing happened when you did: Primnox tried to show the window
+  with a Python the installed app hasn't got, and took the silence for Cancel. It asks Windows for its own window now, and
+  says so when one can't be opened (`coding/pick.py`).
+- **No daily limit, and no counting in front of you.** The $0.25 a day that stopped paid models is gone, with the setting for
+  it, the Usage panel, the price under a reply and the tokens in a Code session's menu. Beta credit says that you have it, and
+  when it is taking a break, without amounts.
+- **Ask Primnox for AI credits.** Settings › Account and the first screen have a button for it. Admins and managers answer in
+  Admin › Requests. With credits, Primnox pays for your replies, in the desktop app too: until now only on the web, and the
+  desktop didn't even say that you had them. (`web/server/src/credits.ts`; needs migration 0014 first.)
+- **A PC lists what its AI credits are doing in words.** A break is said as a break, not as a wrong API key.
+- **OmniRoute is gone.** Primnox started that program and sent every hosted message through it unless told otherwise. If you
+  still use it, your next message says so and what to choose instead. A gateway of your own can be added as before.
+- **The first start asks what should answer you.** A model on this PC, your ChatGPT plan, or a service with your key. A model
+  Ollama already has is one press.
 - **The download comes from Cloudflare.** The website and the docs give 2.0.0-alpha.5 from `downloads.primnox.workers.dev`, 435 MB
   where the last one was 560.
 

@@ -1273,7 +1273,7 @@ def call_in_reasoning(thinking: str) -> "tuple[dict, str] | None":
 
 # DeepSeek's own tool-call markup ("DSML"), which it falls back to whenever it
 # does not follow the grammar in the system prompt — measured 2026-09-26 on
-# deepseek-v4-flash through OmniRoute, whose web bridge drops the system
+# deepseek-v4-flash through a gateway whose web bridge drops the system
 # prompt entirely. The reply was shown to the user raw:
 #   <｜DSML｜invoke name="ask_user">
 #   <｜DSML｜parameter name="question" string="true">…</｜DSML｜parameter>

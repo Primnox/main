@@ -1,5 +1,5 @@
-/* Primnox Web's sign-in, laid out as the desktop app's (app/account/SignInScreen.tsx): the drop
- * and a word of welcome on one side, email and password together on the other. It used to be
+/* Primnox Web's sign-in, laid out as the desktop app's (app/account/SignInScreen.tsx): what Primnox
+ * is for on one side, email and password together on the other. It used to be
  * a two-card film, email then password, unlike the desktop people also use (2026-12-20). The
  * desktop's "Continue with GitHub" isn't here: GitHub sign-in isn't set up for the account
  * service yet, and a button that can only fail is worse than none.
@@ -21,13 +21,12 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import '@fontsource/instrument-serif/latin-400.css';
-import '@fontsource/instrument-serif/latin-400-italic.css';
 import type { Session } from './engine/session';
 import { signInError } from './account';
 import { Drop } from '../app/Drop';
 import { happened, homeMood } from '../app/dropMood';
 import { useSignInStyles } from '../app/account/SignInScreen';
+import { Welcome } from '../app/account/Welcome';
 
 const useFrame = makeStyles({
   /* The desktop's sign-in frame (AccountGate.tsx), without its title bar. */
@@ -136,14 +135,9 @@ export function WebSignIn({
   return (
     <main className={mergeClasses('pnx-aurora', frame.frame)}>
       <div className={styles.panel} ref={panelRef}>
-        <div className={styles.hello}>
-          <Drop root={panelRef} mood={busy === 'password' ? 'thinking' : homeMood()} className={styles.drop} />
-          <p className={styles.greeting} aria-hidden="true">
-            {signup ? <>Nice to <em>meet</em> you.</> : <>Who are <em>you</em>?</>}
-          </p>
-          <Body1 className={styles.motto}>Think. Create. Explore.</Body1>
-        </div>
+        <Welcome hold={!!busy || !!email || !!password} />
         <div className={styles.side}>
+          <Drop root={panelRef} size={72} mood={busy === 'password' ? 'thinking' : homeMood()} className={styles.drop} />
           <div className={styles.head}>
             <Title2 as="h1" className={styles.title}>
               {signup ? 'Create your Primnox account' : 'Sign in to Primnox'}

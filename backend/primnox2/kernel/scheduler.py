@@ -22,7 +22,7 @@ from contextlib import nullcontext
 from ..chat import ephemeral, titles, told, turns
 from ..ids import JOB, new_id
 from ..memory import capitals
-from ..models import gateway, local_slots, spend
+from ..models import gateway, local_slots
 from ..privacy import kept as mirror_kept
 from ..privacy.mirror import OwnWords
 from ..skills import loader as skills
@@ -1404,14 +1404,11 @@ class Scheduler:
                            "model. Nothing was lost.")
                 reason = "local model returned zero tokens"
             elif _via_gateway():
-                # OmniRoute answers an exhausted pool with an EMPTY 200 on a
-                # stream (the 503 and its reason only come back without
-                # streaming). Measured: every connected provider out of quota
-                # or signed out, and each turn just said "no text back".
-                message = ("OmniRoute accepted the request, but none of its "
-                           "connected providers answered — they may be out of quota "
-                           "or signed out. Reconnect one in the OmniRoute dashboard "
-                           f"({_gateway_dashboard()}), or pick another model. "
+                # A gateway out of providers answers with an EMPTY 200 on a stream
+                # (the 503 and its reason only come back without streaming).
+                message = ("The gateway accepted the request, but nothing behind it "
+                           "answered. What it connects to may be out of quota or "
+                           "signed out: check it there, or pick another model. "
                            "Nothing was lost.")
                 reason = "gateway returned zero tokens"
             else:
@@ -2602,14 +2599,13 @@ def _via_gateway() -> bool:
     return getattr(provider, "kind", None) == "gateway"
 
 
-def _gateway_dashboard() -> str:
+def _on_ai_credits() -> bool:
+    from ..account import admin_proxy
+    from ..settings import models
     try:
-        provider, _ = gateway.active_provider()
-        base = str(getattr(provider, "base_url", "") or "")
-    except Exception:
-        base = ""
-    root = base.rstrip("/").removesuffix("/v1") or "http://127.0.0.1:20128"
-    return f"{root}/dashboard"
+        return models.active_name() == admin_proxy.CREDIT_PROFILE
+    except Exception:                                         # noqa: BLE001 - no database yet
+        return False
 
 
 def _served_locally() -> bool:
@@ -2619,7 +2615,7 @@ def _served_locally() -> bool:
         return False
     if getattr(provider, "is_ollama", False):
         return True
-    # The provider's own answer knows its catalogue kind. OmniRoute listens on
+    # The provider's own answer knows its catalogue kind. A gateway listens on
     # 127.0.0.1 and forwards to a cloud model, so the URL alone called every
     # empty cloud reply "the model on this computer" and sent people off to
     # shorten chats or load a bigger local model that was never involved.
@@ -2719,12 +2715,14 @@ def _classify(exc: Exception) -> tuple[str, str, bool]:
     # the retry, and it may quote a 401 that is not Primnox's key to fix.
     if isinstance(exc, gateway.ProviderBenched):
         return "provider_unreachable", str(exc), True
-    if isinstance(exc, spend.LimitReached):
-        return "spend_limit", str(exc), False
     if isinstance(exc, gateway.PlanNotAllowed):
         return "model_unavailable", str(exc), False
     text = str(exc).lower()
     code = lambda c: re.search(rf"(?<!\d){c}(?!\d)", text) is not None
+    # A break switches the credits' key off, which the provider tells like a wrong key: nothing in Settings puts that right.
+    if (code("401") or code("402") or code("403")) and _on_ai_credits():
+        from ..account import admin_proxy
+        return "usage_limit", admin_proxy.credit_break(), False
     if "no api key is configured" in text:
         return "provider_auth", str(exc), False
     # Before any status-code check: an overflow message quotes token counts

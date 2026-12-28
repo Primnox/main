@@ -164,7 +164,6 @@ export const COMMANDS: SlashCommand[] = [
   { name: 'plugins', hint: 'Install and turn on plugins', action: 'plugins' },
   { name: 'memory', hint: 'Edit the project’s or your own instructions', action: 'memory' },
   { name: 'worktree', hint: 'Merge or remove this session’s worktree', action: 'worktree' },
-  { name: 'usage', hint: 'Tokens and requests in this session', action: 'usage' },
   {
     name: 'handoff',
     hint: 'Write a summary another session can carry on from',

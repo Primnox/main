@@ -9,7 +9,7 @@ Primnox Web is the desktop interface (`frontend/`), built with `--mode web`. It 
 `fetch` to `lib/crs.ts`'s `API`, and one WebSocket at `${API}/ws`. The web build points `API` at an address that doesn't
 exist, and `frontend/src/web/backend.ts` answers both in the page, with the desktop's routes and shapes. A route it doesn't
 have answers 501 with a sentence, which the interface shows. `lib/platform.ts` `IS_WEB` hides what isn't true on the web:
-Code (D10), the Privacy Mirror (D7), subscriptions, OmniRoute, routing and guides.
+Code (D10), the Privacy Mirror (D7), subscriptions, routing and guides.
 
 Render builds `frontend` with `npm ci && npm run build:web` and serves `frontend/dist-web`. From `web/client` it takes the
 parts below the interface: sign-in, encryption, the vault and the model adapters.

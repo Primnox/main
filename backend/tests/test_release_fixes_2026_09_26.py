@@ -22,21 +22,16 @@ def _provider(kind: str):
 
 
 @pytest.mark.parametrize("kind,local,via_gateway", [
-    ("gateway", False, True),   # OmniRoute: a localhost address, a cloud destination
+    ("gateway", False, True),   # a localhost address, a cloud destination
     ("ollama", True, False),
     ("", True, False),          # unclassified localhost endpoint: the URL decides
 ])
 def test_an_empty_reply_is_blamed_on_the_right_thing(monkeypatch, kind, local, via_gateway):
-    """An exhausted OmniRoute pool answered with an empty stream, and every
+    """An exhausted gateway answered with an empty stream, and every
     turn told the user their model *on this computer* returned nothing."""
     monkeypatch.setattr(gateway, "active_provider", lambda: (_provider(kind), "auto"))
     assert scheduler._served_locally() is local
     assert scheduler._via_gateway() is via_gateway
-
-
-def test_the_gateway_dashboard_is_derived_from_its_address(monkeypatch):
-    monkeypatch.setattr(gateway, "active_provider", lambda: (_provider("gateway"), "auto"))
-    assert scheduler._gateway_dashboard() == "http://127.0.0.1:20128/dashboard"
 
 
 def test_a_frozen_build_never_runs_code_with_the_backend_exe(monkeypatch, tmp_path):
@@ -74,36 +69,6 @@ def test_a_bundled_interpreter_beside_the_backend_wins(monkeypatch, tmp_path):
         assert Path(interpreter.python_executable()) == bundled
     finally:
         interpreter.python_executable.cache_clear()
-
-
-@pytest.mark.skipif(sys.platform != "win32", reason="Windows creation flags")
-def test_omniroute_starts_without_a_visible_console(monkeypatch, tmp_path):
-    """DETACHED_PROCESS gave OmniRoute's server child a NEW visible console: a
-    Windows Terminal popped over Primnox at launch, swallowed keystrokes meant
-    for the app, and closing it killed the gateway (0xC000013A)."""
-    from primnox2.settings import models
-
-    captured = {}
-
-    class FakePopen:
-        pid = 4242
-
-        def __init__(self, argv, **kwargs):
-            captured.update(kwargs)
-
-    monkeypatch.setattr(models, "_omniroute_is_local", lambda: True)
-    monkeypatch.setattr(models, "_fetch", lambda url, headers=None: None)
-    monkeypatch.setattr(models, "_boot_in_flight", lambda: False)
-    monkeypatch.setattr(models, "_omniroute_argv", lambda: ["node", "omniroute.mjs"])
-    monkeypatch.setattr(models, "_state_dir", lambda: tmp_path)
-    monkeypatch.setattr(models, "_await_omniroute", lambda timeout: True)
-    monkeypatch.setattr(models.subprocess, "Popen", FakePopen)
-
-    assert models.ensure_omniroute_running(wait=0)["started"] is True
-    flags = captured["creationflags"]
-    assert flags & 0x08000000, "CREATE_NO_WINDOW missing"
-    assert not flags & 0x00000008, "DETACHED_PROCESS gives the server a visible console"
-    assert flags & 0x00000200, "own process group keeps Ctrl-C out"
 
 
 def _fake_probe(monkeypatch, stdout: str) -> list:
@@ -311,7 +276,7 @@ def test_a_benched_route_is_named_not_called_unconfigured(monkeypatch):
     from primnox2.models import health
     p = gateway.OpenAICompatProvider("http://127.0.0.1:20128/v1", "", "deepseek-web/deepseek-v4-flash",
                                      False, False, kind="gateway")
-    cand = gateway.routing.Candidate(label="OmniRoute", provider=p, model="deepseek-web/deepseek-v4-flash")
+    cand = gateway.routing.Candidate(label="My gateway", provider=p, model="deepseek-web/deepseek-v4-flash")
     monkeypatch.setattr(gateway.routing, "chain", lambda *a, **k: iter([cand]))
     monkeypatch.setattr(health, "is_open", lambda key: True)
     monkeypatch.setattr(health.Lockout, "resolve", classmethod(lambda cls: None), raising=False)
@@ -323,7 +288,7 @@ def test_a_benched_route_is_named_not_called_unconfigured(monkeypatch):
     with pytest.raises(gateway.ProviderBenched) as err:
         list(gateway.stream_completion([{"role": "user", "content": "hi"}]))
     msg = str(err.value)
-    assert "OmniRoute" in msg and "paused" in msg and "INVALID_TOKEN" in msg
+    assert "My gateway" in msg and "paused" in msg and "INVALID_TOKEN" in msg
     assert "No provider is configured" not in msg
     code, message, retryable = scheduler._classify(err.value)
     assert message == msg and retryable

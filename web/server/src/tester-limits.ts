@@ -11,8 +11,8 @@
    promise that Primnox doesn't see them.
 
    Windows are per person, not per key: a replacement key starts a fresh
-   OpenRouter total, so the person's figure is their retired keys' last totals
-   plus the live key's. */
+   OpenRouter total, and the desktop app has a key beside the web's, so the
+   person's figure is their other keys' last totals plus this one's now. */
 
 export const FIVE_HOURS_MS = 5 * 60 * 60 * 1000;
 export const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
@@ -154,7 +154,8 @@ export interface LimitDeps {
   now(): number;
   activeKeys(userId?: string): Promise<LiveKey[]>;
   /** The last totals of the person's retired keys, summed. */
-  retiredUsd(userId: string): Promise<number>;
+  /** What every key of this person's but `keyId` had spent when last read. */
+  othersUsd(userId: string, keyId: string): Promise<number>;
   /** Samples from `since` on, plus the last one before it. Ascending. */
   samples(userId: string, since: number): Promise<Sample[]>;
   addSample(userId: string, at: number, usd: number): Promise<void>;
@@ -177,7 +178,7 @@ export interface UsageStatus {
 export async function checkKey(deps: LimitDeps, key: LiveKey): Promise<UsageStatus> {
   const now = deps.now();
   const u = await deps.openrouter.usage(key.keyHash);
-  const total = (await deps.retiredUsd(key.userId)) + u.usd;
+  const total = (await deps.othersUsd(key.userId, key.id)) + u.usd;
 
   let samples = await deps.samples(key.userId, samplesSince(now));
   const last = samples[samples.length - 1];

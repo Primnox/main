@@ -49,9 +49,7 @@ export const SETTINGS_INDEX: SettingEntry[] = [
   { tab: 'General', label: 'Quiet hours', words: 'wellbeing night sleep schedule do not disturb' },
   // Models
   { tab: 'Models', label: 'Your AI subscriptions', words: 'codex chatgpt plus pro antigravity google gemini claude code plan api key subscription sign in' },
-  { tab: 'Models', label: 'OmniRoute', words: 'gateway router' },
   { tab: 'Models', label: 'Your providers', words: 'api key ollama openai anthropic local model add provider profile' },
-  { tab: 'Models', label: 'Daily limit', words: 'spend spending money cost price budget dollars cap expensive openrouter' },
   { tab: 'Models', label: 'Compare', words: 'capabilities vision tools context' },
   { tab: 'Models', label: 'Routing', words: 'which model fallback route' },
   // Tuning
@@ -86,7 +84,7 @@ export const SETTINGS_INDEX: SettingEntry[] = [
 
 /* What the web build leaves out of Settings, so a search there never lands on nothing. */
 const DESKTOP_ONLY = new Set([
-  'Encrypted backup', 'Your 12 recovery words', 'GitHub for backup', 'Beta', 'Service', 'Answering with', 'Code sandbox', 'Python libraries', 'Database', 'OmniRoute', 'Compare', 'Routing',
+  'Encrypted backup', 'Your 12 recovery words', 'GitHub for backup', 'Beta', 'Service', 'Answering with', 'Code sandbox', 'Python libraries', 'Database', 'Compare', 'Routing',
   'Privacy Mirror', 'Detection model', 'Encrypted database', 'What leaves this device', 'Check for updates automatically', 'Stronger model for hard questions',
   'Remote control', 'Calendar reminders',
 ]);

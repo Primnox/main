@@ -12,8 +12,6 @@ both about keeping a benchmark away from the person's own data:
     real database (read-only), so the model profile, routing, privacy mirror
     and auto-approve level are the ones they actually run with. API keys live
     in the OS keyring, not in settings, and are not copied.
-  * OmniRoute autostart is off. The copied settings may name it, and a
-    benchmark has no business leaving a gateway process running.
 
 The benchmark's safety guards (Discord read-only, no Spotify account changes)
 are the app's own: POST /benchmark/guard, enforced in the tool runtime for
@@ -50,8 +48,6 @@ def _copy_settings(source: Path, home: Path) -> list[str]:
         for key, value, updated in rows:
             c.execute("INSERT INTO settings (key,value,updated_at) VALUES (?,?,?)"
                       " ON CONFLICT(key) DO UPDATE SET value=excluded.value", (key, value, updated))
-        c.execute("INSERT INTO settings (key,value,updated_at) VALUES ('provider.omniroute_autostart','\"off\"',0)"
-                  " ON CONFLICT(key) DO UPDATE SET value=excluded.value")
     return [r[0] for r in rows]
 
 

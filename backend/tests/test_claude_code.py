@@ -19,7 +19,6 @@ from fastapi import FastAPI
 from conftest import run_turn, wait_for_turn, wait_until
 from primnox2.chat import turns
 from primnox2.coding import claude_code, engines, sessions, shared_memory
-from primnox2.models import spend
 from primnox2.storage import db
 from primnox2.tools.permissions import broker
 
@@ -335,7 +334,6 @@ def test_its_model_is_chosen_from_its_own(claude):
 @pytest.mark.parametrize("told,said", [
     ({"type": "system", "subtype": "api_retry", "error": "authentication_failed", "error_status": 401}, "didn't accept your Claude API key"),
     ({"type": "result", "subtype": "success", "is_error": True, "result": "Credit balance is too low", "usage": {}}, "out of credit"),
-    ({"type": "result", "subtype": "error_max_budget_usd", "is_error": True, "errors": ["Reached maximum budget ($0.01)"], "usage": {}}, "Today's limit"),
 ])
 def test_what_went_wrong_is_said_in_words(claude, told, said):
     claude.does([{"raw": told}])
@@ -343,24 +341,6 @@ def test_what_went_wrong_is_said_in_words(claude, told, said):
     assert go(c, "hi")[1] == "failed" and said in of(c, "turn.failed")[0]["message"]
 
 
-def test_what_it_costs_counts_towards_the_days_limit(claude, monkeypatch):
-    kept = spend.settings()["limit"]
-    try:
-        spend.change(limit=spend.summary()["spent"] + 0.05)
-        before = spend.summary()["spent"]
-        claude.does([{"text": "Hi."}])
-        c = claude.session()
-        go(c, "hi")
-        assert spend.summary()["spent"] == pytest.approx(before + 0.002)
-        args = claude.heard("started")[0]["args"]
-        assert 0 < float(args[args.index("--max-budget-usd") + 1]) <= 0.05
-        spend.change(limit=0.0001)
-        assert go(c, "again")[1] == "failed" and len(claude.heard("started")) == 1
-    finally:
-        spend.change(limit=kept)
-
-
-# ── The address it asks on ───────────────────────────────────────────────────
 def test_the_question_tool_is_there_only_while_somebody_answers(claude):
     lent = shared_memory.lend("c-x")
     names = lambda: [t["name"] for t in shared_memory._answer("c-x", {"method": "tools/list"})["result"]["tools"]]      # noqa: E731

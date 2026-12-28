@@ -9,8 +9,7 @@ module, and it is why some of the tiles you would expect are missing:
   a dashboard is worse than a missing one, because a missing one prompts a
   question and a wrong one ends it.
 
-  A QUALITY SCORE per provider is not here either. OmniRoute has one because it
-  syncs Arena ELO into a table; Primnox does not, and inventing stars for
+  A QUALITY SCORE per provider is not here either. Primnox has no source for one, and inventing stars for
   "coding" and "vision" would be publishing a benchmark it never ran.
 
 What IS measured: how many providers are configured, which local models the

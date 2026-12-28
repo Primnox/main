@@ -209,7 +209,8 @@ export function AccountTab() {
 
       <DevicesSection />
 
-      {IS_WEB && <BetaCreditSection />}
+      {/* Not in a browser using this PC: the account stays at the PC (remote/policy.py). */}
+      {!IS_REMOTE && <BetaCreditSection />}
 
       {/* Remote control: on the web, this account's PCs; on a PC, its switch. */}
       {IS_WEB ? <YourPcsSection /> : <RemoteControlSection />}

@@ -11,7 +11,6 @@ import { objectLabel, onDeviceFor, PnxSearch20, SkeletonRows, STUDY_FONT, StudyS
 import { api, type LessonBranch, type LessonCanvasObject, type LessonDepth, type LessonDetail, type LessonSummary, type ModelProfiles, type CourseSource, type StudyCourse, type LessonState, errorText } from '../../lib/crs';
 import { CouldntLoad } from '../CouldntLoad';
 import { StudyKeeping } from './study/StudyKeeping';
-import { AllowMore } from '../settings/SpendSection';
 import { FilePreviewDialog, type PreviewTarget } from '../FilePreviewDialog';
 import { createAutosaver, type Autosaver, type SaveStatus } from '../data/autosave';
 import { StudyCanvas, type CanvasApi, type CanvasTool, type ConnectorSpec } from './study/StudyCanvas';
@@ -809,8 +808,7 @@ export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito =
       <StatusCard
         title="This lesson couldn’t be written"
         body={detail.reason ?? 'The model didn’t produce a lesson.'}
-        action={detail.limit_reached ? undefined : { label: 'Try again', run: () => void again() }}
-        extra={detail.limit_reached && <AllowMore onAllowed={() => void again()} />}
+        action={{ label: 'Try again', run: () => void again() }}
       />
     );
   }
@@ -947,7 +945,7 @@ export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito =
             />
           </div>
           {detail?.reason && !generating && detail.status !== 'failed' && (
-            <div data-canvas-item="info"><StatusCard title="About this lesson" body={detail.reason} extra={detail.limit_reached && <AllowMore onAllowed={() => void again()} />} /></div>
+            <div data-canvas-item="info"><StatusCard title="About this lesson" body={detail.reason} /></div>
           )}
           {keeping && (
             <div data-canvas-item="keeping">

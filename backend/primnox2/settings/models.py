@@ -26,16 +26,12 @@ from __future__ import annotations
 import functools
 import json
 import os
-import re
-import shutil
-import subprocess
 import threading
 import time
 from pathlib import Path
 from urllib.parse import urlsplit
 
 from .. import paths
-from ..child_env import child_env
 from ..storage import db
 
 now_ms = lambda: int(time.time() * 1000)
@@ -51,12 +47,6 @@ KEYRING_SERVICE = "primnox2"
 # the only way that works when Ollama runs in a container or on another host.
 OLLAMA_HOST = os.getenv("OLLAMA_HOST", "http://127.0.0.1:11434").rstrip("/")
 OLLAMA_OPENAI = f"{OLLAMA_HOST}/v1"
-
-# OmniRoute's default port, overridable for an instance on the LAN or a VPS.
-# It listens locally and forwards to the cloud, which is why its catalogue
-# entry is `kind: gateway` and not `local` — see providers.json, and
-# gateway.on_device_for(), which is what actually enforces the difference.
-OMNIROUTE_HOST = os.getenv("OMNIROUTE_HOST", "http://127.0.0.1:20128").rstrip("/")
 
 # Long enough for a cold TLS handshake through a CDN. At 3s discovery timed out
 # against a Cloudflare-fronted proxy that answers in 2.4s once connected, and
@@ -99,11 +89,7 @@ def _expand(value: str) -> str:
     Lets the shipped file say ${OLLAMA_HOST} rather than a literal address,
     so pointing at a remote engine is an environment variable and not an edit.
     """
-    out = value
-    for name, replacement in (("OLLAMA_HOST", OLLAMA_HOST),
-                              ("OMNIROUTE_HOST", OMNIROUTE_HOST)):
-        out = out.replace("${" + name + "}", replacement)
-    return out
+    return value.replace("${OLLAMA_HOST}", OLLAMA_HOST)
 
 
 def _load_catalogue_file(path: Path) -> list[dict]:
@@ -135,9 +121,8 @@ def catalogue() -> list[dict]:
             continue
         entry = dict(row)
         entry["name"] = name
-        # Absent stays absent: an entry with `endpoint_required` is one whose
-        # URL OmniRoute keeps in a package the clone does not carry, and "" is
-        # the honest value for it — the UI asks rather than guessing.
+        # Absent stays absent: an entry with `endpoint_required` has an address
+        # only the person knows — the UI asks rather than guessing.
         if entry.get("base_url"):
             entry["base_url"] = _expand(str(entry["base_url"]))
         entry.setdefault("api_type", "openai")
@@ -146,16 +131,10 @@ def catalogue() -> list[dict]:
     return list(merged.values())
 
 
-# The gateway is the point of the product now, so it is seeded and it is
-# active. Ollama comes with it because the two answer different questions —
-# "reach any hosted model" and "reach no network at all" — and a first run
-# should be able to do both without configuring anything.
-#
-# The three remaining catalogue entries (LM Studio, llama.cpp, a direct
-# endpoint) are added deliberately or not at all: each needs a running server
-# or a key, and a seeded row that cannot answer is a row that looks broken.
-PRIMARY_ID = "omniroute"
-SEEDED_IDS = ("omniroute", "ollama-local")
+# Ollama alone: it needs no key and no account, and says itself whether it is there. Every other entry needs a running
+# server or a key, and a seeded row that cannot answer is a row that looks broken. Until 2026-12-28 the first one was
+# OmniRoute, a gateway of somebody else's that Primnox started and sent every hosted message through.
+SEEDED_IDS = ("ollama-local",)
 
 
 def profile_from(entry: dict) -> dict:
@@ -171,16 +150,6 @@ def profile_from(entry: dict) -> dict:
 def _seed() -> list[dict]:
     by_id = {e.get("id"): e for e in catalogue()}
     return [profile_from(by_id[pid]) for pid in SEEDED_IDS if pid in by_id]
-
-
-def primary_entry() -> dict | None:
-    """The catalogue entry Primnox routes through unless told otherwise."""
-    return next((e for e in catalogue() if e.get("primary")), None)
-
-
-def primary_name() -> str:
-    entry = primary_entry()
-    return entry["name"] if entry else "OmniRoute"
 
 
 FIELDS = ("name", "base_url", "api_type", "model", "kind")
@@ -291,43 +260,20 @@ def _write(key: str, value) -> None:
         )
 
 
-# Catalogue entries that used to ship and no longer do. Each of these was one
-# provider needing its own key; OmniRoute fronts all of them behind one
-# endpoint, so the shipped list stopped carrying five ways to do part of it.
+# Catalogue entries that used to ship and no longer do: each needs its own key, and somebody who has one adds it.
 RETIRED_SEEDS = frozenset({"Anthropic", "OpenAI", "Groq", "OpenRouter", "Together"})
 
-# Entries a migration introduces. Named explicitly rather than diffed against
-# the catalogue: "add everything missing" resurrects entries the user deleted
-# on purpose. OmniRoute is here because it is the primary provider now, and an
-# existing install seeded before the pivot would otherwise never see it.
-NEW_SEEDS = frozenset({"OmniRoute"})
-
-# Bumped for the gateway pivot: v2 installs already ran the previous
-# migration, so without a new key they would never be offered OmniRoute and
-# the primary provider would be invisible to every existing user.
 MIGRATION_KEY = "provider.catalogue_migration_v3"
 
 
 def _migrate_catalogue(saved: list[dict]) -> list[dict]:
     """Bring an existing install's profile list in line with the shipped one.
 
-    Runs ONCE, guarded by a stored flag, and does exactly two things:
-
-      Drops a retired seed — but only if it is inert. A profile with a key
-      saved, or one that is currently active, is the user's, not the
-      catalogue's, and is never touched however it got there. Someone who
-      pasted an OpenAI key keeps their OpenAI profile.
-
-      Adds the entries in NEW_SEEDS if they are missing, which is the only
-      way an existing install ever sees OmniRoute — `profiles()` seeds on
-      first run and never again, so without this the new entry would appear
-      only for someone who had never launched Primnox before. Only those:
-      anything else absent from the list is absent because the user deleted
-      it, and a migration that undoes deletions is a migration nobody trusts.
-
-    Once-only matters in both directions: a user who deletes Ollama should not
-    find it back tomorrow, and one who re-adds OpenAI by hand should not find
-    it pruned.
+    Runs ONCE, guarded by a stored flag, and drops a retired seed — but only if
+    it is inert. A profile with a key saved, or one that is currently active, is
+    the user's, not the catalogue's, and is never touched however it got there.
+    Someone who pasted an OpenAI key keeps their OpenAI profile, and one who
+    re-adds OpenAI by hand does not find it pruned.
     """
     if _read(MIGRATION_KEY, False):
         return saved
@@ -343,16 +289,9 @@ def _migrate_catalogue(saved: list[dict]) -> list[dict]:
         dropped = [row["name"] for row in saved if row.get("name") in keyless and row["name"] != active]
         kept = [row for row in saved if row.get("name") not in dropped]
 
-        have = {r.get("name") for r in kept}
-        added = [entry for entry in _seed()
-                 if entry["name"] in NEW_SEEDS and entry["name"] not in have]
-        kept.extend(added)
-
-        if dropped or added:
+        if dropped:
             import logging
-            logging.getLogger("primnox2.routing").info(
-                "catalogue migration: removed %s, added %s",
-                ", ".join(dropped) or "nothing", ", ".join(a["name"] for a in added) or "nothing")
+            logging.getLogger("primnox2.routing").info("catalogue migration: removed %s", ", ".join(dropped))
             _write(PROFILES_KEY, kept)
         _write(MIGRATION_KEY, True)
         return kept
@@ -380,14 +319,9 @@ def profiles() -> list[dict]:
             return _migrate_catalogue(meanwhile)
         _write(PROFILES_KEY, saved)
 
-        # A first run lands on the gateway rather than on the echo provider. The
-        # seeding used to leave nothing active, so a fresh install answered every
-        # message with "point Settings at a real provider" while a perfectly good
-        # route sat configured beside it.
-        if _read(ACTIVE_KEY, None) is None:
-            primary = next((row for row in saved if row["name"] == primary_name()), None)
-            if primary is not None:
-                _write(ACTIVE_KEY, primary["name"])
+        # A first run uses what Ollama has, if it has anything. Otherwise nothing is chosen, and the first screen asks.
+        if installed and _read(ACTIVE_KEY, None) is None:
+            _write(ACTIVE_KEY, next(row["name"] for row in saved if row.get("kind") == "ollama"))
         return saved
 
 
@@ -490,10 +424,7 @@ def ollama_status() -> dict:
 FAVOURITES_KEY = "provider.favourites"
 NOTES_KEY = "provider.notes"
 
-# OmniRoute's catalogue is filed by how a provider AUTHENTICATES, which is the
-# right axis for them and the wrong one to show a person: "apikey/regional" and
-# "apikey/inference-hosts" are the same decision to someone picking a provider.
-# Regrouped by what you would actually be choosing between.
+
 def favourites() -> list[str]:
     return list(_read(FAVOURITES_KEY, []))
 
@@ -626,245 +557,6 @@ def discover_all() -> dict:
                 "discovery for %s failed: %s", name, exc)
             found[name] = []
     return found
-
-
-def omniroute_status() -> dict:
-    """Is the gateway up, and what is behind it?
-
-    This is the most consequential probe in the product now. OmniRoute is how
-    Primnox reaches every hosted model, so "is it running" is the difference
-    between the app working and the app being able to answer only from Ollama.
-
-    Reported rather than inferred: `running` is whether it answered, `channels`
-    are its auto/* routing modes, `model_count` is how much catalogue it has
-    loaded — reachable with zero models means it started but has no providers
-    configured, which is a completely different problem from being down and
-    would otherwise present identically.
-    """
-    payload = _fetch(f"{OMNIROUTE_HOST}/v1/models")
-    if not isinstance(payload, dict):
-        return {
-            "running": False, "host": OMNIROUTE_HOST, "model_count": 0,
-            "channels": [], "configured": False,
-            "install": "npm install -g omniroute && omniroute",
-            "dashboard": f"{OMNIROUTE_HOST}/dashboard",
-        }
-
-    rows = payload.get("data") or payload.get("models") or []
-    names = [r.get("id") or r.get("name") for r in rows if isinstance(r, dict)]
-    names = sorted(n for n in names if n)
-    # The auto/* channels are OmniRoute's routing modes rather than models, and
-    # they are what someone should actually pick: a named model pins the turn
-    # to one provider and gives up the fallback that is the point of running it.
-    channels = sorted(n for n in names if n == "auto" or n.startswith("auto/"))
-    return {
-        "running": True, "host": OMNIROUTE_HOST, "model_count": len(names),
-        "channels": channels, "models": names[:400],
-        # Reachable but empty: started, no providers connected yet. Sending it
-        # a turn in this state fails in a way that looks like Primnox's fault.
-        "configured": len(names) > 0,
-        "install": "npm install -g omniroute && omniroute",
-        "dashboard": f"{OMNIROUTE_HOST}/dashboard",
-    }
-
-
-def _omniroute_is_local() -> bool:
-    """Only a gateway on this machine is ours to start.
-
-    OMNIROUTE_HOST is overridable to a LAN box or a VPS (see its definition),
-    and spawning a local process because a remote one is unreachable would
-    start a second, differently-configured gateway that then answers on a port
-    the user never pointed at. Unreachable-and-remote is a thing to report,
-    not a thing to fix from here.
-    """
-    return bool(re.match(r"https?://(127\.0\.0\.1|localhost|\[::1\])(:|/|$)",
-                         OMNIROUTE_HOST))
-
-
-def _await_omniroute(timeout: float) -> bool:
-    deadline = time.monotonic() + timeout
-    while time.monotonic() < deadline:
-        if isinstance(_fetch(f"{OMNIROUTE_HOST}/v1/models"), dict):
-            return True
-        time.sleep(1.0)
-    return False
-
-
-# A cold OmniRoute start loads its provider catalogue, SQLite and proxy logs
-# before it binds, and measured on this machine that ran past 45s while a warm
-# restart was ready in 4. The first number is the one that matters: too small a
-# budget does not just report wrongly, it lets the NEXT start think nothing is
-# coming and spawn a second gateway.
-OMNIROUTE_BOOT_SECONDS = 180.0
-
-
-def _omniroute_port() -> int:
-    """The port OMNIROUTE_HOST names, which is the one we must start it on."""
-    from urllib.parse import urlsplit
-    try:
-        return urlsplit(OMNIROUTE_HOST).port or 20128
-    except ValueError:
-        return 20128
-
-
-def _omniroute_argv() -> list[str] | None:
-    """What to actually execute, preferring node over npm's shim.
-
-    On Windows `shutil.which` resolves to `omniroute.CMD`, and launching that
-    detached does not work: the shim runs `title %COMSPEC%` before handing off
-    to node, `title` needs a console, and DETACHED_PROCESS is precisely the
-    absence of one. Measured — the spawned tree stayed alive for eight minutes,
-    allocating memory and writing its SQLite WAL, and never bound the port.
-    Nothing in the log said so either, because the shim swallowed the output
-    that was supposed to explain it.
-
-    Running node against the package's own entry point removes cmd.exe from the
-    picture, which is the only reason any of that was happening. The shim stays
-    as the fallback for a layout where the entry point is not where npm usually
-    puts it.
-    """
-    exe = shutil.which("omniroute")
-    node = shutil.which("node")
-    if exe and node:
-        entry = Path(exe).parent / "node_modules" / "omniroute" / "bin" / "omniroute.mjs"
-        if entry.is_file():
-            return [node, str(entry)]
-    return [exe] if exe else None
-
-
-def _state_dir() -> Path:
-    """Where the gateway's lock and log live.
-
-    Falls back to the same directory `app.py` derives APPDATA from, because
-    `paths.root()` raises until `configure()` has run and neither of these
-    files is worth coupling to that ordering — bringing the gateway up is a
-    convenience, and it must not be able to crash startup by being early.
-    """
-    try:
-        return paths.root()
-    except RuntimeError:
-        base = Path(os.getenv("PRIMNOX2_HOME", Path.home() / "Documents" / "Primnox2"))
-        base.mkdir(parents=True, exist_ok=True)
-        return base
-
-
-def _boot_lock_path():
-    return _state_dir() / "omniroute.boot"
-
-
-def _boot_in_flight() -> bool:
-    """Is another start already waiting for the gateway to bind?
-
-    Checked because "not answering yet" and "not running" are identical over
-    the port during a cold boot, and treating the first as the second is what
-    produced two gateways racing for 20128 — the loser sat there holding half
-    a gigabyte and serving nothing. A timestamp file is enough: liveness by
-    pid needs OS-specific process checks, and the only question here is
-    whether a start is recent enough to still be plausibly booting.
-    """
-    try:
-        age = time.time() - _boot_lock_path().stat().st_mtime
-    except OSError:
-        return False
-    return age < OMNIROUTE_BOOT_SECONDS
-
-
-def ensure_omniroute_running(*, wait: float = OMNIROUTE_BOOT_SECONDS) -> dict:
-    """Start the gateway if it is not already up. Returns what happened.
-
-    BLOCKING — subprocess spawn plus a readiness poll. Call it on a thread,
-    never from a request handler or the event loop.
-
-    Detached on purpose, and never killed on Primnox's shutdown. OmniRoute is
-    a shared gateway: its own documentation has Claude Code, Cursor and Cline
-    pointed at the same endpoint, so treating it as Primnox's child process
-    would mean quitting Primnox silently breaks whatever else is mid-request
-    against it. It outlives us in both directions — we adopt a running one
-    rather than starting a second, and we leave ours behind when we go.
-
-    This exists because the failure it prevents is invisible. With no gateway
-    the app looks fine, right up until a turn fails — and the error the user
-    actually gets blames the model rather than a missing process.
-    """
-    if not _omniroute_is_local():
-        return {"started": False, "reason": "remote host — not ours to start",
-                "host": OMNIROUTE_HOST}
-
-    if isinstance(_fetch(f"{OMNIROUTE_HOST}/v1/models"), dict):
-        return {"started": False, "reason": "already running", "running": True,
-                "host": OMNIROUTE_HOST}
-
-    if _boot_in_flight():
-        # Someone else is already bringing it up. Wait on theirs rather than
-        # adding a second contender for the port.
-        ready = _await_omniroute(wait)
-        return {"started": False, "running": ready, "host": OMNIROUTE_HOST,
-                "reason": "another start already in flight — waited for it"
-                          if ready else "another start in flight, still not answering"}
-
-    argv = _omniroute_argv()
-    if not argv:
-        return {"started": False, "running": False,
-                "reason": "not installed — `npm install -g omniroute`"}
-
-    # stdout to a log rather than DEVNULL: when the gateway refuses to come up
-    # the reason is in its own output, and discarding it leaves nothing to look
-    # at but "still not listening".
-    log_path = _state_dir() / "omniroute.log"
-    try:
-        handle = open(log_path, "ab", buffering=0)
-    except OSError:
-        handle = subprocess.DEVNULL
-
-    kwargs: dict = {"stdout": handle, "stderr": subprocess.STDOUT,
-                    "stdin": subprocess.DEVNULL}
-    if os.name == "nt":
-        # CREATE_NO_WINDOW, NOT DETACHED_PROCESS. A detached node has no
-        # console, so when OmniRoute's launcher spawns its server (a console
-        # program) Windows gives that child a NEW, VISIBLE console — a Windows
-        # Terminal popping up over Primnox at launch. Keystrokes meant for the
-        # app landed in it, and closing it sent CTRL_CLOSE: the gateway died
-        # with 0xC000013A and every turn failed "couldn't reach the provider".
-        # A hidden console is inherited by the whole tree, so nothing shows.
-        # Its own process group still keeps a Ctrl-C in Primnox's terminal
-        # from reaching it — the point of not owning its lifetime.
-        kwargs["creationflags"] = (getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000)
-                                   | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0x00000200))
-    else:
-        kwargs["start_new_session"] = True
-
-    # Claim the boot BEFORE spawning: a lock written afterwards leaves the
-    # whole slow startup unguarded, which is precisely the window the race
-    # happens in.
-    try:
-        _boot_lock_path().write_text(str(os.getpid()), encoding="utf-8")
-    except OSError:
-        pass
-
-    # TELL IT WHICH PORT. Without this the spawn inherits the environment and
-    # OmniRoute falls back to its own default — which is 4109, the port THIS
-    # app listens on. So the autostart could never work: it started a gateway
-    # on top of Primnox (both bind, one on 0.0.0.0 and one on 127.0.0.1, so
-    # neither errors), then polled OMNIROUTE_HOST at :20128, saw nothing, and
-    # reported "spawned but not answering". Observed exactly that — node on
-    # 0.0.0.0:4109 next to uvicorn on 127.0.0.1:4109, and every turn failing
-    # with the breaker open.
-    #
-    # The port is derived from OMNIROUTE_HOST rather than hardcoded, so the two
-    # cannot drift: the address we start it on is by construction the address
-    # we look for it on.
-    env = child_env(PORT=str(_omniroute_port()))
-    kwargs["env"] = env
-
-    try:
-        proc = subprocess.Popen(argv, **kwargs)
-    except OSError as exc:
-        return {"started": False, "running": False, "reason": f"spawn failed: {exc}"}
-
-    ready = _await_omniroute(wait)
-    return {"started": True, "running": ready, "pid": proc.pid,
-            "host": OMNIROUTE_HOST, "log": str(log_path),
-            "reason": "ready" if ready else f"spawned but not answering within {wait:.0f}s"}
 
 
 def discover(name: str) -> list[str]:
@@ -1031,8 +723,8 @@ def activate(name: str) -> dict:
     os.environ["PRIMNOX_BASE_URL"] = profile["base_url"]
     os.environ["PRIMNOX_API_TYPE"] = profile["api_type"]
     os.environ["PRIMNOX_MODEL"] = profile["model"]
-    # The URL cannot say whether 127.0.0.1:20128 is a model on this machine or
-    # a gateway to somebody else's. `kind` can, and the gate reads it to decide
+    # The URL cannot say whether a port on 127.0.0.1 is a model on this machine
+    # or a gateway to somebody else's. `kind` can, and the gate reads it to decide
     # whether the Privacy Mirror applies — so it travels with the rest.
     os.environ["PRIMNOX_PROVIDER_KIND"] = profile.get("kind", "")
     # How long one reply may take, when the catalogue says this provider is
@@ -1068,6 +760,7 @@ def apply_active() -> str | None:
         # Someone started this engine with a model of their own (documentation: environment.md). It
         # held on the first start only: from the second, the saved profile replaced it.
         return None
+    profiles()                  # the first start makes the list, and may choose what Ollama has
     name = active_name()
     if not name:
         return None
@@ -1078,16 +771,32 @@ def apply_active() -> str | None:
         return None
 
 
+# The name Primnox saved OmniRoute under, until it was taken out on 2026-12-28.
+_OMNIROUTE = "OmniRoute"
+_OMNIROUTE_GONE = ("Primnox no longer uses OmniRoute, so nothing was sent. Pick another model, or add the service you use with its "
+                   "API key, in Settings › Models.")
+
+
+def refused(base_url: str | None) -> str | None:
+    """Why nothing is sent to a saved address any more, or None when it is fine: a plan its maker doesn't allow
+    (cli_connections.py), or the OmniRoute profile Primnox made itself."""
+    from .cli_connections import plan_refused
+    if why := plan_refused(base_url):
+        return why
+    at = str(base_url or "").rstrip("/")
+    ours = at and any(p.get("name") == _OMNIROUTE and str(p.get("base_url") or "").rstrip("/") == at for p in _read(PROFILES_KEY, None) or [])
+    return _OMNIROUTE_GONE if ours else None
+
+
 @_alone
 def drop_refused_plans() -> list[str]:
-    """Take saved profiles for a plan Primnox may not use any more out of the list, at launch. Returns their names.
+    """Take saved profiles Primnox may not use any more out of the list, at launch. Returns their names.
 
     The one in use stays until the person picks another: gone, their next message would be answered by the echo
     provider, or by a model they never chose, and nothing would say why. The gateway sends it nothing, and says so.
     """
-    from .cli_connections import plan_refused
     active = active_name()
-    gone = [p["name"] for p in profiles() if p["name"] != active and plan_refused(p.get("base_url"))]
+    gone = [p["name"] for p in profiles() if p["name"] != active and refused(p.get("base_url"))]
     if gone:
         _write(PROFILES_KEY, [p for p in profiles() if p["name"] not in gone])
     return gone
@@ -1112,5 +821,4 @@ def describe() -> dict:
         # a second round trip for two dictionaries was never worth it.
         "notes": notes(),
         "favourites": favourites(),
-        "primary": primary_name(),
     }

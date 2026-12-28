@@ -34,7 +34,7 @@ from dataclasses import dataclass
 from typing import Callable
 from urllib.parse import urlsplit
 
-from . import gateway, spend
+from . import gateway
 
 log = logging.getLogger(__name__)
 _FENCE = re.compile(r"```(?:json)?\s*(.*?)```", re.S | re.I)
@@ -56,7 +56,7 @@ class JsonResult:
     attempts: int
     duration_ms: int
     model: str | None = None
-    # Why nothing came back at all: "limit" (today's money is spent), "error", or "later": a reply was wanted meanwhile,
+    # Why nothing came back at all: "error", or "later": a reply was wanted meanwhile,
     # and this can be asked again.
     # None when the model answered, even if the answer was no use.
     unanswered: str | None = None
@@ -192,7 +192,7 @@ def _target(model: str | None, base_url: str | None) -> tuple[str, str] | str:
         if not base_url:
             return NO_LOCAL_MODEL
         # The provider knows what an address can't show: a gateway listening
-        # on 127.0.0.1 (OmniRoute, LiteLLM) forwards to the cloud.
+        # on 127.0.0.1 (LiteLLM, say) forwards to the cloud.
         on_device = getattr(provider, "is_local", None)
         if not (on_device if isinstance(on_device, bool) else gateway.is_local_url(base_url)):
             return CLOUD_IS_ACTIVE
@@ -382,8 +382,6 @@ def _complete_json_cloud(messages: list[dict], schema: dict, started: float, *,
         try:
             raw = "".join(gateway.stream_completion(msgs, override_profile=profile) if profile
                           else gateway.stream_completion(msgs))
-        except spend.LimitReached as e:      # already a sentence that says what to do
-            return JsonResult(None, str(e), raw, attempt, _ms(started), model, "limit")
         except Exception as e:  # noqa: BLE001 — errors are values here, as for Ollama
             log.warning("a structured call failed: %s", e)
             from ..kernel.scheduler import _classify        # the words the chat uses for the same failure

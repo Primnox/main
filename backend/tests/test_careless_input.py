@@ -119,7 +119,7 @@ def test_ordinary_utf8_is_unchanged(tmp_path):
 
 
 def test_a_model_name_that_is_not_text_is_refused(client):
-    r = client.post("/models/OmniRoute/model", json={"model": 5})
+    r = client.post("/models/Ollama (local)/model", json={"model": 5})
     assert r.status_code == 400, r.text
 
 

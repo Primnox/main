@@ -79,7 +79,7 @@ With a **Claude API key**, Claude Code can work in a session in Primnox's place,
 2. On Code's start screen, press **Primnox** under the box and choose **Claude Code**.
 
 - **It doesn't use a Claude plan.** Anthropic lets another app do that only with its approval, which Primnox doesn't have. With a plan, use the terminal, as above.
-- **Anthropic charges you for what it uses.** It counts towards Primnox's daily limit, and stops when that is reached.
+- **Anthropic charges you for what it uses**, on your own key.
 - **The commands it runs can't see your key.** A project's own hooks, servers and settings for Claude Code aren't run or used.
 - **Say no and it goes on**, and asks what you would like instead. It reads, edits and runs commands; its web search and helpers aren't there.
 

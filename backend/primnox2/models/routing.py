@@ -263,7 +263,7 @@ def _candidate_from_row(row: dict, *, origin: str, preference: float,
     return Candidate(
         label=name,
         provider=_provider_for(base, str(row.get("api_type") or "openai"), key, model, kind),
-        # OmniRoute answers on its free tier with nothing configured, so a
+        # A gateway holds its keys itself, so a
         # keyless gateway belongs in the chain; a keyless cloud endpoint
         # does not, and was filtered out above.
         model=model, origin=origin,
@@ -293,8 +293,7 @@ def fallback_candidates(allow_cloud: bool, *, exclude: str | None = None) -> lis
     """
     try:
         from ..settings import models as profile_store
-        from ..settings.cli_connections import plan_refused
-        rows = [r for r in profile_store.chain(exclude=exclude) if not plan_refused(r.get("base_url"))]
+        rows = [r for r in profile_store.chain(exclude=exclude) if not profile_store.refused(r.get("base_url"))]
     except Exception as exc:                                  # noqa: BLE001
         log.debug("no profile store (%s); the chain is the active provider alone", exc)
         return []

@@ -6,19 +6,9 @@ order: 4
 
 # When a provider stops working
 
-Five things can be wrong and they look almost identical from the outside: the
-gateway, the key, the endpoint, the model name, or the provider itself. This is
+Four things can be wrong and they look almost identical from the outside: the
+key, the endpoint, the model name, or the provider itself. This is
 how to tell them apart without guessing.
-
-## Is OmniRoute running?
-
-Ask this first, because it is upstream of everything hosted. Settings →
-Provider says **Not installed**, **Running**, or — the one worth reading twice
-— **Running, but no providers connected**. That last state answers requests and
-has nothing to route them to, so a turn fails inside the gateway and reads as a
-Primnox error.
-
-If it is down, local models still work. Nothing else does.
 
 ## Start with Test
 

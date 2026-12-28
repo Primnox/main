@@ -1,6 +1,6 @@
 """A route that forgets the conversation must be caught, and worked around.
 
-Measured 2026-09-26: OmniRoute's auto/best-free channel served a whole chat
+Measured 2026-09-26: a gateway's auto/best-free channel served a whole chat
 from a web bridge that forwards only the last user message. Primnox sent the
 full history every turn; the model saw none of it, offered to control Spotify,
 heard "yes", and answered "I don't have a request yet".
@@ -91,7 +91,7 @@ def _send_through_gateway(monkeypatch, model: str) -> list:
     sent = []
     monkeypatch.setattr(gateway, "_open_stream",
                         lambda p, messages, *a, **k: (sent.append(messages), iter(["ok"]))[1])
-    cand = gateway.routing.Candidate(label="OmniRoute", provider=provider, model=model)
+    cand = gateway.routing.Candidate(label="My gateway", provider=provider, model=model)
     monkeypatch.setattr(gateway.routing, "chain", lambda *a, **k: [cand])
     monkeypatch.setattr(gateway, "_scrub_outbound", lambda m: (None, m))
     assert "".join(gateway.stream_completion(list(HISTORY))) == "ok"

@@ -44,8 +44,8 @@ def test_a_local_chat_is_summarised_on_this_pc(monkeypatch, seen):
 
 def test_a_gateway_on_localhost_that_forwards_to_the_cloud_goes_by_the_chats_route(monkeypatch, seen):
     monkeypatch.setattr(routing, "head_candidate_for", lambda _p: _head("http://127.0.0.1:20128/v1", is_local=False))
-    oneshot.complete_json_for("OmniRoute", [], {})
-    assert seen["cloud"] == {"override_profile": "OmniRoute"} and "local" not in seen
+    oneshot.complete_json_for("My service", [], {})
+    assert seen["cloud"] == {"override_profile": "My service"} and "local" not in seen
 
 
 def test_a_cloud_chat_goes_by_its_own_profile_not_the_active_one(monkeypatch, seen):

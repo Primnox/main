@@ -7,6 +7,7 @@
  *   People     roles, invitations, and a panel per person: credit (pause,
  *              limits, a fresh key), recent replies, history, and (admins,
  *              for people shown the beta condition) their chats
+ *   Requests   who asked for AI credits, with yes and no
  *   Activity   who changed what, and who opened whose chats */
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { inTauri } from '../lib/updates';
@@ -46,7 +47,7 @@ import {
 import { PnxAdd, PnxBook, PnxDelete, PnxDismiss, PnxSearch, PnxSync } from '@primnox/ui';
 import { API } from '../lib/crs';
 import { openChats, type OpenedChat } from './adminChats';
-import type { LogEntry, Overview, Person, PersonDetail, Role, SealedChats } from './admin';
+import type { AdminRequest, LogEntry, Overview, Person, PersonDetail, Role, SealedChats } from './admin';
 
 const LABEL: Record<Role, string> = { admin: 'Admin', manager: 'Manager', beta_tester: 'Beta tester' };
 
@@ -129,6 +130,8 @@ const ACTIONS: Record<string, string> = {
   'role.removed': 'removed the role of',
   'credit.changed': 'changed the credit of',
   'credit.fresh_key': 'gave a fresh key to',
+  'credit.approved': 'gave AI credits to',
+  'credit.declined': 'said no to AI credits for',
   invited: 'invited',
   'chats.opened': 'opened the chats of',
 };
@@ -248,6 +251,67 @@ function OverviewTab() {
 }
 
 // ── People ──────────────────────────────────────────────────────────────────
+
+// ── Requests ─────────────────────────────────────────────────────────────────
+function RequestsTab({ me, asked, error, reload }: { me: Role; asked: AdminRequest[] | null; error: string | null; reload: () => Promise<void> }) {
+  const s = useStyles();
+  const [busy, setBusy] = useState<string | null>(null);
+  const [failed, setFailed] = useState<string | null>(null);
+  const answer = async (q: AdminRequest, approve: boolean) => {
+    setBusy(q.id);
+    setFailed(null);
+    try {
+      await call('POST', `/requests/${encodeURIComponent(q.id)}`, { approve });
+    } catch (e) {
+      setFailed((e as Error).message);
+    }
+    await reload();
+    setBusy(null);
+  };
+  if (error) return <Problem text={error} />;
+  if (!asked) return <Caption1 className={s.dim}>Loading…</Caption1>;
+  const open = asked.filter((q) => q.state === 'pending');
+  const done = asked.filter((q) => q.state !== 'pending');
+  return (
+    <>
+      <Problem text={failed} />
+      <div className={s.section}>
+        <Subtitle1>Waiting for an answer</Subtitle1>
+        <Caption1 className={s.dim}>Yes gives them the beta tester role, and Primnox pays for their replies up to the usual limits. Yes to “more” doubles that person’s limits.</Caption1>
+        {open.length === 0 && <Body1>Nobody is waiting.</Body1>}
+        {open.map((q) => (
+          <div key={q.id} className={s.tile} role="group" aria-label={`Request from ${q.email}`}>
+            <div className={s.head}>
+              <Subtitle2>{q.email}</Subtitle2>
+              {q.kind === 'more' && <Badge appearance="tint">Wants more</Badge>}
+              <span className={s.grow} />
+              <Button disabled={busy !== null} onClick={() => void answer(q, false)}>No</Button>
+              <Button appearance="primary" disabled={busy !== null || (q.kind === 'more' && me !== 'admin')} onClick={() => void answer(q, true)}>
+                {q.kind === 'more' ? 'Yes, double their limits' : 'Yes, give credits'}
+              </Button>
+            </div>
+            {q.note && <Body1 className={s.a}>{q.note}</Body1>}
+            <Caption1 className={s.dim}>
+              Asked {when(q.at)}
+              {q.joined_at && ` · joined ${when(q.joined_at)}`}
+              {q.kind === 'more' && me !== 'admin' && ' · only admins can give more'}
+            </Caption1>
+          </div>
+        ))}
+      </div>
+      {done.length > 0 && (
+        <div className={s.section}>
+          <Subtitle1>Answered in the last 30 days</Subtitle1>
+          {done.map((q) => (
+            <Caption1 key={q.id} className={s.dim}>
+              {q.email}: {q.state === 'approved' ? 'yes' : 'no'}, by {q.answered_by ?? 'someone'} {when(q.answered_at)}
+            </Caption1>
+          ))}
+        </div>
+      )}
+    </>
+  );
+}
 
 function PeopleTab({ me, myEmail }: { me: Role; myEmail: string | null }) {
   const s = useStyles();
@@ -830,12 +894,30 @@ export async function openDocs(desktop: boolean = inTauri()): Promise<string | n
 
 export function AdminView() {
   const s = useStyles();
-  const [tab, setTab] = useState<'overview' | 'people' | 'activity'>('overview');
+  const [tab, setTab] = useState<'overview' | 'requests' | 'people' | 'activity'>('overview');
   const [docsError, setDocsError] = useState<string | null>(null);
   const [me, setMe] = useState<{ role: Role | null; email: string | null } | null>(null);
   useEffect(() => {
     call<{ role: Role | null; email: string | null }>('GET', '/me').then(setMe, () => setMe({ role: null, email: null }));
   }, []);
+  const [asked, setAsked] = useState<AdminRequest[] | null>(null);
+  const [askedError, setAskedError] = useState<string | null>(null);
+  const loadAsked = useCallback(
+    () =>
+      call<{ requests: AdminRequest[] }>('GET', '/requests').then(
+        (r) => {
+          setAsked(r.requests);
+          setAskedError(null);
+        },
+        (e: Error) => setAskedError(e.message),
+      ),
+    [],
+  );
+  const staff = me?.role === 'admin' || me?.role === 'manager';
+  useEffect(() => {
+    if (staff) void loadAsked();
+  }, [staff, loadAsked, tab]);
+  const waiting = asked?.filter((q) => q.state === 'pending').length ?? 0;
   if (!me) return null;
   if (me.role !== 'admin' && me.role !== 'manager')
     return (
@@ -859,10 +941,12 @@ export function AdminView() {
       <Problem text={docsError} />
       <TabList selectedValue={tab} onTabSelect={(_, d) => setTab(d.value as typeof tab)} aria-label="Admin">
         <Tab value="overview">Overview</Tab>
+        <Tab value="requests">{waiting ? `Requests (${waiting})` : 'Requests'}</Tab>
         <Tab value="people">People</Tab>
         <Tab value="activity">Activity</Tab>
       </TabList>
       {tab === 'overview' && <OverviewTab />}
+      {tab === 'requests' && <RequestsTab me={me.role} asked={asked} error={askedError} reload={loadAsked} />}
       {tab === 'people' && <PeopleTab me={me.role} myEmail={me.email} />}
       {tab === 'activity' && <ActivityTab />}
     </div>

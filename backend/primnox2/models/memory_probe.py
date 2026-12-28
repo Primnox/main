@@ -1,6 +1,6 @@
 """Does this route actually carry a conversation?
 
-Measured 2026-09-26: OmniRoute's `auto/best-free` channel served every turn of
+Measured 2026-09-26: a gateway's `auto/best-free` channel served every turn of
 a live chat from `deepseek-web/deepseek-v4-flash`, a web-chat bridge that
 forwards only the LAST user message. Primnox sent the full history each time;
 the model received none of it — nor the system prompt holding the tool
@@ -18,7 +18,7 @@ one part such a bridge is known to deliver. A stateful model loses nothing by
 reading a transcript; a stateless one gains everything it was missing.
 
 Verdicts are cached per (base URL, model) with a TTL, because the answer is a
-property of a route that can change underneath us — OmniRoute's auto channels
+property of a route that can change underneath us — a gateway's auto channels
 pick a different backend as quotas move.
 """
 from __future__ import annotations
@@ -40,7 +40,7 @@ _inflight: set[str] = set()
 
 
 def is_web_route(model: str) -> bool:
-    """A web bridge: an OmniRoute provider that drives a chat website rather
+    """A web bridge: a gateway's provider that drives a chat website rather
     than an API — its name contains "web" (deepseek-web, ds-web, copilot-web,
     gemini-web, gweb, qwen-web, zai-web …). Only these are probed and
     flattened. API and local models are left exactly as they were: no probe

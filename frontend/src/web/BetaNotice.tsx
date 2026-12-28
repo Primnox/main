@@ -36,7 +36,7 @@ export function BetaNotice({ onPrivacy }: { onPrivacy?: () => void }) {
           <DialogTitle>About your beta credit</DialogTitle>
           <DialogContent>
             <Body1 id="pnx-beta-condition" as="p" block>
-              Primnox pays for your replies during the beta, up to $1 a month. {BETA_CONDITION}
+              Primnox pays for your replies during the beta. {BETA_CONDITION}
             </Body1>
           </DialogContent>
           <DialogActions>

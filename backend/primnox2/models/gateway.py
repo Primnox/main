@@ -31,7 +31,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable, Iterator, Literal
 
-from . import failures, health, keep_alive, local_slots, memory_probe, routing, spend, suppliers
+from . import failures, health, keep_alive, local_slots, memory_probe, routing, suppliers
 
 log = logging.getLogger("primnox2.routing.gateway")
 
@@ -444,7 +444,7 @@ def is_local_url(base_url: str) -> bool:
         return False
 
 
-# A localhost ADDRESS is not a localhost DESTINATION. OmniRoute, LiteLLM and
+# A localhost ADDRESS is not a localhost DESTINATION. LiteLLM and
 # every other gateway of that shape listen on 127.0.0.1 and forward to a cloud
 # provider a millisecond later — so the URL heuristic above, used alone, would
 # answer "local" and skip the Privacy Mirror for a prompt that is about to
@@ -465,9 +465,8 @@ def on_device_for(kind: str, base_url: str) -> bool:
 # ...and a SECOND question, which is not the same one. "Off-device" decides
 # whether the payload is scrubbed; "needs a key" decides whether calling it
 # without one is pointless. A gateway is off-device and needs no credential —
-# OmniRoute answers on its free tier with nothing configured at all — so
-# deriving one answer from the other would make the flagship case unusable
-# without pasting in a fake key. Only a direct cloud endpoint needs one.
+# the keys live in it — so deriving one answer from the other would make one
+# unusable without pasting in a fake key. Only a direct cloud endpoint needs one.
 def requires_key_for(kind: str, base_url: str) -> bool:
     if kind == "cloud":
         return True
@@ -632,10 +631,16 @@ class EchoProvider:
     is_local = True
     requires_key = False
 
+    def __init__(self, nothing_chosen: bool = False):
+        self.nothing_chosen = nothing_chosen
+
     def stream(self, messages: list[dict], model: str = "echo", usage: dict | None = None,
                thinking: bool = False, on_thinking: Callable[[str], None] | None = None) -> Iterator[str]:
         last = next((m["content"] for m in reversed(messages) if m["role"] == "user"), "")
         reply = (
+            f"You said: {last}\n\n"
+            "No model is chosen yet, so all Primnox can do is repeat what you type. Choose one in Settings › Models."
+        ) if self.nothing_chosen else (
             f"You said: {last}\n\n"
             "This is the echo provider — no network, no key, nothing leaves the machine. "
             "It exists so the turn lifecycle, streaming, cancellation and reconnect can be "
@@ -1261,7 +1266,6 @@ class OpenAICompatProvider:
                 opened = _open(request(json.dumps(plain).encode()), timeout=read_timeout)
         finished = False
         structured = _StructuredCalls()
-        priced = self.is_local
         supplier, wrote, said, ended = None, 0, False, None
 
         def last():
@@ -1289,9 +1293,6 @@ class OpenAICompatProvider:
                 supplier = chunk.get("provider") or supplier
                 if isinstance(chunk.get("usage"), dict):
                     wrote = chunk["usage"].get("completion_tokens") or wrote
-                if isinstance(chunk.get("usage"), dict) and not priced:
-                    priced = True
-                    spend.record(chunk["usage"].get("cost"))
                 if usage is not None and chunk.get("usage"):
                     u = chunk["usage"]
                     _absorb_usage(usage, _openai_usage(u))
@@ -1925,7 +1926,7 @@ def active_provider():
             cls = AnthropicProvider if kind == "anthropic" else OpenAICompatProvider
             return cls(url, api_key, chosen), chosen
 
-    return EchoProvider(), "echo"
+    return EchoProvider(nothing_chosen=True), "echo"
 
 
 def describe_active() -> dict:
@@ -2085,7 +2086,7 @@ def stream_completion(messages: list[dict], usage: dict | None = None,
     # `thinking` from `settings_service` too, but only to decide whether it's
     # worth bothering — it never sends anything different because of it.
     from ..settings import service as settings_service
-    from ..settings.cli_connections import plan_refused
+    from ..settings.models import refused
     thinking = settings_service.get("model.thinking_enabled", "off") == "on"
 
     if (own := _this_reply.get()) is not None:
@@ -2142,18 +2143,13 @@ def stream_completion(messages: list[dict], usage: dict | None = None,
             continue
 
         # A profile from before 2026-12-26 that sends requests through a Claude plan or Antigravity, which their
-        # makers don't allow (settings/cli_connections.py). Said, as a missing key is: the person chose it.
-        if why := plan_refused(getattr(cand.provider, "base_url", "")):
-            log.error("%s (%s) is a plan Primnox may not send requests through", cand.label, cand.model)
+        # makers don't allow, or through OmniRoute (settings/models.py `refused`). Said, as a missing key is: the person chose it.
+        if why := refused(getattr(cand.provider, "base_url", "")):
+            log.error("%s (%s) is one Primnox may not send requests through", cand.label, cand.model)
             note(provider=cand.label, model=cand.model, status="skipped", reason="plan_not_allowed", error=why)
             if first_exception is None:
                 first_exception = PlanNotAllowed(why)
             continue
-
-        # Raised, not skipped: the next provider would cost money as well, and a
-        # quiet move to a local model would hide why the answer got worse.
-        if not cand.is_local and not spend.is_free(cand.model):
-            spend.check()
 
         # An open breaker costs nothing to consult and saves a full connect
         # timeout, so it is checked before the attempt is counted: being
@@ -2322,7 +2318,7 @@ def stream_completion(messages: list[dict], usage: dict | None = None,
     if first_exception is None:
         # Nothing was TRIED is not the same as nothing configured. A route
         # whose breaker is open is skipped, not attempted — measured
-        # 2026-09-26: OmniRoute's deepseek-web login expired (401), the breaker
+        # 2026-09-26: a gateway's login expired (401), the breaker
         # opened for 300s, and every turn in that window told the user no
         # provider was configured, which surfaced as "Something went wrong".
         benched = [a for a in attempts if a.get("reason") == "circuit_open"]

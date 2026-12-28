@@ -3,7 +3,7 @@
 The registry in gateway.py guesses from the model's name, and an unknown name
 gets 32k. Most providers say the real number if asked:
 
-* OpenRouter, OmniRoute, LiteLLM, vLLM, LM Studio and most OpenAI-compatible
+* OpenRouter, LiteLLM, vLLM, LM Studio and most OpenAI-compatible
   gateways list it on GET /models, under one of several names
   (context_length, context_window, max_model_len, max_input_tokens, ...).
 * Ollama says it in POST /api/show, as "<architecture>.context_length".

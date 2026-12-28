@@ -34,7 +34,6 @@ import {
   type CodeMemory,
   type CodePlugin,
   type CodeSchedule,
-  type CodeUsage,
   type CodeWorktree,
   type CodeHookRow,
 } from '../../lib/crs';
@@ -638,23 +637,20 @@ function MemoryTab({ sessionId }: { sessionId: string }) {
   );
 }
 
-/* ── Session: worktree and cost ──────────────────────────────────────── */
+/* ── Session: its worktree ───────────────────────────────────────────── */
 
 function SessionTab({ sessionId, onClosed }: { sessionId: string; onClosed?: (mainFolder: string) => void }) {
   const s = useStyles();
   const [wt, setWt] = useState<CodeWorktree | null | undefined>(undefined);
-  const [usage, setUsage] = useState<CodeUsage | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const [deleteBranch, setDeleteBranch] = useState(true);
   const load = useCallback(() => {
     api.codeWorktree(sessionId).then((r) => setWt(r.worktree)).catch(() => setWt(null));
-    api.codeUsage(sessionId).then(setUsage).catch(() => setUsage(null));
   }, [sessionId]);
   useEffect(() => {
     load();
   }, [load]);
-  const n = (v: number) => v.toLocaleString();
   return (
     <div className={s.section}>
       <ErrorBar error={error} />
@@ -662,21 +658,6 @@ function SessionTab({ sessionId, onClosed }: { sessionId: string; onClosed?: (ma
         <MessageBar intent="success" layout="multiline">
           <MessageBarBody>{note}</MessageBarBody>
         </MessageBar>
-      )}
-      <Body1 className={s.heading}>Cost so far</Body1>
-      {usage ? (
-        <div className={s.stats}>
-          <div className={s.stat}><span className={s.statValue}>{n(usage.input_tokens)}</span><Caption1>tokens in</Caption1></div>
-          <div className={s.stat}><span className={s.statValue}>{n(usage.output_tokens)}</span><Caption1>tokens out</Caption1></div>
-          <div className={s.stat}><span className={s.statValue}>{n(usage.requests)}</span><Caption1>requests · {n(usage.model_calls)} model calls · {n(usage.tool_calls)} tools</Caption1></div>
-          {Object.keys(usage.models).length > 0 && (
-            <Caption1 className={s.muted} style={{ gridColumn: '1 / -1' }}>
-              Models: {Object.entries(usage.models).map(([m, c]) => `${m} (${c})`).join(', ')}
-            </Caption1>
-          )}
-        </div>
-      ) : (
-        <GooSpinner size="small" />
       )}
       <Body1 className={s.heading}>Worktree</Body1>
       {wt === undefined ? (

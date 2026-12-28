@@ -194,18 +194,37 @@
 .pnx-busy-edge::after { content: ""; position: absolute; inset: 2px; z-index: -1; border-radius: inherit; background: var(--colorNeutralBackground1, #121212); }
 
 /* ── A4 · App start: ripple reveal ──────────────────────────────────────── */
-.pnx-ld-splash { width: 220px; height: 200px; display: grid; place-items: center; align-content: center; gap: 18px; margin: auto; }
-.pnx-ld-splash .sub { position: relative; font-size: 12px; color: var(--colorNeutralForeground3, #8a8a96); animation: pnx-ld-a-n 3.6s var(--ld-out) infinite; }
-.pnx-ld-splash::before { content: ""; position: absolute; inset: -40px; background: radial-gradient(circle at 50% 44%, var(--ld-soft), transparent 62%); pointer-events: none; }
-.pnx-ld-splash .rings b { position: absolute; left: 50%; top: 40%; width: 44px; height: 44px; margin: -22px; border-radius: 50%; border: 1.5px solid var(--ld-1); opacity: 0; animation: pnx-ld-a-r 3.6s var(--ld-out) infinite; }
-.pnx-ld-splash .rings b:nth-child(2) { animation-delay: .25s; border-color: var(--ld-3); } .pnx-ld-splash .rings b:nth-child(3) { animation-delay: .5s; }
-.pnx-ld-splash .lock { display: grid; justify-items: center; gap: 12px; position: relative; }
-.pnx-ld-splash .mark { display: block; }
+.pnx-ld-splash { display: grid; justify-items: center; gap: 28px; margin: auto; color: var(--colorNeutralForeground1, #f2f2f5); }
+.pnx-ld-splash .lock { display: flex; align-items: center; gap: 6px; }
+.pnx-ld-splash .mark { width: 88px; height: auto; overflow: visible; }
+.pnx-ld-splash .stem { transform-box: fill-box; transform-origin: 50% 100%; animation: pnx-splash-stem 560ms cubic-bezier(.22, 1, .36, 1) both; }
+.pnx-ld-splash .drop { transform-box: fill-box; transform-origin: 50% 100%; animation: pnx-splash-drop 520ms cubic-bezier(.55, 0, .9, .5) 240ms both; }
+/* Hung from its edge by the stem: it opens from there, and sways from there. */
+.pnx-ld-splash .flag { transform-box: fill-box; transform-origin: 0 50%; animation: pnx-splash-flag 720ms cubic-bezier(.34, 1.56, .5, 1) 740ms both, pnx-splash-sway 3.4s ease-in-out 1.9s infinite; }
+.pnx-ld-splash .name { display: inline-flex; font-size: 68px; font-weight: 700; line-height: 1; letter-spacing: -.055em; }
+.pnx-ld-splash .name i { font-style: normal; animation: pnx-splash-letter 760ms cubic-bezier(.22, 1, .36, 1) calc(860ms + var(--i) * 45ms) both; }
+.pnx-ld-splash .sub { font-size: 13px; color: var(--colorNeutralForeground3, #8a8a96); animation: pnx-splash-sub 500ms ease 2.6s both; }
+.pnx-ld-splash.still, .pnx-ld-splash.still * { animation: none; }
+.pnx-ld-splash.still .drop { opacity: 0; }
+@media (max-width: 520px) { .pnx-ld-splash .mark { width: 60px; } .pnx-ld-splash .name { font-size: 46px; } }
+@keyframes pnx-splash-stem { from { transform: translateY(18%) scaleY(0); } }
+@keyframes pnx-splash-drop { 0% { transform: translateY(-46vh) scale(.8, 1.35); opacity: 0; } 12% { opacity: 1; } 82% { transform: translateY(0) scale(.9, 1.15); } 96% { transform: scale(1.25, .8); opacity: 1; } 100% { transform: scale(1.25, .8); opacity: 0; } }
+@keyframes pnx-splash-flag { 0% { transform: scale(.35, .3); opacity: 0; } 1% { opacity: 1; } 100% { transform: none; } }
+@keyframes pnx-splash-sway { 0%, 100% { transform: none; } 30% { transform: skewY(-7deg) scaleX(.95); } 65% { transform: skewY(5deg) scaleX(.985); } }
+@keyframes pnx-splash-letter { from { transform: translate(-.42em, .34em) scale(.5); opacity: 0; } }
+@keyframes pnx-splash-sub { from { opacity: 0; } }
+
+/* The way out: a hole that grows from the flag, first through the dark and then through the flag's own colour, with the
+   app behind both. Nothing here takes a press. */
+@property --pnx-hole { syntax: '<length>'; inherits: false; initial-value: 0px; }
+.pnx-ld-splash-leave { position: fixed; inset: 0; z-index: 100000; pointer-events: none; }
+.pnx-ld-splash-leave > span { position: absolute; inset: 0; mask-image: radial-gradient(circle at var(--pnx-hole-x, 50%) var(--pnx-hole-y, 50%), transparent var(--pnx-hole), #000 calc(var(--pnx-hole) + 1px)); }
+.pnx-ld-splash-leave .colour { background: var(--pnx-mark, #8B93E0); animation: pnx-splash-open 560ms cubic-bezier(.5, 0, .3, 1) 130ms both; }
+.pnx-ld-splash-leave .dark { background: var(--colorNeutralBackground3, #000); animation: pnx-splash-open 560ms cubic-bezier(.5, 0, .3, 1) both; }
+@keyframes pnx-splash-open { from { --pnx-hole: 0px; } to { --pnx-hole: 150vmax; } }
 /* The P draws itself (motion.css, .pnx-mark-intro), then, while the start is
    still slow, its bowl turns over now and then like a page. */
-.pnx-ld-splash .mark .pnx-mark-flag { animation: pnx-mark-open 900ms var(--ld-spring) 380ms both, pnx-ld-a-turn 3.6s var(--ld-out) 1.8s infinite; }
 @keyframes pnx-ld-a-turn { 0%, 70% { transform: none; } 82% { transform: perspective(40px) rotateY(-70deg); } 92% { transform: perspective(40px) rotateY(10deg); } 100% { transform: none; } }
-.pnx-ld-splash .name { font-size: 13px; font-weight: 600; letter-spacing: .32em; color: var(--colorNeutralForeground2, #c8c8c8); animation: pnx-ld-a-n 3.6s var(--ld-out) infinite; }
 @keyframes pnx-ld-a-r { 0% { transform: scale(.2); opacity: 0; } 8% { opacity: .9; } 60%, 100% { transform: scale(4.5); opacity: 0; } }
 @keyframes pnx-ld-a-n { 0%, 26% { opacity: 0; transform: translateY(6px); letter-spacing: .5em; } 42%, 100% { opacity: 1; transform: none; letter-spacing: .32em; } }
 
@@ -252,6 +271,9 @@
 
 /* ── Less motion: hold a calm resting frame ─────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
+  .pnx-ld-splash, .pnx-ld-splash * { animation: none; }
+  .pnx-ld-splash .drop { opacity: 0; }
+  .pnx-ld-splash-leave { display: none; }
   .pnx-ld *, .pnx-ld::before, .pnx-ld::after, .pnx-ld *::before, .pnx-ld *::after,
   .pnx-busy-jelly, .pnx-busy-edge::before {
     animation: none !important;
@@ -262,7 +284,5 @@
   .pnx-ld-draw .fill i { top: 40%; }
   .pnx-ld-rows .av, .pnx-ld-rows .bar { transform: none; border-radius: 7px; }
   .pnx-ld-rows .bar { border-radius: 5px; }
-  .pnx-ld-splash .mark, .pnx-ld-splash .name { opacity: 1; transform: none; }
-  .pnx-ld-splash .mark .pnx-mark-flag { animation: none; }
   .pnx-ld-tray .d { opacity: 0; }
 }

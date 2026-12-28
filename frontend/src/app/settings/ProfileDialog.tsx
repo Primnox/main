@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
   Button,
-  Caption1,
   DialogActions,
   DialogBody,
   DialogContent,
@@ -32,7 +31,7 @@ const useStyles = makeStyles({
 const ALL_KINDS: { value: string; label: string; hint: string }[] = [
   { value: 'ollama', label: 'Ollama (this device)', hint: 'Runs locally. Never scrubbed, because nothing leaves the device.' },
   { value: 'local', label: 'Other local server', hint: 'An OpenAI-compatible server on this machine.' },
-  { value: 'gateway', label: 'Gateway', hint: 'A router such as OmniRoute that forwards to hosted providers.' },
+  { value: 'gateway', label: 'Gateway', hint: 'A router on this machine, such as LiteLLM, that forwards to hosted providers.' },
   { value: 'cloud', label: 'Cloud provider', hint: 'A hosted API. Turns sent here are scrubbed when Privacy Mirror is on.' },
 ];
 
@@ -45,7 +44,7 @@ const KINDS = IS_WEB
 const DEFAULT_URL: Record<string, string> = {
   ollama: 'http://127.0.0.1:11434/v1',
   local: 'http://127.0.0.1:8080/v1',
-  gateway: 'http://127.0.0.1:20128/v1',
+  gateway: 'http://127.0.0.1:4000/v1',
   cloud: 'https://api.anthropic.com',
 };
 
@@ -217,12 +216,6 @@ export function ProfileDialog({
               <MessageBar intent="error" layout="multiline">
                 <MessageBarBody>{error}</MessageBarBody>
               </MessageBar>
-            )}
-            {!editing && !IS_WEB && (
-              <Caption1>
-                Hosted models are usually easier through OmniRoute, which keeps the keys on its side and falls back
-                between providers.
-              </Caption1>
             )}
           </DialogContent>
           <DialogActions className={styles.actions}>

@@ -31,8 +31,8 @@ pub fn port() -> u16 {
 
 /// Is `port` free on loopback? Something answering there is a no, and so is a
 /// bind that fails. Both are asked because on Windows a listener on 0.0.0.0
-/// and one on 127.0.0.1 can share a port without either erroring (OmniRoute
-/// once sat on 0.0.0.0:4109 beside the backend: settings/models.py), so a
+/// and one on 127.0.0.1 can share a port without either erroring (a
+/// gateway once sat on 0.0.0.0:4109 beside the backend), so a
 /// successful bind alone proved nothing.
 pub fn port_is_free(port: u16) -> bool {
     let address = SocketAddr::from(([127, 0, 0, 1], port));

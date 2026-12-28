@@ -49,12 +49,9 @@ conversation itself, on the machine, and is sent nowhere.
 
 ## The gateway on localhost is not local
 
-This is now the main path, not an aside, and the address lies about it.
-
-OmniRoute runs on `127.0.0.1:20128` and forwards your request to a hosted
-provider a millisecond later. The URL says loopback. The destination is
-somebody else's server — and since Primnox reaches every hosted model this way,
-one wrong classification would switch scrubbing off for all of it at once.
+A gateway such as LiteLLM, or the bridge to a ChatGPT plan, runs on `127.0.0.1`
+and forwards your request to a hosted provider a millisecond later. The URL says
+loopback. The destination is somebody else's server.
 
 Primnox classifies a provider by what it *is*, not where it listens. An entry
 marked as a gateway is treated exactly like a cloud provider: the Privacy Mirror

@@ -33,10 +33,6 @@ Primnox asks Codex whether you are signed in. It never sees your login. Each rep
 
 **A Claude plan can't be used.** Anthropic doesn't let another app send its own requests through one. If you had chosen either as your model, your next message says so: pick another model, or add Claude or Gemini with an API key, as [above](#a-service-you-have-a-key-for).
 
-## OmniRoute
-
-[OmniRoute](https://github.com/diegosouzapw/OmniRoute) is a separate program that runs on your computer and passes requests on to many services. Your keys live in it, and Primnox needs none.
-
 ## When one is down
 
 Primnox tries your other saved models and says which one answered. Two things are never done quietly:
@@ -54,21 +50,9 @@ OpenRouter passes each request to one of many companies. Some of them send nothi
 
 The usage panel shows replies, tokens and cost. Cost is what the service reported, never a guess, so a service that doesn't report it shows none.
 
-### A daily limit
-
-Primnox stops when paid models have cost $0.25 in a day, says so, and sends nothing more. One button allows as much again for today and tries the reply again. Change the limit in **Settings › Models**, or empty it for none.
-
-- It counts everything, not only replies: saving memories, Study, side questions and replies that failed.
-- It counts the price the provider reports with each answer. OpenRouter reports one. If yours doesn't, the setting says how many requests had no price.
-- It is checked before each request, so the last one can pass the limit by its own price.
-- Models on this computer are free and never stopped.
-- In Primnox Web it is for your own keys. Beta credit has limits of its own, under **Settings › Account**.
-
-The price of each reply is under it, beside the time.
-
 ### How long a job may run
 
-One request may take 500 steps, in a chat and in a Code session, whatever the model; say **continue** to go on after that. Set your own number under [Tuning](tuning.html). The daily limit, **Stop**, and the check for a model going in circles work either way.
+One request may take 500 steps, in a chat and in a Code session, whatever the model; say **continue** to go on after that. Set your own number under [Tuning](tuning.html). **Stop**, and the check for a model going in circles work either way.
 
 ### Why one question can cost more than another
 

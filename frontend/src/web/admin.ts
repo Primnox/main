@@ -73,6 +73,19 @@ export type Overview = {
   daily: { day: string; turns: number; failed: number }[];
 };
 
+/** Somebody asked for AI credits (web/server/src/credits.ts). "more": they have them, and they are used up for now. */
+export type AdminRequest = {
+  id: string;
+  email: string;
+  kind: 'first' | 'more';
+  note: string | null;
+  state: 'pending' | 'approved' | 'declined';
+  at: string;
+  joined_at: string | null;
+  answered_at: string | null;
+  answered_by: string | null;
+};
+
 /** A sealed vault row and sealed records, as the server keeps them. */
 export type SealedChats = {
   vault: Record<string, unknown> | null;
@@ -89,6 +102,8 @@ export interface AdminApi {
   freshKey(email: string): Promise<void>;
   invite(email: string, role: Role): Promise<void>;
   log(before?: number): Promise<LogEntry[]>;
+  requests(): Promise<AdminRequest[]>;
+  answer(id: string, approve: boolean): Promise<void>;
   chats(email: string): Promise<SealedChats>;
   /** A one-use address that opens the docs (staff only; web/server/src/docs.ts). */
   docsLink(): Promise<string>;
@@ -133,6 +148,10 @@ export function httpAdminApi(base: string, accessToken: () => Promise<string>, f
       await call('POST', '/admin/invite', { email, role });
     },
     log: async (before) => (await call<{ log: LogEntry[] }>('GET', `/admin/log${before ? `?before=${before}` : ''}`)).log ?? [],
+    requests: async () => (await call<{ requests: AdminRequest[] }>('GET', '/admin/requests')).requests ?? [],
+    answer: async (id, approve) => {
+      await call('POST', `/admin/requests/${encodeURIComponent(id)}`, { approve });
+    },
     chats: (email) => call<SealedChats>('GET', `${p(email)}/chats`),
     docsLink: async () => `${base}${(await call<{ path: string }>('POST', '/docs/ticket', {})).path}`,
   };
@@ -144,6 +163,10 @@ const NO_LIMITS: Limits = { five_hour_usd: null, week_usd: null, month_usd: null
 export function memoryAdminApi(myEmail: () => string | null): AdminApi {
   const roles = new Map<string, { role: Role; paused: boolean; limits: Limits }>();
   const log: LogEntry[] = [];
+  const asked: AdminRequest[] = [
+    { id: '1', email: 'asha@example.com', kind: 'first', note: 'For my thesis on tides. I have no card to pay with.', state: 'pending', at: new Date(Date.now() - 3_600_000).toISOString(), joined_at: new Date(Date.now() - 86_400_000).toISOString(), answered_at: null, answered_by: null },
+    { id: '2', email: 'kiran@example.com', kind: 'more', note: null, state: 'pending', at: new Date(Date.now() - 600_000).toISOString(), joined_at: null, answered_at: null, answered_by: null },
+  ];
   const me = () => (myEmail() ?? '').toLowerCase();
   const ensureMe = () => {
     if (me() && !roles.has(me())) roles.set(me(), { role: 'admin', paused: false, limits: { ...NO_LIMITS } });
@@ -200,6 +223,16 @@ export function memoryAdminApi(myEmail: () => string | null): AdminApi {
     async person(email) {
       const e = email.trim().toLowerCase();
       return { person: person(e), usage: null, turns: [], log: log.filter((l) => l.target === e), can_read_chats: e === me() };
+    },
+    async requests() {
+      return asked.map((q) => ({ ...q }));
+    },
+    async answer(id, approve) {
+      const q = asked.find((x) => x.id === id && x.state === 'pending');
+      if (!q) throw new AdminError(409, 'Somebody has answered this one already.');
+      Object.assign(q, { state: approve ? 'approved' : 'declined', answered_at: new Date().toISOString(), answered_by: me() });
+      if (approve && !roles.has(q.email)) roles.set(q.email, { role: 'beta_tester', paused: false, limits: { ...NO_LIMITS } });
+      note(approve ? 'credit.approved' : 'credit.declined', q.email, { kind: q.kind });
     },
     async setRole(email, role) {
       const e = email.trim().toLowerCase();

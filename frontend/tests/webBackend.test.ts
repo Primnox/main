@@ -145,9 +145,10 @@ describe('the in-page web backend', () => {
     const h = await settle(b, cid);
     expect(h.turns[0].status).toBe('failed');
     expect(h.turns[0].error).toMatchObject({ code: 'usage_limit', retryable: false });
-    expect(h.turns[0].error.message).toMatch(/^You’ve used this 5-hour window’s beta credit \(\$0\.15\)\. It frees up at /);
-    // Settings › Account reads the same figures.
-    expect((await call(b, 'GET', '/web/beta-credit')).json).toEqual(usage);
+    expect(h.turns[0].error.message).toMatch(/^Your beta credit is taking a break\. It starts again at /);
+    expect(h.turns[0].error.message).not.toContain('$');
+    // Settings › Account says the same, with no figures either.
+    expect((await call(b, 'GET', '/web/beta-credit')).json).toEqual({ has: true, paused_until: usage.pausedUntil, request: null, can_ask: false, in_use: true });
   });
 
   it('a refused reply on someone’s own key still says to check the key', async () => {
@@ -159,7 +160,7 @@ describe('the in-page web backend', () => {
     await call(b, 'POST', `/conversations/${cid}/turns`, { text: 'hi' });
     const h = await settle(b, cid);
     expect(h.turns[0].error.message).toMatch(/turned down the API key/);
-    expect((await call(b, 'GET', '/web/beta-credit')).status).toBe(404);
+    expect((await call(b, 'GET', '/web/beta-credit')).json).toEqual({ has: false, paused_until: null, request: null, can_ask: false, in_use: true });
   });
 
   it('fails a turn with a sentence when no model is set up', async () => {

@@ -7,7 +7,7 @@
  * does, or it will claim protection for a turn that was never scrubbed.
  *
  * The subtlety this exists for: a localhost ADDRESS is not a localhost
- * DESTINATION. OmniRoute, LiteLLM and gateways of that shape listen on
+ * DESTINATION. LiteLLM and gateways of that shape listen on
  * 127.0.0.1 and forward to a cloud provider immediately after — so the URL
  * heuristic alone would answer "on device" for a prompt that is about to
  * leave the machine. The catalogue's `kind` is the authority when known; the
