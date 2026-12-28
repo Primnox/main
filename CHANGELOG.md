@@ -21,6 +21,12 @@
   at far more text than a file of its size can hold, keeps what it read, and says how far it got.
 - **Your chats get through when Primnox Web is busy.** A long chat went up as one piece, and on a slow line others could push it
   out again and again. It goes up in small pieces now, and what got through stays.
+- **AI credits end where they should.** Somebody on a break, or paused by an admin, could ask for the key of their other device and
+  go on spending, and by emptying one key after another a person got $6 out of a $1 month. Primnox asks what was spent before it
+  makes a key now, counts from a key's first cent, and counts what an old key spent last. Two keys emptied in the same moment can
+  still give about $2.
+- **Credits are given by who may give them, up to the last moment.** A manager's yes went through though they had just been removed.
+- **"Delete everything" also takes what you wrote when you asked for AI credits.**
 - **An account's 50 MB on Primnox Web is 50 MB.** Text hidden in an id wasn't counted, and about 540 fitted.
 - **For whoever runs the server:** apply `web/supabase/migrations/0013_room_for_direct_writes.sql` if you haven't. Without it one free account
   can store as many files as it likes: 10 GB in a test, 200 MB with it.

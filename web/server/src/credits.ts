@@ -10,9 +10,9 @@
  * amounts, here or in the app. */
 import type { FastifyInstance, FastifyReply } from 'fastify';
 import { isAdmin, isStaff, normEmail } from './admin-rules.js';
-import { roleOf, writeLog } from './admin.js';
+import { changingRoles, roleOf, writeLog } from './admin.js';
 import { config } from './config.js';
-import { pool } from './db.js';
+import { pool, type Client } from './db.js';
 import { openRouterKeys } from './tester-keys.js';
 import { isPaused, usageFor } from './tester-limits-db.js';
 
@@ -47,9 +47,10 @@ async function lastAsked(userId: string): Promise<Asked | null> {
 
 const refuse = (reply: FastifyReply, code: number, error: string) => reply.code(code).send({ error });
 
-async function more(userId: string, email: string): Promise<void> {
-  const { rows } = await pool.query<{ five_hour_usd: string | null; week_usd: string | null; month_usd: string | null }>(
-    `SELECT five_hour_usd, week_usd, month_usd FROM roles WHERE email = $1`,
+/** Doubles a person's limits; their new month. */
+async function more(email: string, c: Client): Promise<number> {
+  const { rows } = await c.query<{ five_hour_usd: string | null; week_usd: string | null; month_usd: string | null }>(
+    `SELECT five_hour_usd, week_usd, month_usd FROM roles WHERE email = $1 FOR UPDATE`,
     [email],
   );
   const r = rows[0] ?? { five_hour_usd: null, week_usd: null, month_usd: null };
@@ -57,16 +58,21 @@ async function more(userId: string, email: string): Promise<void> {
     [r.five_hour_usd, r.week_usd, r.month_usd],
     [config.testerFiveHourLimitUsd, config.testerWeekLimitUsd, config.testerMonthlyLimitUsd],
   );
-  await pool.query(`UPDATE roles SET five_hour_usd = $2, week_usd = $3, month_usd = $4, paused = false, updated_at = now() WHERE email = $1`, [
+  await c.query(`UPDATE roles SET five_hour_usd = $2, week_usd = $3, month_usd = $4, paused = false, updated_at = now() WHERE email = $1`, [
     email,
     five,
     week,
     month,
   ]);
+  return month!;
+}
+
+/** Their keys, let go on at once and not at the next sweep. */
+async function letGoOn(userId: string, month: number): Promise<void> {
   // OpenRouter's own cap on a key mustn't be below the new month.
   if (config.openrouterManagementKey) {
     const keys = await pool.query<{ key_hash: string }>(`SELECT key_hash FROM tester_model_keys WHERE user_id = $1 AND disabled_at IS NULL`, [userId]);
-    for (const k of keys.rows) await openRouterKeys(config.openrouterManagementKey).setLimit(k.key_hash, month!).catch(() => undefined);
+    for (const k of keys.rows) await openRouterKeys(config.openrouterManagementKey).setLimit(k.key_hash, month).catch(() => undefined);
   }
   await usageFor(userId, 0).catch(() => null); // on again now, not at the next sweep
 }
@@ -120,8 +126,10 @@ export function registerCredits(r: FastifyInstance): void {
 
   r.post<{ Params: { id: string }; Body: { approve?: unknown } }>('/admin/requests/:id', async (req, reply) => {
     const by = normEmail(req.principal?.email) ?? '';
-    const role = await roleOf(by);
-    if (!isStaff(role)) return refuse(reply, 403, 'Only admins and managers can answer this.');
+    const mayNot = (role: Awaited<ReturnType<typeof roleOf>>, more: boolean) =>
+      !isStaff(role) ? 'Only admins and managers can answer this.' : more && !isAdmin(role) ? 'Only admins can give somebody more. Ask one of them to answer this.' : null;
+    const first = mayNot(await roleOf(by), false);
+    if (first) return refuse(reply, 403, first);
     if (!/^[0-9a-f-]{36}$/i.test(req.params.id)) return refuse(reply, 404, 'That request isn’t there any more.');
     if (typeof req.body?.approve !== 'boolean') return refuse(reply, 400, 'Say yes or no to the request.');
     const approve = req.body.approve;
@@ -132,26 +140,33 @@ export function registerCredits(r: FastifyInstance): void {
     const q = rows[0];
     const email = normEmail(q?.email);
     if (!q || !email) return refuse(reply, 404, 'That request isn’t there any more.');
-    if (approve && q.kind === 'more' && !isAdmin(role)) return refuse(reply, 403, 'Only admins can give somebody more. Ask one of them to answer this.');
-    // Taken first, so that two people answering at once can't both give.
-    const taken = await pool.query(`UPDATE credit_requests SET state = $2, decided_at = now(), decided_by = $3 WHERE id = $1 AND state = 'pending'`, [
-      req.params.id,
-      approve ? 'approved' : 'declined',
-      by,
-    ]);
-    if (!taken.rowCount) return refuse(reply, 409, 'Somebody has answered this one already.');
-    if (approve) {
-      try {
-        // A role they have by now is kept: it may be more than a tester's.
-        await pool.query(`INSERT INTO roles (email, role, added_by) VALUES ($1, 'beta_tester', $2) ON CONFLICT (email) DO NOTHING`, [email, by]);
-        if (q.kind === 'more') await more(q.user_id, email);
-      } catch (e) {
-        await pool.query(`UPDATE credit_requests SET state = 'pending', decided_at = NULL, decided_by = NULL WHERE id = $1`, [req.params.id]);
-        req.log.error({ err: e }, 'credits approved but not given');
-        return refuse(reply, 502, 'They couldn’t be given just now, so the request is still open. Try again in a minute.');
-      }
+    // All or none of it, and one change to roles at a time: a manager who had just been removed could still give credits,
+    // in 3 of 120 tries (2026-12-28). So who answers is asked again in here.
+    let month: number | null = null;
+    try {
+      const no = await changingRoles(async (c) => {
+        const why = mayNot(await roleOf(by, c), approve && q.kind === 'more');
+        if (why) return { code: 403, why };
+        const taken = await c.query(`UPDATE credit_requests SET state = $2, decided_at = now(), decided_by = $3 WHERE id = $1 AND state = 'pending'`, [
+          req.params.id,
+          approve ? 'approved' : 'declined',
+          by,
+        ]);
+        if (!taken.rowCount) return { code: 409, why: 'Somebody has answered this one already.' };
+        if (approve) {
+          // A role they have by now is kept: it may be more than a tester's.
+          await c.query(`INSERT INTO roles (email, role, added_by) VALUES ($1, 'beta_tester', $2) ON CONFLICT (email) DO NOTHING`, [email, by]);
+          if (q.kind === 'more') month = await more(email, c);
+        }
+        await writeLog(by, approve ? 'credit.approved' : 'credit.declined', email, { kind: q.kind }, c);
+        return null;
+      });
+      if (no) return refuse(reply, no.code, no.why);
+    } catch (e) {
+      req.log.error({ err: e }, 'a request for credits could not be answered');
+      return refuse(reply, 502, `${approve ? 'They couldn’t be given' : 'Your answer couldn’t be kept'} just now, so the request is still open. Try again in a minute.`);
     }
-    await writeLog(by, approve ? 'credit.approved' : 'credit.declined', email, { kind: q.kind });
+    if (month !== null) await letGoOn(q.user_id, month);
     return { ok: true };
   });
 }

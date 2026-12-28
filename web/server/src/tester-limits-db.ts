@@ -105,6 +105,27 @@ export async function isPaused(userId: string): Promise<boolean> {
   return rows.length > 0;
 }
 
+/** May this person spend nothing right now? Asked before a key is made, of OpenRouter and not of the last sweep, which
+ *  may be two minutes old: six keys, each emptied and changed for the next, gave $6 of a $1 month (2026-12-28).
+ *  Also right for somebody who has no key to pause yet. Throws when OpenRouter doesn't answer. */
+export async function creditIsOff(userId: string): Promise<boolean> {
+  const deps = limitDeps();
+  for (const key of await deps.activeKeys(userId)) await checkKey(deps, key);
+  const { rows } = await pool.query<{ paused: boolean; five_hour_usd: string | null; week_usd: string | null; month_usd: string | null }>(
+    `SELECT r.paused, r.five_hour_usd, r.week_usd, r.month_usd FROM roles r JOIN auth.users u ON lower(u.email) = r.email WHERE u.id = $1`,
+    [userId],
+  );
+  const r = rows[0];
+  if (r?.paused) return true;
+  const own = (v: string | null | undefined, usual: number) => (v == null ? usual : Number(v));
+  const now = deps.now();
+  return !!evaluate(await deps.samples(userId, samplesSince(now)), now, {
+    fiveHourUsd: own(r?.five_hour_usd, deps.limits.fiveHourUsd),
+    weekUsd: own(r?.week_usd, deps.limits.weekUsd),
+    monthUsd: own(r?.month_usd, deps.limits.monthUsd),
+  }).over;
+}
+
 /** Older than 32 days (a month back, for the month window): gone, except each person's latest such sample (the baseline). */
 async function prune(): Promise<void> {
   await pool.query(

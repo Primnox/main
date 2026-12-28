@@ -19,7 +19,7 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { pool, tx, type Client } from './db.js';
 import { config } from './config.js';
-import { openRouterKeys } from './tester-keys.js';
+import { openRouterKeys, spentBy } from './tester-keys.js';
 import { usageFor } from './tester-limits-db.js';
 import { isAdmin, isRole, isStaff, mayChange, normEmail, parseLimit, parseTurnStat, type Role } from './admin-rules.js';
 export { mayChange, normEmail, type Role };
@@ -207,17 +207,25 @@ async function retireKey(email: string): Promise<number> {
     [email],
   );
   for (const k of rows) {
-    if (config.openrouterManagementKey) await openRouterKeys(config.openrouterManagementKey).disable(k.key_hash);
-    await pool.query(`UPDATE tester_model_keys SET disabled_at = now() WHERE id = $1`, [k.id]);
+    const openrouter = config.openrouterManagementKey ? openRouterKeys(config.openrouterManagementKey) : null;
+    await openrouter?.disable(k.key_hash);
+    const usd = openrouter ? await spentBy(openrouter, k.key_hash) : null;
+    await pool.query(`UPDATE tester_model_keys SET disabled_at = now(), usage_usd = greatest(usage_usd, $2::numeric) WHERE id = $1`, [k.id, usd]);
   }
   return rows.length;
 }
 
+/** Whatever gives, changes or takes a role runs in here, one at a time, and reads the roles it goes by in here too. */
+export const changingRoles = <T>(change: (c: Client) => Promise<T>): Promise<T> =>
+  tx(async (c) => {
+    await c.query(`SELECT pg_advisory_xact_lock(hashtext('primnox.roles'))`);
+    return change(c);
+  });
+
 /** Gives, changes or takes a role, if `actor` may. One at a time: reading both roles, deciding and writing were three
     steps, so a manager's click could undo an admin's promotion, and two admins removing each other left none. */
 async function setRole(actor: string, email: string, next: Role | null, action: (was: Role | null) => string) {
-  return tx(async (c) => {
-    await c.query(`SELECT pg_advisory_xact_lock(hashtext('primnox.roles'))`);
+  return changingRoles(async (c) => {
     const current = await roleOf(email, c);
     const ok = mayChange({ email: actor, role: await roleOf(actor, c) }, { email, current }, next);
     const said = action(current);

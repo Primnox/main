@@ -17,7 +17,7 @@ import type { SyncQueue } from './sync.js';
 import { bootstrapUserRepo } from './github-connection.js';
 import { config } from './config.js';
 import { issueTesterKey, openRouterKeys, testerKeyStatus, type TesterKeyDeps, placeOf } from './tester-keys.js';
-import { isPaused, nudge, usageFor } from './tester-limits-db.js';
+import { creditIsOff, nudge, usageFor } from './tester-limits-db.js';
 import { registerAdmin, roleOf } from './admin.js';
 import { registerCredits } from './credits.js';
 import { DocsGate, registerDocsSite, registerDocsTicket } from './docs.js';
@@ -119,17 +119,20 @@ function testerKeyDeps(): TesterKeyDeps {
       return Number(rows[0]?.n ?? 0);
     },
     saveKey: async (row) => {
-      await pool.query(`INSERT INTO tester_model_keys (user_id, key_hash, limit_usd, place) VALUES ($1, $2, $3, $4)`, [
-        row.userId,
-        row.keyHash,
-        row.limitUsd,
-        row.place,
-      ]);
+      // With where the counting starts. Spend is the difference between two readings, so what went before a key's first
+      // one, up to two minutes after it was made, was never counted.
+      await pool.query(
+        `WITH made AS (INSERT INTO tester_model_keys (user_id, key_hash, limit_usd, place) VALUES ($1, $2, $3, $4))
+         INSERT INTO tester_usage_samples (user_id, at, usage_usd)
+         SELECT $1, now(), coalesce(sum(usage_usd), 0) FROM tester_model_keys WHERE user_id = $1
+         ON CONFLICT DO NOTHING`,
+        [row.userId, row.keyHash, row.limitUsd, row.place],
+      );
     },
-    markDisabled: async (id) => {
-      await pool.query(`UPDATE tester_model_keys SET disabled_at = now() WHERE id = $1`, [id]);
+    markDisabled: async (id, usd) => {
+      await pool.query(`UPDATE tester_model_keys SET disabled_at = now(), usage_usd = greatest(usage_usd, $2::numeric) WHERE id = $1`, [id, usd]);
     },
-    isPaused,
+    creditIsOff,
     monthLimitFor: async (userId) => {
       const { rows } = await pool.query<{ m: string | null }>(
         `SELECT r.month_usd AS m FROM roles r JOIN auth.users u ON lower(u.email) = r.email WHERE u.id = $1`,
@@ -417,6 +420,12 @@ export function registerRoutes(app: FastifyInstance, deps: RouteDeps): void {
           req.log.error({ err: e }, 'start over: could not delete the files');
         });
       }
+      // What they wrote when they asked for AI credits. That they asked, and the answer, stay: a no holds for a week.
+      await pool.query(`UPDATE credit_requests SET note = NULL WHERE user_id = $1`, [userId]).catch((e: { code?: string }) => {
+        if (e?.code === '42P01') return;
+        left.push('credit_requests');
+        req.log.error({ err: e, table: 'credit_requests' }, 'start over: could not delete');
+      });
       for (const t of tables) {
         if (t === 'vault' && left.length) break;
         await pool.query(`DELETE FROM ${t} WHERE user_id = $1`, [userId]).catch((e: { code?: string }) => {

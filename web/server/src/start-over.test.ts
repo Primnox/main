@@ -7,11 +7,16 @@ vi.mock('./config.js', () => ({ config: { rateLimitPerMin: 0, accountRoomMb: 0, 
 
 let cleared: string[] = [];
 let failing: Record<string, string> = {};
+let noteGone = false;
 
 vi.mock('./db.js', () => ({
   tx: async (f: (c: unknown) => unknown) => f({ query: async () => ({ rows: [{ head: '1' }] }) }),
   pool: {
     query: async (sql: string) => {
+      if (/^UPDATE credit_requests SET note = NULL WHERE user_id = \$1$/.test(sql)) {
+        if (failing.credit_requests) throw Object.assign(new Error('no'), { code: failing.credit_requests });
+        noteGone = true;
+      }
       const table = /^DELETE FROM (\w+) WHERE user_id = \$1$/.exec(sql)?.[1];
       if (!table) return { rows: [] };
       if (failing[table]) throw Object.assign(new Error('no'), { code: failing[table] });
@@ -45,6 +50,7 @@ let app: FastifyInstance;
 beforeEach(() => {
   cleared = [];
   failing = {};
+  noteGone = false;
   emptied = [];
   filesStay = false;
   app = Fastify();
@@ -85,8 +91,17 @@ describe('start over', () => {
     expect(cleared.at(-1)).toBe('vault');
   });
 
+  it('what they wrote when they asked for AI credits goes too, before the vault', async () => {
+    failing = { credit_requests: '57014' };
+    expect((await startOver()).statusCode).toBe(500);
+    expect(cleared).not.toContain('vault');
+    failing = {};
+    expect((await startOver()).statusCode).toBe(200);
+    expect(noteGone).toBe(true);
+  });
+
   it('a table this database never had is not something left', async () => {
-    failing = { canvas_updates: '42P01', memories: '42703' };
+    failing = { canvas_updates: '42P01', memories: '42703', credit_requests: '42P01' };
     expect((await startOver()).statusCode).toBe(200);
   });
 });
