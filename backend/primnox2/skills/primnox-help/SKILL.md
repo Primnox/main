@@ -29,8 +29,10 @@ beside the session, or with "See the page". Browser, Terminal, Tasks, Changes
 and "Show every step" are under ⋯ at the top right. Steps left open on its
 task list stay under the reply as "Still to do", with "Carry on".
 - How much it asks first (Shift+Tab, or the menu under the box): Ask before
-  edits; Edit automatically (commands still ask); Plan mode (read only,
-  proposes a plan to approve).
+  edits; Edit automatically (commands still ask); Auto (commands go ahead too,
+  looking anywhere on the PC and downloading included; deleting, sending out,
+  changing things outside the project and running downloads still ask); Plan
+  mode (read only, proposes a plan to approve).
 - @ mentions a file. / lists commands: /review (choose uncommitted changes, a
   base branch, a commit, or your own instructions), /test, /commit, /init
   (writes or improves PRIMNOX.md), /explain, /status, /permissions, /compact,

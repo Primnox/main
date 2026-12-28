@@ -45,7 +45,7 @@ export const MODES: { value: CodeMode; label: string; short: string; hint: strin
     value: 'auto',
     label: 'Auto',
     short: 'Works by itself',
-    hint: 'Edits and commands both go ahead. It still asks before deleting, publishing, downloading or leaving the project folder.',
+    hint: 'Edits, commands, looking around your PC and downloads go ahead. It still asks before deleting, sending anything out or changing things outside the project.',
     icon: <PnxPlay16 />,
   },
   {

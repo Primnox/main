@@ -1800,13 +1800,23 @@ def _code_gate(name: str, arguments: dict, ctx):
         return hooks.Gate()
 
 
+def _auto_downloaded(conversation_id: str) -> bool:
+    """Whether Auto mode let this session fetch a file without asking. From the record, so a restart doesn't forget."""
+    from ..coding import command_risk
+    from ..storage import db
+    rows = db.connect().execute("SELECT payload FROM events WHERE conversation_id = ? AND kind = 'permission.request'", (conversation_id,))
+    seen = (json.loads(r["payload"]) for r in rows)
+    return any(p.get("auto") and command_risk.went_to_the_web(p.get("code") or "") for p in seen)
+
+
 def _code_auto(arguments: dict, ctx) -> tuple[bool, str | None]:
     """(run it without asking, why it asks although Auto mode is on)."""
-    from ..coding import command_risk, sessions as code_sessions
+    from ..coding import command_risk, dirs, sessions as code_sessions
     try:
         if code_sessions.mode_for(ctx.conversation_id) != "auto":
             return False, None
-        why = command_risk.reason_to_ask(str(arguments.get("command") or ""), code_sessions.folder_for(ctx.conversation_id))
+        why = command_risk.reason_to_ask(str(arguments.get("command") or ""), code_sessions.folder_for(ctx.conversation_id),
+                                         tuple(dirs.roots(ctx.conversation_id)), lambda: _auto_downloaded(ctx.conversation_id))
         return why is None, why
     except Exception:  # pragma: no cover - never let this grant more
         return False, None

@@ -10,6 +10,13 @@
   and offers to take them back; it used to say "taking a break", for good. The next person to sign in on a PC gets a key of
   their own and not the last one's (`account/admin_proxy.py`).
 - **AI credits that can't be set up say why.** If Primnox's server didn't answer, the app blamed its own background service.
+- **Auto mode looks around and downloads without asking.** It stopped for every command that named a folder outside the
+  project, and for every download: 37 times in 40 minutes, nearly all to list a folder or read a file. Looking anywhere on the PC,
+  making a new folder and saving a file from a plain web address go ahead now. It still asks before it deletes, changes or
+  replaces something outside the project, sends anything out, downloads a program, runs what it downloaded, opens Primnox's
+  own data, or may show a password or key. A folder you added to a session counts as part of it (`coding/command_looks.py`).
+- **Auto mode doesn't stop to ask whether a program is there.** `Get-Command winget` was taken for running winget
+  (`coding/command_risk.py`).
 
 ## 2.0.0-alpha.6 — 2026-12-28
 
