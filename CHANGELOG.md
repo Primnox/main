@@ -16,6 +16,8 @@
   and offers to take them back; it used to say "taking a break", for good. The next person to sign in on a PC gets a key of
   their own and not the last one's (`account/admin_proxy.py`).
 - **AI credits that can't be set up say why.** If Primnox's server didn't answer, the app blamed its own background service.
+- **No black window on a first start.** On a new PC a terminal called `icacls` stood over the sign-in screen while the sandbox was
+  set up, for a minute or more. Stopping a command and installing a plugin flashed one too (`tests/test_no_console_windows.py`).
 - **You see which files you attached.** They were an icon and half a name, and in Code the name alone, so two screenshots looked the
   same. Each is a small picture of what is in it now, with its name, kind and size: the first words, page, slide or cells, or the
   picture itself. Click one to open it. They stand in one row however many there are (`files/FileTiles.tsx`).

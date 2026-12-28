@@ -273,7 +273,8 @@ class StdioClient(_Base):
             try:
                 if os.name == "nt":
                     subprocess.run(["taskkill", "/F", "/T", "/PID", str(self.proc.pid)],
-                                   capture_output=True, timeout=10)
+                                   capture_output=True, timeout=10,
+                                   creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
                 else:
                     import signal
                     os.killpg(self.proc.pid, signal.SIGKILL)

@@ -245,7 +245,8 @@ def _kill_tree(proc: subprocess.Popen) -> None:
     if os.name == "nt":
         try:
             subprocess.run(["taskkill", "/F", "/T", "/PID", str(proc.pid)],
-                           capture_output=True, timeout=KILL_GRACE_S)
+                           capture_output=True, timeout=KILL_GRACE_S,
+                           creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         except Exception:
             pass
     else:

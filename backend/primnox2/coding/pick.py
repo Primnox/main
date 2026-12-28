@@ -135,7 +135,7 @@ def _tk() -> "str | None":
     from ..sandbox import interpreter
     try:
         done = subprocess.run([interpreter.python_executable(), "-I", "-c", _TK, TITLE], capture_output=True, text=True, timeout=TIMEOUT_S,
-                              env=child_env())
+                              env=child_env(), creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     except subprocess.TimeoutExpired:
         return None
     except (OSError, interpreter.NoInterpreter) as exc:

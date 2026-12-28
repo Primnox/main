@@ -186,7 +186,8 @@ def _git(*args: str, cwd: Path | None = None, timeout: int = 120) -> str:
         raise PluginError("Git isn't installed, so a plugin can't be fetched from a URL.")
     try:
         done = subprocess.run([exe, *args], cwd=str(cwd) if cwd else None, capture_output=True, text=True,
-                              timeout=timeout, env={"GIT_TERMINAL_PROMPT": "0", **child_env()})
+                              timeout=timeout, env={"GIT_TERMINAL_PROMPT": "0", **child_env()},
+                              creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     except subprocess.TimeoutExpired as exc:
         raise PluginError(f"Fetching the plugin took more than {timeout // 60} minutes, so it was stopped. "
                           "Check your connection and try again.") from exc
