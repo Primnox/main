@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import subprocess
 import sys
+import time
 
 from ..child_env import child_env
 
@@ -33,6 +34,37 @@ _DISPLAY_NAME, _AS_PATH = 5, 0x80058000
 
 
 def _windows() -> "str | None":
+    """Owned by the window that was just pressed: without an owner it opened behind the app that asked for it.
+
+    When that window closes as this one opens, Windows closes this one too and calls it Cancel, or refuses to open it. So
+    if the owner is gone and nobody can have pressed anything yet, it is asked again, of nobody (2026-12-28)."""
+    owner, began = _in_front(), time.monotonic()
+    try:
+        chosen = _ask(owner)
+    except CouldNotAsk:
+        if not owner or _still_there(owner):
+            raise
+    else:
+        if chosen or not owner or _still_there(owner) or time.monotonic() - began > 1:
+            return chosen
+    return _ask(None)
+
+
+def _in_front() -> "int | None":
+    import ctypes
+    user = ctypes.WinDLL("user32")
+    user.GetForegroundWindow.restype = ctypes.c_void_p
+    return user.GetForegroundWindow()
+
+
+def _still_there(window: int) -> bool:
+    import ctypes
+    user = ctypes.WinDLL("user32")
+    user.IsWindow.argtypes = [ctypes.c_void_p]
+    return bool(user.IsWindow(window))
+
+
+def _ask(owner: "int | None") -> "str | None":
     import ctypes
     from ctypes import HRESULT, POINTER, WINFUNCTYPE, byref, c_uint32, c_void_p, c_wchar_p
 
@@ -54,11 +86,10 @@ def _windows() -> "str | None":
         if result & 0x80000000:
             raise CouldNotAsk(f"Windows couldn't open the window for choosing a folder (0x{result:08X}).")
 
-    ole, user = ctypes.WinDLL("ole32"), ctypes.WinDLL("user32")
+    ole = ctypes.WinDLL("ole32")
     ole.CoTaskMemFree.argtypes = [c_void_p]
     ole.CoCreateInstance.argtypes = [c_void_p, c_void_p, c_uint32, c_void_p, c_void_p]
     ole.CoCreateInstance.restype = HRESULT
-    user.GetForegroundWindow.restype = c_void_p
 
     # Its own apartment for this thread, closed again below: the window needs a single-threaded one.
     started = ole.CoInitializeEx(None, 0x2 | 0x4) & 0xFFFFFFFF
@@ -73,8 +104,7 @@ def _windows() -> "str | None":
         must(call(dialog, _GET_OPTIONS, POINTER(c_uint32), byref(options)))
         must(call(dialog, _SET_OPTIONS, c_uint32, options.value | _PICK_FOLDERS | _REAL_FOLDERS | _MUST_EXIST))
         must(call(dialog, _SET_TITLE, c_wchar_p, TITLE))
-        # Owned by the window that was just pressed: without an owner it opened behind the app that asked for it.
-        shown = call(dialog, _SHOW, c_void_p, user.GetForegroundWindow())
+        shown = call(dialog, _SHOW, c_void_p, owner)
         if shown == _CANCELLED:
             return None
         must(shown)

@@ -49,6 +49,42 @@ def test_nothing_else_runs_a_script_with_the_apps_own_program():
     assert found <= MAY, f"use sandbox/interpreter.python_executable(), or Windows itself: {found - MAY}"
 
 
+@pytest.mark.parametrize("first", ["cancelled", "refused"])
+def test_when_the_window_it_belongs_to_closes_it_is_asked_again(monkeypatch, first):
+    """Windows says Cancel, or that there is no such window. Nobody pressed anything."""
+    asked = []
+
+    def ask(owner):
+        asked.append(owner)
+        if owner is None:
+            return r"C:\Projects\mine"
+        if first == "refused":
+            raise pick.CouldNotAsk("no such window")
+        return None
+
+    monkeypatch.setattr(pick, "_ask", ask)
+    monkeypatch.setattr(pick, "_in_front", lambda: 7)
+    monkeypatch.setattr(pick, "_still_there", lambda window: False)
+    assert pick._windows() == r"C:\Projects\mine" and asked == [7, None]
+
+
+def test_a_cancel_is_a_cancel_and_is_asked_once(monkeypatch):
+    asked, clock = [], [0.0]
+
+    def ask(owner):
+        asked.append(owner)
+        clock[0] += 5                                       # somebody looked, and pressed it
+        return None
+
+    monkeypatch.setattr(pick, "_ask", ask)
+    monkeypatch.setattr(pick, "_in_front", lambda: 7)
+    monkeypatch.setattr(pick, "time", type("T", (), {"monotonic": staticmethod(lambda: clock[0])}))
+    for there in (True, False):
+        monkeypatch.setattr(pick, "_still_there", lambda window, there=there: there)
+        assert pick._windows() is None
+    assert asked == [7, 7]
+
+
 @pytest.mark.computer
 @pytest.mark.skipif(sys.platform != "win32", reason="Windows' own window")
 def test_the_real_window_opens_and_can_be_cancelled():

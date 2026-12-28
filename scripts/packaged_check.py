@@ -70,7 +70,7 @@ def folder_window(ask_for_it) -> "tuple[bool, object]":
     said: list = []
     asking = threading.Thread(target=lambda: said.append(ask_for_it()), daemon=True)
     asking.start()
-    opened = until(lambda: user.FindWindowW("#32770", "Choose a project folder for Primnox"), 30)
+    opened = until(lambda: user.FindWindowW("#32770", "Choose a project folder for Primnox") or said, 30) and not said
     if opened:
         time.sleep(1)
         user.PostMessageW(user.FindWindowW("#32770", "Choose a project folder for Primnox"), 0x0111, 2, 0)      # WM_COMMAND, IDCANCEL
