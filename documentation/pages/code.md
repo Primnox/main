@@ -63,6 +63,14 @@ A dev server or a watcher runs in the background, up to four at once. Each one s
 
 It asks before it edits and before it runs a command, until you say otherwise. <kbd>Shift</kbd> <kbd>Tab</kbd> changes how much it asks. [Modes and permissions](code-permissions.html) has all of it.
 
+## Use Claude Code with your own Claude plan
+
+With **Claude Code** installed on the same PC, open the **…** menu at the top of a session and press **Open Claude Code**. The real program opens in a tab of the terminal, in the session's folder. The first time, it asks you to sign in on Anthropic's own page.
+
+It runs there as itself: with its own questions, settings and limits. Primnox doesn't read what you write in it, doesn't lend it your memory, and doesn't show its steps as cards. Its changes to your files do appear under **Changes and Git**.
+
+Not in the menu? Install it from [claude.com/claude-code](https://claude.com/claude-code), then open the menu again. It needs the real terminal, which Primnox has on Windows.
+
 ## Let Antigravity do the work
 
 If you have a Google plan with **Antigravity**, it can work in a session in Primnox's place, as itself: with its own tools, its own Gemini models and your own sign-in. Primnox shows its steps, asks you before it changes anything, and lends it what it remembers about how you work.

@@ -46,3 +46,12 @@ it.each([['primnox', true], ['antigravity', false]] as const)('offers the check 
   await screen.findByRole('menuitem', { name: 'New session in this folder' });
   expect(!!screen.queryByRole('menuitem', { name: /How hard it thinks/ })).toBe(there);
 });
+
+it.each([[true, true], [false, false]])('offers to open Claude Code only where it is installed: %s', async (claude, there) => {
+  vi.spyOn(api, 'codeTerminalSupport').mockResolvedValue({ pty: true, claude });
+  show('primnox');
+  await settle();
+  fireEvent.click(await screen.findByRole('button', { name: 'More' }));
+  await screen.findByRole('menuitem', { name: 'New session in this folder' });
+  expect(!!screen.queryByRole('menuitem', { name: 'Open Claude Code' })).toBe(there);
+});

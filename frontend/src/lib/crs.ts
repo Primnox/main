@@ -1588,7 +1588,7 @@ export const api = {
   codeGitDiff: (id: string, path: string): Promise<CodeFileDiff> =>
     fetch(`${API}/code/sessions/${id}/git/diff?path=${encodeURIComponent(path)}`).then(json),
   /* A Code session's terminal tabs that exist now (tracker 9.5). */
-  codeTerminals: (id: string): Promise<{ tabs: { tab: number; exited: boolean }[]; max: number }> =>
+  codeTerminals: (id: string): Promise<{ tabs: { tab: number; exited: boolean; program?: 'claude' }[]; max: number }> =>
     fetch(`${API}/code/sessions/${encodeURIComponent(id)}/terminals`).then(json),
   /* "# a line": added to the project's instructions file; says which. */
   /** `!npm test`: runs the command in the project and keeps its output in the session (coding/routes.py). */
@@ -1816,8 +1816,8 @@ export const api = {
   codeFork: (id: string, turnId?: string): Promise<CodeSessionRow> => postJson(`${API}/code/sessions/${id}/fork`, { turn_id: turnId }),
   codeOpenFile: (id: string, path: string, line?: number): Promise<{ ok: boolean }> =>
     postJson(`${API}/code/sessions/${id}/open-file`, { path, line }),
-  /* Whether the real terminal (pseudo-console) works on this machine. */
-  codeTerminalSupport: (): Promise<{ pty: boolean }> => fetch(`${API}/code/terminal`).then(json),
+  /* Whether the real terminal (pseudo-console) works on this machine, and Claude Code is there to open in it. */
+  codeTerminalSupport: (): Promise<{ pty: boolean; claude?: boolean }> => fetch(`${API}/code/terminal`).then(json),
   /* A command the person runs themselves in the folder (the terminal pane). */
   codeTerminal: (id: string, command: string): Promise<{ exit_code: number | null; output: string; secs: number; timed_out: boolean }> =>
     postJson(`${API}/code/sessions/${id}/terminal`, { command }),

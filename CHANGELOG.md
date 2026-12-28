@@ -10,6 +10,8 @@
   of Primnox's. Left alone, Antigravity 1.6.4 changes files without asking even in the mode its own pages say asks, so Primnox
   starts it with rules that make it ask, and stops it if it ever doesn't. A downloaded project can carry hooks and servers that it
   would run by itself the moment it starts: Primnox shows you those first. Sign in under Settings › Models.
+- **Claude Code opens in a Code session's terminal.** Under **…**, on a PC that has it, with your own Claude sign-in. It is the
+  program as Anthropic publishes it, in a tab of its own.
 - **Primnox no longer sends messages through a Claude plan or Antigravity.** It ran Claude Code and Antigravity with their own
   tools off, as plain models behind its own requests, and that is what their makers rule out: Anthropic doesn't let another app
   route requests through a Claude plan, Google doesn't let Antigravity be "a raw model proxy". Neither is a model to choose for

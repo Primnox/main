@@ -81,6 +81,8 @@ export function XtermPane({
   onSendToChat,
   onLocalUrl,
   tab = 1,
+  program,
+  nudge = 0,
   hidden = false,
   title,
 }: {
@@ -88,6 +90,10 @@ export function XtermPane({
   folder: string;
   /** Which of the session's terminals (tracker 9.5); 1 when there is one. */
   tab?: number;
+  /** Opens with Claude Code in it, instead of a shell. */
+  program?: 'claude';
+  /** Goes up when what this tab opens is asked for again: started once more if it has closed. */
+  nudge?: number;
   /** Kept connected but not shown (another tab is in front). */
   hidden?: boolean;
   /** In place of the "Terminal" heading: the tab strip. */
@@ -131,7 +137,7 @@ export function XtermPane({
     }
     term.current = t;
 
-    const ws = openSocket(`/code/sessions/${encodeURIComponent(sessionId)}/pty?tab=${tab}&cols=${t.cols}&rows=${t.rows}`);
+    const ws = openSocket(`/code/sessions/${encodeURIComponent(sessionId)}/pty?tab=${tab}&cols=${t.cols}&rows=${t.rows}${program ? `&program=${program}` : ''}`);
     socket.current = ws;
     let disposed = false;
     let ended = false;
@@ -251,6 +257,11 @@ export function XtermPane({
     t.focus();
   };
 
+  useEffect(() => {
+    if (nudge && status === 'exited') restart();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [nudge]);
+
   /* The selection, or the last screenful when nothing is selected. */
   const sendToChat = () => {
     const t = term.current;
@@ -270,11 +281,11 @@ export function XtermPane({
       <div className={s.head}>
         {title ?? <Body1Strong>Terminal</Body1Strong>}
         <Caption1 className={s.where} title={folder}>
-          PowerShell · {homeShort(folder)}
+          {program ? 'Claude Code' : 'PowerShell'} · {homeShort(folder)}
         </Caption1>
         {/* Announced: "Disconnected" appeared silently, and typing went nowhere. */}
         <Caption1 role="status" className={status === 'error' ? s.bad : s.status}>
-          {status === 'connecting' ? 'Starting…' : status === 'exited' ? 'The shell exited. Restart to open a new one.' : status === 'reconnecting' ? 'Disconnected. Reconnecting…' : status === 'closed' ? 'Disconnected. Restart to reconnect.' : status === 'error' ? error : ''}
+          {status === 'connecting' ? 'Starting…' : status === 'exited' ? (program ? 'Claude Code has closed. Restart to open it again.' : 'The shell exited. Restart to open a new one.') : status === 'reconnecting' ? 'Disconnected. Reconnecting…' : status === 'closed' ? 'Disconnected. Restart to reconnect.' : status === 'error' ? error : ''}
         </Caption1>
         <Tooltip content="Send the selection (or the last screen) to Primnox" relationship="label">
           <Button appearance="subtle" size="small" icon={<PnxSend16 />} onClick={sendToChat} />
@@ -302,14 +313,46 @@ export function TerminalTabs(props: {
   onClose: () => void;
   onSendToChat: (text: string) => void;
   onLocalUrl?: (url: string) => void;
+  /** Claude Code was asked for: its tab comes to the front, or a new one opens with it. `onClaude` says it is seen to,
+   *  with false when there is no room for another tab. */
+  claude?: boolean;
+  onClaude?: (opened: boolean) => void;
 }) {
-  const { sessionId, onClose } = props;
+  const { sessionId, onClose, claude, onClaude, ...pane } = props;
   const s = useStyles();
   const [tabs, setTabs] = useState<number[] | null>(null);
   const [max, setMax] = useState(6);
   const [active, setActive] = useState(1);
   const [fresh, setFresh] = useState<number | null>(null);
+  const [programs, setPrograms] = useState<Record<number, 'claude'>>({});
+  const [nudge, setNudge] = useState(0);
   const strip = useRef<HTMLDivElement>(null);
+
+  const wanted = useRef(false);
+  wanted.current = !!claude;
+  const openClaude = (have: number[], runs: Record<number, 'claude'>, most: number) => {
+    let n = have.find((t) => runs[t]);
+    if (n !== undefined) setNudge((x) => x + 1);
+    else {
+      n = 1;
+      while (have.includes(n)) n += 1;
+      if (n > most) {
+        setTabs(have);
+        onClaude?.(false);
+        return;
+      }
+      setPrograms({ ...runs, [n]: 'claude' });
+      setFresh(n);
+      have = [...have, n].sort((a, b) => a - b);
+    }
+    setTabs(have);
+    setActive(n);
+    onClaude?.(true);
+  };
+  useEffect(() => {
+    if (claude && tabs) openClaude(tabs, programs, max);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [claude]);
 
   /* The tabs that already run (the pane was hidden, or the app reloaded). */
   useEffect(() => {
@@ -320,12 +363,17 @@ export function TerminalTabs(props: {
       .then((r) => {
         if (!live) return;
         const have = r.tabs.map((t) => t.tab);
+        const runs = Object.fromEntries(r.tabs.flatMap((t) => (t.program ? [[t.tab, t.program]] : [])));
         setMax(r.max);
+        setPrograms(runs);
+        if (wanted.current) return openClaude(have, runs, r.max);
         setTabs(have.length ? have : [1]);
         setActive(have.length ? have[0] : 1);
       })
       .catch(() => {
         if (!live) return;
+        setPrograms({});
+        if (wanted.current) return openClaude([], {}, max);
         setTabs([1]);
         setActive(1);
       });
@@ -348,6 +396,7 @@ export function TerminalTabs(props: {
   const close = (n: number) => {
     void api.codeCloseTerminal(sessionId, n).catch(() => undefined);
     const left = tabs.filter((t) => t !== n);
+    setPrograms(({ [n]: _gone, ...rest }) => rest);
     if (!left.length) {
       setTabs([1]);
       setActive(1);
@@ -393,13 +442,13 @@ export function TerminalTabs(props: {
                 data-tab={n}
                 aria-selected={n === active}
                 aria-controls={`pnx-term-${n}`}
-                aria-label={`Terminal ${n}`}
+                aria-label={programs[n] ? `Claude Code, terminal ${n}` : `Terminal ${n}`}
                 tabIndex={n === active ? 0 : -1}
                 className={s.tab}
                 onClick={() => setActive(n)}
                 onAuxClick={(e) => e.button === 1 && close(n)}
               >
-                {n}
+                {programs[n] ? 'Claude Code' : n}
               </button>
               <Tooltip content={`Close terminal ${n} (stops what runs in it)`} relationship="label">
                 <button type="button" tabIndex={-1} className={s.tabClose} onClick={() => close(n)}>
@@ -419,7 +468,7 @@ export function TerminalTabs(props: {
   return (
     <>
       {tabs.map((n) => (
-        <XtermPane key={n} {...props} tab={n} hidden={n !== active} title={title} />
+        <XtermPane key={n} {...pane} sessionId={sessionId} onClose={onClose} tab={n} program={programs[n]} nudge={programs[n] ? nudge : 0} hidden={n !== active} title={title} />
       ))}
     </>
   );

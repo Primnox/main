@@ -1255,10 +1255,19 @@ function Session({
   const [termEntries, setTermEntries] = useState<TermEntry[]>([]);
   /* The real terminal where the machine can run one; the command runner otherwise. */
   const [pty, setPty] = useState<boolean | null>(null);
+  /* Claude Code on this PC, as itself in the terminal (coding/pty.py): whether it is there, and asked for. */
+  const [claudeHere, setClaudeHere] = useState(false);
+  const [claudeAsked, setClaudeAsked] = useState(false);
   const [ptyUrls, setPtyUrls] = useState<string[]>([]);
-  useEffect(() => {
-    api.codeTerminalSupport().then((r) => setPty(r.pty)).catch(() => setPty(false));
+  const lookForTerminal = useCallback(() => {
+    Promise.resolve(api.codeTerminalSupport())
+      .then((r) => {
+        setPty(r.pty);
+        setClaudeHere(!!r.claude);
+      })
+      .catch(() => setPty((was) => was ?? false));
   }, []);
+  useEffect(lookForTerminal, [lookForTerminal]);
   const [quickOpen, setQuickOpen] = useState(false);
   const [preview, setPreview] = useState<{ path: string; line?: number } | null>(null);
   const [artifactId, setArtifactId] = useState<string | null>(null);
@@ -1918,7 +1927,8 @@ function Session({
                 </ToggleButton>
               </Tooltip>
             )}
-            <Menu checkedValues={{ view: everyStep ? ['steps'] : [] }} onCheckedValueChange={(_, d) => showEveryStep(d.checkedItems.includes('steps'))}>
+            {/* Looked for again each time: it may have been installed since. */}
+            <Menu onOpenChange={(_, d) => d.open && lookForTerminal()} checkedValues={{ view: everyStep ? ['steps'] : [] }} onCheckedValueChange={(_, d) => showEveryStep(d.checkedItems.includes('steps'))}>
               <MenuTrigger disableButtonEnhancement>
                 <Tooltip content="More" relationship="label">
                   <Button appearance="subtle" size="small" icon={<PnxMore16 />} />
@@ -1932,6 +1942,17 @@ function Session({
                   <MenuItem icon={<PnxTerminal20 style={{ width: 16, height: 16 }} />} onClick={() => setTermOpen((o) => !o)} secondaryContent={keyHint(['Ctrl', '`'])}>
                     {termOpen ? 'Hide the terminal' : 'Terminal'}
                   </MenuItem>
+                  {claudeHere && (
+                    <MenuItem
+                      icon={<PnxTerminal20 style={{ width: 16, height: 16 }} />}
+                      onClick={() => {
+                        setClaudeAsked(true);
+                        setTermOpen(true);
+                      }}
+                    >
+                      Open Claude Code
+                    </MenuItem>
+                  )}
                   <MenuItem icon={<PnxDocumentSearch16 />} onClick={() => setQuickOpen(true)} secondaryContent={keyHint(['Ctrl', 'P'])}>
                     Find a file
                   </MenuItem>
@@ -2262,6 +2283,11 @@ function Session({
             sessionId={session.id}
             folder={session.folder}
             onClose={() => setTermOpen(false)}
+            claude={claudeAsked}
+            onClaude={(opened) => {
+              setClaudeAsked(false);
+              if (!opened) setActionError('This session has as many terminals as it can. Close one, then open Claude Code.');
+            }}
             onSendToChat={(text) => composer.current?.insert(text)}
             onLocalUrl={(u) => setPtyUrls((list) => (list.includes(u) ? list : [...list, u].slice(-6)))}
           />
