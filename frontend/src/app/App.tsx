@@ -1041,6 +1041,12 @@ function Shell() {
           navigate('notes');
         }}
         onNavigate={navigate}
+        // Code is the desktop's, or a PC's reached from the browser.
+        onOpenCode={IS_WEB ? undefined : (id) => {
+          navigate('code');
+          setCodeOpen((o) => ({ id, n: (o?.n ?? 0) + 1 }));
+        }}
+        inCode={activeView === 'code' && !settingsOpen}
         onOpenDay={(start) => {
           setCalendarAt((a) => ({ start, n: (a?.n ?? 0) + 1 }));
           navigate('calendar');

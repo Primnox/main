@@ -87,7 +87,7 @@ It is the same app with the same words, and you can go back at any time. A compu
 
 Rename, pin, archive or delete a chat from its **…** menu, or put it in a folder. A **project** groups chats, notes and files about one thing; Primnox then looks for past chats inside the project first.
 
-<kbd>Ctrl</kbd> <kbd>K</kbd> searches everything: chats, files, notes, your calendar, your to-do list and settings. It finds every word you type, in any order, also inside files; put words in "quotes" to find exactly those. <kbd>Ctrl</kbd> <kbd>F</kbd> searches the conversation you are in.
+<kbd>Ctrl</kbd> <kbd>K</kbd> searches everything: chats, Code sessions, files, notes, your calendar, your to-do list and settings. It finds every word you type, in any order, also inside files; put words in "quotes" to find exactly those. <kbd>Ctrl</kbd> <kbd>F</kbd> searches the conversation you are in.
 
 Deleting a chat deletes its messages, the artifacts made in it, and what Primnox had read for it. Other files stay in the Library, and what Primnox remembers stays in Memory.
 

@@ -11,10 +11,10 @@ import {
   tokens,
 } from '@fluentui/react-components';
 import { Dialog } from './Dialog';
-import { PnxCalendar, PnxChat, PnxDismiss, PnxDocument, PnxFlash, PnxFolder, PnxMemory, PnxSearch, PnxSettings, PnxTaskList } from '@primnox/ui';
+import { PnxCalendar, PnxChat, PnxCode, PnxDismiss, PnxDocument, PnxFlash, PnxFolder, PnxMemory, PnxSearch, PnxSettings, PnxTaskList } from '@primnox/ui';
 import { fileIconKey, fileKindLabel, GooSpinner, LiquidSelection, type FileIconKey } from '@primnox/ui';
 import { toYou } from './memoryWords';
-import { api, type AssetRow, type CalendarEvent, type MemoryRow, type SearchResults, type WorkspaceRow } from '../lib/crs';
+import { api, type AssetRow, type CalendarEvent, type CodeSearchHit, type CodeSessionRow, type MemoryRow, type SearchResults, type WorkspaceRow } from '../lib/crs';
 import { FilePreviewDialog, type PreviewTarget } from './FilePreviewDialog';
 import { marksIn, matcher, searchPhrase, searchTerms } from '../lib/searchWords';
 import { fileIcon } from './fileIcons';
@@ -203,6 +203,8 @@ function Bead({ colour, className, children }: { colour?: Colour; className: str
 const ACTIONS: Record<string, string> = {
   'Recent chats': 'Open chat',
   Chats: 'Open chat',
+  'Recent sessions': 'Open session',
+  'Code sessions': 'Open session',
   Projects: 'Open project',
   Files: 'Preview file',
   Documents: 'Open in Notes',
@@ -254,6 +256,8 @@ export function GlobalSearch({
   onNavigate,
   onOpenDay,
   onOpenSetting,
+  onOpenCode,
+  inCode = false,
   commands = [],
 }: {
   open: boolean;
@@ -270,6 +274,10 @@ export function GlobalSearch({
   onOpenDay?: (start: string) => void;
   /** A setting, by the tab it is on and its label (tracker 4.11). */
   onOpenSetting?: (entry: SettingEntry) => void;
+  /** A Code session, by its id. Without it they aren't looked for. */
+  onOpenCode?: (id: string) => void;
+  /** Asked from Code: its sessions come first. */
+  inCode?: boolean;
   /** Things to do, matched by what they are called: type what you want, the app does it. */
   commands?: PaletteCommand[];
 }) {
@@ -280,6 +288,8 @@ export function GlobalSearch({
   const [memories, setMemories] = useState<MemoryRow[]>([]);
   const [searchingMemory, setSearchingMemory] = useState(false);
   const [content, setContent] = useState<SearchResults>({ conversations: [], documents: [], files: [] });
+  const [sessions, setSessions] = useState<CodeSessionRow[]>([]);
+  const [inSessions, setInSessions] = useState<CodeSearchHit[]>([]);
   const [preview, setPreview] = useState<PreviewTarget | null>(null);
   const [active, setActive] = useState(0);
   const listId = useId();
@@ -288,12 +298,15 @@ export function GlobalSearch({
     if (!open) return;
     api.assets().then((d) => setAssets(d.assets ?? [])).catch(() => setAssets([]));
     api.workspaces().then((d) => setDocuments(d.workspaces ?? [])).catch(() => setDocuments([]));
+    if (onOpenCode) api.codeSessions().then((d) => setSessions(d.sessions ?? [])).catch(() => setSessions([]));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
   useEffect(() => {
     const q = query.trim();
     if (!open || !q) {
       setMemories([]);
+      setInSessions([]);
       return;
     }
     let live = true;
@@ -308,6 +321,9 @@ export function GlobalSearch({
         .search(q)
         .then((d) => live && setContent({ conversations: d.conversations ?? [], documents: d.documents ?? [], files: d.files ?? [], events: d.events ?? [], todos: d.todos ?? [] }))
         .catch(() => live && setContent({ conversations: [], documents: [], files: [] }));
+      // What was asked and answered inside each session, past what the titles say.
+      if (onOpenCode && q.length > 2)
+        api.searchCodeSessions(q).then((d) => live && setInSessions(d.results ?? [])).catch(() => live && setInSessions([]));
     }, 200);
     return () => {
       live = false;
@@ -324,12 +340,27 @@ export function GlobalSearch({
   };
 
   const groups: Group[] | null = useMemo(() => {
+    const session = (s: { id: string; title: string; folder: string }, snippet = ''): Item => ({
+      key: `code:${s.id}`,
+      icon: <PnxCode fontSize={16} />,
+      colour: { of: s.id },
+      text: s.title,
+      snippet: snippet || undefined,
+      meta: s.folder.split(/[\\/]/).filter(Boolean).pop(),
+      run: () => {
+        onOpenCode?.(s.id);
+        close();
+      },
+    });
+    const begun = sessions.filter((s) => s.turn_count);
     const q = query.trim().toLowerCase();
     // An empty box offers the newest chats, so the common case — going back
     // to something from today — is Ctrl+K, arrow, Enter.
-    if (!q)
-      return recent.length
+    if (!q) {
+      const code: Group[] = inCode && begun.length ? [{ label: 'Recent sessions', items: begun.slice(0, PER_GROUP).map((s) => session(s)) }] : [];
+      return recent.length || code.length
         ? [
+            ...code,
             {
               label: 'Recent chats',
               items: recent.map((c) => ({
@@ -343,9 +374,16 @@ export function GlobalSearch({
                 },
               })),
             },
-          ]
+          ].filter((g) => g.items.length)
         : null;
+    }
     const has = matcher(query);
+    const found: Group = {
+      label: 'Code sessions',
+      items: [...begun.filter((s) => has(`${s.title} ${s.folder}`)).map((s) => session(s)), ...inSessions.filter((h) => !h.archived).map((h) => session(h, h.snippet))]
+        .filter((s, i, all) => all.findIndex((x) => x.key === s.key) === i)
+        .slice(0, PER_GROUP),
+    };
     /* A command is first only when its own name is being typed. By any letter in it, or in the words it can also be found
        by, "b" had Export all chats under Enter, before the chats and the things to do that begin with one. */
     const named = commands
@@ -368,6 +406,7 @@ export function GlobalSearch({
     };
     return [
       ...(first ? [does] : []),
+      ...(inCode ? [found] : []),
       {
         label: 'Chats',
         items: [
@@ -388,6 +427,7 @@ export function GlobalSearch({
             },
           })),
       },
+      ...(inCode ? [] : [found]),
       {
         label: 'Projects',
         // Their page is the desktop's; on the web they are in the sidebar.
@@ -508,7 +548,7 @@ export function GlobalSearch({
       },
     ].filter((g) => g.items.length > 0);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [query, conversations, recent, folders, assets, documents, memories, content, onOpenSetting, commands]);
+  }, [query, conversations, recent, folders, assets, documents, memories, content, sessions, inSessions, inCode, onOpenSetting, commands]);
 
   const flat = useMemo(() => (groups ?? []).flatMap((g) => g.items), [groups]);
   const activeItem = flat[Math.min(active, flat.length - 1)];

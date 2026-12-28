@@ -269,14 +269,12 @@ describe('Code in the sidebar', () => {
     expect(await within(slot).findByText(/backend down|couldn|unavailable|reach/i)).toBeInTheDocument();
   });
 
-  it('searches sessions from the rail once there are more than four', async () => {
+  it('has no search of its own: the one Search above finds sessions too (GlobalSearch)', async () => {
     sessions(['a', 'b', 'c', 'd', 'e'].map((x) => row(x, `Task ${x}`)));
     render(<Shell initial="code" />);
-    const box = await screen.findByLabelText('Search sessions');
-    fireEvent.change(box, { target: { value: 'task c' } });
-    const slot = screen.getByTestId('code-rail-slot');
-    expect(within(slot).getByText('Task c')).toBeInTheDocument();
-    expect(within(slot).queryByText('Task a')).toBeNull();
+    const slot = await screen.findByTestId('code-rail-slot');
+    expect(await within(slot).findByText('Task c')).toBeInTheDocument();
+    expect(within(slot).queryByRole('textbox')).toBeNull();
   });
 
   it('New session opens the start screen', async () => {
