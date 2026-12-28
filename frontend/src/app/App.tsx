@@ -139,6 +139,7 @@ import { failed } from '../lib/notice';
 import { UpdateProvider } from './updates/UpdateContext';
 import { useAccount } from './account/context';
 import { findWhenShown } from './findInTranscript';
+import { showMessage } from './showMessage';
 import { useLiveMark } from './liveMark';
 import { StampLayer } from './stamp';
 import { UndoBar } from './undo';
@@ -1047,6 +1048,17 @@ function Shell() {
           setCodeOpen((o) => ({ id, n: (o?.n ?? 0) + 1 }));
         }}
         inCode={activeView === 'code' && !settingsOpen}
+        onOpenMessage={(m) => {
+          if (m.folder) {
+            navigate('code');
+            setCodeOpen((o) => ({ id: m.conversation_id, n: (o?.n ?? 0) + 1 }));
+            showMessage(m.turn_id, m.role);
+          } else if (m.conversation_id === state.id && activeView === 'chats' && !settingsOpen) showMessage(m.turn_id, m.role);
+          else {
+            navigate('chats');
+            openConversation(m.conversation_id).then(() => showMessage(m.turn_id, m.role), () => undefined);
+          }
+        }}
         onOpenDay={(start) => {
           setCalendarAt((a) => ({ start, n: (a?.n ?? 0) + 1 }));
           navigate('calendar');

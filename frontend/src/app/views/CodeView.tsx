@@ -2557,7 +2557,7 @@ export function TurnBlock({
      they arrive (styles/motion.css); an opened session's history is still. */
   const fresh = live || (turn.startedAt > 0 && Date.now() - turn.startedAt < FRESH_MS);
   return (
-    <article className={mergeClasses(styles.turn, fresh && 'pnx-reply-in')}>
+    <article data-turn={turn.id} className={mergeClasses(styles.turn, fresh && 'pnx-reply-in')}>
       {turn.userText && (
         <div className={styles.youWrap} data-jump="prompt">
           {(() => {

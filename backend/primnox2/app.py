@@ -826,6 +826,15 @@ def search(q: str = "") -> dict:
             "todos": todos.search(q)}
 
 
+@app.get("/search/messages")
+def search_messages(q: str = "", who: str = "", kind: list[str] = Query(default=[]), place: list[str] = Query(default=[]),
+                    has: list[str] = Query(default=[]), after: "int | None" = None, before: "int | None" = None,
+                    pinned: bool = False, sort: str = "new", offset: int = 0) -> dict:
+    """Every message that matches, counted, a page at a time, with the filters Search has (from:, in:, has:, before:…)."""
+    from .chat import find
+    return find.messages(q, who=who, kinds=kind, places=place, has=has, after=after, before=before, pinned=pinned, sort=sort, offset=offset)
+
+
 @app.post("/conversations")
 async def create_conversation(request: Request) -> dict:
     body = await _json(request)

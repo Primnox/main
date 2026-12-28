@@ -1090,6 +1090,34 @@ export type SearchResults = {
   todos?: Todo[];
 };
 
+/** One message Search found (backend chat/find.py). `folder` is a Code session's. */
+export type FoundMessage = {
+  turn_id: string;
+  role: 'user' | 'assistant';
+  text: string;
+  created_at: number;
+  files: { id: string; name: string; kind: string }[];
+  conversation_id: string;
+  title: string;
+  archived: boolean;
+  folder: string | null;
+};
+export type FoundMessages = { total: number; offset: number; results: FoundMessage[] };
+export type MessageSort = 'new' | 'old' | 'best';
+export type MessageQuery = {
+  q: string;
+  who?: 'me' | 'primnox';
+  kinds: ('chats' | 'code')[];
+  /** Ids of chats and sessions; null for anywhere, none for nowhere. */
+  places: string[] | null;
+  has: ('file' | 'image' | 'link' | 'code' | 'artifact')[];
+  after?: number;
+  before?: number;
+  pinned: boolean;
+  sort: MessageSort;
+  offset: number;
+};
+
 /** A connectable service from GET /integrations. Credentials never come back. */
 export type Integration = {
   id: string;
@@ -1366,6 +1394,19 @@ export const api = {
   /* What chats and documents SAY, not only their titles. */
   search: (q: string): Promise<SearchResults> =>
     fetch(`${API}/search?q=${encodeURIComponent(q)}`).then(json),
+  /** Every message that matches, counted, 25 at a time. */
+  searchMessages: (ask: MessageQuery): Promise<FoundMessages> => {
+    const p = new URLSearchParams({ q: ask.q, sort: ask.sort, offset: String(ask.offset) });
+    if (ask.who) p.set('who', ask.who);
+    for (const k of ask.kinds) p.append('kind', k);
+    // A name nothing has is a place nothing is in.
+    for (const id of ask.places === null ? [] : ask.places.length ? ask.places.slice(0, 200) : ['none']) p.append('place', id);
+    for (const h of ask.has) p.append('has', h);
+    if (ask.after !== undefined) p.set('after', String(ask.after));
+    if (ask.before !== undefined) p.set('before', String(ask.before));
+    if (ask.pinned) p.set('pinned', 'true');
+    return fetch(`${API}/search/messages?${p}`).then(json);
+  },
   /* What a conversation has settled — the session's working facts. */
   established: (conversationId: string): Promise<{ facts: { id: string; text: string }[]; goal: string | null }> =>
     fetch(`${API}/conversations/${conversationId}/established`).then(json),

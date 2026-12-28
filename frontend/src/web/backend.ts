@@ -46,6 +46,8 @@ import { skillPrompt } from './skills';
 import * as spend from './spend';
 import { sameHost } from '../lib/sameHost';
 import { matcher, searchPhrase, searchTerms } from '../lib/searchWords';
+import type { MessageQuery, MessageSort } from '../lib/crs';
+import { findMessages, type ChatToSearch } from './findMessages';
 import { isOpenRouter, webSearchPrompt, withWebSearch } from '../../../web/client/src/model/webSearch';
 export { toModelProfile };
 import { WebStore, type ChatStore, type ConversationRow, type FolderRow, type KV, type ProfileRow, type RemoteChange, type TurnRow } from './store';
@@ -872,6 +874,19 @@ export class WebBackend {
         conversations.push(...found.filter((f): f is NonNullable<typeof f> => !!f));
       }
       return { conversations, documents: [], files: [] };
+    });
+    this.on('GET', '/search/messages', async ({ query }) => {
+      const at = (name: string) => (query.get(name) === null ? undefined : Number(query.get(name)));
+      const all = [...this.listConversations(false), ...this.listConversations(true)].filter((c) => !c.incognito);
+      const chats: ChatToSearch[] = [];
+      for (let i = 0; i < all.length; i += 16)
+        chats.push(...(await Promise.all(all.slice(i, i + 16).map(async (c) => ({ id: c.id, title: c.title, archived: !!c.archived_at, pinned: !!c.pinned_at, turns: await this.store.turnsOf(c.id) })))));
+      const places = query.getAll('place');
+      return findMessages(chats, {
+        q: query.get('q') ?? '', who: (query.get('who') as 'me' | 'primnox' | null) ?? undefined, kinds: query.getAll('kind') as ('chats' | 'code')[],
+        places: places.length ? places : null, has: query.getAll('has') as MessageQuery['has'], after: at('after'), before: at('before'),
+        pinned: query.get('pinned') === 'true', sort: (query.get('sort') as MessageSort | null) ?? 'new', offset: at('offset') ?? 0,
+      });
     });
 
     // Models: the person's own provider profiles. Phase 1 keeps the key in this

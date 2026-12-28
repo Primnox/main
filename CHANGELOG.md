@@ -12,6 +12,10 @@
   would run by itself the moment it starts: Primnox shows you those first. Sign in under Settings › Models.
 - **A calmer list of Code sessions.** One line a session, as in Chat's list, its words under the project's name and the time at the
   end. A second line only for one that works, needs you or stopped with an error. The number of sessions shows when a project is folded.
+- **Search finds the message, not only the chat.** Every message with your words, counted, with who wrote it and when, newest, oldest
+  or best match first; press one and its chat opens there. Filters as in Discord, as buttons or typed: `from:me`, `in:"Trip to Hampi"`,
+  `has:link`, `before:`, `after:`, `during:"last week"`, `pinned:true`. Each kind of result has a tab with its number. On the web too,
+  where your browser does the looking.
 - **One Search.** Code had a second box under it. Search finds Code sessions now, by title, folder and what was said in them, and
   asked from Code it shows them first.
 - **Claude Code can do the work in a Code session, on your own Claude API key.** Chosen where Antigravity is, with its steps on
