@@ -32,7 +32,14 @@ then put the new `.pub` into `tauri.conf.json`.
 
 ## Each release
 
-By hand, on a Windows PC. (There was a GitHub workflow for it until 2026-12-11.)
+On a Windows PC. (There was a GitHub workflow for it until 2026-12-11.) Steps 2 and 3, and the manifest of step 4, are one
+command, which checks for everything it needs first and publishes nothing:
+
+```
+powershell -ExecutionPolicy Bypass -File scripts\release\build.ps1
+```
+
+It takes the notes for testers from `scripts/release/notes/<version>.md`. By hand:
 
 1. Put the same [version](https://semver.org) in all three places, `2.0.1`, or `2.0.1-beta.1` for one before it, move the
    changelog's **Unreleased** part under it, and commit:

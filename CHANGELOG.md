@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 2.0.0-alpha.5 — 2026-12-28
+
 - **Antigravity can do the work in a Code session, on your own Google plan.** Choose it on Code's start screen, under the box. It
   works as itself, with its own tools, models and sign-in, which is how Google lets another app use it. Primnox shows its steps
   on the cards you know, puts its questions to you, and holds it to the session's mode: in Asks first every edit is shown before
