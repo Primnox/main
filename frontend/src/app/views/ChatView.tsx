@@ -23,15 +23,13 @@ import {
   MenuList,
   MenuPopover,
   MenuTrigger,
-  Tag,
-  TagGroup,
   Textarea,
   Tooltip,
   makeStyles,
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { PnxArrowDown, PnxBookmark, PnxBranch, PnxCheck, PnxCollapse, PnxExpand, PnxLightbulb, PnxPaintbrush, PnxChevronDown, PnxChevronLeft, PnxChevronRight, PnxCopy, PnxDocumentSearch, PnxEdit, PnxQuote, PnxRecord, PnxRefresh, PnxSpeaker, PnxTextLines, PnxThumbDown, PnxThumbDownFilled, PnxThumbUp, PnxThumbUpFilled, PnxWarning } from '@primnox/ui';
+import { PnxArrowDown, PnxBookmark, PnxBranch, PnxCheck, PnxCollapse, PnxExpand, PnxLightbulb, PnxPaintbrush, PnxChevronDown, PnxChevronLeft, PnxChevronRight, PnxCopy, PnxDocumentSearch, PnxEdit, PnxQuote, PnxRecord, PnxRefresh, PnxSpeaker, PnxTextLines, PnxThumbDown, PnxThumbDownFilled, PnxThumbUp, PnxThumbUpFilled } from '@primnox/ui';
 import { quoteForReply } from '../../lib/quote';
 import { STATUS_COPY, pastRuns, type PastRun, useElapsed, GooSpinner, busyButtonClass, toolWords, WorkMark, workKindOf, type ToolCall, type WorkKind } from '@primnox/ui';
 
@@ -92,7 +90,9 @@ import { printChat } from '../printChat';
 import { ContextPanel } from '../ContextPanel';
 import { ModelPicker } from '../ModelPicker';
 import { PrivacyBadge } from '../PrivacyBadge';
-import { FileFace, SentFiles } from '../SentFiles';
+import { AskedLine } from '../AskedLine';
+import { FileTiles } from '../files/FileTiles';
+import { SentFiles } from '../SentFiles';
 import { TopBar } from '../TopBar';
 import { useElementWidth } from '../useWidth';
 import { TraceDialog } from '../TraceDialog';
@@ -409,13 +409,6 @@ const useStyles = makeStyles({
   composerError: { maxWidth: '760px', margin: `${tokens.spacingVerticalS} auto 0` },
   composerHintGap: { display: "flex", alignItems: "center", gap: tokens.spacingHorizontalM },
   /* Wrapped, and each name cut to fit: one long name ran off a phone with its cross. */
-  chips: {
-    display: 'flex',
-    flexWrap: 'wrap',
-    gap: '6px',
-    '& .fui-Tag, & .fui-InteractionTag': { maxWidth: '220px', minHeight: '32px', borderRadius: tokens.borderRadiusLarge, backgroundColor: tokens.colorNeutralBackground4 },
-    '& .fui-Tag__primaryText': { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
-  },
   /* Copy, trace and the time, in one quiet row under the reply. The copy
      icon used to sit alone on its own line under every message. */
   copyPair: { display: 'inline-flex', alignItems: 'center' },
@@ -437,7 +430,6 @@ const useStyles = makeStyles({
   retryAll: { maxWidth: '760px', width: '100%', marginLeft: 'auto', marginRight: 'auto', flexShrink: 0 },
   runRow: { marginTop: tokens.spacingVerticalXS, color: tokens.colorNeutralForeground3 },
   runFailed: { color: tokens.colorPaletteRedForeground1 },
-  failedTag: { color: tokens.colorPaletteRedForeground1 },
   /* A correction sent from the computer-use panel while the turn worked. */
   noteRow: { color: tokens.colorNeutralForeground3 },
 });
@@ -489,6 +481,8 @@ type PendingAttachment = {
   localId: string;
   id: string | null;
   name: string;
+  kind?: string;
+  bytes?: number;
   status: 'uploading' | 'ready' | 'failed';
   error?: string;
 };
@@ -708,7 +702,7 @@ export function ChatView({
     }));
     setAttachments((list) => [
       ...list,
-      ...chips.map(({ file, localId }) => ({ localId, id: null, name: file.name, status: 'uploading' as const })),
+      ...chips.map(({ file, localId }) => ({ localId, id: null, name: file.name, bytes: file.size, status: 'uploading' as const })),
     ]);
     const here = () => mounted.current && openIdRef.current === chosenIn;
     const settle = (localId: string, change: Partial<PendingAttachment>) => {
@@ -719,7 +713,7 @@ export function ChatView({
     for (const { file, localId } of chips) {
       try {
         const asset = await api.upload(file, chosenIn);
-        settle(localId, { id: asset.id, name: asset.original_name ?? file.name, status: 'ready' });
+        settle(localId, { id: asset.id, name: asset.original_name ?? file.name, kind: asset.kind, status: 'ready' });
       } catch (e) {
         const message = errorText(e, 'Upload failed.');
         settle(localId, { status: 'failed', error: message });
@@ -1626,38 +1620,7 @@ export function ChatView({
           />
         )}
         {attachments.length > 0 && (
-          <TagGroup
-            className={styles.chips}
-            aria-label="Attached files"
-            size="small"
-            onDismiss={(_, d) => removeAttachment(d.value as string)}
-          >
-            {attachments.map((a) => (
-              <Tooltip
-                key={a.localId}
-                content={a.status === 'failed' ? a.error ?? 'Upload failed' : a.name}
-                relationship="description"
-              >
-                <Tag
-                  value={a.localId}
-                  dismissible
-                  dismissIcon={{ 'aria-label': `Remove ${a.name}` }}
-                  className={a.status === 'failed' ? styles.failedTag : undefined}
-                  media={
-                    a.status === 'uploading' ? (
-                      <GooSpinner size="extra-tiny" />
-                    ) : a.status === 'failed' ? (
-                      <PnxWarning />
-                    ) : (
-                      <FileFace id={a.id} name={a.name} size={20} />
-                    )
-                  }
-                >
-                  {a.name}
-                </Tag>
-              </Tooltip>
-            ))}
-          </TagGroup>
+          <FileTiles files={attachments} onOpen={(id, name) => setPreview({ id, name })} onRemove={(a) => removeAttachment(a.localId)} onEmpty={() => inputRef.current?.focus()} />
         )}
         <SmoothTextarea
           ref={inputRef}
@@ -1845,6 +1808,11 @@ export function ChatView({
     [state.turns, otherVersions, marks, margin.notes],
   );
 
+  const askedLines = useMemo(
+    () => state.turns.filter((t) => t.userText.trim()).map((t) => ({ id: t.id, text: byItself(t.userText).words, files: t.assets.filter(wasSent).length })),
+    [state.turns],
+  );
+
   /* Whether a message is done changing, and everything its drawing reads (lib/Frozen.tsx).
      The newest one is never frozen, nor is another version of it: they carry what
      depends on being last (Ask again, Continue). Adding something to a message that can
@@ -1933,6 +1901,7 @@ export function ChatView({
         <FindBar scroller={transcriptRef} onMove={() => { followEnd.current = false; setAwayFromEnd(true); }} />
         {/* Only where there is an empty margin beside the words for it. */}
         {frameWidth >= 860 && !artifactId && !dockedFile && !(contextOpen && !contextOverlay) && <ChatMap scroller={transcriptRef} items={mapItems} />}
+        <AskedLine scroller={transcriptRef} asked={askedLines} />
         <SaveAsArtifactContext.Provider value={state.incognito ? null : saveAsArtifact}>
         <div className={mergeClasses('pnx-fade-edges', styles.transcript, narrow && styles.transcriptNarrow)} ref={transcriptRef} onScroll={onTranscriptScroll}>
           <MarginNotes scroller={transcriptRef} margin={margin} draft={noteDraft} onDraft={setNoteDraft} open={openNote} onOpen={setOpenNote} />

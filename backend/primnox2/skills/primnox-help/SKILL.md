@@ -14,7 +14,9 @@ inventing a button.
 ## The two modes, top of the sidebar
 
 **Chat**: conversations. Type / for commands (Explain, Summarize, Improve,
-Find, Remember). Attach files with the paperclip or by dropping them in.
+Find, Remember). Attach files with the paperclip or by dropping them in; each
+shows as a small picture that opens, and stays under the message once sent.
+While a long answer is read, the question stays on one line at the top (Code too).
 Incognito chats are not saved and nothing is remembered from them. They can
 read a page, a PDF or a mail, but not save a file, run code or show a picture
 of a window. Deleting a chat deletes its messages, its artifacts and what was

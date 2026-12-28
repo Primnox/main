@@ -14,9 +14,11 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { GooSpinner, PnxArrowUp20, PnxAttach20, PnxChevronDown12, PnxDismiss12, PnxDocument16, PnxDocumentEdit16, PnxMemory16, PnxPlay16, PnxShieldKey16, PnxStopFilled20, PnxTaskList16 } from '@primnox/ui';
-import { api, type CodeEffort, type CodeMode } from '../../lib/crs';
+import { GooSpinner, PnxArrowUp20, PnxAttach20, PnxChevronDown12, PnxDocument16, PnxDocumentEdit16, PnxMemory16, PnxPlay16, PnxShieldKey16, PnxStopFilled20, PnxTaskList16 } from '@primnox/ui';
+import { api, errorText, type CodeEffort, type CodeMode } from '../../lib/crs';
 import { useAutoGrow } from '../../lib/useAutoGrow';
+import { FilePreviewDialog, type PreviewTarget } from '../FilePreviewDialog';
+import { FileTiles } from '../files/FileTiles';
 import { useElementWidth } from '../useWidth';
 import { expandCommand } from './customCommands';
 import { codeError } from './errors';
@@ -194,19 +196,6 @@ const useStyles = makeStyles({
   },
   row: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalXS, minWidth: 0, flexWrap: 'wrap' },
   spacer: { flex: 1 },
-  chips: { display: 'flex', flexWrap: 'wrap', gap: tokens.spacingHorizontalXS, padding: `0 ${tokens.spacingHorizontalXS}` },
-  chip: {
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: tokens.spacingHorizontalXXS,
-    maxWidth: '220px',
-    padding: `2px ${tokens.spacingHorizontalXS} 2px ${tokens.spacingHorizontalS}`,
-    borderRadius: tokens.borderRadiusMedium,
-    backgroundColor: tokens.colorNeutralBackground3,
-    fontSize: tokens.fontSizeBase200,
-  },
-  chipBad: { color: tokens.colorPaletteRedForeground1 },
-  chipName: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
   mode: { color: tokens.colorNeutralForeground2, fontWeight: tokens.fontWeightRegular, minWidth: 0 },
   modePlan: { color: tokens.colorBrandForeground1 },
   modeEdits: { color: tokens.colorPaletteDarkOrangeForeground1 },
@@ -346,7 +335,7 @@ export function EffortPicker({ effort, onChange, disabled }: { effort: CodeEffor
   );
 }
 
-type Attachment = { localId: string; id: string | null; name: string; status: 'uploading' | 'ready' | 'failed' };
+type Attachment = { localId: string; id: string | null; name: string; kind?: string; bytes?: number; status: 'uploading' | 'ready' | 'failed'; error?: string };
 
 /* The "@" or "/" being typed at the caret, if any. */
 function tokenAt(text: string, caret: number): { kind: '@' | '/'; query: string; start: number } | null {
@@ -453,6 +442,8 @@ export function CodeComposer({
   const fileInput = useRef<HTMLInputElement>(null);
   const [caret, setCaret] = useState(0);
   const [attachments, setAttachments] = useState<Attachment[]>([]);
+  /** The attached file that is open to be looked at. */
+  const [seen, setSeen] = useState<PreviewTarget | null>(null);
   const [files, setFiles] = useState<string[]>([]);
   const [active, setActive] = useState(0);
   const [dismissed, setDismissed] = useState<string | null>(null);
@@ -514,13 +505,18 @@ export function CodeComposer({
   const attach = (list: File[]) => {
     for (const file of list) {
       const localId = `${Date.now()}-${Math.random()}`;
-      setAttachments((a) => [...a, { localId, id: null, name: file.name, status: 'uploading' }]);
+      setAttachments((a) => [...a, { localId, id: null, name: file.name, bytes: file.size, status: 'uploading' }]);
       api
         .upload(file, sessionId ?? undefined)
-        .then((asset: { id: string }) =>
-          setAttachments((a) => a.map((x) => (x.localId === localId ? { ...x, id: asset.id, status: 'ready' } : x))),
+        .then((asset: { id: string; kind?: string }) =>
+          setAttachments((a) => a.map((x) => (x.localId === localId ? { ...x, id: asset.id, kind: asset.kind, status: 'ready' } : x))),
         )
-        .catch(() => setAttachments((a) => a.map((x) => (x.localId === localId ? { ...x, status: 'failed' } : x))));
+        .catch((e: unknown) => {
+          // It turned red and never said why: too large, or empty.
+          const why = errorText(e, 'It couldn’t be uploaded.');
+          setAttachments((a) => a.map((x) => (x.localId === localId ? { ...x, status: 'failed', error: why } : x)));
+          setError(why.startsWith(file.name) ? why : `${file.name}: ${why}`);
+        });
     }
   };
   const remove = (a: Attachment) => {
@@ -602,7 +598,7 @@ export function CodeComposer({
     }
     const failed = attachments.find((a) => a.status === 'failed');
     if (failed) {
-      setError(`${failed.name} didn't upload. Remove it or attach it again.`);
+      setError(`${failed.name}: ${(failed.error ?? "didn't upload").replace(/\.$/, '')}. Remove it or attach it again.`);
       return;
     }
     setError(null);
@@ -738,15 +734,7 @@ export function CodeComposer({
         }}
       >
         {attachments.length > 0 && (
-          <div className={s.chips}>
-            {attachments.map((a) => (
-              <span key={a.localId} className={mergeClasses(s.chip, a.status === 'failed' && s.chipBad)} title={a.name}>
-                {a.status === 'uploading' ? <GooSpinner size="extra-tiny" /> : <PnxDocument16 />}
-                <span className={s.chipName}>{a.name}</span>
-                <Button size="small" appearance="transparent" icon={<PnxDismiss12 />} aria-label={`Remove ${a.name}`} onClick={() => remove(a)} />
-              </span>
-            ))}
-          </div>
+          <FileTiles files={attachments} onOpen={(id, name) => setSeen({ id, name })} onRemove={remove} onEmpty={() => ref.current?.focus()} />
         )}
         {onRemember && REMEMBER.test(value) && !attachments.length && (
           <Caption1 className={mergeClasses(s.rememberHint, 'pnx-pop')}>
@@ -818,6 +806,7 @@ export function CodeComposer({
         </Caption1>
       )}
       {footer}
+      <FilePreviewDialog target={seen} onClose={() => setSeen(null)} siblings={attachments.flatMap((a) => (a.id ? [{ id: a.id, name: a.name }] : []))} onNavigate={setSeen} />
     </div>
   );
 }

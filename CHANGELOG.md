@@ -16,6 +16,13 @@
   and offers to take them back; it used to say "taking a break", for good. The next person to sign in on a PC gets a key of
   their own and not the last one's (`account/admin_proxy.py`).
 - **AI credits that can't be set up say why.** If Primnox's server didn't answer, the app blamed its own background service.
+- **You see which files you attached.** They were an icon and half a name, and in Code the name alone, so two screenshots looked the
+  same. Each is a small picture of what is in it now, with its name, kind and size: the first words, page, slide or cells, or the
+  picture itself. Click one to open it. They stand in one row however many there are (`files/FileTiles.tsx`).
+- **Code shows the files a request was sent with.** They disappeared on sending, and in an older session stood under the reply as if
+  Primnox had made them. A file that can't be attached there says why (`code/codeFold.ts`).
+- **What you asked stays in sight.** In Code the steps pushed it off the screen within seconds. It stays on one line at the top
+  while its answer is read, in chat as well, and a click goes back to it (`AskedLine.tsx`).
 - **Auto mode looks around and downloads without asking.** It stopped for every command that named a folder outside the
   project, and for every download: 37 times in 40 minutes, nearly all to list a folder or read a file. Looking anywhere on the PC,
   making a new folder and saving a file from a plain web address go ahead now. It still asks before it deletes, changes or

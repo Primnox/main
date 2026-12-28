@@ -56,6 +56,8 @@ export type Item =
   /* A page, document or diagram it made with the artifact tool (shown as a card that opens a panel). */
   | { k: 'artifact'; id: string; title: string; kind: string; language: string | null; version: number };
 
+export type SentFile = { id: string; name: string; kind: string; bytes?: number };
+
 export type CodeTurn = {
   id: string;
   userText: string;
@@ -63,6 +65,8 @@ export type CodeTurn = {
   items: Item[];
   error: { code?: string; message: string; retryable: boolean } | null;
   startedAt: number;
+  /** The files your request was sent with. Those the reply made are an item of it. */
+  sent?: SentFile[];
   /** The parts of your request the model never saw (app/HiddenWords.tsx). */
   hidden?: HiddenSpan[];
   /** How much of the model's window this turn's context took (context.used). */
@@ -139,6 +143,7 @@ export function foldCode(state: CodeState, e: CrsEvent): CodeState {
       turns: [...s.turns, {
         id, userText: p.user_message?.text ?? '', status: 'queued', items: [], error: null,
         startedAt: e.ts || Date.now(),
+        ...(p.assets?.length ? { sent: p.assets } : {}),
       }],
     };
   }
@@ -247,7 +252,7 @@ export function foldCode(state: CodeState, e: CrsEvent): CodeState {
       }
       case 'asset.ready': {
         const file = { id: p.asset_id, name: p.name ?? 'file', kind: p.kind ?? '' };
-        if (!file.id || /^[a-z0-9_]+-output\.txt$/.test(file.name)) return t;
+        if (!file.id || /^[a-z0-9_]+-output\.txt$/.test(file.name) || t.sent?.some((f) => f.id === file.id)) return t;
         const at = items.findIndex((it) => it.k === 'files');
         if (at === -1) return { ...t, items: [...items, { k: 'files', files: [file] }] };
         const box = items[at] as { k: 'files'; files: { id: string; name: string; kind: string }[] };
@@ -316,12 +321,15 @@ export function mergeHistory(state: CodeState, rows: any[]): CodeState {
       for (const a of r.artifacts ?? []) {
         items.push({ k: 'artifact', id: a.id, title: a.title, kind: a.kind, language: a.language ?? null, version: a.version ?? 1 });
       }
-      if (r.assets?.length) items.push({ k: 'files', files: r.assets });
+      const sent = (r.assets ?? []).filter((a: any) => a.sent);
+      const made = (r.assets ?? []).filter((a: any) => !a.sent);
+      if (made.length) items.push({ k: 'files', files: made });
       const hidden = (r.assistant_message?.blocks ?? []).filter((b: any) => b?.type === 'hidden').flatMap((b: any) => b.spans ?? []);
       return {
         id: r.turn_id, userText: r.user_message?.text ?? '', status: r.status, items,
         error: r.error ? { code: r.error.code, message: r.error.message, retryable: !!r.error.retryable } : null,
         startedAt: r.user_message?.created_at ?? 0,
+        ...(sent.length ? { sent } : {}),
         ...(hidden.length ? { hidden } : {}),
       };
     });

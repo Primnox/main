@@ -1018,7 +1018,7 @@ ACCEPTED_MESSAGES_KEPT = 500
 
 def _file_row(a: dict) -> dict:
     """A file in a message. `sent` is one the person attached, not one a reply made."""
-    return {"id": a["id"], "name": a["original_name"], "kind": a["kind"],
+    return {"id": a["id"], "name": a["original_name"], "kind": a["kind"], "bytes": a["bytes"],
             "sent": a["source"] == "upload"}
 
 

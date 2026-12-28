@@ -96,8 +96,8 @@ describe('Primnox Web attachments', () => {
     const { json: turn } = await call(b, 'POST', `/conversations/${cid}/turns`, { text: 'look', asset_ids: [img.id, txt.id] });
     const h = await settle(b, cid);
     expect(h.turns[0].assets).toEqual([
-      { id: img.id, name: 'cat.png', kind: 'image' },
-      { id: txt.id, name: 'notes.txt', kind: 'text' },
+      { id: img.id, name: 'cat.png', kind: 'image', bytes: 4 },
+      { id: txt.id, name: 'notes.txt', kind: 'text', bytes: 8 },
     ]);
     const sent = r.seen[0]!.messages.at(-1)!;
     expect(sent.content).toContain('look');

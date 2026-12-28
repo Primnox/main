@@ -41,6 +41,10 @@ Notes are yours: the model never reads them, and exporting a chat leaves them ou
 
 Use the paperclip, paste, or drop files on the window: up to 20 in one message, 500 MB each. Primnox reads PDF, Word, Excel, PowerPoint (with speaker notes), text, code and pictures, all of a long one, a part at a time. What it can't read it says so about, rather than guessing.
 
+Each file shows as a small picture of what is in it, with its name and size: the first words, the first page, the first slide or the picture itself. Click it to open it, or press **×** to take it off. After you send, the files stay under your message.
+
+While you read a long reply, what you asked stays on one line at the top. Click that line to go back to it.
+
 A model that can see (Claude, GPT, Gemini, DeepSeek V4.1 and others; through OpenRouter, its own list says which) gets the picture itself, up to four in a message, so it can tell what's wrong in a screenshot or read a chart. Others get the text Primnox found in it. With the [Privacy Mirror](privacy.html#the-privacy-mirror) on, a hosted model gets only the text.
 
 ## Change your mind
