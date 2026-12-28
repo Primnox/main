@@ -35,8 +35,10 @@ const ANSWER: Duration = wait(10_000, 300);
 /// connection and at 8 over the next, so a crawling one is dropped and a new one carries on from there.
 const CRAWL: f64 = if cfg!(test) { 1e5 } else { 1e6 };
 
-/// How long a crawl, or silence, is watched before that. Twice as long after each: a line that is slow
-/// by itself isn't helped by a new connection. As short again once one is fast.
+/// How long a crawl, or silence, is watched before that. Twice as long from the second on: a line that is
+/// slow by itself isn't helped by a new connection, and loses about a tenth to them. It went on doubling
+/// until one connection in six was fast (2026-12-29): the sixth was waited on for 160 seconds, and 4 MB took
+/// 4 minutes. As short again once one is fast.
 const PATIENCE: Duration = wait(5_000, 200);
 
 /// How often the speed and the Cancel button are looked at while nothing comes.
@@ -176,7 +178,7 @@ impl Coming {
             if rate >= CRAWL {
                 self.patience = PATIENCE;
             } else if left.is_none_or(|l| l > rate * took.as_secs_f64()) {
-                self.patience = (self.patience * 2).min(PATIENCE * 60);
+                self.patience = PATIENCE * 2;
                 return Ok(false);
             }
             (since, had) = (Instant::now(), self.came);

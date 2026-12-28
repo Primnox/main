@@ -227,6 +227,13 @@ def test_a_crawling_connection_is_dropped_and_the_next_carries_on_from_there(lin
     assert len(starts) == 3 and 0 == starts[0] < starts[1] < starts[2]
 
 
+def test_seven_crawling_connections_in_a_row_do_not_take_long(line, tmp_path):
+    """0.2 s for the first and 0.4 for each after it. Doubling, it was 25."""
+    began = time.monotonic()
+    assert len(line([crawls] * 7 + [fast], tmp_path / "model")) == 8
+    assert time.monotonic() - began < 8
+
+
 def test_a_download_that_breaks_off_or_goes_quiet_is_carried_on(line, tmp_path):
     assert line([breaks_off, goes_quiet, fast], tmp_path / "model") == [0, 1000, 2000]
 
@@ -237,7 +244,8 @@ def test_a_place_that_can_only_start_over_is_left_to_finish(line, tmp_path):
 
 
 def test_a_slow_line_is_not_reconnected_all_the_time(line, tmp_path):
-    assert 2 <= len(line([crawls], tmp_path / "model", BODY[:45_000])) <= 6
+    # Three seconds of it, with a new connection every 0.4 (10 seconds outside the tests).
+    assert 2 <= len(line([crawls], tmp_path / "model", BODY[:45_000])) <= 9
 
 
 def test_a_place_that_brings_nothing_more_is_given_up_on(line, tmp_path):

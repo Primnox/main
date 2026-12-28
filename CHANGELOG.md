@@ -16,6 +16,8 @@
   and offers to take them back; it used to say "taking a break", for good. The next person to sign in on a PC gets a key of
   their own and not the last one's (`account/admin_proxy.py`).
 - **AI credits that can't be set up say why.** If Primnox's server didn't answer, the app blamed its own background service.
+- **Seven crawling connections in a row cost a minute, not ten.** Each was watched twice as long as the one before. Where one in six
+  was fast, 4 MB took 4 minutes. After the first, each gets 10 seconds.
 - **No black window on a first start.** On a new PC a terminal called `icacls` stood over the sign-in screen while the sandbox was
   set up, for a minute or more. Stopping a command and installing a plugin flashed one too (`tests/test_no_console_windows.py`).
 - **A program without Primnox's key hears why the bridge says no.** Answered before a long request had all arrived, it was told

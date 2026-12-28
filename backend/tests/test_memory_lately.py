@@ -111,7 +111,8 @@ def test_the_day_after_it_does_not_know_yet_how_it_went():
     assert "it was yesterday: how it went, you don't know yet" in lately.prompt()
     lately.forget()
     lately.read(chat("my interview at zoho is tomorrow"), call=Model(note("Interview at Zoho.", TODAY + timedelta(days=1))))
-    assert "it is tomorrow" in lately.prompt()
+    # Before five in the morning "tomorrow" is the day that has begun (grounded._meant_day).
+    assert ("it is today" if datetime.now().hour < 5 else "it is tomorrow") in lately.prompt()
 
 
 def test_never_more_than_a_dozen_lines():

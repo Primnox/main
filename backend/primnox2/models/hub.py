@@ -59,8 +59,8 @@ _SILENCE_S = 20
 # connection and at 8 over the next, so a crawling one is dropped and a new one carries on from there
 # (installer/src/fetch.rs does the same).
 _CRAWL = 1_000_000
-# How long a crawl is watched first. Twice as long after each, up to five minutes: a line that is slow by
-# itself isn't helped by a new connection. As short again once one is fast.
+# How long a crawl is watched first. Twice as long from the second on, and no longer: where one connection in
+# six is fast, doubling each time waited minutes for it (2026-12-29). As short again once one is fast.
 _PATIENCE_S = 5.0
 # A connection that breaks off is followed by another after this pause, until so many in a row bring nothing.
 _PAUSE_S, _TRIES = 1.0, 4
@@ -183,7 +183,7 @@ def _blocks(url: str) -> "Iterator[bytes | None]":
                     if (rate := (came - had) / took) >= _CRAWL:
                         patience = _PATIENCE_S
                     elif whole is None or whole - came > rate * took:
-                        patience = min(patience * 2, _PATIENCE_S * 60)
+                        patience = _PATIENCE_S * 2
                         break
                     since, had = time.monotonic(), came
                 else:

@@ -400,6 +400,16 @@ fn over(size: usize, resumes: bool, each: &'static [Does]) -> (Result<(), Fault>
 }
 
 #[test]
+fn seven_crawling_connections_in_a_row_do_not_take_long() {
+    let began = std::time::Instant::now();
+    let each: &[Does] = &[crawls, crawls, crawls, crawls, crawls, crawls, crawls, fast];
+    let (said, asked) = over(300_000, true, each);
+    assert_eq!((said, asked.len()), (Ok(()), 8));
+    // 0.2 s for the first and 0.4 for each after it. Doubling, it was 25.
+    assert!(began.elapsed() < Duration::from_secs(8), "{:?}", began.elapsed());
+}
+
+#[test]
 fn a_crawling_connection_is_dropped_and_the_next_carries_on_from_there() {
     let (said, asked) = over(300_000, true, &[crawls, crawls, fast]);
     assert_eq!(said, Ok(()));
@@ -425,7 +435,8 @@ fn a_place_that_can_only_start_over_is_left_to_finish() {
 fn a_slow_line_is_not_reconnected_all_the_time() {
     let (said, asked) = over(45_000, true, &[crawls]);
     assert_eq!(said, Ok(()));
-    assert!((2..=6).contains(&asked.len()), "{asked:?}");
+    // Three seconds of it, with a new connection every 0.4 (10 seconds outside the tests).
+    assert!((2..=9).contains(&asked.len()), "{asked:?}");
 }
 
 #[test]
