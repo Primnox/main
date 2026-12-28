@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PcLink, RelayClient, relayUrl } from '../src/web/remote/link';
 import { RemoteBackend } from '../src/web/remote/backend';
 import { Session, b64, hello, newKey, readHello, shared, unb64 } from '../src/web/remote/seal';
-import { browserLabel } from '../src/web/remote/using';
+import { browserLabel, sentOff, switchTo } from '../src/web/remote/using';
 
 describe('the seal', () => {
   it('seals the same frame the PC’s half does (backend test_the_browser_side_derives_the_same_frames)', async () => {
@@ -146,6 +146,12 @@ function world(opts: World = {}) {
       const reply = m.t === 'hi' ? { t: 'ready', name: 'Study PC', device: 'pc-1' } : opts.answer?.(m);
       if (reply) this.say({ t: 'from', link, data: await this.desk.seal(reply) });
     }
+    /** Somebody at the PC presses Disconnect: its last word, and the relay closing the link right behind it. */
+    async disconnect(link: string) {
+      this.say({ t: 'from', link, data: await this.desk!.seal({ t: 'bye' }) });
+      this.say({ t: 'closed', link, why: 'closed' });
+      this.desk = null; // the next link makes keys of its own
+    }
     close() {
       if (this.readyState === 3) return;
       this.readyState = 3;
@@ -244,6 +250,57 @@ describe('the page’s backend while using a PC', () => {
     const res = await backend.passThrough(url, 'GET', undefined, url);
     expect(res.status).toBe(503);
     expect((await res.json()).detail).toMatch(/Study PC isn’t reachable right now/);
+  });
+});
+
+describe('disconnected at the PC', () => {
+  const url = new URL('https://backend.primnox.invalid/health');
+  const fine: World['answer'] = (m) => ({ t: 'res', id: m.id, status: 200, ctype: 'application/json', body: b64(new TextEncoder().encode('{}')) });
+  const opened = (seen: { relay: Record<string, unknown>[] }) => seen.relay.filter((m) => m.t === 'open').length;
+  afterEach(() => sessionStorage.clear());
+
+  it('stays off until somebody here asks for the PC back', async () => {
+    const { relay, seen, sockets } = world({ answer: fine });
+    const backend = new RemoteBackend(relay, 'pc-1', 'Study PC', 'Chrome');
+    await backend.ensure();
+    await sockets[0].disconnect('lnk_1');
+    await vi.waitFor(() => expect(backend.status).toMatchObject({ state: 'sent-off', message: 'This browser was disconnected at Study PC.' }));
+    // Neither the back-off, nor the PC being listed again, nor what the page goes on asking brings it back.
+    sockets[0].say({ t: 'desks', desks: [{ device: 'pc-1', name: 'Study PC', since: 8 }] });
+    const res = await backend.passThrough(url, 'GET', undefined, url);
+    expect(res.status).toBe(503);
+    expect((await res.json()).detail).toBe('This browser was disconnected at Study PC.');
+    await new Promise((r) => setTimeout(r, 1_300));
+    expect(opened(seen)).toBe(1);
+    expect(backend.status.state).toBe('sent-off');
+
+    backend.comeBack();
+    await vi.waitFor(() => expect(backend.status.state).toBe('online'));
+    expect((await backend.passThrough(url, 'GET', undefined, url)).status).toBe(200);
+    expect(sentOff('pc-1')).toBe(false);
+    backend.close();
+    relay.close();
+  });
+
+  it('and through a reload of the tab, but not for another PC or once this one is chosen again', async () => {
+    const first = world();
+    const before = new RemoteBackend(first.relay, 'pc-1', 'Study PC', 'Chrome');
+    await before.ensure();
+    await first.sockets[0].disconnect('lnk_1');
+    await vi.waitFor(() => expect(before.status.state).toBe('sent-off'));
+    first.relay.close();
+
+    const { relay, seen } = world();
+    const after = new RemoteBackend(relay, 'pc-1', 'Study PC', 'Chrome');
+    await expect(after.ensure()).rejects.toThrow('This browser was disconnected at Study PC.');
+    expect(opened(seen)).toBe(0);
+    expect(new RemoteBackend(relay, 'pc-2', 'Laptop', 'Chrome').status.state).toBe('connecting');
+    switchTo({ uid: 'u', device: 'pc-1', name: 'Study PC' }, () => undefined);
+    const again = new RemoteBackend(relay, 'pc-1', 'Study PC', 'Chrome');
+    await again.ensure();
+    expect(again.status.state).toBe('online');
+    localStorage.clear();
+    relay.close();
   });
 });
 

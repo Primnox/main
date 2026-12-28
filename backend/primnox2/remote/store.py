@@ -74,8 +74,12 @@ def set_enabled(home: Path, on: bool) -> dict:
     return update(home, go)
 
 
+def clean_name(name: str) -> str:
+    return " ".join("".join(c for c in (name or "") if c.isprintable()).split())[:NAME_MAX]
+
+
 def set_name(home: Path, name: str) -> dict:
-    clean = " ".join("".join(c for c in (name or "") if c.isprintable()).split())[:NAME_MAX]
+    clean = clean_name(name)
 
     def go(d: dict) -> None:
         d["name"] = clean or None

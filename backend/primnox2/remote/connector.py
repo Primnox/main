@@ -52,6 +52,8 @@ STANDBY_S = 60.0
 # How soon a PC nobody is signed in on looks again. Only a file is read, so this is how long
 # remote control takes to come on after signing in.
 SIGNED_OUT_S = 5.0
+# How long a browser that is sent off may take to hear it, behind a file that is on its way to it.
+BYE_S = 10.0
 MAX_TUNNELS_PER_LINK = 12
 # Browsers (tabs) using this PC at once.
 MAX_LINKS = 32
@@ -78,6 +80,9 @@ class Link:
         self.id = link_id
         self.session: crypto.Session | None = None
         self.ready = False
+        self.since = 0.0
+        # Disconnected at this PC: out of the list, and nothing it still asks is done.
+        self.leaving = False
         self.lock = asyncio.Lock()
         self.tasks: set[asyncio.Task] = set()
         self.tunnels: dict[str, asyncio.Queue] = {}
@@ -100,6 +105,7 @@ class Connector:
         self._stop: asyncio.Event | None = None
         self._ws = None
         self.links: dict[str, Link] = {}
+        self._sending: set[asyncio.Task] = set()
         self.state = "off"
         self.error: str | None = None
         self.since: float | None = None
@@ -149,20 +155,24 @@ class Connector:
     def running(self) -> bool:
         return bool(self._thread and self._thread.is_alive())
 
-    def disconnect_browsers(self) -> None:
-        """Close every open link now; a browser that still wants this PC connects again."""
+    def disconnect(self, link_id: str | None = None) -> None:
+        """Send one browser off, or all of them. Each stays off until somebody at it asks to come back."""
         loop = self._loop
         if not loop:
             return
         for link in list(self.links.values()):
-            asyncio.run_coroutine_threadsafe(self._drop(link), loop)
+            if not link.leaving and link_id in (None, link.id):
+                link.leaving = True
+                asyncio.run_coroutine_threadsafe(self._dismiss(link), loop)
 
     def view(self) -> dict:
+        here = sorted((l for l in list(self.links.values()) if l.ready and not l.leaving), key=lambda l: l.since)
         return {
             "state": self.state,
             "error": self.error,
             "online_since": self.since,
-            "browsers_connected": sum(1 for l in self.links.values() if l.ready),
+            "browsers_connected": len(here),
+            "browsers": [{"id": l.id, "name": l.browser, "since": l.since} for l in here],
         }
 
     # ── the relay connection ─────────────────────────────────────────────────
@@ -287,7 +297,7 @@ class Connector:
         elif t == "from":
             link = self.links.get(link_id)
             data = msg.get("data")
-            if link and isinstance(data, str):
+            if link and not link.leaving and isinstance(data, str):
                 await self._frame(ws, link, data)
 
     # ── one link ─────────────────────────────────────────────────────────────
@@ -346,7 +356,9 @@ class Connector:
         if msg.get("t") != "hi":
             await self._drop(link)
             return
-        link.browser = str(msg.get("browser") or "")[:store.NAME_MAX]
+        said = msg.get("browser")
+        link.browser = store.clean_name(said if isinstance(said, str) else "") or "A browser"
+        link.since = time.time()
         link.ready = True
         await self._send(ws, link, {"t": "ready", "name": store.name_of(self.home), "device": self._device()})
 
@@ -435,8 +447,18 @@ class Connector:
     async def _send(self, ws, link: Link, obj: dict) -> None:
         if link.session is None or self.links.get(link.id) is not link:
             return
+        # A browser that leaves has its requests cancelled. Cancelled halfway through a frame, one left the
+        # relay waiting for the rest, and nothing got through to any other browser: a frame begun is finished.
+        step = asyncio.create_task(self._seal_and_send(ws, link, obj))
+        self._sending.add(step)
+        step.add_done_callback(self._sending.discard)
+        await asyncio.shield(step)
+
+    async def _seal_and_send(self, ws, link: Link, obj: dict) -> None:
         # Seal and send as one step: the other end checks the counters arrive in order.
         async with link.lock:
+            if self.links.get(link.id) is not link:         # it left while this waited its turn
+                return
             frame = _json({"t": "to", "link": link.id, "data": link.session.seal(obj)})
             await ws.send(frame if len(frame) <= PIECE else
                           [frame[i:i + PIECE] for i in range(0, len(frame), PIECE)])
@@ -451,6 +473,16 @@ class Connector:
             q.put_nowait(None)
         for task in list(link.tasks):
             task.cancel()
+
+    async def _dismiss(self, link: Link) -> None:
+        """Disconnected at this PC. The browser is told: a link that only closes looks like a lost
+        connection to it, and it was back a second later."""
+        self._cancel(link)
+        ws = self._ws
+        if ws is not None and link.ready:
+            with contextlib.suppress(Exception):
+                await asyncio.wait_for(self._send(ws, link, {"t": "bye"}), BYE_S)
+        await self._drop(link)
 
     async def _drop(self, link: Link) -> None:
         if self.links.pop(link.id, None) is None:

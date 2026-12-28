@@ -68,6 +68,15 @@ export const useSettingsStyles = makeStyles({
   },
 });
 
+/** "since 9:40", or the date when it isn't today. */
+export function since(ms: number): string {
+  const d = new Date(ms);
+  const today = new Date().toDateString() === d.toDateString();
+  return today
+    ? d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
+    : d.toLocaleDateString([], { day: 'numeric', month: 'short' });
+}
+
 export type Tone = 'ok' | 'warn' | 'bad' | 'idle';
 
 export function StatusDot({ tone }: { tone: Tone }) {

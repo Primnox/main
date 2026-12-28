@@ -6,14 +6,25 @@
  * browser that is using the PC, the section only says so: the switch is the
  * one thing a remote browser may never touch (remote/policy.py). */
 import { useEffect, useState } from 'react';
-import { Button, Caption1, Input, MessageBar, MessageBarBody, Switch, Text, makeStyles, tokens } from '@fluentui/react-components';
+import { Button, Caption1, Input, MessageBar, MessageBarBody, Switch, Text, makeStyles, mergeClasses, tokens } from '@fluentui/react-components';
 import { api, friendlyError, type RemoteControl } from '../../lib/crs';
 import { IS_REMOTE } from '../../lib/platform';
-import { Section, StatusDot, useSettingsStyles, type Tone } from './shared';
+import { PnxGlobe, PnxPhone } from '@primnox/ui';
+import { Section, StatusDot, since, useSettingsStyles, type Tone } from './shared';
 
 const useStyles = makeStyles({
   rows: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalM, marginTop: tokens.spacingVerticalM },
   status: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalS, flexWrap: 'wrap' },
+  browsers: { border: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`, borderRadius: tokens.borderRadiusLarge },
+  browser: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: tokens.spacingHorizontalM,
+    padding: `${tokens.spacingVerticalS} ${tokens.spacingHorizontalM}`,
+  },
+  divided: { borderTop: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}` },
+  icon: { flexShrink: 0, display: 'flex', color: tokens.colorNeutralForeground3 },
+  who: { display: 'flex', flexDirection: 'column', flexGrow: 1, minWidth: 0 },
   name: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalS, flexWrap: 'wrap' },
   nameInput: { minWidth: '220px', maxWidth: '320px', flexGrow: 1 },
 });
@@ -83,6 +94,7 @@ export function RemoteControlSection() {
   };
 
   const said = describe(r);
+  const browsers = r.enabled ? r.connection.browsers : [];
   return (
     <Section
       title="Remote control"
@@ -104,11 +116,39 @@ export function RemoteControlSection() {
           <div className={styles.status} role="status">
             <StatusDot tone={said.tone} />
             <Text>{said.text}</Text>
-            {r.enabled && r.connection.browsers_connected > 0 && (
+            {browsers.length > 1 && (
               <Button size="small" disabled={busy} onClick={() => act(api.disconnectRemoteBrowsers())}>
-                Disconnect them
+                Disconnect all
               </Button>
             )}
+          </div>
+        )}
+        {browsers.length > 0 && (
+          <div className={styles.browsers} role="list" aria-label="Browsers using this PC">
+            {browsers.map((b, i) => {
+              const when = since(b.since * 1000);
+              return (
+                <div key={b.id} role="listitem" className={mergeClasses(styles.browser, i > 0 && styles.divided)}>
+                  <span className={styles.icon} aria-hidden="true">
+                    {/ on (Android|iOS)$/.test(b.name) ? <PnxPhone /> : <PnxGlobe />}
+                  </span>
+                  <div className={styles.who}>
+                    <Text weight="semibold" truncate wrap={false} title={b.name}>
+                      {b.name}
+                    </Text>
+                    <Caption1 className={s.sub}>Connected since {when}</Caption1>
+                  </div>
+                  <Button
+                    size="small"
+                    disabled={busy}
+                    aria-label={`Disconnect ${b.name}, connected since ${when}`}
+                    onClick={() => act(api.disconnectRemoteBrowsers(b.id))}
+                  >
+                    Disconnect
+                  </Button>
+                </div>
+              );
+            })}
           </div>
         )}
         <div className={styles.name}>

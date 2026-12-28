@@ -6,6 +6,7 @@ connector is driven with a stand-in for the relay socket and for this PC's
 own backend, so each test can see every frame it sends."""
 import asyncio
 import json
+import time
 
 import httpx
 import pytest
@@ -182,7 +183,7 @@ def _connector(home, handler):
     return c
 
 
-async def _open(c, relay, link):
+async def _open(c, relay, link, browser="Chrome on Windows"):
     """Hello both ways and the browser's hi, as the browser does; the browser's session."""
     c._ws = relay
     await c._on(relay, {"t": "open", "link": link})
@@ -192,7 +193,7 @@ async def _open(c, relay, link):
                         "data": crypto.hello({"pub": crypto.b64(public), "nonce": crypto.b64(nw)})})
     reply = crypto.read_hello(relay.frames(link)[-1])
     web = crypto.Session(crypto.shared(private, crypto.unb64(reply["pub"])), nw, crypto.unb64(reply["nonce"]), "web")
-    await c._on(relay, {"t": "from", "link": link, "data": web.seal({"t": "hi", "browser": "Chrome on Windows"})})
+    await c._on(relay, {"t": "from", "link": link, "data": web.seal({"t": "hi", "browser": browser})})
     return web
 
 
@@ -289,16 +290,69 @@ def test_one_browser_too_many_is_told_no(tmp_path):
     asyncio.run(go())
 
 
-def test_disconnecting_browsers_closes_their_links(tmp_path):
+def test_the_pc_lists_who_is_using_it_and_sends_one_off(tmp_path):
     async def go():
         c = _connector(tmp_path, lambda r: httpx.Response(200))
         c._loop = asyncio.get_running_loop()
         relay = FakeRelay()
-        await _open(c, relay, "lnk_1")
-        assert c.links["lnk_1"].ready
-        c.disconnect_browsers()
+        await c._on(relay, {"t": "open", "link": "lnk_0"})      # it hasn't said who it is: not listed yet
+        first, second = await _open(c, relay, "lnk_1"), await _open(c, relay, "lnk_2", "Safari\u0007 on   iOS")
+        for web, link in ((first, "lnk_1"), (second, "lnk_2")):
+            web.open(relay.frames(link)[-1])
+        here = c.view()["browsers"]
+        assert [(b["id"], b["name"]) for b in here] == [("lnk_1", "Chrome on Windows"), ("lnk_2", "Safari on iOS")]
+        assert time.time() - 5 < here[0]["since"] <= here[1]["since"] and c.view()["browsers_connected"] == 2
+
+        c.disconnect("lnk_1")
+        # Gone from the list in the same answer, and nothing it asks from then on is done.
+        assert [b["id"] for b in c.view()["browsers"]] == ["lnk_2"]
         await asyncio.sleep(0.05)
-        assert "lnk_1" not in c.links
+        # Told, before the link goes: one that only closed was back a second later.
+        assert first.open(relay.frames("lnk_1")[-1]) == {"t": "bye"}
+        assert relay.sent[-1] == {"t": "drop", "link": "lnk_1"}
+        assert "lnk_1" not in c.links and "lnk_2" in c.links
+        c.disconnect("lnk_1")                                   # pressed twice, or it had just left
+        c.disconnect()
+        await asyncio.sleep(0.05)
+        assert c.links == {} and second.open(relay.frames("lnk_2")[-1]) == {"t": "bye"}
         await c._http.aclose()
 
     asyncio.run(go())
+
+
+def test_what_a_browser_sent_off_still_asks_is_not_done(tmp_path):
+    async def go():
+        c = _connector(tmp_path, lambda r: pytest.fail("should not be asked"))
+        c._loop = asyncio.get_running_loop()
+        relay = FakeRelay()
+        web = await _open(c, relay, "lnk_1")
+        async with c.links["lnk_1"].lock:                       # a file is on its way to it
+            c.disconnect("lnk_1")
+            await c._on(relay, {"t": "from", "link": "lnk_1", "data": web.seal(
+                {"t": "req", "id": 1, "method": "POST", "path": "/conversations"})})
+            assert not c.links["lnk_1"].tasks
+        await asyncio.sleep(0.05)
+        assert c.links == {}
+        await c._http.aclose()
+
+    asyncio.run(go())
+
+
+def test_disconnecting_from_settings(home, monkeypatch):
+    asked = []
+
+    class Live:
+        def disconnect(self, link_id):
+            asked.append(link_id)
+
+        def view(self):
+            return {"state": "online", "error": None, "online_since": 1.0, "browsers_connected": 0, "browsers": []}
+
+    c = TestClient(app)
+    monkeypatch.setattr(conn_mod, "current", lambda: None)
+    assert c.get("/remote").json()["connection"]["browsers"] == []
+    monkeypatch.setattr(conn_mod, "current", Live)
+    assert c.post("/remote/disconnect", json={"browser": "lnk_1"}).status_code == 200
+    assert c.post("/remote/disconnect", json={}).status_code == 200
+    assert c.post("/remote/disconnect").status_code == 200
+    assert asked == ["lnk_1", None, None]

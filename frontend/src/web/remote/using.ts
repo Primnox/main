@@ -22,6 +22,7 @@ export function usingNow(): Using | null {
 
 /** Show this PC in this tab from the next load on (null: back to Primnox Web), and reload. */
 export function switchTo(u: Using | null, reload = () => window.location.reload()): void {
+  setSentOff(null);
   try {
     if (u) localStorage.setItem(USING, JSON.stringify(u));
     else localStorage.removeItem(USING);
@@ -30,6 +31,27 @@ export function switchTo(u: Using | null, reload = () => window.location.reload(
     return;
   }
   reload();
+}
+
+const SENT_OFF = 'primnox.remote.sent-off';
+
+/** Whether somebody at this PC disconnected this tab. Kept for the tab, through a reload: a phone reloads a
+ *  page it had put away, and that would have brought it back with nobody asking. */
+export function sentOff(device: string): boolean {
+  try {
+    return sessionStorage.getItem(SENT_OFF) === device;
+  } catch {
+    return false;
+  }
+}
+
+export function setSentOff(device: string | null): void {
+  try {
+    if (device) sessionStorage.setItem(SENT_OFF, device);
+    else sessionStorage.removeItem(SENT_OFF);
+  } catch {
+    /* no storage: it holds until the reload */
+  }
 }
 
 /** What the PC calls this browser while it is connected. */

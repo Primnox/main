@@ -35,13 +35,13 @@ def view(home: Path) -> dict:
         "name": store.name_of(home),
         "server": connector.server_url(),
         "connection": live.view() if live else {"state": "off", "error": None, "online_since": None,
-                                                "browsers_connected": 0},
+                                                "browsers_connected": 0, "browsers": []},
     }
 
 
 @router.get("/remote")
 def remote_view() -> dict:
-    """Remote control on this PC: whether it is on, its name, whether the relay is reached, and how many browsers are using it."""
+    """Remote control on this PC: whether it is on, its name, whether the relay is reached, and which browsers are using it."""
     return view(_home())
 
 
@@ -79,11 +79,15 @@ def remote_name(body: NameBody) -> dict:
     return view(home)
 
 
+class DisconnectBody(BaseModel):
+    browser: str | None = None
+
+
 @router.post("/remote/disconnect")
-def remote_disconnect() -> dict:
-    """Close every browser's link now. Remote control stays on; they can connect again."""
+def remote_disconnect(body: DisconnectBody | None = None) -> dict:
+    """Send one browser off (its `id` from `GET /remote`), or every one. Remote control stays on; each stays off until somebody at it presses Connect again."""
     home = _home()
     live = connector.current()
     if live:
-        live.disconnect_browsers()
+        live.disconnect(body.browser if body else None)
     return view(home)

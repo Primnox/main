@@ -6,6 +6,8 @@ import { BackupSetup } from './BackupSetup';
 import { ACCOUNT_POLL_MS, AccountContext, needsPolling } from './context';
 import { SignInScreen } from './SignInScreen';
 import { UpdateButton } from '../updates/UpdateButton';
+import { IS_REMOTE } from '../../lib/platform';
+import { RemoteBar, useUsedPc } from '../../web/remote/RemoteBar';
 
 const useStyles = makeStyles({
   frame: {
@@ -64,6 +66,8 @@ export function AccountGate({ children }: { children: ReactNode }) {
   const [offerBackup, setOfferBackup] = useState(false);
   const [bootError, setBootError] = useState<string | null>(null);
   const everSignedOut = useRef(false);
+  const pc = useUsedPc()?.status.state ?? null;
+  const pcThere = pc === 'online';
   /* Bumped whenever a person's own action sets the account. A poll that was
      already in flight then lands with a stale answer, and must be ignored —
      otherwise Cancel is undone a second later. */
@@ -73,7 +77,10 @@ export function AccountGate({ children }: { children: ReactNode }) {
     setAccount(next);
   };
 
+  const known = useRef(false);
+  known.current = account !== null;
   useEffect(() => {
+    if (known.current) return;   // the PC came back to a page that is already open
     let cancelled = false;
     let timer: number | undefined;
     let delay = BOOT_RETRY_START_MS;
@@ -88,6 +95,14 @@ export function AccountGate({ children }: { children: ReactNode }) {
         })
         .catch((e) => {
           if (cancelled) return;
+          // A tab using a PC that can't be reached yet: the page's own 503 (web/remote/backend.ts), not an
+          // answer. Taken for one, a tab opened while the PC was off said "couldn't start" for good, with no
+          // way back to Primnox Web. The bar says what is wrong, and this goes on asking.
+          if (IS_REMOTE && e instanceof ApiError && e.status === 503) {
+            timer = window.setTimeout(ask, delay);
+            delay = Math.min(delay * 2, BOOT_RETRY_MAX_MS);
+            return;
+          }
           // An answer, but an unhappy one: the backend is up and has something
           // to say. Retrying silently would hide it behind a spinner for ever.
           if (e instanceof ApiError) {
@@ -104,7 +119,7 @@ export function AccountGate({ children }: { children: ReactNode }) {
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, []);
+  }, [pcThere]);   // and at once when the PC is there
 
   useEffect(() => {
     if (!account) return;
@@ -132,6 +147,7 @@ export function AccountGate({ children }: { children: ReactNode }) {
     return (
       <div className={styles.frame}>
         <FluentTitleBar trailing={<UpdateButton />} />
+        {IS_REMOTE && <RemoteBar />}
         <div className={styles.stage}>
           {bootError ? (
             <div className={styles.card}>
@@ -142,8 +158,8 @@ export function AccountGate({ children }: { children: ReactNode }) {
                 </MessageBarBody>
               </MessageBar>
             </div>
-          ) : (
-            <SplashLoader label="Starting Primnox…" />
+          ) : pc === 'sent-off' ? null : (
+            <SplashLoader label={IS_REMOTE ? 'Waiting for your PC…' : 'Starting Primnox…'} />
           )}
         </div>
       </div>

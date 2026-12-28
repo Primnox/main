@@ -1,5 +1,6 @@
 """The remote-control connector reaches this PC's own backend (remote/connector.py)."""
 import asyncio
+import json
 import threading
 import time
 
@@ -255,3 +256,50 @@ def test_a_large_frame_leaves_room_for_the_pings(tmp_path):
     asyncio.run(go())
     assert isinstance(sent[0], list) and max(map(len, sent[0])) <= connector.PIECE
     assert '"link":"lnk_1"' in "".join(sent[0]) and isinstance(sent[1], str)
+
+
+def test_a_browser_that_leaves_mid_file_does_not_take_the_others_with_it(tmp_path):
+    # Its answer was cancelled between two pieces. The relay went on waiting for the rest of that frame, and
+    # nothing for any other browser got through until the PC connected again.
+    import socket as sockets
+
+    from websockets.asyncio.client import connect
+    from websockets.asyncio.server import serve
+
+    from primnox2.remote import crypto
+
+    async def go():
+        got, read = [], asyncio.Event()
+
+        async def relay(ws):
+            await read.wait()
+            async for raw in ws:
+                got.append(json.loads(raw)["link"])
+
+        # Small buffers: loopback would take the whole file at once, and there would be no halfway.
+        listener = sockets.socket()
+        listener.setsockopt(sockets.SOL_SOCKET, sockets.SO_RCVBUF, 8192)
+        listener.bind(("127.0.0.1", 0))
+        async with serve(relay, sock=listener, max_size=None, max_queue=1):
+            line = sockets.create_connection(listener.getsockname())
+            line.setsockopt(sockets.SOL_SOCKET, sockets.SO_SNDBUF, 8192)
+            async with connect("ws://127.0.0.1", sock=line, max_size=None) as ws:
+                c = connector.Connector(tmp_path, token=lambda: "", server="http://relay")
+                for name in ("leaves", "stays"):
+                    link = c.links[name] = connector.Link(name)
+                    link.session = crypto.Session(b"s" * 32, b"w" * 16, b"d" * 16)
+                c._spawn(c.links["leaves"], c._send(ws, c.links["leaves"], {"t": "res", "body": "x" * 3_000_000}))
+                await asyncio.sleep(0.2)
+                halfway = bool(c.links["leaves"].tasks)
+                await c._on(ws, {"t": "closed", "link": "leaves"})
+                await asyncio.sleep(0)
+                read.set()                                      # before anything can fail, or the relay waits for good
+                assert halfway
+                await asyncio.wait_for(c._send(ws, c.links["stays"], {"t": "res", "body": "x"}), 5)
+                for _ in range(100):
+                    if "stays" in got:
+                        break
+                    await asyncio.sleep(0.02)
+        assert got == ["leaves", "stays"]
+
+    asyncio.run(go())

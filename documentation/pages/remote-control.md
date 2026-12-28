@@ -23,7 +23,15 @@ A connection that drops comes back by itself too, after the PC sleeps, the Wi-Fi
 
 Only you. A browser is linked only to a PC signed in to **the same Primnox account**, so there are no codes to pair. The flip side: anyone who can sign in to your account can use a PC that has remote control on. Keep your password to yourself, and turn the switch off on a PC you don't want reached.
 
-On the PC, **Settings › Account › Remote control** shows how many browsers are using it. **Disconnect them** closes every one at once.
+### See who is using your PC
+
+On the PC, **Settings › Account › Remote control** lists every browser that is using it, such as **Chrome on Android**, and since when. Each open tab is a line of its own.
+
+**Disconnect** sends one off, and **Disconnect all** every one. A tab you disconnect stays off, also when it is reloaded, until somebody presses **Connect again** in it.
+
+:::warning
+Disconnecting doesn't lock anyone out: whoever is signed in to your account can connect again. To keep a phone or browser out, sign it out under **Settings › Account › Signed-in devices**, or turn remote control off.
+:::
 
 ## What the server sees
 
@@ -60,4 +68,4 @@ Look at **Settings › Account › Remote control** on the PC first. The line un
 | **Primnox's sign-in service can't be reached.** or **Primnox Web's server can't be reached.** | Check the PC's internet connection. It keeps trying, so there is nothing to press. |
 | **Another copy of Primnox on this PC is using remote control.** | Close one of the two. The other takes over in about a minute. |
 
-If the browser can't reach Primnox's server, or the server turned it away, **Your PCs** and the bar at the top say so.
+If the browser can't reach Primnox's server, or the server turned it away, **Your PCs** and the bar at the top say so. A tab opened while the PC is off waits for it, and **Back to Primnox Web** is there meanwhile.

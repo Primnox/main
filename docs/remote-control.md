@@ -16,6 +16,12 @@ remote control switched on: the tab becomes that PC's own Primnox, answered by i
 
 - The relay links a browser only to a PC signed in to the same account (the account comes from the verified token).
 - The PC is reachable only while **Settings › Account › Remote control** is on. Off closes every link.
+- Settings on the PC lists the browsers using it (`GET /remote`, `connection.browsers`): one per link, by the name the browser gives
+  itself in its sealed `hi`. That name is for the person to read, and proves nothing.
+- Disconnect (`POST /remote/disconnect`) sends that browser a sealed `bye` before the link goes. The page then stays off, through
+  a reload of the tab too (`sessionStorage`), until **Connect again** is pressed. Without the `bye` a closed link is a lost connection
+  to the page, which gets over those by itself within a second. It is the page that keeps to it: signing the device out, or the
+  switch, is what keeps somebody out.
 - There are no pairing codes; the trade is that anyone who can sign in to the account can use a PC that has the switch on.
 
 ## The seal
@@ -41,11 +47,13 @@ Both ends are out of reach of whoever is using them, so neither may need a resta
 **The PC** (`connector.py`). Nothing that fails in a try, reading the sign-in included, ends the thread: it is tried again
 after 1 s, then up to 60 s apart. "Nobody is signed in" is asked of the account's state, not guessed from a missing token,
 which a PC started before its Wi-Fi hasn't got either. Its requests to `127.0.0.1` ignore a proxy set on the PC; the socket
-to the relay uses it. A large frame goes out in pieces, so that pings get through between them.
+to the relay uses it. A large frame goes out in pieces, so that pings get through between them, and one that was begun is finished
+even when the browser it is for has gone: half a frame would block the line for every other browser.
 
 **The browser** (`link.ts`, `backend.ts`). It pings the relay every 20 s and gives a silent connection up after 10 s, or 120 s
 while a large answer is due. A PC that the relay lists again is tried at once, not at the next step of the back-off. A request made
-within 20 s of losing a link waits for the next one.
+within 20 s of losing a link waits for the next one. A tab that loads while the PC can't be reached waits at the start screen, under
+the bar with its reason and the way back (`AccountGate.tsx`).
 
 **The relay** (`relay.ts`) drops a socket that misses a ping, but not one that is sending, or that was just sent more than a
 slow line carries in that time.

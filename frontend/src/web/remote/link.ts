@@ -408,6 +408,10 @@ export class PcLink {
 
   private onMessage(m: Record<string, unknown>): void {
     switch (m.t) {
+      case 'bye':
+        this.sentOff = true;
+        this.fail('Disconnected at your PC.');
+        break;
       case 'ready':
         this.greeting?.resolve(m);
         this.greeting = null;
@@ -459,6 +463,9 @@ export class PcLink {
     return !this.down;
   }
 
+  /** Somebody at the PC pressed Disconnect: not a connection to get back by itself. */
+  sentOff = false;
+
   request(method: string, path: string, ctype: string | null, body: Uint8Array | null): Promise<Reply> {
     if (this.down) return Promise.reject(new Error('down'));
     this.relay.stillThere();
@@ -491,7 +498,11 @@ export class PcLink {
   }
 
   private closed(why: string): void {
-    this.fail(why === 'offline' ? 'Your PC went offline.' : 'The link to your PC closed.');
+    const end = () => this.fail(why === 'offline' ? 'Your PC went offline.' : 'The link to your PC closed.');
+    // What the PC said last is still being opened when the relay says that it closed the link, and that may be
+    // that somebody there disconnected this browser.
+    if (why === 'closed') void this.openChain.then(end);
+    else end();
   }
 
   private fail(message: string): void {

@@ -13,7 +13,7 @@ const view = (over: Partial<RemoteControl> = {}, conn: Partial<RemoteControl['co
   name: 'Study PC',
   server: 'https://main-2ubb.onrender.com',
   ...over,
-  connection: { state: 'off', error: null, online_since: null, browsers_connected: 0, ...conn },
+  connection: { state: 'off', error: null, online_since: null, browsers_connected: 0, browsers: [], ...conn },
 });
 
 describe('RemoteControlSection', () => {
@@ -44,6 +44,29 @@ describe('RemoteControlSection', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Rename' }));
     expect(rename).toHaveBeenCalledWith('Desk');
     await waitFor(() => expect(screen.getByText('The keychain is locked.')).toBeInTheDocument());
+  });
+
+  it('lists who is using the PC, and sends one off or all', async () => {
+    const at = new Date();
+    at.setHours(9, 40, 0, 0);
+    const phone = { id: 'lnk_1', name: 'Chrome on Android', since: at.getTime() / 1000 };
+    const laptop = { id: 'lnk_2', name: 'Firefox on Windows', since: at.getTime() / 1000 + 60 };
+    vi.spyOn(api, 'remoteControl').mockResolvedValue(view({ enabled: true }, { state: 'online', browsers_connected: 2, browsers: [phone, laptop] }));
+    const off = vi
+      .spyOn(api, 'disconnectRemoteBrowsers')
+      .mockResolvedValue(view({ enabled: true }, { state: 'online', browsers_connected: 1, browsers: [laptop] }));
+    renderWithAccount(<RemoteControlSection />, makeAccount());
+    const rows = await screen.findAllByRole('listitem');
+    expect(rows.map((r) => r.textContent)).toEqual([
+      expect.stringMatching(/^Chrome on AndroidConnected since 9:40/),
+      expect.stringMatching(/^Firefox on WindowsConnected since 9:41/),
+    ]);
+    expect(screen.getByRole('button', { name: 'Disconnect all' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: /^Disconnect Chrome on Android, connected since 9:40/ }));
+    expect(off).toHaveBeenCalledWith('lnk_1');
+    await waitFor(() => expect(screen.getAllByRole('listitem')).toHaveLength(1));
+    // With one left its own button is enough.
+    expect(screen.queryByRole('button', { name: 'Disconnect all' })).toBeNull();
   });
 });
 

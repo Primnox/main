@@ -14,8 +14,9 @@
 import { EventBus } from '../bus';
 import { WEB_API } from '../backend';
 import { PcLink, type RelayClient, type TunnelSocket } from './link';
+import { sentOff, setSentOff } from './using';
 
-export type RemoteState = { state: 'connecting' | 'online' | 'offline'; name: string; message: string | null };
+export type RemoteState = { state: 'connecting' | 'online' | 'offline' | 'sent-off'; name: string; message: string | null };
 
 const NO_BODY = new Set([101, 204, 205, 304]);
 const WAIT_FOR_LINK_MS = 20_000;
@@ -44,6 +45,7 @@ export class RemoteBackend {
     private browser: string,
   ) {
     this.status = { state: 'connecting', name: name || 'Your PC', message: null };
+    if (sentOff(device)) this.stayOff();
     this.unwatch = relay.subscribe(() => this.look());
   }
 
@@ -73,6 +75,7 @@ export class RemoteBackend {
   ensure(): Promise<PcLink> {
     if (this.link?.alive) return Promise.resolve(this.link);
     if (this.linking) return this.linking;
+    if (this.status.state === 'sent-off') return Promise.reject(new Error(this.status.message ?? ''));
     this.set({ state: 'connecting' });
     const attempt = PcLink.connect(this.relay, this.device, this.browser)
       .then((link) => {
@@ -81,6 +84,7 @@ export class RemoteBackend {
         this.set({ state: 'online', name: link.name || this.status.name, message: null });
         link.onDown = () => {
           if (this.link === link) this.link = null;
+          if (link.sentOff) return this.stayOff();
           this.lostAt = Date.now();
           this.set({ state: 'offline', message: unreachable(this.status.name) });
           this.later();
@@ -99,6 +103,23 @@ export class RemoteBackend {
       });
     this.linking = attempt;
     return attempt;
+  }
+
+  /** Disconnected by somebody at the PC. Everything else that ends a link is got over by itself; this isn't,
+   *  or Disconnect would last a second. */
+  private stayOff(): void {
+    setSentOff(this.device);
+    this.lostAt = 0;
+    this.set({ state: 'sent-off', message: `This browser was disconnected at ${this.status.name}.` });
+  }
+
+  /** Somebody at this browser wants the PC back. */
+  comeBack(): void {
+    if (this.status.state !== 'sent-off') return;
+    setSentOff(null);
+    this.retry = 0;
+    this.set({ state: 'connecting', message: null });
+    void this.ensure().catch(() => undefined);
   }
 
   /* Back off, but keep trying: a PC waking from sleep should reappear on its own. */
