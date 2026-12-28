@@ -15,13 +15,11 @@ import {
   Body1Strong,
   Button,
   Caption1,
-  Caption1Strong,
   DialogActions,
   DialogBody,
   DialogContent,
   DialogSurface,
   DialogTitle,
-  Input,
   Menu,
   MenuDivider,
   MenuItem,
@@ -45,13 +43,13 @@ import {
 } from '@fluentui/react-components';
 import { ago } from '../../lib/ago';
 import { Dialog } from '../Dialog';
-import { CODE_MOOD_LABEL, codeMoodFor, CodeReadLoader, ConversationSkeleton, PnxAdd16, PnxAdd20, PnxArchive16, PnxArrowDown, PnxBranch16, PnxCheckCircleFilled16, PnxChevronDown16, PnxChevronRight12, PnxChevronRight16, PnxCollapse16, PnxCopy16, PnxDelete16, PnxDismissCircleFilled16, PnxDocument16, PnxDocumentEdit16, PnxDocumentSearch16, PnxDownload16, PnxFolder16, PnxGlobe16, PnxHistory20, PnxMemory16, PnxMore16, PnxOpen16, PnxPeople16, PnxPin16, PnxPinFilled12, PnxPinOff16, PnxRefresh16, PnxRename16, PnxSearch16, PnxShield16, PnxSparkle16, PnxTaskList16, PnxTerminal20, PnxUndo16, PnxUsage16, PnxWarning16, QuestionPrompt, QueuedLoader, RailListSkeleton, StepBlocked, StepDone, StepFailed, StepGlyph } from '@primnox/ui';
+import { CODE_MOOD_LABEL, codeMoodFor, CodeReadLoader, ConversationSkeleton, PnxAdd16, PnxAdd20, PnxArchive16, PnxArrowDown, PnxBranch16, PnxCheckCircleFilled16, PnxChevronDown16, PnxChevronRight12, PnxChevronRight16, PnxCollapse16, PnxCopy16, PnxDelete16, PnxDismissCircleFilled16, PnxDocument16, PnxDocumentEdit16, PnxDocumentSearch16, PnxDownload16, PnxFolder16, PnxGlobe16, PnxHistory20, PnxMemory16, PnxMore16, PnxOpen16, PnxPeople16, PnxPin16, PnxPinOff16, PnxRefresh16, PnxRename16, PnxSearch16, PnxShield16, PnxSparkle16, PnxTaskList16, PnxTerminal20, PnxUndo16, PnxUsage16, PnxWarning16, QuestionPrompt, QueuedLoader, RailListSkeleton, StepBlocked, StepDone, StepFailed, StepGlyph } from '@primnox/ui';
 import { ArtifactCard } from '../ArtifactCard';
 import { ArtifactPanel } from '../artifactScreen';
 import { askToNotify, useNotifyFromList } from '../notifyAway';
 import { kindIcon, kindLabel } from '../artifactMeta';
 import { stripToolEcho } from '../code/echo';
-import { api, type CodeEffort, type CodeMode, type CodeSearchHit, type CodeSessionRow } from '../../lib/crs';
+import { api, type CodeEffort, type CodeMode, type CodeSessionRow } from '../../lib/crs';
 import { IS_REMOTE } from '../../lib/platform';
 import { codeError } from '../code/errors';
 import { foldAllowed, foldExploration, isFinal, latestContext, gatherThinking, readingFacts, type CodeTurn, type Item, type PermissionItem, type ToolItem } from '../code/codeFold';
@@ -160,23 +158,21 @@ const useStyles = makeStyles({
     minHeight: '48px',
     padding: `0 ${tokens.spacingHorizontalS} 0 ${tokens.spacingHorizontalL}`,
   },
-  sideSearch: {
-    padding: `0 ${tokens.spacingHorizontalS} ${tokens.spacingVerticalS}`,
-    '& > span': { width: '100%', borderRadius: tokens.borderRadiusLarge },
-  },
-  /* In the sidebar the rail's own body scrolls and insets, so the list adds neither. */
-  railList: { display: 'flex', flexDirection: 'column', minHeight: 0, paddingTop: tokens.spacingVerticalL },
-  railSearch: { paddingBottom: tokens.spacingVerticalS, '& > span': { width: '100%', borderRadius: tokens.borderRadiusLarge } },
+  railList: { display: 'flex', flexDirection: 'column', minHeight: 0, paddingTop: tokens.spacingVerticalS },
   sideList: { flex: 1, overflowY: 'auto', padding: `0 ${tokens.spacingHorizontalS} ${tokens.spacingVerticalM}` },
   sideEmpty: { padding: tokens.spacingHorizontalL, color: tokens.colorNeutralForeground3 },
   sideNote: { display: 'block', margin: `0 ${tokens.spacingHorizontalS} ${tokens.spacingVerticalS}`, padding: `${tokens.spacingVerticalXS} ${tokens.spacingHorizontalS}`, borderRadius: tokens.borderRadiusMedium, backgroundColor: tokens.colorNeutralBackground3, color: tokens.colorNeutralForeground2 },
+  /* One line, as a chat has in Chat's list, and its words under the project's name. Two lines a session, a count and
+     two icons a project, and words that began left of the name above them: that read as a mess (2026-12-28). */
   row: {
     display: 'flex',
     flexDirection: 'column',
     alignItems: 'flex-start',
-    gap: '2px',
+    justifyContent: 'center',
     width: '100%',
-    padding: `${tokens.spacingVerticalS} ${tokens.spacingHorizontalM}`,
+    minHeight: '32px',
+    padding: `6px ${tokens.spacingHorizontalMNudge} 6px 28px`,
+    fontSize: tokens.fontSizeBase300,
     border: 'none',
     borderRadius: tokens.borderRadiusLarge,
     background: 'transparent',
@@ -184,8 +180,6 @@ const useStyles = makeStyles({
     textAlign: 'left',
     cursor: 'pointer',
     transition: 'background-color 160ms var(--pnx-ease-out), box-shadow 160ms var(--pnx-ease-out)',
-    // Room for the row's menu button, which sits over the right edge.
-    paddingRight: '36px',
     ':hover': { backgroundColor: tokens.colorSubtleBackgroundHover },
     ':focus-visible': { outline: `2px solid ${tokens.colorStrokeFocus2}`, outlineOffset: '-2px' },
   },
@@ -193,7 +187,12 @@ const useStyles = makeStyles({
     position: 'relative',
     ':hover .pnx-row-more': { opacity: 1 },
     ':focus-within .pnx-row-more': { opacity: 1 },
+    // The menu's button takes the time's place.
+    ':hover .pnx-row-when': { opacity: 0 },
+    ':focus-within .pnx-row-when': { opacity: 0 },
   },
+  rowWhen: { flexShrink: 0, maxWidth: '45%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: tokens.colorNeutralForeground3 },
+  rowWhenGone: { opacity: 0 },
   rowMore: {
     position: 'absolute',
     top: '50%',
@@ -207,7 +206,7 @@ const useStyles = makeStyles({
   /* An archived session's row: not a button, with Restore always in view beside it. */
   rowArchived: { paddingRight: '84px', cursor: 'default', color: tokens.colorNeutralForeground2, ':hover': { backgroundColor: 'transparent' } },
   restore: { position: 'absolute', top: '50%', right: tokens.spacingHorizontalXS, transform: 'translateY(-50%)' },
-  rowTitleLine: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalXS, width: '100%', minWidth: 0 },
+  rowTitleLine: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalS, width: '100%', minWidth: 0 },
   pin: { flexShrink: 0, color: tokens.colorNeutralForeground3 },
   /* The open session is lifted off the sidebar, as the open chat is. It had a lilac edge of its own,
      and Chat and Code looked like two apps. */
@@ -249,11 +248,12 @@ const useStyles = makeStyles({
     display: 'flex',
     alignItems: 'center',
     gap: '6px',
-    padding: `${tokens.spacingVerticalXS} ${tokens.spacingHorizontalS}`,
-    paddingRight: '36px',
+    minHeight: '28px',
+    padding: `0 36px 0 ${tokens.spacingHorizontalMNudge}`,
     border: 'none',
-    borderRadius: tokens.borderRadiusMedium,
+    borderRadius: tokens.borderRadiusLarge,
     background: 'none',
+    fontSize: tokens.fontSizeBase300,
     color: tokens.colorNeutralForeground3,
     cursor: 'pointer',
     textAlign: 'left',
@@ -266,7 +266,6 @@ const useStyles = makeStyles({
     '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
   },
   groupChevronOpen: { transform: 'rotate(90deg)' },
-  groupIcon: { flexShrink: 0 },
   groupName: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', minWidth: 0 },
   groupCount: { marginLeft: 'auto', color: tokens.colorNeutralForeground4 },
   groupAdd: {
@@ -596,6 +595,8 @@ const useStyles = makeStyles({
 
 const baseName = (folder: string) => folder.replace(/[\\/]+$/, '').split(/[\\/]/).pop() || folder;
 
+/** For a list, where the column says what it is: "3m", "now". */
+const shortAgo = (at: number) => ago(at).replace(/ ago$/, '').replace('just now', 'now');
 const ACTIVITY_LABEL = { working: 'Working', waiting: 'Needs your approval', failed: 'Stopped with an error' } as const;
 
 function useTick(active: boolean) {
@@ -639,7 +640,6 @@ export function CodeView({
   const [activeId, setActiveId] = useState<string | null>(null);
   const [starting, setStarting] = useState(false);
   const [sideOpen, setSideOpen] = useState(false);
-  const [filter, setFilter] = useState('');
   const rootRef = useRef<HTMLDivElement>(null);
   const width = useElementWidth(rootRef);
   const narrow = width > 0 && width < SIDEBAR_INLINE_MIN;
@@ -690,38 +690,9 @@ export function CodeView({
         open(s.id);
       })
       .catch(failed('Could not bring that session back.'));
-  /* Pinned sessions first, newest pin on top; the rest as the backend sends
-     them, most recently worked on first. The filter matches the title and
-     the folder. */
-  const shown = useMemo(() => {
-    const q = filter.trim().toLowerCase();
-    return [...list.sessions]
-      .filter((s) => !q || `${s.title} ${s.folder}`.toLowerCase().includes(q))
-      .sort((a, b) => (b.pinned_at ?? 0) - (a.pinned_at ?? 0));
-  }, [list.sessions, filter]);
-  /* Past what the titles say: once the filter is a few letters long, what was
-     asked and answered inside each session is searched too, as you type. */
-  const [deep, setDeep] = useState<CodeSearchHit[]>([]);
-  useEffect(() => {
-    const q = filter.trim();
-    if (q.length < 3) {
-      setDeep([]);
-      return;
-    }
-    let live = true;
-    const t = window.setTimeout(() => {
-      api.searchCodeSessions(q).then((r) => live && setDeep(r.results)).catch(() => live && setDeep([]));
-    }, 250);
-    return () => {
-      live = false;
-      window.clearTimeout(t);
-    };
-  }, [filter]);
-  const deepShown = useMemo(() => {
-    const listed = new Set(shown.map((s) => s.id));
-    const known = new Set(list.sessions.map((s) => s.id));
-    return deep.filter((h) => !listed.has(h.id) && known.has(h.id));
-  }, [deep, shown, list.sessions]);
+  /* Pinned sessions first, newest pin on top; the rest as the backend sends them, most recently worked on first.
+     Finding one is Search's (GlobalSearch): a box of its own here stood under that one, and people asked why there were two. */
+  const shown = useMemo(() => [...list.sessions].sort((a, b) => (b.pinned_at ?? 0) - (a.pinned_at ?? 0)), [list.sessions]);
   const titleOf = (s: CodeSessionRow) => (s.turn_count ? s.title : 'New session');
   /* By project, as the rows' folder names said over and over: pinned first,
      then each folder, the one worked in most recently on top. */
@@ -789,19 +760,6 @@ export function CodeView({
 
   const sessionList = (
     <>
-      {list.sessions.length > 4 && (
-        <div className={inRail ? styles.railSearch : styles.sideSearch}>
-          <Input
-            size="small"
-            appearance="filled-darker"
-            contentBefore={<PnxSearch16 />}
-            placeholder="Search sessions"
-            aria-label="Search sessions"
-            value={filter}
-            onChange={(_, d) => setFilter(d.value)}
-          />
-        </div>
-      )}
       <div className={`pnx-stagger ${inRail ? styles.railList : styles.sideList}`}>
         {sideNote && (
           <Caption1 role="status" className={styles.sideNote}>
@@ -810,15 +768,12 @@ export function CodeView({
         )}
         {list.error && <Caption1 className={styles.sideEmpty}>{list.error}</Caption1>}
         {/* The rail's own rows, so the list lands where its shape was. */}
-        {!list.loaded && !list.error && <RailListSkeleton label="Loading sessions…" rows={5} groups={2} twoLine />}
+        {!list.loaded && !list.error && <RailListSkeleton label="Loading sessions…" rows={5} groups={2} />}
         {list.loaded && !list.sessions.length && !list.error && (
           <Caption1 className={styles.sideEmpty}>Sessions you start appear here.</Caption1>
         )}
-        {list.sessions.length > 0 && !shown.length && !deepShown.length && (
-          <Caption1 className={styles.sideEmpty}>No session matches “{filter}”.</Caption1>
-        )}
         {groups.map((g) => {
-          const isFolded = folded.has(g.key) && !filter.trim();
+          const isFolded = folded.has(g.key);
           const live = g.rows.some((s) => s.activity === 'working' || s.activity === 'waiting');
           return (
             <div key={g.key} className={styles.group} role="group" aria-label={g.folder ? baseName(g.folder) : 'Pinned'}>
@@ -831,10 +786,10 @@ export function CodeView({
                   onClick={() => toggleFold(g.key)}
                 >
                   <PnxChevronRight12 className={mergeClasses(styles.groupChevron, !isFolded && styles.groupChevronOpen)} />
-                  {g.folder ? <PnxFolder16 className={styles.groupIcon} /> : <PnxPinFilled12 className={styles.groupIcon} />}
-                  <Caption1Strong className={styles.groupName}>{g.folder ? baseName(g.folder) : 'Pinned'}</Caption1Strong>
+                  <span className={styles.groupName}>{g.folder ? baseName(g.folder) : 'Pinned'}</span>
                   {isFolded && live ? <span role="img" className={mergeClasses('pnx-live-dot', styles.act_working)} aria-label="A session here is working" /> : null}
-                  <Caption1 key={g.rows.length} className={mergeClasses('pnx-bump', styles.groupCount)}>{g.rows.length}</Caption1>
+                  {/* Said only of what isn't shown. */}
+                  {isFolded && <Caption1 className={styles.groupCount}>{g.rows.length}</Caption1>}
                 </button>
                 {g.folder && (
                   <Tooltip content={`New session in ${baseName(g.folder)}`} relationship="label">
@@ -856,21 +811,22 @@ export function CodeView({
               type="button"
               className={mergeClasses('pnx-nudge-row', styles.row, s.id === activeId && !showStart && styles.rowActive)}
               aria-current={s.id === activeId && !showStart ? 'true' : undefined}
+              title={[titleOf(s), s.engine && s.engine !== 'primnox' ? ENGINE_NAMES[s.engine] : '', baseName(s.folder), ago(s.updated_at)].filter(Boolean).join(' · ')}
               onClick={() => open(s.id)}
             >
               <span className={styles.rowTitleLine}>
-                {s.pinned_at ? <PnxPinFilled12 className={styles.pin} aria-label="Pinned" /> : null}
-                <Body1 className={styles.rowTitle}>{titleOf(s)}</Body1>
+                <span className={styles.rowTitle}>{titleOf(s)}</span>
                 {s.mode === 'plan' && <PnxTaskList16 className={styles.pin} aria-label="Plan mode" />}
+                {/* A pinned one stands apart from its project, so it says which that is. */}
+                <Caption1 className={mergeClasses('pnx-row-when', styles.rowWhen, menuFor === s.id && styles.rowWhenGone)}>
+                  {s.pinned_at ? baseName(s.folder) : shortAgo(s.updated_at)}
+                </Caption1>
               </span>
-              {s.activity && !(s.id === activeId && !showStart) ? (
+              {/* A second line only for one that has something to say. */}
+              {s.activity && !(s.id === activeId && !showStart) && (
                 <Caption1 className={mergeClasses(styles.rowMeta, styles.rowActivity, styles[`act_${s.activity}`])}>
                   <span className={s.activity === 'failed' ? styles.dot : 'pnx-live-dot'} aria-hidden />
-                  {ACTIVITY_LABEL[s.activity]}{s.pinned_at ? ` · ${baseName(s.folder)}` : ''}
-                </Caption1>
-              ) : (
-                <Caption1 className={styles.rowMeta}>
-                  {s.pinned_at ? `${baseName(s.folder)} · ` : ''}{ago(s.updated_at)}{s.engine && s.engine !== 'primnox' ? ` · ${ENGINE_NAMES[s.engine]}` : ''}
+                  {ACTIVITY_LABEL[s.activity]}
                 </Caption1>
               )}
             </button>
@@ -937,13 +893,12 @@ export function CodeView({
             </div>
           );
         })}
-        {list.loaded && !filter.trim() && (
+        {list.loaded && (
           <div className={styles.group} role="group" aria-label="Archived sessions">
             <div className={styles.groupHead}>
               <button type="button" className={styles.groupToggle} aria-expanded={archivedOpen} onClick={() => showArchived(!archivedOpen)}>
                 <PnxChevronRight12 className={mergeClasses(styles.groupChevron, archivedOpen && styles.groupChevronOpen)} />
-                <PnxArchive16 className={styles.groupIcon} />
-                <Caption1Strong className={styles.groupName}>Archived</Caption1Strong>
+                <span className={styles.groupName}>Archived</span>
               </button>
             </div>
             {archivedOpen &&
@@ -956,7 +911,7 @@ export function CodeView({
                   <div key={s.id} className={styles.rowWrap}>
                     <div className={mergeClasses(styles.row, styles.rowArchived)}>
                       <span className={styles.rowTitleLine}>
-                        <Body1 className={styles.rowTitle}>{titleOf(s)}</Body1>
+                        <span className={styles.rowTitle}>{titleOf(s)}</span>
                       </span>
                       <Caption1 className={styles.rowMeta}>
                         {baseName(s.folder)} · {ago(s.updated_at)}
@@ -968,31 +923,6 @@ export function CodeView({
                   </div>
                 ))
               ))}
-          </div>
-        )}
-        {deepShown.length > 0 && (
-          <div className={styles.group} role="group" aria-label="Found inside sessions">
-            <div className={styles.groupHead}>
-              <Caption1Strong className={styles.groupName} style={{ paddingLeft: tokens.spacingHorizontalS }}>
-                Found inside sessions
-              </Caption1Strong>
-            </div>
-            {deepShown.map((h) => (
-              <div key={h.id} className={styles.rowWrap}>
-                <button type="button" className={mergeClasses('pnx-nudge-row', styles.row)} onClick={() => open(h.id)}>
-                  <span className={styles.rowTitleLine}>
-                    <Body1 className={styles.rowTitle}>{h.title || 'Session'}</Body1>
-                  </span>
-                  <Caption1 className={styles.rowMeta}>
-                    {h.role === 'user' ? 'You: ' : ''}
-                    {h.snippet}
-                  </Caption1>
-                  <Caption1 className={styles.rowMeta}>
-                    {baseName(h.folder)} · {ago(h.updated_at)}
-                  </Caption1>
-                </button>
-              </div>
-            ))}
           </div>
         )}
       </div>
@@ -1255,10 +1185,19 @@ function Session({
   const [termEntries, setTermEntries] = useState<TermEntry[]>([]);
   /* The real terminal where the machine can run one; the command runner otherwise. */
   const [pty, setPty] = useState<boolean | null>(null);
+  /* Claude Code on this PC, as itself in the terminal (coding/pty.py): whether it is there, and asked for. */
+  const [claudeHere, setClaudeHere] = useState(false);
+  const [claudeAsked, setClaudeAsked] = useState(false);
   const [ptyUrls, setPtyUrls] = useState<string[]>([]);
-  useEffect(() => {
-    api.codeTerminalSupport().then((r) => setPty(r.pty)).catch(() => setPty(false));
+  const lookForTerminal = useCallback(() => {
+    Promise.resolve(api.codeTerminalSupport())
+      .then((r) => {
+        setPty(r.pty);
+        setClaudeHere(!!r.claude);
+      })
+      .catch(() => setPty((was) => was ?? false));
   }, []);
+  useEffect(lookForTerminal, [lookForTerminal]);
   const [quickOpen, setQuickOpen] = useState(false);
   const [preview, setPreview] = useState<{ path: string; line?: number } | null>(null);
   const [artifactId, setArtifactId] = useState<string | null>(null);
@@ -1918,7 +1857,8 @@ function Session({
                 </ToggleButton>
               </Tooltip>
             )}
-            <Menu checkedValues={{ view: everyStep ? ['steps'] : [] }} onCheckedValueChange={(_, d) => showEveryStep(d.checkedItems.includes('steps'))}>
+            {/* Looked for again each time: it may have been installed since. */}
+            <Menu onOpenChange={(_, d) => d.open && lookForTerminal()} checkedValues={{ view: everyStep ? ['steps'] : [] }} onCheckedValueChange={(_, d) => showEveryStep(d.checkedItems.includes('steps'))}>
               <MenuTrigger disableButtonEnhancement>
                 <Tooltip content="More" relationship="label">
                   <Button appearance="subtle" size="small" icon={<PnxMore16 />} />
@@ -1932,6 +1872,17 @@ function Session({
                   <MenuItem icon={<PnxTerminal20 style={{ width: 16, height: 16 }} />} onClick={() => setTermOpen((o) => !o)} secondaryContent={keyHint(['Ctrl', '`'])}>
                     {termOpen ? 'Hide the terminal' : 'Terminal'}
                   </MenuItem>
+                  {claudeHere && (
+                    <MenuItem
+                      icon={<PnxTerminal20 style={{ width: 16, height: 16 }} />}
+                      onClick={() => {
+                        setClaudeAsked(true);
+                        setTermOpen(true);
+                      }}
+                    >
+                      Open Claude Code
+                    </MenuItem>
+                  )}
                   <MenuItem icon={<PnxDocumentSearch16 />} onClick={() => setQuickOpen(true)} secondaryContent={keyHint(['Ctrl', 'P'])}>
                     Find a file
                   </MenuItem>
@@ -2262,6 +2213,11 @@ function Session({
             sessionId={session.id}
             folder={session.folder}
             onClose={() => setTermOpen(false)}
+            claude={claudeAsked}
+            onClaude={(opened) => {
+              setClaudeAsked(false);
+              if (!opened) setActionError('This session has as many terminals as it can. Close one, then open Claude Code.');
+            }}
             onSendToChat={(text) => composer.current?.insert(text)}
             onLocalUrl={(u) => setPtyUrls((list) => (list.includes(u) ? list : [...list, u].slice(-6)))}
           />
@@ -2369,7 +2325,7 @@ function Session({
                     <ModelPicker onManage={onManageModels} />
                   </>
                 ) : (
-                  <EngineOptions sessionId={session.id} settled={settled} onError={setActionError} />
+                  <EngineOptions sessionId={session.id} engine={engine} settled={settled} onError={setActionError} />
                 )}
               </>
             }
@@ -2601,7 +2557,7 @@ export function TurnBlock({
      they arrive (styles/motion.css); an opened session's history is still. */
   const fresh = live || (turn.startedAt > 0 && Date.now() - turn.startedAt < FRESH_MS);
   return (
-    <article className={mergeClasses(styles.turn, fresh && 'pnx-reply-in')}>
+    <article data-turn={turn.id} className={mergeClasses(styles.turn, fresh && 'pnx-reply-in')}>
       {turn.userText && (
         <div className={styles.youWrap} data-jump="prompt">
           {(() => {

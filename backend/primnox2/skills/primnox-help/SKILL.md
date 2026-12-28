@@ -115,9 +115,12 @@ Codex (Settings › Models). A Google plan can be used through Antigravity, in C
 sessions only: sign in under Settings › Models, then on Code's start screen press
 "Primnox" under the box and choose Antigravity. It works with its own tools and models,
 asks in Primnox before it changes anything, and can look up what Primnox remembers. A
-Claude plan can't be used: Anthropic doesn't let another app use one, so Claude needs an
-API key, and so does Gemini in chats. Through OpenRouter, Primnox reads
+Claude plan can't be used in chats: Anthropic doesn't let another app use one, so Claude
+needs an API key, and so does Gemini in chats. Through OpenRouter, Primnox reads
 OpenRouter's model list for each model's window, pictures and tools.
+Claude Code can do the work there too, with a Claude API key added in Settings › Models: choose it in the same place.
+It doesn't use a Claude plan. With a plan, open the … menu of a Code session and press "Open Claude Code", which opens
+the program itself in the terminal.
 
 Code in a chat runs with the computer's own Python (python.org, 3.10 or newer).
 PDFs, Word and Excel files made by code, charts, data and video need libraries:

@@ -278,7 +278,7 @@ async def list_engines(fresh: bool = False) -> dict:
 
 def _known_engine(name: str) -> str:
     if name not in engines.NAMES:
-        raise HTTPException(status_code=404, detail="Primnox doesn't know that agent. Choose Primnox or Antigravity.")
+        raise HTTPException(status_code=404, detail="Primnox doesn't know that agent. Choose Primnox, Antigravity or Claude Code.")
     return name
 
 
@@ -296,10 +296,9 @@ async def sign_in_engine(engine: str) -> dict:
 async def install_engine(engine: str) -> dict:
     """A terminal window running its maker's installer."""
     from ..settings import cli_connections
-    from . import antigravity
     _known_engine(engine)
     try:
-        await run_in_threadpool(cli_connections._open_terminal, antigravity.INSTALL)
+        await run_in_threadpool(cli_connections._open_terminal, engines.install_command(engine))
     except cli_connections.CliError as exc:
         raise HTTPException(status_code=502, detail=exc.message)
     return {"opened": True}
@@ -935,7 +934,7 @@ async def fork_session(conversation_id: str, request: Request) -> dict:
 async def session_pty(ws: WebSocket, conversation_id: str) -> None:
     """The session's terminal (coding/pty.py), as a websocket.
 
-    `?tab=` picks one of the session's terminals (1 when left out).
+    `?tab=` picks one of the session's terminals (1 when left out). `?program=claude` opens a new one with Claude Code in it.
 
     Client → server: {"type": "input", "data"}, {"type": "resize", "cols", "rows"},
     {"type": "restart"}. Server → client: {"type": "output", "data"} (the first
@@ -959,7 +958,7 @@ async def session_pty(ws: WebSocket, conversation_id: str) -> None:
         return
     await ws.accept(subprotocol=local_key.chosen(ws.headers))
     try:
-        tab = pty.check_tab(ws.query_params.get("tab") or 1)
+        tab, program = pty.check_tab(ws.query_params.get("tab") or 1), pty.check_program(ws.query_params.get("program"))
     except pty.TabError as exc:
         await ws.send_json({"type": "error", "message": str(exc)})
         await ws.close()
@@ -972,7 +971,7 @@ async def session_pty(ws: WebSocket, conversation_id: str) -> None:
             return default
 
     try:
-        term = await run_in_threadpool(pty.get, conversation_id, folder, _size("cols", 100), _size("rows", 24), False, tab)
+        term = await run_in_threadpool(pty.get, conversation_id, folder, _size("cols", 100), _size("rows", 24), False, tab, program)
     except pty.Unavailable as exc:
         await ws.send_json({"type": "error", "message": str(exc)})
         await ws.close()
@@ -1060,9 +1059,10 @@ async def stop_session_background(conversation_id: str, job_id: str, forget: boo
 
 @router.get("/code/terminal")
 async def terminal_support() -> dict:
-    """Whether this machine can run the real terminal (pywinpty)."""
+    """Whether this machine can run the real terminal (pywinpty), and open Claude Code in it."""
+    from . import pty
     try:
         import winpty  # type: ignore[import-not-found]  # noqa: F401
-        return {"pty": True}
+        return {"pty": True, "claude": pty.find_claude() is not None}
     except ImportError:
-        return {"pty": False}
+        return {"pty": False, "claude": False}

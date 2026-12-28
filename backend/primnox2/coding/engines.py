@@ -4,6 +4,9 @@ Until 2026-12-26 Antigravity was run with its tools off, as a plain model behind
 that out (settings/cli_connections.py). What its maker does allow, by name, is "wrapping it with a third-party user
 interface (e.g., via agent client protocol)" (antigravity.google/terms). So the unmodified program does the work here with
 its own tools and the person's own sign-in; Primnox shows it, asks before it changes anything, and lends it its memory.
+
+Claude Code works the same way with the person's own API key. With a Claude plan Anthropic has to approve it first
+(claude_code.py `PLAN_APPROVED`).
 """
 from __future__ import annotations
 
@@ -12,7 +15,7 @@ import time
 from ..storage import db
 
 PRIMNOX = "primnox"
-NAMES = {"antigravity": "Antigravity"}
+NAMES = {"antigravity": "Antigravity", "claude": "Claude Code"}
 
 
 class EngineError(ValueError):
@@ -20,8 +23,8 @@ class EngineError(ValueError):
 
 
 def _module(engine: str):
-    from . import antigravity
-    return {"antigravity": antigravity}[engine]
+    from . import antigravity, claude_code
+    return {"antigravity": antigravity, "claude": claude_code}[engine]
 
 
 def row(conversation_id: "str | None") -> "dict | None":
@@ -44,7 +47,7 @@ def check(engine: str) -> "str | None":
     if engine == PRIMNOX:
         return None
     if engine not in NAMES:
-        raise EngineError("Primnox doesn't know that agent. Choose Primnox or Antigravity.")
+        raise EngineError("Primnox doesn't know that agent. Choose Primnox, Antigravity or Claude Code.")
     return engine
 
 
@@ -93,11 +96,15 @@ def sign_in(engine: str) -> None:
     _module(engine).sign_in()
 
 
+def install_command(engine: str) -> str:
+    return _module(engine).INSTALL
+
+
 def close(conversation_id: str) -> None:
-    from . import antigravity
-    antigravity.close(conversation_id)
+    for engine in NAMES:
+        _module(engine).close(conversation_id)
 
 
 def close_all() -> None:
-    from . import antigravity
-    antigravity.close_all()
+    for engine in NAMES:
+        _module(engine).close_all()

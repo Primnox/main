@@ -1079,7 +1079,7 @@ CREATE TABLE IF NOT EXISTS code_session_effort (
     updated_at      INTEGER NOT NULL
 );
 
--- Who does the work in a Code session, when it isn't Primnox itself (coding/engines.py): 'antigravity', run as itself
+-- Who does the work in a Code session, when it isn't Primnox itself (coding/engines.py): 'antigravity' or 'claude', run as itself
 -- with its own tools and the person's own sign-in. `session` is its name for the conversation, so that it can go on after
 -- a restart. Its own table for the same reason as code_session_settings: no migration; no row means Primnox.
 CREATE TABLE IF NOT EXISTS code_session_engine (

@@ -113,6 +113,9 @@ install folders, `C:\` paths or `bubblewrap`. Anything else failing is real.
   answered by the session's mode, the project's rules and the person; one made unasked stops the turn. It isn't started while a
   project brings hooks or servers the person hasn't said yes to (`coding/engine_trust.py`). It gets a key to
   `coding/shared_memory.py` for its session, which only reads memory, and never `local_key.py`'s.
+  Claude Code (`coding/claude_code.py`) runs headless on the person's own API key only: with a Claude plan Anthropic must approve it
+  first (`PLAN_APPROVED`). The key reaches it through a file that is gone before its first command, never through its environment.
+  In the terminal (`coding/pty.py`) it is started as published, with no flag of ours.
 - **Incognito** chats write nothing: no artifacts, uploads, memories or drafts, and `assets.ingest_bytes` refuses their files
   before the first byte. What a tool brought back is held in memory for its turn (`tools/results.py`), in every chat; a long one kept
   as a file goes with its chat (`assets.drop_scratch`). There is one database, `primnox.db`: a second file would be outside the

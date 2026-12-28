@@ -743,13 +743,13 @@ export type CodeSessionRow = {
   activity?: 'working' | 'waiting' | 'failed' | null;
 };
 
-export type CodeEngineId = 'primnox' | 'antigravity';
-/** An agent that can work in a Code session as itself, and whether it is there (coding/antigravity.py `state`). */
+export type CodeEngineId = 'primnox' | 'antigravity' | 'claude';
+/** An agent that can work in a Code session as itself, and whether it is there (coding/engines.py `choices`). */
 export type CodeEngine = {
   id: Exclude<CodeEngineId, 'primnox'>;
   name: string;
   vendor: string;
-  state: 'not_installed' | 'needs_sign_in' | 'ready' | 'problem';
+  state: 'not_installed' | 'needs_sign_in' | 'needs_key' | 'ready' | 'problem';
   version: string | null;
   install_command: string;
   problem: string | null;
@@ -1090,6 +1090,34 @@ export type SearchResults = {
   todos?: Todo[];
 };
 
+/** One message Search found (backend chat/find.py). `folder` is a Code session's. */
+export type FoundMessage = {
+  turn_id: string;
+  role: 'user' | 'assistant';
+  text: string;
+  created_at: number;
+  files: { id: string; name: string; kind: string }[];
+  conversation_id: string;
+  title: string;
+  archived: boolean;
+  folder: string | null;
+};
+export type FoundMessages = { total: number; offset: number; results: FoundMessage[] };
+export type MessageSort = 'new' | 'old' | 'best';
+export type MessageQuery = {
+  q: string;
+  who?: 'me' | 'primnox';
+  kinds: ('chats' | 'code')[];
+  /** Ids of chats and sessions; null for anywhere, none for nowhere. */
+  places: string[] | null;
+  has: ('file' | 'image' | 'link' | 'code' | 'artifact')[];
+  after?: number;
+  before?: number;
+  pinned: boolean;
+  sort: MessageSort;
+  offset: number;
+};
+
 /** A connectable service from GET /integrations. Credentials never come back. */
 export type Integration = {
   id: string;
@@ -1366,6 +1394,19 @@ export const api = {
   /* What chats and documents SAY, not only their titles. */
   search: (q: string): Promise<SearchResults> =>
     fetch(`${API}/search?q=${encodeURIComponent(q)}`).then(json),
+  /** Every message that matches, counted, 25 at a time. */
+  searchMessages: (ask: MessageQuery): Promise<FoundMessages> => {
+    const p = new URLSearchParams({ q: ask.q, sort: ask.sort, offset: String(ask.offset) });
+    if (ask.who) p.set('who', ask.who);
+    for (const k of ask.kinds) p.append('kind', k);
+    // A name nothing has is a place nothing is in.
+    for (const id of ask.places === null ? [] : ask.places.length ? ask.places.slice(0, 200) : ['none']) p.append('place', id);
+    for (const h of ask.has) p.append('has', h);
+    if (ask.after !== undefined) p.set('after', String(ask.after));
+    if (ask.before !== undefined) p.set('before', String(ask.before));
+    if (ask.pinned) p.set('pinned', 'true');
+    return fetch(`${API}/search/messages?${p}`).then(json);
+  },
   /* What a conversation has settled — the session's working facts. */
   established: (conversationId: string): Promise<{ facts: { id: string; text: string }[]; goal: string | null }> =>
     fetch(`${API}/conversations/${conversationId}/established`).then(json),
@@ -1588,7 +1629,7 @@ export const api = {
   codeGitDiff: (id: string, path: string): Promise<CodeFileDiff> =>
     fetch(`${API}/code/sessions/${id}/git/diff?path=${encodeURIComponent(path)}`).then(json),
   /* A Code session's terminal tabs that exist now (tracker 9.5). */
-  codeTerminals: (id: string): Promise<{ tabs: { tab: number; exited: boolean }[]; max: number }> =>
+  codeTerminals: (id: string): Promise<{ tabs: { tab: number; exited: boolean; program?: 'claude' }[]; max: number }> =>
     fetch(`${API}/code/sessions/${encodeURIComponent(id)}/terminals`).then(json),
   /* "# a line": added to the project's instructions file; says which. */
   /** `!npm test`: runs the command in the project and keeps its output in the session (coding/routes.py). */
@@ -1816,8 +1857,8 @@ export const api = {
   codeFork: (id: string, turnId?: string): Promise<CodeSessionRow> => postJson(`${API}/code/sessions/${id}/fork`, { turn_id: turnId }),
   codeOpenFile: (id: string, path: string, line?: number): Promise<{ ok: boolean }> =>
     postJson(`${API}/code/sessions/${id}/open-file`, { path, line }),
-  /* Whether the real terminal (pseudo-console) works on this machine. */
-  codeTerminalSupport: (): Promise<{ pty: boolean }> => fetch(`${API}/code/terminal`).then(json),
+  /* Whether the real terminal (pseudo-console) works on this machine, and Claude Code is there to open in it. */
+  codeTerminalSupport: (): Promise<{ pty: boolean; claude?: boolean }> => fetch(`${API}/code/terminal`).then(json),
   /* A command the person runs themselves in the folder (the terminal pane). */
   codeTerminal: (id: string, command: string): Promise<{ exit_code: number | null; output: string; secs: number; timed_out: boolean }> =>
     postJson(`${API}/code/sessions/${id}/terminal`, { command }),

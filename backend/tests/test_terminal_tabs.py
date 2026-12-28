@@ -15,7 +15,8 @@ from primnox2.coding import pty
 class FakeTerm:
     made: list["FakeTerm"] = []
 
-    def __init__(self, folder, cols, rows):
+    def __init__(self, folder, cols, rows, program=None):
+        self.program = program
         self.folder, self.exited, self.scrollback, self.written = folder, False, "", []
         self._qs = []
         FakeTerm.made.append(self)
@@ -105,6 +106,32 @@ def test_tab_numbers_from_a_url(tmp_path):
         pty.check_tab("3.0")
 
 
+def test_a_tab_with_claude_code_opens_it_again_and_a_shell_stays_a_shell(tmp_path):
+    shell, claude = pty.get("s", tmp_path), pty.get("s", tmp_path, tab=2, program="claude")
+    assert (shell.program, claude.program) == (None, "claude")
+    assert pty.tabs("s") == [{"tab": 1, "exited": False}, {"tab": 2, "exited": False, "program": "claude"}]
+    assert pty.get("s", tmp_path, tab=1, program="claude") is shell, "a shell that runs is not taken over"
+    claude.exited = True
+    assert pty.get("s", tmp_path, tab=2).program == "claude"
+    assert pty.get("s", tmp_path, tab=2, restart=True).program == "claude"
+
+
+@pytest.mark.parametrize("name", ["cmd", "claude; calc", "../claude", "CLAUDE"])
+def test_only_a_program_it_knows_can_be_named(name, tmp_path):
+    with pytest.raises(pty.TabError):
+        pty.get("s", tmp_path, program=name)
+    assert pty.tabs("s") == []
+
+
+def test_claude_code_is_started_as_it_is(monkeypatch):
+    """Its maker lets a product run it unmodified (code.claude.com/docs/en/legal-and-compliance): no flag, no setting."""
+    monkeypatch.setitem(pty.PROGRAMS, "claude", lambda: r"C:\Users\Sean O'Neil\.local\bin\claude.exe")
+    assert pty._opening("claude") == ["-Command", r"& 'C:\Users\Sean O''Neil\.local\bin\claude.exe'"]
+    monkeypatch.setitem(pty.PROGRAMS, "claude", lambda: None)
+    with pytest.raises(pty.Unavailable, match="isn't installed"):
+        pty._opening("claude")
+
+
 # ── Through the app ──────────────────────────────────────────────────────────
 
 @pytest.fixture
@@ -142,6 +169,16 @@ def test_a_bad_tab_on_the_websocket_says_why(client):
         msg = ws.receive_json()
         assert msg["type"] == "error" and "1 to" in msg["message"]
     assert pty.tabs("s") == []
+
+
+def test_a_page_can_open_claude_code_and_nothing_else(client):
+    with _ws(client, "/code/sessions/s/pty?tab=2&program=claude") as ws:
+        ws.send_json({"type": "input", "data": "hi"})
+        assert ws.receive_json()["data"] == "hi"
+    assert client.get("/code/sessions/s/terminals").json()["tabs"] == [{"tab": 2, "exited": False, "program": "claude"}]
+    with _ws(client, "/code/sessions/s/pty?tab=3&program=calc.exe") as ws:
+        assert ws.receive_json()["type"] == "error"
+    assert [t["tab"] for t in pty.tabs("s")] == [2]
 
 
 def test_closing_a_tab_over_http(client):

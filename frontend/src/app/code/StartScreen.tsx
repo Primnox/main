@@ -496,7 +496,7 @@ export function StartScreen({
                     {runsOn}
                     <span className={s.spacer} />
                     <WhoWorks value={engine} onChange={setEngine} onManage={onManageModels} disabled={busy !== null} />
-                    {/* Antigravity has models and thinking levels of its own, chosen in its session. */}
+                    {/* Another agent has models and thinking levels of its own, chosen in its session. */}
                     {engine === 'primnox' && <ModelPicker onManage={onManageModels} />}
                     {engine === 'primnox' && effortPicker}
                   </div>

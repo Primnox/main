@@ -167,4 +167,55 @@ describe('terminal tabs', () => {
     await act(async () => fireEvent.click(x));
     expect(open()).toEqual(['2']);
   });
+
+  it('Claude Code opens in a tab of its own, once, and says it is seen to', async () => {
+    vi.spyOn(api, 'codeTerminals').mockResolvedValue({ tabs: [{ tab: 1, exited: false }], max: 6 });
+    const onClaude = vi.fn();
+    const ui = (claude: boolean) => (
+      <FluentProvider theme={webLightTheme}>
+        <TerminalTabs sessionId="s1" folder="C:/proj" onClose={() => {}} onSendToChat={() => {}} claude={claude} onClaude={onClaude} />
+      </FluentProvider>
+    );
+    const r = render(ui(true));
+    const tab = await screen.findByRole('tab', { name: 'Claude Code, terminal 2' });
+    expect(tab).toHaveAttribute('aria-selected', 'true');
+    expect(onClaude).toHaveBeenCalledWith(true);
+    await waitFor(() => expect(sockets.filter((x) => !x.closed).map((x) => new URL(x.url).searchParams.get('program'))).toEqual([null, 'claude']));
+    // Asked for again from the shell's tab: the same one comes to the front.
+    r.rerender(ui(false));
+    fireEvent.click(screen.getByRole('tab', { name: 'Terminal 1' }));
+    r.rerender(ui(true));
+    await waitFor(() => expect(screen.getByRole('tab', { name: 'Claude Code, terminal 2' })).toHaveAttribute('aria-selected', 'true'));
+    expect(open()).toEqual(['1', '2']);
+  });
+
+  it('with no terminal open yet it is the only one, and one that runs is found again', async () => {
+    const have = vi.spyOn(api, 'codeTerminals').mockResolvedValue({ tabs: [], max: 6 });
+    const ui = (
+      <FluentProvider theme={webLightTheme}>
+        <TerminalTabs sessionId="s1" folder="C:/proj" onClose={() => {}} onSendToChat={() => {}} claude onClaude={() => {}} />
+      </FluentProvider>
+    );
+    render(ui);
+    expect(await screen.findByText(/Claude Code · /)).toBeInTheDocument();
+    await waitFor(() => expect(open()).toEqual(['1']));
+    cleanup();
+    sockets = [];
+    have.mockResolvedValue({ tabs: [{ tab: 1, exited: false }, { tab: 3, exited: false, program: 'claude' }], max: 6 });
+    render(ui);
+    expect(await screen.findByRole('tab', { name: 'Claude Code, terminal 3' })).toHaveAttribute('aria-selected', 'true');
+    await waitFor(() => expect(open()).toEqual(['1', '3']));
+  });
+
+  it('says so when there is no room for it', async () => {
+    vi.spyOn(api, 'codeTerminals').mockResolvedValue({ tabs: [{ tab: 1, exited: false }, { tab: 2, exited: false }], max: 2 });
+    const onClaude = vi.fn();
+    render(
+      <FluentProvider theme={webLightTheme}>
+        <TerminalTabs sessionId="s1" folder="C:/proj" onClose={() => {}} onSendToChat={() => {}} claude onClaude={onClaude} />
+      </FluentProvider>,
+    );
+    await waitFor(() => expect(onClaude).toHaveBeenCalledWith(false));
+    expect(screen.getAllByRole('tab')).toHaveLength(2);
+  });
 });

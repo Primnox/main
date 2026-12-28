@@ -87,9 +87,25 @@ It is the same app with the same words, and you can go back at any time. A compu
 
 Rename, pin, archive or delete a chat from its **…** menu, or put it in a folder. A **project** groups chats, notes and files about one thing; Primnox then looks for past chats inside the project first.
 
-<kbd>Ctrl</kbd> <kbd>K</kbd> searches everything: chats, files, notes, your calendar, your to-do list and settings. It finds every word you type, in any order, also inside files; put words in "quotes" to find exactly those. <kbd>Ctrl</kbd> <kbd>F</kbd> searches the conversation you are in.
+<kbd>Ctrl</kbd> <kbd>K</kbd> searches everything: chats, Code sessions, files, notes, your calendar, your to-do list and settings. It finds every word you type, in any order, also inside files; put words in "quotes" to find exactly those. <kbd>Ctrl</kbd> <kbd>F</kbd> searches the conversation you are in.
 
 Deleting a chat deletes its messages, the artifacts made in it, and what Primnox had read for it. Other files stay in the Library, and what Primnox remembers stays in Memory.
+
+### Find a message
+
+Type a word, and each kind of result gets a tab with its number: **Messages**, **Chats**, **Code sessions**, **Projects**, **People**, **Files** and so on. **Messages** lists every message that has your words, with who wrote it and when. Press one and Primnox opens the chat at that message. Sort them by **Newest**, **Oldest** or **Best match**.
+
+Narrow it down with the buttons under the box, or type the filters yourself, as many as you like:
+
+| Filter | Finds messages |
+|---|---|
+| `from:me`, `from:primnox` | You wrote, or Primnox did |
+| `in:chats`, `in:code`, `in:"Trip to Hampi"` | In chats, in Code, or in one chat, session or project by name |
+| `has:file`, `has:image`, `has:link`, `has:code`, `has:artifact` | With that in them |
+| `before:2026-12-24`, `after:december`, `during:"last week"` | From those days. A day, month or year, `today`, `yesterday`, `this week` |
+| `pinned:true` | In chats you pinned |
+
+`train from:me in:"Trip to Hampi" after:2026-12-01` finds what you wrote about trains in that chat since the start of December. An incognito chat is never kept, so never found. What you searched for is forgotten when Primnox closes.
 
 ## Chat without keeping anything
 

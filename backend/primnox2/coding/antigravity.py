@@ -817,8 +817,9 @@ def _words(raw: "bytes | None") -> "str | None":
     return raw.decode("utf-8", errors="replace").replace("\r\n", "\n")
 
 
-def _message(live: _Live, payload: dict, folder: Path, ctx: ToolContext) -> list[dict]:
-    """What goes to it: the person's words, what they attached, and once, what came before and what is remembered."""
+def _message(live: _Live, payload: dict, folder: Path, ctx: ToolContext, instructions: bool = True) -> list[dict]:
+    """What goes to it: the person's words, what they attached, and once, what came before and what is remembered.
+    `instructions`: with the project's own, where they don't reach it another way (claude_code.py)."""
     blocks: list[dict] = []
     text = str(payload.get("text") or "")
     if live.earlier:
@@ -827,7 +828,7 @@ def _message(live: _Live, payload: dict, folder: Path, ctx: ToolContext) -> list
     # It reads AGENTS.md by itself. PRIMNOX.md, CLAUDE.md and their rules it doesn't know (its documentation, 2026-12-27).
     from .tools import MAX_INSTRUCTIONS_CHARS, project_instructions_all
     rules = "\n\n".join(f"## {name}\n{body}" for name, body in project_instructions_all(folder) if name != "AGENTS.md")[:MAX_INSTRUCTIONS_CHARS]
-    if rules and rules != live.instructed:
+    if instructions and rules and rules != live.instructed:
         blocks.append({"type": "text", "text": "[This project's instructions. Follow them.]\n" + rules})
     live.instructed = rules
     if not turns.memory_is_off(ctx.conversation_id) and not guest.typing(ctx.conversation_id, ctx.turn_id):
@@ -965,8 +966,9 @@ def _follow(turn: _Turn, blocks: list[dict]) -> "dict | McpError":
     return end
 
 
-def _settle(scheduler, job: dict, payload: dict, turn: _Turn, end: "dict | McpError", fail) -> None:
-    """Say how the turn went, and do what follows a reply."""
+def _settle(scheduler, job: dict, payload: dict, turn: _Turn, end: "dict | McpError", fail, name: str = NAME,
+            words=_in_words, let_go=close, update: str = "agy update") -> None:
+    """Say how the turn went, and do what follows a reply. The last four are the engine's own."""
     ctx, live = turn.ctx, turn.live
     turn_id, conversation_id = ctx.turn_id, ctx.conversation_id
     prose = [p.strip() for p in turn.prose if p.strip()]
@@ -976,21 +978,21 @@ def _settle(scheduler, job: dict, payload: dict, turn: _Turn, end: "dict | McpEr
         scheduler._finish(job["id"], "cancelled")
         return
     if turn.unasked:
-        return fail("engine_unasked", f"Antigravity {turn.unasked} without asking, so Primnox stopped it. Look at the change, and "
-                                      "update Antigravity before you go on: run “agy update” in a terminal.", False)
+        return fail("engine_unasked", f"{name} {turn.unasked} without asking, so Primnox stopped it. Look at the change, and "
+                                      f"update {name} before you go on: run “{update}” in a terminal.", False)
     if isinstance(end, McpError):
-        close(conversation_id)
-        return fail("engine_stopped", _in_words(end))
+        let_go(conversation_id)
+        return fail("engine_stopped", words(end))
     if turn.problem:
-        return fail("engine_problem", _in_words(turn.problem))
+        return fail("engine_problem", words(turn.problem))
     final = prose[-1] if prose else ""
     if turn.refused:
         # It ends its turn there, with nothing said.
-        turns.add_notice(turn_id, "engine_refused", f"Antigravity stopped, because {turn.refused} wasn't allowed. Tell it what to do instead.")
+        turns.add_notice(turn_id, "engine_refused", f"{name} stopped, because {turn.refused} wasn't allowed. Tell it what to do instead.")
         final = final or "Stopped before it was done."
     if not final:
         if not turn.did:
-            return fail("empty_reply", "Antigravity sent no answer. Try again, or choose another of its models.")
+            return fail("empty_reply", f"{name} sent no answer. Try again, or choose another of its models.")
         final = "Done."
     u = turn.usage
     cached = u.get("cachedReadTokens", 0)
@@ -999,7 +1001,7 @@ def _settle(scheduler, job: dict, payload: dict, turn: _Turn, end: "dict | McpEr
         "input_tokens": max(0, u.get("inputTokens", 0) - cached), "output_tokens": u.get("outputTokens", 0),
         "cache_read_input_tokens": cached, "cache_creation_input_tokens": u.get("cachedWriteTokens", 0),
         "prompt_tokens_total": u.get("inputTokens", 0), "model_calls": 1, "tool_calls": turn.did,
-        "model": model or NAME, "local": False})
+        "model": model or name, "local": False})
     # Memory learns from the person's own words here as in any Code session, and by its own rules.
     try:
         if payload.get("person") and not turns.memory_is_off(conversation_id):

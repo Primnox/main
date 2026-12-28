@@ -414,6 +414,7 @@ Errors come back as `{"detail": "a sentence for a person"}`. Replies stream over
 | Route | What it does |
 |---|---|
 | `GET` `/search` | Chats, documents, files, the calendar and the to-do list by what they SAY, not only by their titles. |
+| `GET` `/search/messages` | Every message that matches, counted, a page at a time, with the filters Search has (from:, in:, has:, before:…). |
 
 ## settings
 

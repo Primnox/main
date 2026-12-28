@@ -55,7 +55,7 @@ Open Settings with <kbd>Ctrl</kbd> <kbd>,</kbd> or from your name at the foot of
 
 | Setting | What it does |
 |---|---|
-| **Your AI subscriptions** | Codex, for chats and Code on your ChatGPT plan, and Antigravity, which works in Code sessions on your Google plan. Install them or sign in here. See [Let Antigravity do the work](code.html#let-antigravity-do-the-work). |
+| **Your AI subscriptions** | Codex, for chats and Code on your ChatGPT plan, and Antigravity, which works in Code sessions on your Google plan. Claude Code is here too: it works in Code sessions on your Claude API key. Install them or sign in here. See [Let Antigravity do the work](code.html#let-antigravity-do-the-work). |
 | **OmniRoute** | Whether OmniRoute is running, and the way to its own screen. |
 | **Your providers** | Every model you have connected. Add, test, change and choose them here. See [Connect a model](models.html). |
 | **Daily limit** | The most paid models may cost in a day, $0.25 until you change it. At the limit Primnox stops and asks. Empty means no limit. |
