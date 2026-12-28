@@ -95,10 +95,24 @@ export interface DeskView {
   since: number;
 }
 
+/* A pong waits its turn behind whatever is on its way there: an 8 MB file to a phone on a 2 Mbit/s line
+   takes a minute, and the phone, busy reading it, was taken for gone. What was sent can't be watched
+   leaving, since the host's own proxy takes it all at once, so each large frame earns the time that a
+   slow line needs for it. */
+const SLOW_LINE_BYTES_PER_MS = 100;
+const busyUntil = new WeakMap<WebSocket, number>();
+
 function send(ws: WebSocket, msg: object): void {
   if (ws.readyState !== ws.OPEN) return;
-  if (ws.bufferedAmount > MAX_WAITING_BYTES) ws.terminate();
-  else ws.send(JSON.stringify(msg));
+  if (ws.bufferedAmount > MAX_WAITING_BYTES) {
+    ws.terminate();
+    return;
+  }
+  const text = JSON.stringify(msg);
+  if (text.length > 64 * 1024) {
+    busyUntil.set(ws, Math.max(Date.now(), busyUntil.get(ws) ?? 0) + text.length / SLOW_LINE_BYTES_PER_MS);
+  }
+  ws.send(text);
 }
 
 function parse(raw: RawData): Record<string, unknown> | null {
@@ -132,6 +146,11 @@ export class RelayHub {
     for (const m of this.desks.values()) desks += m.size;
     for (const s of this.webs.values()) webs += s.size;
     return { desks, webs, links: this.links.size };
+  }
+
+  /** Whether this PC is on already: a second copy of Primnox on it waits its turn (`standby`). */
+  hasDesk(userId: string, device: string): boolean {
+    return !!this.desks.get(userId)?.has(device);
   }
 
   addDesk(c: DeskConn): string | null {
@@ -345,6 +364,12 @@ export function attachRelay(server: Server, verify: Verify, opts: RelayOptions =
           ws.close(4002, 'bad device');
           return;
         }
+        // Replaced once by a newer copy on the same PC, it asks without pushing that one off again
+        // (connector.py): two copies used to take turns, a second each, and no browser kept its link.
+        if (msg.standby === true && hub.hasDesk(userId, device)) {
+          ws.close(4006, 'in use');
+          return;
+        }
         const name = (str(msg.name, 500) ?? 'PC').replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, NAME_MAX) || 'PC';
         const d: DeskConn = { ws, role, userId, sessionId, expiresAt, alive: true, device, name, since: Date.now() };
         const refused = hub.addDesk(d);
@@ -382,16 +407,28 @@ export function attachRelay(server: Server, verify: Verify, opts: RelayOptions =
     sockets.add(ws);
     ws.on('close', () => sockets.delete(ws));
     alive.set(ws, () => conn);
+    wire.set(ws, { socket: req.socket, read: 0 });
   }
 
   // A socket that stops answering pings (a laptop lid shut mid-link) is closed,
   // so its PC drops off the list instead of looking online for ever.
   const sockets = new Set<WebSocket>();
   const alive = new WeakMap<WebSocket, () => Conn | null>();
+  /* The same the other way: a PC sending a file can't answer a ping in the middle of it, and was cut off
+     with every browser on it. Bytes still coming in are an answer too. */
+  const wire = new WeakMap<WebSocket, { socket: Duplex & { bytesRead?: number }; read: number }>();
+  const busy = (ws: WebSocket): boolean => {
+    const w = wire.get(ws);
+    const read = w?.socket.bytesRead ?? 0;
+    const came = !!w && read > w.read;
+    if (w) w.read = read;
+    return came || (busyUntil.get(ws) ?? 0) > Date.now();
+  };
   const ping = setInterval(() => {
     for (const ws of sockets) {
       const c = alive.get(ws)?.();
-      if (c && !c.alive) {
+      const atWork = busy(ws);
+      if (c && !c.alive && !atWork) {
         ws.terminate();
         continue;
       }

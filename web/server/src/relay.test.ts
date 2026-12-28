@@ -156,6 +156,23 @@ describe('relay', () => {
     expect(listed).toHaveLength(1);
   });
 
+  it('leaves the copy that is on alone when a replaced one asks again', async () => {
+    const first = await desk('tokA', 'pc-000000009');
+    const second = await desk('tokA', 'pc-000000009');
+    expect(await first.closed).toBe(4000);
+    // The first copy again, as connector.py asks once it was replaced: turned away, and the second stays.
+    const again = await client();
+    say(again.ws, { t: 'auth', token: 'tokA', role: 'desk', device: 'pc-000000009', name: 'Study PC', standby: true });
+    expect(await again.closed).toBe(4006);
+    expect(second.ws.readyState).toBe(WebSocket.OPEN);
+    // Free, it is let in.
+    second.ws.close();
+    await second.closed;
+    const free = await client();
+    say(free.ws, { t: 'auth', token: 'tokA', role: 'desk', device: 'pc-000000009', name: 'Study PC', standby: true });
+    await free.next('ready');
+  });
+
   it('closes a socket that never signs in, or signs in wrongly', async () => {
     const silent = await client();
     expect(await silent.closed).toBe(4001);
@@ -302,5 +319,50 @@ describe('a sign-in that ends while its socket is open', () => {
     await c.closed;
     await new Promise((r) => setTimeout(r, 60));
     expect(relay.hub.counts().webs).toBe(0);
+  });
+});
+
+describe('a slow line', () => {
+  let slow: ReturnType<typeof attachRelay>;
+  let http: Server;
+  beforeEach(async () => {
+    http = createServer();
+    slow = attachRelay(http, verify, { pingMs: 40 });
+    await new Promise<void>((r) => http.listen(0, '127.0.0.1', r));
+    url = `ws://127.0.0.1:${(http.address() as AddressInfo).port}/relay`;
+  });
+  afterEach(async () => {
+    slow.close();
+    await new Promise<void>((r) => http.close(() => r()));
+  });
+  const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  /** As a PC in the middle of a file: it can't answer a ping until the file is through. */
+  const deaf = (ws: WebSocket) => ((ws as unknown as { _autoPong: boolean })._autoPong = false);
+
+  it('keeps a PC that is still sending, and lets go of one that fell silent', async () => {
+    const pc = await desk();
+    deaf(pc.ws);
+    const raw = (pc.ws as unknown as { _socket: { write(b: Buffer): void } })._socket;
+    // One masked text frame of 1,000 bytes, a little at a time.
+    raw.write(Buffer.from([0x81, 0xfe, 1000 >> 8, 1000 & 255, 0, 0, 0, 0]));
+    for (let i = 0; i < 20; i++) {
+      raw.write(Buffer.alloc(10, 32));
+      await wait(20);
+    }
+    expect(slow.hub.counts().desks).toBe(1);
+    await wait(200); // nothing more comes
+    expect(slow.hub.counts().desks).toBe(0);
+  });
+
+  it('gives a browser the time a large answer takes to arrive', async () => {
+    const pc = await desk();
+    const b = await web();
+    deaf(b.ws);
+    say(b.ws, { t: 'open', device: 'pc-000000001' });
+    const { link } = await b.next('opened');
+    say(pc.ws, { t: 'to', link, data: 'x'.repeat(200_000) }); // two seconds on a slow line
+    await b.next('from');
+    await wait(300);
+    expect(slow.hub.counts().webs).toBe(1);
   });
 });

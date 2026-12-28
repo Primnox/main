@@ -31,7 +31,9 @@ export function RemoteBar() {
 
   const st = backend?.status;
   const name = st?.name || 'your PC';
-  const text = !st || st.state === 'connecting'
+  // While it tries again the reason stays: "Connecting…" took its place at every try, and for good when the
+  // relay turned the tab away.
+  const text = !st || (st.state === 'connecting' && !st.message)
     ? `Connecting to ${name}…`
     : st.state === 'online'
       ? `You’re using ${name}. Everything here runs on it.`

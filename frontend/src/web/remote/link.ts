@@ -15,7 +15,26 @@ import { Session, SealError, b64, hello, newKey, readHello, shared, unb64 } from
 
 export type DeskInfo = { device: string; name: string; since: number };
 
-type LinkEnd = { frame: (data: string) => void; closed: (why: string) => void };
+type LinkEnd = {
+  frame: (data: string) => void;
+  closed: (why: string) => void;
+  /** Whether it is waiting for an answer, which may be a large one on a slow line. */
+  busy?: () => boolean;
+};
+
+const PING_MS = 20_000;
+/* A connection that died without a word (a laptop that slept, Wi-Fi to mobile) still looks open to the page,
+ * and everything asked of it waits for good. So it is asked, and one that says nothing back is given up.
+ * A large answer on its way holds the pong up behind it, so somebody waiting for one gets longer. */
+const SILENT_MS = 10_000;
+const SILENT_BUSY_MS = 120_000;
+/** Heard from this recently, it is there. */
+const FRESH_MS = 5_000;
+/** How long opening a link waits for the relay itself, which is away for some seconds at each release. */
+const RELAY_WAIT_MS = 15_000;
+/** How long the relay may take to let this tab in. */
+const SIGN_IN_MS = 20_000;
+const UNREACHABLE = 'Primnox Web can’t reach its server right now. Check your connection; this page keeps trying.';
 
 export function relayUrl(base: string): string {
   const b = base.replace(/\/+$/, '');
@@ -33,8 +52,12 @@ export class RelayClient {
   private listeners = new Set<() => void>();
   private ends = new Map<string, LinkEnd>();
   private opening = new Map<string, { resolve: (link: string) => void; reject: (e: Error) => void }>();
-  private ready: Promise<void> | null = null;
-  private readyResolve: (() => void) | null = null;
+  private started: Promise<void> | null = null;
+  private waiting = new Set<{ resolve: () => void; reject: (e: Error) => void }>();
+  private heard = 0;
+  private pinger: ReturnType<typeof setInterval> | null = null;
+  private judge: ReturnType<typeof setTimeout> | null = null;
+  private hiddenAt = 0;
 
   constructor(
     private url: string,
@@ -51,14 +74,52 @@ export class RelayClient {
     for (const fn of this.listeners) fn();
   }
 
-  /** Resolves once signed in to the relay (or straight away when it already is). */
+  /** Resolves once signed in to the relay (or straight away when it already is). Goes on trying until then. */
   start(): Promise<void> {
     this.closed = false;
-    if (!this.ready) {
-      this.ready = new Promise((r) => (this.readyResolve = r));
+    if (!this.started) {
+      this.started = new Promise((resolve) => this.waiting.add({ resolve, reject: () => undefined }));
+      if (typeof window !== 'undefined') {
+        window.addEventListener('online', this.woke);
+        document.addEventListener('visibilitychange', this.seen);
+      }
       void this.connect();
     }
-    return this.ready;
+    return this.started;
+  }
+
+  /** Signed in to the relay now, or why not: its own words when it refused, or that it can't be reached. */
+  private whenReady(): Promise<void> {
+    void this.start();
+    if (this.connected) return Promise.resolve();
+    // Somebody is waiting: now, not when the back-off gets round to it, unless it has failed for a while.
+    if (this.timer && this.retry <= 4) this.again(0);
+    return new Promise((resolve, reject) => {
+      const end = () => {
+        clearTimeout(limit);
+        this.waiting.delete(waiter);
+      };
+      const waiter = { resolve: () => (end(), resolve()), reject: (e: Error) => (end(), reject(e)) };
+      const limit = setTimeout(
+        () => waiter.reject(new Error(this.error ?? UNREACHABLE)),
+        RELAY_WAIT_MS,
+      );
+      this.waiting.add(waiter);
+    });
+  }
+
+  private refused(message: string): void {
+    this.error = message;
+    for (const w of [...this.waiting]) w.reject(new Error(message));
+    this.changed();
+  }
+
+  private again(delay = Math.min(1000 * 2 ** this.retry++, 15_000)): void {
+    if (this.timer) clearTimeout(this.timer);
+    this.timer = setTimeout(() => {
+      this.timer = null;
+      void this.connect();
+    }, delay);
   }
 
   private async connect(): Promise<void> {
@@ -66,18 +127,22 @@ export class RelayClient {
     try {
       token = await this.token();
     } catch {
-      /* treated as signed out below */
+      /* none right now: tried again below */
     }
     if (this.closed) return;
     if (!token) {
-      this.error = 'Sign in to Primnox to reach your PC.';
-      this.changed();
+      // Not the end: a token is also missing while it is being renewed or the connection is down, and a tab
+      // that gave up here never listed a PC again until it was reloaded.
+      this.refused('Sign in to Primnox to reach your PC.');
+      this.again();
       return;
     }
     const ws = new this.Socket(this.url);
     this.ws = ws;
     ws.onopen = () => ws.send(JSON.stringify({ t: 'auth', role: 'web', token }));
     ws.onmessage = (ev) => {
+      if (this.ws !== ws) return;
+      this.heard = Date.now();
       let m: Record<string, unknown>;
       try {
         m = JSON.parse(String(ev.data));
@@ -86,23 +151,84 @@ export class RelayClient {
       }
       this.on(m);
     };
-    ws.onclose = () => {
-      if (this.ws !== ws) return;
-      this.ws = null;
-      this.connected = false;
-      for (const [id, end] of this.ends) {
-        this.ends.delete(id);
-        end.closed('relay');
-      }
-      for (const [, o] of this.opening) o.reject(new Error('Primnox Web lost its connection. Trying again…'));
-      this.opening.clear();
-      this.changed();
-      if (this.closed) return;
-      const delay = Math.min(1000 * 2 ** this.retry++, 15_000);
-      this.timer = setTimeout(() => void this.connect(), delay);
-    };
+    ws.onclose = () => this.lost(ws);
     ws.onerror = () => ws.close();
+    // On a dead line a browser goes on opening a socket for minutes, and nothing else is tried meanwhile.
+    this.quiet();
+    this.judge = setTimeout(() => {
+      this.lost(ws);
+      ws.close();
+    }, SIGN_IN_MS);
   }
+
+  /** The connection is gone, closed or given up on. */
+  private lost(ws: WebSocket): void {
+    if (this.ws !== ws) return;
+    this.ws = null;
+    this.connected = false;
+    this.desks = [];
+    this.quiet();
+    for (const [id, end] of [...this.ends]) {
+      this.ends.delete(id);
+      end.closed('relay');
+    }
+    for (const [, o] of this.opening) o.reject(new Error('Primnox Web lost its connection. Trying again…'));
+    this.opening.clear();
+    if (!this.closed) this.again();
+    // Once is a blink. After that the list of PCs says so, where it went on "looking" for good.
+    if (this.retry > 2) this.error ??= UNREACHABLE;
+    this.changed();
+  }
+
+  private quiet(): void {
+    if (this.pinger) clearInterval(this.pinger);
+    if (this.judge) clearTimeout(this.judge);
+    this.pinger = this.judge = null;
+  }
+
+  private busy(): boolean {
+    return [...this.ends.values()].some((e) => e.busy?.());
+  }
+
+  /** Before something is asked on a line that has been quiet: the relay answers this at once, ahead of the
+   *  PC's answer, so a dead line shows in seconds and not after the time a large answer may take. */
+  stillThere(): void {
+    if (!this.judge && !this.busy() && Date.now() - this.heard > FRESH_MS) this.check(SILENT_MS);
+  }
+
+  /** Ask whether anybody is there, and give the connection up when nothing at all comes back in time. */
+  private check(limit: number): void {
+    const ws = this.ws;
+    if (!ws || !this.connected) return;
+    const asked = Date.now();
+    ws.send(JSON.stringify({ t: 'ping' }));
+    if (this.judge) clearTimeout(this.judge);
+    let left = ws.bufferedAmount;
+    const look = () => {
+      this.judge = null;
+      if (this.ws !== ws || this.heard >= asked) return;
+      // Still sending a large file: the question itself hasn't left yet.
+      if (left > 64 * 1024 && ws.bufferedAmount < left) {
+        left = ws.bufferedAmount;
+        this.judge = setTimeout(look, limit);
+        return;
+      }
+      this.lost(ws);
+      ws.close();
+    };
+    this.judge = setTimeout(look, limit);
+  }
+
+  private woke = (): void => {
+    if (this.connected) this.check(SILENT_MS);
+    else if (this.timer) this.again(0);
+  };
+
+  private seen = (): void => {
+    if (document.visibilityState === 'hidden') this.hiddenAt = Date.now();
+    // A phone or laptop stops a page's connections some time after it is put away.
+    else if (Date.now() - this.hiddenAt > 30_000) this.woke();
+  };
 
   private on(m: Record<string, unknown>): void {
     switch (m.t) {
@@ -110,7 +236,12 @@ export class RelayClient {
         this.connected = true;
         this.error = null;
         this.retry = 0;
-        this.readyResolve?.();
+        this.quiet();
+        this.pinger = setInterval(() => {
+          if (!this.judge) this.check(this.busy() ? SILENT_BUSY_MS : SILENT_MS);
+        }, PING_MS);
+        for (const w of [...this.waiting]) w.resolve();
+        this.waiting.clear();
         this.changed();
         break;
       case 'desks':
@@ -122,6 +253,9 @@ export class RelayClient {
         if (o) {
           this.opening.delete(String(m.device));
           o.resolve(String(m.link));
+        } else {
+          // Nobody waits for it any more: left open, eight of these use up what a tab may have.
+          this.closeLink(String(m.link));
         }
         break;
       }
@@ -132,8 +266,7 @@ export class RelayClient {
           this.opening.delete(m.device);
           o.reject(new Error(msg));
         } else {
-          this.error = msg;
-          this.changed();
+          this.refused(msg);
         }
         break;
       }
@@ -151,8 +284,7 @@ export class RelayClient {
   }
 
   async open(device: string, end: LinkEnd): Promise<string> {
-    await this.start();
-    if (!this.ws || this.ws.readyState !== 1) throw new Error('Primnox Web isn’t connected yet. Try again in a moment.');
+    await this.whenReady();
     const link = await new Promise<string>((resolve, reject) => {
       this.opening.set(device, { resolve, reject });
       this.ws!.send(JSON.stringify({ t: 'open', device }));
@@ -179,8 +311,17 @@ export class RelayClient {
   close(): void {
     this.closed = true;
     if (this.timer) clearTimeout(this.timer);
-    this.ws?.close();
+    this.timer = null;
+    this.quiet();
+    if (typeof window !== 'undefined') {
+      window.removeEventListener('online', this.woke);
+      document.removeEventListener('visibilitychange', this.seen);
+    }
+    const ws = this.ws;
     this.ws = null;
+    this.connected = false;
+    this.started = null;
+    ws?.close();
   }
 }
 
@@ -205,27 +346,40 @@ export class PcLink {
   /** A sealed link to `device`, one of this account's PCs. */
   static async connect(relay: RelayClient, device: string, browser: string): Promise<PcLink> {
     const pc = new PcLink(relay, device);
+    try {
+      await pc.greet(browser);
+      return pc;
+    } catch (e) {
+      // A link that didn't come to anything is closed. A PC that was slow to answer kept each try's, and the
+      // ninth was refused until the page was reloaded.
+      pc.fail(e instanceof Error ? e.message : 'The link to your PC closed.');
+      throw e;
+    }
+  }
+
+  private async greet(browser: string): Promise<void> {
     const nonce = crypto.getRandomValues(new Uint8Array(16));
     const mine = await newKey();
     const first = new Promise<string>((resolve, reject) => {
-      pc.firstFrame = { resolve, reject };
+      this.firstFrame = { resolve, reject };
     });
-    pc.link = await relay.open(device, {
-      frame: (data) => pc.onFrame(data),
-      closed: (why) => pc.closed(why),
+    first.catch(() => undefined); // failing before anybody waits for it is no error of its own
+    this.link = await this.relay.open(this.device, {
+      frame: (data) => this.onFrame(data),
+      closed: (why) => this.closed(why),
+      busy: () => this.pending.size > 0,
     });
-    relay.send(pc.link, hello({ pub: b64(mine.publicRaw), nonce: b64(nonce) }));
+    this.relay.send(this.link, hello({ pub: b64(mine.publicRaw), nonce: b64(nonce) }));
     const reply = readHello(await withTimeout(first, 15_000, 'Your PC didn’t answer. Check Primnox is open on it.'));
     if (!reply || typeof reply.pub !== 'string' || typeof reply.nonce !== 'string') {
-      pc.fail('Your PC answered with something Primnox didn’t understand. Update Primnox on it and try again.');
       throw new Error('Your PC answered with something Primnox didn’t understand. Update Primnox on it and try again.');
     }
-    pc.session = await Session.make(await shared(mine.privateKey, unb64(reply.pub)), nonce, unb64(reply.nonce));
-    const greeted = new Promise<Record<string, unknown>>((resolve, reject) => (pc.greeting = { resolve, reject }));
-    await pc.sealAndSend({ t: 'hi', browser });
+    this.session = await Session.make(await shared(mine.privateKey, unb64(reply.pub)), nonce, unb64(reply.nonce));
+    const greeted = new Promise<Record<string, unknown>>((resolve, reject) => (this.greeting = { resolve, reject }));
+    greeted.catch(() => undefined);
+    await this.sealAndSend({ t: 'hi', browser });
     const ready = await withTimeout(greeted, 15_000, 'Your PC didn’t finish connecting. Try again.');
-    pc.name = typeof ready.name === 'string' ? ready.name : 'Your PC';
-    return pc;
+    this.name = typeof ready.name === 'string' ? ready.name : 'Your PC';
   }
 
   private firstFrame: { resolve: (d: string) => void; reject: (e: Error) => void } | null = null;
@@ -307,6 +461,7 @@ export class PcLink {
 
   request(method: string, path: string, ctype: string | null, body: Uint8Array | null): Promise<Reply> {
     if (this.down) return Promise.reject(new Error('down'));
+    this.relay.stillThere();
     const id = this.nextId++;
     return new Promise<Reply>((resolve, reject) => {
       this.pending.set(id, { resolve, reject });
@@ -348,7 +503,7 @@ export class PcLink {
     this.pending.clear();
     for (const [, t] of this.tunnels) t.ended(1006);
     this.tunnels.clear();
-    this.relay.closeLink(this.link);
+    if (this.link) this.relay.closeLink(this.link);
     this.onDown?.(message);
   }
 

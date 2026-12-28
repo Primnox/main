@@ -17,6 +17,8 @@ A bar across the top says which PC you are using, and whether it can be reached.
 
 The PC has to be on, with Primnox open and signed in. Close it, or turn the switch off, and the bar says it isn't online; it picks up again by itself when the PC is back.
 
+A connection that drops comes back by itself too, after the PC sleeps, the Wi-Fi changes or Primnox's server is updated. What you do in the browser meanwhile waits up to 20 seconds for it.
+
 ## Who can use it
 
 Only you. A browser is linked only to a PC signed in to **the same Primnox account**, so there are no codes to pair. The flip side: anyone who can sign in to your account can use a PC that has remote control on. Keep your password to yourself, and turn the switch off on a PC you don't want reached.
@@ -45,3 +47,17 @@ Anything that asks before it acts, such as running a command in a Code session, 
 ## The terminal
 
 A Code session's terminal works from the browser. If the connection drops, it says **Disconnected. Reconnecting…** and comes back by itself, with what it printed meanwhile.
+
+## If it won't connect
+
+Look at **Settings › Account › Remote control** on the PC first. The line under the switch says what is wrong:
+
+| It says | What to do |
+|---|---|
+| **On. Open Primnox Web, signed in to this account, to use this PC.** | The PC is ready. In the browser, check that you are signed in to the same account. |
+| **Sign in to your Primnox account on this PC to use it from Primnox Web.** | Sign in on the PC. It connects within a few seconds. |
+| **This PC's sign-in has ended.** | Sign out in **Settings › Account**, then sign in again. |
+| **Primnox's sign-in service can't be reached.** or **Primnox Web's server can't be reached.** | Check the PC's internet connection. It keeps trying, so there is nothing to press. |
+| **Another copy of Primnox on this PC is using remote control.** | Close one of the two. The other takes over in about a minute. |
+
+If the browser can't reach Primnox's server, or the server turned it away, **Your PCs** and the bar at the top say so.

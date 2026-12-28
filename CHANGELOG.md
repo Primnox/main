@@ -328,6 +328,13 @@
 - **Typing stays quick in a very long text.** With 900,000 characters in the message box each key took over two seconds.
 - **Web answers come back sooner.** When a reply asks for several pages or searches at once they are now read at the same
   time, up to five together, where each used to wait for the one before.
+- **Remote control stays connected, and comes back when it doesn't.** On the PC, one failed read of the saved sign-in ended it
+  until Primnox was started again, with the switch still on. A PC that started before its Wi-Fi was told to sign in, and
+  two copies of Primnox on one PC threw each other off every second. With a proxy set on the PC it showed as online and answered
+  nothing. A large file on a slow line cut the PC off halfway. In the browser, a page that had no sign-in for a moment never
+  listed a PC again, one whose connection died without a word waited for good, and one the server turned away said
+  "Connecting…" and not why. A PC that comes back is now used within a second or two, and what you do while the server
+  restarts waits for it instead of failing.
 - **Remote control says when a PC has too many browsers open on it.** The one too many got no answer and waited out its
   time limit.
 - **One bad thing no longer blanks the whole app.** Anything that couldn't be drawn took the window with it, and a chat
