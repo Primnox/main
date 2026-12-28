@@ -4,7 +4,7 @@ lead: Everything the model can ask Primnox to do, and which of it asks you first
 ---
 <!-- Written by documentation/reference.py from the code. Change the code, not this page. -->
 
-Primnox has 92 tools on Windows. The model asks for one, the app checks the request, asks you if it has to, runs it and hands back the result.
+Primnox has 94 tools on Windows. The model asks for one, the app checks the request, asks you if it has to, runs it and hands back the result.
 
 Under **Takes**, a `?` marks what can be left out. Under **Asks**: *every time* can't be switched off in Settings; *when set to* follows **Settings › Advanced › Permissions**; *no* only reads, or changes something inside Primnox that you can undo.
 
@@ -119,10 +119,10 @@ In a [Code session](code-permissions.html) the session's mode and the project's 
 
 | Tool | What it does | Takes | Asks |
 |---|---|---|---|
-| `todo` | Puts things on your to-do list, and takes off what is done or not needed | `add`?, `done`?, `drop`? | no |
+| `todo` | Puts things on your to-do list, and takes off what is done or not needed | `add`?, `done`?, `due`?, `drop`? | no |
 | `calendar_events` | Lists events, those of your other calendars too | `from`?, `to`?, `query`? | no |
 | `calendar_add` | Adds an event or a reminder, once or repeating | `title`, `start`, `end`?, `all_day`?, `location`?, `notes`?, `remind_minutes`?, `repeat`?, `repeat_until`? | no |
-| `schedule_task` | Does something by itself later, once or every day | `prompt`, `start`, `title`?, `repeat`?, `repeat_until`? | always |
+| `schedule_task` | Does something by itself later, once or every day | `prompt`, `start`, `title`?, `repeat`?, `repeat_until`? | every time |
 | `calendar_update` | Changes one, or every one of an event that repeats | `event_id`, `all`?, `title`?, `start`?, `end`?, `all_day`?, `location`?, `notes`?, `remind_minutes`?, `repeat`?, `repeat_until`? | no |
 | `calendar_delete` | Deletes one, or every one of an event that repeats | `event_id`, `all`? | when set to |
 

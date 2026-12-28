@@ -13,7 +13,7 @@ lead: Get the app, sign in once, and keep it up to date.
 ## Install the app
 
 :::steps
-1. Download the installer from [the releases page](https://github.com/Primnox/public/releases).
+1. Download the installer: [Primnox 2.0.0-alpha.5](https://downloads.primnox.workers.dev/releases/v2.0.0-alpha.5/Primnox_2.0.0-alpha.5_x64-setup.exe). Older ones are on [the releases page](https://github.com/Primnox/public/releases).
 2. Run it and open Primnox.
 3. Sign in with your email address or with GitHub. You do this once.
 4. Choose a model in **Settings › Models**.

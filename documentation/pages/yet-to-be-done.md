@@ -6,8 +6,7 @@ lead: What's being built next, in order. None of it is in a download yet.
 
 - **A real-model test set.** The checks run against DeepSeek, Claude, GPT and Gemini before 2.0.0-alpha.4 (a deck, a CSV, an 84-slide deck, a picture, a PDF, data, an app, memory, the web, a Code fix, a `!` command), made into one script that can be run again before every release.
 
-- **The next release.** What has been built since 2.0.0-alpha.4 isn't in a download yet: to-dos, reminders, calendars by link, new cards, three styles, the new memory, and a third of the memory use. [Calendar and notes](notes-and-calendar.html) and [Memory](memory.html) describe them as they will be.
-- **Downloads from two places.** Updates come from GitHub alone. They will come from Cloudflare first, and from GitHub when that can't be reached.
+- **Downloads from two places.** The installer can be downloaded from Cloudflare, but updates still come from GitHub alone. They will come from Cloudflare first, and from GitHub when that can't be reached.
 
 ## Then
 
