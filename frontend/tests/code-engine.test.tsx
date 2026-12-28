@@ -39,13 +39,35 @@ describe('who works in a Code session', () => {
     expect(screen.getByRole('menuitem', { name: /Set it up in Settings/ })).toBeTruthy();
   });
 
+  it('offers Claude Code on an API key, and says what it needs without one', async () => {
+    const claude = (state: CodeEngine['state']): CodeEngine => ({ ...engine(state), id: 'claude', name: 'Claude Code', vendor: 'Anthropic' });
+    const chose = vi.fn();
+    vi.spyOn(api, 'codeEngines').mockResolvedValue({ engines: [claude('ready')] });
+    inApp(<WhoWorks value="primnox" onChange={chose} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Who works: Primnox' }));
+    fireEvent.click(await screen.findByRole('menuitemradio', { name: /Claude Code.*your own Claude API key/ }));
+    expect(chose).toHaveBeenCalledWith('claude');
+    cleanup();
+    vi.spyOn(api, 'codeEngines').mockResolvedValue({ engines: [claude('needs_key')] });
+    inApp(<WhoWorks value="primnox" onChange={chose} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Who works: Primnox' }));
+    expect((await screen.findByRole('menuitemradio', { name: /Needs your Claude API key/ })).getAttribute('aria-disabled')).toBe('true');
+  });
+
+  it('names the agent in its own menus', async () => {
+    vi.spyOn(api, 'codeSessionEngine').mockResolvedValue({ engine: 'claude', options: [
+      { id: 'model', name: 'Model', value: 'default', choices: [{ value: 'default', name: 'Its own choice' }, { value: 'opus', name: 'Opus' }] }] });
+    inApp(<EngineOptions sessionId="c1" engine="claude" settled={0} onError={() => undefined} />);
+    expect((await screen.findByRole('button', { name: 'Model: Its own choice' })).textContent).toContain('Claude Code');
+  });
+
   it("asks it for its models when the menu opens, and keeps the person's choice", async () => {
     const choices = [{ value: 'a', name: 'Gemini A' }, { value: 'b', name: 'Gemini B' }];
     const ask = vi.spyOn(api, 'codeSessionEngine').mockImplementation(async (_id, asked) => ({
       engine: 'antigravity', options: asked ? [{ id: 'model', name: 'Model', value: 'a', choices }] : [],
     }));
     const set = vi.spyOn(api, 'setCodeSessionEngine').mockResolvedValue({ engine: 'antigravity', options: [{ id: 'model', name: 'Model', value: 'b', choices }] });
-    inApp(<EngineOptions sessionId="c1" settled={0} onError={() => undefined} />);
+    inApp(<EngineOptions sessionId="c1" engine="antigravity" settled={0} onError={() => undefined} />);
     fireEvent.click(screen.getByRole('button', { name: /^Model: / }));
     fireEvent.click(await screen.findByRole('menuitemradio', { name: 'Gemini B' }));
     await waitFor(() => expect(screen.getByRole('button', { name: 'Model: Gemini B' })).toBeTruthy());

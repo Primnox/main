@@ -743,13 +743,13 @@ export type CodeSessionRow = {
   activity?: 'working' | 'waiting' | 'failed' | null;
 };
 
-export type CodeEngineId = 'primnox' | 'antigravity';
-/** An agent that can work in a Code session as itself, and whether it is there (coding/antigravity.py `state`). */
+export type CodeEngineId = 'primnox' | 'antigravity' | 'claude';
+/** An agent that can work in a Code session as itself, and whether it is there (coding/engines.py `choices`). */
 export type CodeEngine = {
   id: Exclude<CodeEngineId, 'primnox'>;
   name: string;
   vendor: string;
-  state: 'not_installed' | 'needs_sign_in' | 'ready' | 'problem';
+  state: 'not_installed' | 'needs_sign_in' | 'needs_key' | 'ready' | 'problem';
   version: string | null;
   install_command: string;
   problem: string | null;

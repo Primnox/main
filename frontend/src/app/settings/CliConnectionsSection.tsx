@@ -76,9 +76,16 @@ function CopyCommand({ command }: { command: string }) {
   );
 }
 
-const ENGINE_TONE: Record<CodeEngine['state'], Tone> = { not_installed: 'idle', needs_sign_in: 'warn', ready: 'ok', problem: 'bad' };
+const ENGINE_TONE: Record<CodeEngine['state'], Tone> = { not_installed: 'idle', needs_sign_in: 'warn', needs_key: 'warn', ready: 'ok', problem: 'bad' };
+/* Anthropic lets another app run Claude Code on an API key, and on a Claude plan only once it has approved that
+   (backend coding/claude_code.py). */
+const ON_WHAT: Record<CodeEngine['id'], string> = {
+  antigravity: 'Works with its own tools on your own Google plan, and asks you in Primnox before it changes anything. Its limits apply.',
+  claude:
+    'Works with its own tools on your own Claude API key, and asks you in Primnox before it changes anything. Anthropic charges you for what it uses. To use a Claude plan, press Open Claude Code in the … menu of a Code session.',
+};
 
-/** An agent that works in Code sessions as itself (backend coding/antigravity.py). Nothing here makes it a chat model. */
+/** An agent that works in Code sessions as itself (backend coding/engines.py). Nothing here makes it a chat model. */
 function EngineCard({ engine: e, onChanged }: { engine: CodeEngine; onChanged: () => void }) {
   const s = useStyles();
   const [busy, setBusy] = useState(false);
@@ -107,7 +114,8 @@ function EngineCard({ engine: e, onChanged }: { engine: CodeEngine; onChanged: (
   const line = {
     not_installed: 'Not installed on this computer.',
     needs_sign_in: `Installed, but not signed in to ${e.vendor}.`,
-    ready: 'Signed in. Choose it when you start a Code session.',
+    needs_key: `Installed. Add ${e.vendor} with your API key below, and it can work in Code sessions.`,
+    ready: `${e.id === 'claude' ? 'Ready' : 'Signed in'}. Choose it when you start a Code session.`,
     problem: e.problem ?? 'Something went wrong.',
   }[e.state];
   return (
@@ -136,7 +144,7 @@ function EngineCard({ engine: e, onChanged }: { engine: CodeEngine; onChanged: (
           <MessageBarBody>{failure}</MessageBarBody>
         </MessageBar>
       )}
-      <Caption1>{`Works with its own tools on your own ${e.vendor} plan, and asks you in Primnox before it changes anything. Its limits apply.`}</Caption1>
+      <Caption1>{ON_WHAT[e.id]}</Caption1>
     </Card>
   );
 }
@@ -228,7 +236,7 @@ export function CliConnectionsSection({ refreshKey }: { refreshKey: number }) {
   return (
     <Section
       title="Your AI subscriptions"
-      lead="Use a subscription you already pay for. Codex answers in chats and in Code. Antigravity works in Code sessions, as itself. Primnox asks each one whether you are signed in, and never sees or keeps your login. Anthropic doesn't let other apps use a Claude plan: add Claude below, with an API key."
+      lead="Use a subscription you already pay for. Codex answers in chats and in Code. Antigravity and Claude Code work in Code sessions, as themselves. Primnox asks each one whether you are signed in, and never sees or keeps your login. Anthropic doesn't let other apps use a Claude plan: add Claude below, with an API key."
       actions={
         <Button
           appearance="subtle"

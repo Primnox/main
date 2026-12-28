@@ -20,7 +20,7 @@ import { api, type CodeEngine, type CodeEngineId, type EngineOption } from '../.
 import { codeError } from './errors';
 
 /* Who does the work in a Code session (backend coding/engines.py): Primnox with whatever model it is set to, or
-   Antigravity as itself, with its own models and the person's own Google plan. */
+   another maker's agent as itself: Antigravity on the person's own Google plan, Claude Code on their own API key. */
 
 const useStyles = makeStyles({
   chip: { minWidth: 0 },
@@ -29,20 +29,24 @@ const useStyles = makeStyles({
   list: { maxHeight: 'min(420px, 60vh)', overflowY: 'auto' },
 });
 
-/** Primnox's own commands that are about its own model and prompt. In an Antigravity session the word goes to
- *  Antigravity, which has a /goal and a /compact of its own. */
+/** Primnox's own commands that are about its own model and prompt. In another agent's session the word goes to that
+ *  agent: Antigravity has a /goal and a /compact of its own. */
 export const NOT_FOR_ENGINES: ReadonlySet<string> = new Set(['agents', 'btw', 'check', 'compact', 'context', 'goal', 'mcp', 'output-style', 'recap']);
 
-export const ENGINE_NAMES: Record<CodeEngineId, string> = { primnox: 'Primnox', antigravity: 'Antigravity' };
+export const ENGINE_NAMES: Record<CodeEngineId, string> = { primnox: 'Primnox', antigravity: 'Antigravity', claude: 'Claude Code' };
 
-const STATE_HINT: Record<CodeEngine['state'], string> = {
-  ready: 'As itself, on your own Google plan',
+const READY_HINT: Record<CodeEngine['id'], string> = {
+  antigravity: 'As itself, on your own Google plan',
+  claude: 'As itself, on your own Claude API key',
+};
+const STATE_HINT: Record<Exclude<CodeEngine['state'], 'ready'>, string> = {
   needs_sign_in: 'Not signed in',
+  needs_key: 'Needs your Claude API key',
   not_installed: 'Not installed',
   problem: 'Something is wrong with it',
 };
 
-/** The start screen's choice. Not there for somebody without Antigravity: Settings › Models has it. */
+/** The start screen's choice. Not there for somebody with neither agent: Settings › Models has them. */
 export function WhoWorks({ value, onChange, onManage, disabled }: { value: CodeEngineId; onChange: (v: CodeEngineId) => void; onManage?: () => void; disabled?: boolean }) {
   const s = useStyles();
   const [engines, setEngines] = useState<CodeEngine[]>([]);
@@ -75,7 +79,7 @@ export function WhoWorks({ value, onChange, onManage, disabled }: { value: CodeE
             {there.map((e) => (
               <MenuItemRadio key={e.id} name="engine" value={e.id} disabled={e.state !== 'ready'}>
                 {e.name}
-                <Caption1 className={s.hint}>{STATE_HINT[e.state]}</Caption1>
+                <Caption1 className={s.hint}>{e.state === 'ready' ? READY_HINT[e.id] : STATE_HINT[e.state]}</Caption1>
               </MenuItemRadio>
             ))}
           </MenuGroup>
@@ -94,8 +98,9 @@ export function WhoWorks({ value, onChange, onManage, disabled }: { value: CodeE
 }
 
 /** In a session: the engine's own models and thinking levels, as it lists them. */
-export function EngineOptions({ sessionId, settled, onError }: { sessionId: string; settled: number; onError: (message: string) => void }) {
+export function EngineOptions({ sessionId, engine, settled, onError }: { sessionId: string; engine: CodeEngine['id']; settled: number; onError: (message: string) => void }) {
   const s = useStyles();
+  const name = ENGINE_NAMES[engine];
   const [options, setOptions] = useState<EngineOption[]>([]);
   const load = useCallback(
     (ask: boolean) =>
@@ -132,9 +137,9 @@ export function EngineOptions({ sessionId, settled, onError }: { sessionId: stri
       onCheckedValueChange={(_, d) => d.checkedItems[0] && d.checkedItems[0] !== o.value && void choose(o.id, d.checkedItems[0])}
     >
       <MenuTrigger disableButtonEnhancement>
-        <Tooltip content={o.id === 'model' ? 'The model Antigravity uses' : 'How hard Antigravity thinks'} relationship="description">
+        <Tooltip content={o.id === 'model' ? `The model ${name} uses` : `How hard ${name} thinks`} relationship="description">
           <Button appearance="subtle" size="small" className={s.chip} icon={icon} aria-label={`${label}: ${nameOf(o)}`}>
-            <span className={s.text}>{o.id === 'model' && !o.value ? 'Antigravity' : nameOf(o)}</span>
+            <span className={s.text}>{o.id === 'model' && (!o.value || o.value === 'default') ? name : o.value === 'default' ? 'Thinking' : nameOf(o)}</span>
             <PnxChevronDown12 />
           </Button>
         </Tooltip>
@@ -148,7 +153,7 @@ export function EngineOptions({ sessionId, settled, onError }: { sessionId: stri
               </MenuItemRadio>
             ))
           ) : (
-            <MenuItem disabled>Asking Antigravity…</MenuItem>
+            <MenuItem disabled>Asking {name}…</MenuItem>
           )}
         </MenuList>
       </MenuPopover>

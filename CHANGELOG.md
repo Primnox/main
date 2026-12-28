@@ -10,6 +10,15 @@
   of Primnox's. Left alone, Antigravity 1.6.4 changes files without asking even in the mode its own pages say asks, so Primnox
   starts it with rules that make it ask, and stops it if it ever doesn't. A downloaded project can carry hooks and servers that it
   would run by itself the moment it starts: Primnox shows you those first. Sign in under Settings › Models.
+- **A calmer list of Code sessions.** One line a session, as in Chat's list, its words under the project's name and the time at the
+  end. A second line only for one that works, needs you or stopped with an error. The number of sessions shows when a project is folded.
+- **One Search.** Code had a second box under it. Search finds Code sessions now, by title, folder and what was said in them, and
+  asked from Code it shows them first.
+- **Claude Code can do the work in a Code session, on your own Claude API key.** Chosen where Antigravity is, with its steps on
+  Primnox's cards and every edit and command asked about, as the session's mode says. The commands it runs can't see the key,
+  what it costs counts towards the daily limit, and a downloaded project's hooks and servers don't run. It doesn't use a
+  Claude plan: Anthropic allows that in another app only with its approval.
+- **Primnox closes in seconds with a question still open.** It waited for the answer.
 - **Claude Code opens in a Code session's terminal.** Under **…**, on a PC that has it, with your own Claude sign-in. It is the
   program as Anthropic publishes it, in a tab of its own.
 - **Primnox no longer sends messages through a Claude plan or Antigravity.** It ran Claude Code and Antigravity with their own

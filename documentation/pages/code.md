@@ -63,13 +63,25 @@ A dev server or a watcher runs in the background, up to four at once. Each one s
 
 It asks before it edits and before it runs a command, until you say otherwise. <kbd>Shift</kbd> <kbd>Tab</kbd> changes how much it asks. [Modes and permissions](code-permissions.html) has all of it.
 
-## Use Claude Code with your own Claude plan
+## Use Claude Code with your Claude plan
 
 With **Claude Code** installed on the same PC, open the **…** menu at the top of a session and press **Open Claude Code**. The real program opens in a tab of the terminal, in the session's folder. The first time, it asks you to sign in on Anthropic's own page.
 
 It runs there as itself: with its own questions, settings and limits. Primnox doesn't read what you write in it, doesn't lend it your memory, and doesn't show its steps as cards. Its changes to your files do appear under **Changes and Git**.
 
 Not in the menu? Install it from [claude.com/claude-code](https://claude.com/claude-code), then open the menu again. It needs the real terminal, which Primnox has on Windows.
+
+## Let Claude Code do the work, with an API key
+
+With a **Claude API key**, Claude Code can work in a session in Primnox's place, on Primnox's own screens: you see its steps, approve its edits and commands, and undo them as ever.
+
+1. Install Claude Code, in **Settings › Models** if you like, and add **Claude** there with your API key.
+2. On Code's start screen, press **Primnox** under the box and choose **Claude Code**.
+
+- **It doesn't use a Claude plan.** Anthropic lets another app do that only with its approval, which Primnox doesn't have. With a plan, use the terminal, as above.
+- **Anthropic charges you for what it uses.** It counts towards Primnox's daily limit, and stops when that is reached.
+- **The commands it runs can't see your key.** A project's own hooks, servers and settings for Claude Code aren't run or used.
+- **Say no and it goes on**, and asks what you would like instead. It reads, edits and runs commands; its web search and helpers aren't there.
 
 ## Let Antigravity do the work
 

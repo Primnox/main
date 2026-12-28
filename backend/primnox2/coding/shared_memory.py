@@ -5,16 +5,23 @@ model wrote, and with that key any of them could read the recovery words or swit
 So each session gets a key of its own. It opens this one address, for this one session, while the agent runs, and is held
 nowhere but in the two processes.
 
+Claude Code (coding/claude_code.py) also asks here before it changes a file or runs a command: its maker's way of putting
+such a question to another program is a tool like this one (`--permission-prompt-tool`). The turn that runs answers it.
+
 The memory itself is under the same rules as in any Code session: nothing with memory off, nothing to a guest, nothing the
 person asked never to be mentioned. It only answers. What the agent does is never written to memory from here.
 """
 from __future__ import annotations
 
+import asyncio
 import hmac
 import json
 import os
 import secrets
 import threading
+
+from concurrent.futures import Future
+from typing import Callable
 
 from fastapi import APIRouter, Request
 from fastapi.concurrency import run_in_threadpool
@@ -24,10 +31,12 @@ router = APIRouter()
 PATH = "/code/shared-memory"
 SERVER = "primnox-memory"
 TOOL = "recall_memory"
+ASK = "ask_person"
 PROTOCOL_VERSION = "2025-06-18"
 
 _keys: dict[str, str] = {}              # key -> conversation
 _turns: dict[str, str] = {}             # conversation -> the turn that is running
+_askers: "dict[str, Callable[[dict], Future]]" = {}      # conversation -> who puts a question to the person
 _lock = threading.Lock()
 
 _DESCRIPTION = ("What Primnox remembers about the person you work for: how they like things done, their setup, their projects, the "
@@ -49,6 +58,13 @@ def take_back(conversation_id: str) -> None:
         for key in [k for k, c in _keys.items() if c == conversation_id]:
             del _keys[key]
         _turns.pop(conversation_id, None)
+        _askers.pop(conversation_id, None)
+
+
+def answers(conversation_id: str, asker: "Callable[[dict], Future]") -> None:
+    """While this session's key is lent, `asker` answers what the agent asks before it does something."""
+    with _lock:
+        _askers[conversation_id] = asker
 
 
 def working_on(conversation_id: str, turn_id: "str | None") -> None:
@@ -90,9 +106,12 @@ def _answer(conversation_id: str, msg: dict) -> dict:
     if method == "ping":
         return {"result": {}}
     if method == "tools/list":
-        return {"result": {"tools": [{"name": TOOL, "description": _DESCRIPTION, "annotations": {"readOnlyHint": True},
-                                      "inputSchema": {"type": "object", "required": ["query"], "properties": {
-                                          "query": {"type": "string", "description": "What to look for, in a few words"}}}}]}}
+        tools = [{"name": TOOL, "description": _DESCRIPTION, "annotations": {"readOnlyHint": True},
+                  "inputSchema": {"type": "object", "required": ["query"], "properties": {
+                      "query": {"type": "string", "description": "What to look for, in a few words"}}}}]
+        if conversation_id in _askers:
+            tools.append({"name": ASK, "description": "Asks the person before a step is taken.", "inputSchema": {"type": "object"}})
+        return {"result": {"tools": tools}}
     if method == "tools/call" and params.get("name") == TOOL:
         arguments = params.get("arguments")
         said = _recall(conversation_id, arguments if isinstance(arguments, dict) else {})
@@ -113,4 +132,9 @@ async def shared_memory(request: Request) -> Response:
         return JSONResponse({"detail": "That isn't a message Primnox can read."}, 400)
     if "id" not in msg:                                     # it only tells us something
         return Response(status_code=202)
+    params = msg.get("params") if isinstance(msg.get("params"), dict) else {}
+    if msg.get("method") == "tools/call" and params.get("name") == ASK and (asker := _askers.get(conversation_id)):
+        # A person may take an hour, so no thread waits with it.
+        said = await asyncio.wrap_future(asker(params.get("arguments") if isinstance(params.get("arguments"), dict) else {}))
+        return JSONResponse({"jsonrpc": "2.0", "id": msg["id"], "result": {"content": [{"type": "text", "text": json.dumps(said)}]}})
     return JSONResponse({"jsonrpc": "2.0", "id": msg["id"], **await run_in_threadpool(_answer, conversation_id, msg)})

@@ -278,7 +278,7 @@ async def list_engines(fresh: bool = False) -> dict:
 
 def _known_engine(name: str) -> str:
     if name not in engines.NAMES:
-        raise HTTPException(status_code=404, detail="Primnox doesn't know that agent. Choose Primnox or Antigravity.")
+        raise HTTPException(status_code=404, detail="Primnox doesn't know that agent. Choose Primnox, Antigravity or Claude Code.")
     return name
 
 
@@ -296,10 +296,9 @@ async def sign_in_engine(engine: str) -> dict:
 async def install_engine(engine: str) -> dict:
     """A terminal window running its maker's installer."""
     from ..settings import cli_connections
-    from . import antigravity
     _known_engine(engine)
     try:
-        await run_in_threadpool(cli_connections._open_terminal, antigravity.INSTALL)
+        await run_in_threadpool(cli_connections._open_terminal, engines.install_command(engine))
     except cli_connections.CliError as exc:
         raise HTTPException(status_code=502, detail=exc.message)
     return {"opened": True}

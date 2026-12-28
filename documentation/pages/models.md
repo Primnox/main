@@ -12,6 +12,7 @@ Everything here is in **Settings › Models**. Each thing you connect is saved u
 | The best answers | A hosted model with your own key |
 | To use a ChatGPT plan you already pay for | Codex on this computer |
 | To use a Google plan you already pay for | [Antigravity in a Code session](code.html#let-antigravity-do-the-work) |
+| To use a Claude plan you already pay for | [Claude Code in the terminal](code.html#use-claude-code-with-your-claude-plan) |
 | Not to think about it | OpenRouter with DeepSeek V4.1 Flash (`deepseek/deepseek-v4.1-flash-1214`), cheap and quick |
 
 ## A service you have a key for

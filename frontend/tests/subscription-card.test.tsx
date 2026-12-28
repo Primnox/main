@@ -37,6 +37,16 @@ describe('Settings › Models, the subscriptions', () => {
     expect(screen.getByText(/Anthropic doesn't let other apps use a Claude plan/)).toBeTruthy();
   });
 
+  it('says that Claude Code runs on an API key, and where a Claude plan can be used', async () => {
+    show('ready');
+    vi.spyOn(api, 'codeEngines').mockResolvedValue({ engines: [{ ...antigravity('needs_key'), id: 'claude', name: 'Claude Code', vendor: 'Anthropic' }] });
+    cleanup();
+    render(<FluentProvider theme={webLightTheme}><CliConnectionsSection refreshKey={1} /></FluentProvider>);
+    expect(await screen.findByText(/Add Anthropic with your API key below/)).toBeInTheDocument();
+    expect(screen.getByText(/To use a Claude plan, press Open Claude Code/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Sign in' })).toBeNull();
+  });
+
   it('signs in to Antigravity in the browser, and says what went wrong when it cannot', async () => {
     const act = vi.spyOn(api, 'codeEngineAction').mockRejectedValueOnce(new Error('Run “agy acp --login” in a terminal instead.')).mockResolvedValue({ opened: true });
     show('needs_sign_in');
