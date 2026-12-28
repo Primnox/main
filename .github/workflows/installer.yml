@@ -28,8 +28,6 @@ jobs:
     defaults:
       run:
         shell: bash
-    env:
-      KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -66,6 +64,45 @@ jobs:
           fi
         env:
           RUSTUP_TOOLCHAIN: stable-x86_64-pc-windows-msvc
+          # Here and in no other step: what pip and npm bring runs in those, and with this it could sign an update.
+          KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+      - name: it installs, and starts
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem frontend/src-tauri/target/release/bundle/nsis/Primnox_*-setup.exe | Select-Object -First 1
+          $done = Start-Process $setup.FullName -ArgumentList '/S' -PassThru -Wait
+          if ($done.ExitCode) { throw "The installer ended with $($done.ExitCode)." }
+          $there = Join-Path $env:LOCALAPPDATA 'Primnox'
+          Get-ChildItem $there | Select-Object Name, Length | Out-Host
+          python scripts/packaged_check.py (Join-Path $there 'primnox_backend/primnox_backend.exe')
+          if ($LASTEXITCODE) { throw 'The installed engine is not right. What is wrong stands above.' }
+          $app = Get-ChildItem $there -Filter *.exe | Where-Object Name -notlike 'uninstall*' | Select-Object -First 1
+          $running = Start-Process $app.FullName -PassThru
+          $answered = $false
+          foreach ($i in 1..90) {
+            Start-Sleep -Seconds 1
+            try { Invoke-RestMethod http://127.0.0.1:4109/health -TimeoutSec 3 | Out-Null; $answered = $true; break } catch { }
+          }
+          Start-Sleep -Seconds 12
+          New-Item -ItemType Directory -Force seen | Out-Null
+          try {
+            Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+            $s = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+            $b = New-Object System.Drawing.Bitmap $s.Width, $s.Height
+            [System.Drawing.Graphics]::FromImage($b).CopyFromScreen(0, 0, 0, 0, $b.Size)
+            $b.Save((Join-Path $PWD 'seen/primnox.png'))
+          } catch { Write-Host "No picture: $_" }
+          Get-Content (Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'Primnox2/logs/backend.log') -Tail 25 -ErrorAction SilentlyContinue
+          if (-not $answered) { throw "$($app.Name) was started, and its engine did not answer." }
+          if ($running.HasExited) { throw "$($app.Name) closed by itself, with $($running.ExitCode)." }
+          Write-Host "$($app.Name) is open, and its engine answers."
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: What-it-looks-like
+          path: seen/
+          if-no-files-found: ignore
+          retention-days: 7
       - uses: actions/upload-artifact@v4
         with:
           name: Primnox-installer
