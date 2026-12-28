@@ -37,6 +37,7 @@ from primnox2.child_env import child_env  # noqa: E402
 from primnox2.settings import cli_connections as clis  # noqa: E402
 from fastapi import FastAPI, HTTPException, Request  # noqa: E402
 from fastapi.responses import JSONResponse, StreamingResponse
+from starlette.requests import ClientDisconnect
 
 PORT = int(os.getenv("CLAUDE_BRIDGE_PORT", "4119"))
 # Just under the gateway's 600 s for this provider (providers.json reply_timeout_s),
@@ -229,11 +230,29 @@ async def _run(cli_id: str, model: str, system: str, prompt: str) -> str:
 app = FastAPI()
 
 
+async def _hear_out(request: Request, most: int = 1_000_000, within: float = 2) -> None:
+    """Take in what was sent before saying no to it.
+
+    Answered while the rest was still on its way, Windows cut the connection, and the other program was told "connection
+    aborted" in place of the sentence (2026-12-28). Only so much and so long: whoever this is has no key."""
+    async def read() -> None:
+        had = 0
+        async for part in request.stream():
+            had += len(part)
+            if had > most:
+                return
+    try:
+        await asyncio.wait_for(read(), within)
+    except (asyncio.TimeoutError, ClientDisconnect):
+        pass
+
+
 @app.middleware("http")
 async def _only_primnox(request: Request, call_next):
     """Everything that does something needs Primnox's key (cli_connections.bridge_key). Reading what is running doesn't."""
     given = request.headers.get("authorization", "").removeprefix("Bearer ")
     if request.method not in ("GET", "HEAD") and not hmac.compare_digest(given.encode(), clis.bridge_key().encode()):
+        await _hear_out(request)
         return JSONResponse({"detail": "Only Primnox itself can ask for that. Open Primnox and do it there."}, 401)
     return await call_next(request)
 

@@ -71,3 +71,33 @@ def test_a_web_page_or_another_program_can_not_use_the_plan_or_stop_the_bridge(b
 def test_a_name_nobody_knows_is_a_404(bridge):
     assert ask(bridge, "/nope/v1/chat/completions").status_code == 404
     assert bridge.get("/health").json()["clis"] == ["codex"]
+
+
+def test_a_refused_program_hears_why_and_is_not_waited_for():
+    """Answered before its question had arrived, it was told "connection aborted" now and then (2026-12-28)."""
+    import asyncio
+    import time
+    spec = importlib.util.spec_from_file_location("cli_bridge_hears", BACKEND / "cli_bridge.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+
+    class Sent:
+        def __init__(self, parts, gap=0.0):
+            self.parts, self.gap, self.read = parts, gap, 0
+
+        async def stream(self):
+            for part in self.parts:
+                await asyncio.sleep(self.gap)
+                self.read += 1
+                yield part
+
+    whole = Sent([b"a" * 1000] * 5)
+    asyncio.run(mod._hear_out(whole))
+    assert whole.read == 5
+    # Whoever this is has no key: not a great deal is read, and nobody is waited for.
+    endless = Sent([b"a" * 100_000] * 1000)
+    asyncio.run(mod._hear_out(endless))
+    assert endless.read <= 11
+    began = time.monotonic()
+    asyncio.run(mod._hear_out(Sent([b"a"] * 1000, gap=0.05), within=0.2))
+    assert time.monotonic() - began < 2

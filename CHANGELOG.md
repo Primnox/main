@@ -18,6 +18,8 @@
 - **AI credits that can't be set up say why.** If Primnox's server didn't answer, the app blamed its own background service.
 - **No black window on a first start.** On a new PC a terminal called `icacls` stood over the sign-in screen while the sandbox was
   set up, for a minute or more. Stopping a command and installing a plugin flashed one too (`tests/test_no_console_windows.py`).
+- **A program without Primnox's key hears why the bridge says no.** Answered before a long request had all arrived, it was told
+  "connection aborted" in about 7 of 100 tries. It was refused either way.
 - **You see which files you attached.** They were an icon and half a name, and in Code the name alone, so two screenshots looked the
   same. Each is a small picture of what is in it now, with its name, kind and size: the first words, page, slide or cells, or the
   picture itself. Click one to open it. They stand in one row however many there are (`files/FileTiles.tsx`).
