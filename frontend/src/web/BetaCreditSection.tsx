@@ -1,4 +1,4 @@
-/* Settings › Account › AI credits: Primnox pays for the replies. Whether this account has them, what became of a request,
+/* Settings › Account and Settings › Models, AI credits: Primnox pays for the replies. Whether this account has them, what became of a request,
  * and a way to ask (app/account/credits.ts; answered in Admin › Requests). No amounts: nobody is shown what they have
  * used or what is left. A break is said, with when it ends, because replies stop for it. */
 import { useState } from 'react';
@@ -22,7 +22,8 @@ const useStyles = makeStyles({
 
 const day = (iso: string) => new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'long' });
 
-export function BetaCreditSection() {
+/** `onUsed`: this app answers on them from now on, so what lists the models can look again. */
+export function BetaCreditSection({ onUsed }: { onUsed?: () => void } = {}) {
   const s = useStyles();
   const { credits, busy, error, ask, use } = useAiCredits();
   const [note, setNote] = useState('');
@@ -49,14 +50,14 @@ export function BetaCreditSection() {
           <MessageBarBody>{error}</MessageBarBody>
           {onAnotherPc(error) && (
             <MessageBarActions>
-              <Button size="small" disabled={busy !== null} onClick={() => void use(true)}>Use them here</Button>
+              <Button size="small" disabled={busy !== null} onClick={() => void use(true).then((ok) => ok && onUsed?.())}>Use them here</Button>
             </MessageBarActions>
           )}
         </MessageBar>
       )}
       {credits.has && !credits.in_use && !onAnotherPc(error) && (
         <div className={s.row}>
-          <Button appearance="primary" disabled={busy !== null} onClick={() => void use()}>
+          <Button appearance="primary" disabled={busy !== null} onClick={() => void use().then((ok) => ok && onUsed?.())}>
             {busy === 'use' ? 'Setting up…' : 'Use them here'}
           </Button>
           <Caption1 className={s.dim}>What you write goes to the model through OpenRouter, after the Privacy Mirror if it is on.</Caption1>

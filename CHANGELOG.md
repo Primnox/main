@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- **AI credits are offered wherever you choose a model.** On a PC they were in Settings › Account alone, and on a first screen
+  nobody with a model sees, so no PC had ever used them. The model menu under a message has them now, in chat and in Code, and
+  so has Settings › Models. Without them, the menu has a way to ask (`ModelPicker.tsx`).
+- **Going back to your AI credits works.** After another model, Primnox asked for a new key each time, was refused, and said they
+  were in use on another PC when there was only this one. It uses the key it has. When another PC really has them, it says so
+  and offers to take them back; it used to say "taking a break", for good. The next person to sign in on a PC gets a key of
+  their own and not the last one's (`account/admin_proxy.py`).
+- **AI credits that can't be set up say why.** If Primnox's server didn't answer, the app blamed its own background service.
+
 ## 2.0.0-alpha.6 — 2026-12-28
 
 - **Choosing a folder in Code works in the installed app.** Nothing happened when you did: Primnox tried to show the window

@@ -1,5 +1,11 @@
 import { useEffect, useState } from 'react';
 import {
+  Button,
+  DialogActions,
+  DialogBody,
+  DialogContent,
+  DialogSurface,
+  DialogTitle,
   Menu,
   MenuDivider,
   MenuGroup,
@@ -18,6 +24,8 @@ import { PnxChevronDown, PnxSettings } from '@primnox/ui';
 import { shownName } from '../lib/modelLabel';
 import { IS_WEB } from '../lib/platform';
 import { api } from '../lib/crs';
+import { Dialog } from './Dialog';
+import { CREDIT_NAME, SETS_UP_CREDITS, onAnotherPc, useAiCredits } from './account/credits';
 
 interface ModelProfile {
   name: string;
@@ -78,6 +86,7 @@ export function ModelPicker({ onManage, withEffort = false }: { onManage?: () =>
   const styles = useStyles();
   const [profiles, setProfiles] = useState<ModelProfile[]>([]);
   const [busy, setBusy] = useState<string | null>(null);
+  const ai = useAiCredits(null, SETS_UP_CREDITS);
 
   const refresh = async () => {
     try {
@@ -112,8 +121,20 @@ export function ModelPicker({ onManage, withEffort = false }: { onManage?: () =>
 
   const active = profiles.find((p) => p.active);
   const shown = (p?: { name: string; model: string }) => (p ? shownName(p) : undefined);
+  // For the credits, who pays: the model's long id left "Primnox AI credi…" of their name.
+  const beside = (p: ModelProfile) => (p.name === CREDIT_NAME ? 'Primnox pays' : shown(p) === p.name ? p.model : p.name);
+
+  /* Not `activateModel`: the first time there is no key for them here yet, and later another PC may have taken them. What
+     went wrong is said in a dialog, as the menu has closed by then. */
+  const useCredits = async (instead = false) => {
+    setBusy(CREDIT_NAME);
+    if (await ai.use(instead)) window.dispatchEvent(new CustomEvent(MODEL_CHANGED, { detail: CREDIT_NAME }));
+    await refresh();
+    setBusy(null);
+  };
 
   const select = async (name: string) => {
+    if (SETS_UP_CREDITS && name === CREDIT_NAME) return useCredits();
     setBusy(name);
     try {
       await api.activateModel(name);
@@ -130,15 +151,22 @@ export function ModelPicker({ onManage, withEffort = false }: { onManage?: () =>
     }
   };
 
-  if (profiles.length === 0) return null;
+  // Somebody who has them is offered them before they are set up here.
+  const offered = !!ai.credits?.has && !profiles.some((p) => p.name === CREDIT_NAME);
+  const listed = offered ? [...profiles, { name: CREDIT_NAME, model: '', active: false }] : profiles;
+  const canAsk = !!ai.credits && !ai.credits.has && ai.credits.can_ask;
+  const elsewhere = onAnotherPc(ai.error);
+  if (listed.length === 0) return null;
 
   /* A single choice, so Fluent's radio items: the list reserves the checkmark
      column for every row and draws the check on the active one. A plain
      MenuItem given a `checkmark` indented only the active row and never drew
      the check at all. */
   return (
+    <>
     <Menu
       hasCheckmarks
+      onOpenChange={(_, d) => d.open && ai.look()}
       positioning={{ overflowBoundaryPadding: 8 }}
       checkedValues={{ model: active ? [active.name] : [], effort: [effort] }}
       onCheckedValueChange={(_, data) => {
@@ -147,7 +175,8 @@ export function ModelPicker({ onManage, withEffort = false }: { onManage?: () =>
           return;
         }
         const name = data.checkedItems[0];
-        if (name && name !== active?.name) select(name);
+        // The credits can be chosen while they are: another PC has taken them, and this takes them back.
+        if (name && (name !== active?.name || (name === CREDIT_NAME && ai.credits?.has && !ai.credits.in_use))) select(name);
       }}
     >
       <MenuTrigger disableButtonEnhancement>
@@ -158,15 +187,15 @@ export function ModelPicker({ onManage, withEffort = false }: { onManage?: () =>
       </MenuTrigger>
       <MenuPopover className={styles.popover}>
         <MenuList>
-          {profiles.map((p) => (
+          {listed.map((p) => (
             <MenuItemRadio
               key={p.name}
               name="model"
               value={p.name}
               disabled={busy === p.name}
-              title={`${shown(p)}, ${shown(p) === p.name ? p.model : p.name}`}
+              title={`${shown(p)}, ${beside(p)}`}
               content={{ className: styles.itemName }}
-              secondaryContent={{ className: styles.itemModel, children: shown(p) === p.name ? p.model : p.name }}
+              secondaryContent={{ className: styles.itemModel, children: beside(p) }}
             >
               {shown(p)}
             </MenuItemRadio>
@@ -187,6 +216,7 @@ export function ModelPicker({ onManage, withEffort = false }: { onManage?: () =>
           {onManage && (
             <>
               <MenuDivider />
+              {canAsk && <MenuItem onClick={onManage}>Ask for AI credits…</MenuItem>}
               <MenuItem icon={<PnxSettings />} onClick={onManage}>
                 Manage models…
               </MenuItem>
@@ -195,5 +225,20 @@ export function ModelPicker({ onManage, withEffort = false }: { onManage?: () =>
         </MenuList>
       </MenuPopover>
     </Menu>
+    <Dialog open={!!ai.error} onOpenChange={(_, d) => !d.open && ai.forgetError()}>
+      <DialogSurface>
+        <DialogBody>
+          <DialogTitle>{elsewhere ? 'Use your AI credits here?' : 'Your AI credits couldn’t be used'}</DialogTitle>
+          <DialogContent>{ai.error}</DialogContent>
+          <DialogActions>
+            <Button appearance="secondary" disabled={ai.busy !== null} onClick={ai.forgetError}>{elsewhere ? 'Cancel' : 'Close'}</Button>
+            {elsewhere && (
+              <Button appearance="primary" disabled={ai.busy !== null} onClick={() => void useCredits(true)}>Use them here</Button>
+            )}
+          </DialogActions>
+        </DialogBody>
+      </DialogSurface>
+    </Dialog>
+    </>
   );
 }
