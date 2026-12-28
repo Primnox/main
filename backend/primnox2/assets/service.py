@@ -194,14 +194,15 @@ def _extract_text(path: "Path | bytes", kind: str) -> tuple[str | None, dict]:
 
     if kind == "pdf":
         try:
-            from pypdf import PdfReader
+            import pypdf  # noqa: F401
         except ImportError:
             return None, {"ocr_required": True, "reason": "no pdf extractor installed"}
         try:
-            reader = PdfReader(io.BytesIO(path) if isinstance(path, bytes) else str(path))
-            pages = [(p.extract_text() or "") for p in reader.pages]
-            meta["page_count"] = len(pages)
+            from . import pdf_text
+            pages, meta["page_count"] = pdf_text.read(path)
             text = "\n\n".join(pages).strip()
+            if text and (note := pdf_text.cut_note(len(pages), meta["page_count"])):
+                text = f"{note}\n\n{text}"
             if not text:
                 # A PDF with pages but no extractable text is a scan.
                 meta["ocr_required"] = True

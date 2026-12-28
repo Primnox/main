@@ -45,6 +45,37 @@ function makeDeps(over: Partial<TesterKeyDeps> = {}) {
 }
 
 describe('giving a tester their own capped key', () => {
+  it('switches a key off again when its person was removed while it was being made', async () => {
+    let tester = true;
+    const { deps, rows, disabled } = makeDeps({ isTester: async () => tester });
+    const create = deps.openrouter.create;
+    deps.openrouter.create = async (...a) => ((tester = false), create(...a)); // the role goes meanwhile: no key yet to find
+    expect(await issueTesterKey(deps, me, { replace: false })).toEqual({ ok: false, code: 'not_a_tester' });
+    expect(disabled).toEqual(['hash1']);
+    expect(rows.map((r) => !!r.disabledAt)).toEqual([true]);
+  });
+
+  it('and the desktop’s key the same way, leaving the one it isn’t about to whoever removed the role', async () => {
+    let tester = true;
+    const { deps, rows, disabled } = makeDeps({ isTester: async () => tester });
+    expect((await issueTesterKey(deps, me, { replace: false })).ok).toBe(true);
+    const create = deps.openrouter.create;
+    deps.openrouter.create = async (...a) => ((tester = false), create(...a));
+    expect(await issueTesterKey(deps, me, { replace: false, place: 'desktop' })).toEqual({ ok: false, code: 'not_a_tester' });
+    expect(disabled).toEqual(['hash2']);
+    expect(rows.map((r) => [r.place, !!r.disabledAt])).toEqual([['web', false], ['desktop', true]]);
+  });
+
+  it('keeps that key on the list when it couldn’t be switched off, for “try again” to find', async () => {
+    let tester = true;
+    const { deps, rows } = makeDeps({ isTester: async () => tester });
+    const create = deps.openrouter.create;
+    deps.openrouter.create = async (...a) => ((tester = false), create(...a));
+    deps.openrouter.disable = async () => { throw new Error('down'); };
+    expect(await issueTesterKey(deps, me, { replace: false })).toEqual({ ok: false, code: 'not_a_tester' });
+    expect(rows.map((r) => r.disabledAt)).toEqual([null]);
+  });
+
   it('the desktop app gets one of its own, and the web’s goes on working', async () => {
     const { deps, rows, disabled } = makeDeps();
     expect((await issueTesterKey(deps, me, { replace: false })).ok).toBe(true);

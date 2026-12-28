@@ -21,18 +21,18 @@ export class RateLimiter {
     private now: () => number = Date.now,
   ) {}
 
-  /** Whether this request may go ahead, and if not, how many seconds until it may. */
-  hit(key: string): { ok: true } | { ok: false; retryAfterS: number } {
+  /** Whether this request may go ahead, and if not, how many seconds until it may. A big one counts for `cost`. */
+  hit(key: string, cost = 1): { ok: true } | { ok: false; retryAfterS: number } {
     if (this.perMinute <= 0) return { ok: true };
     const t = this.now();
     this.sweep(t);
     const w = this.windows.get(key);
     if (!w || t - w.start >= 60_000) {
-      this.windows.set(key, { start: t, count: 1 });
+      this.windows.set(key, { start: t, count: cost });
       return { ok: true };
     }
     if (w.count >= this.perMinute) return { ok: false, retryAfterS: Math.max(1, Math.ceil((w.start + 60_000 - t) / 1000)) };
-    w.count += 1;
+    w.count += cost;
     return { ok: true };
   }
 
@@ -48,12 +48,12 @@ export class RateLimiter {
   }
 }
 
-/** A preHandler for after requireAuth: 429, with a sentence and Retry-After, past the limit. */
-export function rateLimitHook(limiter: RateLimiter) {
+/** A hook for after requireAuth: 429, with a sentence and Retry-After, past the limit. */
+export function rateLimitHook(limiter: RateLimiter, cost: (req: FastifyRequest) => number = () => 1) {
   return async (req: FastifyRequest, reply: FastifyReply): Promise<void> => {
     const who = req.principal?.userId;
     if (!who || reply.sent) return;
-    const r = limiter.hit(who);
+    const r = limiter.hit(who, cost(req));
     if (r.ok) return;
     reply.header('retry-after', String(r.retryAfterS));
     await reply.code(429).send({

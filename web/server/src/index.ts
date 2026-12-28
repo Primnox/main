@@ -14,6 +14,7 @@ import { startLimitWatcher } from './tester-limits-db.js';
 import { SyncQueue, type PendingRow, type VaultRow } from './sync.js';
 import { githubClientFor } from './github-connection.js';
 import { answerFor } from './errors.js';
+import { replayAfter } from './events.js';
 import { attachRelay } from './relay.js';
 import { SignedOut, verifyBearer } from './auth.js';
 import { onSessionGone, sessionAlive } from './devices.js';
@@ -43,11 +44,8 @@ const sync = new SyncQueue({
     return rows[0] ? Number(rows[0].last_synced_seq) : 0;
   },
   loadPending: async (userId, afterSeq) => {
-    const { rows } = await pool.query<PendingRow>(
-      `SELECT event_id, sequence, ts, scope, conversation_id, turn_id, kind, payload_ct
-         FROM events WHERE user_id = $1 AND sequence > $2 ORDER BY sequence ASC LIMIT 5000`,
-      [userId, afterSeq],
-    );
+    // As /replay does, up to a size: 5000 events of 2 MB would be more than this server has.
+    const rows: PendingRow[] = await replayAfter(userId, afterSeq, 5000);
     const head = rows.length ? Number(rows[rows.length - 1]!.sequence) : afterSeq;
     return { rows, head };
   },

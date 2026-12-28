@@ -99,4 +99,12 @@ describe('putRecords and syncAfter', () => {
     expect(page.more).toBe(true);
     expect(page.head).toBe(3);
   });
+
+  it('says that more follows when a page ends early for its size, not only for its count', async () => {
+    const row = { id: 'turn_100', kind: 'turn', conversation_id: 'conv_1234', seq: '1', ts: '1', deleted: false, body: sealed };
+    const page = (found: string) => syncAfter({ query: async (sql: string) => (/FROM records/.test(sql) ? { rows: [{ ...row, found }] } : { rows: [{ head: '9' }] }) } as never, 'user-1', 0, 1000);
+    expect((await page('9')).more).toBe(true);
+    expect((await page('1')).more).toBe(false);
+    expect((await page('9')).records[0]).not.toHaveProperty('found');
+  });
 });

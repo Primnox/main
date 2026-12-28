@@ -480,8 +480,9 @@ def _sheet_text(path: Path) -> str:
 def _file_text(path: Path) -> str:
     suffix = path.suffix.lower()
     if suffix == ".pdf":
-        from pypdf import PdfReader
-        return "\n".join((page.extract_text() or "") for page in PdfReader(str(path)).pages)
+        from ..assets import pdf_text
+        pages, total = pdf_text.read(path)
+        return "\n".join([*filter(None, [pdf_text.cut_note(len(pages), total)]), *pages])
     if suffix == ".docx":
         return _docx_text(path)
     if suffix in _SHEET_SUFFIXES:

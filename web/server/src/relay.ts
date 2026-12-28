@@ -41,6 +41,12 @@ export interface RelayOptions {
   /** How often open sockets are checked against their sign-in. */
   recheckMs?: number;
   signedOutWords?: string;
+  /** How long an end may leave a big frame unread. */
+  stuckMs?: number;
+  /** An account's messages a second, before its sockets are slowed. */
+  perSecond?: number;
+  /** How many sockets may be open that haven't said who they are. */
+  maxStrangers?: number;
 }
 
 /* A request or a reply carries a file at most a few megabytes large, sealed and
@@ -51,6 +57,20 @@ const MAX_SIGN_IN_BYTES = 32 * 1024;
 /* What may wait here for an end that isn't reading. Without a limit, one that never reads while the
    other keeps sending fills this server's memory, and everybody's connection goes with it. */
 export const MAX_WAITING_BYTES = 3 * MAX_FRAME_BYTES;
+/* The same for all of an account's sockets together, and for everybody's: eight tabs that stopped reading
+   held 8 x 48 MB, and this server has 512 (2026-12-28). These two, the two below and inflight.ts's are one
+   budget: with 80 MB each here every attack was survived alone, and all of them at once weren't. */
+export const MAX_WAITING_PER_USER = 2 * MAX_FRAME_BYTES;
+export const MAX_WAITING_ALL = 3 * MAX_FRAME_BYTES;
+/* How long an end may leave a big frame unread before it is taken to be gone. */
+const STUCK_MS = 15_000;
+/* Messages begun and not finished: `ws` keeps them until they are whole. */
+export const MAX_RECEIVING_PER_USER = 2 * MAX_FRAME_BYTES;
+export const MAX_RECEIVING_ALL = 3 * MAX_FRAME_BYTES;
+/* Sockets that haven't said who they are yet, each of which may have sent twice MAX_SIGN_IN_BYTES. */
+const MAX_STRANGERS = 1000;
+/* An account's messages a second. A reply streams in tens, and a terminal printing flat out in hundreds. */
+const PER_SECOND = 2000;
 export const MAX_DESKS_PER_USER = 4;
 export const MAX_WEBS_PER_USER = 8;
 export const MAX_LINKS_PER_WEB = 8;
@@ -112,13 +132,75 @@ function parse(raw: RawData): Record<string, unknown> | null {
 
 const str = (v: unknown, max = 256): string | null => (typeof v === 'string' && v.length > 0 && v.length <= max ? v : null);
 
+/** Bytes of messages that aren't whole yet, each account's and everybody's, and whose have been here longest. */
+class Receiving {
+  private all = 0;
+  private each = new Map<string, number>();
+  private parts = new Map<WebSocket, string | undefined>(); // oldest first
+
+  /** `whole`: the message is, or its socket has gone. */
+  add(ws: WebSocket, userId: string | undefined, bytes: number, whole = false): void {
+    if (whole) this.parts.delete(ws);
+    else if (!this.parts.has(ws)) this.parts.set(ws, userId);
+    this.all += bytes;
+    if (!userId) return;
+    const mine = (this.each.get(userId) ?? 0) + bytes;
+    if (mine > 0) this.each.set(userId, mine);
+    else this.each.delete(userId);
+  }
+
+  /** The socket to hang up on when there is too much: the account's oldest, or anybody's. Never simply the one that
+      sent last: three accounts sitting on half a message each had everybody else hung up on. */
+  tooMuch(userId: string | undefined): WebSocket | undefined {
+    if (userId && (this.each.get(userId) ?? 0) > MAX_RECEIVING_PER_USER) {
+      for (const [ws, who] of this.parts) if (who === userId) return ws;
+    }
+    return this.all > MAX_RECEIVING_ALL ? this.parts.keys().next().value : undefined;
+  }
+}
+
+/** So many messages a second of an account's are read, with a little saved up; past that its sockets are paused, not
+    closed, so what it sent still arrives. A big one counts for more: one for each 16 KB, which is 32 MB a second.
+    One account that sent small messages as fast as it could kept this server from answering anybody (2026-12-28). */
+class Pace {
+  private left = new Map<string, { n: number; at: number }>();
+
+  constructor(private perSecond: number) {}
+
+  /** How many ms until this account may go on; 0 for now. */
+  spend(userId: string, n: number): number {
+    const now = Date.now();
+    const b = this.left.get(userId) ?? { n: this.perSecond, at: now };
+    b.n = Math.min(this.perSecond, b.n + ((now - b.at) / 1000) * this.perSecond) - n;
+    b.at = now;
+    this.left.set(userId, b);
+    return b.n >= 0 ? 0 : Math.ceil((-b.n / this.perSecond) * 1000);
+  }
+
+  sweep(): void {
+    for (const [k, b] of this.left) if (Date.now() - b.at > 60_000) this.left.delete(k);
+  }
+}
+
+/** Two things pause a socket, a slow other end and Pace, and it may go on when neither does. */
+const holds = new WeakMap<WebSocket, number>();
+function hold(ws: WebSocket, by: 1 | -1): void {
+  const n = (holds.get(ws) ?? 0) + by;
+  holds.set(ws, n);
+  if (n > 0) ws.pause();
+  else if (ws.readyState === ws.OPEN) ws.resume();
+}
+
 /** Who is connected, and which links join them. Kept apart from the socket server so tests can drive it. */
 export class RelayHub {
   private desks = new Map<string, Map<string, DeskConn>>();
   private webs = new Map<string, Set<WebConn>>();
   private links = new Map<string, Link>();
 
-  constructor(private log: (msg: string) => void = () => {}) {}
+  constructor(
+    private log: (msg: string) => void = () => {},
+    private stuckMs = STUCK_MS,
+  ) {}
 
   desksOf(userId: string): DeskView[] {
     return [...(this.desks.get(userId)?.values() ?? [])]
@@ -215,11 +297,52 @@ export class RelayHub {
     if (from.role === 'web') {
       if (link.web !== from) return;
       const desk = this.desks.get(link.userId)?.get(link.device);
-      if (desk) send(desk.ws, { t: 'from', link: linkId, data });
+      if (desk) this.pass(from.ws, desk.ws, link.userId, linkId, data);
     } else {
       if ((from as DeskConn).device !== link.device) return;
-      send(link.web.ws, { t: 'from', link: linkId, data });
+      this.pass(from.ws, link.web.ws, link.userId, linkId, data);
     }
+  }
+
+  /** Makes room for `bytes` more to wait for `to`. False when `to` itself is what has to go. */
+  private roomFor(to: WebSocket, userId: string, bytes: number): boolean {
+    let mine = 0;
+    let all = 0;
+    let fullest: WebSocket | null = null;
+    const add = (c: Conn) => {
+      all += c.ws.bufferedAmount;
+      if (c.userId === userId) mine += c.ws.bufferedAmount;
+      if (c.ws.bufferedAmount > (fullest?.bufferedAmount ?? 0)) fullest = c.ws;
+    };
+    for (const m of this.desks.values()) m.forEach(add);
+    for (const s of this.webs.values()) s.forEach(add);
+    if (mine + bytes > MAX_WAITING_PER_USER) return false;
+    if (all + bytes <= MAX_WAITING_ALL) return true;
+    // Everybody's room is out: whoever leaves most unread goes, not whoever is sent something next.
+    if (!fullest || fullest === to) return false;
+    (fullest as WebSocket).terminate();
+    return true;
+  }
+
+  /** One frame on its way. An end that isn't reading while there is no more room is closed; it reconnects by itself. */
+  private pass(from: WebSocket, to: WebSocket, userId: string, link: string, data: string): void {
+    if (to.readyState !== to.OPEN) return;
+    if (to.bufferedAmount > 0 && !this.roomFor(to, userId, data.length)) {
+      to.terminate();
+      return;
+    }
+    if (data.length < 64 * 1024) {
+      send(to, { t: 'from', link, data });
+      return;
+    }
+    // Nothing more is read from the sender until this frame has left, so an end that is slow to read
+    // slows the other down, where it used to fill this server.
+    hold(from, 1);
+    const stuck = setTimeout(() => to.terminate(), this.stuckMs);
+    to.send(JSON.stringify({ t: 'from', link, data }), () => {
+      clearTimeout(stuck);
+      hold(from, -1);
+    });
   }
 
   closeLink(linkId: string, userId: string, by: Role): void {
@@ -271,7 +394,7 @@ export class RelayHub {
 export function attachRelay(server: Server, verify: Verify, opts: RelayOptions = {}): { hub: RelayHub; close: () => void } {
   const path = opts.path ?? '/relay';
   const log = opts.log ?? (() => {});
-  const hub = new RelayHub(log);
+  const hub = new RelayHub(log, opts.stuckMs);
   const wss = new WebSocketServer({ noServer: true, maxPayload: MAX_FRAME_BYTES });
   const allowAnyOrigin = !opts.clientOrigin || opts.clientOrigin === '*';
 
@@ -284,19 +407,67 @@ export function attachRelay(server: Server, verify: Verify, opts: RelayOptions =
       socket.end('HTTP/1.1 404 Not Found\r\nConnection: close\r\nContent-Length: 0\r\n\r\n');
       return;
     }
+    // The one that has said nothing longest makes room. Signing in takes a moment; refusing the newcomer let
+    // 1,050 silent sockets keep nearly everybody else out.
+    if (strangers.size >= (opts.maxStrangers ?? MAX_STRANGERS)) {
+      const oldest = strangers.values().next().value!;
+      strangers.delete(oldest); // now, not when it has closed: the next one may be here before that
+      oldest.terminate();
+    }
     wss.handleUpgrade(req, socket, head, (ws) => accept(ws, req));
   };
+  const strangers = new Set<WebSocket>(); // oldest first
+  const pace = new Pace(opts.perSecond ?? PER_SECOND);
+  const receiving = new Receiving();
   server.on('upgrade', onUpgrade);
 
   function accept(ws: WebSocket, req: IncomingMessage): void {
     let conn: Conn | null = null;
     let signingIn = false;
+    let stranger = true;
+    strangers.add(ws);
+    /* Counted as they arrive. The length check below sees a message only once the whole of it is here, and 60
+       sockets that never signed in, each with most of a 16 MB message, ended this server (2026-12-28). */
+    let before = 0; // everything sent before the sign-in was accepted
+    let part = 0; // of a message that isn't whole yet
+    const count = (d: Buffer) => {
+      part += d.length;
+      receiving.add(ws, conn?.userId, d.length);
+      if (stranger) before += d.length;
+      if (before > 2 * MAX_SIGN_IN_BYTES) ws.terminate();
+      else receiving.tooMuch(conn?.userId)?.terminate();
+    };
+    const counted = () => {
+      receiving.add(ws, conn?.userId, -part, true);
+      part = 0;
+    };
+    const paced = (n: number) => {
+      const ms = conn ? pace.spend(conn.userId, n) : 0;
+      if (!ms) return;
+      hold(ws, 1);
+      setTimeout(() => hold(ws, -1), ms).unref();
+    };
+    /** Signed in, or gone. */
+    const known = () => {
+      if (!stranger) return;
+      stranger = false;
+      strangers.delete(ws);
+      before = 0;
+      // What came during the check was counted as nobody's.
+      receiving.add(ws, undefined, -part, true);
+      if (part) receiving.add(ws, conn?.userId, part);
+    };
+    // First in line, before `ws` reads the same bytes and says that a message is whole.
+    req.socket.prependListener('data', count);
     // A socket that never says who it is is closed, so a scan can't hold sockets open.
     const timer = setTimeout(() => {
-      if (!conn) ws.close(4001, 'sign in first');
+      if (conn) return;
+      ws.close(4001, 'sign in first');
+      setTimeout(() => ws.terminate(), 1000).unref(); // `ws` waits 30 s for an answer, and keeps what was sent
     }, opts.authTimeoutMs ?? 10_000);
 
     ws.on('message', async (raw) => {
+      counted();
       if (!conn && (raw as Buffer).length > MAX_SIGN_IN_BYTES) {
         ws.close(4002, 'bad sign-in');
         return;
@@ -306,6 +477,7 @@ export function attachRelay(server: Server, verify: Verify, opts: RelayOptions =
       if (conn) {
         conn.alive = true;
         hub.handle(conn, msg);
+        paced(1 + Math.floor((raw as Buffer).length / (16 * 1024)));
         return;
       }
       // One sign-in per socket. A second sent while the first was being checked made two
@@ -364,15 +536,19 @@ export function attachRelay(server: Server, verify: Verify, opts: RelayOptions =
         }
         conn = w;
       }
+      known();
       send(ws, { t: 'ready' });
       log(`[relay] ${role} connected (${JSON.stringify(hub.counts())})`);
     });
 
+    ws.on('ping', () => paced(1)); // answered by `ws` itself, and never a message
     ws.on('pong', () => {
       if (conn) conn.alive = true;
     });
     ws.on('close', () => {
       clearTimeout(timer);
+      known();
+      counted();
       if (!conn) return;
       if (conn.role === 'desk') hub.removeDesk(conn as DeskConn, 'closed');
       else hub.removeWeb(conn as WebConn);
@@ -402,6 +578,7 @@ export function attachRelay(server: Server, verify: Verify, opts: RelayOptions =
         ws.terminate();
       }
     }
+    pace.sweep();
   }, opts.pingMs ?? 25_000);
   ping.unref?.();
 
