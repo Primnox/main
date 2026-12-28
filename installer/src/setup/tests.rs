@@ -312,6 +312,13 @@ fn a_carried_installer_is_used_and_nobody_is_asked_for_another() {
     assert_eq!(place.asked.load(Ordering::SeqCst), 0);
 }
 
+fn sha(bytes: &[u8]) -> String {
+    Sha256::digest(bytes)
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect()
+}
+
 type Does = fn(&mut std::net::TcpStream, &[u8]) -> std::io::Result<()>;
 
 fn fast(to: &mut std::net::TcpStream, rest: &[u8]) -> std::io::Result<()> {
@@ -344,10 +351,7 @@ fn over(size: usize, resumes: bool, each: &'static [Does]) -> (Result<(), Fault>
         url: format!("http://{}/model", listener.local_addr().unwrap()),
         path: "maker/model/v1/model.safetensors".into(),
         bytes: size as u64,
-        sha256: Sha256::digest(&*body)
-            .iter()
-            .map(|b| format!("{b:02x}"))
-            .collect(),
+        sha256: sha(&body),
     };
     let asked = Arc::new(Mutex::new(vec![]));
     let (starts, whole) = (asked.clone(), body.clone());
@@ -422,6 +426,34 @@ fn a_slow_line_is_not_reconnected_all_the_time() {
     let (said, asked) = over(45_000, true, &[crawls]);
     assert_eq!(said, Ok(()));
     assert!((2..=6).contains(&asked.len()), "{asked:?}");
+}
+
+#[test]
+fn a_connection_that_is_never_answered_is_followed_by_another() {
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let file = File {
+        url: format!("http://{}/model", listener.local_addr().unwrap()),
+        path: "maker/model/v1/model.safetensors".into(),
+        bytes: 5,
+        sha256: sha(b"model"),
+    };
+    std::thread::spawn(move || {
+        let _left_waiting = listener.accept().unwrap();
+        let (mut stream, _) = listener.accept().unwrap();
+        let mut lines = BufReader::new(stream.try_clone().unwrap()).lines();
+        while lines.next().is_some_and(|l| !l.unwrap().is_empty()) {}
+        let _ = stream.write_all(b"HTTP/1.1 200 OK\r\ncontent-length: 5\r\n\r\nmodel");
+        std::thread::sleep(Duration::from_secs(5));
+    });
+    let home = Home::new();
+    let said = tauri::async_runtime::block_on(fetch::model(
+        &file,
+        &home.0,
+        &AtomicBool::new(false),
+        &mut |_, _| {},
+    ));
+    assert_eq!(said, Ok(()));
+    assert_eq!(home.read(&file.path).as_deref(), Some("model"));
 }
 
 #[test]

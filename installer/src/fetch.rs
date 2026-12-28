@@ -24,6 +24,13 @@ const fn wait(real: u64, in_tests: u64) -> Duration {
 /// How long a place may say nothing before it is given up on.
 const SILENCE: Duration = wait(30_000, 2_000);
 
+/// The same in the middle of a file, where giving up throws away what came.
+const LOST: Duration = wait(90_000, 3_000);
+
+/// How long one connection may take to answer at all. Cloudflare left some waiting for half a minute and
+/// answered the next at once (2026-12-28).
+const ANSWER: Duration = wait(10_000, 300);
+
 /// Fewer bytes a second than this is a crawl. On 2026-12-28 the same file came at 0.04 MB/s over one
 /// connection and at 8 over the next, so a crawling one is dropped and a new one carries on from there.
 const CRAWL: f64 = if cfg!(test) { 1e5 } else { 1e6 };
@@ -114,7 +121,10 @@ impl Coming {
         stop: &AtomicBool,
         tell: Tell<'_>,
     ) -> Result<bool, Fault> {
-        let said = get(url, self.came).await?;
+        let said = match tokio::time::timeout(ANSWER, get(url, self.came)).await {
+            Ok(said) => said?,
+            Err(_) => return Ok(false),
+        };
         if said.status() == reqwest::StatusCode::PARTIAL_CONTENT {
             if starts_at(&said) != Some(self.came) {
                 return Err(Fault::Unreachable("other bytes than were asked for".into()));
@@ -189,13 +199,16 @@ async fn save(url: &str, to: &Path, stop: &AtomicBool, tell: Tell<'_>) -> Result
         heard: Instant::now(),
     };
     let result = loop {
-        match it.over_one(url, stop, &mut *tell).await {
+        let said = it.over_one(url, stop, &mut *tell).await;
+        let enough = if it.came > 0 { LOST } else { SILENCE };
+        match said {
+            _ if stop.load(Ordering::SeqCst) => break Err(Fault::Stopped),
             Ok(true) => break it.file.flush().map_err(disk),
-            Ok(false) if it.heard.elapsed() < SILENCE => {}
+            Ok(false) if it.heard.elapsed() < enough => {}
             Ok(false) => break Err(Fault::Unreachable("nothing comes any more".into())),
             // Broken off in the middle. Nothing at all yet is a place that is down: the caller has another.
             Err(Fault::Unreachable(_))
-                if it.came > 0 && it.resumes && it.heard.elapsed() < SILENCE =>
+                if it.came > 0 && it.resumes && it.heard.elapsed() < enough =>
             {
                 tokio::time::sleep(LOOK).await
             }
