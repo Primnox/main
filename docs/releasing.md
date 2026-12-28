@@ -103,6 +103,7 @@ It takes the notes for testers from `scripts/release/notes/<version>.md`. By han
 | 2.0.0-alpha.2 | 2026-12-19 | New signing key; the Desk look, Code redone, remote control, one account with Primnox Web, Admin on the desktop, 150+ fixes |
 | 2.0.0-alpha.3 | 2026-12-20 | Signed-in devices, with sign out for any of them; the first update alpha.2 takes by itself |
 | 2.0.0-alpha.4 | 2026-12-21 | Native tool calls, several reads per step, caching with every provider, pictures to models that see, designed decks, Python libraries, models load again |
+| 2.0.0-alpha.5 | 2026-12-28 | Search, calendar and reminders, Code with Antigravity or Claude Code, three styles, a third of the memory. Built by the Installer workflow from `6d067899` (branch `claude/happy-rubin-dszqw4`), and on Cloudflare (`primnox-downloads`, served by the `downloads` Worker) without the updater's signature: installed copies aren't offered it until it is signed and on Primnox/public |
 
 ## What testers see
 

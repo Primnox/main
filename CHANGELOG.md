@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **The download comes from Cloudflare.** The website and the docs give 2.0.0-alpha.5 from `downloads.primnox.workers.dev`, 435 MB
+  where the last one was 560.
+
 ## 2.0.0-alpha.5 — 2026-12-28
 
 - **Antigravity can do the work in a Code session, on your own Google plan.** Choose it on Code's start screen, under the box. It
