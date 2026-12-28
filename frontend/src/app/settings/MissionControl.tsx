@@ -55,7 +55,7 @@ const useStyles = makeStyles({
  * a healthy dashboard every few seconds is a request for nothing.
  */
 /* Reachable is not usable: a route can answer every request and still drop
-   all but the last message — measured on OmniRoute's deepseek-web bridge, where
+   all but the last message — measured on a gateway's deepseek-web bridge, where
    the chat forgot every earlier turn. Said plainly, with what Primnox does
    about it, because the fix is automatic but the cause is worth knowing. */
 function memoryLine(r: ConnectionTest & { profile: string }): string | null {

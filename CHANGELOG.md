@@ -24,10 +24,43 @@
 - **An account's 50 MB on Primnox Web is 50 MB.** Text hidden in an id wasn't counted, and about 540 fitted.
 - **For whoever runs the server:** apply `web/supabase/migrations/0013_room_for_direct_writes.sql` if you haven't. Without it one free account
   can store as many files as it likes: 10 GB in a test, 200 MB with it.
-- **For whoever runs the server:** apply `web/supabase/migrations/0014_watchdog_index_and_truncate.sql`. With 140,000 events a check
+- **For whoever runs the server:** apply `web/supabase/migrations/0015_watchdog_index_and_truncate.sql`. With 140,000 events a check
   that runs every 15 seconds took 3.4 of them, and takes 3 thousandths with its index. Set `MEMORY_MB` if yours has more than 512.
+
+## 2.0.0-alpha.6 — 2026-12-28
+
+- **Choosing a folder in Code works in the installed app.** Nothing happened when you did: Primnox tried to show the window
+  with a Python the installed app hasn't got, and took the silence for Cancel. It asks Windows for its own window now, and
+  says so when one can't be opened (`coding/pick.py`).
+- **No daily limit, and no counting in front of you.** The $0.25 a day that stopped paid models is gone, with the setting for
+  it, the Usage panel, the price under a reply and the tokens in a Code session's menu. Beta credit says that you have it, and
+  when it is taking a break, without amounts.
+- **Ask Primnox for AI credits.** Settings › Account and the first screen have a button for it. Admins and managers answer in
+  Admin › Requests. With credits, Primnox pays for your replies, in the desktop app too: until now only on the web, and the
+  desktop didn't even say that you had them. (`web/server/src/credits.ts`; needs migration 0014 first.)
+- **A PC lists what its AI credits are doing in words.** A break is said as a break, not as a wrong API key.
+- **OmniRoute is gone.** Primnox started that program and sent every hosted message through it unless told otherwise. If you
+  still use it, your next message says so and what to choose instead. A gateway of your own can be added as before.
+- **The first start asks what should answer you.** A model on this PC, your ChatGPT plan, or a service with your key. A model
+  Ollama already has is one press.
 - **The download comes from Cloudflare.** The website and the docs give 2.0.0-alpha.5 from `downloads.primnox.workers.dev`, 435 MB
   where the last one was 560.
+- **The installer is some 370 MB smaller.** The Privacy Mirror's model is no longer in it. Primnox fetches it as it first opens,
+  while you sign in and choose a model (`mirror.fetch_ahead`); Settings › Privacy & Security shows how far it is, and "Go without
+  it" stops it. Until it is there, no message goes to a cloud model.
+- **An installer of Primnox's own, not out yet.** Primnox Setup (`installer/`) asks in one window what you want: the Privacy
+  Mirror's model, the memory search models, a desktop icon, opening with Windows, the folder. It takes only a signed Primnox, and
+  this version isn't.
+- **The Privacy Mirror's model is yours to choose.** Without it names and addresses go to cloud models as you write them, and the
+  badge says "Partly protected". With it, no message goes out before it is there. Settings › Privacy & Security › Detection model
+  gets it, or goes without; the memory search models have the same in Settings › General (`models/parts.py`).
+- **Updates and models come from two places.** Primnox looks for a new version, and fetches the two models that search memory,
+  at its own downloads on Cloudflare first (`web/downloads/`), and at GitHub or Hugging Face when those don't answer. An
+  installer that can't be fetched from one, or fails its signature check, is asked of the other; the check itself is as it was.
+  A model's file is used only when its SHA-256 is the one in the code (`models/hub.py`). Every release now has a `latest.json`
+  for each place (`docs/releasing.md`).
+- **No message goes out before the Privacy Mirror is ready.** If its model took more than 45 seconds to load, or couldn't be
+  loaded, a message was sent with only the patterns run over it, which know no names. Now it isn't sent, and Primnox says so.
 
 ## 2.0.0-alpha.5 — 2026-12-28
 

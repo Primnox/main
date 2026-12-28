@@ -3,30 +3,16 @@ state and "open in" actions (project.py)."""
 from __future__ import annotations
 
 import json
-import subprocess
-import sys
 
 from fastapi import APIRouter, HTTPException, Request, WebSocket, WebSocketDisconnect
 from fastapi.concurrency import run_in_threadpool
 
-from . import aside, background, checks, dirs, engines, goals, hooks, project, routes_setup, sessions, shared_memory, site
+from . import aside, background, checks, dirs, engines, goals, hooks, pick, project, routes_setup, sessions, shared_memory, site
 from . import tools as _tools  # noqa: F401 - registers the code_* tools
 
 router = APIRouter()
 router.include_router(routes_setup.router)
 router.include_router(shared_memory.router)
-
-# A native "choose folder" dialog, in its own process so a Tk window never
-# shares a thread with the server. Topmost, because it opens from a request
-# and would otherwise appear behind the app that asked for it.
-_PICKER = (
-    "import tkinter as tk\n"
-    "from tkinter import filedialog\n"
-    "root = tk.Tk(); root.withdraw(); root.attributes('-topmost', True)\n"
-    "path = filedialog.askdirectory(title='Choose a project folder for Primnox', mustexist=True)\n"
-    "print(path or '')\n"
-)
-PICK_TIMEOUT_S = 600
 
 
 @router.get("/code/sessions")
@@ -145,17 +131,6 @@ def session_events(conversation_id: str) -> dict:
     return {"events": out, "head": bus.head(), "truncated": len(rows) >= MAX_EVENTS}
 
 
-def _pick() -> str | None:
-    try:
-        done = subprocess.run([sys.executable, "-I", "-c", _PICKER], capture_output=True,
-                              text=True, timeout=PICK_TIMEOUT_S,
-                              creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-    except (OSError, subprocess.TimeoutExpired):
-        return None
-    path = (done.stdout or "").strip()
-    return path.replace("/", "\\") if path else None
-
-
 @router.get("/code/folder-branches")
 def folder_branches(folder: str = "") -> dict:
     """A folder's branches before a session exists (the start screen's Branch menu)."""
@@ -175,7 +150,10 @@ async def new_project(request: Request) -> dict:
 @router.post("/code/pick-folder")
 async def pick_folder() -> dict:
     """Blocks until the person chooses or cancels; null when they cancel."""
-    return {"folder": await run_in_threadpool(_pick)}
+    try:
+        return {"folder": await run_in_threadpool(pick.choose_folder)}
+    except pick.CouldNotAsk as exc:
+        raise HTTPException(status_code=503, detail=f"{exc} Try again, or restart Primnox.")
 
 
 def _session_folder(conversation_id: str):

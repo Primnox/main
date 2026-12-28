@@ -42,7 +42,7 @@ async function userIdOf(email: string): Promise<string | null> {
   return rows[0]?.id ?? null;
 }
 
-async function log(actor: string, action: string, target: string | null, detail: unknown = null, c: Pick<Client, 'query'> = pool): Promise<void> {
+export async function writeLog(actor: string, action: string, target: string | null, detail: unknown = null, c: Pick<Client, 'query'> = pool): Promise<void> {
   await c.query(`INSERT INTO admin_log (actor, action, target, detail) VALUES ($1, $2, $3, $4)`, [
     actor,
     action,
@@ -83,7 +83,12 @@ async function people(onlyEmail?: string): Promise<Person[]> {
             (SELECT max(at) FROM turn_stats t WHERE t.user_id = u.id) AS last_turn_at,
             (n.user_id IS NOT NULL) AS notice_seen
        FROM u FULL OUTER JOIN roles r ON r.email = u.email
-       LEFT JOIN tester_model_keys k ON k.user_id = u.id AND k.disabled_at IS NULL
+       -- One line a person, though they may have a key on the web and one on their PC.
+       LEFT JOIN LATERAL (
+         SELECT (array_agg(id))[1] AS id, sum(month_usd) AS month_usd, max(limit_usd) AS limit_usd, max(paused_until) AS paused_until,
+                (array_agg(paused_window) FILTER (WHERE paused_window IS NOT NULL))[1] AS paused_window
+           FROM tester_model_keys WHERE user_id = u.id AND disabled_at IS NULL HAVING count(*) > 0
+       ) k ON true
        LEFT JOIN beta_notice n ON n.user_id = u.id
       WHERE ($1::text IS NULL OR coalesce(u.email, r.email) = $1)
       ORDER BY (r.role IS NULL), coalesce(u.created_at, r.updated_at) DESC
@@ -135,7 +140,7 @@ async function overview() {
               (SELECT count(*) FROM roles WHERE role = 'manager') AS managers,
               (SELECT count(*) FROM roles WHERE role = 'beta_tester') AS testers,
               (SELECT count(*) FROM roles r WHERE NOT EXISTS (SELECT 1 FROM auth.users u WHERE lower(u.email) = r.email)) AS waiting,
-              (SELECT count(*) FROM tester_model_keys WHERE disabled_at IS NULL AND paused_until > now()) AS paused_now`,
+              (SELECT count(DISTINCT user_id) FROM tester_model_keys WHERE disabled_at IS NULL AND paused_until > now()) AS paused_now`,
     ),
     spentSince(today),
     spentSince(week),
@@ -224,7 +229,7 @@ async function setRole(actor: string, email: string, next: Role | null, action: 
          ON CONFLICT (email) DO UPDATE SET role = EXCLUDED.role, added_by = EXCLUDED.added_by, updated_at = now()`,
         [email, next, actor],
       );
-    await log(actor, said, email, said === 'invited' ? { role: next } : next === null ? { from: current } : { from: current, to: next }, c);
+    await writeLog(actor, said, email, said === 'invited' ? { role: next } : next === null ? { from: current } : { from: current, to: next }, c);
     return { ok, current };
   });
 }
@@ -236,9 +241,9 @@ async function who(req: FastifyRequest): Promise<Who> {
 }
 const refuse = (reply: FastifyReply, code: number, error: string) => reply.code(code).send({ error });
 
-/** Inside the authenticated scope (routes.ts). */
 const STATS_A_DAY = 5000;
 
+/** Inside the authenticated scope (routes.ts). */
 export function registerAdmin(r: FastifyInstance): void {
   r.get('/admin/me', async (req) => ({ role: (await who(req)).role }));
 
@@ -336,7 +341,7 @@ export function registerAdmin(r: FastifyInstance): void {
          WHERE email = $1`,
         [email, paused ?? null, five !== undefined, five ?? null, week !== undefined, week ?? null, month !== undefined, month ?? null],
       );
-      await log(me.email, 'credit.changed', email, { paused, five_hour_usd: five, week_usd: week, month_usd: month });
+      await writeLog(me.email, 'credit.changed', email, { paused, five_hour_usd: five, week_usd: week, month_usd: month });
       const uid = await userIdOf(email);
       // OpenRouter's own cap on the key mustn't be below a raised month.
       if (uid && month !== undefined && config.openrouterManagementKey) {
@@ -362,7 +367,7 @@ export function registerAdmin(r: FastifyInstance): void {
     if (!(await roleOf(email))) return refuse(reply, 400, 'Give them a role first: credit comes with a role.');
     try {
       const n = await retireKey(email);
-      await log(me.email, 'credit.fresh_key', email, { retired: n });
+      await writeLog(me.email, 'credit.fresh_key', email, { retired: n });
       return { ok: true, retired: n };
     } catch {
       return refuse(reply, 502, 'OpenRouter didn’t switch the old key off. Try again in a minute.');
@@ -421,7 +426,7 @@ export function registerAdmin(r: FastifyInstance): void {
         [uid, CHATS_BYTES],
       ),
     ]);
-    await log(me.email, 'chats.opened', email, { records: records.rows.length });
+    await writeLog(me.email, 'chats.opened', email, { records: records.rows.length });
     reply.header('cache-control', 'no-store');
     return {
       vault: vault.rows[0] ?? null,

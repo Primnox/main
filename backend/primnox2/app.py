@@ -39,7 +39,6 @@ from .knowledge import flowchart
 from .knowledge import importer as knowledge_importer
 from .knowledge import service as knowledge_service   # noqa: F401 — registers memory.graph_build
 from .memory import hears, service as memory
-from .models import spend
 from .settings import cli_connections
 from .settings import models as model_profiles
 from .settings import service as settings_service
@@ -309,11 +308,10 @@ async def _startup() -> None:
     # execution asks for it.
     _spawn_sandbox_warm_once()
 
-    # Same treatment, for the same reason: spawning the gateway and waiting for
-    # it to answer takes seconds, and none of that belongs on the event loop.
-    _spawn_omniroute_once()
+    # Same treatment, for the same reason.
     _spawn_local_model_warm_once()
     _spawn_retrieval_warm_once()
+    _spawn_mirror_fetch_once()
 
     # A packaged backend that was killed outright left the Cua Driver's cursor
     # on screen (it lives in the driver's process). Dev runs and tests start
@@ -532,10 +530,6 @@ def _spawn_local_model_warm_once() -> None:
     threading.Thread(target=warm, name="primnox2-local-model-warm", daemon=True).start()
 
 
-_omniroute_started = False
-_omniroute_lock = threading.Lock()
-
-
 _retrieval_warm_started = False
 _retrieval_warm_lock = threading.Lock()
 
@@ -560,37 +554,18 @@ def _spawn_retrieval_warm_once() -> None:
     retrieval.warm()
 
 
-def _spawn_omniroute_once() -> None:
-    """Bring the gateway up with the app, once per process.
+_mirror_fetch_started = False
 
-    Guarded exactly like the sandbox warm above, and for the same measured
-    reason: `_startup()` runs again for every `TestClient(app)`, and two
-    threads both finding "not running" would race to spawn two gateways
-    fighting for port 20128.
-    """
-    global _omniroute_started
-    if settings_service.get("provider.omniroute_autostart", "on") != "on":
+
+def _spawn_mirror_fetch_once() -> None:
+    """Get the Privacy Mirror's model while the person signs in, once per process. No message goes to a hosted model
+    before it is here (privacy/mirror.py fetch_ahead). The test suite has turned the model down (tests/conftest.py)."""
+    global _mirror_fetch_started
+    if _mirror_fetch_started:
         return
-    with _omniroute_lock:
-        if _omniroute_started:
-            return
-        _omniroute_started = True
-    threading.Thread(target=_start_omniroute, name="primnox2-omniroute", daemon=True).start()
-
-
-def _start_omniroute() -> None:
-    try:
-        result = model_profiles.ensure_omniroute_running()
-    except Exception as exc:                                  # pragma: no cover
-        # Never fatal. No gateway means cloud turns fail with their own error;
-        # a traceback here would take the whole app down over an optional
-        # convenience.
-        print(f"[boot] omniroute: autostart failed — {exc}")
-        return
-    if result.get("started"):
-        print(f"[boot] omniroute: started pid={result.get('pid')} — {result.get('reason')}")
-    else:
-        print(f"[boot] omniroute: {result.get('reason')}")
+    _mirror_fetch_started = True
+    from .privacy import mirror
+    threading.Thread(target=mirror.fetch_ahead, name="primnox2-mirror-fetch", daemon=True).start()
 
 
 def _push_to_clients(event: dict) -> None:
@@ -739,6 +714,25 @@ def install_sandbox_libraries() -> dict:
     return pylibs.install()
 
 
+@app.get("/parts")
+def optional_parts() -> dict:
+    """The optional downloads (models/parts.py): the Privacy Mirror's model and the ones that search memory."""
+    from .models import parts
+    return parts.state()
+
+
+@app.post("/parts/{part}")
+def choose_part(part: str, payload: dict) -> dict:
+    """Get one, or go without it. Runs in the background; GET /parts reports how far it is."""
+    from .models import parts
+    if part not in parts.PARTS:
+        raise HTTPException(404, "Primnox has no such download.")
+    if not isinstance(payload.get("wanted"), bool):
+        raise HTTPException(400, "Say whether you want this download or not.")
+    parts.choose(part, payload["wanted"])
+    return parts.state()
+
+
 # ── Conversations and turns ──────────────────────────────────────────────────
 CHAT_LIST_LIMIT = 2000
 
@@ -777,41 +771,6 @@ async def usage_summary(since: int | None = Query(None, ge=0, le=db.MAX_INT), se
     return await run_in_threadpool(
         usage_stats.summary, since=usage_stats.STARTED_AT if session else since,
         conversation_id=conversation_id)
-
-
-@app.get("/limits")
-async def usage_limits() -> dict:
-    """Every limit on what can be sent: today's for paid models (models/spend.py)."""
-    def read() -> dict:
-        try:
-            today = spend.summary()
-        except Exception:                                     # noqa: BLE001 - no database yet
-            today = None
-        return {"spend": today}
-    return await run_in_threadpool(read)
-
-
-@app.get("/spend")
-async def spend_today() -> dict:
-    """What paid models cost today, and the most they may (models/spend.py)."""
-    return await run_in_threadpool(spend.summary)
-
-
-@app.put("/spend")
-async def change_spend(request: Request) -> dict:
-    """{limit}: dollars a day (0: no limit)."""
-    body = await _json(request)
-    try:
-        await run_in_threadpool(lambda: spend.change(limit=body.get("limit")))
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc))
-    return await run_in_threadpool(spend.summary)
-
-
-@app.post("/spend/allow")
-async def allow_more_spend() -> dict:
-    """As much again as the limit, for today only."""
-    return await run_in_threadpool(spend.allow_more)
 
 
 @app.get("/search")
@@ -2060,17 +2019,6 @@ async def use_subscription_cli(cli_id: str) -> dict:
 async def disconnect_subscription_cli(cli_id: str) -> dict:
     await run_in_threadpool(_cli_call, cli_connections.disconnect, cli_id)
     return {"clis": await run_in_threadpool(cli_connections.detect_all)}
-
-
-@app.get("/models/omniroute")
-async def omniroute_status() -> dict:
-    """Is the gateway up, and what is behind it?
-
-    Its own route rather than a field on /models because the probe is a network
-    call, and the settings screen must still render when the answer is "not
-    installed" — which on a fresh machine is the normal answer, not an error.
-    """
-    return model_profiles.omniroute_status()
 
 
 @app.post("/models/health/reset")

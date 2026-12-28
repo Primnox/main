@@ -203,7 +203,6 @@ describe('Code in the sidebar', () => {
   beforeEach(() => {
     vi.spyOn(api, 'codeEvents').mockResolvedValue({ events: [], head: 0, truncated: false });
     vi.spyOn(api, 'history').mockResolvedValue({ turns: [], head: 0 } as never);
-    vi.spyOn(api, 'usage').mockRejectedValue(new Error('none'));
   });
   afterEach(() => vi.restoreAllMocks());
 

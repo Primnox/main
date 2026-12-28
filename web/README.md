@@ -9,6 +9,7 @@ browser has sealed.
 | `client/` | What the engine is made of: sign-in, encryption, the vault, the model adapters. Imported from source; it has no page of its own |
 | `server/` | The service on Render: sealed records, sync, beta keys, admin, the documentation, and the relay for remote control |
 | `supabase/migrations/` | The database, in order |
+| `downloads/` | The Worker that gives out installers and models from Cloudflare ([`docs/releasing.md`](../docs/releasing.md)) |
 | `deploy/` | Steps for moving attachments to Cloudflare R2, and a ping that keeps a free server awake |
 
 How it works is in [`docs/WEB_CHAT_ARCHITECTURE.md`](../docs/WEB_CHAT_ARCHITECTURE.md), the rules it keeps to are in

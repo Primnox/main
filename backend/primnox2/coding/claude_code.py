@@ -264,9 +264,6 @@ def _in_words(exc: "McpError | str") -> str:
         return "Your Claude API account is out of credit. Add credit at console.anthropic.com, then send your message again."
     if "rate_limit" in low or "rate limit" in low or "overloaded" in low:
         return "Anthropic is taking no more requests from you for the moment. Wait a minute, then send your message again."
-    if "max_budget" in low:
-        return ("Today's limit for paid models is used up, so Claude Code stopped. What it did so far is kept. Allow more for today, "
-                "or change the limit in Settings › Models.")
     if "has stopped" in low:
         return "Claude Code stopped unexpectedly. What it did so far is kept. Send your message again to go on."
     reason = said.strip().split("\n")[0].rstrip(".")
@@ -351,8 +348,6 @@ class _Turn(antigravity._Turn):
         self.step(update)
 
     def ended(self, msg: dict) -> None:
-        from ..models import spend
-        spend.record(msg.get("total_cost_usd"))
         used = msg.get("usage") or {}
         cached = int(used.get("cache_read_input_tokens") or 0)
         written = int(used.get("cache_creation_input_tokens") or 0)
@@ -403,7 +398,7 @@ class _Turn(antigravity._Turn):
         return {"behavior": "allow", "updatedInput": {**given, "answers": answers}}
 
 
-def _arguments(conversation_id: str, folder: Path, kept: dict, session: str, new: bool, place: Path, left: "float | None") -> list[str]:
+def _arguments(conversation_id: str, folder: Path, kept: dict, session: str, new: bool, place: Path) -> list[str]:
     more = [str(d) for d in dirs.roots(conversation_id)]
     return ["-p", *([] if PLAN_APPROVED else ["--bare"]),
             "--input-format", "stream-json", "--output-format", "stream-json", "--verbose", "--include-partial-messages",
@@ -414,7 +409,6 @@ def _arguments(conversation_id: str, folder: Path, kept: dict, session: str, new
             "--append-system-prompt-file", str(place / "about.md"),
             *(["--model", kept["model"]] if kept.get("model") else []),
             *(["--effort", kept["thinking"]] if kept.get("thinking") else []),
-            *(["--max-budget-usd", f"{left:.4f}"] if left is not None else []),
             *(["--add-dir", *more] if more else [])]
 
 
@@ -444,7 +438,7 @@ def _helper(place: Path) -> str:
     return f'findstr "^" "{place / "key"}"' if os.name == "nt" else f"cat {shlex.quote(str(place / 'key'))}"
 
 
-def _start(conversation_id: str, folder: Path, kept: dict, session: str, new: bool, place: Path, left: "float | None") -> _Run:
+def _start(conversation_id: str, folder: Path, kept: dict, session: str, new: bool, place: Path) -> _Run:
     from .tools import project_instructions_all
     exe = find()
     if exe is None:
@@ -460,7 +454,7 @@ def _start(conversation_id: str, folder: Path, kept: dict, session: str, new: bo
                            "type": "http", "url": lent["url"], "headers": {h["name"]: h["value"] for h in lent["headers"]}}}})),
                        ("about.md", about + (f"\n\nThis project's instructions. Follow them.\n\n{rules}" if rules else ""))):
         (place / name).write_text(text, encoding="utf-8")       # in a folder only this account can open (mkdtemp)
-    run = _Run(exe, _arguments(conversation_id, folder, kept, session, new, place, left), cwd=str(folder), env={
+    run = _Run(exe, _arguments(conversation_id, folder, kept, session, new, place), cwd=str(folder), env={
         "ANTHROPIC_API_KEY": "", "ANTHROPIC_BASE_URL": API, "ANTHROPIC_AUTH_TOKEN": "", "CLAUDE_CODE_OAUTH_TOKEN": "",
         "CLAUDE_CODE_API_KEY_HELPER_TTL_MS": str(24 * 3600 * 1000),
         # A question waits for a person. It gave up on one after a minute, and on a silent one after five.
@@ -485,7 +479,6 @@ def _content(blocks: list[dict]) -> list[dict]:
 def run_turn(scheduler, job: dict, payload: dict) -> None:
     """The conversation workflow of kernel/scheduler.py, with Claude Code as the one that works."""
     from ..kernel.scheduler import _prompt_hook
-    from ..models import spend
     turn_id, conversation_id = job["turn_id"], payload["conversation_id"]
     ctx = ToolContext(job_id=job["id"], turn_id=turn_id, conversation_id=conversation_id,
                       should_cancel=lambda: scheduler._cancelled(job["id"]))
@@ -502,12 +495,6 @@ def run_turn(scheduler, job: dict, payload: dict) -> None:
         return fail("blocked_by_hook", f"A hook in this project refused this message: {hooked.reason}", False)
     if not PLAN_APPROVED and not _key():
         return fail("engine_no_key", NO_KEY)
-    try:
-        spend.check()
-    except spend.LimitReached as exc:
-        return fail("limit", str(exc))
-    today = spend.summary()
-    left = max(0.0001, today["allowed"] - today["spent"]) if today["limit"] else None
 
     row = engines.row(conversation_id) or {}
     with _lock:
@@ -523,11 +510,11 @@ def run_turn(scheduler, job: dict, payload: dict) -> None:
         blocks = antigravity._message(kept, payload, folder, ctx, instructions=False)
         if hooked is not None and hooked.context:
             blocks.append({"type": "text", "text": "[From this project's hooks]\n" + "\n".join(hooked.context)})
-        end = _follow(turn, conversation_id, folder, row, session, new, place, left, _content(blocks))
+        end = _follow(turn, conversation_id, folder, row, session, new, place, _content(blocks))
         if isinstance(end, McpError) and not new and "no conversation found" in str(end).lower():
             # Its own copy is gone (it clears them after a month). It is told what was said, and begins another.
             blocks.insert(0, {"type": "text", "text": "[This conversation so far, which you were not there for]\n" + antigravity._said_before(conversation_id)})
-            end = _follow(turn, conversation_id, folder, row, str(uuid.uuid4()), True, place, left, _content(blocks))
+            end = _follow(turn, conversation_id, folder, row, str(uuid.uuid4()), True, place, _content(blocks))
     except engines.EngineError as exc:
         return fail("engine_unavailable", str(exc))
     finally:
@@ -537,11 +524,11 @@ def run_turn(scheduler, job: dict, payload: dict) -> None:
 
 
 def _follow(turn: _Turn, conversation_id: str, folder: Path, row: dict, session: str, new: bool, place: Path,
-            left: "float | None", content: list[dict]) -> "dict | McpError":
+            content: list[dict]) -> "dict | McpError":
     """Start it, send the message, and go along until it is done."""
     ctx = turn.ctx
     try:
-        run = _start(conversation_id, folder, row, session, new, place, left)
+        run = _start(conversation_id, folder, row, session, new, place)
         run.turn_id = ctx.turn_id
         with _lock:
             _running[conversation_id] = run

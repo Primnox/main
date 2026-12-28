@@ -16,9 +16,10 @@ import { costOf, inFlightHook, limits } from './inflight.js';
 import type { SyncQueue } from './sync.js';
 import { bootstrapUserRepo } from './github-connection.js';
 import { config } from './config.js';
-import { issueTesterKey, openRouterKeys, testerKeyStatus, type TesterKeyDeps } from './tester-keys.js';
+import { issueTesterKey, openRouterKeys, testerKeyStatus, type TesterKeyDeps, placeOf } from './tester-keys.js';
 import { isPaused, nudge, usageFor } from './tester-limits-db.js';
 import { registerAdmin, roleOf } from './admin.js';
+import { registerCredits } from './credits.js';
 import { DocsGate, registerDocsSite, registerDocsTicket } from './docs.js';
 import { pgDevicesDb, registerDevices, watchSessions } from './devices.js';
 import { emptyR2Folder, measureR2, r2FromEnv, registerFileLinks } from './r2.js';
@@ -99,29 +100,30 @@ function testerKeyDeps(): TesterKeyDeps {
       const { rowCount } = await pool.query(`SELECT 1 FROM roles WHERE email = $1`, [email]);
       return (rowCount ?? 0) > 0;
     },
-    activeKey: async (userId) => {
+    activeKey: async (userId, place) => {
       const { rows } = await pool.query<{ id: string; key_hash: string; limit_usd: string; created_at: Date }>(
         `SELECT id, key_hash, limit_usd, created_at FROM tester_model_keys
-          WHERE user_id = $1 AND disabled_at IS NULL`,
-        [userId],
+          WHERE user_id = $1 AND place = $2 AND disabled_at IS NULL`,
+        [userId, place],
       );
       const r = rows[0];
       return r
         ? { id: r.id, userId, keyHash: r.key_hash, limitUsd: Number(r.limit_usd), createdAt: r.created_at, disabledAt: null }
         : null;
     },
-    issuedSince: async (userId, since) => {
+    issuedSince: async (userId, since, place) => {
       const { rows } = await pool.query<{ n: string }>(
-        `SELECT count(*) AS n FROM tester_model_keys WHERE user_id = $1 AND created_at >= $2`,
-        [userId, since],
+        `SELECT count(*) AS n FROM tester_model_keys WHERE user_id = $1 AND created_at >= $2 AND place = $3`,
+        [userId, since, place],
       );
       return Number(rows[0]?.n ?? 0);
     },
     saveKey: async (row) => {
-      await pool.query(`INSERT INTO tester_model_keys (user_id, key_hash, limit_usd) VALUES ($1, $2, $3)`, [
+      await pool.query(`INSERT INTO tester_model_keys (user_id, key_hash, limit_usd, place) VALUES ($1, $2, $3, $4)`, [
         row.userId,
         row.keyHash,
         row.limitUsd,
+        row.place,
       ]);
     },
     markDisabled: async (id) => {
@@ -160,6 +162,7 @@ export function registerRoutes(app: FastifyInstance, deps: RouteDeps): void {
     r.addHook('preHandler', roomHook(room));
     r.addHook('preHandler', emptyBody);
     registerAdmin(r);
+    registerCredits(r);
     registerDevices(r, devices);
     registerDocsTicket(r, docs);
     registerFileLinks(r, r2, r2 ? new Room(config.accountFilesMb * 1024 * 1024, measureR2(r2)) : undefined);
@@ -473,8 +476,8 @@ export function registerRoutes(app: FastifyInstance, deps: RouteDeps): void {
     );
 
     // Beta testers' model keys: whether this person may get one, and has one.
-    r.get('/model-key', async (req) => {
-      const st = await testerKeyStatus(testerKeyDeps(), req.principal!);
+    r.get<{ Querystring: { place?: string } }>('/model-key', async (req) => {
+      const st = await testerKeyStatus(testerKeyDeps(), req.principal!, placeOf(req.query.place));
       return { eligible: st.eligible, issued: st.issued, limit_usd: st.limitUsd };
     });
 
@@ -493,8 +496,8 @@ export function registerRoutes(app: FastifyInstance, deps: RouteDeps): void {
     });
 
     // Give a listed tester their own capped OpenRouter key, returned once.
-    r.post<{ Body: { replace?: boolean } }>('/model-key', async (req, reply) => {
-      const out = await issueTesterKey(testerKeyDeps(), req.principal!, { replace: req.body?.replace === true });
+    r.post<{ Body: { replace?: boolean; place?: string } }>('/model-key', async (req, reply) => {
+      const out = await issueTesterKey(testerKeyDeps(), req.principal!, { replace: req.body?.replace === true, place: placeOf(req.body?.place) });
       if (!out.ok) {
         req.log.warn({ code: out.code, detail: out.detail }, 'tester model key not issued');
         return reply.code(TESTER_KEY_STATUS[out.code] ?? 400).send({ error: out.code });

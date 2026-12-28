@@ -10,7 +10,7 @@ const home = (process.env.DESK_HOME ??= mkdtempSync(path.join(tmpdir(), 'primnox
 /* The app may be open on 5273 already: DESK_PORT puts this beside it. */
 const port = process.env.DESK_PORT ?? '5273';
 const root = path.resolve(import.meta.dirname, '../..');
-const off = { PRIMNOX2_MEMORY_PROBE: '0', PRIMNOX2_MEMORY_EMBEDDINGS: '0', PRIMNOX2_MEMORY_EMBEDDINGS_SUPERSEDE: '0', PRIMNOX2_MEMORY_SEARCH_ENCODER: '0', PRIMNOX2_MEMORY_AGENT: '0', PRIMNOX2_DRIFT_CHAT_CHECKS: '0', PRIMNOX2_CHAT_SMART_TITLES: '0', PRIMNOX2_TOOL_RETRIEVAL_WARM: '0', OLLAMA_HOST: 'http://0.0.0.0:9', OMNIROUTE_HOST: 'http://0.0.0.0:9' };
+const off = { PRIMNOX2_MEMORY_PROBE: '0', PRIMNOX2_MEMORY_EMBEDDINGS: '0', PRIMNOX2_MEMORY_EMBEDDINGS_SUPERSEDE: '0', PRIMNOX2_MEMORY_SEARCH_ENCODER: '0', PRIMNOX2_MEMORY_AGENT: '0', PRIMNOX2_DRIFT_CHAT_CHECKS: '0', PRIMNOX2_CHAT_SMART_TITLES: '0', PRIMNOX2_TOOL_RETRIEVAL_WARM: '0', OLLAMA_HOST: 'http://0.0.0.0:9' };
 
 export default defineConfig({
   testDir: '.',

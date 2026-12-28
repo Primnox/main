@@ -31,6 +31,7 @@ import { InstructionsSection } from '../settings/InstructionsSection';
 import { PagesSection } from '../settings/PagesSection';
 import { WellbeingSection } from '../settings/WellbeingSection';
 import { LibrariesSection } from '../settings/LibrariesSection';
+import { PartRow } from '../settings/PartRow';
 import { readReduceMotion, readSerifReplies, setReduceMotion, setSerifReplies } from '../displayPrefs';
 import { BACKDROPS, getPalette, GooSpinner, PALETTES, PnxCheck, PnxCheckCircleFilled, PnxChevronDown, PnxChevronRight, PnxDesktop, PnxDismissCircleFilled, PnxMoon, PnxSun, pressedAt, wasMoved, primnoxTheme, ReadyChip, type Backdrop, type ThemeMode, useBackdrop, usePalette, useThemeMode } from '@primnox/ui';
 import { Drop } from '../Drop';
@@ -48,10 +49,8 @@ import { UpdatesSection } from '../updates/UpdatesSection';
 import { IntegrationsTab } from '../settings/IntegrationsTab';
 import { MissionControl } from '../settings/MissionControl';
 import { CliConnectionsSection } from '../settings/CliConnectionsSection';
-import { OmniRouteSection } from '../settings/OmniRouteSection';
 import { PrivacyTab } from '../settings/PrivacyTab';
 import { ProvidersSection } from '../settings/ProvidersSection';
-import { SpendSection } from '../settings/SpendSection';
 import { RoutingSection } from '../settings/RoutingSection';
 import { TuningTab } from '../settings/TuningTab';
 import { Section, useSettingsStyles } from '../settings/shared';
@@ -585,6 +584,7 @@ export function SettingsView({
                 </div>
               )}
               {health?.sandbox && <LibrariesSection />}
+              {!IS_WEB && <PartRow part="memory" />}
               {/* Only with the status in hand: a reply without it (an older or
                   restarting backend) blanked the whole app here. */}
               {described?.status && (
@@ -816,12 +816,10 @@ export function SettingsView({
               {/* What you set up comes first. The measured numbers (Mission
                   control) are a look under the hood: there on request, not
                   the first thing on the page. */}
-              {/* Subscriptions, OmniRoute and routing run on this machine: the web
+              {/* Subscriptions and routing run on this machine: the web
                   build has only the providers you add yourself. */}
               {!IS_WEB && <CliConnectionsSection refreshKey={modelsVersion} />}
               <ProvidersSection refreshKey={modelsVersion} onChanged={bump} />
-              <SpendSection />
-              {!IS_WEB && <OmniRouteSection refreshKey={modelsVersion} onChanged={bump} />}
               {!IS_WEB && <RoutingSection refreshKey={modelsVersion} />}
               {!IS_WEB && <CompareSection refreshKey={modelsVersion} />}
               {!IS_WEB && <Button

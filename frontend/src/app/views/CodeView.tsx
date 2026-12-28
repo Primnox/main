@@ -43,7 +43,7 @@ import {
 } from '@fluentui/react-components';
 import { ago } from '../../lib/ago';
 import { Dialog } from '../Dialog';
-import { CODE_MOOD_LABEL, codeMoodFor, CodeReadLoader, ConversationSkeleton, PnxAdd16, PnxAdd20, PnxArchive16, PnxArrowDown, PnxBranch16, PnxCheckCircleFilled16, PnxChevronDown16, PnxChevronRight12, PnxChevronRight16, PnxCollapse16, PnxCopy16, PnxDelete16, PnxDismissCircleFilled16, PnxDocument16, PnxDocumentEdit16, PnxDocumentSearch16, PnxDownload16, PnxFolder16, PnxGlobe16, PnxHistory20, PnxMemory16, PnxMore16, PnxOpen16, PnxPeople16, PnxPin16, PnxPinOff16, PnxRefresh16, PnxRename16, PnxSearch16, PnxShield16, PnxSparkle16, PnxTaskList16, PnxTerminal20, PnxUndo16, PnxUsage16, PnxWarning16, QuestionPrompt, QueuedLoader, RailListSkeleton, StepBlocked, StepDone, StepFailed, StepGlyph } from '@primnox/ui';
+import { CODE_MOOD_LABEL, codeMoodFor, CodeReadLoader, ConversationSkeleton, PnxAdd16, PnxAdd20, PnxArchive16, PnxArrowDown, PnxBranch16, PnxCheckCircleFilled16, PnxChevronDown16, PnxChevronRight12, PnxChevronRight16, PnxCollapse16, PnxCopy16, PnxDelete16, PnxDismissCircleFilled16, PnxDocument16, PnxDocumentEdit16, PnxDocumentSearch16, PnxDownload16, PnxFolder16, PnxGlobe16, PnxHistory20, PnxMemory16, PnxMore16, PnxOpen16, PnxPeople16, PnxPin16, PnxPinOff16, PnxRefresh16, PnxRename16, PnxSearch16, PnxShield16, PnxSparkle16, PnxTaskList16, PnxTerminal20, PnxUndo16, PnxWarning16, QuestionPrompt, QueuedLoader, RailListSkeleton, StepBlocked, StepDone, StepFailed, StepGlyph } from '@primnox/ui';
 import { ArtifactCard } from '../ArtifactCard';
 import { ArtifactPanel } from '../artifactScreen';
 import { askToNotify, useNotifyFromList } from '../notifyAway';
@@ -121,7 +121,6 @@ import { MarkdownMessage } from '../MarkdownMessage';
 import { PlainTurn, SafetyNet } from '../SafetyNet';
 import { SayContext } from '../ReplyCards';
 import { cardsInWords } from '../cards';
-import { AllowMore } from '../settings/SpendSection';
 import { cameBackWrong, stepSaid, workSaid } from '../code/plainWords';
 import { MODEL_CHANGED, ModelPicker } from '../ModelPicker';
 import { ENGINE_NAMES, EngineOptions, NOT_FOR_ENGINES } from '../code/EnginePicker';
@@ -1038,26 +1037,6 @@ export function CodeView({
   );
 }
 
-/* Tokens and cost so far in this session, read again as each request settles. */
-function useSessionUsage(sessionId: string, settled: number) {
-  const [usage, setUsage] = useState<{ tokens: number; cost: number | null; known: boolean } | null>(null);
-  useEffect(() => {
-    let live = true;
-    api
-      .usage({ conversationId: sessionId })
-      .then((u) => {
-        if (!live) return;
-        const t = u.totals;
-        setUsage({ tokens: (t.input ?? 0) + (t.output ?? 0), cost: t.cost_usd, known: t.cost_known });
-      })
-      .catch(() => live && setUsage(null));
-    return () => {
-      live = false;
-    };
-  }, [sessionId, settled]);
-  return usage;
-}
-
 const fmtTokens = (n: number) => (n >= 1_000_000 ? `${(n / 1_000_000).toFixed(1)}M` : n >= 1000 ? `${(n / 1000).toFixed(1)}k` : String(n));
 
 /* Below this the Tasks, Browser and similar panes lie over the session. At 1040
@@ -1175,7 +1154,6 @@ function Session({
   /* Git is read again whenever a request finishes: that is when files change. */
   const settled = turns.filter((t) => isFinal(t.status)).length;
   const git = useGitStatus(session.id, settled);
-  const usage = useSessionUsage(session.id, settled);
   const changes = useMemo(() => sessionChanges(turns), [turns]);
   const tasks = useMemo(() => latestTasks(turns), [turns]);
   const [changesOpen, setChangesOpen] = useState(false);
@@ -1597,7 +1575,7 @@ function Session({
 
   const SETUP: Record<string, SetupTab> = {
     hooks: 'rules', mcp: 'mcp', agents: 'agents', schedules: 'schedules', plugins: 'plugins',
-    memory: 'memory', worktree: 'session', usage: 'session',
+    memory: 'memory', worktree: 'session',
   };
   const { goal, setGoal, checking } = useGoal(session.id, !!running);
   const [asideFor, setAsideFor] = useState<{ question?: string; recap?: boolean } | null>(null);
@@ -1919,9 +1897,6 @@ function Session({
                   )}
                   <MenuItem icon={<PnxShield16 />} onClick={() => setRulesOpen(true)}>
                     Commands that run without asking…
-                  </MenuItem>
-                  <MenuItem icon={<PnxUsage16 />} onClick={() => setSetupTab('session')} disabled={!turns.length}>
-                    {usage && usage.tokens > 0 ? `Used so far: ${fmtTokens(usage.tokens)} tokens…` : 'What it has used…'}
                   </MenuItem>
                   <MenuDivider />
                   <Menu>
@@ -2672,7 +2647,6 @@ export function TurnBlock({
         {turn.status === 'failed' && turn.error && (
           <MessageBar intent="error" layout="multiline" data-jump="error">
             <MessageBarBody>{turn.error.message}</MessageBarBody>
-            {turn.error.code === 'spend_limit' && <AllowMore onAllowed={onRetry} />}
             {turn.error.retryable && newest && (
               <Button size="small" icon={<PnxRefresh16 />} onClick={onRetry}>
                 Retry

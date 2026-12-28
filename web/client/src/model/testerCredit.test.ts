@@ -41,15 +41,15 @@ describe('beta credit limits', () => {
     expect((init.headers as Record<string, string>).authorization).toBe('Bearer tok');
   });
 
-  it('says which limit stopped a reply, and when it frees up', () => {
+  it('says that a reply waits for a break to end, and until when, without amounts', () => {
     expect(limitMessage(usage({ pausedUntil: NOW + 3_600_000, pausedWindow: 'five_hour' }), NOW, 'en-US')).toMatch(
-      /^You’ve used this 5-hour window’s beta credit \(\$0\.15\)\. It frees up at \d/,
+      /^Your AI credits are taking a break\. They start again at \d[^$]*$/,
     );
     expect(limitMessage(usage({ pausedUntil: NOW + 3 * 86_400_000, pausedWindow: 'week' }), NOW, 'en-US')).toMatch(
-      /^You’ve used this week’s beta credit \(\$0\.40\)\. It frees up \w{3} /,
+      /^Your AI credits are taking a break\. They start again \w{3} [^$]*$/,
     );
     expect(limitMessage(usage({ month: { usedUsd: 1, limitUsd: 1, resetsAt: Date.UTC(2027, 0, 1) } }), NOW, 'en-US')).toBe(
-      'You’ve used this month’s $1 of beta credit. It resets on January 1.',
+      'Your AI credits are taking a break. They start again on January 1.',
     );
     expect(limitMessage(usage(), NOW, 'en-US')).toBeNull();
   });
@@ -88,7 +88,7 @@ describe('Primnox beta credit in the browser', () => {
     const p = await claimTesterKey(deps(f), { replace: false });
     expect(p).toMatchObject({ name: TESTER_PROFILE_NAME, provider: 'openrouter', apiKey: 'sk-or-v1-abc' });
     expect(p.model).toBeTruthy();
-    expect(p.note).toContain('$1');
+    expect(p.note).toBe('Paid by Primnox.');
     const [, init] = f.mock.calls[0] as unknown as [string, RequestInit];
     expect(init.method).toBe('POST');
     expect(JSON.parse(init.body as string)).toEqual({ replace: false });

@@ -212,6 +212,17 @@ def _tool_matrix(specs):
     return _vectors
 
 
+def chosen(wanted: bool) -> None:
+    """The person has just said whether they want the models for this (models/parts.py)."""
+    global _encoder, _failed, _failed_at
+    with _lock:
+        _failed, _failed_at = False, None
+        if not wanted:
+            _encoder = None
+    if wanted:
+        _load()
+
+
 def ready() -> bool:
     return _encoder is not None
 

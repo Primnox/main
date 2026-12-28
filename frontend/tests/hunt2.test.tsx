@@ -51,6 +51,9 @@ describe('encryption from Settings › Privacy', () => {
   it('h23 — a dead backend is not shown as "Failed to fetch"', async () => {
     vi.spyOn(api, 'vault').mockResolvedValue({ enabled: false, locked: false });
     vi.spyOn(api, 'newVaultPhrase').mockRejectedValue(new TypeError('Failed to fetch'));
+    // The row above it says the same of itself when nothing answers.
+    const part = { status: 'ready' as const, came: 0, bytes: 1 };
+    vi.spyOn(api, 'parts').mockResolvedValue({ mirror: part, memory: part });
     vi.spyOn(api, 'setupVault').mockRejectedValue(new TypeError('Failed to fetch'));
     privacy();
     await userEvent.click(await screen.findByRole('button', { name: 'Set up encryption' }));

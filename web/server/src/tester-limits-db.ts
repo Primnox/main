@@ -62,10 +62,10 @@ export function limitDeps(): LimitDeps {
         }),
       );
     },
-    retiredUsd: async (userId) => {
+    othersUsd: async (userId, keyId) => {
       const { rows } = await pool.query<{ s: string | null }>(
-        `SELECT sum(usage_usd) AS s FROM tester_model_keys WHERE user_id = $1 AND disabled_at IS NOT NULL`,
-        [userId],
+        `SELECT sum(usage_usd) AS s FROM tester_model_keys WHERE user_id = $1 AND id <> $2`,
+        [userId, keyId],
       );
       return Number(rows[0]?.s ?? 0);
     },
@@ -120,12 +120,16 @@ const lastCheck = new Map<string, number>();
 /** The person's current figures. Re-reads OpenRouter if the last check is older than `freshMs`. */
 export async function usageFor(userId: string, freshMs: number): Promise<UsageStatus | null> {
   const deps = limitDeps();
-  const key = (await deps.activeKeys(userId))[0];
+  const keys = await deps.activeKeys(userId);
+  const key = keys[0];
   if (!key) return null;
-  if (key.checkedAt === null || Date.now() - key.checkedAt > freshMs) {
+  if (keys.some((k) => k.checkedAt === null || Date.now() - k.checkedAt > freshMs)) {
     try {
       lastCheck.set(userId, Date.now());
-      return await checkKey(deps, key);
+      // Both places' keys: each is paused and let go again on its own check. The last one knows what every one has spent.
+      let now: UsageStatus | null = null;
+      for (const k of keys) now = await checkKey(deps, k);
+      return now;
     } catch {
       // OpenRouter didn't answer: the last figures are still worth showing.
     }

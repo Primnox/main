@@ -1,4 +1,12 @@
-//! In-app updates, from the releases published on `Primnox/public`.
+//! In-app updates, from Primnox's downloads on Cloudflare, or from the same
+//! release on `Primnox/public` when those don't answer (docs/releasing.md).
+//!
+//! The places are asked one at a time here, not all by the plugin. Given the
+//! list, it goes on to the next only for some faults: a page that says 200 and
+//! isn't JSON ends the check, a server that never answers holds it for good,
+//! and an installer that can't be fetched is not looked for elsewhere
+//! (tauri-plugin-updater 2.12.0, read 2026-12-25). Wherever an installer comes
+//! from, it passes the same signature check.
 //!
 //! Done here in Rust rather than through the updater plugin's own JS commands
 //! for one reason: on Windows, installing runs the NSIS installer and then
@@ -28,14 +36,22 @@
 
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Mutex;
+use std::time::Duration;
 
 use base64::Engine;
 use serde::Serialize;
 use tauri::ipc::Channel;
-use tauri::{AppHandle, Runtime, State};
+use tauri::{AppHandle, Runtime, State, Url};
 use tauri_plugin_updater::{Error, Update, UpdaterExt};
 
 use crate::backend;
+
+/// How long one place may take over `latest.json`, a kilobyte or two.
+const MANIFEST_TIMEOUT: Duration = Duration::from_secs(20);
+/// How long a place may take to pick up, or fall silent in the middle of the
+/// installer, before the next is asked. The whole download has no limit: on a
+/// slow line it takes as long as it takes.
+const SILENCE: Duration = Duration::from_secs(30);
 
 /// What has been found and downloaded so far, between one command and the next.
 #[derive(Default)]
@@ -94,6 +110,19 @@ pub fn configured_pubkey(updater: Option<&serde_json::Value>) -> String {
         .and_then(|k| k.as_str())
         .unwrap_or_default()
         .to_string()
+}
+
+/// Where to ask for updates, in order, from `plugins.updater.endpoints`.
+pub fn configured_places(updater: Option<&serde_json::Value>) -> Vec<Url> {
+    updater
+        .and_then(|u| u.get("endpoints"))
+        .and_then(|e| e.as_array())
+        .map(|list| {
+            list.iter()
+                .filter_map(|e| e.as_str()?.parse().ok())
+                .collect()
+        })
+        .unwrap_or_default()
 }
 
 const SIGNATURE_REFUSED: &str =
@@ -156,6 +185,95 @@ fn available(update: &Update, downloaded: bool) -> Available {
     }
 }
 
+fn places<R: Runtime>(app: &AppHandle<R>) -> Vec<Url> {
+    configured_places(app.config().plugins.0.get("updater"))
+}
+
+/// What one place says: a newer version, or that there is none.
+async fn check_at<R: Runtime>(app: &AppHandle<R>, place: &Url) -> Result<Option<Update>, Error> {
+    let stopping = app.clone();
+    app.updater_builder()
+        .endpoints(vec![place.clone()])?
+        .timeout(MANIFEST_TIMEOUT)
+        .configure_client(|c| c.connect_timeout(SILENCE).read_timeout(SILENCE))
+        // Replaces the plugin's own hook, so it is called here too.
+        .on_before_exit(move || {
+            backend::stop();
+            stopping.cleanup_before_exit();
+        })
+        .build()?
+        .check()
+        .await
+}
+
+/// The first place that answers decides. When none does, the last one's fault
+/// is the one to tell: GitHub is up when anything is.
+async fn check_places<R: Runtime>(
+    app: &AppHandle<R>,
+    places: &[Url],
+) -> Result<Option<Update>, Error> {
+    let mut fault = Error::EmptyEndpoints;
+    for place in places {
+        match check_at(app, place).await {
+            Ok(found) => return Ok(found),
+            Err(e) => {
+                eprintln!("[updater] {place} did not answer: {e}");
+                fault = e;
+            }
+        }
+    }
+    Err(fault)
+}
+
+/// The installer `update` names, verified. `download` checks the signature
+/// before it returns the bytes — and with it the trusted comment, which is
+/// what makes `signed_for` worth asking.
+async fn fetch(update: &Update, on: &mut impl FnMut(Progress)) -> Result<Vec<u8>, String> {
+    let mut downloaded: u64 = 0;
+    let bytes = update
+        .download(
+            |chunk, total| {
+                downloaded += chunk as u64;
+                on(Progress::Chunk { downloaded, total });
+            },
+            || {},
+        )
+        .await
+        .map_err(|e| describe(&e))?;
+    if !signed_for(&update.signature, &update.version) {
+        return Err(SIGNATURE_REFUSED.into());
+    }
+    on(Progress::Finished);
+    Ok(bytes)
+}
+
+/// `update`'s installer, or the same version's from another place when that
+/// one can't be fetched or fails its check. What is told is the first fault.
+async fn fetch_somewhere<R: Runtime>(
+    app: &AppHandle<R>,
+    update: Update,
+    places: &[Url],
+    on: &mut impl FnMut(Progress),
+) -> Result<(Update, Vec<u8>), String> {
+    let fault = match fetch(&update, on).await {
+        Ok(bytes) => return Ok((update, bytes)),
+        Err(e) => e,
+    };
+    for place in places {
+        let Ok(Some(other)) = check_at(app, place).await else {
+            continue;
+        };
+        if other.version != update.version || other.download_url == update.download_url {
+            continue;
+        }
+        eprintln!("[updater] {fault} Trying {}", other.download_url);
+        if let Ok(bytes) = fetch(&other, on).await {
+            return Ok((other, bytes));
+        }
+    }
+    Err(fault)
+}
+
 #[tauri::command]
 pub fn update_info<R: Runtime>(app: AppHandle<R>) -> Info {
     Info {
@@ -172,17 +290,9 @@ pub async fn update_check<R: Runtime>(
     if let Some(reason) = unavailable(&app) {
         return Err(reason);
     }
-    let stopping = app.clone();
-    let updater = app
-        .updater_builder()
-        // Replaces the plugin's own hook, so it is called here too.
-        .on_before_exit(move || {
-            backend::stop();
-            stopping.cleanup_before_exit();
-        })
-        .build()
+    let found = check_places(&app, &places(&app))
+        .await
         .map_err(|e| describe(&e))?;
-    let found = updater.check().await.map_err(|e| describe(&e))?;
 
     let downloaded = match (&found, pending.bytes.lock().ok().as_deref()) {
         (Some(update), Some(Some((version, _)))) => *version == update.version,
@@ -201,7 +311,8 @@ pub async fn update_check<R: Runtime>(
 }
 
 #[tauri::command]
-pub async fn update_download(
+pub async fn update_download<R: Runtime>(
+    app: AppHandle<R>,
     pending: State<'_, Pending>,
     on_progress: Channel<Progress>,
 ) -> Result<(), String> {
@@ -214,27 +325,17 @@ pub async fn update_download(
     if pending.downloading.swap(true, Ordering::SeqCst) {
         return Err("The update is already downloading.".into());
     }
-    let mut downloaded: u64 = 0;
-    let result = update
-        .download(
-            |chunk, total| {
-                downloaded += chunk as u64;
-                let _ = on_progress.send(Progress::Chunk { downloaded, total });
-            },
-            || {
-                let _ = on_progress.send(Progress::Finished);
-            },
-        )
-        .await;
+    let result = fetch_somewhere(&app, update, &places(&app), &mut |p| {
+        let _ = on_progress.send(p);
+    })
+    .await;
     pending.downloading.store(false, Ordering::SeqCst);
-    // `download` verifies the signature before it returns the bytes — and with
-    // it the trusted comment, which is what makes `signed_for` worth asking.
-    let bytes = result.map_err(|e| describe(&e))?;
-    if !signed_for(&update.signature, &update.version) {
-        return Err(SIGNATURE_REFUSED.into());
-    }
+    let (update, bytes) = result?;
     if let Ok(mut slot) = pending.bytes.lock() {
         *slot = Some((update.version.clone(), bytes));
+    }
+    if let Ok(mut slot) = pending.update.lock() {
+        *slot = Some(update);
     }
     Ok(())
 }
@@ -352,5 +453,200 @@ Qk9C
     fn a_network_failure_reads_as_one() {
         let said = describe(&Error::Network("timed out".into()));
         assert!(said.contains("Couldn't reach"), "{said}");
+    }
+
+    // ── Two places, asked over HTTP ─────────────────────────────────────────
+    // A key made for these tests alone and thrown away, and what it signed.
+    const KEY: &str = "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDczRTJEMjc3NTNDOEZGRjYKUldUMi84aFRkOUxpYzl3MFpBNVVyaTZhNzEyTGNERGFXd3k4VGU3aUFEbG9CSjJ4M25EVHgwU0oK";
+    const NEW: &[u8] = b"Primnox test installer";
+    const NEW_SIG: &str = "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUMi84aFRkOUxpY3hRRzE5dnh2aHBOZ1dvcVZOdDVlRmYvQkxwQ05pU0FPeUswSXhWVC9zYXh4bXRYVW8xZlhDU0RLNUdCd2VoQkFndHBsWDk5a0VpMmR1ckNPT0pxeFFVPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4MjA0OTg4CWZpbGU6UHJpbW5veF85LjAuMF94NjQtc2V0dXAuZXhlCmIvN1VOWmp6QTMwc2RpUDhNWlNKQjRUWSszVytQZm5jSVRJOTRoaVZXb0VOcllvVzdEMmlWRy80Q3ZPOFJucS9YNExsaGpuWXpyczFQM2RaN0dsSkNBPT0K";
+    const OLD: &[u8] = b"Primnox old installer";
+    const OLD_SIG: &str = "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUMi84aFRkOUxpY3d3Zlk0VTdVWWszaVcxYmRDMzQ5Y09EUUpNRmhESi94djRIdzEzN1RwVTQ4akJOWjMzOXlhR083WFBqM3h2RFkvd1ZQZmdlOGowV25GRUNvVGVZcWdnPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4MjA0OTg4CWZpbGU6UHJpbW5veF84LjAuMF94NjQtc2V0dXAuZXhlCkp6bDFGb0pNdXJEMTh0cmFzSDNEWVVEcjBZVDdxakNVSUF0ejdNVzRXRVBCMmkzQU1WS0QxSWRsMGh2bWNmT0xMU1RWMEd2T0FaOXY5R0lYdHEwMkNRPT0K";
+
+    /// A server on this computer: each path with its status and body. Counts what it is asked.
+    struct Place {
+        at: String,
+        asked: std::sync::Arc<std::sync::atomic::AtomicUsize>,
+    }
+
+    fn serve(files: impl Fn(&str) -> Vec<(&'static str, u16, Vec<u8>)>) -> Place {
+        use std::io::{BufRead, BufReader, Write};
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let at = format!("http://{}", listener.local_addr().unwrap());
+        let files = files(&at);
+        let asked = std::sync::Arc::new(std::sync::atomic::AtomicUsize::new(0));
+        let count = asked.clone();
+        std::thread::spawn(move || {
+            for stream in listener.incoming() {
+                let mut stream = stream.unwrap();
+                let mut lines = BufReader::new(stream.try_clone().unwrap()).lines();
+                let first = lines.next().unwrap().unwrap();
+                while lines.next().is_some_and(|l| !l.unwrap().is_empty()) {}
+                count.fetch_add(1, Ordering::SeqCst);
+                let path = first.split(' ').nth(1).unwrap().to_string();
+                let (status, body) = files
+                    .iter()
+                    .find(|(p, _, _)| *p == path)
+                    .map(|(_, s, b)| (*s, b.clone()))
+                    .unwrap_or((404, b"There is no such file.".to_vec()));
+                let head = format!(
+                    "HTTP/1.1 {status} X\r\ncontent-length: {}\r\nconnection: close\r\n\r\n",
+                    body.len()
+                );
+                let _ = stream.write_all(head.as_bytes());
+                let _ = stream.write_all(&body);
+            }
+        });
+        Place { at, asked }
+    }
+
+    fn latest(at: &str, version: &str, signature: &str) -> Vec<u8> {
+        let one = serde_json::json!({"signature": signature, "url": format!("{at}/setup.exe")});
+        let os = if cfg!(windows) {
+            "windows"
+        } else if cfg!(target_os = "macos") {
+            "darwin"
+        } else {
+            "linux"
+        };
+        let target = format!("{os}-{}", std::env::consts::ARCH);
+        serde_json::json!({"version": version, "notes": "", "platforms": {target: one}})
+            .to_string()
+            .into_bytes()
+    }
+
+    /// A place with everything in order.
+    fn good() -> Place {
+        serve(|at| {
+            vec![
+                ("/latest.json", 200, latest(at, "9.0.0", NEW_SIG)),
+                ("/setup.exe", 200, NEW.to_vec()),
+            ]
+        })
+    }
+
+    /// An address where nobody listens.
+    fn down() -> String {
+        let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        format!("http://{}", l.local_addr().unwrap())
+    }
+
+    /// Check and download as the two commands do, with `first` before `second`.
+    fn update_from(first: &str, second: &str) -> Result<(Url, Vec<u8>), String> {
+        let places: Vec<Url> = [first, second]
+            .iter()
+            .map(|p| format!("{p}/latest.json").parse().unwrap())
+            .collect();
+        let mut context = tauri::test::mock_context(tauri::test::noop_assets());
+        context.config_mut().version = Some("2.0.0".into());
+        context.config_mut().plugins.0.insert(
+            "updater".into(),
+            serde_json::json!({"pubkey": KEY, "endpoints": places}),
+        );
+        let app = tauri::test::mock_builder()
+            .plugin(tauri_plugin_updater::Builder::new().build())
+            .build(context)
+            .unwrap();
+        let app = app.handle().clone();
+        tauri::async_runtime::block_on(async {
+            let update = check_places(&app, &super::places(&app))
+                .await
+                .map_err(|e| describe(&e))?
+                .ok_or("no update")?;
+            let (update, bytes) =
+                fetch_somewhere(&app, update, &super::places(&app), &mut |_| {}).await?;
+            Ok((update.download_url, bytes))
+        })
+    }
+
+    fn came_from(got: Result<(Url, Vec<u8>), String>, place: &Place) {
+        let (url, bytes) = got.unwrap();
+        assert_eq!(url.as_str(), format!("{}/setup.exe", place.at));
+        assert_eq!(bytes, NEW);
+    }
+
+    #[test]
+    fn cloudflare_is_asked_first_and_github_not_at_all() {
+        let (cloudflare, github) = (good(), good());
+        came_from(update_from(&cloudflare.at, &github.at), &cloudflare);
+        assert_eq!(github.asked.load(Ordering::SeqCst), 0);
+    }
+
+    #[test]
+    fn when_cloudflare_is_down_github_is_used() {
+        let github = good();
+        came_from(update_from(&down(), &github.at), &github);
+        for status in [404, 429, 503] {
+            let out = serve(|_| vec![("/latest.json", status, b"error".to_vec())]);
+            came_from(update_from(&out.at, &github.at), &github);
+        }
+    }
+
+    #[test]
+    fn a_page_in_place_of_the_manifest_does_not_end_the_check() {
+        // The plugin alone stops here: it reads any 200 as JSON.
+        let page = serve(|_| vec![("/latest.json", 200, b"<html>Sorry</html>".to_vec())]);
+        let github = good();
+        came_from(update_from(&page.at, &github.at), &github);
+    }
+
+    #[test]
+    fn an_installer_cloudflare_cannot_give_comes_from_github() {
+        let without = serve(|at| vec![("/latest.json", 200, latest(at, "9.0.0", NEW_SIG))]);
+        let github = good();
+        came_from(update_from(&without.at, &github.at), &github);
+    }
+
+    #[test]
+    fn a_changed_installer_is_refused_wherever_it_is() {
+        let changed = || {
+            serve(|at| {
+                vec![
+                    ("/latest.json", 200, latest(at, "9.0.0", NEW_SIG)),
+                    ("/setup.exe", 200, b"Primnox test installeR".to_vec()),
+                ]
+            })
+        };
+        let github = good();
+        came_from(update_from(&changed().at, &github.at), &github);
+        let refused = update_from(&changed().at, &changed().at).unwrap_err();
+        assert_eq!(refused, SIGNATURE_REFUSED);
+    }
+
+    #[test]
+    fn an_old_installer_under_a_new_version_is_refused() {
+        let old = || {
+            serve(|at| {
+                vec![
+                    ("/latest.json", 200, latest(at, "9.0.0", OLD_SIG)),
+                    ("/setup.exe", 200, OLD.to_vec()),
+                ]
+            })
+        };
+        assert_eq!(
+            update_from(&old().at, &old().at).unwrap_err(),
+            SIGNATURE_REFUSED
+        );
+    }
+
+    #[test]
+    fn with_both_down_it_says_so() {
+        let said = update_from(&down(), &down()).unwrap_err();
+        assert!(said.contains("Couldn't reach"), "{said}");
+    }
+
+    #[test]
+    fn this_build_asks_cloudflare_and_then_github() {
+        let config: serde_json::Value =
+            serde_json::from_str(include_str!("../tauri.conf.json")).unwrap();
+        let updater = config["plugins"].get("updater");
+        let hosts: Vec<String> = configured_places(updater)
+            .iter()
+            .map(|u| u.host_str().unwrap().to_string())
+            .collect();
+        assert_eq!(hosts, ["downloads.primnox.workers.dev", "github.com"]);
+        // The key every installed copy trusts. It changes only with a new key pair.
+        assert!(configured_pubkey(updater).starts_with("dW50cnVzdGVkIGNvbW1lbnQ6"));
+        assert!(configured_places(None).is_empty());
     }
 }

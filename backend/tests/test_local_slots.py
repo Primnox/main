@@ -322,7 +322,7 @@ def test_memory_calls_wait_for_the_slot_too(monkeypatch):
 
     monkeypatch.setattr("urllib.request.urlopen", urlopen)
     threads = [threading.Thread(target=lambda: head._post("/api/chat", {"model": "m"}), daemon=True),
-               threading.Thread(target=lambda: verifier._post_ollama("old", "new"), daemon=True)]
+               threading.Thread(target=lambda: verifier._post("old", "new"), daemon=True)]
     for t in threads:
         t.start()
     time.sleep(0.6)
@@ -355,5 +355,5 @@ def test_the_verifier_loads_the_model_at_the_context_everything_else_uses(monkey
         return Reply()
 
     monkeypatch.setattr("urllib.request.urlopen", urlopen)
-    verifier._post_ollama("old", "new")
+    verifier._post("old", "new")
     assert sent["options"]["num_ctx"] == int(tunables.get("models.ollama_context"))

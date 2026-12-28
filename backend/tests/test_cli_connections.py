@@ -233,7 +233,7 @@ def test_the_default_model_leaves_the_choice_to_the_cli():
 
 def test_a_cli_profile_is_recognised_so_the_bridge_can_start_with_primnox():
     assert cc.is_cli_profile("Codex")
-    for other in ("Antigravity", "Claude Code (local)", "OmniRoute", None):
+    for other in ("Antigravity", "Claude Code (local)", "My gateway", None):
         assert not cc.is_cli_profile(other)
 
 
@@ -242,7 +242,7 @@ def test_starting_primnox_with_a_cli_active_starts_the_bridge_and_otherwise_does
     retired = []
     monkeypatch.setattr(cc, "ensure_bridge", lambda: started.append(1) or True)
     monkeypatch.setattr(cc, "_retire_stale_bridge", lambda: retired.append(1))
-    cc.start_bridge_for_active("OmniRoute")
+    cc.start_bridge_for_active("My gateway")
     assert started == [] and retired == [1], "a bridge left from before still offered Claude and Antigravity"
     cc.start_bridge_for_active("Codex")
     assert started == [1]

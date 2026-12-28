@@ -245,7 +245,7 @@ export function ProvidersSection({ refreshKey, onChanged }: { refreshKey: number
       {!data && !unread && <GooSpinner size="small" />}
       {data && sorted.length === 0 && (
         <Caption1 className={s.sub}>
-          Nothing configured. Add Ollama to use a model on this device with no account, or OmniRoute to reach hosted models.
+          Nothing configured. Add Ollama to use a model on this device with no account, or a service such as OpenRouter with its API key.
         </Caption1>
       )}
 

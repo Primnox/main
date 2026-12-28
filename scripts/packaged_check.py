@@ -16,6 +16,7 @@ import socket
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -59,6 +60,24 @@ def until(what, within: float) -> bool:
     return False
 
 
+def folder_window(ask_for_it) -> "tuple[bool, object]":
+    """Asks for a folder, and presses Cancel in the window Windows should open. Whether one opened, and the answer. Until
+    2.0.0-alpha.6 none did in a build, and the silence was taken for Cancel."""
+    import ctypes
+    user = ctypes.WinDLL("user32")
+    user.FindWindowW.restype = ctypes.c_void_p
+    user.PostMessageW.argtypes = [ctypes.c_void_p, ctypes.c_uint, ctypes.c_size_t, ctypes.c_ssize_t]
+    said: list = []
+    asking = threading.Thread(target=lambda: said.append(ask_for_it()), daemon=True)
+    asking.start()
+    opened = until(lambda: user.FindWindowW("#32770", "Choose a project folder for Primnox") or said, 30) and not said
+    if opened:
+        time.sleep(1)
+        user.PostMessageW(user.FindWindowW("#32770", "Choose a project folder for Primnox"), 0x0111, 2, 0)      # WM_COMMAND, IDCANCEL
+    asking.join(15)
+    return opened, said[0] if said else "no answer"
+
+
 def main(exe: Path) -> int:
     wrong: list[str] = []
 
@@ -85,6 +104,10 @@ def main(exe: Path) -> int:
     chat = {"model": "default", "messages": [{"role": "user", "content": "hi"}]}
     try:
         check(until(lambda: ask(f"{base}/health", timeout=3)[0] == 200, 120), "the engine starts")
+        mirror = lambda: json.loads(ask(f"{base}/parts", **mine)[1] or "{}").get("mirror", {})         # noqa: E731
+        began = time.time()
+        came = until(lambda: mirror().get("status") not in (None, "loading"), 300)
+        check(came, f"the Privacy Mirror's model comes by itself ({time.time() - began:.0f} s)", mirror())
         status, said = ask(f"{base}/models/clis/codex/use", {}, timeout=120, **mine)
         check(status == 200, "a ChatGPT plan connects", said)
         status, said = ask(f"{base}/conversations", {}, **mine)
@@ -92,10 +115,14 @@ def main(exe: Path) -> int:
         ask(f"{base}/conversations/{chat_id}/turns", {"text": "Say hello to the zeppelin"}, **mine)
         history = lambda: ask(f"{base}/conversations/{chat_id}/history", **mine)[1]                 # noqa: E731
         check(until(lambda: "OK from the stand-in" in history(), 60), "a message is answered by it", history())
+        check(mirror().get("status") == "ready", "and the Privacy Mirror had its model for it", mirror())
         status, said = ask(f"{base}/search/messages?q=zeppelin&who=me", **mine)
         check(status == 200 and json.loads(said).get("total") == 1, "Search finds the message", said)
         status, said = ask(f"{base}/code/engines", timeout=90, **mine)
         check(status == 200 and {e["id"] for e in json.loads(said)["engines"]} == {"antigravity", "claude"}, "both agents for Code are there", said)
+        if os.name == "nt":
+            opened, said = folder_window(lambda: ask(f"{base}/code/pick-folder", {}, timeout=60, **mine))
+            check(opened and said == (200, '{"folder":null}'), "the window for choosing a folder opens, and Cancel is a cancel", (opened, said))
 
         status, said = ask(f"{bridge}/codex/v1/chat/completions", chat)
         check(status == 401, "another program is refused by the bridge", (status, said))

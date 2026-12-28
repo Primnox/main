@@ -150,7 +150,6 @@ export function reduce(state: ConversationState, e: CrsEvent): ConversationState
           partial: false,
           // Trust the runtime's final text over the accumulated stream.
           assistantText: e.payload?.assistant_message?.text ?? t.assistantText,
-          ...(typeof e.payload?.usage?.cost_usd === 'number' ? { cost: e.payload.usage.cost_usd as number } : {}),
         })),
       };
 
@@ -598,7 +597,7 @@ const fetch: typeof globalThis.fetch = (input, init) =>
 /** What an answer with no words of its own means ("502 Bad Gateway" says nothing to a person). */
 const wordless = (r: Response) => (r.status >= 500 ? 'Primnox\u2019s background service had a problem. Try again.' : `${r.status} ${r.statusText}`);
 
-const json = async (r: Response) => {
+export const json = async (r: Response) => {
   if (!r.ok) {
     let detail: unknown;
     try {
@@ -785,10 +784,6 @@ export type RemoteControl = {
   };
 };
 
-/** What paid models cost today, and the most they may (backend models/spend.py). `limit` 0: none. */
-export type Spend = { limit: number; spent: number; requests: number; unpriced: number; allowed: number; reached: boolean };
-/** GET /limits: today's spend for paid models. */
-export type Limits = { spend: Spend | null };
 
 export type CodeHookRow = { event: string; matcher: string; command: string; timeout?: number; source: string; type?: 'command' | 'http' | 'prompt'; if?: string; async?: boolean };
 export type CodeDirs = { folders: { folder: string; exists: boolean }[] };
@@ -825,10 +820,6 @@ export type CodeSchedule = {
 };
 export type CodeWorktree = {
   branch: string; folder: string; main_folder: string; main_branch: string | null; ahead: number; behind: number; dirty: boolean;
-};
-export type CodeUsage = {
-  requests: number; input_tokens: number; output_tokens: number; cache_read_input_tokens: number;
-  cache_creation_input_tokens: number; model_calls: number; tool_calls: number; models: Record<string, number>;
 };
 export type CodeMemory = { scope: 'project' | 'user'; file: string; path: string; exists: boolean; text: string };
 export type CodePlugin = {
@@ -1220,6 +1211,15 @@ export interface SandboxLibraries {
   missing?: string[];
 }
 
+/** The optional downloads (backend models/parts.py). */
+export type Part = 'mirror' | 'memory';
+export interface PartState {
+  status: 'ready' | 'loading' | 'failed' | 'declined' | 'not_started';
+  /** Bytes downloaded so far, of `bytes`. */
+  came: number;
+  bytes: number;
+}
+
 export const api = {
   listConversations: () => fetch(`${API}/conversations`).then(json),
   createConversation: (title = 'New Chat', incognito = false) =>
@@ -1362,6 +1362,13 @@ export const api = {
   /** Downloads them into Primnox's own folder, in the background. */
   installSandboxLibraries: (): Promise<SandboxLibraries> =>
     fetch(`${API}/sandbox/libraries/install`, { method: 'POST' }).then(json),
+
+  parts: (): Promise<Record<Part, PartState>> => fetch(`${API}/parts`).then(json),
+  /** Get one, in the background, or go without it. */
+  choosePart: (part: Part, wanted: boolean): Promise<Record<Part, PartState>> =>
+    fetch(`${API}/parts/${part}`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ wanted }),
+    }).then(json),
 
   /** Returns as soon as the bytes are hashed; extraction is a job (§2.5). */
   upload: (file: File, conversationId?: string) => {
@@ -1777,10 +1784,6 @@ export const api = {
     postJson(`${API}/code/sessions/${id}/worktree/merge`),
   removeCodeWorktree: (id: string, deleteBranch: boolean, force = false): Promise<{ ok: boolean; removed: string }> =>
     fetch(`${API}/code/sessions/${id}/worktree?delete_branch=${deleteBranch}&force=${force}`, { method: 'DELETE' }).then(json),
-  spend: (): Promise<Spend> => fetch(`${API}/spend`).then(json),
-  limits: (): Promise<Limits> => fetch(`${API}/limits`).then(json),
-  changeSpend: (to: { limit?: number }): Promise<Spend> => putJson<Spend>(`${API}/spend`, to),
-  allowMoreSpend: (): Promise<Spend> => postJson(`${API}/spend/allow`),
   codeDirs: (id: string): Promise<CodeDirs> => fetch(`${API}/code/sessions/${id}/dirs`).then(json),
   addCodeDir: (id: string, folder: string): Promise<CodeDirs> => postJson(`${API}/code/sessions/${id}/dirs`, { folder }),
   removeCodeDir: (id: string, folder: string): Promise<CodeDirs> =>
@@ -1805,7 +1808,6 @@ export const api = {
   codeAside: (id: string, body: { question?: string; recap?: boolean }): Promise<{ answer: string }> =>
     postJson(`${API}/code/sessions/${id}/aside`, body),
   codeContext: (id: string): Promise<CodeContext> => fetch(`${API}/code/sessions/${id}/context`).then(json),
-  codeUsage: (id: string): Promise<CodeUsage> => fetch(`${API}/code/sessions/${id}/usage`).then(json),
   codeMemory: (id: string, scope: 'project' | 'user'): Promise<CodeMemory> =>
     fetch(`${API}/code/sessions/${id}/memory?scope=${scope}`).then(json),
   saveCodeMemory: (id: string, scope: 'project' | 'user', text: string): Promise<CodeMemory> =>
@@ -1904,13 +1906,6 @@ export const api = {
   modelHealth: (): Promise<ModelHealth> =>
     fetch(`${API}/models/health`).then(json),
 
-  /* Its own call rather than a field on /models, because the probe is a
-  /* The gateway Primnox routes hosted traffic through. Its own call because
-     the probe is a network request to a port that is often not listening —
-     on a fresh machine "not installed" is the expected answer, not an error,
-     and the settings screen has to render it either way. */
-  omnirouteStatus: (): Promise<OmniRouteStatus> =>
-    fetch(`${API}/models/omniroute`).then(json),
   subscriptionClis: (): Promise<{ clis: SubscriptionCli[] }> =>
     fetch(`${API}/models/clis`).then(json),
   subscriptionCliAction: (id: string, action: 'sign-in' | 'install' | 'use' | 'disconnect'): Promise<{ clis?: SubscriptionCli[] }> =>
@@ -1982,15 +1977,6 @@ export const api = {
   benchmarkReportUrl: (id: string) => `${API}/benchmark/runs/${encodeURIComponent(id)}/report`,
 
   guides: (): Promise<{ guides: GuideMeta[] }> => fetch(`${API}/guides`).then(json),
-  /* Tokens, replies and known cost (backend chat/usage.py). `session` counts
-     from when the backend started; otherwise from `since` (ms), or all time. */
-  usage: (q: { session?: boolean; since?: number; conversationId?: string } = {}): Promise<UsageSummary> => {
-    const params = new URLSearchParams();
-    if (q.session) params.set('session', 'true');
-    else if (q.since) params.set('since', String(Math.floor(q.since)));
-    if (q.conversationId) params.set('conversation_id', q.conversationId);
-    return fetch(`${API}/usage?${params}`).then(json);
-  },
   guide: (slug: string): Promise<Guide> =>
     fetch(`${API}/guides/${encodeURIComponent(slug)}`).then(json),
   /* Returns `{cleared, circuits}` — not the chain — so a caller showing the
@@ -2237,7 +2223,6 @@ export type LessonSummary = {
   beats: number;
   reason: string | null;
   /** Today's money for paid models ran out before it was all written (models/spend.py). */
-  limit_reached?: boolean;
   /** The engine that draws it ("avl", "search", ...), or null for a plain lesson. */
   engine: string | null;
   /** Reading time left from the current step, by each step's timing. */
@@ -2358,7 +2343,6 @@ export type ModelProfiles = {
   ollama?: { running: boolean; host: string; models: string[] };
   notes: Record<string, string>;
   favourites: string[];
-  primary?: string | null;
 };
 
 /** GET /settings — settings/service.py::describe(). */
@@ -2393,7 +2377,7 @@ export type Contradiction = {
 /** One endpoint's observed history — mirrors health.Circuit.as_dict(). */
 export type Circuit = {
   key: string;
-  /** OmniRoute's three states. `half_open` means the next call is a probe. */
+  /** `half_open` means the next call is a probe. */
   state: 'closed' | 'open' | 'half_open';
   open: boolean;
   opens_in_s: number;
@@ -2426,9 +2410,6 @@ export type RouteStep = {
   error?: string;
 };
 
-/** The gateway's status — mirrors settings.models.omniroute_status().
- *  `configured` distinguishes "running with providers behind it" from
- *  "running with nothing behind it", which a status code cannot. */
 export type SubscriptionCliState = 'not_installed' | 'needs_sign_in' | 'ready' | 'in_use' | 'problem';
 export type SubscriptionCli = {
   id: 'codex';
@@ -2442,19 +2423,6 @@ export type SubscriptionCli = {
   models?: string[];
   model?: string;
   problem: { kind: string; message: string } | null;
-};
-
-export type OmniRouteStatus = {
-  running: boolean;
-  host: string;
-  model_count: number;
-  /** The auto/* routing modes. Picking one keeps the fallback; picking a
-   *  named model pins the turn to a single provider and gives that up. */
-  channels: string[];
-  models?: string[];
-  configured: boolean;
-  install: string;
-  dashboard: string;
 };
 
 /** Mission Control's header — mirrors settings.telemetry.snapshot().
@@ -2493,41 +2461,9 @@ export type Capability = {
 };
 
 /** A guide's front matter, without its body — mirrors guides.index(). */
-export type UsageCounts = {
-  input: number;
-  output: number;
-  cache_read: number;
-  cache_write: number;
-  replies: number;
-  model_calls: number;
-  tool_calls: number;
-  /** What is known: local models count as 0, and cloud cost only as reported. */
-  cost_usd: number | null;
-  /** False when some reply's cost is unknown — `cost_usd` is then a floor. */
-  cost_known: boolean;
-};
-
-export type UsageModel = UsageCounts & {
-  model: string;
-  local: boolean | null;
-  share: number;
-  /** Thumbs on this model's replies (chat/feedback.py). */
-  liked?: number;
-  disliked?: number;
-};
-
 export type TurnFeedback = { rating: 1 | -1; reason: string | null };
 /** `at`, `size`, `of`: the words it is about, as a place in the reply (lib/marks.ts). */
 export type MarginNote = { id: string; turn_id: string; at: number; size: number; of: number; text: string; created_at: number; updated_at: number };
-
-export type UsageSummary = {
-  since: number;
-  session_started_at: number;
-  totals: UsageCounts;
-  cache_hit: number | null;
-  models: UsageModel[];
-  conversations: { id: string; title: string; tokens: number; share: number }[];
-};
 
 export type GuideMeta = {
   slug: string;
@@ -2630,7 +2566,6 @@ function turnFromHistory(r: any): Turn {
     retryOf: r.retry_of ?? null,
     assistantText: r.assistant_message?.text ?? '',
     partial: !!r.assistant_message?.partial,
-    ...(typeof r.assistant_message?.cost_usd === 'number' ? { cost: r.assistant_message.cost_usd as number } : {}),
     error: r.error,
     // Durable, unlike the tool rows around them — so a reopened conversation
     // still offers the documents it produced.

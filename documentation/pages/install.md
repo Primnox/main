@@ -13,17 +13,21 @@ lead: Get the app, sign in once, and keep it up to date.
 ## Install the app
 
 :::steps
-1. Download the installer: [Primnox 2.0.0-alpha.5](https://downloads.primnox.workers.dev/releases/v2.0.0-alpha.5/Primnox_2.0.0-alpha.5_x64-setup.exe). Older ones are on [the releases page](https://github.com/Primnox/public/releases).
+1. Download the installer: [Primnox 2.0.0-alpha.6](https://downloads.primnox.workers.dev/releases/v2.0.0-alpha.6/Primnox_2.0.0-alpha.6_x64-setup.exe). Older ones are on [the releases page](https://github.com/Primnox/public/releases).
 2. Run it and open Primnox.
 3. Sign in with your email address or with GitHub. You do this once.
-4. Choose a model in **Settings › Models**.
+4. Choose what should answer you. You can change it later in **Settings › Models**.
 :::
 
 To run it from its source code instead, see [Build from source](build-from-source.html).
 
+## The small models
+
+They aren't in the installer. The **Privacy Mirror's model**, about 370 MB, is downloaded once, when Primnox first opens. Until it is there, messages to a cloud model aren't sent, and Primnox says so. The two **memory search models**, about 160 MB, are downloaded in the background too. You can go without either: **Settings › Privacy & Security › Detection model** and **Settings › General › Memory search models**.
+
 ## Keep it up to date
 
-Primnox looks for a new version when it starts and every six hours. When there is one, **Update ready** shows in the title bar. Nothing is installed until you say so, and an installer that isn't signed with Primnox's key is refused.
+Primnox looks for a new version when it starts and every six hours. When there is one, **Update ready** shows in the title bar. It comes from Primnox's downloads on Cloudflare, or from GitHub when those don't answer. Nothing is installed until you say so, and an installer that isn't signed with Primnox's key is refused.
 
 Turn the checking off in **Settings › About**.
 
@@ -31,4 +35,4 @@ Turn the checking off in **Settings › About**.
 
 In `Documents\Primnox2`, unless you set `PRIMNOX2_HOME` to another place. [Files and folders](files.html) says what each thing in there is.
 
-Uninstalling the app leaves that folder alone. Delete it yourself if you want everything gone.
+Uninstalling the app removes the downloaded models and leaves that folder alone. Delete it yourself if you want everything gone.

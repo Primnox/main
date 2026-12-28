@@ -43,6 +43,75 @@ def test_says_who_i_am_from_the_server(server):
     assert seen[0][2] == "Bearer tok"
 
 
+def test_ai_credits_are_said_on_a_pc_without_amounts(server):
+    _seen, answers = server
+    get = lambda: TestClient(app).get("/web/beta-credit").json()                                            # noqa: E731
+    answers[("GET", "/credits")] = (200, {"has": False, "request": None, "can_ask": True})
+    assert get() == {"has": False, "paused_until": None, "request": None, "can_ask": True, "in_use": False}
+    answers[("GET", "/credits")] = (200, {"has": True, "request": None, "can_ask": False})
+    answers[("GET", "/model-key/usage")] = (200, {"week": {"used_usd": 0.4, "limit_usd": 0.5}, "paused_until": 1798700000000})
+    said = get()
+    assert said["has"] and said["paused_until"] == 1798700000000 and "usd" not in json.dumps(said)
+    answers[("GET", "/model-key/usage")] = (404, {"error": "no_key"})                    # has them, and hasn't used them yet
+    assert get()["has"] and get()["paused_until"] is None
+
+
+def test_ai_credits_are_nothing_to_show_when_the_server_does_not_answer(server):
+    _seen, answers = server
+    answers[("GET", "/credits")] = (502, {})
+    r = TestClient(app).get("/web/beta-credit")
+    assert r.status_code == 200 and r.json()["has"] is False and r.json()["can_ask"] is False
+
+
+def test_asking_for_ai_credits(server):
+    seen, answers = server
+    answers[("GET", "/credits")] = (200, {"has": False, "request": {"state": "pending", "at": "2026-12-28T10:00:00Z", "answered_at": None}, "can_ask": False})
+    r = TestClient(app, headers=ORIGIN).post("/web/beta-credit/request", json={"note": "For my thesis"})
+    assert r.json()["request"]["state"] == "pending"
+    assert ("POST", "/credits/request", "Bearer tok", {"note": "For my thesis"}) in seen
+    answers[("POST", "/credits/request")] = (409, {"error": "You’ve asked already. The answer shows up here."})
+    r = TestClient(app, headers=ORIGIN).post("/web/beta-credit/request", json={})
+    assert r.status_code == 409 and "asked already" in r.json()["detail"]
+
+
+def test_using_ai_credits_here_keeps_the_key_in_the_keychain_and_shows_it_to_nobody(server, monkeypatch):
+    from primnox2.settings import models
+    seen, answers = server
+    kept: dict = {}
+    monkeypatch.setattr(models, "keyring_available", lambda: True)
+    monkeypatch.setattr(models, "set_key", lambda name, key: kept.update({name: key}) or True)
+    monkeypatch.setattr(models, "get_key", lambda name: kept.get(name, ""))
+    before = models.active_name()
+    answers[("GET", "/credits")] = (200, {"has": True, "request": None, "can_ask": False})
+    answers[("POST", "/model-key")] = (409, {"error": "already_issued"})
+    c = TestClient(app, headers=ORIGIN)
+    try:
+        r = c.post("/web/beta-credit/use", json={})
+        assert r.status_code == 409 and "another PC" in r.json()["detail"]
+        answers[("POST", "/model-key")] = (200, {"key": "sk-or-secret", "limit_usd": 1})
+        r = c.post("/web/beta-credit/use", json={"replace": True})
+        assert r.json()["in_use"] is True and "sk-or-secret" not in r.text
+        assert ("POST", "/model-key", "Bearer tok", {"place": "desktop", "replace": True}) in seen
+        assert kept[admin_proxy.CREDIT_PROFILE] == "sk-or-secret"
+        assert "sk-or-secret" not in json.dumps(models.profiles())
+    finally:
+        models.delete(admin_proxy.CREDIT_PROFILE)
+        if before:
+            models.activate(before)
+
+
+def test_a_break_is_said_as_a_break_and_not_as_a_wrong_key(server, monkeypatch):
+    from primnox2.kernel import scheduler
+    from primnox2.settings import models
+    _seen, answers = server
+    refused = RuntimeError("HTTP Error 401: Unauthorized")
+    assert scheduler._classify(refused)[0] == "provider_auth"
+    monkeypatch.setattr(models, "active_name", lambda: admin_proxy.CREDIT_PROFILE)
+    answers[("GET", "/model-key/usage")] = (200, {"paused_until": 32503680000000})           # an admin's pause: the year 3000
+    code, said, again = scheduler._classify(refused)
+    assert code == "usage_limit" and "taking a break" in said and "3000" not in said and "$" not in said and again is False
+
+
 def test_not_signed_in_is_simply_not_staff(server, monkeypatch):
     monkeypatch.setattr(admin_proxy.identity, "access_token", lambda home=None: "")
     c = TestClient(app)

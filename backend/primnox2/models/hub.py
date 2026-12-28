@@ -1,24 +1,68 @@
-"""The three small models Primnox fetches from Hugging Face, each at one fixed version.
+"""The three small models Primnox reads, each at one fixed version.
 
 They were asked for by name alone, which means whatever is there on the day. Whoever
 got hold of one of those pages could have changed what the Privacy Mirror hides, on
 every computer that hadn't fetched it yet. A version is a commit's hash, so what it
 names can't be changed. Safetensors only: the other format can carry code.
 
-To move to a newer one, look at what changed on its page and write its hash here.
+They are fetched from Primnox's own downloads on Cloudflare, and from Hugging Face when
+those don't answer: the two that search memory the first time they are needed, the Privacy
+Mirror's by Primnox Setup or as Primnox opens (mirror.fetch_ahead), if the person
+wants it (parts.py). Whichever place gives a file, it is used only when its SHA-256 is the
+one in files.json. The installer reads the same list (installer/src/).
+
+To move to a newer one, look at what changed on its page, write its version there, empty
+its hashes and run scripts/release/copy_models.py (docs/releasing.md).
 """
 from __future__ import annotations
 
+import hashlib
+import json
+import logging
+import os
+import tempfile
+import time
+import urllib.request
+from pathlib import Path
 from typing import Any, Callable
 
-VERSIONS = {
-    # The Privacy Mirror's name finder (privacy/mirror.py, scripts/pii_model.py).
-    "Isotonic/deberta-v3-base_finetuned_ai4privacy_v2": "9814d1113e03f72e8d383423188a51b43d5534c9",
-    # Which tools a message needs (tools/retrieval.py).
-    "sentence-transformers/all-MiniLM-L6-v2": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
-    # Memory search (memory/embeddings.py).
-    "thenlper/gte-small": "17e1f347d17fe144873b1201da91788898c639cd",
-}
+from . import parts
+
+log = logging.getLogger("primnox2.models.hub")
+
+_LIST = json.loads((Path(__file__).parent / "files.json").read_text(encoding="utf-8"))
+
+# Primnox's own copies (web/downloads/, docs/releasing.md): <name>/<version>/<file>.
+CLOUDFLARE: str = _LIST["cloudflare"]
+
+# The Privacy Mirror's name finder (privacy/mirror.py, scripts/pii_model.py). Ours is packed to half
+# its size (backend/fetch_pii_model.py), so it has hashes of its own; Hugging Face has the original.
+[(MIRROR, _MIRROR)] = _LIST["mirror"].items()
+
+# Which tools a message needs (tools/retrieval.py), and memory search (memory/embeddings.py).
+VERSIONS: "dict[str, str]" = {name: said["version"] for name, said in {**_LIST["memory"], **_LIST["mirror"]}.items()}
+
+# What each file has to be, whoever gives it. "" is a hash not written yet: such a file is
+# refused like a wrong one, and tests/test_model_downloads.py fails until it is there.
+SHA256: "dict[str, dict[str, str]]" = {
+    name: {f: about["sha256"] for f, about in said["files"].items()} for name, said in _LIST["memory"].items()}
+MIRROR_PACKED: "dict[str, str]" = {f: about["sha256"] for f, about in _MIRROR["files"].items()}
+MIRROR_ORIGINAL: "dict[str, str]" = {f: about["sha256"] for f, about in _MIRROR["original"].items()}
+MEMORY_BYTES: int = sum(about["bytes"] for said in _LIST["memory"].values() for about in said["files"].values())
+MIRROR_BYTES: int = sum(about["bytes"] for about in _MIRROR["files"].values()) or 377_000_000
+
+# A place that says nothing for this long is given up on.
+_SILENCE_S = 20
+# The largest is 368 MB. Without an end, a server could fill the disk before the hash is looked at.
+_MOST_BYTES = 600_000_000
+
+
+class NotWanted(RuntimeError):
+    """The person chose to go without these models (parts.py)."""
+
+
+class WrongFile(ValueError):
+    """What came is not the file whose hash is written here."""
 
 
 def load(cls: Any, name: str, **kw) -> Any:
@@ -40,6 +84,115 @@ def load(cls: Any, name: str, **kw) -> Any:
 
 def file(name: str, filename: str) -> str:
     """Where one file of `name` is on this computer, at its fixed version; fetched the first time."""
+    if parts.declined("memory"):
+        raise NotWanted("the memory search models were turned down")
+    want = SHA256.get(name, {}).get(filename)
+    if not want:
+        raise WrongFile(f"no SHA-256 is written for {filename} of {name}, so it can't be checked")
+
+    ours = parts.folder() / name / VERSIONS[name] / filename
+    if _is(ours, want):
+        return str(ours)
+    # Fetched from Hugging Face by an earlier Primnox: right is right, wherever it lies.
+    if there := _already_here(name, filename, want):
+        return there
+    try:
+        _fetch(f"{CLOUDFLARE}/{name}/{VERSIONS[name]}/{filename}", ours, want)
+        return str(ours)
+    except (OSError, ValueError) as exc:
+        log.warning("%s of %s did not come from Cloudflare (%s: %s); asking Hugging Face", filename, name, type(exc).__name__, exc)
+    found = _from_hugging_face(name, filename)
+    if not _is(Path(found), want):
+        raise WrongFile(f"{filename} of {name} is not the file Primnox knows, so it was not used")
+    return found
+
+
+def mirror_folder(tell: "Callable[[int], None] | None" = None) -> str:
+    """The folder with the Privacy Mirror's model, fetched if it isn't here. `tell`: the bytes that have come so far."""
+    ours = parts.folder() / MIRROR / _MIRROR["packed"]
+    came = 0
+
+    def more(size: int) -> None:
+        nonlocal came
+        came += size
+        if tell is not None:
+            tell(came)
+
+    try:
+        for filename, want in MIRROR_PACKED.items():
+            if not want:
+                raise WrongFile(f"no SHA-256 is written for the packed {filename}, so it can't be checked")
+            if not _is(ours / filename, want):
+                _fetch(f"{CLOUDFLARE}/{MIRROR}/{_MIRROR['packed']}/{filename}", ours / filename, want, more)
+        return str(ours)
+    except (OSError, ValueError) as exc:
+        log.warning("the Privacy Mirror's model did not come from Cloudflare (%s: %s); asking Hugging Face", type(exc).__name__, exc)
+    found = ""
+    for filename, want in MIRROR_ORIGINAL.items():
+        if not want:
+            raise WrongFile(f"no SHA-256 is written for {filename} of {MIRROR}, so it can't be checked")
+        found = _already_here(MIRROR, filename, want) or _from_hugging_face(MIRROR, filename)
+        if not _is(Path(found), want):
+            raise WrongFile(f"{filename} of {MIRROR} is not the file Primnox knows, so it was not used")
+    return str(Path(found).parent)
+
+
+def _is(path: Path, want: str) -> bool:
+    """Whether the file there has this hash. Read each time it is loaded: under a second for the largest."""
+    try:
+        with open(path, "rb") as f:
+            return hashlib.file_digest(f, "sha256").hexdigest() == want
+    except OSError:
+        return False
+
+
+def _fetch(url: str, to: Path, want: str, tell: "Callable[[int], None]" = lambda size: None) -> None:
+    """`url` into `to`, which appears only once it is whole and right."""
+    to.parent.mkdir(parents=True, exist_ok=True)
+    for left in to.parent.glob("*.part"):                   # Primnox was closed in the middle: up to 370 MB nobody will read
+        try:
+            if time.time() - left.stat().st_mtime > 3600:
+                left.unlink()
+        except OSError:
+            pass
+    handle, part = tempfile.mkstemp(dir=to.parent, suffix=".part")
+    try:
+        got, size = hashlib.sha256(), 0
+        asked = urllib.request.Request(url, headers={"User-Agent": "Primnox"})
+        with os.fdopen(handle, "wb") as out, urllib.request.urlopen(asked, timeout=_SILENCE_S) as said:
+            while block := said.read(1 << 20):
+                size += len(block)
+                if size > _MOST_BYTES:
+                    raise WrongFile("it is far larger than it should be")
+                got.update(block)
+                out.write(block)
+                tell(len(block))
+        if got.hexdigest() != want:
+            raise WrongFile("its SHA-256 is not the one written in the code")
+        try:
+            os.replace(part, to)
+        except OSError:
+            # Windows: another thread has fetched and opened it meanwhile.
+            if not _is(to, want):
+                raise
+    finally:
+        Path(part).unlink(missing_ok=True)
+
+
+def _already_here(name: str, filename: str, want: str) -> "str | None":
+    """Hugging Face's own store on this computer, at the fixed version or the one from before versions were fixed."""
+    from huggingface_hub import hf_hub_download
+    for version in ({"revision": VERSIONS[name]}, {}):
+        try:
+            found = hf_hub_download(name, filename, local_files_only=True, **version)
+        except (OSError, ValueError):
+            continue
+        if _is(Path(found), want):
+            return found
+    return None
+
+
+def _from_hugging_face(name: str, filename: str) -> str:
     from huggingface_hub import hf_hub_download
     try:
         return hf_hub_download(name, filename, revision=VERSIONS.get(name))
@@ -50,8 +203,6 @@ def file(name: str, filename: str) -> str:
 
 def words(path: str, most: "int | None" = None) -> Any:
     """The tokenizer in the file at `path`, at `most` tokens a text, filling nothing up. Said in the file's own terms."""
-    import json
-
     from tokenizers import Tokenizer
     with open(path, encoding="utf-8") as f:
         said = json.load(f)

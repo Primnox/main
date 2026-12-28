@@ -398,13 +398,13 @@ REGISTRY: dict[str, Tunable] = {t.key: t for t in [
        "task needs before anything goes wrong: find the window, control it, "
        "read it, act, read again to check. Measured on the computer-use "
        "benchmark, 8 ended 7 of 12 real-app tasks mid-way. It was 30 until 2026-12-22. A model going "
-       "in circles is stopped well before, and today's limit bounds what a hosted one can spend."),
+       "in circles is stopped well before."),
     _t("tools.code_max_steps", 500, int, 1, 500,
        "Tool calls the model may chain inside one turn of a Code session.",
        "Building something writes a file a step. With a chat's 30, DeepSeek Flash "
        "was stopped fourteen files into an app (2026-12-17); it was 150 until 2026-12-22, "
        "when a hard bug in a large project took 191. What keeps a long job "
-       "in hand is the daily limit, the Stop button, and the check for a model "
+       "in hand is the Stop button, and the check for a model "
        "repeating itself."),
     _t("tools.native_calls", 1, int, 0, 1,
        "Send the tools to a cloud model in the request, so it calls them in its own format (1), "
@@ -446,7 +446,7 @@ REGISTRY: dict[str, Tunable] = {t.key: t for t in [
        "offering nothing. A local daemon that is not running refuses at once "
        "and never waits, so raising this costs local setups nothing."),
 
-    # ── Routing & resilience (ported from OmniRoute) ─────────────────────
+    # ── Routing & resilience ─────────────────────
     _t("models.failover_attempts", 3, int, 1, 10,
        "How many providers one turn may try before it gives up.",
        "A latency budget, not a reliability dial: every extra attempt can cost "

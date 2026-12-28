@@ -20,7 +20,7 @@ markup. Every unit test passed, because every layer was right on its own:
 
 | Layer | What went wrong | Seen only end to end because… |
 |---|---|---|
-| Model route | OmniRoute's `auto/best-free` served a web bridge that forwards only the last message | Primnox sent full history; the 200 looked fine |
+| Model route | A gateway's `auto/best-free` served a web bridge that forwards only the last message | Primnox sent full history; the 200 looked fine |
 | Privacy Mirror | `spotify` scrubbed as a US STATE, then in every later turn | Each turn's scrub was "correct" in isolation |
 | Tool classifier | "play … in spotify" hid the desktop tools | The regex had tests — for other phrasings |
 | Tool parser | DeepSeek's own DSML markup shown raw | Only that model emits it |

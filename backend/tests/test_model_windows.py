@@ -56,7 +56,7 @@ def test_a_model_on_this_computer_keeps_the_cautious_guess():
     assert gateway.context_window_info(provider, "qwen3.5-9b") == (32_768, "estimate")
 
 
-def test_omniroute_is_on_this_computer_and_its_models_are_not():
+def test_a_gateway_is_on_this_computer_and_its_models_are_not():
     provider = _cloud("ds/deepseek-v4.1-flash", "http://127.0.0.1:20128/v1", on_device=False)
     assert gateway.context_window_for(provider, "ds/deepseek-v4.1-flash") == 1_048_576
 

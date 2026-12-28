@@ -13,45 +13,32 @@ import {
   makeStyles,
   tokens,
 } from '@fluentui/react-components';
-import '@fontsource/instrument-serif/latin-400.css';
-import '@fontsource/instrument-serif/latin-400-italic.css';
 import { GooSpinner } from '@primnox/ui';
 import { api, friendlyError, type Account } from '../../lib/crs';
 import { useAccount } from './context';
 import { IS_WEB } from '../../lib/platform';
 import { Drop } from '../Drop';
 import { happened, homeMood } from '../dropMood';
+import { Welcome } from './Welcome';
 
 /* Shared with Primnox Web's sign-in (web/WebSignIn.tsx), so the two look the same. */
 export const useSignInStyles = makeStyles({
-  /* Two halves with no box round them: the drop and a word of welcome, and the form beside
-     it. One above the other where there isn't the width. */
+  /* Two halves: what Primnox is for (Welcome.tsx), and the form beside it, with the drop at its head.
+     One above the other where there isn't the width. */
   panel: {
     margin: 'auto',
     display: 'grid',
-    gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 392px)',
+    gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 372px)',
     alignItems: 'center',
-    gap: 'clamp(32px, 6vw, 96px)',
-    width: 'min(1080px, 100%)',
+    gap: 'clamp(32px, 5vw, 80px)',
+    width: 'min(1240px, 100%)',
     '@media (max-width: 900px)': { gridTemplateColumns: 'minmax(0, 420px)', justifyContent: 'center', gap: tokens.spacingVerticalXL },
   },
-  hello: { display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', minWidth: 0 },
+  /* It answers what is typed, so it stands with the form. */
   drop: {
-    '&.pnx-pdrop-wrap': { scale: '1.7', margin: '48px auto 64px' },
-    '@media (max-width: 900px)': { '&.pnx-pdrop-wrap': { scale: '1', margin: '0 auto' } },
-    '@media (max-width: 900px) and (max-height: 620px)': { display: 'none' },
-  },
-  greeting: {
-    margin: 0,
-    fontFamily: "'Instrument Serif', Georgia, serif",
-    fontWeight: 400,
-    fontSize: 'clamp(40px, 5vw, 68px)',
-    lineHeight: 1.05,
-    letterSpacing: '-0.005em',
-    color: tokens.colorNeutralForeground1,
+    '&.pnx-pdrop-wrap': { margin: '0' },
     '@media (max-width: 900px)': { display: 'none' },
   },
-  motto: { marginTop: tokens.spacingVerticalS, color: tokens.colorNeutralForeground3, '@media (max-width: 900px)': { display: 'none' } },
   side: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalL, minWidth: 0 },
   head: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXS },
   title: { margin: 0 },
@@ -145,14 +132,9 @@ export function SignInScreen() {
 
   return (
     <div className={styles.panel} ref={panelRef}>
-      <div className={styles.hello}>
-        <Drop root={panelRef} mood={githubWaiting ? 'waiting' : busy ? 'thinking' : homeMood()} className={styles.drop} />
-        <p className={styles.greeting} aria-hidden="true">
-          {mode === 'signup' ? <>Nice to <em>meet</em> you.</> : <>Who are <em>you</em>?</>}
-        </p>
-        <Body1 className={styles.motto}>Think. Create. Explore.</Body1>
-      </div>
+      <Welcome hold={busy !== null || githubWaiting || !!email || !!password} />
       <div className={styles.side}>
+      <Drop root={panelRef} size={72} mood={githubWaiting ? 'waiting' : busy ? 'thinking' : homeMood()} className={styles.drop} />
       <div className={styles.head}>
         <Title2 as="h1" className={styles.title}>
           {mode === 'signup' ? 'Create your Primnox account' : 'Sign in to Primnox'}

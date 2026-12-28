@@ -197,7 +197,7 @@ def _narrate(plan: dict, goals: list[str], *, level: str, brief: str | None,
                 if getattr(res, "unanswered", None):
                     result.unanswered += 1
                     result.stopped_by = res.error
-                    silent = GIVE_UP_AFTER if res.unanswered == "limit" else silent + 1
+                    silent += 1
                 break
             silent = 0
             data = res.data

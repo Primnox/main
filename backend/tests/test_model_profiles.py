@@ -162,18 +162,9 @@ def test_ollama_status_answers_either_way():
     assert isinstance(status["running"], bool)
 
 
-def test_the_gateway_and_a_local_engine_are_seeded():
-    """Two entries, answering different questions: reach any hosted model, and
-    reach no network at all. A first run should manage both without config."""
-    seeded = {p["name"] for p in models.profiles()}
-    assert {"OmniRoute", "Ollama (local)"} <= seeded
-
-
-def test_the_shipped_catalogue_stays_small():
-    """It briefly held 346 rows ported from OmniRoute. Pointing at OmniRoute
-    instead is the whole pivot; a catalogue creeping back means we started
-    impersonating it again."""
-    assert len(models.catalogue()) < 10
+def test_a_local_engine_is_seeded():
+    """It needs no key and no account, so a first run can offer it."""
+    assert "Ollama (local)" in {p["name"] for p in models.profiles()}
 
 
 def test_entries_needing_a_server_or_a_key_are_not_seeded():
@@ -184,7 +175,7 @@ def test_entries_needing_a_server_or_a_key_are_not_seeded():
 
 
 def test_a_localhost_gateway_would_not_be_classified_as_on_device():
-    """No catalogue entry is a gateway today, but the trust rule that makes one
+    """The trust rule that makes a gateway of somebody's own
     safe to add is what stops the Privacy Mirror being skipped for a provider
     that listens locally and forwards to the cloud."""
     from primnox2.models import gateway

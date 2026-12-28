@@ -58,7 +58,7 @@ REPO = Path(__file__).resolve().parents[2]
 FINAL = {"completed", "failed", "cancelled"}
 SPIN = "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏"
 # Ports the doctor probes, named after what normally listens there.
-SERVICES = {4119: "The Codex bridge", 20128: "OmniRoute", 11434: "Ollama"}
+SERVICES = {4119: "The Codex bridge", 11434: "Ollama"}
 
 EXIT_OK, EXIT_FAIL, EXIT_USAGE, EXIT_DOWN, EXIT_CANCELLED = 0, 1, 2, 3, 130
 

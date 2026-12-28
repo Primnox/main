@@ -1,0 +1,13 @@
+{
+  // The Worker behind https://downloads.primnox.workers.dev (docs/releasing.md). The account is not named here:
+  // `npx wrangler deploy` asks whoever is signed in.
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "downloads",
+  "main": "worker.js",
+  "compatibility_date": "2026-08-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  // No record of who downloaded what.
+  "observability": { "enabled": false },
+  "r2_buckets": [{ "binding": "FILES", "bucket_name": "primnox-downloads" }]
+}

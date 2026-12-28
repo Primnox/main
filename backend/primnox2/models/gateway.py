@@ -31,7 +31,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable, Iterator, Literal
 
-from . import failures, health, keep_alive, local_slots, memory_probe, routing, spend, suppliers
+from . import failures, health, keep_alive, local_slots, memory_probe, routing, suppliers
 
 log = logging.getLogger("primnox2.routing.gateway")
 
@@ -184,7 +184,7 @@ def about_to_be_written_to(conversation_id: str) -> None:
     more on a laptop. Loading it as Primnox starts would take 500 MB from everybody who only came to read.
     It holds nothing up: 0.3 s at the longest while it loads (2026-12-23)."""
     from ..privacy import mirror
-    if mirror.model_status() != "not_started":
+    if mirror.model_status() not in ("not_started", "loading"):         # loading: perhaps only its files (mirror.fetch_ahead)
         return
     try:
         from ..chat import turns
@@ -444,7 +444,7 @@ def is_local_url(base_url: str) -> bool:
         return False
 
 
-# A localhost ADDRESS is not a localhost DESTINATION. OmniRoute, LiteLLM and
+# A localhost ADDRESS is not a localhost DESTINATION. LiteLLM and
 # every other gateway of that shape listen on 127.0.0.1 and forward to a cloud
 # provider a millisecond later — so the URL heuristic above, used alone, would
 # answer "local" and skip the Privacy Mirror for a prompt that is about to
@@ -465,9 +465,8 @@ def on_device_for(kind: str, base_url: str) -> bool:
 # ...and a SECOND question, which is not the same one. "Off-device" decides
 # whether the payload is scrubbed; "needs a key" decides whether calling it
 # without one is pointless. A gateway is off-device and needs no credential —
-# OmniRoute answers on its free tier with nothing configured at all — so
-# deriving one answer from the other would make the flagship case unusable
-# without pasting in a fake key. Only a direct cloud endpoint needs one.
+# the keys live in it — so deriving one answer from the other would make one
+# unusable without pasting in a fake key. Only a direct cloud endpoint needs one.
 def requires_key_for(kind: str, base_url: str) -> bool:
     if kind == "cloud":
         return True
@@ -632,10 +631,16 @@ class EchoProvider:
     is_local = True
     requires_key = False
 
+    def __init__(self, nothing_chosen: bool = False):
+        self.nothing_chosen = nothing_chosen
+
     def stream(self, messages: list[dict], model: str = "echo", usage: dict | None = None,
                thinking: bool = False, on_thinking: Callable[[str], None] | None = None) -> Iterator[str]:
         last = next((m["content"] for m in reversed(messages) if m["role"] == "user"), "")
         reply = (
+            f"You said: {last}\n\n"
+            "No model is chosen yet, so all Primnox can do is repeat what you type. Choose one in Settings › Models."
+        ) if self.nothing_chosen else (
             f"You said: {last}\n\n"
             "This is the echo provider — no network, no key, nothing leaves the machine. "
             "It exists so the turn lifecycle, streaming, cancellation and reconnect can be "
@@ -1261,7 +1266,6 @@ class OpenAICompatProvider:
                 opened = _open(request(json.dumps(plain).encode()), timeout=read_timeout)
         finished = False
         structured = _StructuredCalls()
-        priced = self.is_local
         supplier, wrote, said, ended = None, 0, False, None
 
         def last():
@@ -1289,9 +1293,6 @@ class OpenAICompatProvider:
                 supplier = chunk.get("provider") or supplier
                 if isinstance(chunk.get("usage"), dict):
                     wrote = chunk["usage"].get("completion_tokens") or wrote
-                if isinstance(chunk.get("usage"), dict) and not priced:
-                    priced = True
-                    spend.record(chunk["usage"].get("cost"))
                 if usage is not None and chunk.get("usage"):
                     u = chunk["usage"]
                     _absorb_usage(usage, _openai_usage(u))
@@ -1925,7 +1926,7 @@ def active_provider():
             cls = AnthropicProvider if kind == "anthropic" else OpenAICompatProvider
             return cls(url, api_key, chosen), chosen
 
-    return EchoProvider(), "echo"
+    return EchoProvider(nothing_chosen=True), "echo"
 
 
 def describe_active() -> dict:
@@ -2085,7 +2086,7 @@ def stream_completion(messages: list[dict], usage: dict | None = None,
     # `thinking` from `settings_service` too, but only to decide whether it's
     # worth bothering — it never sends anything different because of it.
     from ..settings import service as settings_service
-    from ..settings.cli_connections import plan_refused
+    from ..settings.models import refused
     thinking = settings_service.get("model.thinking_enabled", "off") == "on"
 
     if (own := _this_reply.get()) is not None:
@@ -2142,18 +2143,13 @@ def stream_completion(messages: list[dict], usage: dict | None = None,
             continue
 
         # A profile from before 2026-12-26 that sends requests through a Claude plan or Antigravity, which their
-        # makers don't allow (settings/cli_connections.py). Said, as a missing key is: the person chose it.
-        if why := plan_refused(getattr(cand.provider, "base_url", "")):
-            log.error("%s (%s) is a plan Primnox may not send requests through", cand.label, cand.model)
+        # makers don't allow, or through OmniRoute (settings/models.py `refused`). Said, as a missing key is: the person chose it.
+        if why := refused(getattr(cand.provider, "base_url", "")):
+            log.error("%s (%s) is one Primnox may not send requests through", cand.label, cand.model)
             note(provider=cand.label, model=cand.model, status="skipped", reason="plan_not_allowed", error=why)
             if first_exception is None:
                 first_exception = PlanNotAllowed(why)
             continue
-
-        # Raised, not skipped: the next provider would cost money as well, and a
-        # quiet move to a local model would hide why the answer got worse.
-        if not cand.is_local and not spend.is_free(cand.model):
-            spend.check()
 
         # An open breaker costs nothing to consult and saves a full connect
         # timeout, so it is checked before the attempt is counted: being
@@ -2322,7 +2318,7 @@ def stream_completion(messages: list[dict], usage: dict | None = None,
     if first_exception is None:
         # Nothing was TRIED is not the same as nothing configured. A route
         # whose breaker is open is skipped, not attempted — measured
-        # 2026-09-26: OmniRoute's deepseek-web login expired (401), the breaker
+        # 2026-09-26: a gateway's login expired (401), the breaker
         # opened for 300s, and every turn in that window told the user no
         # provider was configured, which surfaced as "Something went wrong".
         benched = [a for a in attempts if a.get("reason") == "circuit_open"]
@@ -2483,6 +2479,10 @@ def _with_placeholder_note(messages: list[dict]) -> list[dict]:
     return [{"role": "system", "content": PLACEHOLDER_NOTE}] + out
 
 
+class MirrorNotReady(RuntimeError):
+    """The Privacy Mirror's model is still on its way, so nothing was sent."""
+
+
 def _scrub_outbound(messages: list[dict]) -> tuple["ScrubSession | None", list[dict]]:
     """Pseudonymize everything about to leave the device through one
     ScrubSession, so the cloud model sees consistent placeholders for repeated
@@ -2493,6 +2493,12 @@ def _scrub_outbound(messages: list[dict]) -> tuple["ScrubSession | None", list[d
     unchanged rather than blocking the turn on a privacy layer that isn't
     working, mirroring V1's own "log and continue unscrubbed" choice at this
     exact boundary.
+
+    One thing does hold the message back: a model that isn't there yet, because it
+    is loading or downloading or couldn't be. The patterns alone know no names
+    or addresses, and after 45 s of waiting the message went out with only them.
+    It raises MirrorNotReady instead (2026-12-25). Who chose to go without the
+    model (models/parts.py) has said that the patterns are enough.
 
     Primnox's own system prompt, the FIRST message, is EXEMPT, and that is not
     a privacy hole: it contains none of the user's data, and it carries the
@@ -2515,11 +2521,18 @@ def _scrub_outbound(messages: list[dict]) -> tuple["ScrubSession | None", list[d
     messages = _with_thinking(_without_images(messages), "")
 
     try:
-        from ..privacy.mirror import ScrubSession, ensure_model_ready
+        from ..privacy.mirror import ScrubSession, ensure_model_ready, model_status
         # Waits for a cold-start model load so the FIRST cloud message of a
         # session is never sent unscrubbed. Normally instant once the model
         # has loaded once — see ensure_model_ready()'s own docstring.
-        ensure_model_ready(timeout=45)
+        if not ensure_model_ready(timeout=45):
+            state = model_status()
+            if state in ("loading", "not_started"):
+                raise MirrorNotReady("The Privacy Mirror is still getting its model, so your message was not sent. "
+                                     "Try again in a few minutes. Settings › Privacy & Security shows how far it is.")
+            if state != "declined":
+                raise MirrorNotReady("The Privacy Mirror couldn't get its model, so your message was not sent. Check your "
+                                     "connection and try again, or go on without it in Settings › Privacy & Security.")
         sess = ScrubSession()
         scrubbed = []
         own, back = _this_reply.get(), []
@@ -2537,6 +2550,8 @@ def _scrub_outbound(messages: list[dict]) -> tuple["ScrubSession | None", list[d
         if sess.to_original:
             scrubbed = _with_placeholder_note(scrubbed)
         return sess, scrubbed
+    except MirrorNotReady:
+        raise
     except Exception as exc:
         import logging
         logging.getLogger("primnox2.privacy").warning(

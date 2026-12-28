@@ -63,13 +63,12 @@ export async function claimTesterKey(deps: TesterCreditDeps, opts: { replace: bo
   });
   const body = (await res.json().catch(() => ({}))) as { key?: string; limit_usd?: number; error?: string };
   if (!res.ok || !body.key) throw new Error(testerKeyError(body.error ?? ''));
-  const limit = Number(body.limit_usd ?? 0);
   return {
     name: TESTER_PROFILE_NAME,
     provider: 'openrouter',
     model: DEFAULT_MODEL,
     apiKey: body.key,
-    note: `Paid by Primnox, up to $${limit} a month.`,
+    note: 'Paid by Primnox.',
   };
 }
 
@@ -125,14 +124,14 @@ export function whenFree(t: number, now: number, locale?: string): string {
 /** Why a beta-credit reply was refused, as a sentence; null when no limit explains it. */
 export function limitMessage(u: TesterUsage, now: number, locale?: string): string | null {
   if (u.pausedUntil !== null && u.pausedWindow === 'five_hour') {
-    return `You’ve used this 5-hour window’s beta credit (${usd(u.fiveHour.limitUsd)}). It frees up at ${whenFree(u.pausedUntil, now, locale)}.`;
+    return `Your AI credits are taking a break. They start again at ${whenFree(u.pausedUntil, now, locale)}.`;
   }
   if (u.pausedUntil !== null && u.pausedWindow === 'week') {
-    return `You’ve used this week’s beta credit (${usd(u.week.limitUsd)}). It frees up ${whenFree(u.pausedUntil, now, locale)}.`;
+    return `Your AI credits are taking a break. They start again ${whenFree(u.pausedUntil, now, locale)}.`;
   }
   if ((u.pausedUntil !== null && u.pausedWindow === 'month') || (u.month.usedUsd !== null && u.month.usedUsd >= u.month.limitUsd - 0.001)) {
     const on = new Date(u.month.resetsAt).toLocaleDateString(locale, { month: 'long', day: 'numeric', timeZone: 'UTC' });
-    return `You’ve used this month’s ${usd(u.month.limitUsd)} of beta credit. It resets on ${on}.`;
+    return `Your AI credits are taking a break. They start again on ${on}.`;
   }
   return null;
 }

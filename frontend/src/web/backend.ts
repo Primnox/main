@@ -20,6 +20,7 @@ import { applyEdits, editsIn } from '../lib/patchText';
 import { FileMissing, Files, FilesFull, KEEP_VERSIONS, MAX_FILE_BYTES, isOffice, kindOf, readBytes, toBase64, type FileMeta } from './files';
 import { EventBus, FakeSocket } from './bus';
 import { toModelProfile } from './profiles';
+import type { CreditsApi } from './beta';
 import { TESTER_PROFILE_NAME, limitMessage, type TesterUsage } from '../../../web/client/src/model/testerCredit';
 import {
   ARTIFACT_PROMPT,
@@ -43,7 +44,6 @@ import {
 import { cardsPrompt } from './cardsPrompt';
 import { cardsInWords } from '../app/cards';
 import { skillPrompt } from './skills';
-import * as spend from './spend';
 import { sameHost } from '../lib/sameHost';
 import { matcher, searchPhrase, searchTerms } from '../lib/searchWords';
 import type { MessageQuery, MessageSort } from '../lib/crs';
@@ -149,6 +149,8 @@ export type BackendOptions = {
   sendSignInLink?: (email: string) => Promise<void>;
   /** The beta condition (BetaNotice.tsx): whether to show it, and that it was. */
   betaNotice?: { needed(): Promise<boolean>; seen(): Promise<void> };
+  /** Asking for AI credits (server: credits.ts). */
+  credits?: CreditsApi;
   /** Try the beta credit again when there is no model to answer with; returns
    *  why it failed in words for the person, or null. */
   claimCredit?: () => Promise<string | null>;
@@ -183,6 +185,7 @@ export class WebBackend {
   private devices: DevicesApi | undefined;
   private sendSignInLink: BackendOptions['sendSignInLink'];
   private betaNotice: BackendOptions['betaNotice'];
+  private credits: BackendOptions['credits'];
   private reportTurn: BackendOptions['reportTurn'];
   private claimCredit: BackendOptions['claimCredit'];
 
@@ -191,6 +194,7 @@ export class WebBackend {
     this.devices = opts.devices;
     this.sendSignInLink = opts.sendSignInLink;
     this.betaNotice = opts.betaNotice;
+    this.credits = opts.credits;
     this.reportTurn = opts.reportTurn;
     this.claimCredit = opts.claimCredit;
     this.testerUsage = opts.testerUsage;
@@ -417,6 +421,11 @@ export class WebBackend {
       }
     });
     this.on('POST', '/web/admin/docs', async () => ({ url: await admin((a) => a.docsLink()) }));
+    this.on('GET', '/web/admin/requests', async () => ({ requests: await admin((a) => a.requests()) }));
+    this.on('POST', '/web/admin/requests/{id}', async ({ body }, p) => {
+      await admin((a) => a.answer(p.id ?? '', body?.approve === true));
+      return { ok: true };
+    });
     this.on('GET', '/web/admin/log', async ({ query }) => ({ log: await admin((a) => a.log(Number(query.get('before') ?? 0) || undefined)) }));
     this.on('GET', '/web/admin/people/{email}/chats', async (_r, p) => ({
       chats: await admin(async (a) => openChats(await a.chats(person(p)))),
@@ -446,11 +455,20 @@ export class WebBackend {
       return { ok: true };
     });
 
-    // Settings › Account: what a tester's beta credit has left in each window.
-    this.on('GET', '/web/beta-credit', async () => {
-      const u = this.testerUsage ? await this.testerUsage() : null;
-      if (!u) throw new HttpError(404, 'This account has no beta credit.');
-      return u;
+    // Settings › Account: whether there are AI credits, when a break ends, and what became of a request. Never how much was used.
+    const credit = async () => {
+      const [u, mine] = await Promise.all([this.testerUsage ? this.testerUsage() : null, this.credits ? this.credits.mine().catch(() => null) : null]);
+      return { has: !!u || !!mine?.has, paused_until: u?.pausedUntil ?? null, request: mine?.request ?? null, can_ask: !!mine?.can_ask, in_use: true };
+    };
+    this.on('GET', '/web/beta-credit', credit);
+    this.on('POST', '/web/beta-credit/request', async ({ body }) => {
+      if (!this.credits) throw new HttpError(404, 'Sign in to Primnox to ask for AI credits.');
+      try {
+        await this.credits.ask(String(body?.note ?? '').slice(0, 500));
+      } catch (e) {
+        throw new HttpError(409, e instanceof Error ? e.message : 'That couldn’t be sent. Try again.');
+      }
+      return credit();
     });
     this.on('POST', '/account/signout', async () => {
       await this.account?.signOut();
@@ -961,19 +979,6 @@ export class WebBackend {
       return { ...this.describeProfiles(), found: r.models };
     });
 
-    this.on('GET', '/spend', () => spend.summary(this.store.settings));
-    this.on('PUT', '/spend', async ({ body }) => {
-      const wrong = body?.limit === undefined ? null : spend.setLimit(this.store.settings, body.limit);
-      if (wrong) throw new HttpError(400, wrong);
-      await this.store.saveSettings();
-      return spend.summary(this.store.settings);
-    });
-    this.on('POST', '/spend/allow', async () => {
-      spend.allowMore(this.store.settings);
-      await this.store.saveSettings();
-      return spend.summary(this.store.settings);
-    });
-
     this.on('GET', '/settings', () => ({
       stored: { ...this.store.settings },
       effective: {},
@@ -1052,7 +1057,6 @@ export class WebBackend {
       keyring: true,
       notes: {},
       favourites: [],
-      primary: this.store.activeProfile,
     };
   }
 
@@ -1410,13 +1414,6 @@ export class WebBackend {
       return;
     }
 
-    const paying = spend.counts(profile);
-    const stopped = paying ? spend.refusal(this.store.settings) : null;
-    if (stopped) {
-      await fail('spend_limit', stopped, false);
-      return;
-    }
-
     // Artifacts are kept for good, so an incognito chat gets none (as on desktop).
     const conv = this.store.conversations.get(cid);
     const keeps = !!conv && !conv.incognito;
@@ -1580,10 +1577,6 @@ export class WebBackend {
         if (ev.type === 'model') {
           servedModel = ev.model;
         } else if (ev.type === 'usage') {
-          if (paying) {
-            spend.record(this.store.settings, ev.costUsd);
-            void this.store.saveSettings().catch(() => undefined);
-          }
           tokensIn = spentIn + (ev.inputTokens ?? 0);
           tokensOut = spentOut + (ev.outputTokens ?? 0);
           // OpenRouter says at the end whether it searched: shown as a step, as desktop shows its web tools.

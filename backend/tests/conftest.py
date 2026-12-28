@@ -78,6 +78,11 @@ def pytest_collection_modifyitems(config, items):
 # whole runtime at the developer's REAL database and the suite starts writing to
 # it. Pinning it here makes that impossible rather than merely discouraged.
 TEST_HOME = Path(tempfile.mkdtemp(prefix="primnox2-verify-"))
+# Nor may a test download the models. The Privacy Mirror's is turned down here, so that messages go
+# out with the patterns alone; the tests about the model say otherwise themselves.
+os.environ["PRIMNOX2_MODELS"] = str(TEST_HOME / "models")
+(TEST_HOME / "models").mkdir()
+(TEST_HOME / "models" / "choices.json").write_text('{"mirror": "no"}', encoding="utf-8")
 os.environ["PRIMNOX2_HOME"] = str(TEST_HOME)
 # No background memory probes against whatever provider a test configures
 # (models/memory_probe.py) — tests that want one call probe() directly.
@@ -92,19 +97,15 @@ os.environ["PRIMNOX2_MEMORY_EMBEDDINGS_SUPERSEDE"] = "0"
 # The search encoder is a second download; tests that want it switch it on with a fake.
 os.environ["PRIMNOX2_MEMORY_SEARCH_ENCODER"] = "0"
 
-# Same reasoning, for the model servers on this machine. A fresh home seeds
-# two profiles — "Ollama (local)", filled with whatever Ollama reports as
-# installed, and OmniRoute — so on a developer machine running either, a test
-# turn whose provider failed fell back to a REAL model. Measured: a 17 GB
-# gemma4 at 16 s a turn, and with Ollama blocked, OmniRoute forwarding a test
-# prompt to a hosted model. Either held a worker long enough to time out
-# unrelated upload tests, so whether the suite passed depended on what was
-# running on the desk. A local OmniRoute address also made every TestClient
-# startup try to spawn the gateway. 0.0.0.0 refuses at once on Windows (a
-# closed 127.0.0.1 port costs ~2 s of SYN retries) and is not "local" to the
-# spawner. settings/models reads both at import, hence here.
+# Same reasoning, for the model server on this machine. A fresh home seeds
+# "Ollama (local)", filled with whatever Ollama reports as installed, so on a
+# developer machine running it, a test turn whose provider failed fell back to a
+# REAL model. Measured: a 17 GB gemma4 at 16 s a turn. It held a worker long
+# enough to time out unrelated upload tests, so whether the suite passed depended
+# on what was running on the desk. 0.0.0.0 refuses at once on Windows (a closed
+# 127.0.0.1 port costs ~2 s of SYN retries). settings/models reads it at import,
+# hence here.
 os.environ["OLLAMA_HOST"] = "http://0.0.0.0:9"
-os.environ["OMNIROUTE_HOST"] = "http://0.0.0.0:9"
 # The memory agent is on in the app; a test that wants it turns it on itself,
 # so every other save is judged by the rules alone, as the tests expect.
 os.environ["PRIMNOX2_MEMORY_AGENT"] = "0"

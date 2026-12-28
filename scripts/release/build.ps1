@@ -42,8 +42,6 @@ if ($CheckOnly) { Write-Host 'Everything it needs is here.'; return }
 
 # -- The engine --------------------------------------------------------------
 Step 'Python packages' { & $python -m pip install --quiet -r backend/requirements.txt pyinstaller }
-# Not in git (373 MB), and without it the app hides less of what goes to a hosted model.
-Step 'The Privacy Mirror model' { Push-Location backend; try { & $python fetch_pii_model.py } finally { Pop-Location } }
 Step 'The engine (a few minutes)' {
     Push-Location backend
     try { & $python -m PyInstaller primnox_backend.spec --clean -y } finally { Pop-Location }

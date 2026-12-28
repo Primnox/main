@@ -49,12 +49,9 @@ conversation itself, on the machine, and is sent nowhere.
 
 ## The gateway on localhost is not local
 
-This is now the main path, not an aside, and the address lies about it.
-
-OmniRoute runs on `127.0.0.1:20128` and forwards your request to a hosted
-provider a millisecond later. The URL says loopback. The destination is
-somebody else's server — and since Primnox reaches every hosted model this way,
-one wrong classification would switch scrubbing off for all of it at once.
+A gateway such as LiteLLM, or the bridge to a ChatGPT plan, runs on `127.0.0.1`
+and forwards your request to a hosted provider a millisecond later. The URL says
+loopback. The destination is somebody else's server.
 
 Primnox classifies a provider by what it *is*, not where it listens. An entry
 marked as a gateway is treated exactly like a cloud provider: the Privacy Mirror
@@ -66,8 +63,9 @@ immediately afterward, which is why there is a test that fails if it regresses.
 
 The desktop app asks whether a newer Primnox has been published: when it
 starts, then every six hours. The request is a plain download of one small
-public file, `latest.json`, from `github.com/Primnox/public`. It carries nothing
-about you or your conversations — only what any download carries: your IP
+public file, `latest.json`, from Primnox's own downloads on Cloudflare
+(`downloads.primnox.workers.dev`), or from `github.com/Primnox/public` when those
+don't answer. It carries nothing about you or your conversations — only what any download carries: your IP
 address, and a user agent naming the updater.
 
 A new version downloads in the background from the same place and is checked
@@ -75,12 +73,18 @@ against Primnox's signing key before it may install. Installing always waits
 for you. Settings › About › Updates turns the automatic checks off; the
 **Check for updates** button still works when you want it.
 
-## The small models
+## The models Primnox downloads
 
-Two small models find your memories by their meaning. They run on this computer, and what they read stays on it. Primnox
-downloads their files once from `huggingface.co`, about 160 MB together: the first when it starts, the second with the
-first search of memory. The request carries what any download carries, and nothing about you. The Privacy Mirror's model
-comes with the installer; run from source, it is downloaded from the same place the first time it is needed.
+Two small models find memories by meaning and pick the tools a message needs
+(about 160 MB). They are downloaded once, from the same Cloudflare address, or from
+Hugging Face when it doesn't answer. The one that finds names and addresses for the
+Privacy Mirror (about 370 MB) is downloaded the same way, when Primnox first opens. Each file is used only if it is exactly the one Primnox
+knows. Nothing you wrote is part of the request. They run on this PC.
+
+Until the Privacy Mirror has its model, messages to cloud models are not sent. If
+you chose to go without it, they are, and only what has a fixed form is hidden:
+emails, phone numbers, cards, keys. Names and addresses go out as you wrote them.
+Settings › Privacy & Security › Detection model changes that.
 
 ## Opening pages, folders and documents
 
@@ -99,7 +103,7 @@ every one, and it never opens a program, script or shortcut this way.
 - **Telemetry.** There is none. No usage reporting, no crash uploads, no
   analytics endpoint.
 - **Your database.** `primnox.db` is never uploaded anywhere by Primnox.
-- **Your usage.** The Usage panel's replies, tokens and costs are counted from
+- **Your usage.** Replies, tokens and costs are counted from
   your own database, on this machine, and shown only to you.
 - **Provider exports.** The export in Settings deliberately contains no keys, so
   the file is safe to mail to yourself or attach to a bug report.

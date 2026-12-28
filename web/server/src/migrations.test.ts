@@ -88,8 +88,8 @@ describe('what can be written without the server', () => {
   });
 });
 
-describe('what 0014 adds', () => {
-  const fix = read('0014_watchdog_index_and_truncate.sql');
+describe('what 0015 adds', () => {
+  const fix = read('0015_watchdog_index_and_truncate.sql');
 
   it('gives the watchdog’s question an index, which took 3.4 s every 15 s without one', () => {
     expect(readFileSync(new URL('./watchdog.ts', import.meta.url), 'utf8')).toMatch(/max\(e\.ts\)[\s\S]*WHERE e\.turn_id = t\.id/i);

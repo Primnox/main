@@ -109,7 +109,7 @@ function fake(opts: { usage: number[]; retired?: number }) {
     limits: LIMITS,
     now: () => now,
     activeKeys: async () => [key],
-    retiredUsd: async () => opts.retired ?? 0,
+    othersUsd: async () => opts.retired ?? 0,
     samples: async (_u, since) => {
       const before = samples.filter((s) => s.at < since);
       return [...before.slice(-1), ...samples.filter((s) => s.at >= since)];

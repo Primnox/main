@@ -1,6 +1,6 @@
 ---
 title: Commands
-lead: The 51 commands in a Code session, and the ones in a chat.
+lead: The 50 commands in a Code session, and the ones in a chat.
 ---
 <!-- Written by documentation/build.mjs from the code. Change the code, not this page. -->
 
@@ -66,7 +66,6 @@ Type `/` in the box to see them and keep typing to narrow the list. Words after 
 | `/tasks` | Show the task list |
 | `/browser` | Open the browser beside the session |
 | `/status` | Folder, branch, context and instructions in use |
-| `/usage` | Tokens and requests in this session |
 
 ## This session
 

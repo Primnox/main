@@ -59,7 +59,7 @@ describe('Primnox Web sign-in and vault', () => {
       const user = userEvent.setup();
       // The desktop's sign-in, email and password on one form; then Welcome back.
       expect(await screen.findByRole('heading', { name: 'Sign in to Primnox' })).toBeTruthy();
-      expect(document.body.textContent).toContain('Who are you?');
+      expect(document.body.textContent).toContain('Make slides from my notes');
       expect(screen.queryByRole('button', { name: /GitHub/ })).toBeNull();   // not set up for the web yet
       await user.type(await screen.findByLabelText('Email'), 'someone@example.test');
       await user.type(screen.getByLabelText('Password'), 'not-a-real-password');

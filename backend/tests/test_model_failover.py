@@ -418,7 +418,7 @@ def test_the_route_log_records_latency_for_the_provider_that_answered(monkeypatc
 
 
 # ── The trust boundary: a localhost gateway is not a local model ─────────────
-"""OmniRoute listens on 127.0.0.1 and forwards to 290 cloud providers. Every
+"""A gateway listens on 127.0.0.1 and forwards to cloud providers. Every
 test below exists because the URL heuristic alone answers "local" for it, and
 "local" is what turns the Privacy Mirror off."""
 
@@ -459,7 +459,7 @@ def test_a_gateway_payload_is_scrubbed_like_any_cloud_provider(monkeypatch):
     forwarding = FakeProvider(base_url="http://127.0.0.1:20128/v1", tokens=("ok",))
     forwarding.is_local = False          # off-device: scrubbed
     forwarding.requires_key = False      # ...but keyless, like the real thing
-    monkeypatch.setattr(routing, "chain", chain_of(candidate("OmniRoute", forwarding, "auto")))
+    monkeypatch.setattr(routing, "chain", chain_of(candidate("My gateway", forwarding, "auto")))
 
     list(gateway.stream_completion([{"role": "user", "content": "my email is a@b.example"}]))
     assert seen.get("scrubbed"), (
@@ -468,7 +468,7 @@ def test_a_gateway_payload_is_scrubbed_like_any_cloud_provider(monkeypatch):
 
 
 def test_a_gateway_session_may_still_fall_back_to_the_cloud(monkeypatch):
-    """The other half: OmniRoute is a cloud head, so the chain is not confined
+    """The other half: a gateway is a cloud head, so the chain is not confined
     to this machine the way a real local session is."""
     forwarding = FakeProvider(base_url="http://127.0.0.1:20128/v1")
     forwarding.is_local = False
@@ -482,7 +482,7 @@ def test_a_gateway_session_may_still_fall_back_to_the_cloud(monkeypatch):
 
 
 def test_a_keyless_gateway_is_called_and_a_keyless_cloud_endpoint_is_not():
-    """The two questions, kept apart. OmniRoute serves its free tier with
+    """The two questions, kept apart. A gateway may serve with
     nothing configured; api.openai.com with no key is a 401 with extra steps."""
     assert gateway.requires_key_for("gateway", "http://127.0.0.1:20128/v1") is False
     assert gateway.requires_key_for("cloud", "https://api.openai.com/v1") is True

@@ -1,14 +1,19 @@
-"""Write `latest.json`, the file installed copies of Primnox ask for updates.
+"""Write `latest.json`, the file installed copies of Primnox ask for updates,
+once for each place they ask (frontend/src-tauri/tauri.conf.json,
+`plugins.updater`):
 
-The desktop app checks
-https://github.com/Primnox/public/releases/latest/download/latest.json
-(frontend/src-tauri/tauri.conf.json, `plugins.updater`). GitHub serves that
-path from whichever release is marked latest, so this file is uploaded with
-every release, beside the installer it points at.
+    cloudflare/latest.json   https://downloads.primnox.workers.dev/latest.json
+    github/latest.json       https://github.com/Primnox/public/releases/latest/download/latest.json
+
+They are the same but for the installer's address: each names the copy in its
+own place, so that when one place is down the other needs nothing from it.
+GitHub serves its path from whichever release is marked latest, so that file is
+uploaded with every release. In both places it goes up last, after the
+installer it points at.
 
     python scripts/release/update_manifest.py \\
         --installer frontend/src-tauri/target/release/bundle/nsis/Primnox_2.0.1_x64-setup.exe \\
-        --version 2.0.1 --tag v2.0.1 --out latest.json
+        --version 2.0.1 --tag v2.0.1 --out-dir release
 
 The signature is the `.sig` the Tauri bundler writes beside the installer when
 `TAURI_SIGNING_PRIVATE_KEY` is set. The app checks it against its built-in
@@ -29,6 +34,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 REPO = "Primnox/public"
+CLOUDFLARE = "https://downloads.primnox.workers.dev"
 # Semantic versions only: the updater compares them, and "2.0.1b" would not parse.
 SEMVER = re.compile(r"^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$")
 # More than a tester reads in an update dialog.
@@ -38,6 +44,11 @@ NOTES_MAX_LINES = 40
 def asset_url(repo: str, tag: str, installer: Path) -> str:
     # GitHub stores an uploaded asset's spaces as dots.
     return f"https://github.com/{repo}/releases/download/{tag}/{installer.name.replace(' ', '.')}"
+
+
+def cloudflare_url(tag: str, installer: Path) -> str:
+    # Named as on GitHub, so that one file goes to both.
+    return f"{CLOUDFLARE}/releases/{tag}/{installer.name.replace(' ', '.')}"
 
 
 def manifest(version: str, signature: str, url: str, notes: str, published: datetime) -> dict:
@@ -87,9 +98,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--version", required=True)
     parser.add_argument("--tag", required=True)
     parser.add_argument("--repo", default=REPO)
-    parser.add_argument("--url", help="Where the installer is served, when it is not the GitHub release.")
     parser.add_argument("--notes-file", type=Path, help="Notes to use instead of the tag's.")
-    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--out-dir", type=Path, required=True,
+                        help="Gets cloudflare/latest.json and github/latest.json.")
     args = parser.parse_args(argv)
 
     if args.version not in args.installer.name:
@@ -101,15 +112,19 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     notes = (args.notes_file.read_text(encoding="utf-8") if args.notes_file
              else notes_from_git(args.tag))
+    published, signature = datetime.now(timezone.utc), sig.read_text(encoding="utf-8")
+    urls = {"cloudflare": cloudflare_url(args.tag, args.installer),
+            "github": asset_url(args.repo, args.tag, args.installer)}
     try:
-        data = manifest(args.version, sig.read_text(encoding="utf-8"),
-                        args.url or asset_url(args.repo, args.tag, args.installer),
-                        notes, datetime.now(timezone.utc))
+        written = {place: manifest(args.version, signature, url, notes, published) for place, url in urls.items()}
     except ValueError as exc:
         print(exc, file=sys.stderr)
         return 1
-    args.out.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
-    print(f"wrote {args.out} for {args.version}: {data['platforms']['windows-x86_64']['url']}")
+    for place, data in written.items():
+        out = args.out_dir / place / "latest.json"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+        print(f"wrote {out} for {args.version}: {urls[place]}")
     return 0
 
 

@@ -82,26 +82,9 @@ def test_the_routing_guide_matches_the_shipped_breaker_defaults():
     assert tunables.REGISTRY["models.breaker_cooldown_max_s"].default == 900.0
 
 
-def test_the_guides_describe_the_gateway_rather_than_a_catalogue():
-    """They used to quote 103/129/114 out of a 346-row port. That catalogue is
-    gone; a guide still citing it would be describing a product that no longer
-    exists, in the most confusing possible way — confidently."""
+def test_the_guide_to_choosing_says_what_there_is_to_choose():
+    """It sent people to a gateway program Primnox no longer uses, by a list of its channels."""
     body = guides.get("choosing-a-provider")["body"]
-    assert "OmniRoute" in body
-    assert "346" not in body or "briefly" in body, (
-        "the guide cites the old catalogue size as if it were current")
-    for channel in ("auto/coding", "auto/cheap"):
-        assert channel in body, f"the guide does not mention the {channel} channel"
-
-
-def test_the_channels_a_guide_names_are_the_ones_shipped():
-    """A guide offering `auto/turbo` sends someone looking for a control that
-    does not exist."""
-    from primnox2.settings import models
-
-    entry = models.primary_entry()
-    shipped = set(entry["fallback_models"])
-    body = guides.get("choosing-a-provider")["body"]
-    named = {line.split("`")[1] for line in body.splitlines()
-             if line.startswith("| `auto")}
-    assert named and named <= shipped, f"guide names channels not shipped: {named - shipped}"
+    assert "API key" in body and "ChatGPT plan" in body and "Ollama" in body
+    for guide in guides.index():
+        assert "OmniRoute" not in guides.get(guide["slug"])["body"], guide["slug"]

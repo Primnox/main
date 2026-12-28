@@ -1,5 +1,5 @@
-import { useId, type CSSProperties, type ReactNode } from 'react';
-import { PrimnoxMark } from './PrimnoxMark';
+import { useId, useLayoutEffect, useRef, type CSSProperties, type ReactNode } from 'react';
+import { MARK_FLAG, MARK_STEM } from './PrimnoxMark';
 import './fluid-loaders.css';
 
 /* Primnox's fluid loaders: one for each kind of waiting, picked by the user
@@ -247,22 +247,63 @@ export function BusyFill({ percent }: { percent?: number }) {
   );
 }
 
-/** A4 · App start: rings rise, the mark springs up, the name follows. */
-export function SplashLoader({ label = 'Starting Primnox…' }: { label?: string }) {
+/** A4 · App start: the stem stands up, a drop falls beside it and is the flag, and the name grows out of the mark. While
+ *  the engine starts the flag sways. `leaving`: the flag's colour opens into the app, which is there underneath already
+ *  and can be used. (Rings went out from a small mark here until 2026-12-28, as they do on every loading screen.) */
+/* Where the start screen's logo stood as it went, so that the way out begins in the same place: the title bar and the
+   line under it both move it. */
+let stood: { left: number; top: number; flag: { x: number; y: number }; ms: number; until: number } | null = null;
+/** A start quicker than this never got as far as a whole logo: the app is simply there. */
+const WORTH_OPENING_MS = 1100;
+/** The way out, from its first frame to its last (fluid-loaders.css, pnx-splash-open). */
+const OPENING_MS = 720;
+
+export function SplashLoader({ label = 'Starting Primnox…', leaving = false }: { label?: string; leaving?: boolean }) {
+  const logo = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    if (leaving) return;
+    const el = logo.current;
+    const since = Date.now();
+    return () => {
+      const at = el?.getBoundingClientRect();
+      const flag = el?.querySelector('.flag')?.getBoundingClientRect();
+      stood = at && flag ? { left: at.left, top: at.top, flag: { x: flag.left + flag.width / 2, y: flag.top + flag.height / 2 }, ms: Date.now() - since, until: Date.now() } : null;
+    };
+  }, [leaving]);
+  const lock = (
+    <span className="lock" aria-hidden="true" ref={logo}>
+      <svg className="mark" viewBox="0 0 48 56" fill="none">
+        <path className="stem" d={MARK_STEM} fill="currentColor" />
+        <circle className="drop" cx="31" cy="16" r="6.5" fill="var(--pnx-mark, #8B93E0)" />
+        <path className="flag" d={MARK_FLAG} fill="var(--pnx-mark, #8B93E0)" />
+      </svg>
+      <span className="name">
+        {[...'Primnox'].map((letter, i) => (
+          <i key={i} style={{ ['--i' as string]: i }}>
+            {letter}
+          </i>
+        ))}
+      </span>
+    </span>
+  );
+  if (leaving) {
+    // Nor after something else stood in its place, such as "Primnox couldn't start".
+    if (!stood || stood.ms < WORTH_OPENING_MS || Date.now() - stood.until > OPENING_MS) return null;
+    return (
+      <span className="pnx-ld-splash-leave" aria-hidden="true" style={{ ['--pnx-hole-x' as string]: `${stood.flag.x}px`, ['--pnx-hole-y' as string]: `${stood.flag.y}px` }}>
+        <span className="colour" />
+        <span className="dark">
+          <span className="pnx-ld pnx-ld-splash still" style={{ position: 'absolute', left: stood.left, top: stood.top }}>
+            {lock}
+          </span>
+        </span>
+      </span>
+    );
+  }
   return (
     <span className="pnx-ld pnx-ld-splash" role="status">
-      <span className="rings" aria-hidden="true">
-        <b />
-        <b />
-        <b />
-      </span>
-      <span className="lock" aria-hidden="true">
-        <span className="mark">
-          <PrimnoxMark size={44} intro />
-        </span>
-        <span className="name">PRIMNOX</span>
-      </span>
-      {/* Said on screen too: a slow start should say what it is doing. */}
+      {lock}
+      {/* Said on screen too, once it takes longer than a moment: a slow start should say what it is doing. */}
       <span className="sub">{label}</span>
     </span>
   );

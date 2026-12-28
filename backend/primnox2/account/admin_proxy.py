@@ -1,4 +1,4 @@
-"""/web/admin/* and /web/devices: Primnox Web's admin dashboard and signed-in devices, in the desktop app too.
+"""/web/admin/*, /web/devices and /web/beta-credit: what Primnox's server knows of an account, in the desktop app too.
 
 The dashboard (frontend/src/web/AdminView.tsx) asks for /web/admin/... In Primnox Web its engine in the
 page answers, from Primnox's server. Since the desktop signs in to the same account base (supabase.py,
@@ -74,6 +74,84 @@ def admin_me() -> dict:
     return {"role": role, "email": _my_email()}
 
 
+# ── AI credits: Primnox pays for the replies (web/server/src/credits.ts) ────────────────────────────
+CREDIT_PROFILE = "Primnox AI credits"
+_CREDIT_URL = "https://openrouter.ai/api/v1"
+_CREDIT_MODEL = "deepseek/deepseek-v4.1-flash-1214"         # the web's too (web/client/src/model/testerCredit.ts)
+_NO_CREDIT = {"has": False, "paused_until": None, "request": None, "can_ask": False, "in_use": False}
+
+
+def _paused_until() -> "float | None":
+    try:
+        until = _call("GET", "/model-key/usage").get("paused_until")
+    except HTTPException:                   # a person who has them and hasn't used them yet has no key
+        return None
+    return until if isinstance(until, (int, float)) and not isinstance(until, bool) else None
+
+
+@router.get("/web/beta-credit")
+def beta_credit() -> dict:
+    """Whether this account has AI credits, when a break ends, and what became of a request for them. Only the web said
+    so, so on a PC it looked as if there were none (2026-12-28). No amounts: nobody is shown what they have used. No
+    account and no answer are both "nothing to show", so Settings never waits on this with an error."""
+    from ..settings import models
+    try:
+        mine = _call("GET", "/credits")
+    except HTTPException:
+        return dict(_NO_CREDIT)
+    has = bool(mine.get("has"))
+    return {"has": has, "paused_until": _paused_until() if has else None, "request": mine.get("request"),
+            "can_ask": bool(mine.get("can_ask")), "in_use": models.active_name() == CREDIT_PROFILE}
+
+
+@router.post("/web/beta-credit/request")
+def ask_for_credit(payload: dict = Body(default={})) -> dict:
+    _call("POST", "/credits/request", {"note": str(payload.get("note") or "")[:500]})
+    return beta_credit()
+
+
+_CREDIT_REFUSED = {
+    403: "This account has no AI credits. Ask for them first.",
+    409: "Your AI credits are being used on another PC. Use them here instead, and that PC stops.",
+    429: "Your AI credits can't be set up here just now. Try again when their break is over, or tomorrow.",
+}
+
+
+@router.post("/web/beta-credit/use")
+def use_credit(payload: dict = Body(default={})) -> dict:
+    """A key of this PC's own, kept in its keychain like any other, and never handed to a screen."""
+    from ..settings import models
+    if not models.keyring_available():
+        raise HTTPException(409, "This computer has no keychain to keep the key in, so AI credits can't be used here.")
+    try:
+        made = _call("POST", "/model-key", {"place": "desktop", "replace": payload.get("replace") is True})
+    except HTTPException as exc:
+        raise HTTPException(exc.status_code, _CREDIT_REFUSED.get(exc.status_code, exc.detail))
+    key = made.get("key")
+    if not isinstance(key, str) or not key:
+        raise HTTPException(502, "Primnox’s server sent no key. Try again in a minute.")
+    models.save({"name": CREDIT_PROFILE, "base_url": _CREDIT_URL, "api_type": "openai", "kind": "cloud",
+                 "model": _CREDIT_MODEL, "api_key": key})
+    models.activate(CREDIT_PROFILE)
+    return beta_credit()
+
+
+def credit_break() -> str:
+    """What to say when the credits' key is turned down: they are on a break, and until when."""
+    until = _paused_until()
+    when = f" They start again {_when(until)}." if until else ""
+    return f"Your AI credits are taking a break.{when} Until then, pick another model, or ask for more in Settings › Account."
+
+
+def _when(ms: float) -> str:
+    from datetime import datetime
+    at, now = datetime.fromtimestamp(ms / 1000), datetime.now()
+    if at.year >= 2900:                     # an admin paused them, until they say otherwise
+        return "when the Primnox team turns them back on"
+    clock = f"{at:%H:%M}"
+    return f"at {clock}" if at.date() == now.date() else f"on {at.day} {at:%B}, {clock}"
+
+
 @router.get("/web/admin/overview")
 def admin_overview() -> dict:
     return _call("GET", "/admin/overview")
@@ -117,6 +195,19 @@ def admin_fresh_key(email: str) -> dict:
 def admin_chats(email: str) -> dict:
     # Sealed, as the server gives them: the dashboard opens them, here as on the web.
     return {"sealed": _call("GET", _person(email) + "/chats")}
+
+
+@router.get("/web/admin/requests")
+def admin_requests() -> dict:
+    return {"requests": _call("GET", "/admin/requests").get("requests", [])}
+
+
+@router.post("/web/admin/requests/{request_id}")
+def admin_answer(request_id: str, payload: dict = Body(...)) -> dict:
+    if not _SESSION.match(request_id):
+        raise HTTPException(404, "That request isn’t there any more.")
+    _call("POST", f"/admin/requests/{request_id}", {"approve": payload.get("approve") is True})
+    return {"ok": True}
 
 
 @router.get("/web/admin/log")

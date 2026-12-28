@@ -6,6 +6,7 @@ lead: What doesn't work, or not well enough, said plainly.
 
 Before a request goes to a hosted model, Primnox swaps personal details for placeholders. It misses some.
 
+- Without its model, which the installer lets you leave out, it finds no names or addresses at all, only what has a fixed form.
 - On a test of 560 hard cases, **18 of 633 personal details got through**. Less common names in Indian scripts and names with an ending stuck to them ("Rohitse") are the weak ones.
 - In Hindi and Telugu written in Latin letters more names get through than in English, and greetings such as "namaste" are taken for names.
 - Pictures can't be checked this way, so while it's on they stay on your computer: a hosted model gets the text Primnox read in them, not the picture.

@@ -86,16 +86,21 @@ export interface IssuedRow {
   disabledAt: Date | null;
 }
 
+/** Where a key is used. One each: the web's is in a vault the desktop app can't open (migration 0014). Both spend from
+ *  the same person's limits (tester-limits-db.ts). */
+export type Place = 'web' | 'desktop';
+export const placeOf = (x: unknown): Place => (x === 'desktop' ? 'desktop' : 'web');
+
 export interface TesterKeyDeps {
   managementKey: string;
   monthlyLimitUsd: number;
   reissuesPer30d: number;
   now(): Date;
   isTester(email: string): Promise<boolean>;
-  activeKey(userId: string): Promise<IssuedRow | null>;
-  issuedSince(userId: string, since: Date): Promise<number>;
-  /** Throws if the person already has an active key (a unique index). */
-  saveKey(row: { userId: string; keyHash: string; limitUsd: number }): Promise<void>;
+  activeKey(userId: string, place: Place): Promise<IssuedRow | null>;
+  issuedSince(userId: string, since: Date, place: Place): Promise<number>;
+  /** Throws if the person already has an active key in that place (a unique index). */
+  saveKey(row: { userId: string; keyHash: string; limitUsd: number; place: Place }): Promise<void>;
   markDisabled(id: string): Promise<void>;
   /** This person's monthly cap, where an admin raised it (roles.month_usd); default otherwise. */
   monthLimitFor?(userId: string): Promise<number>;
@@ -124,24 +129,26 @@ const eligible = async (deps: TesterKeyDeps, who: Who): Promise<boolean> =>
 export async function testerKeyStatus(
   deps: TesterKeyDeps,
   who: Who,
+  place: Place = 'web',
 ): Promise<{ eligible: boolean; issued: boolean; limitUsd: number }> {
   const ok = await eligible(deps, who);
-  const issued = ok ? !!(await deps.activeKey(who.userId)) : false;
+  const issued = ok ? !!(await deps.activeKey(who.userId, place)) : false;
   return { eligible: ok, issued, limitUsd: deps.monthlyLimitUsd };
 }
 
-export async function issueTesterKey(deps: TesterKeyDeps, who: Who, opts: { replace: boolean }): Promise<IssueResult> {
+export async function issueTesterKey(deps: TesterKeyDeps, who: Who, opts: { replace: boolean; place?: Place }): Promise<IssueResult> {
+  const place = opts.place ?? 'web';
   if (!deps.managementKey) return { ok: false, code: 'not_configured' };
   if (!(await eligible(deps, who))) return { ok: false, code: 'not_a_tester' };
 
-  const active = await deps.activeKey(who.userId);
+  const active = await deps.activeKey(who.userId, place);
   if (active && !opts.replace) return { ok: false, code: 'already_issued' };
   // A replacement would otherwise be a way round a spent window.
   if (active && (await deps.isPaused?.(who.userId))) return { ok: false, code: 'limit_reached' };
 
   // Every fresh key starts a fresh monthly cap, so replacements are rationed.
   const since = new Date(deps.now().getTime() - REPLACEMENT_WINDOW_DAYS * DAY_MS);
-  if ((await deps.issuedSince(who.userId, since)) >= 1 + deps.reissuesPer30d) {
+  if ((await deps.issuedSince(who.userId, since, place)) >= 1 + deps.reissuesPer30d) {
     return { ok: false, code: 'too_many_replacements' };
   }
 
@@ -165,7 +172,7 @@ export async function issueTesterKey(deps: TesterKeyDeps, who: Who, opts: { repl
   }
 
   try {
-    await deps.saveKey({ userId: who.userId, keyHash: made.hash, limitUsd: cap });
+    await deps.saveKey({ userId: who.userId, keyHash: made.hash, limitUsd: cap, place });
   } catch {
     // Another request won the race; don't leave a second key able to spend.
     await deps.openrouter.disable(made.hash).catch(() => undefined);
@@ -174,7 +181,7 @@ export async function issueTesterKey(deps: TesterKeyDeps, who: Who, opts: { repl
   // Making a key takes a second or so. Somebody whose role went in the meantime had no key yet to switch off, and
   // kept this one. Asked after it is saved: from here on, whoever removes the role finds it (admin.ts retireKey).
   if (!(await eligible(deps, who))) {
-    const mine = await deps.activeKey(who.userId);
+    const mine = await deps.activeKey(who.userId, place);
     const off = await deps.openrouter.disable(made.hash).then(() => true, () => false);
     if (off && mine?.keyHash === made.hash) await deps.markDisabled(mine.id);
     return { ok: false, code: 'not_a_tester' };

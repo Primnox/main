@@ -32,6 +32,41 @@ export function httpNotice(base: string, accessToken: () => Promise<string>) {
   };
 }
 
+/** Asking for AI credits, and what became of it (web/server/src/credits.ts). */
+export type CreditRequest = { state: 'pending' | 'approved' | 'declined'; at: string; answered_at: string | null };
+export type Credits = { has: boolean; request: CreditRequest | null; can_ask: boolean };
+export interface CreditsApi {
+  mine(): Promise<Credits>;
+  ask(note: string): Promise<void>;
+}
+
+export function httpCredits(base: string, accessToken: () => Promise<string>): CreditsApi {
+  const call = async <T,>(method: string, path: string, body?: unknown): Promise<T> => {
+    const r = await fetch(`${base}${path}`, {
+      method,
+      headers: { authorization: `Bearer ${await accessToken()}`, ...(body ? { 'content-type': 'application/json' } : {}) },
+      ...(body ? { body: JSON.stringify(body) } : {}),
+    });
+    const j = (await r.json().catch(() => ({}))) as { error?: string };
+    if (!r.ok) throw new Error(j.error?.includes(' ') ? j.error : 'Primnox’s server didn’t take that. Try again.');
+    return j as T;
+  };
+  return {
+    mine: () => call<Credits>('GET', '/credits'),
+    ask: async (note) => void (await call('POST', '/credits/request', { note })),
+  };
+}
+
+export function memoryCredits(): CreditsApi {
+  let request: CreditRequest | null = null;
+  return {
+    mine: async () => ({ has: false, request, can_ask: request === null }),
+    ask: async () => {
+      request = { state: 'pending', at: new Date().toISOString(), answered_at: null };
+    },
+  };
+}
+
 /** The local mock: shown once per page load. */
 export function memoryNotice() {
   let seen = false;

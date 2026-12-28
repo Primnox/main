@@ -174,9 +174,9 @@ def test_the_request_is_native_ollama_with_tools_and_the_chat_context_size(monke
         "new_folder", "update_folder", "file_memory", "replace", "open_folder", "search_memory", "done"}
 
 
-# ── in the cloud, through OmniRoute ──────────────────────────────────────────
+# ── on the active chat model, when it is a hosted one ─────────────────────────
 class Cloud:
-    """OmniRoute answering the agent with OpenAI tool calls from a Gemma script,
+    """A hosted model answering the agent with OpenAI tool calls from a Gemma script,
     every call with an id; checks that each tool answer names a call it was
     given. Requests without tools are the safety second look."""
 
@@ -201,33 +201,37 @@ class Cloud:
         return {"choices": [{"message": {"role": "assistant", "content": None, "tool_calls": calls}}]}
 
 
+def _hosted(monkeypatch, model="test/cloud-model") -> None:
+    monkeypatch.setenv("PRIMNOX2_MEMORY_AGENT_MODEL", agent.ACTIVE)
+    monkeypatch.setattr(agent, "_active_endpoint", lambda: ("https://models.example/v1/chat/completions", {}, model))
+
+
 def cloud(monkeypatch, scripts, review=None) -> Cloud:
     fake = Cloud(scripts, review)
-    monkeypatch.setenv("PRIMNOX2_MEMORY_AGENT_MODEL", "omniroute:test/cloud-model")
-    monkeypatch.setattr(agent, "_post_cloud", fake)
+    _hosted(monkeypatch)
+    monkeypatch.setattr(agent, "_post_active", fake)
     monkeypatch.setattr(head, "_post", lambda path, body: pytest.fail(f"Ollama was asked: {path}"))
     return fake
 
 
-def test_an_omniroute_model_runs_the_job_in_the_cloud_and_never_asks_ollama(monkeypatch):
+def test_a_hosted_model_runs_the_job_and_never_asks_ollama(monkeypatch):
     fake = cloud(monkeypatch, {TRAM: [[FILE("F1.commute"), DONE]],
                                BIKE: [[FILE("F1.commute")], replace(TRAM), [DONE]]})
     tram, bike = said(TRAM, BIKE)
     assert retired_by(tram) == bike
-    assert {b["model"] for b in fake.bodies} == {"test/cloud-model"}
     assert all(b["temperature"] == 0 and "num_ctx" not in json.dumps(b) for b in fake.bodies)
 
 
 def test_a_cloud_call_without_an_id_gets_one_the_answer_can_name(monkeypatch):
-    monkeypatch.setenv("PRIMNOX2_MEMORY_AGENT_MODEL", "omniroute:test/cloud-model")
-    monkeypatch.setattr(agent, "_post_cloud", lambda body: {"choices": [{"message": {"tool_calls": [
+    _hosted(monkeypatch)
+    monkeypatch.setattr(agent, "_post_active", lambda body: {"choices": [{"message": {"tool_calls": [
         {"type": "function", "function": {"name": "done", "arguments": "{}"}}]}}]})
     (call,) = agent._chat([{"role": "system", "content": "s"}, {"role": "user", "content": "u"}])["message"]["tool_calls"]
     assert call["id"] == "call_2_0" and call["function"]["name"] == "done"
 
 
 def test_a_cloud_model_that_must_reason_gets_low_reasoning_and_room_for_it(monkeypatch):
-    monkeypatch.setenv("PRIMNOX2_MEMORY_AGENT_MODEL", "omniroute:test/thinker")
+    _hosted(monkeypatch, "test/thinker")
     monkeypatch.setattr(agent, "_must_reason", set())
     bodies = []
 
@@ -237,7 +241,7 @@ def test_a_cloud_model_that_must_reason_gets_low_reasoning_and_room_for_it(monke
             raise urllib.error.HTTPError("u", 400, "Reasoning is mandatory", {}, None)
         return {"choices": [{"message": {"content": "", "tool_calls": []}}]}
 
-    monkeypatch.setattr(agent, "_post_cloud", gateway)
+    monkeypatch.setattr(agent, "_post_active", gateway)
     turn = [{"role": "system", "content": "s"}, {"role": "user", "content": "u"}]
     agent._chat(turn)
     agent._chat(turn)
@@ -255,12 +259,13 @@ def test_a_cloud_server_error_is_tried_once_more_and_nothing_else_is(monkeypatch
             raise urllib.error.HTTPError(req.full_url, codes[len(tries) - 1], "no", {}, None)
         return io.BytesIO(b'{"choices": []}')
 
+    _hosted(monkeypatch)
     monkeypatch.setattr(urllib.request, "urlopen", gateway)
     if answered:
-        assert agent._post_cloud({"model": "m"}) == {"choices": []}
+        assert agent._send_active({"model": "m"}) == {"choices": []}
     else:
         with pytest.raises(urllib.error.HTTPError):
-            agent._post_cloud({"model": "m"})
+            agent._send_active({"model": "m"})
     assert len(tries) == asked
 
 
@@ -279,7 +284,7 @@ def test_in_the_cloud_a_safety_fact_goes_only_on_token_probabilities(monkeypatch
                  review=_said_replaces(probability))
     allergy, clear = said(ALLERGY, CLEAR)
     (looked,) = [b for b in fake.bodies if "tools" not in b]
-    assert looked["model"] == "test/cloud-model" and ALLERGY in looked["messages"][1]["content"]
+    assert ALLERGY in looked["messages"][1]["content"]
     assert (retired_by(allergy) == clear) is retired
 
 

@@ -10,6 +10,7 @@ lead: What leaves your computer, when, and what never does.
 | What you send to a **local** model | No |
 | What you send to a **hosted** model | Yes, to that service, with personal details swapped out where they were found |
 | Web searches and pages you ask for | Yes, to the search service and that site |
+| Looking for updates, and fetching the models for the Privacy Mirror and memory search, once | Only what any download shows: your IP address and that it is Primnox. To Cloudflare; to GitHub or Hugging Face when it doesn't answer |
 | An encrypted backup, if you turn it on | Yes, to your own GitHub |
 | Signing in | Yes, your email address, to Primnox's account service |
 | The beta check-in | Yes: your account, the version, the operating system and the time. Nothing about what you did. Switch it off in **Settings › Account › Beta**. |
@@ -37,6 +38,8 @@ It misses some. In our own test of hard cases about one in thirty-five got throu
 **Code doesn't use it.** In a [Code session](code.html) a hosted model gets your request, the files it reads, attached pictures and what commands print exactly as they are. Of what Primnox remembers about you, a Code session gets only how you work (your tools, your languages, how you like your answers) and what your own message is about: name your daughter, and it knows who she is. Your health, your family, your home and what is going on lately stay out, unless you ask and it looks them up. Checking every new file made Code several times slower, and it took words in code for names. Keep real customer data and keys out of the project folder, or use a [local model](local-models.html) for that project. The same goes for a session where [Antigravity](code.html#let-antigravity-do-the-work) does the work: what it reads goes to Google, and it can look up what Primnox remembers, for that session only and never to change it.
 
 In chats it's on by default. The switch is in **Settings › Privacy & Security**.
+
+**The model is yours to choose.** It is about 370 MB, and Primnox downloads it when it first opens. No message goes to a hosted model until it is there: Primnox says that the message wasn't sent, and how far the download is. If you go without it, only the patterns work, so emails, phone numbers, cards and keys are still hidden, but **names and addresses go out as you wrote them**, and the badge in a chat says **Partly protected**. Change your mind under **Detection model** in the same place.
 
 While it's on, pictures you attach stay on your computer: a placeholder can go in place of a name, but not in place of a face or a photographed letter. A hosted model gets the text Primnox read in the picture, checked like the rest. With it off, a model that can see gets the picture itself.
 
