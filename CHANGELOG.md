@@ -15,6 +15,12 @@
   making a new folder and saving a file from a plain web address go ahead now. It still asks before it deletes, changes or
   replaces something outside the project, sends anything out, downloads a program, runs what it downloaded, opens Primnox's
   own data, or may show a password or key. A folder you added to a session counts as part of it (`coding/command_looks.py`).
+- **A model's download no longer gets stuck on a slow connection.** The same file came at 0.04 MB/s over one connection to
+  Cloudflare and at 8 over the next, and Primnox stayed on whichever it got: the Privacy Mirror's 377 MB could take hours, with
+  every message held until then. It drops one that crawls and carries on from there over a new one, and a connection that breaks
+  off no longer means starting again. Primnox Setup does the same (`models/hub.py`, `installer/src/fetch.rs`).
+- **Primnox Setup can carry the version it installs**, to try one that isn't published: build it with
+  `PRIMNOX_SETUP_INSTALLER` (docs/releasing.md).
 - **Auto mode doesn't stop to ask whether a program is there.** `Get-Command winget` was taken for running winget
   (`coding/command_risk.py`).
 

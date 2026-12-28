@@ -147,6 +147,15 @@ By hand:
 
    Run it on a PC or a user without Primnox, once with everything ticked and once with
    nothing. It installs the newest *published* release.
+
+   To try a version that isn't published, build it with that installer inside. It is
+   installed as it is, signed or not, so never give this Setup out:
+
+   ```
+   set PRIMNOX_SETUP_INSTALLER=<...>\Primnox_X_x64-setup.exe
+   ```
+
+   Unset it again before building the one people download.
 4. Write the two manifests, one for each place, naming the installer in that place:
 
    ```

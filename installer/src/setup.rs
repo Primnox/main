@@ -12,7 +12,7 @@ use std::sync::atomic::AtomicBool;
 use serde::{Deserialize, Serialize};
 
 use crate::fetch::{self, Fault};
-use crate::list::{File, Parts, Releases};
+use crate::list::{Carried, File, Parts, Releases};
 
 /// The app's program (package `name` in frontend/src-tauri/Cargo.toml) and its engine.
 pub const PROGRAM: &str = "primnox2.exe";
@@ -191,11 +191,31 @@ pub fn say(fault: &Fault) -> String {
 }
 
 pub struct Places<'a> {
+    /// Installed instead of the newest release, when there is one.
+    pub carried: Option<Carried>,
     pub releases: &'a Releases,
     pub parts: &'a Parts,
     pub models: &'a Path,
     /// A folder of our own for the download, empty and thrown away after.
     pub scratch: &'a Path,
+}
+
+/// Primnox's own installer as a file, and its version.
+async fn installer(
+    at: &Places<'_>,
+    stop: &AtomicBool,
+    tell: fetch::Tell<'_>,
+) -> Result<(PathBuf, String), Fault> {
+    let Some(Carried { version, installer }) = at.carried else {
+        return fetch::installer(at.releases, at.scratch, stop, tell).await;
+    };
+    let to = at.scratch.join(fetch::INSTALLER);
+    std::fs::create_dir_all(at.scratch)
+        .and_then(|_| std::fs::write(&to, installer))
+        .map_err(|e| Fault::Disk(e.to_string()))?;
+    let size = installer.len() as u64;
+    tell(size, Some(size));
+    Ok((to, version.into()))
 }
 
 pub async fn install(
@@ -204,12 +224,11 @@ pub async fn install(
     stop: &AtomicBool,
     tell: &mut (dyn FnMut(Progress) + Send),
 ) -> Result<Done, String> {
-    let (installer, version) =
-        fetch::installer(at.releases, at.scratch, stop, &mut |came, total| {
-            tell(Progress::Download { came, total })
-        })
-        .await
-        .map_err(|e| say(&e))?;
+    let (installer, version) = installer(at, stop, &mut |came, total| {
+        tell(Progress::Download { came, total })
+    })
+    .await
+    .map_err(|e| say(&e))?;
 
     tell(Progress::Install);
     // First, so that the app never starts without knowing.
