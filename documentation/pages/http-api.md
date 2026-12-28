@@ -4,7 +4,7 @@ lead: Every route the local engine answers.
 ---
 <!-- Written by documentation/reference.py from the code. Change the code, not this page. -->
 
-The backend answers on `http://127.0.0.1:4109` and nowhere else. These are its 332 routes, read from the source.
+The backend answers on `http://127.0.0.1:4109` and nowhere else. These are its 333 routes, read from the source.
 
 :::warning
 This is how the app talks to its own engine, not a public API: routes change between versions without notice. The installed app's engine answers only a request that carries the key the app made when it started, in `X-Primnox-Key`; `/health` is open to all. One you started with `python run.py` has no key, and then a request that changes something must come from an origin Primnox knows, or with none at all.
@@ -199,7 +199,7 @@ Errors come back as `{"detail": "a sentence for a person"}`. Replies stream over
 | `DELETE` `/code/sessions/{conversation_id}/worktree` | Remove the worktree (and its branch, when asked). |
 | `GET` `/code/sessions/{conversation_id}/worktree` | For a session in a worktree: its branch, the main folder, how far apart. |
 | `POST` `/code/sessions/{conversation_id}/worktree/merge` | Merge session worktree. |
-| `GET` `/code/terminal` | Whether this machine can run the real terminal (pywinpty). |
+| `GET` `/code/terminal` | Whether this machine can run the real terminal (pywinpty), and open Claude Code in it. |
 
 ## computer
 
@@ -396,9 +396,9 @@ Errors come back as `{"detail": "a sentence for a person"}`. Replies stream over
 
 | Route | What it does |
 |---|---|
-| `GET` `/remote` | Remote control on this PC: whether it is on, its name, whether the relay is reached, and how many browsers are using it. |
+| `GET` `/remote` | Remote control on this PC: whether it is on, its name, whether the relay is reached, and which browsers are using it. |
 | `POST` `/remote/disable` | Turn remote control off; every browser using this PC is cut off. |
-| `POST` `/remote/disconnect` | Close every browser's link now. |
+| `POST` `/remote/disconnect` | Send one browser off (its `id` from `GET /remote`), or every one. |
 | `POST` `/remote/enable` | Turn remote control on and connect to the relay. |
 | `POST` `/remote/name` | Rename this PC as browsers see it (an empty name goes back to the computer's own). |
 

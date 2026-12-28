@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+- **See who is using your PC, and send them off one at a time.** Settings › Account › Remote control lists each browser that is
+  connected, such as "Chrome on Android, since 9:40", with a Disconnect button of its own. It was a number and one button for
+  all of them, and that button did next to nothing: a browser it closed was back a second later. Now it stays off, and says
+  so, until somebody presses Connect again in it.
+- **Remote control stays connected, and comes back when it doesn't.** On the PC, one failed read of the saved sign-in ended it
+  until Primnox was started again, with the switch still on. A PC that started before its Wi-Fi was told to sign in, and
+  two copies of Primnox on one PC threw each other off every second. With a proxy set on the PC it showed as online and answered
+  nothing. A large file on a slow line cut the PC off halfway. In the browser, a page that had no sign-in for a moment never
+  listed a PC again, one whose connection died without a word waited for good, and one the server turned away said
+  "Connecting…" and not why. A PC that comes back is now used within a second or two, and what you do while the server
+  restarts waits for it instead of failing. Opening or reloading the page while the PC was off said "Primnox couldn't start" and
+  left no way back to Primnox Web; it now waits for the PC, with the way back at the top.
+
 ## 2.0.0-alpha.5 — 2026-12-28
 
 - **Antigravity can do the work in a Code session, on your own Google plan.** Choose it on Code's start screen, under the box. It

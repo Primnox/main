@@ -3,7 +3,7 @@
 
 fastapi
 uvicorn[standard]
-websockets
+websockets>=15
 python-multipart
 
 # Local encryption vault (storage/vault.py) — AES-256-GCM + OS keychain.

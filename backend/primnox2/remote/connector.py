@@ -44,9 +44,23 @@ LOCAL = local_address()
 MAX_REPLY_BYTES = 8 * 1024 * 1024
 MAX_FRAME = 16 * 1024 * 1024
 REQUEST_TIMEOUT_S = 300.0
+# A frame goes out in pieces of this many characters. In one piece, a large file on a slow line held back
+# this PC's own ping and its answer to the relay's for as long as it took, and both ends hung up on it.
+PIECE = 64 * 1024
+# How often a copy that another one replaced asks whether the relay is free again.
+STANDBY_S = 60.0
+# How soon a PC nobody is signed in on looks again. Only a file is read, so this is how long
+# remote control takes to come on after signing in.
+SIGNED_OUT_S = 5.0
+# How long a browser that is sent off may take to hear it, behind a file that is on its way to it.
+BYE_S = 10.0
 MAX_TUNNELS_PER_LINK = 12
 # Browsers (tabs) using this PC at once.
 MAX_LINKS = 32
+# The relay's close codes that mean something here (web/server/src/relay.ts).
+REPLACED, SIGN_IN_REFUSED, IN_USE = 4000, 4004, 4006
+UNREACHABLE = "Primnox Web’s server can’t be reached. Primnox keeps trying."
+ANOTHER_COPY = "Another copy of Primnox on this PC is using remote control. This one takes over once that one closes."
 
 
 def server_url() -> str:
@@ -66,6 +80,9 @@ class Link:
         self.id = link_id
         self.session: crypto.Session | None = None
         self.ready = False
+        self.since = 0.0
+        # Disconnected at this PC: out of the list, and nothing it still asks is done.
+        self.leaving = False
         self.lock = asyncio.Lock()
         self.tasks: set[asyncio.Task] = set()
         self.tunnels: dict[str, asyncio.Queue] = {}
@@ -77,6 +94,9 @@ class Connector:
         from ..account import identity, state
         self.home = Path(home)
         self._token = token or (lambda: identity.access_token(self.home))
+        self._signed_in = lambda: bool((state.load(self.home).get("account") or {}).get("user_id"))
+        self._why_no_token = lambda: identity.last_session_problem
+        self._token_refused = lambda: identity.forget_access_token(self.home)
         self._device = lambda: state.load(self.home)["device_id"]
         self.local = (local or LOCAL).rstrip("/")
         self.server = (server or server_url()).rstrip("/")
@@ -85,6 +105,7 @@ class Connector:
         self._stop: asyncio.Event | None = None
         self._ws = None
         self.links: dict[str, Link] = {}
+        self._sending: set[asyncio.Task] = set()
         self.state = "off"
         self.error: str | None = None
         self.since: float | None = None
@@ -130,80 +151,128 @@ class Connector:
         self.state = "off"
         self.links.clear()
 
-    def disconnect_browsers(self) -> None:
-        """Close every open link now; a browser that still wants this PC connects again."""
+    @property
+    def running(self) -> bool:
+        return bool(self._thread and self._thread.is_alive())
+
+    def disconnect(self, link_id: str | None = None) -> None:
+        """Send one browser off, or all of them. Each stays off until somebody at it asks to come back."""
         loop = self._loop
         if not loop:
             return
         for link in list(self.links.values()):
-            asyncio.run_coroutine_threadsafe(self._drop(link), loop)
+            if not link.leaving and link_id in (None, link.id):
+                link.leaving = True
+                asyncio.run_coroutine_threadsafe(self._dismiss(link), loop)
 
     def view(self) -> dict:
+        here = sorted((l for l in list(self.links.values()) if l.ready and not l.leaving), key=lambda l: l.since)
         return {
             "state": self.state,
             "error": self.error,
             "online_since": self.since,
-            "browsers_connected": sum(1 for l in self.links.values() if l.ready),
+            "browsers_connected": len(here),
+            "browsers": [{"id": l.id, "name": l.browser, "since": l.since} for l in here],
         }
 
     # ── the relay connection ─────────────────────────────────────────────────
 
     async def _main(self) -> None:
         import httpx
-        from websockets.asyncio.client import connect
 
+        # trust_env off: a proxy set on this PC is for the internet. Asked for 127.0.0.1, it looks at
+        # itself, and every request of every browser came back 502 while the PC showed as online.
         self._http = httpx.AsyncClient(
-            base_url=self.local, timeout=httpx.Timeout(REQUEST_TIMEOUT_S, connect=10.0),
+            base_url=self.local, timeout=httpx.Timeout(REQUEST_TIMEOUT_S, connect=10.0), trust_env=False,
             headers={"Origin": policy.ORIGIN, **local_key.headers()})
         delay = 1.0
+        standby = False
         try:
             while not self._stop.is_set():
-                token = await asyncio.to_thread(self._token)
-                if not token:
-                    self.state = "signed_out"
-                    self.error = "Sign in to your Primnox account on this PC to use it from Primnox Web."
-                    await self._wait(30)
-                    continue
-                self.state = "connecting"
+                code = None
                 try:
-                    async with connect(relay_url(self.server), max_size=MAX_FRAME, open_timeout=20,
-                                       ping_interval=20, ping_timeout=20, close_timeout=5,
-                                       user_agent_header="Primnox desktop") as ws:
-                        self._ws = ws
-                        await ws.send(_json({"t": "auth", "role": "desk", "token": token,
-                                             "device": self._device(), "name": store.name_of(self.home)}))
-                        async for raw in ws:
-                            msg = _parse(raw)
-                            if msg is None:
-                                continue
-                            if msg.get("t") == "ready":
-                                self.state, self.error, self.since = "online", None, time.time()
-                                delay = 1.0
-                            elif msg.get("t") == "error":
-                                self.error = str(msg.get("message") or "")[:300] or None
-                            else:
-                                await self._on(ws, msg)
-                    code = getattr(ws, "close_code", None)
-                    if code == 4000:
-                        self.error = "Another copy of Primnox on this PC took over remote control."
+                    token = await asyncio.to_thread(self._token)
+                    if token:
+                        self.state = "connecting"
+                        code = await self._connected(token, standby)
+                    elif not self._signed_in():
+                        self.state = "signed_out"
+                        self.error = "Sign in to your Primnox account on this PC to use it from Primnox Web."
+                        delay = 1.0
+                        await self._wait(SIGNED_OUT_S)
+                        continue
+                    else:
+                        # Signed in, and no token: "not now", mostly a PC that started before its Wi-Fi. It was
+                        # told to sign in, and asked again only every half minute.
+                        self.state = "connecting"
+                        self.error = ("This PC’s sign-in has ended. Sign out in Settings › Account, then sign in again."
+                                      if self._why_no_token() == "session_ended" else
+                                      "Primnox’s sign-in service can’t be reached. Primnox keeps trying.")
                 except asyncio.CancelledError:
                     raise
                 except Exception as exc:                    # noqa: BLE001
+                    # Everything lands here, reading the sign-in included: that was outside, and one refusal
+                    # by the keychain ended this thread, and remote control with it, until the next start.
                     log.info("remote control: relay unreachable (%s)", type(exc).__name__)
-                    self.error = "Primnox Web’s server can’t be reached. Primnox keeps trying."
+                    self.error = UNREACHABLE
                 finally:
                     self._ws = None
                     await self._drop_all()
                 if self._stop.is_set():
                     break
+                was_online = self.since is not None
+                if was_online:
+                    delay = 1.0                             # a first try again, not a tenth
                 self.state = "connecting"
                 self.since = None
+                # Two copies of Primnox share this PC's id, and the relay keeps the newest. Each came straight
+                # back and threw the other off, once a second, with every browser on it.
+                standby = code in (REPLACED, IN_USE) or (standby and not was_online)
+                if code in (REPLACED, IN_USE):
+                    self.error = ANOTHER_COPY
+                    delay = 1.0
+                    await self._wait(STANDBY_S)
+                    continue
+                if code == SIGN_IN_REFUSED:
+                    # It may only have run out, on a PC whose clock is slow: the next try asks for a new one.
+                    self._token_refused()
                 await self._wait(delay)
                 delay = min(delay * 2, 60.0)
         finally:
             await self._drop_all()
             await self._http.aclose()
             self.state = "off"
+
+    async def _connected(self, token: str, standby: bool) -> int | None:
+        """One connection to the relay, for as long as it lasts. The code it was closed with."""
+        from websockets.asyncio.client import connect
+        from websockets.exceptions import ConnectionClosed
+
+        said = None
+        async with connect(relay_url(self.server), max_size=MAX_FRAME, open_timeout=20,
+                           ping_interval=20, ping_timeout=20, close_timeout=5,
+                           user_agent_header="Primnox desktop") as ws:
+            self._ws = ws
+            hello = {"t": "auth", "role": "desk", "token": token, "device": self._device(), "name": store.name_of(self.home)}
+            if standby:
+                hello["standby"] = True
+            try:
+                await ws.send(_json(hello))
+                # recv, not `async for`: that ends quietly on some closes and raises on the relay's own, so
+                # its words ("This account already has 4 PCs connected") were lost under "can't be reached".
+                while True:
+                    msg = _parse(await ws.recv())
+                    if msg is None:
+                        continue
+                    if msg.get("t") == "ready":
+                        self.state, self.error, self.since = "online", None, time.time()
+                    elif msg.get("t") == "error":
+                        said = str(msg.get("message") or "")[:300] or None
+                    else:
+                        await self._on(ws, msg)
+            except ConnectionClosed as closed:
+                self.error = said or UNREACHABLE
+                return closed.rcvd.code if closed.rcvd else None
 
     async def _wait(self, seconds: float) -> None:
         with contextlib.suppress(asyncio.TimeoutError):
@@ -228,7 +297,7 @@ class Connector:
         elif t == "from":
             link = self.links.get(link_id)
             data = msg.get("data")
-            if link and isinstance(data, str):
+            if link and not link.leaving and isinstance(data, str):
                 await self._frame(ws, link, data)
 
     # ── one link ─────────────────────────────────────────────────────────────
@@ -287,7 +356,9 @@ class Connector:
         if msg.get("t") != "hi":
             await self._drop(link)
             return
-        link.browser = str(msg.get("browser") or "")[:store.NAME_MAX]
+        said = msg.get("browser")
+        link.browser = store.clean_name(said if isinstance(said, str) else "") or "A browser"
+        link.since = time.time()
         link.ready = True
         await self._send(ws, link, {"t": "ready", "name": store.name_of(self.home), "device": self._device()})
 
@@ -343,7 +414,7 @@ class Connector:
         link.tunnels[tid] = q
         local = "ws" + self.local[len("http"):] + path
         try:
-            async with connect(local, origin=policy.ORIGIN, subprotocols=local_key.protocols(),
+            async with connect(local, origin=policy.ORIGIN, subprotocols=local_key.protocols(), proxy=None,
                                max_size=MAX_FRAME, open_timeout=10) as lws:
                 await self._send(ws, link, {"t": "ws_open", "id": tid})
 
@@ -376,10 +447,21 @@ class Connector:
     async def _send(self, ws, link: Link, obj: dict) -> None:
         if link.session is None or self.links.get(link.id) is not link:
             return
+        # A browser that leaves has its requests cancelled. Cancelled halfway through a frame, one left the
+        # relay waiting for the rest, and nothing got through to any other browser: a frame begun is finished.
+        step = asyncio.create_task(self._seal_and_send(ws, link, obj))
+        self._sending.add(step)
+        step.add_done_callback(self._sending.discard)
+        await asyncio.shield(step)
+
+    async def _seal_and_send(self, ws, link: Link, obj: dict) -> None:
         # Seal and send as one step: the other end checks the counters arrive in order.
         async with link.lock:
-            frame = link.session.seal(obj)
-            await ws.send(_json({"t": "to", "link": link.id, "data": frame}))
+            if self.links.get(link.id) is not link:         # it left while this waited its turn
+                return
+            frame = _json({"t": "to", "link": link.id, "data": link.session.seal(obj)})
+            await ws.send(frame if len(frame) <= PIECE else
+                          [frame[i:i + PIECE] for i in range(0, len(frame), PIECE)])
 
     def _spawn(self, link: Link, coro) -> None:
         task = asyncio.create_task(coro)
@@ -391,6 +473,16 @@ class Connector:
             q.put_nowait(None)
         for task in list(link.tasks):
             task.cancel()
+
+    async def _dismiss(self, link: Link) -> None:
+        """Disconnected at this PC. The browser is told: a link that only closes looks like a lost
+        connection to it, and it was back a second later."""
+        self._cancel(link)
+        ws = self._ws
+        if ws is not None and link.ready:
+            with contextlib.suppress(Exception):
+                await asyncio.wait_for(self._send(ws, link, {"t": "bye"}), BYE_S)
+        await self._drop(link)
 
     async def _drop(self, link: Link) -> None:
         if self.links.pop(link.id, None) is None:
@@ -436,6 +528,8 @@ def apply(home: Path) -> None:
     global _current
     with _guard:
         on = store.load(home)["enabled"]
+        if on and _current is not None and not _current.running:
+            _current = None                                 # it ended by itself: switching it on again has to work
         if on and _current is None:
             _current = Connector(home)
             _current.start()

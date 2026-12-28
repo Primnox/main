@@ -3,7 +3,7 @@
  * interface, answered by that PC (web/remote/backend.ts). */
 import { useEffect, useState } from 'react';
 import { Button, Caption1, Text, makeStyles, tokens } from '@fluentui/react-components';
-import { Section, StatusDot } from '../../app/settings/shared';
+import { Section, StatusDot, since } from '../../app/settings/shared';
 import { relay, remoteUid } from './hub';
 import { switchTo } from './using';
 
@@ -21,15 +21,6 @@ const useStyles = makeStyles({
   text: { display: 'flex', flexDirection: 'column', flexGrow: 1, minWidth: 0 },
   dim: { color: tokens.colorNeutralForeground3 },
 });
-
-/** "since 9:40", or the date when it isn't today. */
-function since(ms: number): string {
-  const d = new Date(ms);
-  const today = new Date().toDateString() === d.toDateString();
-  return today
-    ? d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
-    : d.toLocaleDateString([], { day: 'numeric', month: 'short' });
-}
 
 export function YourPcsSection() {
   const styles = useStyles();

@@ -339,6 +339,16 @@ def access_token(home: Path | None = None) -> str:
         return _keep_rotation(uid, pair, session, home)
 
 
+def forget_access_token(home: Path | None = None) -> None:
+    """The access token in hand was refused: the next `access_token` asks for a new one.
+
+    It is judged by this PC's clock, and one that runs slow goes on offering a token that ran out."""
+    with _session_lock:
+        uid = (state.load(home).get("account") or {}).get("user_id")
+        _access_tokens.pop(uid, None)
+        _access_expiry.pop(uid, None)
+
+
 def _keep_rotation(uid: str, pair: tokens.Tokens, session: dict, home: Path | None) -> str:
     global last_session_problem
     fresh = str(session.get("access_token") or "")

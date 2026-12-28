@@ -782,6 +782,8 @@ export type RemoteControl = {
     error: string | null;
     online_since: number | null;
     browsers_connected: number;
+    /** Each browser tab using this PC, the longest first. `since` is in seconds. */
+    browsers: { id: string; name: string; since: number }[];
   };
 };
 
@@ -2072,7 +2074,9 @@ export const api = {
   remoteControl: (): Promise<RemoteControl> => fetch(`${API}/remote`).then(json),
   setRemoteControl: (on: boolean): Promise<RemoteControl> => postJson(`${API}/remote/${on ? 'enable' : 'disable'}`),
   renameRemotePc: (name: string): Promise<RemoteControl> => postJson(`${API}/remote/name`, { name }),
-  disconnectRemoteBrowsers: (): Promise<RemoteControl> => postJson(`${API}/remote/disconnect`),
+  /** One of them (its id), or all. */
+  disconnectRemoteBrowsers: (id?: string): Promise<RemoteControl> =>
+    postJson(`${API}/remote/disconnect`, id === undefined ? undefined : { browser: id }),
   /* The password goes to the local backend and on to Supabase over TLS; the
      backend never stores it and no response carries it back. */
   signinPassword: (email: string, password: string) => post('/account/signin/password', { email, password }),

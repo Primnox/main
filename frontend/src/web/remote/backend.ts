@@ -14,11 +14,13 @@
 import { EventBus } from '../bus';
 import { WEB_API } from '../backend';
 import { PcLink, type RelayClient, type TunnelSocket } from './link';
+import { sentOff, setSentOff } from './using';
 
-export type RemoteState = { state: 'connecting' | 'online' | 'offline'; name: string; message: string | null };
+export type RemoteState = { state: 'connecting' | 'online' | 'offline' | 'sent-off'; name: string; message: string | null };
 
 const NO_BODY = new Set([101, 204, 205, 304]);
 const WAIT_FOR_LINK_MS = 20_000;
+const LOOK_AGAIN_MS = 700;
 
 const unreachable = (name: string) =>
   `${name} isn’t reachable right now. Check it’s on and Primnox is open on it; this page keeps trying.`;
@@ -31,6 +33,10 @@ export class RemoteBackend {
   private retry = 0;
   private timer: ReturnType<typeof setTimeout> | null = null;
   private listeners = new Set<() => void>();
+  /** When a link that worked went down. */
+  private lostAt = 0;
+  private onlineSince = 0;
+  private unwatch: () => void;
 
   constructor(
     private relay: RelayClient,
@@ -39,6 +45,20 @@ export class RemoteBackend {
     private browser: string,
   ) {
     this.status = { state: 'connecting', name: name || 'Your PC', message: null };
+    if (sentOff(device)) this.stayOff();
+    this.unwatch = relay.subscribe(() => this.look());
+  }
+
+  /** The relay says when the PC comes on. The back-off alone found it up to half a minute later. */
+  private look(): void {
+    const since = this.relay.desks.find((d) => d.device === this.device)?.since ?? 0;
+    const came = since !== 0 && since !== this.onlineSince;
+    this.onlineSince = since;
+    if (!came || !this.timer) return;
+    clearTimeout(this.timer);
+    this.timer = null;
+    this.retry = 0;
+    void this.ensure().catch(() => undefined);
   }
 
   subscribe(fn: () => void): () => void {
@@ -55,6 +75,7 @@ export class RemoteBackend {
   ensure(): Promise<PcLink> {
     if (this.link?.alive) return Promise.resolve(this.link);
     if (this.linking) return this.linking;
+    if (this.status.state === 'sent-off') return Promise.reject(new Error(this.status.message ?? ''));
     this.set({ state: 'connecting' });
     const attempt = PcLink.connect(this.relay, this.device, this.browser)
       .then((link) => {
@@ -63,6 +84,8 @@ export class RemoteBackend {
         this.set({ state: 'online', name: link.name || this.status.name, message: null });
         link.onDown = () => {
           if (this.link === link) this.link = null;
+          if (link.sentOff) return this.stayOff();
+          this.lostAt = Date.now();
           this.set({ state: 'offline', message: unreachable(this.status.name) });
           this.later();
         };
@@ -82,6 +105,23 @@ export class RemoteBackend {
     return attempt;
   }
 
+  /** Disconnected by somebody at the PC. Everything else that ends a link is got over by itself; this isn't,
+   *  or Disconnect would last a second. */
+  private stayOff(): void {
+    setSentOff(this.device);
+    this.lostAt = 0;
+    this.set({ state: 'sent-off', message: `This browser was disconnected at ${this.status.name}.` });
+  }
+
+  /** Somebody at this browser wants the PC back. */
+  comeBack(): void {
+    if (this.status.state !== 'sent-off') return;
+    setSentOff(null);
+    this.retry = 0;
+    this.set({ state: 'connecting', message: null });
+    void this.ensure().catch(() => undefined);
+  }
+
   /* Back off, but keep trying: a PC waking from sleep should reappear on its own. */
   private later(): void {
     if (this.timer) return;
@@ -93,13 +133,19 @@ export class RemoteBackend {
   }
 
   private async waitForLink(): Promise<PcLink | null> {
-    try {
-      return await Promise.race([
-        this.ensure(),
-        new Promise<never>((_, reject) => setTimeout(() => reject(new Error('timeout')), WAIT_FOR_LINK_MS)),
-      ]);
-    } catch {
-      return null;
+    const until = Date.now() + WAIT_FOR_LINK_MS;
+    for (;;) {
+      try {
+        return await Promise.race([
+          this.ensure(),
+          new Promise<never>((_, reject) => setTimeout(() => reject(new Error('timeout')), Math.max(0, until - Date.now()))),
+        ]);
+      } catch {
+        // A PC that is off is off. One that was here a moment ago is coming back (the relay restarted, the
+        // Wi-Fi changed) and may be a second behind this page, so what was asked meanwhile waits for it.
+        if (Date.now() >= Math.min(until, this.lostAt + WAIT_FOR_LINK_MS)) return null;
+        await new Promise((r) => setTimeout(r, LOOK_AGAIN_MS));
+      }
     }
   }
 
@@ -145,6 +191,7 @@ export class RemoteBackend {
   }
 
   close(): void {
+    this.unwatch();
     if (this.timer) clearTimeout(this.timer);
     this.link?.close();
   }

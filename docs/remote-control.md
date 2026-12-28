@@ -16,6 +16,12 @@ remote control switched on: the tab becomes that PC's own Primnox, answered by i
 
 - The relay links a browser only to a PC signed in to the same account (the account comes from the verified token).
 - The PC is reachable only while **Settings › Account › Remote control** is on. Off closes every link.
+- Settings on the PC lists the browsers using it (`GET /remote`, `connection.browsers`): one per link, by the name the browser gives
+  itself in its sealed `hi`. That name is for the person to read, and proves nothing.
+- Disconnect (`POST /remote/disconnect`) sends that browser a sealed `bye` before the link goes. The page then stays off, through
+  a reload of the tab too (`sessionStorage`), until **Connect again** is pressed. Without the `bye` a closed link is a lost connection
+  to the page, which gets over those by itself within a second. It is the page that keeps to it: signing the device out, or the
+  switch, is what keeps somebody out.
 - There are no pairing codes; the trade is that anyone who can sign in to the account can use a PC that has the switch on.
 
 ## The seal
@@ -33,6 +39,37 @@ middle of a hello; the account check is what stands against that, the same trust
 remote origin: remote control itself, account and backup changes, the vault, exporting or importing model keys, and
 anything that opens a window or sign-in page on the PC. Sockets: only `/ws` and a Code session's terminal.
 Permissions (`always_ask`) still ask, in the browser.
+
+## Staying connected
+
+Both ends are out of reach of whoever is using them, so neither may need a restart or a reload to come back.
+
+**The PC** (`connector.py`). Nothing that fails in a try, reading the sign-in included, ends the thread: it is tried again
+after 1 s, then up to 60 s apart. "Nobody is signed in" is asked of the account's state, not guessed from a missing token,
+which a PC started before its Wi-Fi hasn't got either. Its requests to `127.0.0.1` ignore a proxy set on the PC; the socket
+to the relay uses it. A large frame goes out in pieces, so that pings get through between them, and one that was begun is finished
+even when the browser it is for has gone: half a frame would block the line for every other browser.
+
+**The browser** (`link.ts`, `backend.ts`). It pings the relay every 20 s and gives a silent connection up after 10 s, or 120 s
+while a large answer is due. A PC that the relay lists again is tried at once, not at the next step of the back-off. A request made
+within 20 s of losing a link waits for the next one. A tab that loads while the PC can't be reached waits at the start screen, under
+the bar with its reason and the way back (`AccountGate.tsx`).
+
+**The relay** (`relay.ts`) drops a socket that misses a ping, but not one that is sending, or that was just sent more than a
+slow line carries in that time.
+
+| Close code | Meaning | What the PC does |
+|---|---|---|
+| 4000 | A newer connection from the same PC took over | Waits 60 s, then asks with `standby: true` |
+| 4001 | Never signed in | Tries again |
+| 4002 | A sign-in it couldn't read | Tries again |
+| 4003 | A web page this relay doesn't serve | Never sent to a PC |
+| 4004 | The sign-in was refused, or was ended | Drops the token it holds and asks for a new one |
+| 4005 | Too many connections on the account | Shows the relay's words and tries again |
+| 4006 | Asked with `standby`, and another copy is on | Waits 60 s and asks again |
+
+`standby` is what keeps two copies of Primnox on one PC from replacing each other in turn. A relay from before it takes the
+waiting copy as a new one, so there they still swap once a minute.
 
 ## Trying it on one machine
 
