@@ -27,6 +27,22 @@ closes. Anyone who can only read traffic, the relay's logs included, sees nothin
 middle of a hello; the account check is what stands against that, the same trust the rest of Primnox Web rests on.
 `backend/tests/test_remote_control.py` and `frontend/tests/remote-control.test.ts` check one frame against each other.
 
+## What the relay will hold
+
+It keeps frames in memory only while they pass, and the server has 512 MB for everybody, so each way to leave something
+there has a limit (`relay.ts`, tested in `relay.test.ts`):
+
+- **Not signed in:** 64 KB sent and 10 seconds. Past 1,000 such sockets the oldest is closed for each new one.
+- **A message begun and not finished:** 32 MB for an account, 48 MB for all. Past that the oldest is closed.
+- **A frame waiting for an end to read it:** the same two limits; past the second, whoever leaves most unread is closed. From
+  64 KB up nothing more is read from the sender until the frame has left, so a slow end slows the other down. One that leaves it
+  for 15 seconds is closed, and reconnects by itself.
+- **Messages a second:** 2,000 for an account, a large one counting once for each 16 KB. Past that its sockets are read more slowly;
+  nothing is lost.
+
+A limit that only refuses is one more thing to fill, so a full one makes room out of what has been there longest. The limits
+here and in `inflight.ts` (uploads and answers) share those 512 MB: raise one, lower another.
+
 ## What stays on the PC
 
 `remote/policy.py`, applied by the connector before a request leaves the link and by `app.py`'s middleware for the

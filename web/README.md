@@ -34,7 +34,7 @@ npm run dev               # needs a Supabase project and web/server/.env (see .e
 
 ```bash
 cd web/client && npm install && npm test
-cd web/server && npm test
+cd web/server && npm test               # with PRIMNOX_TEST_PG=postgres://… the paging queries run on a real Postgres too
 cd qa/web     && npx playwright test      # the built app in real browsers, against a rig of its own
 ```
 

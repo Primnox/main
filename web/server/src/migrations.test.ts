@@ -87,3 +87,17 @@ describe('what can be written without the server', () => {
     expect(fix).toMatch(/create policy beta_passphrase_escrow_read_own on beta_passphrase_escrow\s+for select/);
   });
 });
+
+describe('what 0014 adds', () => {
+  const fix = read('0014_watchdog_index_and_truncate.sql');
+
+  it('gives the watchdog’s question an index, which took 3.4 s every 15 s without one', () => {
+    expect(readFileSync(new URL('./watchdog.ts', import.meta.url), 'utf8')).toMatch(/max\(e\.ts\)[\s\S]*WHERE e\.turn_id = t\.id/i);
+    expect(fix).toMatch(/create index if not exists \S+ on events \(turn_id, ts\)/);
+  });
+
+  it('takes TRUNCATE, which row-level security doesn’t cover, from tables that are here and that come later', () => {
+    expect(fix).toMatch(/revoke truncate on all tables in schema public from anon, authenticated/);
+    expect(fix).toMatch(/alter default privileges in schema public revoke truncate on tables from anon, authenticated/);
+  });
+});

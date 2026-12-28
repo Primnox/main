@@ -17,20 +17,23 @@
  * admin_log, which managers can read too. */
 
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
-import { pool } from './db.js';
+import { pool, tx, type Client } from './db.js';
 import { config } from './config.js';
 import { openRouterKeys } from './tester-keys.js';
 import { usageFor } from './tester-limits-db.js';
 import { isAdmin, isRole, isStaff, mayChange, normEmail, parseLimit, parseTurnStat, type Role } from './admin-rules.js';
 export { mayChange, normEmail, type Role };
 
+/** The most of somebody's chats an admin is sent at once. */
+const CHATS_BYTES = 32 * 1024 * 1024;
+
 /** The beta condition's wording version (frontend/src/web/BetaNotice.tsx). */
 export const NOTICE_VERSION = 1;
 
-export async function roleOf(email: string | undefined): Promise<Role | null> {
+export async function roleOf(email: string | undefined, c: Pick<Client, 'query'> = pool): Promise<Role | null> {
   const e = normEmail(email);
   if (!e) return null;
-  const { rows } = await pool.query<{ role: string }>(`SELECT role FROM roles WHERE email = $1`, [e]);
+  const { rows } = await c.query<{ role: string }>(`SELECT role FROM roles WHERE email = $1`, [e]);
   return isRole(rows[0]?.role) ? (rows[0]!.role as Role) : null;
 }
 
@@ -39,8 +42,8 @@ async function userIdOf(email: string): Promise<string | null> {
   return rows[0]?.id ?? null;
 }
 
-async function log(actor: string, action: string, target: string | null, detail: unknown = null): Promise<void> {
-  await pool.query(`INSERT INTO admin_log (actor, action, target, detail) VALUES ($1, $2, $3, $4)`, [
+async function log(actor: string, action: string, target: string | null, detail: unknown = null, c: Pick<Client, 'query'> = pool): Promise<void> {
+  await c.query(`INSERT INTO admin_log (actor, action, target, detail) VALUES ($1, $2, $3, $4)`, [
     actor,
     action,
     target,
@@ -205,6 +208,27 @@ async function retireKey(email: string): Promise<number> {
   return rows.length;
 }
 
+/** Gives, changes or takes a role, if `actor` may. One at a time: reading both roles, deciding and writing were three
+    steps, so a manager's click could undo an admin's promotion, and two admins removing each other left none. */
+async function setRole(actor: string, email: string, next: Role | null, action: (was: Role | null) => string) {
+  return tx(async (c) => {
+    await c.query(`SELECT pg_advisory_xact_lock(hashtext('primnox.roles'))`);
+    const current = await roleOf(email, c);
+    const ok = mayChange({ email: actor, role: await roleOf(actor, c) }, { email, current }, next);
+    const said = action(current);
+    if (!ok.ok || (current === next && said !== 'invited')) return { ok, current };
+    if (next === null) await c.query(`DELETE FROM roles WHERE email = $1`, [email]);
+    else
+      await c.query(
+        `INSERT INTO roles (email, role, added_by) VALUES ($1, $2, $3)
+         ON CONFLICT (email) DO UPDATE SET role = EXCLUDED.role, added_by = EXCLUDED.added_by, updated_at = now()`,
+        [email, next, actor],
+      );
+    await log(actor, said, email, said === 'invited' ? { role: next } : next === null ? { from: current } : { from: current, to: next }, c);
+    return { ok, current };
+  });
+}
+
 type Who = { email: string; role: Role | null };
 async function who(req: FastifyRequest): Promise<Who> {
   const email = normEmail(req.principal?.email) ?? '';
@@ -265,30 +289,18 @@ export function registerAdmin(r: FastifyInstance): void {
     const raw = req.body?.role;
     if (raw !== null && !isRole(raw)) return refuse(reply, 400, 'Choose admin, manager, beta tester or no role.');
     const next: Role | null = raw;
-    const current = await roleOf(email);
-    const ok = mayChange(me, { email, current }, next);
+    const { ok, current } = await setRole(me.email, email, next, (was) => (next === null ? 'role.removed' : was ? 'role.changed' : 'role.given'));
     if (!ok.ok) return refuse(reply, 403, ok.reason);
     // Removing a role that is already gone still sees to the key: that is what "try again" below
     // comes back as, and stopping here told the admin it had worked while the key went on spending.
     if (current === next && next !== null) return { email, role: next };
     if (next === null) {
-      if (current !== null) {
-        await pool.query(`DELETE FROM roles WHERE email = $1`, [email]);
-        await log(me.email, 'role.removed', email, { from: current });
-      }
       try {
         await retireKey(email);
       } catch {
         req.log.warn('role removed but the credit key could not be switched off');
         return refuse(reply, 502, 'The role was removed, but their beta credit key couldn’t be switched off. Try again in a minute.');
       }
-    } else {
-      await pool.query(
-        `INSERT INTO roles (email, role, added_by) VALUES ($1, $2, $3)
-         ON CONFLICT (email) DO UPDATE SET role = EXCLUDED.role, added_by = EXCLUDED.added_by, updated_at = now()`,
-        [email, next, me.email],
-      );
-      await log(me.email, current ? 'role.changed' : 'role.given', email, { from: current, to: next });
     }
     return { email, role: next };
   });
@@ -362,15 +374,8 @@ export function registerAdmin(r: FastifyInstance): void {
     if (!email) return refuse(reply, 400, 'That doesn’t look like an email address.');
     const role = req.body?.role;
     if (!isRole(role)) return refuse(reply, 400, 'Choose a role to invite them with.');
-    const current = await roleOf(email);
-    const ok = mayChange(me, { email, current }, role);
+    const { ok } = await setRole(me.email, email, role, () => 'invited');
     if (!ok.ok) return refuse(reply, 403, ok.reason);
-    await pool.query(
-      `INSERT INTO roles (email, role, added_by) VALUES ($1, $2, $3)
-       ON CONFLICT (email) DO UPDATE SET role = EXCLUDED.role, added_by = EXCLUDED.added_by, updated_at = now()`,
-      [email, role, me.email],
-    );
-    await log(me.email, 'invited', email, { role });
     return { email, role };
   });
 
@@ -403,9 +408,15 @@ export function registerAdmin(r: FastifyInstance): void {
         [uid],
       ),
       pool.query(
-        `SELECT id, kind, conversation_id, seq, ts, deleted, body FROM records
-          WHERE user_id = $1 AND NOT deleted AND kind IN ('conv', 'turn') ORDER BY seq LIMIT 5000`,
-        [uid],
+        // By size too, the newest first: 1000 chats that pack to 6 MB were 486 MB here, and ended the server
+        // when an admin opened them.
+        `WITH sized AS (
+           SELECT id, sum(coalesce(octet_length(body), 0)) OVER (ORDER BY seq DESC) AS run
+             FROM (SELECT id, seq, body FROM records
+                    WHERE user_id = $1 AND NOT deleted AND kind IN ('conv', 'turn') ORDER BY seq DESC LIMIT 5000) p)
+         SELECT id, kind, conversation_id, seq, ts, deleted, body FROM records
+          WHERE user_id = $1 AND id IN (SELECT id FROM sized WHERE run <= $2) ORDER BY seq`,
+        [uid, CHATS_BYTES],
       ),
     ]);
     await log(me.email, 'chats.opened', email, { records: records.rows.length });

@@ -26,6 +26,15 @@ describe('room for each account', () => {
     expect(let_in.filter(Boolean)).toHaveLength(3);
   });
 
+  it('is measured once for many that ask together', async () => {
+    let asked = 0;
+    const room = new Room(1000, () => new Promise((r) => (asked++, setTimeout(() => r(1000), 5))));
+    await Promise.all(Array.from({ length: 16 }, () => room.take('a', 10, true)));
+    expect(asked).toBe(1);
+    await room.take('a', 100, true); // and again for the next, who may have made room
+    expect(asked).toBe(2);
+  });
+
   it('a full account can still delete, but not for ever', async () => {
     const room = new Room(1000, async () => 1000);
     expect(await room.take('a', 10)).toBe(false);

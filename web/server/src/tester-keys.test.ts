@@ -45,6 +45,26 @@ function makeDeps(over: Partial<TesterKeyDeps> = {}) {
 }
 
 describe('giving a tester their own capped key', () => {
+  it('switches a key off again when its person was removed while it was being made', async () => {
+    let tester = true;
+    const { deps, rows, disabled } = makeDeps({ isTester: async () => tester });
+    const create = deps.openrouter.create;
+    deps.openrouter.create = async (...a) => ((tester = false), create(...a)); // the role goes meanwhile: no key yet to find
+    expect(await issueTesterKey(deps, me, { replace: false })).toEqual({ ok: false, code: 'not_a_tester' });
+    expect(disabled).toEqual(['hash1']);
+    expect(rows.map((r) => !!r.disabledAt)).toEqual([true]);
+  });
+
+  it('keeps that key on the list when it couldn’t be switched off, for “try again” to find', async () => {
+    let tester = true;
+    const { deps, rows } = makeDeps({ isTester: async () => tester });
+    const create = deps.openrouter.create;
+    deps.openrouter.create = async (...a) => ((tester = false), create(...a));
+    deps.openrouter.disable = async () => { throw new Error('down'); };
+    expect(await issueTesterKey(deps, me, { replace: false })).toEqual({ ok: false, code: 'not_a_tester' });
+    expect(rows.map((r) => r.disabledAt)).toEqual([null]);
+  });
+
   it('no replacement key while a 5-hour or weekly window is spent', async () => {
     const { deps, created } = makeDeps({ isPaused: async () => true });
     expect((await issueTesterKey(deps, me, { replace: false })).ok).toBe(true);

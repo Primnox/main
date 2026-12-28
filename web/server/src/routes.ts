@@ -11,7 +11,8 @@ import { requireAuth } from './auth.js';
 import { RateLimiter, rateLimitHook } from './rate-limit.js';
 import { appendEvent, replayAfter, type EventPayload } from './events.js';
 import { pool, tx } from './db.js';
-import { BadBatch, putRecords, syncAfter, validateBatch } from './records.js';
+import { BadBatch, putRecords, Saves, syncAfter, validateBatch } from './records.js';
+import { costOf, inFlightHook, limits } from './inflight.js';
 import type { SyncQueue } from './sync.js';
 import { bootstrapUserRepo } from './github-connection.js';
 import { config } from './config.js';
@@ -139,6 +140,7 @@ export function registerRoutes(app: FastifyInstance, deps: RouteDeps): void {
   app.get('/health', async () => ({ ok: true, ts: Date.now() }));
 
   const limiter = new RateLimiter(config.rateLimitPerMin);
+  const saves = new Saves();
   // The docs: pages checked by cookie, out here; the ticket that sets it, inside (docs.ts).
   const docs = new DocsGate({ secret: config.docsSecret || undefined, roleOf, webUrl: config.webUrl });
   registerDocsSite(app, docs, { webUrl: config.webUrl });
@@ -148,8 +150,10 @@ export function registerRoutes(app: FastifyInstance, deps: RouteDeps): void {
   const devices = pgDevicesDb(pool);
   watchSessions((id) => devices.exists(id));
   app.register(async (r) => {
-    r.addHook('preHandler', requireAuth);
-    r.addHook('preHandler', rateLimitHook(limiter));
+    // Before the body is read, not after: a stranger's 16 MB isn't worth reading (inflight.ts).
+    r.addHook('onRequest', requireAuth);
+    r.addHook('onRequest', rateLimitHook(limiter, costOf));
+    r.addHook('onRequest', inFlightHook(limits()));
     r.addHook('preHandler', roomHook(room));
     r.addHook('preHandler', emptyBody);
     registerAdmin(r);
@@ -357,7 +361,9 @@ export function registerRoutes(app: FastifyInstance, deps: RouteDeps): void {
         throw e;
       }
       const userId = req.principal!.userId;
-      const { head } = await tx((c) => putRecords(c, userId, batch));
+      const saved = saves.run(userId, () => tx((c) => putRecords(c, userId, batch)));
+      if (!saved) return reply.code(409).send({ error: 'Your data is being deleted, so nothing is saved right now. Try again in a minute.' });
+      const { head } = await saved;
       // A turn just ended, so a tester's spend just moved: check their windows soon.
       nudge(userId);
       return reply.send({ head });
@@ -377,6 +383,9 @@ export function registerRoutes(app: FastifyInstance, deps: RouteDeps): void {
     // The vault goes last and only after the rest, so "start over" can be asked again.
     r.delete('/vault', async (req, reply) => {
       const userId = req.principal!.userId;
+      // A save already on its way was kept after everything had been deleted, and "ok" was said over it.
+      await saves.stop(userId);
+      reply.raw.once('close', () => saves.startSoon(userId));
       const tables = [
         'events',
         'messages',

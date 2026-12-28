@@ -171,5 +171,13 @@ export async function issueTesterKey(deps: TesterKeyDeps, who: Who, opts: { repl
     await deps.openrouter.disable(made.hash).catch(() => undefined);
     return { ok: false, code: 'already_issued' };
   }
+  // Making a key takes a second or so. Somebody whose role went in the meantime had no key yet to switch off, and
+  // kept this one. Asked after it is saved: from here on, whoever removes the role finds it (admin.ts retireKey).
+  if (!(await eligible(deps, who))) {
+    const mine = await deps.activeKey(who.userId);
+    const off = await deps.openrouter.disable(made.hash).then(() => true, () => false);
+    if (off && mine?.keyHash === made.hash) await deps.markDisabled(mine.id);
+    return { ok: false, code: 'not_a_tester' };
+  }
   return { ok: true, key: made.key, limitUsd: cap };
 }

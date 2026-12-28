@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- **Primnox Web's server is harder to bring down.** Tested by attacking a copy of it with 512 MB. Eight attacks ended it, two of them
+  with no account: large uploads, read before the sign-in was checked, and relay connections that never signed in. The others were one
+  account's tabs that stopped reading, many syncs or uploads at once, and a single request for chats that take 6 MB stored and 486 when read, also
+  when an admin opened them. A stranger's upload is now refused unread, chats are read a few MB at a time, and what may be on its way at once has a
+  limit, which makes room out of what is stuck instead of turning everybody else away. One account sending small relay
+  messages without pause no longer keeps the server from answering others. All of it at once: 448 MB at most, and up.
+- **Roles, keys and sign-outs hold when two things happen at once.** A manager's click could undo an admin's promotion, two
+  admins removing each other left none, a tester removed while their credit key was being made kept it, a device being signed
+  out could stay in for another minute, and a save on its way outlived "delete everything".
+- **For whoever runs the server:** apply `web/supabase/migrations/0014_watchdog_index_and_truncate.sql`. With 140,000 events a check
+  that runs every 15 seconds took 3.4 of them, and takes 3 thousandths with its index. Set `MEMORY_MB` if yours has more than 512.
+
 ## 2.0.0-alpha.5 — 2026-12-28
 
 - **Antigravity can do the work in a Code session, on your own Google plan.** Choose it on Code's start screen, under the box. It
