@@ -39,7 +39,13 @@ command, which checks for everything it needs first and publishes nothing:
 powershell -ExecutionPolicy Bypass -File scripts\release\build.ps1
 ```
 
-It takes the notes for testers from `scripts/release/notes/<version>.md`. By hand:
+It takes the notes for testers from `scripts/release/notes/<version>.md`.
+
+Without a Windows PC, `.github/workflows/installer.yml` builds the installer on GitHub when a version gets its notes, or by hand
+under **Actions › Installer**. It is kept there for a week. It is signed only if the repository has the secret
+`TAURI_SIGNING_PRIVATE_KEY`; unsigned, it can be installed and tried, and installed copies won't take it as an update.
+
+By hand:
 
 1. Put the same [version](https://semver.org) in all three places, `2.0.1`, or `2.0.1-beta.1` for one before it, move the
    changelog's **Unreleased** part under it, and commit:
@@ -62,9 +68,8 @@ It takes the notes for testers from `scripts/release/notes/<version>.md`. By han
    ..\backend\venv\Scripts\python.exe -m PyInstaller primnox_backend.spec --clean -y
    ```
 
-   Start `backend\dist\primnox_backend\primnox_backend.exe` with `PRIMNOX2_PORT=4155` and a
-   throwaway `PRIMNOX2_HOME`, and check that `/health` answers. The backend's output goes
-   to `<home>\logs\backend.log`.
+   `python scripts/packaged_check.py backend/dist/primnox_backend/primnox_backend.exe` starts it with a folder and ports
+   of its own and does what a person does. The backend's output goes to `<home>\logs\backend.log`.
 3. Build and sign the installer with the **MSVC** Rust toolchain. On a machine whose
    default is GNU, the link fails with "export ordinal too large".
 

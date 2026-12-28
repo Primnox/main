@@ -1,0 +1,75 @@
+# The Windows installer, built on a Windows machine of GitHub's: for trying a version before it goes out, and for whoever
+# has no Windows PC at hand. Nothing is published. It is kept here for a week, under the run's Artifacts.
+#
+# It runs when a version gets its notes for testers (scripts/release/notes/), and by hand. It takes about half an hour.
+#
+# Signed only when the repository has the secret TAURI_SIGNING_PRIVATE_KEY. Without the signature the installer works, but
+# installed copies don't take it as an update (docs/releasing.md): to publish one, sign it on the PC that has the key.
+name: Installer
+
+on:
+  push:
+    paths:
+      - scripts/release/notes/**
+      - .github/workflows/installer.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: installer-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+    env:
+      KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: python -m pip install -r backend/requirements.txt pyinstaller
+
+      # The Privacy Mirror's model is not in git (373 MB). Without it the app swaps out less, so the build stops.
+      - run: python fetch_pii_model.py
+        working-directory: backend
+      - run: python -m PyInstaller primnox_backend.spec --clean -y
+        working-directory: backend
+      - name: the packed engine does what the source does
+        run: python scripts/packaged_check.py backend/dist/primnox_backend/primnox_backend.exe
+
+      - run: npm ci --no-audit --no-fund
+        working-directory: frontend
+      - name: the installer
+        working-directory: frontend
+        run: |
+          if [ -n "$KEY" ]; then
+            export TAURI_SIGNING_PRIVATE_KEY="$KEY"
+            npx tauri build --config src-tauri/tauri.bundle.conf.json --config src-tauri/tauri.release.conf.json
+          else
+            echo "::notice::No signing key here: this installer is for trying, not for updates."
+            npx tauri build --config src-tauri/tauri.bundle.conf.json
+          fi
+        env:
+          RUSTUP_TOOLCHAIN: stable-x86_64-pc-windows-msvc
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Primnox-installer
+          path: frontend/src-tauri/target/release/bundle/nsis/Primnox_*
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
