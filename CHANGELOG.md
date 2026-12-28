@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 2.0.0-alpha.7 — 2026-12-28
+
+- **Primnox Setup is the download.** One window asks what you want: the Privacy Mirror's model, memory search, a desktop icon,
+  opening with Windows, the folder. It fetches the newest Primnox, checks its signature and puts it in place (`installer/`).
+- **Installed copies update themselves again.** 2.0.0-alpha.5 and alpha.6 weren't signed, so nobody was offered them. This one
+  is, and copies from alpha.2 on get **Update ready** in the title bar.
 - **AI credits are offered wherever you choose a model.** On a PC they were in Settings › Account alone, and on a first screen
   nobody with a model sees, so no PC had ever used them. The model menu under a message has them now, in chat and in Code, and
   so has Settings › Models. Without them, the menu has a way to ask (`ModelPicker.tsx`).
@@ -15,6 +21,8 @@
   making a new folder and saving a file from a plain web address go ahead now. It still asks before it deletes, changes or
   replaces something outside the project, sends anything out, downloads a program, runs what it downloaded, opens Primnox's
   own data, or may show a password or key. A folder you added to a session counts as part of it (`coding/command_looks.py`).
+- **A web address of a retired kind can't point back at your PC.** `2002:7f00:1::` holds 127.0.0.1, and the installed app took it
+  for a public one (`integrations/net.py`).
 - **A model's download no longer gets stuck on a slow connection.** The same file came at 0.04 MB/s over one connection to
   Cloudflare and at 8 over the next, and Primnox stayed on whichever it got: the Privacy Mirror's 377 MB could take hours, with
   every message held until then. It drops one that crawls and carries on from there over a new one, and a connection that breaks
@@ -23,6 +31,30 @@
   `PRIMNOX_SETUP_INSTALLER` (docs/releasing.md).
 - **Auto mode doesn't stop to ask whether a program is there.** `Get-Command winget` was taken for running winget
   (`coding/command_risk.py`).
+- **Primnox Web's server is harder to bring down.** Tested by attacking a copy of it with 512 MB. Eight attacks ended it, two of them
+  with no account: large uploads, read before the sign-in was checked, and relay connections that never signed in. The others were one
+  account's tabs that stopped reading, many syncs or uploads at once, and a single request for chats that take 6 MB stored and 486 when read, also
+  when an admin opened them. A stranger's upload is now refused unread, chats are read a few MB at a time, and what may be on its way at once has a
+  limit, which makes room out of what is stuck instead of turning everybody else away. One account sending small relay
+  messages without pause no longer keeps the server from answering others. All of it at once: 448 MB at most, and up.
+- **Roles, keys and sign-outs hold when two things happen at once.** A manager's click could undo an admin's promotion, two
+  admins removing each other left none, a tester removed while their credit key was being made kept it, a device being signed
+  out could stay in for another minute, and a save on its way outlived "delete everything".
+- **Auto in a Code session sees through disguised commands.** It judged a command by its words, and PowerShell reads some that aren't
+  there to see: `r""m`, `'.e'+'nv'`, a method named in a variable. Of 83 ways to get rid of a file, 29 went ahead unasked, and so did
+  reading a project's `.env` and sending a file away. Auto now puts the command together as PowerShell
+  does before judging it, knows many more programs, macOS's and Linux's among them, and asks before a link that leads out of the
+  project. It asks for `npx` with a program the project doesn't have, which npx downloads and runs without a word. Of 204 commands
+  from Primnox's own docs and scripts, the only ones it newly asks about are `npx` before the packages are installed.
+- **A PDF made to be endless no longer is.** One of 350 KB listed a page 60,000 times and kept Primnox reading for minutes on end. It stops
+  at far more text than a file of its size can hold, keeps what it read, and says how far it got.
+- **Your chats get through when Primnox Web is busy.** A long chat went up as one piece, and on a slow line others could push it
+  out again and again. It goes up in small pieces now, and what got through stays.
+- **An account's 50 MB on Primnox Web is 50 MB.** Text hidden in an id wasn't counted, and about 540 fitted.
+- **For whoever runs the server:** apply `web/supabase/migrations/0013_room_for_direct_writes.sql` if you haven't. Without it one free account
+  can store as many files as it likes: 10 GB in a test, 200 MB with it.
+- **For whoever runs the server:** apply `web/supabase/migrations/0015_watchdog_index_and_truncate.sql`. With 140,000 events a check
+  that runs every 15 seconds took 3.4 of them, and takes 3 thousandths with its index. Set `MEMORY_MB` if yours has more than 512.
 
 ## 2.0.0-alpha.6 — 2026-12-28
 

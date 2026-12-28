@@ -9,7 +9,7 @@ let cleared: string[] = [];
 let failing: Record<string, string> = {};
 
 vi.mock('./db.js', () => ({
-  tx: vi.fn(),
+  tx: async (f: (c: unknown) => unknown) => f({ query: async () => ({ rows: [{ head: '1' }] }) }),
   pool: {
     query: async (sql: string) => {
       const table = /^DELETE FROM (\w+) WHERE user_id = \$1$/.exec(sql)?.[1];
@@ -39,6 +39,7 @@ vi.mock('./r2.js', async (real) => ({
 }));
 
 const { registerRoutes } = await import('./routes.js');
+const { Saves } = await import('./records.js');
 let app: FastifyInstance;
 
 beforeEach(() => {
@@ -87,5 +88,40 @@ describe('start over', () => {
   it('a table this database never had is not something left', async () => {
     failing = { canvas_updates: '42P01', memories: '42703' };
     expect((await startOver()).statusCode).toBe(200);
+  });
+});
+
+describe('start over while a save is on its way', () => {
+  it('waits for the save, then deletes, and takes no other until it is done', async () => {
+    const saves = new Saves();
+    const order: string[] = [];
+    let finish = () => undefined as void;
+    const save = saves.run('u1', () => new Promise<void>((r) => (finish = () => (order.push('saved'), r()))))!;
+    const stopped = saves.stop('u1').then(() => order.push('deleting'));
+    expect(saves.run('u1', async () => 1)).toBeNull();
+    expect(await saves.run('u2', async () => 1)).toBe(1); // somebody else's go on
+    finish();
+    await Promise.all([save, stopped]);
+    expect(order).toEqual(['saved', 'deleting']);
+    saves.start('u1');
+    expect(await saves.run('u1', async () => 2)).toBe(2);
+  });
+
+  it('a save that fails holds nothing up, and two deletions at once both have to end', async () => {
+    const saves = new Saves();
+    await expect(saves.run('u1', async () => { throw new Error('no'); })).rejects.toThrow('no');
+    await Promise.all([saves.stop('u1'), saves.stop('u1')]);
+    saves.start('u1');
+    expect(saves.run('u1', async () => 1)).toBeNull();
+    saves.start('u1');
+    expect(await saves.run('u1', async () => 1)).toBe(1);
+  });
+
+  it('refuses what was sent before the answer was read, and saves again two seconds later', async () => {
+    const save = () => app.inject({ method: 'PUT', url: '/records', payload: { records: [{ id: 'set_main', kind: 'set', conversation_id: null, ts: 1, deleted: false, body: `1.${'A'.repeat(16)}.QUJD` }] } });
+    expect((await startOver()).statusCode).toBe(200);
+    const late = await save();
+    expect([late.statusCode, late.json().error]).toEqual([409, 'Your data is being deleted, so nothing is saved right now. Try again in a minute.']);
+    await vi.waitFor(async () => expect((await save()).statusCode).toBe(200), { timeout: 4000, interval: 100 });
   });
 });

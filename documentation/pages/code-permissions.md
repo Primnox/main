@@ -23,7 +23,7 @@ Primnox works through the task by itself. It looks at files and folders anywhere
 
 - deletes files, or throws away work or changes the history in git
 - sends something out: `git push`, `npm publish`, a deploy, `ssh`, looking up a name with `ping` or `nslookup`
-- downloads a program or code to run: an `.exe` or a script, `git clone`, `npx -y`, a package from a URL (installing a package by name goes ahead)
+- downloads a program or code to run: an `.exe` or a script, `git clone`, a package from a URL, `npx` with a program your project doesn't have (installing a package by name goes ahead)
 - sends anything with a web request, asks an address on your own network, or uses an address that is only worked out as it runs
 - runs a program from a folder, or unpacks over files that are there, once this session has downloaded something by itself
 - has code written into it that opens a connection or starts another program, such as `python -c` or `node -e`
@@ -32,11 +32,12 @@ Primnox works through the task by itself. It looks at files and folders anywhere
 - may show a password or key
 - may change something outside the project folder. Making a new folder there, and saving or unpacking a download into a new place, go ahead
 - reads Primnox's own data (your chats, account and keys), or a file on another computer on your network
-- hides what it runs, or may change a file that runs by itself later
+- makes a link, which could lead out of the project folder
+- hides what it runs or opens, such as a name put together from pieces, or may change a file that runs by itself later
 
 It says which of these it was. Your project's `deny` and `ask` rules hold as well. Opening something in another app or your browser, and adding a folder to the session, always ask. A folder you added counts as part of the project from then on.
 
-This reads the command, not what a script does once it is running, so use Auto in a project you trust and have in git. What Primnox reads anywhere on the PC goes to the model you chose, so for private files use a local model or another mode. A session starts in **Auto** only if you pick it.
+This reads the command, not what a script does once it is running. A script Primnox writes and then starts can do more than its command says, so use Auto in a project you trust and have in git. What Primnox reads anywhere on the PC goes to the model you chose, so for private files use a local model or another mode. A session starts in **Auto** only if you pick it.
 
 ## Rules for a project
 

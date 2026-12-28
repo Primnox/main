@@ -131,6 +131,10 @@ export async function sessionAlive(id: string | undefined): Promise<boolean> {
   } catch {
     alive = true;
   }
+  // Signed out while the database was being asked: what it saw is older than that, and writing it
+  // down let the device in for another minute.
+  const since = seen.get(id);
+  if (since && since !== hit && !since.alive) return false;
   if (seen.size > 20_000) seen.clear();
   seen.set(id, { alive, at: now() });
   return alive;

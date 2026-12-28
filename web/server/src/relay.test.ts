@@ -1,8 +1,8 @@
 import { createServer, type Server } from 'node:http';
 import { connect, type AddressInfo } from 'node:net';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { WebSocket } from 'ws';
-import { attachRelay, MAX_WAITING_BYTES, RelayHub } from './relay.js';
+import { attachRelay, MAX_RECEIVING_ALL, MAX_RECEIVING_PER_USER, MAX_WAITING_BYTES, RelayHub, type RelayOptions } from './relay.js';
 import { onSessionGone, registerDevices, sessionAlive, watchSessions } from './devices.js';
 import Fastify from 'fastify';
 
@@ -302,5 +302,153 @@ describe('a sign-in that ends while its socket is open', () => {
     await c.closed;
     await new Promise((r) => setTimeout(r, 60));
     expect(relay.hub.counts().webs).toBe(0);
+  });
+});
+
+/* On 2026-12-28 a copy of the server with 512 MB was ended through the relay in two ways: 60 sockets that never signed
+   in, each with most of a 16 MB message sent, and one account's eight tabs that stopped reading. */
+describe('what the relay will hold', () => {
+  const MB = 1024 * 1024;
+  const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+  function again(opts: RelayOptions) {
+    relay.close();
+    relay = attachRelay(server, verify, { pingMs: 60_000, ...opts });
+  }
+
+  /** The start of a message `size` long, of which `sent` bytes come: `ws` itself can't send half of one. */
+  function half(ws: WebSocket, size: number, sent: number) {
+    const head = Buffer.alloc(14);
+    head[0] = 0x81;
+    head[1] = 0x80 | 127;
+    head.writeBigUInt64BE(BigInt(size), 2);
+    const raw = (ws as unknown as { _socket: import('node:net').Socket })._socket;
+    raw.on('error', () => undefined);
+    raw.write(Buffer.concat([head, Buffer.alloc(sent)]));
+  }
+
+  async function link(browser: Awaited<ReturnType<typeof web>>, pc: Awaited<ReturnType<typeof desk>>) {
+    say(browser.ws, { t: 'open', device: 'pc-000000001' });
+    const { link: id } = (await browser.next('opened')) as { link: string };
+    await pc.next('open');
+    return id;
+  }
+
+  it('hangs up on somebody not signed in who sends more than a sign-in, before the message is whole', async () => {
+    again({ authTimeoutMs: 60_000 });
+    const c = await client();
+    half(c.ws, 15 * MB, MB);
+    expect(await c.closed).toBe(1006);
+  });
+
+  it('with too many that haven’t said who they are, the oldest makes room and signing in still works', async () => {
+    again({ authTimeoutMs: 60_000, maxStrangers: 2 });
+    const [first, second] = [await client(), await client()];
+    const me = await web(); // the third
+    expect(await first.closed).toBe(1006);
+    // Somebody signed in is no longer one of them, so two more fit beside the one that is left… and then it goes.
+    await client();
+    expect(second.ws.readyState).toBe(WebSocket.OPEN);
+    await client();
+    expect(await second.closed).toBe(1006);
+    say(me.ws, { t: 'list' });
+    await me.next('desks');
+  });
+
+  it('lets an account begin so much and no more, and leaves the others alone', async () => {
+    const theirs = await web('tokB');
+    const tabs = [await web(), await web(), await web()];
+    for (const t of tabs) half(t.ws, 15 * MB, 14 * MB);
+    expect(14 * MB * 3).toBeGreaterThan(MAX_RECEIVING_PER_USER);
+    expect(await Promise.race(tabs.map((t) => t.closed))).toBe(1006);
+    say(theirs.ws, { t: 'list' });
+    await theirs.next('desks');
+  });
+
+  it('with everybody’s room for half messages out, the oldest goes, not whoever sends next', async () => {
+    const sitting = [];
+    for (const [t, id] of [['tokC', 'c'], ['tokD', 'd'], ['tokE', 'e']] as const) {
+      USERS[t] = `user-${id}`;
+      const w = await web(t);
+      half(w.ws, 16 * MB - 1, 15 * MB);
+      sitting.push(w);
+    }
+    const pc = await desk();
+    const browser = await web();
+    const id = await link(browser, pc);
+    for (let i = 0; i < 4; i++) {
+      say(browser.ws, { t: 'to', link: id, data: `${i}:${'A'.repeat(4 * MB)}` });
+      expect(((await pc.next('from', 5000)).data as string).slice(0, 2)).toBe(`${i}:`);
+    }
+    expect(await sitting[0]!.closed).toBe(1006);
+    expect(sitting.at(-1)!.ws.readyState).toBe(WebSocket.OPEN);
+  }, 20_000);
+
+  it('slows an account that sends more than its share, loses none of it, and leaves others at full speed', async () => {
+    again({ authTimeoutMs: 60_000, perSecond: 400 });
+    const pc = await desk();
+    const browser = await web();
+    const id = await link(browser, pc);
+    let got = 0;
+    pc.ws.on('message', (m) => { if (m.toString().includes('"from"')) got++; });
+    const t0 = Date.now();
+    // Long enough for several reads of the socket: it is paused between two of them.
+    const many = Array.from({ length: 1200 }, (_, i) => `${i}:${'x'.repeat(250)}`);
+    for (const data of many) say(browser.ws, { t: 'to', link: id, data });
+    const theirs = await web('tokB');
+    const t1 = Date.now();
+    say(theirs.ws, { t: 'list' });
+    await theirs.next('desks');
+    expect(Date.now() - t1).toBeLessThan(500);
+    await vi.waitFor(() => expect(got).toBe(1200), { timeout: 8000, interval: 20 });
+    expect(Date.now() - t0).toBeGreaterThan(1000); // 400 at once and 400 a second, but for the last read
+    for (const data of many) expect((await pc.next('from')).data).toBe(data);
+  }, 15_000);
+
+  it('counts only what isn’t whole yet: long use of a link never adds up to the limit', async () => {
+    const pc = await desk();
+    const browser = await web();
+    const id = await link(browser, pc);
+    const data = 'A'.repeat(12 * MB);
+    const rounds = Math.ceil(MAX_RECEIVING_ALL / data.length) + 2;
+    for (let i = 0; i < rounds; i++) {
+      say(browser.ws, { t: 'to', link: id, data: `${i}:${data}` });
+      const got = (await pc.next('from', 10_000)).data as string;
+      expect([got.length, got.slice(0, got.indexOf(':'))]).toEqual([data.length + `${i}:`.length, String(i)]);
+    }
+  }, 30_000);
+
+  it('keeps big and small frames whole and in order when they are sent at once', async () => {
+    const pc = await desk();
+    const browser = await web();
+    const id = await link(browser, pc);
+    const sizes = Array.from({ length: 30 }, (_, i) => (i % 3 ? 10 : 3 * MB));
+    sizes.forEach((n, i) => say(browser.ws, { t: 'to', link: id, data: `${i}:${'A'.repeat(n)}` }));
+    for (const [i, n] of sizes.entries()) {
+      const got = (await pc.next('from', 10_000)).data as string;
+      expect([got.slice(0, got.indexOf(':')), got.length]).toEqual([String(i), n + `${i}:`.length]);
+    }
+  }, 30_000);
+
+  it('closes an end that has stopped reading, and the other one goes on', async () => {
+    again({ authTimeoutMs: 60_000, stuckMs: 300 });
+    const pc = await desk();
+    const browser = await web();
+    const id = await link(browser, pc);
+    pc.ws.pause();
+    // Past what the two sockets themselves hold, so that some of it has to wait here.
+    for (let i = 0; i < 3; i++) say(browser.ws, { t: 'to', link: id, data: 'A'.repeat(12 * MB) });
+    expect((await browser.next('closed', 5000)).link).toBe(id);
+    expect(relay.hub.counts()).toMatchObject({ desks: 0, webs: 1 });
+    say(browser.ws, { t: 'list' });
+    await browser.next('desks', 5000);
+  }, 15_000);
+
+  it('doesn’t wait for an answer from one that never signed in', async () => {
+    again({ authTimeoutMs: 50 });
+    const c = await client();
+    c.ws.pause(); // so it never answers the goodbye
+    await wait(1400);
+    expect(await new Promise((r) => server.getConnections((_e, n) => r(n)))).toBe(0);
   });
 });

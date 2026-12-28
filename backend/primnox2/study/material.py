@@ -186,8 +186,8 @@ def _clean(text: str) -> str:
 
 def _read(asset: dict) -> list[tuple[int, str]]:
     if asset["kind"] == "pdf":
-        from pypdf import PdfReader
-        return [(n, _clean(p.extract_text() or "")) for n, p in enumerate(PdfReader(asset["path"]).pages, 1)]
+        from ..assets import pdf_text
+        return [(n, _clean(text)) for n, text in enumerate(pdf_text.read(asset["path"])[0], 1)]
     text = asset.get("extracted_text") or ""
     if asset["kind"] == "pptx":
         # The Library's own "--- Slide N ---" headers; a slide without text

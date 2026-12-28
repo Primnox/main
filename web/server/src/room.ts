@@ -27,6 +27,9 @@ export class Room {
   private used = new Map<string, number>();
   /** Let in and not yet in the database, so a measurement misses it: many requests at once would each find the account empty. */
   private coming = new Map<string, number>();
+  /** Accounts being measured. A full one that deletes is measured each time, and asking for that sixteen times at
+      once made everybody's saves wait for the database. */
+  private asking = new Map<string, Promise<number>>();
   /** When an account was last measured and found full. */
   private fullAt = new Map<string, number>();
 
@@ -44,7 +47,7 @@ export class Room {
     if (used === undefined || used + bytes > limit) {
       // Found full a moment ago: somebody asking 600 times a minute isn't measured 600 times.
       if (!deleting && this.now() - (this.fullAt.get(userId) ?? -Infinity) < FULL_MS) return false;
-      const stored = await this.measure(userId);
+      const stored = await this.ask(userId);
       used = stored + (this.coming.get(userId) ?? 0); // read after the wait, when the others have been counted
     }
     const fits = used + bytes <= limit;
@@ -56,6 +59,14 @@ export class Room {
     if (this.used.size > MOST) this.used.delete(this.used.keys().next().value!);
     if (fits) this.coming.set(userId, (this.coming.get(userId) ?? 0) + bytes);
     return fits;
+  }
+
+  private ask(userId: string): Promise<number> {
+    const running = this.asking.get(userId);
+    if (running) return running;
+    const p = this.measure(userId).finally(() => this.asking.delete(userId));
+    this.asking.set(userId, p);
+    return p;
   }
 
   /** A request `take` let in has ended: what it kept is in the database now. */

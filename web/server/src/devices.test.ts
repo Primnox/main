@@ -79,6 +79,16 @@ describe('signed-in devices', () => {
     expect(await sessionAlive(undefined)).toBe(true);
   });
 
+  it('stays signed out when the database was being asked about it at that moment', async () => {
+    let answer = (_: boolean) => undefined as void;
+    watchSessions(() => new Promise((r) => (answer = r)));
+    const asked = sessionAlive(PC);
+    await app.inject({ method: 'DELETE', url: `/account/devices/${PC}` });
+    answer(true); // what it saw before the row went
+    expect(await asked).toBe(false);
+    expect(await sessionAlive(PC)).toBe(false);
+  });
+
   it('a failed lookup doesn’t sign anyone out', async () => {
     watchSessions(async () => { throw new Error('db down'); });
     expect(await sessionAlive(PHONE)).toBe(true);

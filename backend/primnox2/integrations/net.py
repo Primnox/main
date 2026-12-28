@@ -120,8 +120,12 @@ class BlockedAddress(IntegrationError):
 # IPv4 site resolves to one, so what counts is the address inside.
 _NAT64 = ipaddress.ip_network("64:ff9b::/96")
 _V4_COMPATIBLE = ipaddress.ip_network("::/96")
-# 6to4 relays, retired (RFC 7526): never a website.
+# "IPv4-translated", a third way to write one (RFC 2765): ::ffff:0:127.0.0.1. Never a website's address.
+_V4_TRANSLATED = ipaddress.ip_network("::ffff:0:0:0/96")
+# 6to4 and its relays, retired (RFC 7526): never a website. 2002:7f00:1:: has 127.0.0.1 in it, and Python before 3.13
+# calls it global: the installed app has 3.11 (2026-12-28).
 _RELAY_6TO4 = ipaddress.ip_network("192.88.99.0/24")
+_6TO4 = ipaddress.ip_network("2002::/16")
 
 
 def _is_public(ip: ipaddress.IPv4Address | ipaddress.IPv6Address) -> bool:
@@ -129,7 +133,7 @@ def _is_public(ip: ipaddress.IPv4Address | ipaddress.IPv6Address) -> bool:
         return False
     if ip.version == 4:
         return ip not in _RELAY_6TO4
-    if ip.is_site_local or ip in _V4_COMPATIBLE:
+    if ip.is_site_local or ip in _V4_COMPATIBLE or ip in _V4_TRANSLATED or ip in _6TO4:
         return False
     if ip in _NAT64:
         return _is_public(ipaddress.IPv4Address(int(ip) & 0xFFFFFFFF))

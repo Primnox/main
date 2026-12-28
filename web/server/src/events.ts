@@ -14,6 +14,7 @@
 import { uuidv7 } from 'uuidv7';
 import type { Client } from './db.js';
 import { pool, tx } from './db.js';
+import { SYNC_BYTES } from './records.js';
 
 export type Scope = 'conversation' | 'ambient' | 'system';
 
@@ -91,14 +92,23 @@ export interface EventRow {
   payload_ct: unknown;
 }
 
-/** CRS §8.1 replay — events for this user with sequence > `after`, in order. */
+/** CRS §8.1 replay — events for this user with sequence > `after`, in order: `limit` of them, or as many as make
+    SYNC_BYTES (records.ts says why). Counted one at a time and stopped there, because how long a payload is can only
+    be known by unpacking it, and unpacking all of them is what this is here to avoid. */
 export async function replayAfter(userId: string, after: number, limit = 1000): Promise<EventRow[]> {
   const { rows } = await pool.query<EventRow>(
-    `SELECT event_id, sequence, ts, scope, conversation_id, turn_id, kind, payload_ct
-       FROM events
-      WHERE user_id = $1 AND sequence > $2
-      ORDER BY sequence ASC
-      LIMIT $3`,
+    `WITH RECURSIVE page AS (
+       (SELECT sequence, octet_length(payload_ct::text)::bigint AS run, 1 AS n
+          FROM events WHERE user_id = $1 AND sequence > $2 ORDER BY sequence LIMIT 1)
+       UNION ALL
+       SELECT e.sequence, p.run + octet_length(e.payload_ct::text), p.n + 1
+         FROM page p
+         CROSS JOIN LATERAL (SELECT sequence, payload_ct FROM events
+                              WHERE user_id = $1 AND sequence > p.sequence ORDER BY sequence LIMIT 1) e
+        WHERE p.n < $3 AND p.run < ${SYNC_BYTES})
+     SELECT event_id, sequence, ts, scope, conversation_id, turn_id, kind, payload_ct
+       FROM events WHERE user_id = $1 AND sequence IN (SELECT sequence FROM page)
+      ORDER BY sequence ASC`,
     [userId, after, limit],
   );
   return rows;

@@ -15,6 +15,11 @@ describe('RateLimiter', () => {
     expect(lim.hit('a').ok).toBe(true);
   });
 
+  it('a request can count for more than one', () => {
+    const lim = new RateLimiter(10, () => 0);
+    expect([lim.hit('a', 6).ok, lim.hit('a', 6).ok, lim.hit('a').ok]).toEqual([true, true, false]);
+  });
+
   it('forgets quiet accounts, and 0 means no limit', () => {
     let t = 0;
     const lim = new RateLimiter(5, () => t);
