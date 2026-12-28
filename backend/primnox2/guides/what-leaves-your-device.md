@@ -76,11 +76,11 @@ for you. Settings › About › Updates turns the automatic checks off; the
 ## The models Primnox downloads
 
 Two small models find memories by meaning and pick the tools a message needs
-(about 160 MB), and one finds names and addresses for the Privacy Mirror (about
-370 MB). The installer asks whether you want them. They are downloaded once, from
-the same Cloudflare address, or from Hugging Face when it doesn't answer. Each
-file is used only if it is exactly the one Primnox knows. Nothing you wrote is
-part of the request. They run on this PC.
+(about 160 MB). They are downloaded once, from the same Cloudflare address, or from
+Hugging Face when it doesn't answer. The one that finds names and addresses for the
+Privacy Mirror (about 370 MB) comes with the installer; where it is missing it is
+downloaded the same way. Each file is used only if it is exactly the one Primnox
+knows. Nothing you wrote is part of the request. They run on this PC.
 
 Until the Privacy Mirror has its model, messages to cloud models are not sent. If
 you chose to go without it, they are, and only what has a fixed form is hidden:

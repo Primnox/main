@@ -13,25 +13,17 @@ lead: Get the app, sign in once, and keep it up to date.
 ## Install the app
 
 :::steps
-1. Download the installer: [Primnox 2.0.0-alpha.5](https://downloads.primnox.workers.dev/releases/v2.0.0-alpha.5/Primnox_2.0.0-alpha.5_x64-setup.exe). Older ones are on [the releases page](https://github.com/Primnox/public/releases).
+1. Download the installer: [Primnox 2.0.0-alpha.6](https://downloads.primnox.workers.dev/releases/v2.0.0-alpha.6/Primnox_2.0.0-alpha.6_x64-setup.exe). Older ones are on [the releases page](https://github.com/Primnox/public/releases).
 2. Run it and open Primnox.
 3. Sign in with your email address or with GitHub. You do this once.
-4. Choose a model in **Settings › Models**.
+4. Choose what should answer you. You can change it later in **Settings › Models**.
 :::
 
 To run it from its source code instead, see [Build from source](build-from-source.html).
 
-## What the installer asks
+## The small models
 
-| | |
-|---|---|
-| **Privacy Mirror model**, about 370 MB | Hides names and addresses before a message goes to a cloud model. Without it they go out as you write them. |
-| **Memory search models**, about 160 MB | Find what you told Primnox by its meaning. Without them, only by the same words. |
-| **Desktop icon**, **Open when Windows starts**, **Folder** | Where it goes and how it opens. |
-
-You can change your mind about both models later: **Settings › Privacy & Security › Detection model** and **Settings › General › Memory search models**. If one couldn't be downloaded, Primnox is installed all the same and gets it when it needs it.
-
-Setup downloads Primnox while it runs, so it needs the internet. For a PC without it, take **Primnox_…_x64-setup.exe** from the same page: that is the app alone, in the ordinary Windows installer.
+The **Privacy Mirror's model** comes with the installer. The two **memory search models**, about 160 MB, are downloaded once, the first time they are needed. You can go without either: **Settings › Privacy & Security › Detection model** and **Settings › General › Memory search models**.
 
 ## Keep it up to date
 

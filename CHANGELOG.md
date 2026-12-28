@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 2.0.0-alpha.6 — 2026-12-28
+
 - **Choosing a folder in Code works in the installed app.** Nothing happened when you did: Primnox tried to show the window
   with a Python the installed app hasn't got, and took the silence for Cancel. It asks Windows for its own window now, and
   says so when one can't be opened (`coding/pick.py`).
@@ -18,10 +20,10 @@
   Ollama already has is one press.
 - **The download comes from Cloudflare.** The website and the docs give 2.0.0-alpha.5 from `downloads.primnox.workers.dev`, 435 MB
   where the last one was 560.
-- **An installer of Primnox's own.** Primnox Setup (`installer/`) asks in one window what you want: the Privacy Mirror's
-  model, the memory search models, a desktop icon, opening with Windows, the folder. It downloads and checks Primnox, then puts
-  it in place with the same signed installer that updates use. The models are no longer inside that one, so an update is
-  some 370 MB smaller.
+- **An installer of Primnox's own, not out yet.** Primnox Setup (`installer/`) asks in one window what you want: the Privacy
+  Mirror's model, the memory search models, a desktop icon, opening with Windows, the folder. It takes only a signed Primnox, and
+  this version isn't. So the ordinary installer goes on carrying the Mirror's model (`PRIMNOX_BUNDLE_MIRROR`), and a first message
+  has nothing to wait for.
 - **The Privacy Mirror's model is yours to choose.** Without it names and addresses go to cloud models as you write them, and the
   badge says "Partly protected". With it, no message goes out before it is there. Settings › Privacy & Security › Detection model
   gets it, or goes without; the memory search models have the same in Settings › General (`models/parts.py`).

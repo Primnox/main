@@ -42,11 +42,15 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - run: python -m pip install -r backend/requirements.txt pyinstaller
 
-      # The Privacy Mirror's model is not in git (373 MB). Without it the app swaps out less, so the build stops.
+      # The Privacy Mirror's model is not in git (373 MB). It goes into this installer until Primnox Setup is the one people
+      # download: Setup fetches it while they wait, and without either the first message to a hosted model is refused until
+      # 370 MB have come (models/gateway.py MirrorNotReady).
       - run: python fetch_pii_model.py
         working-directory: backend
       - run: python -m PyInstaller primnox_backend.spec --clean -y
         working-directory: backend
+        env:
+          PRIMNOX_BUNDLE_MIRROR: '1'
       - name: the packed engine does what the source does
         run: python scripts/packaged_check.py backend/dist/primnox_backend/primnox_backend.exe
 
