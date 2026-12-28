@@ -26,9 +26,13 @@
   can store as many files as it likes: 10 GB in a test, 200 MB with it.
 - **For whoever runs the server:** apply `web/supabase/migrations/0014_watchdog_index_and_truncate.sql`. With 140,000 events a check
   that runs every 15 seconds took 3.4 of them, and takes 3 thousandths with its index. Set `MEMORY_MB` if yours has more than 512.
+- **The download comes from Cloudflare.** The website and the docs give 2.0.0-alpha.5 from `downloads.primnox.workers.dev`, 435 MB
+  where the last one was 560.
 
 ## 2.0.0-alpha.5 — 2026-12-28
 
+- **A ChatGPT plan connects in the installed app.** It never could: the part that talks to Codex wasn't packed, and the app tried to
+  start it with a Python it hasn't got. It is a part of the app now, and closes with it.
 - **Antigravity can do the work in a Code session, on your own Google plan.** Choose it on Code's start screen, under the box. It
   works as itself, with its own tools, models and sign-in, which is how Google lets another app use it. Primnox shows its steps
   on the cards you know, puts its questions to you, and holds it to the session's mode: in Asks first every edit is shown before

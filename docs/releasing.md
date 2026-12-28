@@ -39,7 +39,13 @@ command, which checks for everything it needs first and publishes nothing:
 powershell -ExecutionPolicy Bypass -File scripts\release\build.ps1
 ```
 
-It takes the notes for testers from `scripts/release/notes/<version>.md`. By hand:
+It takes the notes for testers from `scripts/release/notes/<version>.md`.
+
+Without a Windows PC, `.github/workflows/installer.yml` builds the installer on GitHub when a version gets its notes, or by hand
+under **Actions › Installer**. It is kept there for a week. It is signed only if the repository has the secret
+`TAURI_SIGNING_PRIVATE_KEY`; unsigned, it can be installed and tried, and installed copies won't take it as an update.
+
+By hand:
 
 1. Put the same [version](https://semver.org) in all three places, `2.0.1`, or `2.0.1-beta.1` for one before it, move the
    changelog's **Unreleased** part under it, and commit:
@@ -62,9 +68,8 @@ It takes the notes for testers from `scripts/release/notes/<version>.md`. By han
    ..\backend\venv\Scripts\python.exe -m PyInstaller primnox_backend.spec --clean -y
    ```
 
-   Start `backend\dist\primnox_backend\primnox_backend.exe` with `PRIMNOX2_PORT=4155` and a
-   throwaway `PRIMNOX2_HOME`, and check that `/health` answers. The backend's output goes
-   to `<home>\logs\backend.log`.
+   `python scripts/packaged_check.py backend/dist/primnox_backend/primnox_backend.exe` starts it with a folder and ports
+   of its own and does what a person does. The backend's output goes to `<home>\logs\backend.log`.
 3. Build and sign the installer with the **MSVC** Rust toolchain. On a machine whose
    default is GNU, the link fails with "export ordinal too large".
 
@@ -103,6 +108,7 @@ It takes the notes for testers from `scripts/release/notes/<version>.md`. By han
 | 2.0.0-alpha.2 | 2026-12-19 | New signing key; the Desk look, Code redone, remote control, one account with Primnox Web, Admin on the desktop, 150+ fixes |
 | 2.0.0-alpha.3 | 2026-12-20 | Signed-in devices, with sign out for any of them; the first update alpha.2 takes by itself |
 | 2.0.0-alpha.4 | 2026-12-21 | Native tool calls, several reads per step, caching with every provider, pictures to models that see, designed decks, Python libraries, models load again |
+| 2.0.0-alpha.5 | 2026-12-28 | Search, calendar and reminders, Code with Antigravity or Claude Code, three styles, a third of the memory. Built by the Installer workflow from `6d067899` (branch `claude/happy-rubin-dszqw4`), and on Cloudflare (`primnox-downloads`, served by the `downloads` Worker) without the updater's signature: installed copies aren't offered it until it is signed and on Primnox/public |
 
 ## What testers see
 

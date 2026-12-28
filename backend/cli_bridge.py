@@ -25,6 +25,7 @@ import re
 import shutil
 import sys
 import tempfile
+import threading
 import time
 import uuid
 from pathlib import Path
@@ -273,10 +274,28 @@ async def _chat(cli_id: str, request: Request):
     return StreamingResponse(gen(), media_type="text/event-stream")
 
 
-# Which copy of this file is running. The bridge is started detached and outlives
-# Primnox, so a changed bridge never ran until the PC restarted: Primnox found
-# the old one answering and kept it.
-CODE = str(Path(__file__).resolve().stat().st_mtime_ns)
+# Which copy of the bridge is running, and the Primnox it goes with: none for one started by hand.
+CODE = clis.bridge_code()
+OWNER = int(os.environ.pop(clis.OWNER_ENV, "") or 0)
+
+
+def _wait_for_the_end_of(pid: int) -> None:
+    """Returns once the process that started this one is gone, however it went."""
+    if os.name == "nt":
+        import ctypes
+        kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+        kernel.OpenProcess.restype = ctypes.c_void_p
+        handle = kernel.OpenProcess(0x00100000, False, pid)             # SYNCHRONIZE: to wait on it, nothing else
+        if handle:
+            kernel.WaitForSingleObject(ctypes.c_void_p(handle), 0xFFFFFFFF)
+        return
+    while os.getppid() == pid:
+        time.sleep(0.5)
+
+
+def _go_with(owner: int) -> None:
+    _wait_for_the_end_of(owner)
+    os._exit(0)
 
 
 @app.post("/quit")
@@ -288,7 +307,7 @@ async def quit_bridge():
 
 @app.get("/health")
 async def health():
-    return {"ok": True, "clis": [c["id"] for c in clis.CLIS], "code": CODE}
+    return {"ok": True, "clis": [c["id"] for c in clis.CLIS], "code": CODE, **({"for": OWNER} if OWNER else {})}
 
 
 def _served(cli_id: str) -> None:
@@ -318,5 +337,11 @@ async def claude_was_here():
     _served("v1")
 
 
-if __name__ == "__main__":
+def main() -> None:
+    if OWNER:
+        threading.Thread(target=_go_with, args=(OWNER,), daemon=True).start()
     uvicorn.run(app, host="127.0.0.1", port=PORT)
+
+
+if __name__ == "__main__":
+    main()

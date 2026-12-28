@@ -42,31 +42,13 @@ if ($CheckOnly) { Write-Host 'Everything it needs is here.'; return }
 
 # -- The engine --------------------------------------------------------------
 Step 'Python packages' { & $python -m pip install --quiet -r backend/requirements.txt pyinstaller }
+# Not in git (373 MB), and without it the app hides less of what goes to a hosted model.
+Step 'The Privacy Mirror model' { Push-Location backend; try { & $python fetch_pii_model.py } finally { Pop-Location } }
 Step 'The engine (a few minutes)' {
     Push-Location backend
     try { & $python -m PyInstaller primnox_backend.spec --clean -y } finally { Pop-Location }
 }
-Step 'Does the engine start?' {
-    $test = Join-Path ([IO.Path]::GetTempPath()) "primnox-build-$PID"
-    $old = $env:PRIMNOX2_PORT, $env:PRIMNOX2_HOME
-    $env:PRIMNOX2_PORT = '4155'; $env:PRIMNOX2_HOME = $test
-    $engine = Start-Process (Join-Path $root 'backend/dist/primnox_backend/primnox_backend.exe') -PassThru
-    try {
-        $answered = $false
-        for ($i = 0; $i -lt 90 -and -not $answered -and -not $engine.HasExited; $i++) {
-            Start-Sleep -Seconds 1
-            try { Invoke-RestMethod 'http://127.0.0.1:4155/health' -TimeoutSec 3 | Out-Null; $answered = $true } catch { }
-        }
-        if (-not $answered) { throw "The packaged engine did not answer. Its last words are in $test\logs\backend.log" }
-        Write-Host 'It answers.'
-    } finally {
-        if (-not $engine.HasExited) { taskkill /F /T /PID $engine.Id | Out-Null }
-        $env:PRIMNOX2_PORT, $env:PRIMNOX2_HOME = $old
-        $global:LASTEXITCODE = 0
-    }
-    Start-Sleep -Seconds 2
-    Remove-Item $test -Recurse -Force -ErrorAction SilentlyContinue
-}
+Step 'Does the packed engine do what the source does?' { & $python scripts/packaged_check.py backend/dist/primnox_backend/primnox_backend.exe }
 
 # -- The installer -----------------------------------------------------------
 Step 'Interface packages' { npm --prefix frontend ci --no-audit --no-fund }
