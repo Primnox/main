@@ -191,7 +191,7 @@ def test_use_says_so_when_the_bridge_will_not_start(wired):
     wired.state["bridge"] = False
     with pytest.raises(cc.CliError) as err:
         cc.use("codex")
-    assert err.value.kind == "unknown" and "bridge" in err.value.message.lower()
+    assert err.value.kind == "unknown" and "couldn't start its connection" in err.value.message
 
 
 def test_disconnect_removes_the_profile_only(wired):
@@ -406,3 +406,41 @@ def test_neither_is_ever_a_fallback_nor_read_by_memory(saved_plans):
     assert {c.label for c in routing.fallback_candidates(allow_cloud=True)}.isdisjoint({"Claude Code (local)", "Antigravity"})
     saved_plans.activate("Antigravity")
     assert agent._active_endpoint() is None
+
+
+def test_the_installed_app_is_its_own_bridge(monkeypatch, tmp_path):
+    """There is no Python in it to run a script with: it never had a bridge, and no ChatGPT plan could be connected."""
+    exe = tmp_path / "primnox_backend.exe"
+    exe.write_text("x")
+    assert cc._bridge_argv() == [sys.executable, str(cc._BRIDGE_SCRIPT)]
+    monkeypatch.setattr(sys, "frozen", True, raising=False)
+    monkeypatch.setattr(sys, "executable", str(exe))
+    assert cc._bridge_argv() == [str(exe), "--bridge"]
+    assert cc.bridge_code() == str(exe.stat().st_mtime_ns)
+
+
+def test_a_bridge_goes_with_the_primnox_that_started_it(monkeypatch, tmp_path):
+    """On Windows it would hold on to the files an update replaces, and the next Primnox starts one of its own."""
+    import socket
+    import subprocess
+    import time
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        port = s.getsockname()[1]
+    monkeypatch.setattr(cc, "BRIDGE_PORT", port)
+    monkeypatch.setenv("PRIMNOX2_HOME", str(tmp_path))
+    backend = str(cc._BRIDGE_SCRIPT.parent)
+    primnox = subprocess.Popen([sys.executable, "-c", f"import sys; sys.path.insert(0, {backend!r})\n"
+                                "from primnox2.settings import cli_connections as c\n"
+                                f"c.BRIDGE_PORT = {port}\nprint(c.ensure_bridge(), flush=True)\nsys.stdin.read()"],
+                               stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+    try:
+        assert primnox.stdout.readline().strip() == "True"
+        assert cc._bridge_code().endswith(f" for {primnox.pid}"), "it is another Primnox's, so not kept"
+    finally:
+        primnox.kill()
+        primnox.wait(10)
+    until = time.monotonic() + 8
+    while cc.bridge_healthy() and time.monotonic() < until:
+        time.sleep(0.1)
+    assert not cc.bridge_healthy()

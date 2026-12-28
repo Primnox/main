@@ -31,11 +31,16 @@ DATA = Path(os.getenv("PRIMNOX2_HOME", Path.home() / "Documents" / "Primnox2"))
 LOG_MAX_BYTES = 10 * 1024 * 1024
 
 
-def _give_streams_somewhere_to_go() -> None:
+# The app is its own bridge to a ChatGPT plan (cli_bridge.py): there is no Python here to run a script with, and
+# `sys.executable` is this. Until 2.0.0-alpha.5 the bridge wasn't in the build at all, so connecting one failed.
+BRIDGE = "--bridge" in sys.argv[1:]
+
+
+def _give_streams_somewhere_to_go(name: str = "backend.log") -> None:
     if sys.stdout is not None and sys.stderr is not None:
         return
     try:
-        log = DATA / "logs" / "backend.log"
+        log = DATA / "logs" / name
         log.parent.mkdir(parents=True, exist_ok=True)
         mode = "w" if log.exists() and log.stat().st_size > LOG_MAX_BYTES else "a"
         stream = open(log, mode, encoding="utf-8", buffering=1, errors="replace")
@@ -47,7 +52,14 @@ def _give_streams_somewhere_to_go() -> None:
         sys.stderr = stream
 
 
-_give_streams_somewhere_to_go()
+# A file of its own: two programs at the end of one would start it again under each other.
+_give_streams_somewhere_to_go("bridge.log" if BRIDGE else "backend.log")
+
+if __name__ == "__main__" and BRIDGE:
+    import cli_bridge  # the static analysis reads this too, which is what puts it in the build
+
+    cli_bridge.main()
+    raise SystemExit
 
 import uvicorn  # noqa: E402 — after the streams exist; its logging reads them
 
