@@ -77,7 +77,7 @@ and lets work accumulate: memory persists across chats, and ingested material
 joins a knowledge graph the runtime consults on its own rather than waiting
 to be asked.
 
-The version people have is **2.0.0-alpha.4** (2026-12-21); `main` has the work
+The version people have is **2.0.0-alpha.7** (2026-12-28); `main` has the work
 since (see `CHANGELOG.md`). Installed copies update themselves from the signed
 releases on `Primnox/public` (`docs/releasing.md`).
 

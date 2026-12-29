@@ -20,9 +20,9 @@ The first time Primnox opens without a model, it asks what should answer you. A 
 
 ## AI credits from Primnox
 
-With AI credits, Primnox pays for your replies: no key, and no model of your own. Press **Ask for AI credits** in **Settings › Account**. Somebody on the Primnox team reads what you wrote and answers, and the answer shows up in the same place.
+With AI credits, Primnox pays for your replies: no key, and no model of your own. Choose **Ask for AI credits…** in the model menu under your message, or go to **Settings › Models** or **Settings › Account**. Somebody on the Primnox team reads what you wrote and answers, and the answer shows up in Settings.
 
-Once you have them, **Use them here** sets them up on this computer. Its key is kept in the computer's keychain like any other. They work in one desktop app at a time, and on the web beside it. When they are used up for now they take a break; Primnox says when they start again, and you can ask for more.
+Once you have them, **Primnox AI credits** is in the model menu, in chat and in Code, and choosing it is all there is to do. **Use them here** in Settings does the same. You can switch to another model and back at any time. The key is kept in the computer's keychain like any other. They work in one desktop app at a time, and on the web beside it: on a second computer Primnox asks before it takes them over from the first. When they are used up for now they take a break; Primnox says when they start again, and you can ask for more.
 
 Replies go through OpenRouter to a hosted model, after the [Privacy Mirror](privacy.html) if it is on.
 

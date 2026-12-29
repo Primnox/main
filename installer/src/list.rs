@@ -30,6 +30,26 @@ pub fn releases() -> Releases {
     }
 }
 
+/// An installer inside this program, for trying a version that isn't published (build.rs).
+#[derive(Clone, Copy)]
+pub struct Carried {
+    pub version: &'static str,
+    pub installer: &'static [u8],
+}
+
+#[cfg(carries)]
+pub fn carried() -> Option<Carried> {
+    Some(Carried {
+        version: env!("PRIMNOX_SETUP_VERSION"),
+        installer: include_bytes!(env!("PRIMNOX_SETUP_CARRIES")),
+    })
+}
+
+#[cfg(not(carries))]
+pub fn carried() -> Option<Carried> {
+    None
+}
+
 #[derive(Deserialize)]
 struct About {
     bytes: u64,

@@ -88,6 +88,7 @@ async fn install(
     let done = setup::install(
         &wishes,
         &setup::Places {
+            carried: list::carried(),
             releases: &list::releases(),
             parts: &list::parts(),
             models: &setup::models_folder(),

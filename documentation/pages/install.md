@@ -13,21 +13,23 @@ lead: Get the app, sign in once, and keep it up to date.
 ## Install the app
 
 :::steps
-1. Download the installer: [Primnox 2.0.0-alpha.6](https://downloads.primnox.workers.dev/releases/v2.0.0-alpha.6/Primnox_2.0.0-alpha.6_x64-setup.exe). Older ones are on [the releases page](https://github.com/Primnox/public/releases).
-2. Run it and open Primnox.
+1. Download [Primnox Setup 2.0.0-alpha.7](https://downloads.primnox.workers.dev/releases/v2.0.0-alpha.7/Primnox-Setup.exe) and run it. Windows doesn't know it yet: choose **More info**, then **Run anyway**.
+2. Choose the parts you want and press **Install**. Setup downloads the newest Primnox, about 100 MB, and the parts, and checks each. Then press **Open Primnox**.
 3. Sign in with your email address or with GitHub. You do this once.
 4. Choose what should answer you. You can change it later in **Settings › Models**.
 :::
+
+The installer by itself, without Setup's window, and older versions are on [the releases page](https://github.com/Primnox/public/releases).
 
 To run it from its source code instead, see [Build from source](build-from-source.html).
 
 ## The small models
 
-They aren't in the installer. The **Privacy Mirror's model**, about 370 MB, is downloaded once, when Primnox first opens. Until it is there, messages to a cloud model aren't sent, and Primnox says so. The two **memory search models**, about 160 MB, are downloaded in the background too. You can go without either: **Settings › Privacy & Security › Detection model** and **Settings › General › Memory search models**.
+Setup asks whether you want them and downloads them. What it didn't get, Primnox downloads itself: the **Privacy Mirror's model**, about 370 MB, when it first opens. Until it is there, messages to a cloud model aren't sent, and Primnox says so. The two **memory search models**, about 160 MB, come in the background. If a download gets very slow or breaks off, Primnox carries on from there over a new connection. You can go without either: **Settings › Privacy & Security › Detection model** and **Settings › General › Memory search models**.
 
 ## Keep it up to date
 
-Primnox looks for a new version when it starts and every six hours. When there is one, **Update ready** shows in the title bar. It comes from Primnox's downloads on Cloudflare, or from GitHub when those don't answer. Nothing is installed until you say so, and an installer that isn't signed with Primnox's key is refused.
+Primnox looks for a new version when it starts and every six hours. When there is one, **Update ready** shows in the title bar. It comes from Primnox's downloads on Cloudflare, or from GitHub when those don't answer. A connection that crawls or breaks off is changed for another, and the download carries on from there. Nothing is installed until you say so, and an installer that isn't signed with Primnox's key is refused.
 
 Turn the checking off in **Settings › About**.
 

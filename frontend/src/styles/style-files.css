@@ -66,6 +66,20 @@ html[data-pnx-style='liquid'] .pnx-files-face:not([data-way])::after { content: 
 .pnx-files-far { display: flex; align-items: center; gap: 14px; width: min(420px, 100%); margin-top: 20px; font-size: 14px; color: var(--colorNeutralForeground2); white-space: nowrap; }
 .pnx-files-far input { flex: 1; min-width: 0; accent-color: var(--pnx-main, #8e95e1); }
 @media (pointer: coarse) { .pnx-files-do > * { min-height: 44px; } }
+/* The same picture small, on a file that goes with a message (app/files/FileTiles.tsx), in every style. */
+.pnx-files-face[data-small] { --by: 0.5; border-radius: 0; color: var(--pnx-ink, #17171d); }
+html[data-pnx-style='liquid'] .pnx-files-face[data-small]::after { display: none; }
+/* Round under a finger too: every button in the box is 40px tall there, and this one was drawn out into a pill. */
+@media (pointer: coarse) { .fui-FluentProvider .pnx-attached button[data-remove] { width: 32px; height: 32px; min-height: 32px; } }
+.pnx-files-face[data-small] .pnx-files-art { left: 22%; bottom: 10%; width: 56%; }
+.pnx-files-face[data-small][data-whole] { background: var(--colorNeutralBackground1); }
+.pnx-files-face[data-small][data-whole] .pnx-files-picture { padding: 6px; }
+.pnx-files-face[data-small][data-whole] .pnx-files-picture img { border-radius: 4px; }
+.pnx-files-face[data-small][data-shows='slide'] .pnx-files-picture { padding: 0; }
+.pnx-files-face[data-small] .pnx-files-slide { border-radius: 0; box-shadow: none; }
+.pnx-files-face[data-small] .pnx-files-paper { padding: 16px 18px; }
+.pnx-files-face[data-small] .pnx-files-paper[data-few] { font-size: 21px; }
+.pnx-files-face[data-small][data-shows='cells'] .pnx-files-picture { padding: 6px 0 0 6px; }
 @media (prefers-reduced-motion: reduce) { .pnx-files-picture { animation: none; } }
 @media (forced-colors: active) {
   .pnx-files-shade { display: none; }

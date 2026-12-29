@@ -1,8 +1,15 @@
-/* AI credits from Primnox, wherever they are asked for or shown: Settings › Account (web/BetaCreditSection.tsx) and the
- * first screen (ChooseModel.tsx). The web's engine answers these itself; on a PC the backend asks Primnox's server
+/* AI credits from Primnox, wherever they are asked for or shown: Settings › Account and › Models
+ * (web/BetaCreditSection.tsx), the model under your message (ModelPicker.tsx) and the first screen (ChooseModel.tsx). The web's engine answers these itself; on a PC the backend asks Primnox's server
  * (account/admin_proxy.py). No amounts anywhere: nobody is shown what they have used or what is left. */
-import { useCallback, useEffect, useState } from 'react';
-import { API, friendlyError, json } from '../../lib/crs';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { API, errorText, json } from '../../lib/crs';
+import { IS_REMOTE, IS_WEB } from '../../lib/platform';
+
+/** What the PC saves them as (CREDIT_PROFILE in backend/primnox2/account/admin_proxy.py). */
+export const CREDIT_NAME = 'Primnox AI credits';
+/** Whether they are set up from here. The web has them already, and from a browser using a PC that is the PC's to do
+ *  (remote/policy.py). */
+export const SETS_UP_CREDITS = !IS_WEB && !IS_REMOTE;
 
 export type AiCredits = {
   has: boolean;
@@ -16,25 +23,29 @@ export type AiCredits = {
 const post = (path: string, body: unknown = {}): Promise<AiCredits> =>
   fetch(`${API}/web/beta-credit/${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(json);
 
-export function useAiCredits(everyMs = 60_000) {
+/** `everyMs` null: asked once, and again when `look` is called. */
+export function useAiCredits(everyMs: number | null = 60_000, on = true) {
   const [credits, setCredits] = useState<AiCredits | null>(null);
   const [busy, setBusy] = useState<'ask' | 'use' | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  const live = useRef(true);
+  const look = useCallback(() => {
+    if (!on) return;
+    void fetch(`${API}/web/beta-credit`)
+      .then((r) => (r.ok ? (r.json() as Promise<AiCredits>) : null))
+      .then((v) => live.current && setCredits(v), () => undefined);
+  }, [on]);
   useEffect(() => {
-    let live = true;
-    const load = () =>
-      fetch(`${API}/web/beta-credit`)
-        .then((r) => (r.ok ? (r.json() as Promise<AiCredits>) : null))
-        .then((v) => live && setCredits(v), () => undefined);
-    void load();
+    live.current = true;
+    look();
     // A break ends, and an answer comes, on their own.
-    const t = setInterval(load, everyMs);
+    const t = everyMs === null ? undefined : setInterval(look, everyMs);
     return () => {
-      live = false;
+      live.current = false;
       clearInterval(t);
     };
-  }, [everyMs]);
+  }, [everyMs, look]);
 
   const act = useCallback(async (what: 'ask' | 'use', run: () => Promise<AiCredits>): Promise<boolean> => {
     setBusy(what);
@@ -43,7 +54,7 @@ export function useAiCredits(everyMs = 60_000) {
       setCredits(await run());
       return true;
     } catch (e) {
-      setError(friendlyError(e, 'That didn’t go through. Try again.'));
+      setError(errorText(e, 'That didn’t go through. Try again.'));
       return false;
     } finally {
       setBusy(null);
@@ -54,6 +65,8 @@ export function useAiCredits(everyMs = 60_000) {
     credits,
     busy,
     error,
+    look,
+    forgetError: useCallback(() => setError(null), []),
     ask: (note: string) => act('ask', () => post('request', { note })),
     /** `instead`: another PC has them; it stops, and this one goes on. */
     use: (instead = false) => act('use', () => post('use', { replace: instead })),

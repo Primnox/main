@@ -115,15 +115,15 @@ function usePicture(item: ShelfItem, ready: boolean, turn: number): Picture | 'a
 }
 
 /** `ready`: the shelf has come to rest near it. Until then it is its colour and its name, which cost nothing. */
-export const FilePicture = memo(function FilePicture({ item, ready, turn, w, h }: { item: ShelfItem; ready: boolean; /** Goes up when it was changed here. */ turn: number; w: number; h: number }) {
+export const FilePicture = memo(function FilePicture({ item, ready, turn, w, h, small }: { item: ShelfItem; ready: boolean; /** Goes up when it was changed here. */ turn: number; w: number; h: number; /** Beside its name already, as with a message: no name on it, and quiet. */ small?: boolean }) {
   const picture = usePicture(item, ready, turn);
   const whole = !!picture && picture !== 'artifact' && picture.is === 'image' && picture.laid(w / h) === 'whole';
   // Its slab is behind its name, or round a picture that doesn't fill it. Behind one that does it is never seen.
-  const slab = ready && (picture === null || whole);
+  const slab = ready && !small && (picture === null || whole);
   return (
-    <div className="pnx-files-face" data-shows={picture ? (picture === 'artifact' ? 'artifact' : picture.is) : 'name'} data-whole={whole || undefined} style={{ '--tone': item.colour } as CSSProperties} aria-hidden="true">
+    <div className="pnx-files-face" data-shows={picture ? (picture === 'artifact' ? 'artifact' : picture.is) : 'name'} data-whole={whole || undefined} data-small={small || undefined} style={{ '--tone': item.colour } as CSSProperties} aria-hidden="true">
       {slab && <TileSkin colour={item.colour} seed={seedOf(item.key)} />}
-      <span className="pnx-files-said" dir="auto">{item.title}</span>
+      {!small && <span className="pnx-files-said" dir="auto">{item.title}</span>}
       <KindArt name={item.art} className="pnx-files-art" />
       {picture && (
         <div className="pnx-files-picture" data-of={item.made?.kind}>

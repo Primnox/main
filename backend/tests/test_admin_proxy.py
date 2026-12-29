@@ -100,6 +100,83 @@ def test_using_ai_credits_here_keeps_the_key_in_the_keychain_and_shows_it_to_nob
             models.activate(before)
 
 
+@pytest.fixture
+def on_this_pc(server, monkeypatch):
+    """A PC signed in as somebody with AI credits, with a keychain, and OpenRouter that knows which keys are on."""
+    from primnox2.settings import models
+    seen, answers = server
+    kept: dict = {}
+    monkeypatch.setattr(models, "keyring_available", lambda: True)
+    monkeypatch.setattr(models, "set_key", lambda name, key: kept.update({name: key}) or True)
+    monkeypatch.setattr(models, "get_key", lambda name: kept.get(name, ""))
+    who = {"account": {"user_id": "u1", "email": "boss@example.com"}}
+    monkeypatch.setattr(admin_proxy.state, "load", lambda *a, **k: who)
+    before = models.active_name()
+    answers[("GET", "/credits")] = (200, {"has": True, "request": None, "can_ask": False})
+    answers[("GET", "/model-key/usage")] = (200, {"paused_until": None})
+    answers[("POST", "/model-key")] = (200, {"key": "sk-or-first", "limit_usd": 1})
+    models.save({"name": "Mine", "base_url": "https://api.example.com/v1", "api_type": "openai", "kind": "cloud", "model": "m"})
+    c = TestClient(app, headers=ORIGIN)
+    assert c.post("/web/beta-credit/use", json={}).json()["in_use"] is True
+    answers[("POST", "/model-key")] = (409, {"error": "already_issued"})                 # there is one now
+    yield c, seen, answers, who
+    for name in (admin_proxy.CREDIT_PROFILE, "Mine"):
+        models.delete(name)
+    models._write(admin_proxy._HERE, None)
+    if before:
+        models.activate(before)
+
+
+def test_back_to_ai_credits_after_another_model_needs_no_new_key(on_this_pc):
+    from primnox2.settings import models
+    c, seen, answers, _who = on_this_pc
+    models.activate("Mine")
+    assert c.get("/web/beta-credit").json()["in_use"] is False
+    asked = len([s for s in seen if s[1] == "/model-key"])
+    r = c.post("/web/beta-credit/use", json={})
+    assert r.status_code == 200 and r.json()["in_use"] is True
+    assert models.active_name() == admin_proxy.CREDIT_PROFILE
+    assert len([s for s in seen if s[1] == "/model-key"]) == asked                       # each new one is rationed
+    # On a break the key is off as well, and is still this PC's.
+    models.activate("Mine")
+    answers[("GET", "/api/v1/key")] = (401, {})
+    answers[("GET", "/model-key/usage")] = (200, {"paused_until": 1798700000000})
+    assert c.post("/web/beta-credit/use", json={}).json()["paused_until"] == 1798700000000
+
+
+def test_ai_credits_taken_to_another_pc_are_said_so_and_can_be_taken_back(on_this_pc):
+    from primnox2.kernel import scheduler
+    c, _seen, answers, _who = on_this_pc
+    answers[("GET", "/api/v1/key")] = (401, {})                                          # the other PC's key switched this one off
+    code, said, again = scheduler._classify(RuntimeError("HTTP Error 401: Unauthorized"))
+    assert code == "usage_limit" and "another PC" in said and "break" not in said and again is False
+    assert c.get("/web/beta-credit").json()["in_use"] is False                           # so Settings offers them again
+    r = c.post("/web/beta-credit/use", json={})
+    assert r.status_code == 409 and "another PC" in r.json()["detail"]
+    answers[("POST", "/model-key")] = (200, {"key": "sk-or-second", "limit_usd": 1})
+    assert c.post("/web/beta-credit/use", json={"replace": True}).json()["in_use"] is True
+
+
+def test_a_refusal_that_says_nothing_about_the_key_is_not_called_another_pc(on_this_pc):
+    """OpenRouter's 402 and 403 come with a key that works; so does Primnox's server not answering."""
+    c, _seen, answers, _who = on_this_pc
+    assert "another PC" not in admin_proxy.credit_break()
+    answers[("GET", "/api/v1/key")] = (401, {})
+    answers[("GET", "/model-key/usage")] = (503, {})
+    assert "another PC" not in admin_proxy.credit_break()
+    assert c.get("/web/beta-credit").json()["in_use"] is True
+
+
+def test_the_next_person_on_this_pc_does_not_spend_the_last_ones_credits(on_this_pc):
+    from primnox2.settings import models
+    c, seen, answers, who = on_this_pc
+    models.activate("Mine")
+    who["account"] = {"user_id": "u2", "email": "sam@example.com"}
+    answers[("POST", "/model-key")] = (200, {"key": "sk-or-sams", "limit_usd": 1})
+    assert c.post("/web/beta-credit/use", json={}).json()["in_use"] is True
+    assert models.get_key(admin_proxy.CREDIT_PROFILE) == "sk-or-sams"
+
+
 def test_a_break_is_said_as_a_break_and_not_as_a_wrong_key(server, monkeypatch):
     from primnox2.kernel import scheduler
     from primnox2.settings import models

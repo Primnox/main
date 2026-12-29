@@ -49,6 +49,8 @@ import { UpdatesSection } from '../updates/UpdatesSection';
 import { IntegrationsTab } from '../settings/IntegrationsTab';
 import { MissionControl } from '../settings/MissionControl';
 import { CliConnectionsSection } from '../settings/CliConnectionsSection';
+import { SETS_UP_CREDITS } from '../account/credits';
+import { BetaCreditSection } from '../../web/BetaCreditSection';
 import { PrivacyTab } from '../settings/PrivacyTab';
 import { ProvidersSection } from '../settings/ProvidersSection';
 import { RoutingSection } from '../settings/RoutingSection';
@@ -818,6 +820,9 @@ export function SettingsView({
                   the first thing on the page. */}
               {/* Subscriptions and routing run on this machine: the web
                   build has only the providers you add yourself. */}
+              {/* First, as it needs neither a key nor a plan. It was in Account alone, where nobody choosing a
+                  model looks: no PC had ever used them (2026-12-28). */}
+              {SETS_UP_CREDITS && <BetaCreditSection onUsed={bump} />}
               {!IS_WEB && <CliConnectionsSection refreshKey={modelsVersion} />}
               <ProvidersSection refreshKey={modelsVersion} onChanged={bump} />
               {!IS_WEB && <RoutingSection refreshKey={modelsVersion} />}

@@ -20,6 +20,7 @@
 
 pub mod backend;
 pub mod browser;
+mod carry;
 pub mod links;
 pub mod presence;
 pub mod updater;

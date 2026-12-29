@@ -40,7 +40,9 @@ const LOOKS: Record<string, [string, ArtName, Shows]> = {
   text: [BONE, 'page', 'words'], code: [BONE, 'code', 'words'],
 };
 /** The service calls these "other", and can still show them. */
-const BY_NAME: Record<string, keyof typeof LOOKS> = { svg: 'image', ico: 'image', htm: 'code', xml: 'code', toml: 'code', ini: 'code', php: 'code', markdown: 'text', tsv: 'text', webm: 'video', m4v: 'video', ogg: 'audio', opus: 'audio' };
+const BY_NAME: Record<string, keyof typeof LOOKS> = { svg: 'image', ico: 'image', htm: 'code', xml: 'code', toml: 'code', ini: 'code', php: 'code', markdown: 'text', tsv: 'text', webm: 'video', m4v: 'video', ogg: 'audio', opus: 'audio',
+  // Still on its way up, when nobody has said yet what it is (files/FileTiles.tsx).
+  png: 'image', jpg: 'image', jpeg: 'image', gif: 'image', webp: 'image', avif: 'image', bmp: 'image', pdf: 'pdf', docx: 'docx', xlsx: 'xlsx', pptx: 'pptx', txt: 'text', md: 'text', csv: 'text' };
 const MADE: Record<string, ArtName> = { slides: 'slides', markdown: 'page', sheet: 'sheet', svg: 'image', code: 'code', html: 'web', design: 'image', board: 'board', mermaid: 'branches' };
 
 const day = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' });
@@ -53,22 +55,27 @@ export function when(t: number, withTime = false, now = Date.now()): string {
 }
 const SOURCE: Record<string, string> = { upload: 'Uploaded', tool_output: 'Made by Primnox', screenshot: 'Screenshot,' };
 
+/** A file as something to draw. Its size is left out where it isn't known. */
+export function fileItem(f: { id: string; name: string; kind: string; bytes?: number; at?: number }): ShelfItem {
+  const kind = fileKindLabel(f.kind, f.name);
+  const is = f.kind in LOOKS ? f.kind : BY_NAME[ext(f.name)] ?? '';
+  const [colour, art, shows] = LOOKS[is] ?? [BONE, 'file', null];
+  const sheet = /^(csv|tsv)$/.test(ext(f.name));
+  const bare = f.name.replace(/\.[a-z0-9]{1,5}$/i, '').trim();
+  return {
+    key: `f:${f.id}`, id: f.id, name: f.name, title: bare && kind !== 'File' && f.kind !== 'code' ? bare : f.name,
+    kind, about: f.bytes === undefined ? kind : `${kind} · ${formatBytes(f.bytes)}`,
+    at: f.at ?? 0, colour: sheet ? TEAL : colour, art: sheet ? 'sheet' : art, shows: (f.bytes ?? 0) > MOST ? null : shows,
+  };
+}
+
 export function shelfItems(files: AssetRow[], made: ArtifactRow[], now = Date.now()): ShelfItem[] {
   // Five files called deck.pptx: the time tells them apart, as in the list.
   const seen = new Map<string, number>();
   for (const f of files) seen.set(f.original_name, (seen.get(f.original_name) ?? 0) + 1);
   const all: ShelfItem[] = files.map((f) => {
-    const kind = fileKindLabel(f.kind, f.original_name);
-    const is = f.kind in LOOKS ? f.kind : BY_NAME[ext(f.original_name)] ?? '';
-    const [colour, art, shows] = LOOKS[is] ?? [BONE, 'file', null];
-    const sheet = /^(csv|tsv)$/.test(ext(f.original_name));
-    const bare = f.original_name.replace(/\.[a-z0-9]{1,5}$/i, '').trim();
-    return {
-      key: `f:${f.id}`, id: f.id, name: f.original_name,
-      title: bare && kind !== 'File' && f.kind !== 'code' ? bare : f.original_name,
-      kind, about: `${kind} · ${formatBytes(f.bytes)} · ${SOURCE[f.source] ?? `${f.source},`} ${when(f.created_at, seen.get(f.original_name)! > 1, now)}`,
-      at: f.created_at, colour: sheet ? TEAL : colour, art: sheet ? 'sheet' : art, shows: f.bytes > MOST ? null : shows, file: f,
-    };
+    const item = fileItem({ id: f.id, name: f.original_name, kind: f.kind, bytes: f.bytes, at: f.created_at });
+    return { ...item, about: `${item.about} · ${SOURCE[f.source] ?? `${f.source},`} ${when(f.created_at, seen.get(f.original_name)! > 1, now)}`, file: f };
   });
   for (const a of made) {
     const kind = kindLabel(a.kind, a.language);

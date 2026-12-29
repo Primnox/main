@@ -147,6 +147,15 @@ By hand:
 
    Run it on a PC or a user without Primnox, once with everything ticked and once with
    nothing. It installs the newest *published* release.
+
+   To try a version that isn't published, build it with that installer inside. It is
+   installed as it is, signed or not, so never give this Setup out:
+
+   ```
+   set PRIMNOX_SETUP_INSTALLER=<...>\Primnox_X_x64-setup.exe
+   ```
+
+   Unset it again before building the one people download.
 4. Write the two manifests, one for each place, naming the installer in that place:
 
    ```
@@ -196,6 +205,7 @@ By hand:
 | 2.0.0-alpha.4 | 2026-12-21 | Native tool calls, several reads per step, caching with every provider, pictures to models that see, designed decks, Python libraries, models load again |
 | 2.0.0-alpha.5 | 2026-12-28 | Search, calendar and reminders, Code with Antigravity or Claude Code, three styles, a third of the memory. Built by the Installer workflow from `6d067899` (branch `claude/happy-rubin-dszqw4`), and on Cloudflare (`primnox-downloads`, served by the `downloads` Worker) without the updater's signature: installed copies aren't offered it until it is signed and on Primnox/public |
 | 2.0.0-alpha.6 | 2026-12-28 | Folders open in Code, no daily limit and no usage figures, AI credits people can ask for, a new start screen and sign-in, OmniRoute gone, the Privacy Mirror's model fetched as Primnox opens. Built by the Installer workflow from `e965c5cb` (branch `release/2.0.0-alpha.6`), and on Cloudflare without the updater's signature, like alpha.5 |
+| 2.0.0-alpha.7 | 2026-12-28 | Auto mode that looks around without asking and sees through disguised commands, AI credits in every model menu, downloads that carry on over a new connection. The first with Primnox Setup as the download, and the first signed one since alpha.4: installed copies are offered it |
 
 ## What testers see
 

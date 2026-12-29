@@ -2,7 +2,7 @@
 
 > An AI app for your own computer. It chats, remembers, makes documents, writes code in your folders and works your apps, and your data stays with you.
 
-**Version:** 2.0.0-alpha.4, with newer work on `main` ([what changed](CHANGELOG.md)) · **Windows** (most of it runs from source on Linux and macOS too) · [Download](https://github.com/Primnox/public/releases)
+**Version:** 2.0.0-alpha.7, with newer work on `main` ([what changed](CHANGELOG.md)) · **Windows** (most of it runs from source on Linux and macOS too) · [Download](https://github.com/Primnox/public/releases)
 
 Everything you say to Primnox and everything it remembers is in one database on your machine. The model can run on your own computer, with nothing sent anywhere, or be a hosted one, with names and other personal details swapped out first.
 

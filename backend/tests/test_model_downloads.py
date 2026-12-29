@@ -5,6 +5,7 @@ import http.server
 import re
 import sys
 import threading
+import time
 import types
 
 import pytest
@@ -144,6 +145,114 @@ def test_a_file_without_a_hash_is_never_used(cloudflare, hugging_face):
     with pytest.raises(hub.WrongFile):
         hub.file(NAME, "config.json")
     assert cloudflare.asked == [] and hugging_face.asked == []
+
+
+# ── A connection that crawls, breaks off or goes quiet ──────────────────────
+BODY = bytes(range(251)) * 1200
+
+
+def fast(send, rest):
+    send(rest)
+
+
+def crawls(send, rest):
+    for n in range(0, len(rest), 300):
+        time.sleep(0.02)
+        send(rest[n:n + 300])
+
+
+def breaks_off(send, rest):
+    send(rest[:1000])
+
+
+def goes_quiet(send, rest):
+    send(rest[:1000])
+    time.sleep(3)
+
+
+def brings_nothing(send, rest):
+    pass
+
+
+@pytest.fixture
+def line(monkeypatch):
+    """`line(each, body, resumes)`: fetches `body` over connections of which the first does the first of `each`, and so on; the
+    last goes for all that follow. Gives from which byte each was asked to start, and how far it said it was."""
+    servers = []
+    for name, value in (("_CRAWL", 100_000), ("_PATIENCE_S", 0.2), ("_SILENCE_S", 0.5), ("_PAUSE_S", 0.02)):
+        monkeypatch.setattr(hub, name, value)
+
+    def over(each, to, body=BODY, resumes=True):
+        starts, told = [], []
+
+        class Handler(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                start = int((self.headers.get("Range") or "bytes=0-")[6:-1])
+                does = each[min(len(starts), len(each) - 1)]
+                starts.append(start)
+                if start and resumes:
+                    self.send_response(206)
+                    self.send_header("Content-Range", f"bytes {start}-{len(body) - 1}/{len(body)}")
+                else:
+                    self.send_response(200)
+                rest = body[start if resumes else 0:]
+                self.send_header("Content-Length", str(len(rest)))
+                self.end_headers()
+                try:
+                    does(self.wfile.write, rest)
+                except OSError:
+                    pass                                    # hung up on, as it should be
+
+            def log_message(self, *a):
+                pass
+
+        server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        servers.append(server)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        try:
+            hub._fetch(f"http://127.0.0.1:{server.server_port}/model", to, hashlib.sha256(body).hexdigest(), told.append)
+        finally:
+            over.starts = starts
+        assert to.read_bytes() == body and sum(told) == len(body)
+        return starts
+
+    yield over
+    for server in servers:
+        server.shutdown()
+        server.server_close()
+
+
+def test_a_crawling_connection_is_dropped_and_the_next_carries_on_from_there(line, tmp_path):
+    starts = line([crawls, crawls, fast], tmp_path / "model")
+    assert len(starts) == 3 and 0 == starts[0] < starts[1] < starts[2]
+
+
+def test_seven_crawling_connections_in_a_row_do_not_take_long(line, tmp_path):
+    """0.2 s for the first and 0.4 for each after it. Doubling, it was 25."""
+    began = time.monotonic()
+    assert len(line([crawls] * 7 + [fast], tmp_path / "model")) == 8
+    assert time.monotonic() - began < 8
+
+
+def test_a_download_that_breaks_off_or_goes_quiet_is_carried_on(line, tmp_path):
+    assert line([breaks_off, goes_quiet, fast], tmp_path / "model") == [0, 1000, 2000]
+
+
+def test_a_place_that_can_only_start_over_is_left_to_finish(line, tmp_path):
+    """The second one crawls as well, and has to be put up with: a third would begin at nothing again."""
+    assert len(line([crawls, crawls], tmp_path / "model", BODY[:30_000], resumes=False)) == 2
+
+
+def test_a_slow_line_is_not_reconnected_all_the_time(line, tmp_path):
+    # Three seconds of it, with a new connection every 0.4 (10 seconds outside the tests).
+    assert 2 <= len(line([crawls], tmp_path / "model", BODY[:45_000])) <= 9
+
+
+def test_a_place_that_brings_nothing_more_is_given_up_on(line, tmp_path):
+    with pytest.raises(OSError):
+        line([breaks_off, brings_nothing], tmp_path / "model")
+    assert line.starts == [0] + [1000] * hub._TRIES
+    assert list(tmp_path.iterdir()) == []
 
 
 # ── The Privacy Mirror's model: wanted or not ───────────────────────────────

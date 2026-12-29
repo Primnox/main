@@ -52,7 +52,7 @@ import { stripToolEcho } from '../code/echo';
 import { api, type CodeEffort, type CodeMode, type CodeSessionRow } from '../../lib/crs';
 import { IS_REMOTE } from '../../lib/platform';
 import { codeError } from '../code/errors';
-import { foldAllowed, foldExploration, isFinal, latestContext, gatherThinking, readingFacts, type CodeTurn, type Item, type PermissionItem, type ToolItem } from '../code/codeFold';
+import { foldAllowed, foldExploration, isFinal, latestContext, gatherThinking, readingFacts, type CodeTurn, type Item, type PermissionItem, type SentFile, type ToolItem } from '../code/codeFold';
 import { useCodeSession, useCodeSessions } from '../code/useCode';
 import { FIX_CHECK_PROMPT, StrongerModel } from '../code/StrongerModel';
 import {
@@ -74,6 +74,9 @@ import { useStatusLine } from '../code/useStatusLine';
 import { StillToDo } from '../code/StillToDo';
 import { changeSaid, diffCounts, pageOf, partOfAPage, turnChanges } from '../code/turnChanges';
 import { nowDoing, runningKind, stepKind, toolPhrase, turnTasks } from '../code/nowDoing';
+import { AskedLine } from '../AskedLine';
+import { FilePreviewDialog, type PreviewTarget } from '../FilePreviewDialog';
+import { SentFiles } from '../SentFiles';
 import { COMMANDS, MODES, CodeComposer, EffortPicker, type ComposerHandle } from '../code/CodeComposer';
 import { startIdeas } from '../code/startIdeas';
 import { markdownFileName, sessionMarkdown } from '../code/sessionMarkdown';
@@ -515,6 +518,8 @@ const useStyles = makeStyles({
   resolved: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalXS, color: tokens.colorNeutralForeground3 },
   notice: { display: 'flex', alignItems: 'flex-start', gap: tokens.spacingHorizontalXS, color: tokens.colorPaletteDarkOrangeForeground1 },
   files: { display: 'flex', gap: tokens.spacingHorizontalS, flexWrap: 'wrap' },
+  // SentFiles sits close under a chat's bubble; here it follows a heading or a line of text.
+  youSent: { maxWidth: '100%', paddingTop: `calc(${tokens.spacingVerticalM} + ${tokens.spacingVerticalS})` },
   live: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXS, minWidth: 0 },
   liveGlyph: { width: '18px', height: '18px' },
   liveTasks: { paddingLeft: '30px', minHeight: 0, overflow: 'hidden' },
@@ -1489,6 +1494,13 @@ function Session({
     if (stick.current) sessionReadingAt.delete(session.id);
     else sessionReadingAt.set(session.id, el.scrollTop);
   };
+  const askedLines = useMemo(
+    () => turns.filter((t) => t.userText.trim()).map((t) => {
+      const command = isCompactTurn(t) ? null : commandLabel(t.userText);
+      return { id: t.id, text: isCompactTurn(t) ? 'Summarise this session to continue in a fresh one.' : command ? `/${command.name} ${command.detail ?? ''}` : t.userText, files: t.sent?.length };
+    }),
+    [turns],
+  );
   const jumpToEnd = () => {
     const el = scroller.current;
     if (!el) return;
@@ -2034,6 +2046,7 @@ function Session({
         />
 
         <FindBar scroller={scroller} />
+        <AskedLine scroller={scroller} asked={askedLines} />
         <div className={mergeClasses('pnx-fade-edges', styles.scroller)} ref={scroller} onScroll={onScroll}>
           <div className={mergeClasses(styles.column, narrow && styles.columnNarrow)}>
             {code.error && (
@@ -2553,6 +2566,7 @@ export function TurnBlock({
               );
             return you;
           })()}
+          {!!turn.sent?.length && <YouSent files={turn.sent} />}
           {(onFork || onRewind) && (
             <div className={mergeClasses('pnx-turn-actions', styles.turnActions)}>
               {onRewind && (
@@ -2828,6 +2842,18 @@ function ItemView({
     default:
       return null;
   }
+}
+
+/** The files your request went with, under its words. */
+function YouSent({ files }: { files: SentFile[] }) {
+  const styles = useStyles();
+  const [seen, setSeen] = useState<PreviewTarget | null>(null);
+  return (
+    <div className={styles.youSent}>
+      <SentFiles files={files} onOpen={(id, name) => setSeen({ id, name })} />
+      <FilePreviewDialog target={seen} onClose={() => setSeen(null)} siblings={files} onNavigate={setSeen} />
+    </div>
+  );
 }
 
 function Thinking({ text }: { text: string }) {

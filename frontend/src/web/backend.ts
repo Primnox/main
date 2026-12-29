@@ -1358,7 +1358,7 @@ export class WebBackend {
       assistant_message: null,
       error: null,
       origin: DEVICE,
-      ...(assets.length ? { assets: assets.map((f) => ({ id: f.id, name: f.name, kind: f.kind })) } : {}),
+      ...(assets.length ? { assets: assets.map((f) => ({ id: f.id, name: f.name, kind: f.kind, bytes: f.bytes })) } : {}),
     };
     list.push(turn);
     // Sent now: it stays with this chat.

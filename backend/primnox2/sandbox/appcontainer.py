@@ -294,9 +294,9 @@ def _icacls_grant(path: Path, sid: str, *, read_only: bool) -> None:
     """
     rights = "(RX)" if read_only else "(F)"
     subprocess.run(["icacls", str(path), "/grant", f"*{sid}:(OI)(CI){rights}"],
-                   capture_output=True, timeout=120)
+                   capture_output=True, timeout=120, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     subprocess.run(["icacls", str(path), "/grant", f"*{sid}:{rights}", "/T", "/C"],
-                   capture_output=True, timeout=300)
+                   capture_output=True, timeout=300, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
 
 
 def grant_session_dir(path: Path) -> bool:
@@ -409,9 +409,9 @@ def provision() -> dict:
             # ACE rather than replacing what is already there. Without this
             # the upgrade would leave the exact hole it is meant to close.
             subprocess.run(["icacls", str(shared_root), "/remove:g", f"*{sid}"],
-                           capture_output=True, timeout=120)
+                           capture_output=True, timeout=120, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
             subprocess.run(["icacls", str(shared_root), "/grant", f"*{sid}:(X)"],
-                           capture_output=True, timeout=120)
+                           capture_output=True, timeout=120, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     except (OSError, subprocess.SubprocessError) as exc:
         return {"ok": False, "error": f"could not grant workspace access: {exc}"}
 
@@ -852,7 +852,8 @@ def run(session_dir: Path, runtime: str, code: str, *, timeout_s: float,
                 # The job above has already ended it; this is a second try and
                 # must not become a wait of its own.
                 subprocess.run(["taskkill", "/T", "/F", "/PID", str(pi.dwProcessId)],
-                               capture_output=True, timeout=15)
+                               capture_output=True, timeout=15,
+                               creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
             except subprocess.TimeoutExpired:
                 pass
 

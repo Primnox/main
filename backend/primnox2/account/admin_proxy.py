@@ -78,15 +78,50 @@ def admin_me() -> dict:
 CREDIT_PROFILE = "Primnox AI credits"
 _CREDIT_URL = "https://openrouter.ai/api/v1"
 _CREDIT_MODEL = "deepseek/deepseek-v4.1-flash-1214"         # the web's too (web/client/src/model/testerCredit.ts)
+_HERE = "credits.here"                                       # {"user_id": whose key this PC keeps, "moved": to another PC}
 _NO_CREDIT = {"has": False, "paused_until": None, "request": None, "can_ask": False, "in_use": False}
 
 
-def _paused_until() -> "float | None":
+def _break() -> "tuple[bool, float | None]":
+    """(this person has a key somewhere, when its break ends). The first is False without an answer from the server."""
     try:
         until = _call("GET", "/model-key/usage").get("paused_until")
     except HTTPException:                   # a person who has them and hasn't used them yet has no key
-        return None
-    return until if isinstance(until, (int, float)) and not isinstance(until, bool) else None
+        return False, None
+    return True, until if isinstance(until, (int, float)) and not isinstance(until, bool) else None
+
+
+def _user_id() -> "str | None":
+    return (state.load().get("account") or {}).get("user_id")
+
+
+def _here() -> dict:
+    from ..settings import models
+    kept = models._read(_HERE, None)
+    return kept if isinstance(kept, dict) else {}
+
+
+def _keep_here(moved: bool) -> None:
+    from ..settings import models
+    models._write(_HERE, {"user_id": _user_id(), "moved": moved})
+
+
+def _key_is_off(key: str) -> bool:
+    """Whether OpenRouter turns this key down. Asked of the key's own host, and costs nothing. No answer is not a no."""
+    try:
+        with httpx.Client(timeout=_TIMEOUT) as c:
+            return c.request("GET", f"{_CREDIT_URL}/key", headers={"Authorization": f"Bearer {key}"}).status_code == 401
+    except httpx.HTTPError:
+        return False
+
+
+def _own_key() -> str:
+    """The key this PC was given for whoever is signed in now, or "". Somebody else's, from before they signed out, isn't theirs."""
+    from ..settings import models
+    me = _user_id()
+    if not me or _here().get("user_id") != me or not any(p["name"] == CREDIT_PROFILE for p in models.profiles()):
+        return ""
+    return models.get_key(CREDIT_PROFILE)
 
 
 @router.get("/web/beta-credit")
@@ -100,8 +135,8 @@ def beta_credit() -> dict:
     except HTTPException:
         return dict(_NO_CREDIT)
     has = bool(mine.get("has"))
-    return {"has": has, "paused_until": _paused_until() if has else None, "request": mine.get("request"),
-            "can_ask": bool(mine.get("can_ask")), "in_use": models.active_name() == CREDIT_PROFILE}
+    return {"has": has, "paused_until": _break()[1] if has else None, "request": mine.get("request"),
+            "can_ask": bool(mine.get("can_ask")), "in_use": models.active_name() == CREDIT_PROFILE and not _here().get("moved")}
 
 
 @router.post("/web/beta-credit/request")
@@ -112,7 +147,7 @@ def ask_for_credit(payload: dict = Body(default={})) -> dict:
 
 _CREDIT_REFUSED = {
     403: "This account has no AI credits. Ask for them first.",
-    409: "Your AI credits are being used on another PC. Use them here instead, and that PC stops.",
+    409: "Your AI credits are set up on another PC, or were on this one before. Use them here instead, and any other PC stops.",
     429: "Your AI credits can't be set up here just now. Try again when their break is over, or tomorrow.",
 }
 
@@ -123,6 +158,13 @@ def use_credit(payload: dict = Body(default={})) -> dict:
     from ..settings import models
     if not models.keyring_available():
         raise HTTPException(409, "This computer has no keychain to keep the key in, so AI credits can't be used here.")
+    # Back to them after another model: the key is here already. A new one was asked for each time, refused, and said to be
+    # on another PC when this was the only one (2026-12-28). On a break the key is off too, and is still this PC's.
+    own = "" if payload.get("replace") is True else _own_key()
+    if own and (not _key_is_off(own) or _break()[1] is not None):
+        _keep_here(moved=False)
+        models.activate(CREDIT_PROFILE)
+        return beta_credit()
     try:
         made = _call("POST", "/model-key", {"place": "desktop", "replace": payload.get("replace") is True})
     except HTTPException as exc:
@@ -132,13 +174,20 @@ def use_credit(payload: dict = Body(default={})) -> dict:
         raise HTTPException(502, "Primnox’s server sent no key. Try again in a minute.")
     models.save({"name": CREDIT_PROFILE, "base_url": _CREDIT_URL, "api_type": "openai", "kind": "cloud",
                  "model": _CREDIT_MODEL, "api_key": key})
+    _keep_here(moved=False)
     models.activate(CREDIT_PROFILE)
     return beta_credit()
 
 
 def credit_break() -> str:
-    """What to say when the credits' key is turned down: they are on a break, and until when."""
-    until = _paused_until()
+    """What to say when the credits' key is turned down: they are on a break, and until when, or another PC has them now.
+    That second one was said as a break that never ended, and Settings had no button to take them back."""
+    has_one, until = _break()
+    own = _own_key() if has_one and until is None else ""
+    if own and _key_is_off(own):
+        _keep_here(moved=True)
+        return ("Your AI credits are being used on another PC now. To use them here instead, choose them again under your "
+                "message, or in Settings › Account. You can also pick another model.")
     when = f" They start again {_when(until)}." if until else ""
     return f"Your AI credits are taking a break.{when} Until then, pick another model, or ask for more in Settings › Account."
 

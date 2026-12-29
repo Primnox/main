@@ -140,6 +140,7 @@ def start(agent: str, scope: str, self_url: str) -> dict:
         process = subprocess.Popen(
             command, cwd=str(SCRIPTS), env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
             stdin=subprocess.DEVNULL, text=True, encoding="utf-8", errors="replace",
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
         )
         _current = _Run(run_id, agent, scope, out, process)
         threading.Thread(target=_follow, args=(_current,), name="primnox2-benchmark", daemon=True).start()

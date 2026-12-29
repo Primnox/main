@@ -14,7 +14,9 @@ inventing a button.
 ## The two modes, top of the sidebar
 
 **Chat**: conversations. Type / for commands (Explain, Summarize, Improve,
-Find, Remember). Attach files with the paperclip or by dropping them in.
+Find, Remember). Attach files with the paperclip or by dropping them in; each
+shows as a small picture that opens, and stays under the message once sent.
+While a long answer is read, the question stays on one line at the top (Code too).
 Incognito chats are not saved and nothing is remembered from them. They can
 read a page, a PDF or a mail, but not save a file, run code or show a picture
 of a window. Deleting a chat deletes its messages, its artifacts and what was
@@ -29,8 +31,10 @@ beside the session, or with "See the page". Browser, Terminal, Tasks, Changes
 and "Show every step" are under ⋯ at the top right. Steps left open on its
 task list stay under the reply as "Still to do", with "Carry on".
 - How much it asks first (Shift+Tab, or the menu under the box): Ask before
-  edits; Edit automatically (commands still ask); Plan mode (read only,
-  proposes a plan to approve).
+  edits; Edit automatically (commands still ask); Auto (commands go ahead too,
+  looking anywhere on the PC and downloading included; deleting, sending out,
+  changing things outside the project and running downloads still ask); Plan
+  mode (read only, proposes a plan to approve).
 - @ mentions a file. / lists commands: /review (choose uncommitted changes, a
   base branch, a commit, or your own instructions), /test, /commit, /init
   (writes or improves PRIMNOX.md), /explain, /status, /permissions, /compact,
@@ -61,7 +65,7 @@ task list stay under the reply as "Still to do", with "Carry on".
   ("Running the tests… 1m 12s · 2/3"); click it for the task list.
 - Panes: Changes (diff, revert a part, commit, push, pull request), Terminal,
   Browser beside the session, Tasks.
-- No model of your own: Settings › Account › AI credits asks Primnox to pay for replies; the team answers there.
+- No model of your own: AI credits, where Primnox pays for replies. Ask in the model menu under a message, or in Settings › Models or › Account; the team answers there. With them, choose "Primnox AI credits" in the model menu (chat and Code).
 - "!npm test" runs a command as typed, no model; its output stays in the session.
   A status line of your own: "statusLine" in code_settings.json (your own only).
   "think hard" / "ultrathink" raise the effort for one request.

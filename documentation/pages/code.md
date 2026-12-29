@@ -27,7 +27,9 @@ A request is three things: a line that says what Primnox did ("Read 2 files, cha
 
 **A web page it makes opens beside the session**, and shows each change you ask for by itself. **See the page**, next to the files that changed, opens it again. The page is given an address on your computer only, and nothing in the folder but what a page is made of can be read there. A project that has to be built first, a React app for example, needs starting: ask Primnox to run it, and it opens the same way.
 
-While it works, a second line says what is happening right now, and for how long, with the task list under it. Whatever needs your answer stays in view until you give it.
+While it works, a second line says what is happening right now, and for how long, with the task list under it. Whatever needs your answer stays in view until you give it. When the steps push your request off the screen, it stays on one line at the top; click it to go back there.
+
+Files you attach show as small pictures of what is in them, in the box and under your request after you send it. Click one to open it.
 
 ### Nothing falls off the list
 

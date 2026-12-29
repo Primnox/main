@@ -175,7 +175,7 @@ html[data-pnx-trade]::view-transition-old(pnx-trade-1), html[data-pnx-trade]::vi
 .pnx-ask-tile { position: relative; flex: none; }
 .fui-FluentProvider .pnx-composer.pnx-askbox { max-width: none; min-height: clamp(150px, 24vh, 230px); margin: 0; padding: 22px 22px 16px 30px; gap: 8px; justify-content: space-between; border: 0 !important; background: var(--pnx-desk); box-shadow: none; }
 .fui-FluentProvider .pnx-composer.pnx-askbox:focus-within { box-shadow: inset 0 0 0 3px var(--pnx-main); }
-.fui-FluentProvider .pnx-composer.pnx-askbox .fui-Textarea { max-width: calc(100% - 130px); }
+.fui-FluentProvider .pnx-composer.pnx-askbox :is(.fui-Textarea, .pnx-attached) { max-width: calc(100% - 130px); }
 .fui-FluentProvider .pnx-composer.pnx-askbox textarea { font-size: clamp(28px, 3.5vw, 50px); line-height: 1.12; font-weight: 700; letter-spacing: -0.045em; padding: 0; min-height: 60px; caret-color: var(--pnx-main); }
 .fui-FluentProvider .pnx-composer.pnx-askbox[data-long] textarea { font-size: 21px; line-height: 1.4; font-weight: 500; letter-spacing: -0.01em; }
 .pnx-askbox textarea::placeholder { color: #65656f; opacity: 1; }
@@ -214,7 +214,7 @@ html[data-pnx-trade]::view-transition-old(pnx-trade-1), html[data-pnx-trade]::vi
   /* But a way to start has a title of one line, and room for two under it: "A trip, a week, a…" */
   .pnx-slot.pnx-slot .pnx-tile[data-kind='start'] .pnx-tile-line { white-space: normal; text-wrap: balance; }
   .fui-FluentProvider .pnx-composer.pnx-askbox { min-height: 0; padding: 14px 12px 10px 20px; }
-  .fui-FluentProvider .pnx-composer.pnx-askbox .fui-Textarea { max-width: none; }
+  .fui-FluentProvider .pnx-composer.pnx-askbox :is(.fui-Textarea, .pnx-attached) { max-width: none; }
   .fui-FluentProvider .pnx-composer.pnx-askbox textarea { font-size: 24px; min-height: 40px; }
   .pnx-ask-tile .pnx-pdrop-wrap { display: none; }
 }

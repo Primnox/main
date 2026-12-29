@@ -1,10 +1,10 @@
 //! Downloads. A file appears under its name only once it is whole and right:
 //! an installer by Primnox's signature, a model by its SHA-256.
 
-use std::io::Write;
+use std::io::{Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use base64::Engine;
 use futures_util::StreamExt;
@@ -13,8 +13,36 @@ use sha2::{Digest, Sha256};
 
 use crate::list::{File, Releases};
 
+/// The name Primnox's own installer has here, while it is needed.
+pub const INSTALLER: &str = "Primnox-installer.exe";
+
+/// The tests can't wait as long as a person's line may need.
+const fn wait(real: u64, in_tests: u64) -> Duration {
+    Duration::from_millis(if cfg!(test) { in_tests } else { real })
+}
+
 /// How long a place may say nothing before it is given up on.
-const SILENCE: Duration = Duration::from_secs(30);
+const SILENCE: Duration = wait(30_000, 2_000);
+
+/// The same in the middle of a file, where giving up throws away what came.
+const LOST: Duration = wait(90_000, 3_000);
+
+/// How long one connection may take to answer at all. Cloudflare left some waiting for half a minute and
+/// answered the next at once (2026-12-28).
+const ANSWER: Duration = wait(10_000, 300);
+
+/// Fewer bytes a second than this is a crawl. On 2026-12-28 the same file came at 0.04 MB/s over one
+/// connection and at 8 over the next, so a crawling one is dropped and a new one carries on from there.
+const CRAWL: f64 = if cfg!(test) { 1e5 } else { 1e6 };
+
+/// How long a crawl, or silence, is watched before that. Twice as long from the second on: a line that is
+/// slow by itself isn't helped by a new connection, and loses about a tenth to them. It went on doubling
+/// until one connection in six was fast (2026-12-29): the sixth was waited on for 160 seconds, and 4 MB took
+/// 4 minutes. As short again once one is fast.
+const PATIENCE: Duration = wait(5_000, 200);
+
+/// How often the speed and the Cancel button are looked at while nothing comes.
+const LOOK: Duration = wait(500, 40);
 
 #[derive(Debug, PartialEq)]
 pub enum Fault {
@@ -40,9 +68,13 @@ fn client() -> Result<reqwest::Client, Fault> {
         .map_err(|e| Fault::Unreachable(e.to_string()))
 }
 
-async fn get(url: &str) -> Result<reqwest::Response, Fault> {
-    let said = client()?
-        .get(url)
+/// `url`, from its byte `from` on when that isn't the first.
+async fn get(url: &str, from: u64) -> Result<reqwest::Response, Fault> {
+    let mut asked = client()?.get(url);
+    if from > 0 {
+        asked = asked.header("Range", format!("bytes={from}-"));
+    }
+    let said = asked
         .send()
         .await
         .map_err(|e| Fault::Unreachable(e.to_string()))?;
@@ -55,36 +87,137 @@ async fn get(url: &str) -> Result<reqwest::Response, Fault> {
     Ok(said)
 }
 
+fn disk(e: std::io::Error) -> Fault {
+    Fault::Disk(e.to_string())
+}
+
+/// Where a 206 says its bytes start.
+fn starts_at(said: &reqwest::Response) -> Option<u64> {
+    let range = said.headers().get("Content-Range")?.to_str().ok()?;
+    range
+        .strip_prefix("bytes ")?
+        .split('-')
+        .next()?
+        .parse()
+        .ok()
+}
+
+/// A file on its way, over as many connections as it takes.
+struct Coming {
+    file: std::fs::File,
+    hash: Sha256,
+    came: u64,
+    whole: Option<u64>,
+    /// Can this place carry on in the middle of a file? Taken to be so until it doesn't.
+    resumes: bool,
+    patience: Duration,
+    /// When the last byte came, over whichever connection.
+    heard: Instant,
+}
+
+impl Coming {
+    /// One connection, from where the last one got to. True: the file is whole. False: this one only crawls.
+    async fn over_one(
+        &mut self,
+        url: &str,
+        stop: &AtomicBool,
+        tell: Tell<'_>,
+    ) -> Result<bool, Fault> {
+        let said = match tokio::time::timeout(ANSWER, get(url, self.came)).await {
+            Ok(said) => said?,
+            Err(_) => return Ok(false),
+        };
+        if said.status() == reqwest::StatusCode::PARTIAL_CONTENT {
+            if starts_at(&said) != Some(self.came) {
+                return Err(Fault::Unreachable("other bytes than were asked for".into()));
+            }
+        } else {
+            if self.came > 0 {
+                // It sends everything again, so another connection would only lose what this one brings.
+                self.resumes = false;
+                self.file.set_len(0).map_err(disk)?;
+                self.file.seek(SeekFrom::Start(0)).map_err(disk)?;
+                (self.hash, self.came) = (Sha256::new(), 0);
+            }
+            self.whole = said.content_length();
+        }
+        let mut stream = said.bytes_stream();
+        let (mut since, mut had, mut last) = (Instant::now(), self.came, Instant::now());
+        loop {
+            if stop.load(Ordering::SeqCst) {
+                return Err(Fault::Stopped);
+            }
+            match tokio::time::timeout(LOOK, stream.next()).await {
+                Ok(None) if self.whole.is_some_and(|w| w != self.came) => {
+                    return Err(Fault::Unreachable("the download broke off".into()))
+                }
+                Ok(None) => return Ok(true),
+                Ok(Some(Err(e))) => return Err(Fault::Unreachable(e.to_string())),
+                Ok(Some(Ok(bytes))) => {
+                    self.file.write_all(&bytes).map_err(disk)?;
+                    self.hash.update(&bytes);
+                    self.came += bytes.len() as u64;
+                    last = Instant::now();
+                    self.heard = last;
+                    tell(self.came, self.whole);
+                }
+                Err(_) => {}
+            }
+            if !self.resumes {
+                continue;
+            }
+            if last.elapsed() >= PATIENCE {
+                return Ok(false);
+            }
+            let took = since.elapsed();
+            if took < self.patience {
+                continue;
+            }
+            let rate = (self.came - had) as f64 / took.as_secs_f64();
+            let left = self.whole.map(|w| w.saturating_sub(self.came) as f64);
+            if rate >= CRAWL {
+                self.patience = PATIENCE;
+            } else if left.is_none_or(|l| l > rate * took.as_secs_f64()) {
+                self.patience = PATIENCE * 2;
+                return Ok(false);
+            }
+            (since, had) = (Instant::now(), self.came);
+        }
+    }
+}
+
 /// `url` into `to`; its SHA-256. Removed again when it doesn't come whole.
 async fn save(url: &str, to: &Path, stop: &AtomicBool, tell: Tell<'_>) -> Result<String, Fault> {
-    let disk = |e: std::io::Error| Fault::Disk(e.to_string());
     if let Some(folder) = to.parent() {
         std::fs::create_dir_all(folder).map_err(disk)?;
     }
-    let said = get(url).await?;
-    let whole = said.content_length();
-    let mut file = std::fs::File::create(to).map_err(disk)?;
-    let (mut hash, mut came, mut stream) = (Sha256::new(), 0u64, said.bytes_stream());
+    let mut it = Coming {
+        file: std::fs::File::create(to).map_err(disk)?,
+        hash: Sha256::new(),
+        came: 0,
+        whole: None,
+        resumes: true,
+        patience: PATIENCE,
+        heard: Instant::now(),
+    };
     let result = loop {
-        if stop.load(Ordering::SeqCst) {
-            break Err(Fault::Stopped);
-        }
-        match stream.next().await {
-            None if whole.is_some_and(|w| w != came) => {
-                break Err(Fault::Unreachable("the download broke off".into()))
+        let said = it.over_one(url, stop, &mut *tell).await;
+        let enough = if it.came > 0 { LOST } else { SILENCE };
+        match said {
+            _ if stop.load(Ordering::SeqCst) => break Err(Fault::Stopped),
+            Ok(true) => break it.file.flush().map_err(disk),
+            Ok(false) if it.heard.elapsed() < enough => {}
+            Ok(false) => break Err(Fault::Unreachable("nothing comes any more".into())),
+            // Broken off in the middle. Nothing at all yet is a place that is down: the caller has another.
+            Err(Fault::Unreachable(_))
+                if it.came > 0 && it.resumes && it.heard.elapsed() < enough =>
+            {
+                tokio::time::sleep(LOOK).await
             }
-            None => break file.flush().map_err(disk),
-            Some(Err(e)) => break Err(Fault::Unreachable(e.to_string())),
-            Some(Ok(bytes)) => {
-                if let Err(e) = file.write_all(&bytes) {
-                    break Err(disk(e));
-                }
-                hash.update(&bytes);
-                came += bytes.len() as u64;
-                tell(came, whole);
-            }
+            Err(e) => break Err(e),
         }
     };
+    let Coming { file, hash, .. } = it;
     drop(file);
     if let Err(e) = result {
         let _ = std::fs::remove_file(to);
@@ -215,7 +348,7 @@ pub async fn installer(
             }
         };
         version = Some(release.version.clone());
-        let to = folder.join("Primnox-installer.exe");
+        let to = folder.join(INSTALLER);
         match save(&release.url, &to, stop, tell).await {
             Ok(_) if genuine(&to, &release, &releases.pubkey) => return Ok((to, release.version)),
             Ok(_) => {

@@ -2,6 +2,59 @@
 
 ## Unreleased
 
+- **The app's own updates don't get stuck on a slow connection.** An update came over one connection, and where most of them crawl
+  that was half an hour or more for 104 MB. It changes a connection that crawls, goes quiet or breaks off, and carries on from
+  there, as Setup does: 13 to 20 seconds, four times of four. The signature is checked as before, over the whole file
+  (`frontend/src-tauri/src/carry.rs`).
+- **AI credits end where they should.** Somebody on a break, or paused by an admin, could ask for the key of their other device and
+  go on spending, and by emptying one key after another a person got $6 out of a $1 month. Primnox asks what was spent before it
+  makes a key now, counts from a key's first cent, and counts what an old key spent last. Two keys emptied in the same moment can
+  still give about $2.
+- **Credits are given by who may give them, up to the last moment.** A manager's yes went through though they had just been removed.
+- **"Delete everything" also takes what you wrote when you asked for AI credits.**
+
+## 2.0.0-alpha.7 — 2026-12-28
+
+- **Primnox Setup is the download.** One window asks what you want: the Privacy Mirror's model, memory search, a desktop icon,
+  opening with Windows, the folder. It fetches the newest Primnox, checks its signature and puts it in place (`installer/`).
+- **Installed copies update themselves again.** 2.0.0-alpha.5 and alpha.6 weren't signed, so nobody was offered them. This one
+  is, and copies from alpha.2 on get **Update ready** in the title bar.
+- **AI credits are offered wherever you choose a model.** On a PC they were in Settings › Account alone, and on a first screen
+  nobody with a model sees, so no PC had ever used them. The model menu under a message has them now, in chat and in Code, and
+  so has Settings › Models. Without them, the menu has a way to ask (`ModelPicker.tsx`).
+- **Going back to your AI credits works.** After another model, Primnox asked for a new key each time, was refused, and said they
+  were in use on another PC when there was only this one. It uses the key it has. When another PC really has them, it says so
+  and offers to take them back; it used to say "taking a break", for good. The next person to sign in on a PC gets a key of
+  their own and not the last one's (`account/admin_proxy.py`).
+- **AI credits that can't be set up say why.** If Primnox's server didn't answer, the app blamed its own background service.
+- **Seven crawling connections in a row cost a minute, not ten.** Each was watched twice as long as the one before. Where one in six
+  was fast, 4 MB took 4 minutes. After the first, each gets 10 seconds.
+- **No black window on a first start.** On a new PC a terminal called `icacls` stood over the sign-in screen while the sandbox was
+  set up, for a minute or more. Stopping a command and installing a plugin flashed one too (`tests/test_no_console_windows.py`).
+- **A program without Primnox's key hears why the bridge says no.** Answered before a long request had all arrived, it was told
+  "connection aborted" in about 7 of 100 tries. It was refused either way.
+- **You see which files you attached.** They were an icon and half a name, and in Code the name alone, so two screenshots looked the
+  same. Each is a small picture of what is in it now, with its name, kind and size: the first words, page, slide or cells, or the
+  picture itself. Click one to open it. They stand in one row however many there are (`files/FileTiles.tsx`).
+- **Code shows the files a request was sent with.** They disappeared on sending, and in an older session stood under the reply as if
+  Primnox had made them. A file that can't be attached there says why (`code/codeFold.ts`).
+- **What you asked stays in sight.** In Code the steps pushed it off the screen within seconds. It stays on one line at the top
+  while its answer is read, in chat as well, and a click goes back to it (`AskedLine.tsx`).
+- **Auto mode looks around and downloads without asking.** It stopped for every command that named a folder outside the
+  project, and for every download: 37 times in 40 minutes, nearly all to list a folder or read a file. Looking anywhere on the PC,
+  making a new folder and saving a file from a plain web address go ahead now. It still asks before it deletes, changes or
+  replaces something outside the project, sends anything out, downloads a program, runs what it downloaded, opens Primnox's
+  own data, or may show a password or key. A folder you added to a session counts as part of it (`coding/command_looks.py`).
+- **A web address of a retired kind can't point back at your PC.** `2002:7f00:1::` holds 127.0.0.1, and the installed app took it
+  for a public one (`integrations/net.py`).
+- **A model's download no longer gets stuck on a slow connection.** The same file came at 0.04 MB/s over one connection to
+  Cloudflare and at 8 over the next, and Primnox stayed on whichever it got: the Privacy Mirror's 377 MB could take hours, with
+  every message held until then. It drops one that crawls and carries on from there over a new one, and a connection that breaks
+  off no longer means starting again. Primnox Setup does the same (`models/hub.py`, `installer/src/fetch.rs`).
+- **Primnox Setup can carry the version it installs**, to try one that isn't published: build it with
+  `PRIMNOX_SETUP_INSTALLER` (docs/releasing.md).
+- **Auto mode doesn't stop to ask whether a program is there.** `Get-Command winget` was taken for running winget
+  (`coding/command_risk.py`).
 - **Primnox Web's server is harder to bring down.** Tested by attacking a copy of it with 512 MB. Eight attacks ended it, two of them
   with no account: large uploads, read before the sign-in was checked, and relay connections that never signed in. The others were one
   account's tabs that stopped reading, many syncs or uploads at once, and a single request for chats that take 6 MB stored and 486 when read, also
@@ -13,7 +66,7 @@
   out could stay in for another minute, and a save on its way outlived "delete everything".
 - **Auto in a Code session sees through disguised commands.** It judged a command by its words, and PowerShell reads some that aren't
   there to see: `r""m`, `'.e'+'nv'`, a method named in a variable. Of 83 ways to get rid of a file, 29 went ahead unasked, and so did
-  reading a project's `.env`, a file outside the project, and sending either away. Auto now puts the command together as PowerShell
+  reading a project's `.env` and sending a file away. Auto now puts the command together as PowerShell
   does before judging it, knows many more programs, macOS's and Linux's among them, and asks before a link that leads out of the
   project. It asks for `npx` with a program the project doesn't have, which npx downloads and runs without a word. Of 204 commands
   from Primnox's own docs and scripts, the only ones it newly asks about are `npx` before the packages are installed.
@@ -21,12 +74,6 @@
   at far more text than a file of its size can hold, keeps what it read, and says how far it got.
 - **Your chats get through when Primnox Web is busy.** A long chat went up as one piece, and on a slow line others could push it
   out again and again. It goes up in small pieces now, and what got through stays.
-- **AI credits end where they should.** Somebody on a break, or paused by an admin, could ask for the key of their other device and
-  go on spending, and by emptying one key after another a person got $6 out of a $1 month. Primnox asks what was spent before it
-  makes a key now, counts from a key's first cent, and counts what an old key spent last. Two keys emptied in the same moment can
-  still give about $2.
-- **Credits are given by who may give them, up to the last moment.** A manager's yes went through though they had just been removed.
-- **"Delete everything" also takes what you wrote when you asked for AI credits.**
 - **An account's 50 MB on Primnox Web is 50 MB.** Text hidden in an id wasn't counted, and about 540 fitted.
 - **For whoever runs the server:** apply `web/supabase/migrations/0013_room_for_direct_writes.sql` if you haven't. Without it one free account
   can store as many files as it likes: 10 GB in a test, 200 MB with it.

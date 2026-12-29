@@ -41,7 +41,7 @@ describe('AI credits in Settings', () => {
   it('on a break say until when, offer to ask for more, and never an amount', async () => {
     serve({ 'GET /web/beta-credit': () => reply(credits({ has: true, in_use: true, can_ask: true, paused_until: Date.now() + 3_600_000 })) });
     renderWithAccount(<BetaCreditSection />, makeAccount());
-    expect(await screen.findByText(/taking a break/)).toHaveTextContent(/start again: \d/);
+    expect(await screen.findByText(/taking a break/)).toHaveTextContent(/start again: (\w+ )?\d/);   // with the day, when an hour from now is tomorrow
     expect(screen.getByRole('button', { name: 'Ask for more' })).toBeEnabled();
     expect(document.body.textContent).not.toContain('$');
   });

@@ -1,7 +1,8 @@
 use std::collections::HashMap;
 use std::io::{BufRead, BufReader, Write};
 use std::sync::atomic::{AtomicUsize, Ordering};
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
 
 use super::*;
 use sha2::{Digest, Sha256};
@@ -140,6 +141,7 @@ fn go(
     let done = tauri::async_runtime::block_on(install(
         wishes,
         &Places {
+            carried: None,
             releases: &releases,
             parts,
             models: &home.0.join("models"),
@@ -277,6 +279,204 @@ fn stopping_leaves_nothing() {
     ));
     assert_eq!(stopped, Err(Fault::Stopped));
     assert!(std::fs::read_dir(&home.0).unwrap().next().is_none());
+}
+
+#[test]
+fn a_carried_installer_is_used_and_nobody_is_asked_for_another() {
+    let (home, place) = (Home::new(), good());
+    let (_place, parts) = models(b"mirror");
+    let mut told = vec![];
+    let got = tauri::async_runtime::block_on(installer(
+        &Places {
+            carried: Some(Carried {
+                version: "9.1.0",
+                installer: OLD,
+            }),
+            releases: &Releases {
+                places: vec![format!("{}/latest.json", place.at)],
+                pubkey: KEY.into(),
+            },
+            parts: &parts,
+            models: &home.0,
+            scratch: &home.0.join("scratch"),
+        },
+        &AtomicBool::new(false),
+        &mut |came, total| told.push((came, total)),
+    ));
+    let (file, version) = got.unwrap();
+    assert_eq!(
+        (std::fs::read(file).unwrap(), version.as_str()),
+        (OLD.to_vec(), "9.1.0")
+    );
+    assert_eq!(told, [(OLD.len() as u64, Some(OLD.len() as u64))]);
+    assert_eq!(place.asked.load(Ordering::SeqCst), 0);
+}
+
+fn sha(bytes: &[u8]) -> String {
+    Sha256::digest(bytes)
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect()
+}
+
+type Does = fn(&mut std::net::TcpStream, &[u8]) -> std::io::Result<()>;
+
+fn fast(to: &mut std::net::TcpStream, rest: &[u8]) -> std::io::Result<()> {
+    to.write_all(rest)
+}
+
+fn crawls(to: &mut std::net::TcpStream, rest: &[u8]) -> std::io::Result<()> {
+    rest.chunks(300).try_for_each(|some| {
+        std::thread::sleep(Duration::from_millis(20));
+        to.write_all(some)
+    })
+}
+
+fn breaks_off(to: &mut std::net::TcpStream, rest: &[u8]) -> std::io::Result<()> {
+    to.write_all(&rest[..rest.len().min(1000)])
+}
+
+fn goes_quiet(to: &mut std::net::TcpStream, rest: &[u8]) -> std::io::Result<()> {
+    breaks_off(to, rest)?;
+    std::thread::sleep(Duration::from_secs(20));
+    Ok(())
+}
+
+/// Downloads `size` bytes from a server whose first connection does the first of `each`, and so on; the last
+/// one goes for all that follow. What came of it, and from which byte each connection was asked to start.
+fn over(size: usize, resumes: bool, each: &'static [Does]) -> (Result<(), Fault>, Vec<usize>) {
+    let body: Arc<Vec<u8>> = Arc::new((0..size).map(|n| (n * 7 % 251) as u8).collect());
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let file = File {
+        url: format!("http://{}/model", listener.local_addr().unwrap()),
+        path: "maker/model/v1/model.safetensors".into(),
+        bytes: size as u64,
+        sha256: sha(&body),
+    };
+    let asked = Arc::new(Mutex::new(vec![]));
+    let (starts, whole) = (asked.clone(), body.clone());
+    std::thread::spawn(move || {
+        for stream in listener.incoming() {
+            let mut stream = stream.unwrap();
+            let from = BufReader::new(stream.try_clone().unwrap())
+                .lines()
+                .map(|l| l.unwrap().to_lowercase())
+                .take_while(|l| !l.is_empty())
+                .find_map(|l| Some(l.strip_prefix("range: bytes=")?.trim_matches('-').parse()));
+            let from: usize = from.map_or(0, |f| f.unwrap());
+            let does = each[starts.lock().unwrap().len().min(each.len() - 1)];
+            starts.lock().unwrap().push(from);
+            let whole = whole.clone();
+            std::thread::spawn(move || {
+                let (from, status) = match from {
+                    0 => (0, "200 OK".to_string()),
+                    _ if !resumes => (0, "200 OK".to_string()),
+                    f => {
+                        let range = format!("bytes {f}-{}/{}", whole.len() - 1, whole.len());
+                        (f, format!("206 Part\r\ncontent-range: {range}"))
+                    }
+                };
+                let rest = &whole[from..];
+                let _ = write!(
+                    stream,
+                    "HTTP/1.1 {status}\r\ncontent-length: {}\r\nconnection: close\r\n\r\n",
+                    rest.len()
+                );
+                let _ = does(&mut stream, rest);
+            });
+        }
+    });
+    let home = Home::new();
+    let said = tauri::async_runtime::block_on(fetch::model(
+        &file,
+        &home.0,
+        &AtomicBool::new(false),
+        &mut |came, total| assert!(came <= size as u64 && total == Some(size as u64)),
+    ));
+    let there = std::fs::read(home.0.join(&file.path)).ok();
+    assert_eq!(there, said.is_ok().then(|| body.to_vec()));
+    let asked = asked.lock().unwrap().clone();
+    (said, asked)
+}
+
+#[test]
+fn seven_crawling_connections_in_a_row_do_not_take_long() {
+    let began = std::time::Instant::now();
+    let each: &[Does] = &[crawls, crawls, crawls, crawls, crawls, crawls, crawls, fast];
+    let (said, asked) = over(300_000, true, each);
+    assert_eq!((said, asked.len()), (Ok(()), 8));
+    // 0.2 s for the first and 0.4 for each after it. Doubling, it was 25.
+    assert!(began.elapsed() < Duration::from_secs(8), "{:?}", began.elapsed());
+}
+
+#[test]
+fn a_crawling_connection_is_dropped_and_the_next_carries_on_from_there() {
+    let (said, asked) = over(300_000, true, &[crawls, crawls, fast]);
+    assert_eq!(said, Ok(()));
+    assert_eq!(asked.len(), 3, "{asked:?}");
+    assert!(0 < asked[1] && asked[1] < asked[2], "{asked:?}");
+}
+
+#[test]
+fn a_download_that_breaks_off_or_goes_quiet_is_carried_on() {
+    let (said, asked) = over(300_000, true, &[breaks_off, goes_quiet, fast]);
+    assert_eq!((said, asked), (Ok(()), vec![0, 1000, 2000]));
+}
+
+#[test]
+fn a_place_that_can_only_start_over_is_left_to_finish() {
+    // The second one crawls as well, and has to be put up with: a third would begin at nothing again.
+    let (said, asked) = over(30_000, false, &[crawls, crawls]);
+    assert_eq!(said, Ok(()));
+    assert_eq!(asked.len(), 2, "{asked:?}");
+}
+
+#[test]
+fn a_slow_line_is_not_reconnected_all_the_time() {
+    let (said, asked) = over(45_000, true, &[crawls]);
+    assert_eq!(said, Ok(()));
+    // Three seconds of it, with a new connection every 0.4 (10 seconds outside the tests).
+    assert!((2..=9).contains(&asked.len()), "{asked:?}");
+}
+
+#[test]
+fn a_connection_that_is_never_answered_is_followed_by_another() {
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let file = File {
+        url: format!("http://{}/model", listener.local_addr().unwrap()),
+        path: "maker/model/v1/model.safetensors".into(),
+        bytes: 5,
+        sha256: sha(b"model"),
+    };
+    std::thread::spawn(move || {
+        let _left_waiting = listener.accept().unwrap();
+        let (mut stream, _) = listener.accept().unwrap();
+        let mut lines = BufReader::new(stream.try_clone().unwrap()).lines();
+        while lines.next().is_some_and(|l| !l.unwrap().is_empty()) {}
+        let _ = stream.write_all(b"HTTP/1.1 200 OK\r\ncontent-length: 5\r\n\r\nmodel");
+        std::thread::sleep(Duration::from_secs(5));
+    });
+    let home = Home::new();
+    let said = tauri::async_runtime::block_on(fetch::model(
+        &file,
+        &home.0,
+        &AtomicBool::new(false),
+        &mut |_, _| {},
+    ));
+    assert_eq!(said, Ok(()));
+    assert_eq!(home.read(&file.path).as_deref(), Some("model"));
+}
+
+#[test]
+fn a_place_that_stays_quiet_is_given_up_on() {
+    let began = Instant::now();
+    fn never(_: &mut std::net::TcpStream, _: &[u8]) -> std::io::Result<()> {
+        std::thread::sleep(Duration::from_secs(20));
+        Ok(())
+    }
+    let (said, _) = over(5_000, true, &[breaks_off, never]);
+    assert!(matches!(said, Err(Fault::Unreachable(_))), "{said:?}");
+    assert!(began.elapsed() < Duration::from_secs(8));
 }
 
 #[test]

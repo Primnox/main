@@ -98,7 +98,7 @@ export function sessionMarkdown(
   out.push(meta.join(' · '));
 
   turns.forEach((t, i) => {
-    out.push('---', `## ${i + 1}. You`, t.userText.trim() ? quote(t.userText) : '_(no text)_', '### Primnox');
+    out.push('---', `## ${i + 1}. You`, t.userText.trim() ? quote(t.userText) : '_(no text)_', ...(t.sent?.length ? [`Attached: ${t.sent.map((f) => `\`${f.name}\``).join(', ')}`] : []), '### Primnox');
     const body = t.items.map(item).filter(Boolean);
     if (body.length) out.push(...body);
     if (t.error) out.push(`**Stopped with an error:** ${t.error.message}`);

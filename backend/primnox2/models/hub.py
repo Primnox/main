@@ -16,7 +16,9 @@ its hashes and run scripts/release/copy_models.py (docs/releasing.md).
 """
 from __future__ import annotations
 
+import contextlib
 import hashlib
+import http.client
 import json
 import logging
 import os
@@ -24,7 +26,7 @@ import tempfile
 import time
 import urllib.request
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any, Callable, Iterator
 
 from . import parts
 
@@ -53,6 +55,15 @@ MIRROR_BYTES: int = sum(about["bytes"] for about in _MIRROR["files"].values()) o
 
 # A place that says nothing for this long is given up on.
 _SILENCE_S = 20
+# Fewer bytes a second than this is a crawl. On 2026-12-28 the Mirror's model came at 0.04 MB/s over one
+# connection and at 8 over the next, so a crawling one is dropped and a new one carries on from there
+# (installer/src/fetch.rs does the same).
+_CRAWL = 1_000_000
+# How long a crawl is watched first. Twice as long from the second on, and no longer: where one connection in
+# six is fast, doubling each time waited minutes for it (2026-12-29). As short again once one is fast.
+_PATIENCE_S = 5.0
+# A connection that breaks off is followed by another after this pause, until so many in a row bring nothing.
+_PAUSE_S, _TRIES = 1.0, 4
 # The largest is 368 MB. Without an end, a server could fill the disk before the hash is looked at.
 _MOST_BYTES = 600_000_000
 
@@ -146,6 +157,47 @@ def _is(path: Path, want: str) -> bool:
         return False
 
 
+def _blocks(url: str) -> "Iterator[bytes | None]":
+    """What `url` gives, over as many connections as it takes. None: it begins again, and what came so far is to be thrown away."""
+    came, whole, patience, resumes, fruitless = 0, None, _PATIENCE_S, True, 0
+    while True:
+        try:
+            asked = urllib.request.Request(url, headers={"User-Agent": "Primnox", **({"Range": f"bytes={came}-"} if came else {})})
+            with urllib.request.urlopen(asked, timeout=_SILENCE_S) as said:
+                if said.status == 206:
+                    if not said.headers.get("Content-Range", "").startswith(f"bytes {came}-"):
+                        raise ConnectionError("it gave other bytes than were asked for")
+                else:
+                    if came:
+                        came, resumes = 0, False            # another connection would only lose what this one brings
+                        yield None
+                    length = said.headers.get("Content-Length") or ""
+                    whole = int(length) if length.isdigit() else None
+                since, had = time.monotonic(), came
+                while block := said.read1(1 << 20):
+                    came, fruitless = came + len(block), 0
+                    yield block
+                    took = time.monotonic() - since
+                    if not resumes or took < patience:
+                        continue
+                    if (rate := (came - had) / took) >= _CRAWL:
+                        patience = _PATIENCE_S
+                    elif whole is None or whole - came > rate * took:
+                        patience = _PATIENCE_S * 2
+                        break
+                    since, had = time.monotonic(), came
+                else:
+                    if whole is None or came == whole:
+                        return
+                    raise ConnectionError("the download broke off")
+        except (OSError, http.client.HTTPException) as exc:
+            fruitless += 1
+            # Nothing at all yet is a place that is down, and there is another to ask.
+            if not came or not resumes or fruitless > _TRIES:
+                raise exc if isinstance(exc, OSError) else ConnectionError(f"the download broke off ({type(exc).__name__})") from exc
+            time.sleep(_PAUSE_S)
+
+
 def _fetch(url: str, to: Path, want: str, tell: "Callable[[int], None]" = lambda size: None) -> None:
     """`url` into `to`, which appears only once it is whole and right."""
     to.parent.mkdir(parents=True, exist_ok=True)
@@ -158,9 +210,14 @@ def _fetch(url: str, to: Path, want: str, tell: "Callable[[int], None]" = lambda
     handle, part = tempfile.mkstemp(dir=to.parent, suffix=".part")
     try:
         got, size = hashlib.sha256(), 0
-        asked = urllib.request.Request(url, headers={"User-Agent": "Primnox"})
-        with os.fdopen(handle, "wb") as out, urllib.request.urlopen(asked, timeout=_SILENCE_S) as said:
-            while block := said.read(1 << 20):
+        with os.fdopen(handle, "wb") as out, contextlib.closing(_blocks(url)) as blocks:
+            for block in blocks:
+                if block is None:
+                    tell(-size)
+                    got, size = hashlib.sha256(), 0
+                    out.seek(0)
+                    out.truncate()
+                    continue
                 size += len(block)
                 if size > _MOST_BYTES:
                     raise WrongFile("it is far larger than it should be")
