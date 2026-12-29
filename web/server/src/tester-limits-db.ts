@@ -105,6 +105,39 @@ export async function isPaused(userId: string): Promise<boolean> {
   return rows.length > 0;
 }
 
+/** One person's keys, read, recorded, and paused or let go. OpenRouter is the slow part, so it is asked about the web's
+ *  and the PC's at once: an admin waited 9 seconds for a saved limit (2026-12-29). Throws when it doesn't answer. */
+async function checkTogether(deps: LimitDeps, keys: LiveKey[]): Promise<UsageStatus | null> {
+  const read = new Map(keys.map((k) => [k.keyHash, deps.openrouter.usage(k.keyHash)]));
+  for (const r of read.values()) r.catch(() => undefined);
+  const asked = { ...deps, openrouter: { ...deps.openrouter, usage: (hash: string) => read.get(hash) ?? deps.openrouter.usage(hash) } };
+  // Then each on its own check. The last one knows what every one has spent.
+  let now: UsageStatus | null = null;
+  for (const k of keys) now = await checkKey(asked, k);
+  return now;
+}
+
+/** May this person spend nothing right now? Asked before a key is made, of OpenRouter and not of the last sweep, which
+ *  may be two minutes old: six keys, each emptied and changed for the next, gave $6 of a $1 month (2026-12-28).
+ *  Also right for somebody who has no key to pause yet. Throws when OpenRouter doesn't answer. */
+export async function creditIsOff(userId: string): Promise<boolean> {
+  const deps = limitDeps();
+  await checkTogether(deps, await deps.activeKeys(userId));
+  const { rows } = await pool.query<{ paused: boolean; five_hour_usd: string | null; week_usd: string | null; month_usd: string | null }>(
+    `SELECT r.paused, r.five_hour_usd, r.week_usd, r.month_usd FROM roles r JOIN auth.users u ON lower(u.email) = r.email WHERE u.id = $1`,
+    [userId],
+  );
+  const r = rows[0];
+  if (r?.paused) return true;
+  const own = (v: string | null | undefined, usual: number) => (v == null ? usual : Number(v));
+  const now = deps.now();
+  return !!evaluate(await deps.samples(userId, samplesSince(now)), now, {
+    fiveHourUsd: own(r?.five_hour_usd, deps.limits.fiveHourUsd),
+    weekUsd: own(r?.week_usd, deps.limits.weekUsd),
+    monthUsd: own(r?.month_usd, deps.limits.monthUsd),
+  }).over;
+}
+
 /** Older than 32 days (a month back, for the month window): gone, except each person's latest such sample (the baseline). */
 async function prune(): Promise<void> {
   await pool.query(
@@ -126,14 +159,7 @@ export async function usageFor(userId: string, freshMs: number): Promise<UsageSt
   if (keys.some((k) => k.checkedAt === null || Date.now() - k.checkedAt > freshMs)) {
     try {
       lastCheck.set(userId, Date.now());
-      // OpenRouter is the slow part, over a second a question: both places' keys are asked about together. An admin
-      // waited 9 seconds for a saved limit (2026-12-29).
-      const read = new Map(keys.map((k) => [k.keyHash, deps.openrouter.usage(k.keyHash)]));
-      for (const r of read.values()) r.catch(() => undefined);
-      const asked = { ...deps, openrouter: { ...deps.openrouter, usage: (hash: string) => read.get(hash) ?? deps.openrouter.usage(hash) } };
-      // Then each is paused and let go again on its own check. The last one knows what every one has spent.
-      let now: UsageStatus | null = null;
-      for (const k of keys) now = await checkKey(asked, k);
+      const now = await checkTogether(deps, keys);
       return now;
     } catch {
       // OpenRouter didn't answer: the last figures are still worth showing.

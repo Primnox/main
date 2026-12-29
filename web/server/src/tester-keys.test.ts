@@ -90,11 +90,40 @@ describe('giving a tester their own capped key', () => {
   });
 
   it('no replacement key while a 5-hour or weekly window is spent', async () => {
-    const { deps, created } = makeDeps({ isPaused: async () => true });
+    let off = false;
+    const { deps, created } = makeDeps({ creditIsOff: async () => off });
     expect((await issueTesterKey(deps, me, { replace: false })).ok).toBe(true);
+    off = true;
     const out = await issueTesterKey(deps, me, { replace: true });
     expect(out).toEqual({ ok: false, code: 'limit_reached' });
     expect(created).toHaveLength(1);
+  });
+
+  it('nor a first one, or one for the other place: somebody paused on the web got a desktop key that worked', async () => {
+    const { deps, rows, created } = makeDeps({ creditIsOff: async () => true });
+    for (const place of ['web', 'desktop'] as const)
+      expect(await issueTesterKey(deps, me, { replace: false, place })).toEqual({ ok: false, code: 'limit_reached' });
+    expect([rows, created]).toEqual([[], []]);
+  });
+
+  it('no key while OpenRouter doesn’t say what was spent, and the old one goes on working', async () => {
+    let down = false;
+    const { deps, disabled } = makeDeps({ creditIsOff: async () => { if (down) throw new Error('no answer'); return false; } });
+    await issueTesterKey(deps, me, { replace: false });
+    down = true;
+    expect(await issueTesterKey(deps, me, { replace: true })).toEqual({ ok: false, code: 'openrouter_failed', detail: 'no answer' });
+    expect(disabled).toEqual([]);
+  });
+
+  it('what the old key spent is read once it is off, so nothing is spent behind the figure', async () => {
+    const said: string[] = [];
+    const { deps } = makeDeps();
+    const { openrouter, markDisabled } = deps;
+    deps.openrouter = { ...openrouter, disable: async (h) => void said.push(`off ${h}`), usage: async (h) => (said.push(`read ${h}`), { usd: 0.14, monthUsd: null }) };
+    deps.markDisabled = async (id, usd) => (said.push(`kept ${usd}`), markDisabled(id, usd));
+    await issueTesterKey(deps, me, { replace: false });
+    expect((await issueTesterKey(deps, me, { replace: true })).ok).toBe(true);
+    expect(said).toEqual(['off hash1', 'read hash1', 'kept 0.14']);
   });
 
   it('a listed tester gets a key capped at the monthly limit, and only its hash is kept', async () => {
@@ -160,7 +189,7 @@ describe('giving a tester their own capped key', () => {
     const { deps, rows, created } = makeDeps();
     for (let i = 0; i < 5; i++) {
       expect((await issueTesterKey(deps, me, { replace: false, place: 'desktop' })).ok).toBe(true);
-      await deps.markDisabled(rows[rows.length - 1]!.id); // admin.ts retireKey
+      await deps.markDisabled(rows[rows.length - 1]!.id, 0); // admin.ts retireKey
     }
     expect(created).toHaveLength(5);
   });

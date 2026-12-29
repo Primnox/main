@@ -9,7 +9,7 @@
  *              (admins, for people shown the beta condition) their chats on the web
  *   Requests   who asked for AI credits, with yes and no
  *   Activity   who changed what, and who opened whose chats */
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { inTauri } from '../lib/updates';
 import {
   Badge,
@@ -150,6 +150,8 @@ function Doing({ text }: { text: string | null }) {
 
 /** Taking a role away ends their AI credits at once, and it was one slip in a menu away. */
 function TakeRole({ email, onYes, onClose }: { email: string | null; onYes: (email: string) => void; onClose: () => void }) {
+  const last = useRef('');
+  if (email) last.current = email; // still said while the dialog goes
   return (
     <Dialog open={!!email} onOpenChange={(_, d) => !d.open && onClose()}>
       <DialogSurface>
@@ -157,7 +159,7 @@ function TakeRole({ email, onYes, onClose }: { email: string | null; onYes: (ema
           <DialogTitle>Take their role away?</DialogTitle>
           <DialogContent>
             <Body1 as="p" block>
-              {email} loses their AI credits, on the web and on their PC, and any limits set for them. Their account and their chats stay.
+              {last.current} loses their AI credits, on the web and on their PC, and any limits set for them. Their account and their chats stay.
             </Body1>
           </DialogContent>
           <DialogActions>
@@ -168,7 +170,7 @@ function TakeRole({ email, onYes, onClose }: { email: string | null; onYes: (ema
               appearance="primary"
               onClick={() => {
                 onClose();
-                onYes(email!);
+                onYes(last.current);
               }}
             >
               Take it away

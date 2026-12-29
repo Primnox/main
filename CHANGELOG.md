@@ -10,6 +10,12 @@
   that was half an hour or more for 104 MB. It changes a connection that crawls, goes quiet or breaks off, and carries on from
   there, as Setup does: 13 to 20 seconds, four times of four. The signature is checked as before, over the whole file
   (`frontend/src-tauri/src/carry.rs`).
+- **AI credits end where they should.** Somebody on a break, or paused by an admin, could ask for the key of their other device and
+  go on spending, and by emptying one key after another a person got $6 out of a $1 month. Primnox asks what was spent before it
+  makes a key now, counts from a key's first cent, and counts what an old key spent last. Two keys emptied in the same moment can
+  still give about $2.
+- **Credits are given by who may give them, up to the last moment.** A manager's yes went through though they had just been removed.
+- **"Delete everything" also takes what you wrote when you asked for AI credits.**
 
 ## 2.0.0-alpha.7 — 2026-12-28
 

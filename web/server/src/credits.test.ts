@@ -14,9 +14,10 @@ let logged: string[] = [];
 let caps: number[] = [];
 let paused = false;
 let rolesDown = false;
+let meanwhile = () => {}; // what somebody else did just before a change began
 
-vi.mock('./db.js', () => ({
-  pool: {
+vi.mock('./db.js', () => {
+  const pool = {
     query: async (sql: string, a: any[] = []) => {
       if (/^SELECT role FROM roles/.test(sql)) return { rows: roles[a[0]] ? [{ role: roles[a[0]]!.role }] : [] };
       if (/^SELECT five_hour_usd/.test(sql)) return { rows: roles[a[0]] ? [roles[a[0]]] : [] };
@@ -34,13 +35,24 @@ vi.mock('./db.js', () => ({
         if (q) Object.assign(q, { state: a[1], decided_at: new Date(), decided_by: a[2] });
         return { rows: [], rowCount: q ? 1 : 0 };
       }
-      if (/^UPDATE credit_requests SET state = 'pending'/.test(sql)) Object.assign(asked.find((x) => x.id === a[0])!, { state: 'pending', decided_at: null, decided_by: null });
       if (/^SELECT key_hash/.test(sql)) return { rows: [{ key_hash: 'h1' }] };
       if (/INSERT INTO admin_log/.test(sql)) logged.push(`${a[1]} ${a[2]}`);
       return { rows: [], rowCount: 0 };
     },
-  },
-}));
+  };
+  // All or nothing, as the real one.
+  const tx = async (f: (c: typeof pool) => Promise<unknown>) => {
+    meanwhile();
+    const before = { asked: structuredClone(asked), roles: structuredClone(roles), logged: [...logged] };
+    try {
+      return await f(pool);
+    } catch (e) {
+      ({ asked, roles, logged } = before);
+      throw e;
+    }
+  };
+  return { pool, tx };
+});
 vi.mock('./tester-limits-db.js', () => ({ usageFor: async () => null, isPaused: async () => paused }));
 vi.mock('./tester-keys.js', () => ({ openRouterKeys: () => ({ setLimit: async (_h: string, usd: number) => void caps.push(usd), disable: async () => undefined }) }));
 
@@ -55,6 +67,7 @@ beforeEach(() => {
   logged = [];
   caps = [];
   paused = rolesDown = false;
+  meanwhile = () => {};
   me = 'sam';
   app = Fastify();
   app.addHook('preHandler', async (req) => {
@@ -126,6 +139,15 @@ describe('asking for AI credits', () => {
     expect(asked[0]!.state).toBe('pending');
     rolesDown = false;
     expect((await answer(asked[0]!.id, true)).statusCode).toBe(200);
+  });
+
+  it('a manager removed while their yes was on its way gives nothing', async () => {
+    await ask();
+    me = 'mgr';
+    meanwhile = () => delete roles['mgr@example.com'];
+    expect((await answer(asked[0]!.id, true)).statusCode).toBe(403);
+    expect(roles['sam@example.com']).toBeUndefined();
+    expect([asked[0]!.state, logged]).toEqual(['pending', []]);
   });
 
   it('refuses what is not an answer or not a request', async () => {

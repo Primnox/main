@@ -101,11 +101,13 @@ export interface TesterKeyDeps {
   issuedSince(userId: string, since: Date, place: Place): Promise<number>;
   /** Throws if the person already has an active key in that place (a unique index). */
   saveKey(row: { userId: string; keyHash: string; limitUsd: number; place: Place }): Promise<void>;
-  markDisabled(id: string): Promise<void>;
+  /** `usd`: all the key ever spent, read once it was off; null when that couldn't be read. */
+  markDisabled(id: string, usd: number | null): Promise<void>;
   /** This person's monthly cap, where an admin raised it (roles.month_usd); default otherwise. */
   monthLimitFor?(userId: string): Promise<number>;
-  /** Paused for a spent 5-hour or weekly window (tester-limits.ts): no new key until it frees up. */
-  isPaused?(userId: string): Promise<boolean>;
+  /** Paused by an admin, or a window spent (tester-limits-db.ts): no new key until that is over. Throws when
+   *  OpenRouter doesn't say what was spent: then there is no new key either. */
+  creditIsOff?(userId: string): Promise<boolean>;
   openrouter: OpenRouterKeys;
 }
 
@@ -122,6 +124,10 @@ export type IssueResult =
       /** What OpenRouter said, for the server log only. */
       detail?: string;
     };
+
+/** What a key has spent in all, or null when OpenRouter doesn't say. */
+export const spentBy = (openrouter: Pick<OpenRouterKeys, 'usage'>, hash: string): Promise<number | null> =>
+  openrouter.usage(hash).then((u) => u.usd, () => null);
 
 const eligible = async (deps: TesterKeyDeps, who: Who): Promise<boolean> =>
   !!who.email && (await deps.isTester(who.email.trim().toLowerCase()));
@@ -143,8 +149,13 @@ export async function issueTesterKey(deps: TesterKeyDeps, who: Who, opts: { repl
 
   const active = await deps.activeKey(who.userId, place);
   if (active && !opts.replace) return { ok: false, code: 'already_issued' };
-  // A replacement would otherwise be a way round a spent window.
-  if (active && (await deps.isPaused?.(who.userId))) return { ok: false, code: 'limit_reached' };
+  // A new key would otherwise be a way round a spent window or an admin's pause. Whichever place it is for: only a
+  // replacement was asked about, so somebody paused on the web got a key for the desktop that worked (2026-12-28).
+  try {
+    if (await deps.creditIsOff?.(who.userId)) return { ok: false, code: 'limit_reached' };
+  } catch (e) {
+    return { ok: false, code: 'openrouter_failed', detail: e instanceof Error ? e.message : String(e) };
+  }
 
   // Every fresh key starts a fresh monthly cap, so replacements are rationed. With none active there is nothing of
   // theirs to replace: it is their first, or an admin took the last one back (admin.ts retireKey), and an admin's third
@@ -161,7 +172,8 @@ export async function issueTesterKey(deps: TesterKeyDeps, who: Who, opts: { repl
     } catch (e) {
       return { ok: false, code: 'openrouter_failed', detail: e instanceof Error ? e.message : String(e) };
     }
-    await deps.markDisabled(active.id);
+    // Read after it is off, so that nothing is spent behind this figure.
+    await deps.markDisabled(active.id, await spentBy(deps.openrouter, active.keyHash));
   }
 
   // Never below the default; above it where an admin raised this person's month.
@@ -185,7 +197,7 @@ export async function issueTesterKey(deps: TesterKeyDeps, who: Who, opts: { repl
   if (!(await eligible(deps, who))) {
     const mine = await deps.activeKey(who.userId, place);
     const off = await deps.openrouter.disable(made.hash).then(() => true, () => false);
-    if (off && mine?.keyHash === made.hash) await deps.markDisabled(mine.id);
+    if (off && mine?.keyHash === made.hash) await deps.markDisabled(mine.id, await spentBy(deps.openrouter, made.hash));
     return { ok: false, code: 'not_a_tester' };
   }
   return { ok: true, key: made.key, limitUsd: cap };
