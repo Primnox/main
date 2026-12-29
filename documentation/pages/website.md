@@ -56,14 +56,14 @@ Without `P_ANSWER` the route isn't there at all. `P_ORIGINS` lists the pages all
 
 Both take a minute or two to show.
 
-Until the domain points at Render, visitors still get the copy on GitHub Pages, from the `Primnox/primnox.github.io` repository. That one has to stay public until then: made private on GitHub's free plan, the site is gone. In the domain's DNS, `www` is a CNAME to the site's own address on Render, and the bare `primnox.tech` an ANAME or ALIAS to it, or an A record to the address Render names.
+The site's address is `https://primnox.tech/`; `www` leads there, set under **Custom Domains** on Render. In the domain's DNS, `www` is a CNAME to the site's own address on Render, and `primnox.tech` an A record to the address Render names. The pages, the sitemap and the domain that is first on Render have to name the same address. Until 29 December 2026 the site was served by GitHub Pages from the `Primnox/primnox.github.io` repository.
 
 ## In search results
 
 Google finds the site by its sitemap, and shows each page by its title and description. In December 2026 it still showed a page that was long gone, under the `http://` address. Two things can only be done by whoever owns the accounts:
 
 - **The domain's DNS**: Google's TXT record, `google-site-verification=…`, stays there for as long as Search Console is used. On Render `http://` leads to `https://` by itself; on GitHub Pages it was a second copy of the site.
-- **[Google Search Console](https://search.google.com/search-console)**: add `primnox.tech`, hand in `https://www.primnox.tech/sitemap.xml` under **Sitemaps** once, and after a larger change paste a page's address into the box at the top and press **Request indexing**. It takes from a day to a few weeks to show.
+- **[Google Search Console](https://search.google.com/search-console)**: add `primnox.tech`, hand in `https://primnox.tech/sitemap.xml` under **Sitemaps** once, and after a larger change paste a page's address into the box at the top and press **Request indexing**. It takes from a day to a few weeks to show.
 
 The app in the browser is not for search results: `frontend/index.html` says so to search engines, and the public site never links to it.
 
