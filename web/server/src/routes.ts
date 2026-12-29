@@ -14,7 +14,7 @@ import { pool, tx } from './db.js';
 import { BadBatch, putRecords, Saves, syncAfter, validateBatch } from './records.js';
 import { costOf, inFlightHook, limits } from './inflight.js';
 import type { SyncQueue } from './sync.js';
-import { bootstrapUserRepo } from './github-connection.js';
+import { bootstrapUserRepo, Refused } from './github-connection.js';
 import { config } from './config.js';
 import { issueTesterKey, openRouterKeys, testerKeyStatus, type TesterKeyDeps, placeOf } from './tester-keys.js';
 import { creditIsOff, nudge, usageFor, usageWithoutKey } from './tester-limits-db.js';
@@ -22,9 +22,10 @@ import { registerAdmin, roleOf } from './admin.js';
 import { registerCredits } from './credits.js';
 import { DocsGate, registerDocsSite, registerDocsTicket } from './docs.js';
 import { pgDevicesDb, registerDevices, watchSessions } from './devices.js';
-import { emptyR2Folder, measureR2, r2FromEnv, registerFileLinks } from './r2.js';
+import { measureR2, r2FromEnv, registerFileLinks } from './r2.js';
 import { Room, measureIn, roomHook } from './room.js';
 import { emptyBody } from './errors.js';
+import { eraseData, registerAccountDeletion } from './erase.js';
 
 export interface RouteDeps {
   sync: SyncQueue;
@@ -386,60 +387,18 @@ export function registerRoutes(app: FastifyInstance, deps: RouteDeps): void {
     // Start over — a lost passphrase with no recovery phrase. Drops the vault
     // row and this user's runtime content so first-run can build a new one.
     // The GitHub connection is intentionally left alone (the repo stays; a new
-    // vault re-syncs into it). Each table by itself, no transaction: one that fails
-    // must not bring the others back. But it is said: this answered "ok" whatever
-    // happened, and a person who asked for everything to be deleted was told it was.
-    // The vault goes last and only after the rest, so "start over" can be asked again.
+    // vault re-syncs into it).
     r.delete('/vault', async (req, reply) => {
       const userId = req.principal!.userId;
       // A save already on its way was kept after everything had been deleted, and "ok" was said over it.
       await saves.stop(userId);
       reply.raw.once('close', () => saves.startSoon(userId));
-      const tables = [
-        'events',
-        'messages',
-        'turns',
-        'jobs',
-        'canvas_updates',
-        'workspaces',
-        'memories',
-        'assets',
-        'conversations',
-        'folders',
-        'usage',
-        'sync_state',
-        'records',
-        'record_heads',
-        'vault',
-      ];
-      const left: string[] = [];
-      // The attachments first: sealed, and no use to anybody without the vault, but asked to be deleted like the rest.
-      if (r2) {
-        await emptyR2Folder(r2, userId).catch((e: unknown) => {
-          left.push('files');
-          req.log.error({ err: e }, 'start over: could not delete the files');
-        });
-      }
-      // What they wrote when they asked for AI credits. That they asked, and the answer, stay: a no holds for a week.
-      await pool.query(`UPDATE credit_requests SET note = NULL WHERE user_id = $1`, [userId]).catch((e: { code?: string }) => {
-        if (e?.code === '42P01') return;
-        left.push('credit_requests');
-        req.log.error({ err: e, table: 'credit_requests' }, 'start over: could not delete');
-      });
-      for (const t of tables) {
-        if (t === 'vault' && left.length) break;
-        await pool.query(`DELETE FROM ${t} WHERE user_id = $1`, [userId]).catch((e: { code?: string }) => {
-          // No such table or column: a database with fewer migrations, and nothing of theirs there.
-          if (e?.code === '42P01' || e?.code === '42703') return;
-          left.push(t);
-          req.log.error({ err: e, table: t }, 'start over: could not delete');
-        });
-      }
-      if (left.length) {
+      if ((await eraseData(userId, r2, req.log)).length) {
         return reply.code(500).send({ error: 'Some of your data couldn’t be deleted, so your vault is still here. Try again in a minute.' });
       }
       return reply.send({ ok: true });
     });
+    registerAccountDeletion(r, { saves, r2, devices });
 
     // CRS/1.0-W §8, §W2 — record a GitHub App installation for this user.
     // `code` is GitHub's word for who this is: it lets the server ask, as them,
@@ -465,7 +424,9 @@ export function registerRoutes(app: FastifyInstance, deps: RouteDeps): void {
             /^\d+$/.test(bodyInstall) ? bodyInstall : undefined,
           ));
         } catch (e) {
-          return reply.code(400).send({ error: (e as Error).message });
+          if (e instanceof Refused) return reply.code(400).send({ error: e.message });
+          req.log.error({ err: e }, 'could not connect GitHub');
+          return reply.code(502).send({ error: 'Primnox couldn’t connect to GitHub just now. Try again in a minute.' });
         }
 
         await pool.query(

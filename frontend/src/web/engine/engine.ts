@@ -354,6 +354,15 @@ export class Engine implements ChatStore {
     else await this.d.cache.clear().catch(() => undefined);
   }
 
+  /** The account is deleted: what was waiting to be sent isn't, and nothing of it stays in this browser. */
+  async erase(): Promise<void> {
+    await this.sealing;
+    this.close();
+    this.outbox.clear();
+    await this.d.kv.del('drafts').catch(() => undefined);
+    await this.d.cache.clear().catch(() => undefined);
+  }
+
   /** Seal, keep locally, queue for the server. Resolves once it's safe on this device. */
   private write(kind: Kind, id: string, cid: string | null, value: unknown | null, local = false): Promise<void> {
     const ts = this.now();

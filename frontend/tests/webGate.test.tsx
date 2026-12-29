@@ -104,6 +104,46 @@ describe('Primnox Web sign-in and vault', () => {
     expect(third.client.key).toBeTruthy();
   }, 30_000);
 
+  it('somebody who has forgotten both can still delete the account, and start over', async () => {
+    restore = servers();
+    const first = makeClient();
+    await first.client.init();
+    await first.auth.signInWithPassword('someone@example.test', 'pw');
+    await first.client.refreshVault();
+    await first.client.createVault('a passphrase nobody remembers');
+
+    const { client, auth } = makeClient();
+    await client.init();
+    await auth.signInWithPassword('someone@example.test', 'pw');
+    const onDelete = vi.fn(async () => undefined);
+    render(
+      <FluentProvider theme={webDarkTheme}>
+        <WebGate client={client} onUnlocked={async () => undefined} onDelete={onDelete}>
+          <p>The app</p>
+        </WebGate>
+      </FluentProvider>,
+    );
+    const user = userEvent.setup();
+    await screen.findByLabelText('Passphrase');
+    await user.click(screen.getByRole('button', { name: 'Delete account' }));
+    await user.type(await screen.findByLabelText('Type someone@example.test to delete it'), 'someone@example.test');
+    await user.click(screen.getByRole('button', { name: 'Delete my account' }));
+    expect(onDelete).toHaveBeenCalledWith('someone@example.test');
+  }, 30_000);
+
+  it('says over the sign-in that an account is deleted', async () => {
+    const { client } = makeClient();
+    await client.init();
+    render(
+      <FluentProvider theme={webDarkTheme}>
+        <WebGate client={client} onUnlocked={async () => undefined} said="Your account is deleted.">
+          <p>The app</p>
+        </WebGate>
+      </FluentProvider>,
+    );
+    expect(await screen.findByText('Your account is deleted.')).toBeTruthy();
+  });
+
   it('a wrong passphrase says so; the right one opens the app', async () => {
     restore = servers();
     const first = makeClient();

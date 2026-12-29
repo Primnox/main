@@ -68,6 +68,13 @@ describe('start over', () => {
     expect(cleared.at(-1)).toBe('vault');
   });
 
+  it('takes the passphrase kept for the beta team with it', async () => {
+    expect((await startOver()).statusCode).toBe(200);
+    expect(cleared).toContain('beta_passphrase_escrow');
+    failing = { beta_passphrase_escrow: '42P01' }; // a server that never had migration 0002
+    expect((await startOver()).statusCode).toBe(200);
+  });
+
   it('says so when something is left, clears the rest, and keeps the vault', async () => {
     failing = { messages: '57014' };
     const r = await startOver();

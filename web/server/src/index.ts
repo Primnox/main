@@ -14,6 +14,7 @@ import { startLimitWatcher } from './tester-limits-db.js';
 import { SyncQueue, type PendingRow, type VaultRow } from './sync.js';
 import { githubClientFor } from './github-connection.js';
 import { answerFor } from './errors.js';
+import { headersHook } from './headers.js';
 import { replayAfter } from './events.js';
 import { attachRelay } from './relay.js';
 import { SignedOut, verifyBearer } from './auth.js';
@@ -26,19 +27,15 @@ const app = Fastify({
   bodyLimit: 2 * 1024 * 1024,
 });
 
-// minimal CORS for the SPA origin — no credentials, JSON only
-app.addHook('onRequest', async (req, reply) => {
-  reply.header('access-control-allow-origin', config.clientOrigin);
-  reply.header('access-control-allow-headers', 'authorization,content-type');
-  reply.header('access-control-allow-methods', 'GET,POST,PUT,DELETE,OPTIONS');
-  // A browser asks before every call whether it may, and forgets the answer after five seconds: 86 of 100 lines in the log
-  // were that question (2026-12-29), and each Admin tab went to Singapore twice.
-  if (req.method === 'OPTIONS') reply.header('access-control-max-age', '7200').code(204).send();
-});
+app.addHook('onRequest', headersHook(config.clientOrigins));
 
 const sync = new SyncQueue({
   debounceMs: config.syncDebounceMs,
-  githubFor: (userId) => githubClientFor(userId).catch(() => null),
+  githubFor: (userId) =>
+    githubClientFor(userId).catch((e) => {
+      app.log.warn({ err: e }, `[sync] no backup for ${userId}`); // a repository that was made public, among others
+      return null;
+    }),
   readLastSynced: async (userId) => {
     const { rows } = await pool.query<{ last_synced_seq: string }>(
       `SELECT last_synced_seq FROM sync_state WHERE user_id = $1`,
@@ -89,7 +86,7 @@ async function main() {
 
   // Remote control (relay.ts): the desktop app and Primnox Web meet here, on the same port.
   const relay = attachRelay(app.server, verifyBearer, {
-    clientOrigin: config.clientOrigin,
+    clientOrigins: config.clientOrigins,
     log: (msg) => app.log.info(msg),
     sessionAlive,
     onSessionGone,
@@ -112,6 +109,10 @@ async function main() {
   if (projectP) {
     registerProjectP(app, projectP);
     app.log.info(`[project-p] guesses on; scorer ${projectP.scorer ? 'loaded' : 'missing, so the meter rests'}`);
+  }
+
+  if (config.clientOrigins.includes('*')) {
+    app.log.warn('CLIENT_ORIGIN isn’t set, so any website may ask this server and its relay. Set it to the app’s addresses, separated by commas.');
   }
 
   await app.listen({ port: config.port, host: '0.0.0.0' });

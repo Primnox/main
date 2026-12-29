@@ -36,6 +36,7 @@ import { BetaCreditSection } from '../../web/BetaCreditSection';
 import { YourPcsSection } from '../../web/remote/YourPcsSection';
 import { RemoteControlSection } from './RemoteControlSection';
 import { DevicesSection } from './DevicesSection';
+import { DeleteAccountSection } from '../../web/DeleteAccountSection';
 
 const useStyles = makeStyles({
   who: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalM },
@@ -442,6 +443,8 @@ export function AccountTab() {
       </Section>
         </>
       )}
+
+      {!IS_REMOTE && user?.email && <DeleteAccountSection email={user.email} />}
 
       <Dialog open={confirmEscrow} onOpenChange={(_, d) => (d.open ? setConfirmEscrow(true) : closeEscrow())}>
         <DialogSurface>

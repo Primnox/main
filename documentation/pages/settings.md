@@ -17,6 +17,7 @@ Open Settings with <kbd>Ctrl</kbd> <kbd>,</kbd> or from your name at the foot of
 | **GitHub for backup** | Which GitHub account the backup is written to. It isn't how you sign in. |
 | **Beta** | The three things the beta may send, each with its own switch. |
 | **Signed-in devices** | Every phone, browser and computer signed in to your account. Sign out any of them, or every one but this. |
+| **Delete account** | Deletes your account and all that Primnox's server keeps of it, on Primnox Web. See [Primnox on the web](web.html#delete-your-account). |
 | **Remote control** | Lets Primnox Web use this PC, in any browser signed in to the same account. Everything still runs here. |
 | **Your PCs** | On Primnox Web: your PCs that are online, and a button to use one from this browser. |
 

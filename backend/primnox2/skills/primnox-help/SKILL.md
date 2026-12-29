@@ -84,6 +84,9 @@ task list stay under the reply as "Still to do", with "Carry on".
 - Another model: the menu under the message, in chat and Code. "All models…" there
   finds one by a part of its name. New services are added in Settings › Models.
 - No model of your own: AI credits, where Primnox pays for replies. Ask in the model menu under a message, or in Settings › Models or › Account; the team answers there. With them, choose "Primnox AI credits" in the model menu (chat and Code). Primnox is told how those replies went (model, times, tokens, failed or not), never a word of them; Settings › Account › Beta turns that off.
+- Deleting the Primnox account: on the web (tester.primnox.tech), Settings › Account › Delete account. It takes all
+  that Primnox's server keeps; this PC and a backup in their own GitHub stay. Somebody locked out of the web by a
+  forgotten passphrase finds it on the screen that asks for it, and can sign up again with the same address.
 - "!npm test" runs a command as typed, no model; its output stays in the session.
   A status line of your own: "statusLine" in code_settings.json (your own only).
   "think hard" / "ultrathink" raise the effort for one request.

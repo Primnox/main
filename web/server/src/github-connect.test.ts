@@ -9,7 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('./config.js', () => ({
   config: {
-    githubAppId: '1', githubAppClientId: 'cid', githubAppClientSecret: 'cs', clientOrigin: '*', webUrl: '', docsSecret: '',
+    githubAppId: '1', githubAppClientId: 'cid', githubAppClientSecret: 'cs', clientOrigins: ['*'], webUrl: '', docsSecret: '',
     githubAppPrivateKey: generateKeyPairSync('rsa', {
       modulusLength: 2048,
       privateKeyEncoding: { type: 'pkcs1', format: 'pem' },
@@ -39,6 +39,8 @@ const { githubClientFor, pickInstallation } = await import('./github-connection.
 const MINE = 1001;
 const VICTIMS = 424242;
 let calls: { path: string; body: unknown }[] = [];
+let isPrivate: boolean | undefined;
+let codeAnswer: { status: number; body: unknown };
 let app: FastifyInstance;
 
 const json = (b: unknown, status = 200) =>
@@ -46,20 +48,22 @@ const json = (b: unknown, status = 200) =>
 
 beforeEach(() => {
   calls = [];
+  isPrivate = true;
+  codeAnswer = { status: 200, body: { access_token: 'ghu_attacker' } };
   rows.length = 0;
   stored = [];
   vi.stubGlobal('fetch', async (url: string | URL | Request, init?: RequestInit) => {
     const u = new URL(typeof url === 'string' ? url : url instanceof URL ? url.href : url.url);
     calls.push({ path: u.pathname, body: init?.body ? JSON.parse(String(init.body)) : undefined });
-    if (u.pathname === '/login/oauth/access_token') return json({ access_token: 'ghu_attacker' });
+    if (u.pathname === '/login/oauth/access_token') return json(codeAnswer.body, codeAnswer.status);
     if (u.pathname === '/user') return json({ login: 'attacker' });
     if (u.pathname === '/user/installations') return json({ total_count: 1, installations: [{ id: MINE, app_id: 1 }] });
-    if (u.pathname === '/repos/attacker/primnox-data') return json({ id: 7, full_name: 'attacker/primnox-data' });
+    if (u.pathname === '/repos/attacker/primnox-data') return json({ id: 7, full_name: 'attacker/primnox-data', private: isPrivate });
     if (/\/access_tokens$/.test(u.pathname)) {
       return json({ token: 'ghs_x', expires_at: new Date(Date.now() + 3.6e6).toISOString(), permissions: {} }, 201);
     }
     if (u.pathname === '/installation/repositories') {
-      return json({ total_count: 2, repositories: [{ id: 3, full_name: 'attacker/other' }, { id: 7, full_name: 'attacker/primnox-data' }] });
+      return json({ total_count: 2, repositories: [{ id: 3, full_name: 'attacker/other' }, { id: 7, full_name: 'attacker/primnox-data', private: isPrivate }] });
     }
     return json({});
   });
@@ -112,5 +116,32 @@ describe('connecting GitHub', () => {
     expect(calls[0]!.body).toMatchObject({ repository_ids: [7] });
     expect(JSON.stringify(c)).toContain('primnox-data');
     expect(JSON.stringify(c)).not.toContain('"other"');
+  });
+
+  /* The web took any repository called primnox-data. In a public one anybody could fetch the vault, and one without a
+     passphrase of its own opens with the app's built-in one. The desktop app refused it from the start. */
+  it.each([false, undefined])('refuses a repository that is public or doesn’t say (private: %s), and stores nothing', async (said) => {
+    isPrivate = said;
+    const r = await connect({ code: 'mine' });
+    expect(r.statusCode).toBe(400);
+    expect(r.json().error).toBe('attacker/primnox-data is public. Primnox only backs up to a private repository: make it private on GitHub, then connect again.');
+    expect(rows).toEqual([]);
+  });
+
+  it('writes nothing into one that was made public since, and goes on once it is private', async () => {
+    stored = [{ installation_id: String(MINE), repo_id: '7', repo_full_name: 'attacker/primnox-data', status: 'connected' }];
+    isPrivate = false;
+    await expect(githubClientFor('attacker')).rejects.toThrow(/is public\. Primnox only backs up to a private repository/);
+    isPrivate = true;
+    expect(await githubClientFor('attacker')).not.toBeNull();
+  });
+
+  it('keeps GitHub’s and the server’s own errors in the log', async () => {
+    codeAnswer = { status: 500, body: { error: 'server_error', error_description: 'secret-ish detail at 10.0.0.3' } };
+    const r = await connect({ code: 'mine' });
+    expect([r.statusCode, r.json().error]).toEqual([502, 'Primnox couldn’t connect to GitHub just now. Try again in a minute.']);
+    codeAnswer = { status: 200, body: { error: 'bad_verification_code', error_description: 'The code passed is incorrect or expired.' } };
+    const late = await connect({ code: 'old' });
+    expect([late.statusCode, late.json().error]).toEqual([400, 'GitHub’s sign-in took too long or was already used. Connect GitHub again from Settings.']);
   });
 });

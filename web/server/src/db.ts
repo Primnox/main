@@ -5,17 +5,24 @@ import { config } from './config.js';
    one global sequence and appends events (CRS §3.1, §4.2). It reads no payload
    plaintext — payloads are opaque ciphertext. */
 
-// Supabase (and every managed Postgres) requires TLS; node-postgres opts out by
-// default. Enable it for a hosted DATABASE_URL, skipping the CA check because
-// the pooler presents a chain Node doesn't bundle. A bare localhost URL for
-// dev stays plaintext.
-const hostedDb =
-  /sslmode=require/.test(config.databaseUrl) ||
-  !/@(localhost|127\.0\.0\.1|\[::1\])[:/]/.test(config.databaseUrl);
+/** How to reach the database at `url`: encrypted, unless it is on this machine, and with `ca` (DATABASE_CA) checked as well.
+
+    Supabase (and every managed Postgres) requires TLS; node-postgres opts out by default. The pooler presents a chain
+    Node doesn't bundle, so without the certificate that signed it there is nothing to check it against: what passes is
+    encrypted, but whoever sits in between could be the one it is encrypted for. */
+export function connectionFor(url: string, ca = ''): Pick<pg.PoolConfig, 'connectionString' | 'ssl'> {
+  if (ca) {
+    // node-postgres lets an sslmode in the address overrule what stands beside it, the certificate included.
+    const at = url.lastIndexOf('?');
+    const query = at < 0 ? [] : url.slice(at + 1).split('&').filter((p) => p && !/^(ssl\w*|uselibpqcompat)=/i.test(p));
+    return { connectionString: (at < 0 ? url : url.slice(0, at)) + (query.length ? `?${query.join('&')}` : ''), ssl: { ca, rejectUnauthorized: true } };
+  }
+  const hosted = /sslmode=require/.test(url) || !/@(localhost|127\.0\.0\.1|\[::1\])[:/]/.test(url);
+  return { connectionString: url, ssl: hosted ? { rejectUnauthorized: false } : undefined };
+}
 
 export const pool = new pg.Pool({
-  connectionString: config.databaseUrl,
-  ssl: hostedDb ? { rejectUnauthorized: false } : undefined,
+  ...connectionFor(config.databaseUrl, config.databaseCa),
   max: 10,
   idleTimeoutMillis: 30_000,
   // Without it a request waits for a connection for as long as the database is away, and says nothing.

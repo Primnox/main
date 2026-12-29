@@ -114,7 +114,8 @@ export function onSessionGone(tell: (id: string) => void): () => void {
   return () => onGone.delete(tell);
 }
 
-function sessionGone(id: string): void {
+/** Signed out, or deleted with its account (erase.ts). */
+export function sessionGone(id: string): void {
   seen.set(id, { alive: false, at: now() });
   for (const tell of onGone) tell(id);
 }

@@ -28,6 +28,7 @@ import { Drop } from '../app/Drop';
 import { happened, type Mood } from '../app/dropMood';
 import { wokeUp } from '../app/HomeDrop';
 import { WebSignIn, MIN_SECRET } from './WebSignIn';
+import { DeleteAccountDialog } from './DeleteAccountSection';
 
 /** What went wrong opening or saving the vault, as something to act on. */
 export function vaultError(e: unknown): string {
@@ -290,7 +291,9 @@ function Reset({ client, onDone, onExpired, invite = false }: { client: Session;
 }
 
 /** Only for someone who turned on their own passphrase. */
-function Unlock({ client }: { client: Session }) {
+function Unlock({ client, onDelete }: { client: Session; onDelete?: (email: string) => Promise<void> }) {
+  const [deleting, setDeleting] = useState(false);
+  const email = client.auth.getSnapshot().session?.email ?? '';
   const [words, setWords] = useState(false);
   const [value, setValue] = useState('');
   const [busy, setBusy] = useState(false);
@@ -315,7 +318,7 @@ function Unlock({ client }: { client: Session }) {
     }
   };
 
-  return (
+  const card = (
     <form onSubmit={submit} noValidate>
       <Card
         key={words ? 'words' : 'key'}
@@ -348,6 +351,12 @@ function Unlock({ client }: { client: Session }) {
             <button type="button" disabled={busy} onClick={() => void client.signOut()}>
               Sign out
             </button>
+            {/* With both forgotten nobody can open it, and Settings is behind this screen: the one way to start over. */}
+            {onDelete && email && (
+              <button type="button" disabled={busy} onClick={() => setDeleting(true)}>
+                Delete account
+              </button>
+            )}
           </>
         }
         lead={words ? 'The recovery words you wrote down when you turned on your passphrase.' : 'Your chats are locked with a passphrase only you know.'}
@@ -387,6 +396,12 @@ function Unlock({ client }: { client: Session }) {
       </Card>
     </form>
   );
+  return (
+    <>
+      {card}
+      {onDelete && <DeleteAccountDialog open={deleting} onClose={() => setDeleting(false)} email={email} erase={onDelete} />}
+    </>
+  );
 }
 
 export function WebGate({
@@ -394,10 +409,16 @@ export function WebGate({
   onUnlocked,
   children,
   recovery,
+  onDelete,
+  said,
 }: {
   client: Session;
   /** Arrived from a password-reset email (readRecovery). */
   recovery?: Recovery;
+  /** Deletes the account of whoever is signed in, and starts the page again. */
+  onDelete?: (email: string) => Promise<void>;
+  /** Something to say over the sign-in, such as that an account is deleted. */
+  said?: string;
   /** Runs once the vault is open; resolves when the app may render. */
   onUnlocked: () => Promise<void>;
   children: ReactNode;
@@ -412,7 +433,7 @@ export function WebGate({
   const [ready, setReady] = useState(false);
   /** Signed in on this screen: its own cut plays before the welcome. */
   const [form, setForm] = useState<'none' | 'open' | 'reset' | 'done'>(recovery?.active && !recovery.expired ? 'reset' : 'none');
-  const [note, setNote] = useState<string | undefined>(recovery?.expired ? EXPIRED_LINK : undefined);
+  const [note, setNote] = useState<string | undefined>(recovery?.expired ? EXPIRED_LINK : said);
   if (recovery?.expired && form === 'none') clearRecoveryUrl();
   const [isNew, setIsNew] = useState(false);
   const [awake, setAwake] = useState(false);
@@ -537,7 +558,7 @@ export function WebGate({
         />
       </form>
     );
-  else if (vault.vault === 'locked' && askPassphrase) scene = <Unlock client={client} />;
+  else if (vault.vault === 'locked' && askPassphrase) scene = <Unlock client={client} onDelete={onDelete} />;
   else if (form === 'done' || askPassphrase) {
     if (!welcomedAt.current) welcomedAt.current = performance.now();
     scene = (

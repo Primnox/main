@@ -44,6 +44,8 @@ export interface FileBlobs {
   put(id: string, sealed: Uint8Array): Promise<void>;
   get(id: string): Promise<Uint8Array>;
   del(id: string): Promise<void>;
+  /** Every file of this account's, listed or not: the account is being deleted. Throws when one is left. */
+  empty(): Promise<void>;
 }
 
 /** 20 MB: a phone photo, a long PDF. Larger files are the desktop app's job. */
@@ -108,6 +110,9 @@ export function memoryBlobs(): FileBlobs & { size(): number } {
     async del(id) {
       m.delete(id);
     },
+    async empty() {
+      m.clear();
+    },
     size: () => m.size,
   };
 }
@@ -168,6 +173,22 @@ export function supabaseBlobs(opts: {
       const res = await f(`${base}/storage/v1/object/${bucket}/${path(id)}`, { method: 'DELETE', headers: await headers() });
       if (!res.ok && res.status !== 404 && res.status !== 400) throw new Error(`storage delete ${res.status}`);
     },
+    // Asked of the folder itself: a file whose upload was cut off is in no list of ours.
+    async empty() {
+      const uid = opts.userId();
+      if (!uid) throw new Error('Sign in to delete files.');
+      const ask = async (method: string, at: string, body: unknown) => {
+        const res = await f(`${base}/storage/v1/object/${at}`, { method, headers: await headers({ 'content-type': 'application/json' }), body: JSON.stringify(body) });
+        if (!res.ok) throw new Error(`storage ${method} ${res.status}`);
+        return (await res.json()) as { name: string }[];
+      };
+      for (;;) {
+        const some = await ask('POST', `list/${bucket}`, { prefix: uid, limit: 1000, offset: 0 });
+        if (!some.length) return;
+        // A file it may not delete is left out of the answer, not refused: then this would go round for ever.
+        if (!(await ask('DELETE', bucket, { prefixes: some.map((o) => `${uid}/${o.name}`) })).length) throw new Error('storage kept files');
+      }
+    },
   };
 }
 
@@ -218,6 +239,10 @@ export function r2Blobs(opts: { api: string; accessToken: () => Promise<string>;
       const res = await f(await link(id, 'delete'), { method: 'DELETE' });
       if (!res.ok && res.status !== 404) throw new Error(`storage delete ${res.status}`);
       await opts.old?.del(id);
+    },
+    // The server empties the folder in R2 itself, with the rest (web/server/src/erase.ts).
+    async empty() {
+      await opts.old?.empty();
     },
   };
 }

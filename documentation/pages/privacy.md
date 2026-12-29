@@ -63,3 +63,5 @@ Primnox can keep an encrypted copy of your chats, memory and settings in a priva
 ## Take it with you, or delete it
 
 **Export your chats** saves all of them as one Markdown file. To remove everything, close Primnox and delete [the data folder](files.html).
+
+Your Primnox account, and what [Primnox Web](web.html#delete-your-account) keeps, is deleted on the web: sign in at [tester.primnox.tech](https://tester.primnox.tech) and choose **Settings › Account › Delete account**. That doesn't touch your PC.
