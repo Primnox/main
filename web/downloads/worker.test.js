@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
 import { after, before, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { Miniflare } from 'miniflare';
+import { Miniflare, convertV4MiniflareOptions } from 'miniflare';
 
 import { rangeOf } from './worker.js';
 
@@ -15,12 +15,13 @@ const ask = (path, init) => mf.dispatchFetch(`https://downloads.test/${path}`, i
 const body = async (res) => Buffer.from(await res.arrayBuffer());
 
 before(async () => {
-  mf = new Miniflare({
+  // Its 5 takes another form of options, and turns these into it.
+  mf = new Miniflare(convertV4MiniflareOptions({
     modules: true,
     scriptPath: fileURLToPath(new URL('./worker.js', import.meta.url)),
     compatibilityDate: '2026-08-01',
     r2Buckets: ['FILES'],
-  });
+  }));
   bucket = await mf.getR2Bucket('FILES');
   await bucket.put(EXE, bytes);
   await bucket.put('latest.json', '{"version":"2.0.1"}');

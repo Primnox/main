@@ -13,6 +13,15 @@
   It plays the video half as fast again and writes down what is said with a small model on your computer (whisper.cpp, 60 MB,
   fetched the first time); the sound goes nowhere. Captions, the video's own or YouTube's, are read instead, in seconds. Copy
   protection and "are you human?" checks are left alone (`coding/watching.py`, `models/hearing.py`).
+- **A long Code session costs less.** A provider reads back what it was sent before for about a tenth of the price, up to the first
+  difference. In a Code session that was lost once or twice: the list of tools in front of the conversation grew at the first message
+  with "page" or "app" in it, and everything after it was paid for again. The first message decides that list now, for the whole
+  session; the other tools are named and can still be called (`tools/runtime.py`).
+- **Primnox Web pays for a chat once too.** It asked for no such thing: Claude had the whole chat at full price with every message,
+  and OpenRouter could hand it to another supplier each time, who had kept nothing (`web/client/src/model/promptCache.ts`).
+- **Known holes in other people's code are closed**: 22 of them, one critical, in what unpacks an update. An update was never
+  unpacked before its signature had been checked. The desktop app is on Tauri 2.13 with it (`src-tauri/Cargo.lock`), and the
+  downloads Worker's tests on Miniflare 5.
 - **Choosing a model works the way it looks.** The menu under a message showed one model a provider: another of OpenRouter's meant
   Settings, and a list there that couldn't be searched. It has them all now, with **All models…** to find one by typing. It offered
   Ollama without a model, which then only repeated what you wrote. It went on showing the old model after a switch in Settings, on

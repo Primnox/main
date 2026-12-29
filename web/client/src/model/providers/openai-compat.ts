@@ -3,6 +3,7 @@
    Covers OpenRouter and Groq (and, via OpenRouter, OpenAI models — Q6). The
    wire format is identical; only the base URL and a couple of headers differ. */
 
+import { markForCache, needsCacheMarkers, sessionKey, type Wire } from '../promptCache';
 import { parseSSE } from '../sse';
 import { blankReply, suppliersToSkip } from '../suppliers';
 import { isOpenRouter } from '../webSearch';
@@ -42,9 +43,13 @@ export function makeOpenAICompatProvider(opts: Options): Provider {
             }
           : { role: m.role, content: m.content },
       );
-      const messages = req.system ? [{ role: 'system', content: req.system }, ...wire] : wire;
-
       const onOpenRouter = isOpenRouter(base);
+      const forNow = req.systemForNow ?? '';
+      const kept = onOpenRouter && needsCacheMarkers(req.profile.model)
+        ? markForCache<Wire>(req.system ?? '', forNow, wire)
+        : { system: (req.system ?? '') + forNow, conversation: wire };
+      const messages = kept.system.length ? [{ role: 'system', content: kept.system }, ...kept.conversation] : kept.conversation;
+      const session = onOpenRouter && req.conversationId ? await sessionKey(req.conversationId) : undefined;
       const skip = onOpenRouter ? suppliersToSkip(req.profile.model) : [];
       const send = (ignore: string[]) =>
         fetch(`${base}/chat/completions`, {
@@ -63,6 +68,7 @@ export function makeOpenAICompatProvider(opts: Options): Provider {
             temperature: req.profile.temperature,
             max_tokens: req.profile.maxOutputTokens,
             ...(ignore.length ? { provider: { ignore } } : {}),
+            ...(session ? { session_id: session } : {}),
             ...(req.profile.extraBody ?? {}),
           }),
         });
@@ -127,6 +133,7 @@ export function makeOpenAICompatProvider(opts: Options): Provider {
             type: 'usage',
             inputTokens: json.usage.prompt_tokens ?? 0,
             outputTokens: json.usage.completion_tokens ?? 0,
+            cachedTokens: json.usage.prompt_tokens_details?.cached_tokens ?? undefined,
             webSearches: json.usage.server_tool_use_details?.web_search_requests ?? undefined,
             costUsd: json.usage.cost,
           };
@@ -165,6 +172,7 @@ interface OACompletionChunk {
   usage?: {
     prompt_tokens?: number;
     completion_tokens?: number;
+    prompt_tokens_details?: { cached_tokens?: number };
     cost?: number;
     /** OpenRouter server tools (web search) this request ran. */
     server_tool_use_details?: { web_search_requests?: number };

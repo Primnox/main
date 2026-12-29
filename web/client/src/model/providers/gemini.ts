@@ -37,7 +37,8 @@ export const geminiProvider: Provider = {
         maxOutputTokens: req.profile.maxOutputTokens,
       },
     };
-    if (req.system) body.systemInstruction = { parts: [{ text: req.system }] };
+    const system = (req.system ?? '') + (req.systemForNow ?? '');
+    if (system) body.systemInstruction = { parts: [{ text: system }] };
 
     let res: Response;
     try {

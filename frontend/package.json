@@ -40,7 +40,7 @@
     "@scure/bip39": "^1.6.0",
     "@supabase/supabase-js": "^2.109.0",
     "@tailwindcss/browser": "^4.3.5",
-    "@tauri-apps/api": "^2.11.1",
+    "@tauri-apps/api": "^2.13.0",
     "@xterm/addon-fit": "^0.10.0",
     "@xterm/xterm": "^5.5.0",
     "chart.js": "^4.6.3",
@@ -68,7 +68,7 @@
     "uuidv7": "^1.2.1"
   },
   "devDependencies": {
-    "@tauri-apps/cli": "^2.11.4",
+    "@tauri-apps/cli": "^2.13.1",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.3",
