@@ -7,6 +7,8 @@ import { IS_REMOTE, IS_WEB } from '../../lib/platform';
 
 /** What the PC saves them as (CREDIT_PROFILE in backend/primnox2/account/admin_proxy.py). */
 export const CREDIT_NAME = 'Primnox AI credits';
+/** Said to the window when this app starts to use them, for what has to be told first (web/BetaNotice.tsx). */
+export const CREDITS_USED = 'primnox:credits-used';
 /** Whether they are set up from here. The web has them already, and from a browser using a PC that is the PC's to do
  *  (remote/policy.py). */
 export const SETS_UP_CREDITS = !IS_WEB && !IS_REMOTE;
@@ -69,7 +71,11 @@ export function useAiCredits(everyMs: number | null = 60_000, on = true) {
     forgetError: useCallback(() => setError(null), []),
     ask: (note: string) => act('ask', () => post('request', { note })),
     /** `instead`: another PC has them; it stops, and this one goes on. */
-    use: (instead = false) => act('use', () => post('use', { replace: instead })),
+    use: (instead = false) =>
+      act('use', () => post('use', { replace: instead })).then((ok) => {
+        if (ok) window.dispatchEvent(new Event(CREDITS_USED));
+        return ok;
+      }),
   };
 }
 

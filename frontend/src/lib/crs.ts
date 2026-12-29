@@ -674,11 +674,13 @@ export type Account = {
     device: DeviceCode | null;
   };
   backup: AccountBackup;
-  /** Beta only, both the person's own choice. `checkin` writes one row saying
-      this build is still in use; `escrow` puts the recovery words and the
+  /** Beta only, each the person's own choice. `checkin` writes one row saying
+      this build is still in use; `stats` says how replies on AI credits went,
+      without a word of them; `escrow` puts the recovery words and the
       GitHub token somewhere the Primnox team can read them. */
   beta: {
     checkin: boolean;
+    stats: boolean;
     escrow: boolean;
     /** Switched off, but the copies aren't confirmed deleted yet (offline).
         Retried every launch until they are. */
@@ -2077,7 +2079,7 @@ export const api = {
   /** The two beta switches. Turning escrow on uploads the keys and turning it
       off deletes them before this answers, so what comes back is what is
       actually true, not what was asked for. */
-  setBeta: (change: { checkin?: boolean; escrow?: boolean; words?: string }) => post('/account/beta', change),
+  setBeta: (change: { checkin?: boolean; stats?: boolean; escrow?: boolean; words?: string }) => post('/account/beta', change),
   /** Opens a named GitHub page in the user's own browser (where they are
       signed in to GitHub) — never an arbitrary URL. */
   openAccountPage: (target: 'install' | 'revoke' | 'repo'): Promise<Account> =>

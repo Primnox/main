@@ -15,6 +15,18 @@ describe('an error nobody caught', () => {
   });
 });
 
+it('says so when the database is away, and that it passes', () => {
+  const away = { status: 503, error: 'Primnox’s server can’t reach its database just now. Try again in a minute.' };
+  for (const err of [
+    { code: '57P01', message: 'terminating connection due to administrator command' },
+    { code: '53300', message: 'sorry, too many clients already' },
+    { code: 'ECONNREFUSED', message: 'connect ECONNREFUSED 10.0.0.5:5432' },
+    { message: 'timeout exceeded when trying to connect' },
+    { message: 'Connection terminated unexpectedly' },
+  ])
+    expect(answerFor(err)).toEqual(away);
+});
+
 it('reads a request with no JSON as an empty one', async () => {
   const app = Fastify();
   app.addHook('preHandler', emptyBody);

@@ -4,6 +4,8 @@ Primnox's server is a stand-in (httpx.MockTransport); nothing leaves the test.""
 from __future__ import annotations
 
 import json
+import os
+import urllib.error
 
 import httpx
 import pytest
@@ -177,6 +179,78 @@ def test_the_next_person_on_this_pc_does_not_spend_the_last_ones_credits(on_this
     assert models.get_key(admin_proxy.CREDIT_PROFILE) == "sk-or-sams"
 
 
+class _OnCredits:
+    """OpenRouter, as the gateway sees it: only the key that is on gets a reply."""
+    is_local, requires_key = False, True
+
+    def __init__(self, key: str, live: str, base_url: str = "https://openrouter.ai/api/v1"):
+        self.base_url, self.api_key, self.live, self.asked_with = base_url, key, live, []
+
+    def stream(self, messages, model=None, usage=None, thinking=False, on_thinking=None):
+        self.asked_with.append(self.api_key)
+        if self.api_key != self.live:
+            raise urllib.error.HTTPError(self.base_url, 401, "User not found", {}, None)
+        yield "hello"
+
+
+@pytest.fixture
+def ask(monkeypatch):
+    """One message to the model through the gateway, with what is behind it when the first one fails."""
+    from primnox2.models import gateway, health, routing
+    health.reset()
+    monkeypatch.setattr(gateway, "_scrub_watched", lambda messages: (None, messages))
+
+    def one(*providers) -> "tuple[str, list]":
+        route: list = []
+        monkeypatch.setattr(routing, "chain", lambda limit=None: iter(
+            [routing.Candidate(label=f"p{i}", provider=p, model="m") for i, p in enumerate(providers)]))
+        return "".join(gateway.stream_completion([{"role": "user", "content": "hi"}], route=route)), route
+    yield one
+    health.reset()
+
+
+def test_a_fresh_key_from_an_admin_reaches_this_pc_with_the_next_message(on_this_pc, ask):
+    """Admin says a fresh one arrives by itself. The app went on with the old one, said "taking a break", and Settings
+    had no button, because the app was "using them" (2026-12-29)."""
+    from primnox2.models import gateway
+    from primnox2.settings import models
+    c, seen, answers, _who = on_this_pc
+    answers[("GET", "/model-key/usage")] = (404, {"error": "no_key"})                    # the admin switched the only one off
+    answers[("POST", "/model-key")] = (200, {"key": "sk-or-fresh", "limit_usd": 1})
+    openrouter, other = _OnCredits("sk-or-first", live="sk-or-fresh"), _OnCredits("k", live="k", base_url="https://api.example.com/v1")
+    said, route = ask(openrouter, other)
+    assert said == "hello" and openrouter.asked_with == ["sk-or-first", "sk-or-fresh"]
+    assert other.asked_with == [] and gateway.failover_notice(route) is None             # nobody else answered for it
+    assert seen[-1] == ("POST", "/model-key", "Bearer tok", {"place": "desktop", "replace": False})
+    assert models.get_key(admin_proxy.CREDIT_PROFILE) == "sk-or-fresh" and os.environ["PRIMNOX_API_KEY"] == "sk-or-fresh"
+    assert c.get("/web/beta-credit").json()["in_use"] is True
+    # A reply that was on its way with the old key takes the new one, and doesn't ask for a third.
+    made = len([s for s in seen if s[:2] == ("POST", "/model-key")])
+    assert ask(_OnCredits("sk-or-first", live="sk-or-fresh"))[0] == "hello"
+    assert len([s for s in seen if s[:2] == ("POST", "/model-key")]) == made
+
+
+def test_a_refused_key_that_another_pc_or_a_break_explains_is_left_alone(on_this_pc, ask):
+    from primnox2.settings import models
+    _c, _seen, _answers, _who = on_this_pc                                               # the server still has one: 409
+    openrouter = _OnCredits("sk-or-first", live="sk-or-elsewhere")
+    with pytest.raises(urllib.error.HTTPError):
+        ask(openrouter)
+    assert openrouter.asked_with == ["sk-or-first"] and models.get_key(admin_proxy.CREDIT_PROFILE) == "sk-or-first"
+
+
+def test_a_fresh_credit_key_goes_to_nobody_but_openrouter(on_this_pc, ask):
+    """Another provider's refusal, or somebody's own OpenRouter key: neither has anything to do with the credits."""
+    _c, seen, answers, _who = on_this_pc
+    answers[("POST", "/model-key")] = (200, {"key": "sk-or-fresh", "limit_usd": 1})
+    made = len(seen)
+    for provider in (_OnCredits("sk-or-first", live="x", base_url="https://api.example.com/v1"), _OnCredits("sk-or-my-own", live="x")):
+        with pytest.raises(urllib.error.HTTPError):
+            ask(provider)
+        assert len(provider.asked_with) == 1
+    assert len(seen) == made
+
+
 def test_a_break_is_said_as_a_break_and_not_as_a_wrong_key(server, monkeypatch):
     from primnox2.kernel import scheduler
     from primnox2.settings import models
@@ -189,9 +263,96 @@ def test_a_break_is_said_as_a_break_and_not_as_a_wrong_key(server, monkeypatch):
     assert code == "usage_limit" and "taking a break" in said and "3000" not in said and "$" not in said and again is False
 
 
+@pytest.mark.parametrize("usage, credits, said", [
+    ((404, {"error": "no_key"}), (200, {"has": False}), "no AI credits any more"),       # the role was taken away
+    ((404, {"error": "no_key"}), (200, {"has": True}), "choose them again"),             # and no new key to be had just now
+    ((503, {}), (200, {"has": True}), "Try again in a minute"),                          # nobody to ask
+])
+def test_what_is_no_break_is_not_called_one(on_this_pc, usage, credits, said):
+    c, _seen, answers, _who = on_this_pc
+    answers[("GET", "/model-key/usage")], answers[("GET", "/credits")] = usage, credits
+    words = admin_proxy.credit_break()
+    assert said in words and "break" not in words
+    if said == "choose them again":
+        assert c.get("/web/beta-credit").json()["in_use"] is False                       # Settings has the button for it
+
+
+# ── the connection itself ───────────────────────────────────────────────────────────────────────────
+@pytest.fixture
+def signed_in(monkeypatch):
+    """Signed in for real, as far as this PC knows: its own token keeping, with Supabase's answers written here."""
+    from primnox2.account import identity, tokens
+    seen: list[str] = []
+    live = {"token": "at-1", "server": 200, "renew": None, "n": 1}
+    here = {"account": {"user_id": "u1", "email": "boss@example.com"}}
+
+    def handle(req: httpx.Request) -> httpx.Response:
+        bearer = req.headers["authorization"][7:]
+        seen.append(bearer)
+        if live["server"] != 200:
+            return httpx.Response(live["server"], text="<html>Bad Gateway</html>")
+        if bearer != live["token"]:
+            return httpx.Response(401, json={"error": "Your sign-in has expired. Sign in again."})
+        return httpx.Response(200, json={"role": "admin", "people": []})
+
+    def refresh(_token):
+        if live["renew"]:
+            raise supabase.AuthError(live["renew"], "x", 502)
+        live["n"] += 1
+        live["token"] = f"at-{live['n']}"
+        return {"access_token": live["token"], "refresh_token": "rt", "expires_in": 3600, "expires_at": 1}
+    real = httpx.Client
+    monkeypatch.setattr(admin_proxy.httpx, "Client", lambda **kw: real(transport=httpx.MockTransport(handle), **kw))
+    monkeypatch.setattr(admin_proxy, "_server", lambda: "https://srv.test")
+    monkeypatch.setattr(identity.state, "load", lambda *a, **k: here)
+    monkeypatch.setattr(identity.tokens, "load", lambda which: tokens.Tokens(access_token="", refresh_token="rt"))
+    monkeypatch.setattr(identity.tokens, "save", lambda *a, **k: True)
+    monkeypatch.setattr(identity.supabase, "refresh", refresh)
+    monkeypatch.setattr(identity, "sign_out", lambda home=None: here.update(account=None))
+    monkeypatch.setattr(identity, "last_session_problem", None)
+    monkeypatch.setattr(identity, "_access_tokens", {"u1": "at-1"})
+    monkeypatch.setattr(identity, "_access_expiry", {})
+    return TestClient(app, headers=ORIGIN), live, seen
+
+
+def test_a_token_the_server_turns_down_is_renewed_and_asked_with_once_more(signed_in):
+    c, live, seen = signed_in
+    live["token"] = "nobody has this"                                                    # the one here ran out
+    assert c.get("/web/admin/people").status_code == 200
+    assert seen == ["at-1", "at-2"]
+    # Renewed for an hour by this PC's own clock, whatever time Supabase says it is.
+    assert c.get("/web/admin/people").status_code == 200 and seen == ["at-1", "at-2", "at-2"]
+
+
+def test_no_answer_is_not_the_same_as_no_role(signed_in):
+    """An admin whose PC was up before its Wi-Fi was told that only admins may open Admin."""
+    from primnox2.account import identity
+    c, live, _seen = signed_in
+    assert c.get("/web/admin/me").json()["role"] == "admin"
+    live["server"] = 502
+    r = c.get("/web/admin/me")
+    assert r.status_code == 503 and r.json()["detail"] == "Primnox’s server is starting again. Try again in a minute."
+    # Signed in, and no way to renew it: nothing to sign in for.
+    identity._access_tokens.clear()
+    live.update(server=200, renew="auth_unreachable")
+    r = c.get("/web/admin/people")
+    assert r.status_code == 503 and "renew your sign-in" in r.json()["detail"]
+    # Ended from another device: that is signed out, and no staff.
+    live["renew"] = "session_ended"
+    assert c.get("/web/admin/people").status_code == 401
+    assert c.get("/web/admin/me").json()["role"] is None
+
+
+def test_a_servers_code_is_never_shown_to_a_person(server):
+    _seen, answers = server
+    answers[("GET", "/admin/people")] = (500, {"error": "internal server thing"})
+    assert TestClient(app).get("/web/admin/people").json()["detail"] == "Primnox’s server didn’t take that. Try again."
+
+
 def test_not_signed_in_is_simply_not_staff(server, monkeypatch):
     monkeypatch.setattr(admin_proxy.identity, "access_token", lambda home=None: "")
     c = TestClient(app)
+    monkeypatch.setattr(admin_proxy, "_user_id", lambda: None)
     assert c.get("/web/admin/me").json()["role"] is None
     r = c.get("/web/admin/people")
     assert r.status_code == 401

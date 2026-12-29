@@ -155,8 +155,8 @@ export async function bootWeb(render: (node: ReactNode) => void, app: ReactNode)
       betaNotice: mock ? memoryNotice() : httpNotice(config.renderApiBase, auth.accessToken),
       credits: mock ? memoryCredits() : httpCredits(config.renderApiBase, auth.accessToken),
       reportTurn: mock ? undefined : (stat) => void sendTurnStat(config.renderApiBase, auth.accessToken, stat),
-      claimCredit: async () => {
-        const why = await session.claimBetaCredit();
+      claimCredit: async (refused) => {
+        const why = await session.claimBetaCredit(refused);
         engine.reloadKeys();
         return why;
       },

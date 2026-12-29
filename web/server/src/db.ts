@@ -18,6 +18,17 @@ export const pool = new pg.Pool({
   ssl: hostedDb ? { rejectUnauthorized: false } : undefined,
   max: 10,
   idleTimeoutMillis: 30_000,
+  // Without it a request waits for a connection for as long as the database is away, and says nothing.
+  connectionTimeoutMillis: 15_000,
+});
+
+/* The database hangs up on a connection now and then: a restart, an update, its pooler making room. Node ends the
+   process on an 'error' nobody listens for, so one of those took the whole server down, with everybody's remote control
+   (tried on 2026-12-29 with pg_terminate_backend). The pool throws the connection away itself and opens another. */
+pool.on('error', (e) => console.error('[db] a resting connection was closed:', e.message));
+// The pool's own listener is off while a connection is in use: tx() below, between two queries.
+pool.on('connect', (c) => {
+  c.on('error', (e) => console.error('[db] a connection was closed:', e.message));
 });
 
 export type Client = pg.PoolClient;

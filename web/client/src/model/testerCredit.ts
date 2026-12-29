@@ -28,12 +28,12 @@ export interface TesterStatus {
 }
 
 const MESSAGES: Record<string, string> = {
-  not_configured: 'Beta credit is not switched on yet. Add your own key for now.',
+  not_configured: 'AI credits are not switched on yet. Add your own key for now.',
   not_a_tester: 'This account is not on the beta tester list.',
   already_issued: 'You already have a beta key. Look for it in your saved models, or get a new one.',
   too_many_replacements: 'You have replaced your beta key too often this month. Ask the Primnox team for help.',
-  limit_reached: 'Your beta credit is paused until its limit frees up, so a new key wouldn’t help yet.',
-  openrouter_failed: 'Your beta credit couldn’t be set up: OpenRouter turned down the request. The Primnox team can see why; try again later.',
+  limit_reached: 'Your AI credits are taking a break, so a new key wouldn’t help yet.',
+  openrouter_failed: 'Your AI credits couldn’t be set up: OpenRouter turned down the request. The Primnox team can see why; try again later.',
 };
 
 export const testerKeyError = (code: string): string => MESSAGES[code] ?? 'Could not get a beta key. Try again later.';
@@ -78,7 +78,7 @@ export interface TesterUsage {
   week: { usedUsd: number; limitUsd: number };
   month: { usedUsd: number | null; limitUsd: number; resetsAt: number };
   pausedUntil: number | null;
-  pausedWindow: 'five_hour' | 'week' | 'month' | null;
+  pausedWindow: 'five_hour' | 'week' | 'month' | 'manual' | null;
 }
 
 export async function fetchTesterUsage(deps: TesterCreditDeps): Promise<TesterUsage | null> {
@@ -94,7 +94,7 @@ export async function fetchTesterUsage(deps: TesterCreditDeps): Promise<TesterUs
       week: { used_usd: number; limit_usd: number };
       month: { used_usd: number | null; limit_usd: number; resets_at: number };
       paused_until: number | null;
-      paused_window: 'five_hour' | 'week' | 'month' | null;
+      paused_window: 'five_hour' | 'week' | 'month' | 'manual' | null;
     };
     return {
       fiveHour: { usedUsd: b.five_hour.used_usd, limitUsd: b.five_hour.limit_usd },
@@ -123,6 +123,10 @@ export function whenFree(t: number, now: number, locale?: string): string {
 
 /** Why a beta-credit reply was refused, as a sentence; null when no limit explains it. */
 export function limitMessage(u: TesterUsage, now: number, locale?: string): string | null {
+  // An admin's pause. Not known here, it was said as a refused API key, to somebody who has none (2026-12-29).
+  if (u.pausedUntil !== null && u.pausedWindow === 'manual') {
+    return 'Your AI credits are taking a break. They start again when the Primnox team turns them back on.';
+  }
   if (u.pausedUntil !== null && u.pausedWindow === 'five_hour') {
     return `Your AI credits are taking a break. They start again at ${whenFree(u.pausedUntil, now, locale)}.`;
   }

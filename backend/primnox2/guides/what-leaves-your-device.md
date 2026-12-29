@@ -73,6 +73,14 @@ against Primnox's signing key before it may install. Installing always waits
 for you. Settings › About › Updates turns the automatic checks off; the
 **Check for updates** button still works when you want it.
 
+## Replies Primnox pays for
+
+With AI credits, Primnox pays for your replies during the beta, and the app tells
+it how each of those went: the model, how long it took, how many tokens, and
+whether it failed. Never what you wrote, never the answer, and nothing from an
+incognito chat. It says so once on this PC before the first is sent. Settings ›
+Account › Beta turns it off, and the replies go on as before.
+
 ## The models Primnox downloads
 
 Two small models find memories by meaning and pick the tools a message needs

@@ -10,10 +10,9 @@
  * amounts, here or in the app. */
 import type { FastifyInstance, FastifyReply } from 'fastify';
 import { isAdmin, isStaff, normEmail } from './admin-rules.js';
-import { changingRoles, roleOf, writeLog } from './admin.js';
+import { capKeys, changingRoles, roleOf, writeLog } from './admin.js';
 import { config } from './config.js';
 import { pool, type Client } from './db.js';
-import { openRouterKeys } from './tester-keys.js';
 import { isPaused, usageFor } from './tester-limits-db.js';
 
 const ASK_AGAIN_MS = 7 * 86_400_000;
@@ -70,10 +69,7 @@ async function more(email: string, c: Client): Promise<number> {
 /** Their keys, let go on at once and not at the next sweep. */
 async function letGoOn(userId: string, month: number): Promise<void> {
   // OpenRouter's own cap on a key mustn't be below the new month.
-  if (config.openrouterManagementKey) {
-    const keys = await pool.query<{ key_hash: string }>(`SELECT key_hash FROM tester_model_keys WHERE user_id = $1 AND disabled_at IS NULL`, [userId]);
-    for (const k of keys.rows) await openRouterKeys(config.openrouterManagementKey).setLimit(k.key_hash, month).catch(() => undefined);
-  }
+  if (config.openrouterManagementKey) await capKeys(userId, month);
   await usageFor(userId, 0).catch(() => null); // on again now, not at the next sweep
 }
 

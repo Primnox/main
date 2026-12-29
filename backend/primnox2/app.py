@@ -51,6 +51,7 @@ from .storage import db, vault
 from .account import backup as account_backup
 from .account import checkin as account_checkin
 from .account import escrow as account_escrow
+from .account import reply_stats as account_reply_stats
 from .account import routes as account_routes
 from .study import routes as study_routes
 from .artifacts import routes as artifact_routes
@@ -301,6 +302,8 @@ async def _startup() -> None:
     # Beta only: says this build is still in use, on its own thread so a slow
     # network cannot delay the window. Does nothing when signed out or off.
     account_checkin.start(APPDATA)
+    # How replies on AI credits went, in Admin like the web's. Nothing before the person was told.
+    account_reply_stats.start()
 
     # Provisioning shells out to icacls across the interpreter tree and takes
     # over a minute on a cold machine. Warming it on a background thread keeps
@@ -365,6 +368,7 @@ async def _shutdown() -> None:
     documented fallback for a shutdown it cannot cleanly complete.
     """
     local_key.forget(APPDATA)
+    account_reply_stats.stop()
     try:
         from .mcp import manager as _mcp_servers
         _mcp_servers.close_all()

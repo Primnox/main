@@ -29,7 +29,8 @@ const box = (name: string) => screen.getByRole('checkbox', { name });
 
 it('is ticked at once, says so, and comes back with Undo', async () => {
   await open();
-  expect(screen.getByText('3 left')).toBeInTheDocument();
+  // The count comes a moment after the rows: on a busy machine it wasn't there yet (2026-12-29).
+  expect(await screen.findByText('3 left')).toBeInTheDocument();
   fireEvent.click(box('Book the van'));
   expect(box('Book the van')).toBeChecked();
   expect(screen.getByText('2 left')).toBeInTheDocument();

@@ -1,9 +1,11 @@
 /* The admin dashboard's data (AdminView.tsx). Everything lives on Primnox's
  * server (web/server/src/admin.ts); this calls it as the signed-in person. The
  * local mock gets an in-memory twin in which the person signed in is an admin. */
-import { said } from './said';
+import { inTime, said } from './said';
 
 export type Role = 'admin' | 'manager' | 'beta_tester';
+/** Where a person's AI credits have a key. */
+export type Place = 'web' | 'desktop';
 export type Limits = { five_hour_usd: number | null; week_usd: number | null; month_usd: number | null };
 
 export type Person = {
@@ -17,6 +19,12 @@ export type Person = {
   turns_7d: number;
   last_turn_at: string | null;
   notice_seen: boolean;
+  /* What says where they use Primnox. Not from an older server: the page and the desktop app go out on their own days. */
+  places?: Place[];
+  web_seen_at?: string | null;
+  /** From the desktop app's check-in, with what it runs ("Primnox desktop 2.0.0 · Windows 11"). Null too when switched off. */
+  pc_seen_at?: string | null;
+  pc?: string | null;
   credit: null | { month_usd: number | null; limit_usd: number; paused_until: string | null; paused_window: string | null };
 };
 
@@ -46,13 +54,17 @@ export type TurnStat = {
 
 export type LogEntry = { id: number; at: string; actor: string; action: string; target: string | null; detail: Record<string, unknown> | null };
 
-export type PersonDetail = { person: Person; usage: Usage | null; turns: TurnStat[]; log: LogEntry[]; can_read_chats: boolean };
+export type PersonDetail = { person: Person; usage: Usage | null; turns: TurnStat[]; log: LogEntry[]; pcs?: { label: string | null; last_seen_at: string }[]; can_read_chats: boolean };
 
 export type Overview = {
   people: {
     accounts: number;
     confirmed: number;
     signed_in_7d: number;
+    /** Used it on the web, on a PC, or both: each person once. */
+    used_7d?: number;
+    web_7d?: number;
+    pc_7d?: number;
     chatting_7d: number;
     admins: number;
     managers: number;
@@ -71,6 +83,8 @@ export type Overview = {
   };
   models: { model: string; turns: number; failed: number; first_token_ms: number | null; output_tokens: number }[];
   daily: { day: string; turns: number; failed: number }[];
+  /** What the PCs seen in the last 30 days run. */
+  builds?: { label: string; pcs: number }[];
 };
 
 /** Somebody asked for AI credits (web/server/src/credits.ts). "more": they have them, and they are used up for now. */
@@ -122,6 +136,7 @@ export function httpAdminApi(base: string, accessToken: () => Promise<string>, f
   const call = async <T = Record<string, unknown>>(method: string, path: string, body?: unknown): Promise<T> => {
     const res = await f(`${base}${path}`, {
       method,
+      signal: inTime(),
       headers: { authorization: `Bearer ${await accessToken()}`, ...(body !== undefined ? { 'content-type': 'application/json' } : {}) },
       body: body === undefined ? undefined : JSON.stringify(body),
     });
@@ -187,6 +202,10 @@ export function memoryAdminApi(myEmail: () => string | null): AdminApi {
       turns_7d: 0,
       last_turn_at: null,
       notice_seen: mine,
+      places: [],
+      web_seen_at: mine ? new Date().toISOString() : null,
+      pc_seen_at: null,
+      pc: null,
       credit: null,
     };
   };
@@ -203,6 +222,9 @@ export function memoryAdminApi(myEmail: () => string | null): AdminApi {
           accounts: 1,
           confirmed: 1,
           signed_in_7d: 1,
+          used_7d: 1,
+          web_7d: 1,
+          pc_7d: 0,
           chatting_7d: 0,
           admins: list.filter((r) => r.role === 'admin').length,
           managers: list.filter((r) => r.role === 'manager').length,
@@ -214,6 +236,7 @@ export function memoryAdminApi(myEmail: () => string | null): AdminApi {
         replies_7d: { turns: 0, failed: 0, first_token_ms: null, total_ms: null, input_tokens: 0, output_tokens: 0 },
         models: [],
         daily: [],
+        builds: [],
       };
     },
     async people() {
@@ -222,7 +245,7 @@ export function memoryAdminApi(myEmail: () => string | null): AdminApi {
     },
     async person(email) {
       const e = email.trim().toLowerCase();
-      return { person: person(e), usage: null, turns: [], log: log.filter((l) => l.target === e), can_read_chats: e === me() };
+      return { person: person(e), usage: null, turns: [], log: log.filter((l) => l.target === e), pcs: [], can_read_chats: e === me() };
     },
     async requests() {
       return asked.map((q) => ({ ...q }));
@@ -244,7 +267,7 @@ export function memoryAdminApi(myEmail: () => string | null): AdminApi {
     async setCredit(email, change) {
       const e = email.trim().toLowerCase();
       const r = roles.get(e);
-      if (!r) throw new AdminError(400, 'Give them a role first: credit comes with a role.');
+      if (!r) throw new AdminError(400, 'Give them a role first: AI credits come with a role.');
       if (change.paused !== undefined) r.paused = change.paused;
       if (change.limits) r.limits = { ...r.limits, ...change.limits };
       note('credit.changed', e, change as Record<string, unknown>);

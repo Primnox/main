@@ -362,9 +362,13 @@ def test_the_switches_can_be_changed_and_come_back_changed(client, sb, monkeypat
 
     off = _call(client, "POST", "/account/beta", json={"checkin": False}).json()
     assert off["beta"]["checkin"] is False and off["beta"]["escrow"] is False
+    assert off["beta"]["stats"] is True
+    assert _call(client, "POST", "/account/beta", json={"stats": False}).json()["beta"]["stats"] is False
+    assert _call(client, "POST", "/account/beta", json={"stats": "yes"}).status_code == 422
+    assert _call(client, "POST", "/account/beta", json={"stats": True}).json()["beta"]["stats"] is True
 
     on = _call(client, "POST", "/account/beta", json={"escrow": True}).json()
-    assert on["beta"] == {"checkin": False, "escrow": True, "escrow_withdraw_pending": False,
+    assert on["beta"] == {"checkin": False, "stats": True, "escrow": True, "escrow_withdraw_pending": False,
                           "escrow_pushed_at": None, "escrow_error": None, "escrow_warning": escrow.WARNING}
 
 

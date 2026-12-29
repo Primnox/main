@@ -78,6 +78,10 @@ def default_beta() -> dict:
         # Person by person: one person switching the check-in off must not
         # switch it off for whoever signs in on this computer next.
         "checkin_off": [],
+        # How replies on AI credits went (reply_stats.py): who was told, and who
+        # switched it off. Both are kept per person too.
+        "stats_told": [],
+        "stats_off": [],
         "escrow": False,
         "escrow_pushed_at": None,
         "escrow_error": None,

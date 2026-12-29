@@ -24,7 +24,7 @@ import webbrowser
 from fastapi import APIRouter, Body, HTTPException
 from fastapi.responses import HTMLResponse
 
-from . import backup, checkin, escrow, github_connect, identity, state
+from . import backup, checkin, escrow, github_connect, identity, reply_stats, state
 
 router = APIRouter()
 
@@ -93,6 +93,7 @@ def account_view() -> dict:
         "beta": {
             # Per person: the list holds who switched it off.
             "checkin": (acct or {}).get("user_id") not in (data.get("beta") or {}).get("checkin_off", []),
+            "stats": (acct or {}).get("user_id") not in (data.get("beta") or {}).get("stats_off", []),
             "escrow": bool((data.get("beta") or {}).get("escrow", False)),
             # Switched off, but the copies aren't confirmed deleted yet.
             "escrow_withdraw_pending": bool((data.get("beta") or {}).get("escrow_withdraw_pending", False)),
@@ -253,22 +254,24 @@ def backup_confirm_owner() -> dict:
 # ── beta ─────────────────────────────────────────────────────────────────────
 @router.post("/account/beta")
 def set_beta(payload: dict = Body(...)) -> dict:
-    """The two beta switches. Plain `def`: turning escrow on uploads, and
+    """The beta switches. Plain `def`: turning escrow on uploads, and
     turning it off deletes, before this answers — so the person sees the state
     they actually have, not the one they asked for.
 
-    Signed out, neither switch means anything: there is no account to write a
+    Signed out, no switch means anything: there is no account to write a
     row for, and letting them be set would record a consent nobody gave.
     """
     if not (state.load().get("account") or {}):
         _fail("signed_out", "Sign in first.", 401)
     # Real booleans only. bool("false") is True, and "false" arriving as a
     # string would have uploaded someone's keys on the word "false".
-    for key in ("checkin", "escrow"):
+    for key in ("checkin", "stats", "escrow"):
         if key in payload and not isinstance(payload[key], bool):
             _fail("invalid_input", f"{key} must be true or false.", 422)
     if "checkin" in payload:
         checkin.set_enabled(payload["checkin"])
+    if "stats" in payload:
+        reply_stats.set_enabled(payload["stats"])
     words = payload.get("words")
     if words is not None and not isinstance(words, str):
         _fail("invalid_input", "words must be text.", 422)

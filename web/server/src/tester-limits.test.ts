@@ -201,6 +201,34 @@ describe('checking a key', () => {
     expect(st.month.limitUsd).toBe(5);
   });
 
+  it('raises OpenRouter’s cap where a raised month never got there, and leaves the others alone', async () => {
+    const { deps, key } = fake({ usage: [0.01] });
+    const set: Array<[string, number]> = [];
+    let cap: number | null = 1;
+    deps.openrouter.usage = async () => ({ usd: 0.01, monthUsd: 0, capUsd: cap });
+    deps.openrouter.setLimit = async (h, usd) => {
+      set.push([h, usd]);
+      cap = usd;
+    };
+    await checkKey(deps, key);
+    expect(set).toEqual([]); // $1 and $1
+    key.limits = { monthUsd: 5 };
+    await checkKey(deps, key);
+    await checkKey(deps, key);
+    expect(set).toEqual([['h1', 5]]); // once: then it holds
+    key.limits = { monthUsd: 0.5 };
+    cap = null; // OpenRouter didn't say
+    await checkKey(deps, key);
+    expect(set).toHaveLength(1);
+
+    key.limits = { monthUsd: 9 };
+    cap = 5;
+    deps.openrouter.setLimit = async () => {
+      throw new Error('down');
+    };
+    await expect(checkKey(deps, key)).resolves.toMatchObject({ month: { limitUsd: 9 } }); // the check itself goes on
+  });
+
   it('records a sample only when the total moved', async () => {
     const f = fake({ usage: [0.02, 0.02, 0.03] });
     await checkKey(f.deps, f.key);

@@ -18,10 +18,11 @@ import { replayAfter } from './events.js';
 import { attachRelay } from './relay.js';
 import { SignedOut, verifyBearer } from './auth.js';
 import { onSessionGone, sessionAlive } from './devices.js';
+import { requestLogged } from './request-log.js';
 import { projectPFromEnv, registerProjectP } from './project-p.js';
 
 const app = Fastify({
-  logger: { level: process.env.LOG_LEVEL ?? 'info' },
+  logger: { level: process.env.LOG_LEVEL ?? 'info', serializers: { req: requestLogged } },
   bodyLimit: 2 * 1024 * 1024,
 });
 
@@ -30,7 +31,9 @@ app.addHook('onRequest', async (req, reply) => {
   reply.header('access-control-allow-origin', config.clientOrigin);
   reply.header('access-control-allow-headers', 'authorization,content-type');
   reply.header('access-control-allow-methods', 'GET,POST,PUT,DELETE,OPTIONS');
-  if (req.method === 'OPTIONS') reply.code(204).send();
+  // A browser asks before every call whether it may, and forgets the answer after five seconds: 86 of 100 lines in the log
+  // were that question (2026-12-29), and each Admin tab went to Singapore twice.
+  if (req.method === 'OPTIONS') reply.header('access-control-max-age', '7200').code(204).send();
 });
 
 const sync = new SyncQueue({

@@ -40,7 +40,7 @@ export function BetaCreditSection({ onUsed }: { onUsed?: () => void } = {}) {
       title="AI credits"
       lead={
         !credits.has ? 'With AI credits, Primnox pays for your replies. You need no key and no model of your own.'
-          : IS_WEB ? 'You have them: Primnox pays for your replies on the beta credit model.'
+          : IS_WEB ? 'You have them: Primnox pays for your replies.'
             : credits.in_use ? 'You have them, and this app is using them: Primnox pays for your replies.'
               : 'You have them: Primnox can pay for your replies in this app too.'
       }

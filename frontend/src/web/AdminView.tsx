@@ -1,15 +1,15 @@
-/* Primnox Web's admin dashboard (the Admin item in the sidebar, for admins and
- * managers). Answered by WebBackend's /web/admin/* routes (admin.ts), which
- * call Primnox's server (web/server/src/admin.ts); the server checks every
- * permission again, this page only hides what someone can't use.
+/* The admin dashboard (the Admin item in the sidebar, for admins and managers), one screen for Primnox Web and the
+ * desktop app. On the web its /web/admin/* calls are answered by WebBackend (admin.ts), on a PC by the app's own service
+ * (backend/primnox2/account/admin_proxy.py); both ask Primnox's server (web/server/src/admin.ts), which checks every
+ * permission again and counts the web and the PCs together. This page only hides what someone can't use.
  *
- *   Overview   people, beta credit spent, how replies went (no text)
- *   People     roles, invitations, and a panel per person: credit (pause,
- *              limits, a fresh key), recent replies, history, and (admins,
- *              for people shown the beta condition) their chats
+ *   Overview   people, AI credits spent, how replies went (no text), what the PCs run
+ *   People     roles, invitations, and a panel per person: where they use it,
+ *              AI credits (pause, limits, a fresh key), recent replies, history, and
+ *              (admins, for people shown the beta condition) their chats on the web
  *   Requests   who asked for AI credits, with yes and no
  *   Activity   who changed what, and who opened whose chats */
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { inTauri } from '../lib/updates';
 import {
   Badge,
@@ -22,6 +22,12 @@ import {
   Input,
   MessageBar,
   MessageBarBody,
+  DialogActions,
+  DialogBody,
+  DialogContent,
+  DialogSurface,
+  DialogTitle,
+  Link,
   Option,
   OverlayDrawer,
   DrawerBody,
@@ -44,18 +50,18 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { PnxAdd, PnxBook, PnxDelete, PnxDismiss, PnxSearch, PnxSync } from '@primnox/ui';
-import { API } from '../lib/crs';
+import { GooSpinner, PnxAdd, PnxBook, PnxDelete, PnxDismiss, PnxSearch, PnxSync } from '@primnox/ui';
+import { Dialog } from '../app/Dialog';
+import { API, errorText } from '../lib/crs';
 import { openChats, type OpenedChat } from './adminChats';
 import type { AdminRequest, LogEntry, Overview, Person, PersonDetail, Role, SealedChats } from './admin';
-
-const LABEL: Record<Role, string> = { admin: 'Admin', manager: 'Manager', beta_tester: 'Beta tester' };
+import { amount, didWhat, everyDay, howItEnded, lastUsed, ROLE_NAME as LABEL, shortModel, usd, when } from './adminWords';
 
 const useStyles = makeStyles({
   page: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalL, padding: '24px 28px 48px', maxWidth: '1200px', width: '100%', boxSizing: 'border-box', margin: '0 auto' },
   head: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalM, flexWrap: 'wrap' },
   grow: { flex: 1 },
-  tiles: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(170px, 1fr))', gap: tokens.spacingHorizontalM },
+  tiles: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: tokens.spacingHorizontalM },
   tile: {
     display: 'flex',
     flexDirection: 'column',
@@ -75,15 +81,28 @@ const useStyles = makeStyles({
   tableWrap: { overflowX: 'auto', borderRadius: tokens.borderRadiusXLarge, border: `1px solid ${tokens.colorNeutralStroke2}` },
   row: { cursor: 'pointer' },
   /* Wide enough that the role menu never sits on the next column; narrower windows scroll sideways. */
-  peopleTable: { minWidth: '880px' },
+  peopleTable: { minWidth: '1040px' },
   roleMenu: { minWidth: '140px' },
+  name: { color: tokens.colorNeutralForeground1, textAlign: 'left', wordBreak: 'break-word' },
   form: { display: 'flex', gap: tokens.spacingHorizontalS, flexWrap: 'wrap', alignItems: 'flex-end' },
   email: { minWidth: '240px', flex: '1 1 240px' },
   drawer: { width: 'min(620px, 100vw)' },
   panel: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalL, paddingBottom: '32px' },
   meter: { display: 'flex', flexDirection: 'column', gap: '4px' },
   meterHead: { display: 'flex', justifyContent: 'space-between' },
-  limits: { display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: tokens.spacingHorizontalS },
+  /* 0, not auto: an input is never narrower than 20 letters by itself, so the last box ran off the panel, and on a phone the
+     whole panel could be pushed sideways. */
+  limits: { display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: tokens.spacingHorizontalS },
+  limit: { width: '100%', minWidth: 0 },
+  repliesTable: { minWidth: '540px' },
+  wide: { width: '34%' },
+  emails: { width: '21%' },
+  roles: { width: '15%' },
+  account: { width: '12%' },
+  used: { width: '14%' },
+  narrow: { width: '11%' },
+  buildName: { width: '75%' },
+  words: { overflowWrap: 'anywhere' },
   actions: { display: 'flex', gap: tokens.spacingHorizontalS, flexWrap: 'wrap', alignItems: 'center' },
   chatList: { display: 'flex', flexDirection: 'column', gap: '4px' },
   chatItem: {
@@ -105,6 +124,8 @@ async function call<T>(method: string, path: string, body?: unknown): Promise<T>
   const r = await fetch(`${API}/web/admin${path}`, {
     method,
     ...(body !== undefined ? { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {}),
+  }).catch((e: unknown) => {
+    throw new Error(errorText(e)); // "Failed to fetch" stood in a red box
   });
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(typeof j?.detail === 'string' ? j.detail : (j?.detail?.message ?? 'That didn’t work. Try again.'));
@@ -112,29 +133,70 @@ async function call<T>(method: string, path: string, body?: unknown): Promise<T>
 }
 const who = (email: string) => `/people/${encodeURIComponent(email)}`;
 
-const usd = (n: number | null | undefined) => (n === null || n === undefined ? '—' : `$${n < 1 ? n.toFixed(3).replace(/0$/, '') : n.toFixed(2)}`);
 const secs = (ms: number | null | undefined) => (ms === null || ms === undefined ? '—' : `${(ms / 1000).toFixed(1)} s`);
-const big = (n: number) => (n >= 1_000_000 ? `${(n / 1_000_000).toFixed(1)}M` : n >= 1000 ? `${(n / 1000).toFixed(1)}k` : String(n));
-const when = (iso: string | null) => {
-  if (!iso) return '—';
-  const d = new Date(iso);
-  const ago = Date.now() - d.getTime();
-  if (ago < 60_000) return 'just now';
-  if (ago < 3_600_000) return `${Math.round(ago / 60_000)} min ago`;
-  if (ago < 86_400_000) return `${Math.round(ago / 3_600_000)} h ago`;
-  return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
-};
-const ACTIONS: Record<string, string> = {
-  'role.given': 'gave a role to',
-  'role.changed': 'changed the role of',
-  'role.removed': 'removed the role of',
-  'credit.changed': 'changed the credit of',
-  'credit.fresh_key': 'gave a fresh key to',
-  'credit.approved': 'gave AI credits to',
-  'credit.declined': 'said no to AI credits for',
-  invited: 'invited',
-  'chats.opened': 'opened the chats of',
-};
+const big = (n: number) => (n >= 1_000_000 ? `${short(n / 1_000_000)}M` : n >= 1000 ? `${short(n / 1000)}k` : String(n));
+const short = (n: number) => n.toFixed(n < 100 ? 1 : 0).replace(/\.0$/, '');
+const many = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
+
+/** Read again when the window is come back to, and once a minute while it is looked at: an admin's page left open said
+ *  what had been true that morning. */
+function useFresh(load: () => void) {
+  useEffect(() => {
+    load();
+    const again = () => document.visibilityState === 'visible' && load();
+    const t = setInterval(again, 60_000);
+    window.addEventListener('focus', again);
+    return () => {
+      clearInterval(t);
+      window.removeEventListener('focus', again);
+    };
+  }, [load]);
+}
+
+/** What is being done, said where it was asked for: most changes wait for OpenRouter, a few seconds. */
+function Doing({ text }: { text: string | null }) {
+  const s = useStyles();
+  return text ? (
+    <div className={s.actions} role="status">
+      <GooSpinner size="tiny" />
+      <Caption1>{text}</Caption1>
+    </div>
+  ) : null;
+}
+
+/** Taking a role away ends their AI credits at once, and it was one slip in a menu away. */
+function TakeRole({ email, onYes, onClose }: { email: string | null; onYes: (email: string) => void; onClose: () => void }) {
+  const last = useRef('');
+  if (email) last.current = email; // still said while the dialog goes
+  return (
+    <Dialog open={!!email} onOpenChange={(_, d) => !d.open && onClose()}>
+      <DialogSurface>
+        <DialogBody>
+          <DialogTitle>Take their role away?</DialogTitle>
+          <DialogContent>
+            <Body1 as="p" block>
+              {last.current} loses their AI credits, on the web and on their PC, and any limits set for them. Their account and their chats stay.
+            </Body1>
+          </DialogContent>
+          <DialogActions>
+            <Button appearance="secondary" onClick={onClose}>
+              Cancel
+            </Button>
+            <Button
+              appearance="primary"
+              onClick={() => {
+                onClose();
+                onYes(last.current);
+              }}
+            >
+              Take it away
+            </Button>
+          </DialogActions>
+        </DialogBody>
+      </DialogSurface>
+    </Dialog>
+  );
+}
 
 function Tile({ label, value, note }: { label: string; value: string; note?: string }) {
   const s = useStyles();
@@ -165,13 +227,15 @@ function OverviewTab() {
     setError(null);
     call<Overview>('GET', '/overview').then(setO, (e: Error) => setError(e.message));
   }, []);
-  useEffect(load, [load]);
-  if (error) return <Problem text={error} />;
+  useFresh(load);
+  if (error && !o) return <Problem text={error} />;
   if (!o) return <Caption1 className={s.dim}>Loading…</Caption1>;
   const r = o.replies_7d;
-  const peak = Math.max(1, ...o.daily.map((d) => d.turns));
+  const daily = everyDay(o.daily);
+  const peak = Math.max(1, ...daily.map((d) => d.turns));
   return (
     <>
+      <Problem text={error} />
       <div className={s.head}>
         <Subtitle1>People</Subtitle1>
         <span className={s.grow} />
@@ -181,14 +245,18 @@ function OverviewTab() {
       </div>
       <div className={s.tiles}>
         <Tile label="Accounts" value={String(o.people.accounts)} note={`${o.people.confirmed} confirmed`} />
-        <Tile label="Signed in this week" value={String(o.people.signed_in_7d)} />
-        <Tile label="Chatting this week" value={String(o.people.chatting_7d)} note="on beta credit" />
-        <Tile label="With a role" value={String(o.people.testers + o.people.managers + o.people.admins)} note={`${o.people.testers} testers · ${o.people.managers} managers · ${o.people.admins} admins`} />
+        {o.people.used_7d === undefined ? (
+          <Tile label="Signed in this week" value={String(o.people.signed_in_7d)} />
+        ) : (
+          <Tile label="Used it this week" value={String(o.people.used_7d)} note={`${o.people.web_7d ?? 0} on the web · ${o.people.pc_7d ?? 0} on a PC`} />
+        )}
+        <Tile label="Chatting this week" value={String(o.people.chatting_7d)} note="on AI credits" />
+        <Tile label="With a role" value={String(o.people.testers + o.people.managers + o.people.admins)} note={[many(o.people.testers, 'tester'), many(o.people.managers, 'manager'), many(o.people.admins, 'admin')].join(' · ')} />
         <Tile label="Waiting to sign up" value={String(o.people.waiting)} />
-        <Tile label="Credit paused now" value={String(o.people.paused_now)} />
+        <Tile label="Paused now" note="limit reached, or by an admin" value={String(o.people.paused_now)} />
       </div>
 
-      <Subtitle1>Beta credit spent</Subtitle1>
+      <Subtitle1>AI credits spent</Subtitle1>
       <div className={s.tiles}>
         <Tile label="Today (UTC)" value={usd(o.spend.today_usd)} />
         <Tile label="Last 7 days" value={usd(o.spend.week_usd)} />
@@ -207,10 +275,10 @@ function OverviewTab() {
         <div className={s.section}>
           <Caption1 className={s.dim}>Replies a day, last 14 days (red: failed)</Caption1>
           <div className={s.chart} role="img" aria-label="Replies a day for the last 14 days">
-            {o.daily.map((d) => (
+            {daily.map((d) => (
               <div key={d.day} className={s.barCol} title={`${d.day}: ${d.turns} replies, ${d.failed} failed`}>
                 {d.failed > 0 && <div className={mergeClasses(s.bar, s.barFail)} style={{ height: `${(100 * d.failed) / peak}%` }} />}
-                <div className={s.bar} style={{ height: `${(100 * (d.turns - d.failed)) / peak}%` }} />
+                {d.turns > d.failed && <div className={s.bar} style={{ height: `${(100 * (d.turns - d.failed)) / peak}%` }} />}
                 <Caption1 className={s.dim}>{d.day.slice(8)}</Caption1>
               </div>
             ))}
@@ -223,7 +291,7 @@ function OverviewTab() {
           <Table size="small" aria-label="Models used">
             <TableHeader>
               <TableRow>
-                <TableHeaderCell>Model</TableHeaderCell>
+                <TableHeaderCell className={s.wide}>Model</TableHeaderCell>
                 <TableHeaderCell>Replies</TableHeaderCell>
                 <TableHeaderCell>Failed</TableHeaderCell>
                 <TableHeaderCell>First word after</TableHeaderCell>
@@ -233,7 +301,7 @@ function OverviewTab() {
             <TableBody>
               {o.models.map((m) => (
                 <TableRow key={m.model}>
-                  <TableCell>{m.model}</TableCell>
+                  <TableCell className={s.words} title={m.model}>{shortModel(m.model)}</TableCell>
                   <TableCell>{m.turns}</TableCell>
                   <TableCell>{m.failed}</TableCell>
                   <TableCell>{secs(m.first_token_ms)}</TableCell>
@@ -244,13 +312,34 @@ function OverviewTab() {
           </Table>
         </div>
       )}
-      {r.turns === 0 && <Body1 className={s.dim}>No replies on beta credit this week yet.</Body1>}
+      {r.turns === 0 && <Body1 className={s.dim}>No replies on AI credits this week yet.</Body1>}
 
+      {!!o.builds?.length && (
+        <div className={s.section}>
+          <Subtitle1>On people&rsquo;s PCs, last 30 days</Subtitle1>
+          <div className={s.tableWrap}>
+            <Table size="small" aria-label="Versions on people’s PCs">
+              <TableHeader>
+                <TableRow>
+                  <TableHeaderCell className={s.buildName}>Version</TableHeaderCell>
+                  <TableHeaderCell>PCs</TableHeaderCell>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {o.builds.map((b) => (
+                  <TableRow key={b.label}>
+                    <TableCell>{b.label}</TableCell>
+                    <TableCell>{b.pcs}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        </div>
+      )}
     </>
   );
 }
-
-// ── People ──────────────────────────────────────────────────────────────────
 
 // ── Requests ─────────────────────────────────────────────────────────────────
 function RequestsTab({ me, asked, error, reload }: { me: Role; asked: AdminRequest[] | null; error: string | null; reload: () => Promise<void> }) {
@@ -268,12 +357,12 @@ function RequestsTab({ me, asked, error, reload }: { me: Role; asked: AdminReque
     await reload();
     setBusy(null);
   };
-  if (error) return <Problem text={error} />;
-  if (!asked) return <Caption1 className={s.dim}>Loading…</Caption1>;
+  if (!asked) return error ? <Problem text={error} /> : <Caption1 className={s.dim}>Loading…</Caption1>;
   const open = asked.filter((q) => q.state === 'pending');
   const done = asked.filter((q) => q.state !== 'pending');
   return (
     <>
+      <Problem text={error} />
       <Problem text={failed} />
       <div className={s.section}>
         <Subtitle1>Waiting for an answer</Subtitle1>
@@ -287,7 +376,7 @@ function RequestsTab({ me, asked, error, reload }: { me: Role; asked: AdminReque
               <span className={s.grow} />
               <Button disabled={busy !== null} onClick={() => void answer(q, false)}>No</Button>
               <Button appearance="primary" disabled={busy !== null || (q.kind === 'more' && me !== 'admin')} onClick={() => void answer(q, true)}>
-                {q.kind === 'more' ? 'Yes, double their limits' : 'Yes, give credits'}
+                {busy === q.id ? 'One moment' : q.kind === 'more' ? 'Yes, double their limits' : 'Yes, give credits'}
               </Button>
             </div>
             {q.note && <Body1 className={s.a}>{q.note}</Body1>}
@@ -313,6 +402,8 @@ function RequestsTab({ me, asked, error, reload }: { me: Role; asked: AdminReque
   );
 }
 
+// ── People ──────────────────────────────────────────────────────────────────
+
 function PeopleTab({ me, myEmail }: { me: Role; myEmail: string | null }) {
   const s = useStyles();
   const [people, setPeople] = useState<Person[] | null>(null);
@@ -324,11 +415,21 @@ function PeopleTab({ me, myEmail }: { me: Role; myEmail: string | null }) {
   const [sendLink, setSendLink] = useState(true);
   const [busy, setBusy] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
+  const [saving, setSaving] = useState<string | null>(null);
+  /** Why the list couldn't be read. Apart from what went wrong with a change, which reading it again doesn't undo. */
+  const [unread, setUnread] = useState<string | null>(null);
+  const [taking, setTaking] = useState<string | null>(null);
 
   const load = useCallback(() => {
-    call<{ people: Person[] }>('GET', '/people').then((r) => setPeople(r.people), (e: Error) => setError(e.message));
+    call<{ people: Person[] }>('GET', '/people').then(
+      (r) => {
+        setPeople(r.people);
+        setUnread(null);
+      },
+      (e: Error) => setUnread(e.message),
+    );
   }, []);
-  useEffect(load, [load]);
+  useFresh(load);
 
   const assignable: Role[] = me === 'admin' ? ['beta_tester', 'manager', 'admin'] : ['beta_tester'];
   const canEdit = (p: Person) => p.email !== myEmail && (me === 'admin' || p.role === null || p.role === 'beta_tester');
@@ -359,11 +460,14 @@ function PeopleTab({ me, myEmail }: { me: Role; myEmail: string | null }) {
   const setRoleOf = async (target: string, next: Role | null) => {
     setError(null);
     setNotice(null);
+    setSaving(target);
     try {
       await call('PUT', who(target), { role: next });
-      if (next === null) setNotice(`${target} has no role now. Their beta credit is switched off.`);
+      setNotice(next === null ? `${target} has no role now. Their AI credits are switched off.` : `${target} is ${LABEL[next].toLowerCase()} now.`);
     } catch (err) {
       setError((err as Error).message);
+    } finally {
+      setSaving(null);
     }
     load();
   };
@@ -394,6 +498,7 @@ function PeopleTab({ me, myEmail }: { me: Role; myEmail: string | null }) {
         Primnox&rsquo;s mail sender allows only a few emails an hour for now. If one doesn&rsquo;t send, the role still waits for them: they can make an account at tester.primnox.tech.
       </Caption1>
       <Problem text={error} />
+      <Problem text={unread} />
       {notice && (
         <MessageBar intent="success" layout="multiline">
           <MessageBarBody>{notice}</MessageBarBody>
@@ -408,36 +513,48 @@ function PeopleTab({ me, myEmail }: { me: Role; myEmail: string | null }) {
         </Button>
       </div>
 
+      <Doing text={saving && `Changing the role of ${saving}…`} />
       {!people ? (
-        <Caption1 className={s.dim}>Loading…</Caption1>
+        !unread && <Caption1 className={s.dim}>Loading…</Caption1>
+      ) : shown.length === 0 ? (
+        <Body1 className={s.dim}>Nobody has that in their email address.</Body1>
       ) : (
         <div className={s.tableWrap}>
           <Table size="small" aria-label="People" className={s.peopleTable}>
             <TableHeader>
               <TableRow>
-                <TableHeaderCell>Email</TableHeaderCell>
-                <TableHeaderCell>Role</TableHeaderCell>
-                <TableHeaderCell>Account</TableHeaderCell>
-                <TableHeaderCell>This month</TableHeaderCell>
-                <TableHeaderCell>Replies (7 days)</TableHeaderCell>
-                <TableHeaderCell>Credit</TableHeaderCell>
+                <TableHeaderCell className={s.emails}>Email</TableHeaderCell>
+                <TableHeaderCell className={s.roles}>Role</TableHeaderCell>
+                <TableHeaderCell className={s.account}>Account</TableHeaderCell>
+                <TableHeaderCell className={s.used}>Last used</TableHeaderCell>
+                <TableHeaderCell className={s.account}>This month</TableHeaderCell>
+                <TableHeaderCell className={s.narrow}>Replies (7 days)</TableHeaderCell>
+                <TableHeaderCell>AI credits</TableHeaderCell>
               </TableRow>
             </TableHeader>
             <TableBody>
               {shown.map((p) => (
                 <TableRow key={p.email} className={s.row} onClick={() => setOpen(p.email)}>
-                  <TableCell>{p.email}</TableCell>
+                  <TableCell>
+                    {/* A row can't be reached with the keyboard; this can. */}
+                    <Link as="button" className={s.name} onClick={(e) => (e.stopPropagation(), setOpen(p.email))}>
+                      {p.email}
+                    </Link>
+                  </TableCell>
                   <TableCell onClick={(e) => e.stopPropagation()}>
                     {canEdit(p) ? (
                       <Dropdown
                         size="small"
                         className={s.roleMenu}
                         aria-label={`Role for ${p.email}`}
+                        disabled={saving !== null}
                         value={p.role ? LABEL[p.role] : 'No role'}
                         selectedOptions={[p.role ?? 'none']}
                         onOptionSelect={(_, d) => {
                           const next = d.optionValue === 'none' ? null : (d.optionValue as Role);
-                          if (next !== p.role) void setRoleOf(p.email, next);
+                          if (next === p.role) return;
+                          if (next === null) setTaking(p.email);
+                          else void setRoleOf(p.email, next);
                         }}
                       >
                         <Option value="none">No role</Option>
@@ -462,6 +579,9 @@ function PeopleTab({ me, myEmail }: { me: Role; myEmail: string | null }) {
                     ) : (
                       <span className={s.dim}>Hasn&rsquo;t signed up</span>
                     )}
+                  </TableCell>
+                  <TableCell>
+                    <LastUsed p={p} />
                   </TableCell>
                   <TableCell>{p.credit ? `${usd(p.credit.month_usd)} of ${usd(p.limits.month_usd ?? p.credit.limit_usd)}` : '—'}</TableCell>
                   <TableCell>{p.turns_7d || '—'}</TableCell>
@@ -488,13 +608,29 @@ function PeopleTab({ me, myEmail }: { me: Role; myEmail: string | null }) {
           </Table>
         </div>
       )}
+      <TakeRole email={taking} onYes={(e) => void setRoleOf(e, null)} onClose={() => setTaking(null)} />
       <PersonPanel
         email={open}
         me={me}
         myEmail={myEmail}
         onClose={() => setOpen(null)}
-        onChanged={load}
+        onChanged={(failed) => {
+          if (failed) setError(failed);
+          load();
+        }}
       />
+    </>
+  );
+}
+
+function LastUsed({ p }: { p: Person }) {
+  const s = useStyles();
+  const at = lastUsed(p);
+  if (!at) return <>—</>;
+  return (
+    <>
+      {when(at.at)}
+      {at.where && <span className={s.dim}> · {at.where}</span>}
     </>
   );
 }
@@ -516,31 +652,40 @@ function Meter({ label, used, limit, note }: { label: string; used: number | nul
   );
 }
 
-function PersonPanel({
-  email,
-  me,
-  myEmail,
-  onClose,
-  onChanged,
-}: {
-  email: string | null;
-  me: Role;
-  myEmail: string | null;
-  onClose: () => void;
-  onChanged: () => void;
-}) {
+type PanelProps = { me: Role; myEmail: string | null; onChanged: (failed?: string) => void };
+
+/** What is in it is one person's from the start (`key`). It was one panel for all of them: with Sam's closed and Ana's opened
+ *  before the server had answered for Sam, Sam's page stood under Ana's address, and "Give a fresh key" went to Sam. */
+function PersonPanel({ email, onClose, ...rest }: PanelProps & { email: string | null; onClose: () => void }) {
+  const s = useStyles();
+  return (
+    <OverlayDrawer open={!!email} position="end" onOpenChange={(_, v) => !v.open && onClose()} className={s.drawer}>
+      <DrawerHeader>
+        <DrawerHeaderTitle action={<Button appearance="subtle" aria-label="Close" icon={<PnxDismiss />} onClick={onClose} />}>
+          <span className={s.words}>{email}</span>
+        </DrawerHeaderTitle>
+      </DrawerHeader>
+      <DrawerBody>{email && <OnePerson key={email} email={email} {...rest} />}</DrawerBody>
+    </OverlayDrawer>
+  );
+}
+
+function OnePerson({ email, me, myEmail, onChanged }: PanelProps & { email: string }) {
   const s = useStyles();
   const [d, setD] = useState<PersonDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [limits, setLimits] = useState({ five_hour_usd: '', week_usd: '', month_usd: '' });
-  const [busy, setBusy] = useState(false);
+  /** What is being done, in words. */
+  const [doing, setDoing] = useState<string | null>(null);
+  const [failed, setFailed] = useState<string | null>(null);
+  const [taking, setTaking] = useState<string | null>(null);
+  const busy = doing !== null;
   const [chats, setChats] = useState<OpenedChat[] | null>(null);
   const [chat, setChat] = useState<OpenedChat | null>(null);
   const admin = me === 'admin';
 
   const load = useCallback(() => {
-    if (!email) return;
     setError(null);
     call<PersonDetail>('GET', who(email)).then(
       (r) => {
@@ -551,46 +696,38 @@ function PersonPanel({
       (e: Error) => setError(e.message),
     );
   }, [email]);
+  useEffect(load, [load]);
+  const here = useRef(true);
   useEffect(() => {
-    setD(null);
-    setChats(null);
-    setChat(null);
-    setNotice(null);
-    load();
-  }, [load]);
+    here.current = true;
+    return () => {
+      here.current = false;
+    };
+  }, []);
 
-  const act = async (fn: () => Promise<unknown>, done: string) => {
-    setBusy(true);
-    setError(null);
+  const act = async (now: string, fn: () => Promise<unknown>, done: string | null) => {
+    setDoing(now);
+    setFailed(null);
     setNotice(null);
+    let why: string | undefined;
     try {
       await fn();
       setNotice(done);
-      load();
-      onChanged();
+      if (here.current) load();
     } catch (e) {
-      setError((e as Error).message);
-    } finally {
-      setBusy(false);
+      why = (e as Error).message;
+      setFailed(why);
     }
+    setDoing(null);
+    // Closed before the answer came: a no is said beside the list, or nobody would hear of it.
+    onChanged(here.current ? undefined : why && `${email}: ${why}`);
   };
 
   const p = d?.person;
   const u = d?.usage;
-  const num = (x: string) => (x.trim() === '' ? null : Number(x));
   return (
-    <OverlayDrawer open={!!email} position="end" onOpenChange={(_, v) => !v.open && onClose()} className={s.drawer}>
-      <DrawerHeader>
-        <DrawerHeaderTitle action={<Button appearance="subtle" aria-label="Close" icon={<PnxDismiss />} onClick={onClose} />}>{email}</DrawerHeaderTitle>
-      </DrawerHeader>
-      <DrawerBody>
         <div className={s.panel}>
           <Problem text={error} />
-          {notice && (
-            <MessageBar intent="success" layout="multiline">
-              <MessageBarBody>{notice}</MessageBarBody>
-            </MessageBar>
-          )}
           {!p ? (
             !error && <Caption1 className={s.dim}>Loading…</Caption1>
           ) : (
@@ -600,12 +737,34 @@ function PersonPanel({
                   {p.role ? LABEL[p.role] : 'No role'}
                 </Badge>
                 <Caption1 className={s.dim}>
-                  {p.joined_at ? `Joined ${when(p.joined_at)} · last signed in ${when(p.last_sign_in_at)}` : 'Hasn’t signed up yet'}
+                  {p.joined_at ? `Joined ${when(p.joined_at)}` : 'Hasn’t signed up yet'}
+                  {p.joined_at && p.web_seen_at === undefined && ` · last signed in ${when(p.last_sign_in_at)}`}
                 </Caption1>
               </div>
 
+              {p.joined_at && p.web_seen_at !== undefined && (
+                <div className={s.section}>
+                  <Subtitle2>Where they use it</Subtitle2>
+                  <Caption1>
+                    On the web: {p.web_seen_at ? `last used ${when(p.web_seen_at)}` : 'not yet'}
+                    {p.places?.includes('web') && ', with AI credits'}
+                  </Caption1>
+                  {d!.pcs?.length ? (
+                    d!.pcs.map((c, i) => (
+                      <Caption1 key={`${c.label}-${i}`}>
+                        On a PC: {c.label ?? 'version unknown'}, last used {when(c.last_seen_at)}
+                        {i === 0 && p.places?.includes('desktop') && ', with AI credits'}
+                      </Caption1>
+                    ))
+                  ) : (
+                    <Caption1>On a PC: {p.places?.includes('desktop') ? 'yes, with AI credits, but its check-in is switched off or hasn’t come yet' : 'not seen'}</Caption1>
+                  )}
+                  {(p.places?.length ?? 0) > 1 && <Caption1 className={s.dim}>AI credits in both places are spent from the same limits.</Caption1>}
+                </div>
+              )}
+
               <div className={s.section}>
-                <Subtitle2>Beta credit</Subtitle2>
+                <Subtitle2>AI credits</Subtitle2>
                 {u ? (
                   <>
                     <Meter label="Last 5 hours" used={u.fiveHour.usedUsd} limit={u.fiveHour.limitUsd} />
@@ -625,31 +784,35 @@ function PersonPanel({
                     )}
                   </>
                 ) : (
-                  <Caption1 className={s.dim}>{p.role ? 'They haven’t claimed their credit yet: it arrives the next time they open Primnox.' : 'No role, so no credit.'}</Caption1>
+                  <Caption1 className={s.dim}>{p.role ? 'They have no key yet. One is made when they use their AI credits.' : 'No role, so no AI credits.'}</Caption1>
                 )}
               </div>
 
               {admin && p.role && (
                 <div className={s.section}>
-                  <Subtitle2>Credit controls</Subtitle2>
+                  <Subtitle2>Change their AI credits</Subtitle2>
                   <Switch
                     checked={!p.paused}
                     disabled={busy}
-                    label={p.paused ? 'Beta credit paused by an admin' : 'Beta credit on'}
+                    label={p.paused ? 'AI credits paused by an admin' : 'AI credits on'}
                     onChange={(_, v) =>
-                      void act(() => call('PUT', `${who(p.email)}/credit`, { paused: !v.checked }), v.checked ? 'Their beta credit is back on.' : 'Their beta credit is paused.')
+                      void act(
+                        v.checked ? 'Switching them back on…' : 'Pausing them, on the web and on their PC…',
+                        () => call('PUT', `${who(p.email)}/credit`, { paused: !v.checked }),
+                        v.checked ? 'Their AI credits are back on.' : 'Their AI credits are paused.',
+                      )
                     }
                   />
                   <Caption1 className={s.dim}>Their own limits, in dollars. Leave a box empty for the default.</Caption1>
                   <div className={s.limits}>
                     <Field label="5 hours">
-                      <Input inputMode="decimal" placeholder="0.15" value={limits.five_hour_usd} onChange={(_, v) => setLimits({ ...limits, five_hour_usd: v.value })} />
+                      <Input className={s.limit} input={{ className: s.limit }} inputMode="decimal" placeholder="0.15" value={limits.five_hour_usd} onChange={(_, v) => setLimits({ ...limits, five_hour_usd: v.value })} />
                     </Field>
                     <Field label="7 days">
-                      <Input inputMode="decimal" placeholder="0.40" value={limits.week_usd} onChange={(_, v) => setLimits({ ...limits, week_usd: v.value })} />
+                      <Input className={s.limit} input={{ className: s.limit }} inputMode="decimal" placeholder="0.40" value={limits.week_usd} onChange={(_, v) => setLimits({ ...limits, week_usd: v.value })} />
                     </Field>
                     <Field label="Month">
-                      <Input inputMode="decimal" placeholder="1.00" value={limits.month_usd} onChange={(_, v) => setLimits({ ...limits, month_usd: v.value })} />
+                      <Input className={s.limit} input={{ className: s.limit }} inputMode="decimal" placeholder="1.00" value={limits.month_usd} onChange={(_, v) => setLimits({ ...limits, month_usd: v.value })} />
                     </Field>
                   </div>
                   <div className={s.actions}>
@@ -657,9 +820,10 @@ function PersonPanel({
                       disabled={busy}
                       onClick={() =>
                         void act(
-                          () =>
+                          'Saving their limits…',
+                          async () =>
                             call('PUT', `${who(p.email)}/credit`, {
-                              limits: { five_hour_usd: num(limits.five_hour_usd), week_usd: num(limits.week_usd), month_usd: num(limits.month_usd) },
+                              limits: { five_hour_usd: amount(limits.five_hour_usd), week_usd: amount(limits.week_usd), month_usd: amount(limits.month_usd) },
                             }),
                           'Their limits are saved.',
                         )
@@ -671,8 +835,9 @@ function PersonPanel({
                       disabled={busy}
                       onClick={() =>
                         void act(
+                          'Switching the old key off…',
                           () => call('POST', `${who(p.email)}/fresh-key`, {}),
-                          'Their old key is off. A fresh one arrives the next time they open Primnox; their limits carry on.',
+                          'Their old key is off. A fresh one arrives by itself the next time they use Primnox; their limits carry on.',
                         )
                       }
                     >
@@ -683,7 +848,7 @@ function PersonPanel({
                         appearance="subtle"
                         icon={<PnxDelete />}
                         disabled={busy}
-                        onClick={() => void act(() => call('PUT', who(p.email), { role: null }), `${p.email} has no role now. Their beta credit is switched off.`)}
+                        onClick={() => setTaking(p.email)}
                       >
                         Remove role
                       </Button>
@@ -691,19 +856,34 @@ function PersonPanel({
                   </div>
                 </div>
               )}
+              {/* Below the buttons that ask for it: at the top of a long panel it was out of sight. */}
+              <Doing text={doing} />
+              <Problem text={failed} />
+              {notice && (
+                <MessageBar intent="success" layout="multiline">
+                  <MessageBarBody>{notice}</MessageBarBody>
+                </MessageBar>
+              )}
+              <TakeRole
+                email={taking}
+                onYes={(e) => void act('Taking their role away…', () => call('PUT', who(e), { role: null }), `${e} has no role now. Their AI credits are switched off.`)}
+                onClose={() => setTaking(null)}
+              />
 
               <div className={s.section}>
                 <Subtitle2>Recent replies</Subtitle2>
                 {d!.turns.length === 0 ? (
-                  <Caption1 className={s.dim}>None on beta credit yet.</Caption1>
+                  <Caption1 className={s.dim}>
+                    None on AI credits yet.
+                    {(p.pc || p.places?.includes('desktop')) && ' Those in their desktop app show up here once it is up to date and has told them so.'}
+                  </Caption1>
                 ) : (
                   <div className={s.tableWrap}>
-                    <Table size="extra-small" aria-label="Recent replies">
+                    <Table size="extra-small" aria-label="Recent replies" className={s.repliesTable}>
                       <TableHeader>
                         <TableRow>
                           <TableHeaderCell>When</TableHeaderCell>
-                          <TableHeaderCell>Route</TableHeaderCell>
-                          <TableHeaderCell>Answered by</TableHeaderCell>
+                          <TableHeaderCell className={s.wide}>Model</TableHeaderCell>
                           <TableHeaderCell>Tokens</TableHeaderCell>
                           <TableHeaderCell>First word</TableHeaderCell>
                           <TableHeaderCell>How it ended</TableHeaderCell>
@@ -713,16 +893,16 @@ function PersonPanel({
                         {d!.turns.map((t, i) => (
                           <TableRow key={`${t.at}-${i}`}>
                             <TableCell>{when(t.at)}</TableCell>
-                            <TableCell title={t.reason ?? undefined}>
-                              {t.model}
+                            {/* Who answered. What was asked for, when it says something else, is under the pointer. */}
+                            <TableCell className={s.words} title={[t.model, t.reason].filter(Boolean).join(' · ')}>
+                              {shortModel(t.served_model ?? t.model)}
                               {t.rerouted ? ' (switched: the first choice couldn’t take it)' : ''}
                             </TableCell>
-                            <TableCell>{t.served_model ?? '\u2014'}</TableCell>
                             <TableCell>
                               {t.input_tokens ?? '?'} / {t.output_tokens ?? '?'}
                             </TableCell>
                             <TableCell>{secs(t.first_token_ms)}</TableCell>
-                            <TableCell>{t.status === 'failed' ? `failed${t.error_code ? ` (${t.error_code})` : ''}` : t.status}</TableCell>
+                            <TableCell className={s.words}>{howItEnded(t)}</TableCell>
                           </TableRow>
                         ))}
                       </TableBody>
@@ -733,11 +913,14 @@ function PersonPanel({
 
               {admin && (
                 <div className={s.section}>
-                  <Subtitle2>Chats</Subtitle2>
+                  <Subtitle2>Chats on the web</Subtitle2>
+                  {(p.pc || p.places?.includes('desktop')) && (
+                    <Caption1 className={s.dim}>What they write in the desktop app stays on their PC, so it isn&rsquo;t here.</Caption1>
+                  )}
                   {!d!.can_read_chats ? (
                     <Caption1 className={s.dim}>
                       {p.joined_at
-                        ? 'Closed: they haven’t been shown the beta condition yet. It appears the next time they open Primnox.'
+                        ? 'Closed: they haven’t been shown the beta condition yet. It appears the next time they open Primnox on the web.'
                         : 'They haven’t signed up yet.'}
                     </Caption1>
                   ) : chat ? (
@@ -781,16 +964,20 @@ function PersonPanel({
                       <div className={s.actions}>
                         <Button
                           disabled={busy}
-                          onClick={() => {
-                            setBusy(true);
-                            setError(null);
-                            call<{ chats?: OpenedChat[]; sealed?: SealedChats }>('GET', `${who(p.email)}/chats`)
-                              // Primnox Web's engine opens them; the desktop hands them over sealed, so they are opened here.
-                              .then(async (r) => setChats(r.chats ?? (r.sealed ? await openChats(r.sealed) : [])), (e: Error) => setError(e.message))
-                              .finally(() => setBusy(false));
-                          }}
+                          onClick={() =>
+                            void act(
+                              'Opening their chats…',
+                              async () => {
+                                const r = await call<{ chats?: OpenedChat[]; sealed?: SealedChats }>('GET', `${who(p.email)}/chats`);
+                                // Primnox Web's engine opens them; the desktop hands them over sealed, so they are opened here. For
+                                // somebody with a passphrase of their own that says no, which nothing on a PC showed.
+                                setChats(r.chats ?? (r.sealed ? await openChats(r.sealed) : []));
+                              },
+                              null,
+                            )
+                          }
                         >
-                          {busy ? 'Opening…' : 'Open their chats'}
+                          Open their chats
                         </Button>
                       </div>
                     </>
@@ -803,7 +990,7 @@ function PersonPanel({
                   <Subtitle2>History</Subtitle2>
                   {d!.log.map((l) => (
                     <Caption1 key={l.id}>
-                      {when(l.at)}: {l.actor} {ACTIONS[l.action] ?? l.action} them
+                      {when(l.at)}: {l.actor} {didWhat(l)}
                     </Caption1>
                   ))}
                 </div>
@@ -811,8 +998,6 @@ function PersonPanel({
             </>
           )}
         </div>
-      </DrawerBody>
-    </OverlayDrawer>
   );
 }
 
@@ -826,18 +1011,23 @@ function ActivityTab() {
   const load = useCallback((before?: number) => {
     call<{ log: LogEntry[] }>('GET', `/log${before ? `?before=${before}` : ''}`).then(
       (r) => {
-        setLog((had) => (before ? [...(had ?? []), ...r.log] : r.log));
-        setMore(r.log.length >= 100);
+        setError(null);
+        setLog((had) => {
+          const all = [...(had ?? []), ...r.log.filter((l) => !had?.some((h) => h.id === l.id))];
+          return all.sort((a, b) => b.id - a.id);
+        });
+        // Reading the newest again says nothing about what is older than the oldest here.
+        setMore((was) => (before || r.log.length < 100 ? r.log.length >= 100 : was));
       },
       (e: Error) => setError(e.message),
     );
   }, []);
-  useEffect(() => load(), [load]);
-  if (error) return <Problem text={error} />;
-  if (!log) return <Caption1 className={s.dim}>Loading…</Caption1>;
-  if (!log.length) return <Body1 className={s.dim}>Nothing yet. Role changes, credit changes, invitations and opened chats appear here.</Body1>;
+  useFresh(load);
+  if (!log) return error ? <Problem text={error} /> : <Caption1 className={s.dim}>Loading…</Caption1>;
+  if (!log.length) return <Body1 className={s.dim}>Nothing yet. Role changes, AI credits, invitations and opened chats appear here.</Body1>;
   return (
     <>
+      <Problem text={error} />
       <div className={s.tableWrap}>
         <Table size="small" aria-label="Activity">
           <TableHeader>
@@ -853,7 +1043,7 @@ function ActivityTab() {
               <TableRow key={l.id}>
                 <TableCell>{new Date(l.at).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}</TableCell>
                 <TableCell>{l.actor}</TableCell>
-                <TableCell>{ACTIONS[l.action] ?? l.action}</TableCell>
+                <TableCell>{didWhat(l)}</TableCell>
                 <TableCell>{l.target ?? '—'}</TableCell>
               </TableRow>
             ))}
@@ -897,9 +1087,18 @@ export function AdminView() {
   const [tab, setTab] = useState<'overview' | 'requests' | 'people' | 'activity'>('overview');
   const [docsError, setDocsError] = useState<string | null>(null);
   const [me, setMe] = useState<{ role: Role | null; email: string | null } | null>(null);
-  useEffect(() => {
-    call<{ role: Role | null; email: string | null }>('GET', '/me').then(setMe, () => setMe({ role: null, email: null }));
+  /** Why it isn't known who this is. That was said as "Only admins and managers can open this", to admins too. */
+  const [unknown, setUnknown] = useState<string | null>(null);
+  const askMe = useCallback(() => {
+    call<{ role: Role | null; email: string | null }>('GET', '/me').then(
+      (r) => {
+        setMe(r);
+        setUnknown(null);
+      },
+      (e: Error) => setUnknown(e.message),
+    );
   }, []);
+  useFresh(askMe);
   const [asked, setAsked] = useState<AdminRequest[] | null>(null);
   const [askedError, setAskedError] = useState<string | null>(null);
   const loadAsked = useCallback(
@@ -914,11 +1113,18 @@ export function AdminView() {
     [],
   );
   const staff = me?.role === 'admin' || me?.role === 'manager';
-  useEffect(() => {
-    if (staff) void loadAsked();
-  }, [staff, loadAsked, tab]);
+  useFresh(useCallback(() => void (staff && loadAsked()), [staff, loadAsked, tab])); // eslint-disable-line react-hooks/exhaustive-deps
   const waiting = asked?.filter((q) => q.state === 'pending').length ?? 0;
-  if (!me) return null;
+  if (!me)
+    return unknown ? (
+      <div className={s.page}>
+        <Title2>Admin</Title2>
+        <Problem text={unknown} />
+        <div>
+          <Button onClick={askMe}>Try again</Button>
+        </div>
+      </div>
+    ) : null;
   if (me.role !== 'admin' && me.role !== 'manager')
     return (
       <div className={s.page}>

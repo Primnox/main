@@ -185,6 +185,15 @@ describe('giving a tester their own capped key', () => {
     expect(created).toHaveLength(3);
   });
 
+  it('a key an admin took back is no replacement of theirs: a fresh one always arrives', async () => {
+    const { deps, rows, created } = makeDeps();
+    for (let i = 0; i < 5; i++) {
+      expect((await issueTesterKey(deps, me, { replace: false, place: 'desktop' })).ok).toBe(true);
+      await deps.markDisabled(rows[rows.length - 1]!.id, 0); // admin.ts retireKey
+    }
+    expect(created).toHaveLength(5);
+  });
+
   it('if switching the old key off fails, no new key is made', async () => {
     const { deps, created } = makeDeps();
     await issueTesterKey(deps, me, { replace: false });
@@ -244,6 +253,31 @@ describe('the OpenRouter key calls', () => {
   it('an error from OpenRouter throws with its status, not the key', async () => {
     const fetchImpl = vi.fn(async () => new Response('{"error":{"message":"nope"}}', { status: 401 }));
     await expect(openRouterKeys('mgmt', fetchImpl as never).create('x', 1)).rejects.toThrow(/401/);
+  });
+
+  it('doesn’t wait for an OpenRouter that never answers: the sweep that stops people at their limits stood still', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout'] });
+    try {
+      const timeout = vi.spyOn(AbortSignal, 'timeout');
+      const never = (_url: string, init: RequestInit) => new Promise((_ok, no) => init.signal!.addEventListener('abort', () => no(new Error('aborted'))));
+      timeout.mockImplementation((ms) => {
+        const c = new AbortController();
+        setTimeout(() => c.abort(), ms);
+        return c.signal;
+      });
+      const asked = expect(openRouterKeys('mgmt', never as never).usage('h1')).rejects.toThrow('aborted');
+      await vi.advanceTimersByTimeAsync(10_000);
+      await asked;
+      timeout.mockRestore();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('says the cap that OpenRouter holds a key to', async () => {
+    const answers = (data: object) => openRouterKeys('mgmt', (async () => new Response(JSON.stringify({ data }))) as never).usage('h1');
+    expect(await answers({ usage: 0.4, limit: 1, limit_remaining: 0.7 })).toEqual({ usd: 0.4, monthUsd: expect.closeTo(0.3), capUsd: 1 });
+    expect(await answers({ usage: 0.4, limit: null, limit_remaining: null })).toEqual({ usd: 0.4, monthUsd: null, capUsd: null });
   });
 
   it('a refusal keeps OpenRouter\'s own words, for the log', async () => {

@@ -72,6 +72,52 @@ describe('beta credit keys', () => {
   });
 });
 
+describe('a key that was just turned down', () => {
+  const withKeys = async (...keys: string[]) => {
+    const vault = memoryVaultApi();
+    const auth = new SessionStore(new MockAuthClient({ userId: 'u1', email: 'me@example.test', accessToken: 't', expiresAt: Math.floor(Date.now() / 1000) + 3600 }));
+    await auth.init();
+    const one = async () => {
+      const s = new Session(auth, vault, { renderApiBase: 'https://srv.test', betaEscrow: false });
+      await s.init();
+      return s;
+    };
+    const s = await one();
+    await s.createStandard();
+    await s.saveKeys(keys.map((k) => beta(k)), TESTER_PROFILE_NAME);
+    return { s, one };
+  };
+
+  it('is replaced by the one another tab has fetched already, without asking for a third', async () => {
+    const { s, one } = await withKeys('sk-or-v1-dead');
+    const other = await one();
+    await other.refreshVault();
+    expect(await other.autoUnlock()).toBe(true);
+    await other.saveKeys([beta('sk-or-v1-new')], TESTER_PROFILE_NAME);
+    const posts = server(true);
+    expect(await s.claimBetaCredit('sk-or-v1-dead')).toBeNull();
+    expect([s.loadKeys().profiles[0]!.api_key, posts]).toEqual(['sk-or-v1-new', []]);
+  });
+
+  it('is replaced by a new one when an admin took it back', async () => {
+    const { s } = await withKeys('sk-or-v1-dead');
+    const posts = server(false);
+    expect(await s.claimBetaCredit('sk-or-v1-dead')).toBeNull();
+    expect([s.loadKeys().profiles[0]!.api_key, posts]).toEqual(['sk-or-v1-fresh1', [{ replace: false }]]);
+  });
+
+  it('when another tab was a moment quicker, nothing is said about a key they already have', async () => {
+    const { s } = await withKeys('sk-or-v1-dead');
+    globalThis.fetch = vi.fn(async (_url: string, init?: RequestInit) =>
+      (init?.method ?? 'GET') === 'GET'
+        ? new Response(JSON.stringify({ eligible: true, issued: false, limit_usd: 1 }), { status: 200 })
+        : new Response(JSON.stringify({ error: 'already_issued' }), { status: 409 }),
+    ) as unknown as typeof fetch;
+    expect(await s.claimBetaCredit('sk-or-v1-dead')).toBeNull();
+    expect(await s.claimBetaCredit()).toMatch(/already have/); // asked for by hand, it is worth saying
+  });
+});
+
 describe('the one model for saved beta keys', () => {
   it('a beta key saved on an earlier default (a fixed model, the Auto Router, Jev) moves onto DeepSeek; one the person changed stays', async () => {
     server(true);
