@@ -47,10 +47,14 @@ if (stale.length) { console.error(`Pages that disagree:\n${stale.join('\n')}`); 
 // never said that anything had changed. So each page comes with the day it last did, from git.
 const site = 'https://www.primnox.tech';
 const git = (...args) => { try { return execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { return ''; } };
+const oldest = new Set((() => { try { return fs.readFileSync(path.resolve(root, git('rev-parse', '--git-path', 'shallow')), 'utf8').split('\n'); } catch { return []; } })().filter(Boolean));
 const changed = (page) => {
   const file = `website/${page}`;
   // What isn't committed yet goes out today.
-  return git('status', '--porcelain', '--', file) ? new Date().toISOString().slice(0, 10) : git('log', '-1', '--format=%cs', '--', file);
+  if (git('status', '--porcelain', '--', file)) return new Date().toISOString().slice(0, 10);
+  const [commit, day] = git('log', '-1', '--format=%H %cs', '--', file).split(' ');
+  // A host copies only the newest commits. The oldest of those seems to have made every page: no day is better than a wrong one.
+  return oldest.has(commit) ? '' : day;
 };
 const unclear = [], said = new Map();
 const urls = [];

@@ -51,16 +51,18 @@ Without `P_ANSWER` the route isn't there at all. `P_ORIGINS` lists the pages all
 
 | What | Where it is served from | How |
 |---|---|---|
-| The site | The `Primnox/primnox.github.io` repository, branch `master`, on GitHub Pages | Replace its files with `website-dist/`, keeping `.gitattributes`, and push |
+| The site | A static site on Render, built from this repository's `main` with `node scripts/build-site.mjs` and served from `website-dist/` | Merge to `main`. Render builds and publishes it by itself |
 | Project P | A static site on Render, from the `guess-project-p` repository | Copy `project-p/index.html` in and push. Render publishes it by itself |
 
 Both take a minute or two to show.
+
+Until the domain points at Render, visitors still get the copy on GitHub Pages, from the `Primnox/primnox.github.io` repository. That one has to stay public until then: made private on GitHub's free plan, the site is gone. In the domain's DNS, `www` is a CNAME to the site's own address on Render, and the bare `primnox.tech` an ANAME or ALIAS to it, or an A record to the address Render names.
 
 ## In search results
 
 Google finds the site by its sitemap, and shows each page by its title and description. In December 2026 it still showed a page that was long gone, under the `http://` address. Two things can only be done by whoever owns the accounts:
 
-- **GitHub**, in the site repository's **Settings › Pages**: **Enforce HTTPS**, so that `http://www.primnox.tech` leads to the `https://` address and isn't a second copy of the site.
+- **The domain's DNS**: Google's TXT record, `google-site-verification=…`, stays there for as long as Search Console is used. On Render `http://` leads to `https://` by itself; on GitHub Pages it was a second copy of the site.
 - **[Google Search Console](https://search.google.com/search-console)**: add `primnox.tech`, hand in `https://www.primnox.tech/sitemap.xml` under **Sitemaps** once, and after a larger change paste a page's address into the box at the top and press **Request indexing**. It takes from a day to a few weeks to show.
 
 The app in the browser is not for search results: `frontend/index.html` says so to search engines, and the public site never links to it.
