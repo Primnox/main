@@ -309,12 +309,13 @@ def watch(live: Live, on, text: str, stopped: "Callable[[], bool]" = lambda: Fal
 
 def _together(frames: "list[tuple[float, bytes]]", words: list) -> "list[str]":
     """One account of it, in order: each picture, and what was said while it showed."""
-    starts = [t for t, _ in frames]
-    out = reach.paragraphs([w for w in words if not starts or w[0] < starts[0] - 0.5], 15)
-    for i, t in enumerate(starts):
-        until = starts[i + 1] - 0.5 if i + 1 < len(starts) else float("inf")
-        out.append(f"[{_clock(t)}, picture]")
-        out += reach.paragraphs([w for w in words if t - 0.5 <= w[0] < until], 15)
+    if not frames:
+        return reach.paragraphs(words, 15)
+    out: "list[str]" = []
+    # The first is had a moment after it began, and is what showed from the start.
+    since = [float("-inf"), *(t - 0.5 for t, _ in frames[1:]), float("inf")]
+    for (t, _), a, b in zip(frames, since, since[1:]):
+        out += [f"[{_clock(t)}, picture]", *reach.paragraphs([w for w in words if a <= w[0] < b], 15)]
     return out
 
 

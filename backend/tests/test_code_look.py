@@ -134,6 +134,22 @@ def test_the_model_is_shown_the_page_after_the_tools_answer(seen, monkeypatch, t
     assert "pictured" not in json.dumps(sent[1])
 
 
+@pytest.mark.parametrize("own_calls", [True, False])
+def test_a_model_that_cannot_see_is_told_so_and_not_that_pictures_follow_alone(seen, monkeypatch, tmp_path, own_calls):
+    """It was told "pictures of it follow", got none, and could make up what they showed."""
+    from primnox2.models import gateway
+    monkeypatch.setattr(gateway, "_can_see", lambda base, model: False)
+    if not own_calls:
+        monkeypatch.setattr(gateway, "_takes_tools", lambda *a: False)
+    (tmp_path / "index.html").write_text(FINE)
+    call = _reply("", thinking="", calls=_call("code_browser", url="index.html")) if own_calls else \
+        _reply('<tool name="code_browser">\n{"url": "index.html"}\n</tool>', thinking="")
+    sent, _turn = _code_turn(monkeypatch, tmp_path, call, _reply("Done.", thinking=""))
+    said = json.dumps(sent[1]["messages"], ensure_ascii=False)
+    assert "Text too faint" in said and said.count("this model reads words only") == 1
+    assert not _pictures(sent[1]) and "[the pictures:" not in said and "pictured" not in said
+
+
 def test_what_is_wrong_arrives_whole(seen, monkeypatch, tmp_path):
     """Kept back as a reference, it cost another step after every look."""
     (tmp_path / "index.html").write_text(FINE)

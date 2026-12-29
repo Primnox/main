@@ -66,6 +66,8 @@ Primnox can watch a video on the page and hear what is said in it. Ask "watch th
 
 It sees and hears it in one go: a picture each time the scene or the slide changes, and beside it what was said meanwhile. Without captions the video is played, half as fast again, and what is said is written down by a small model **on your computer**. That takes about as long as the part itself, three minutes of video at most at a time. Where a video has captions, its own or YouTube's, they are read, and even a long one takes seconds; say "with its sound" to have it listened to as well. The sound is sent nowhere. The model is 60 MB, comes the first time it is needed, and can mishear a name or a number.
 
+A model that can't see pictures gets only the words, and says so where the picture matters.
+
 What it can't watch: films with copy protection, and a video that only shows after a sign-in or an "are you human?" check, until you have done that on the page. YouTube asks for that check now and then. If a site plays its video from another address, Primnox may only see it, not hear it.
 
 In the desktop app, a page you open yourself is a view of your own, which Primnox doesn't see. **Let Primnox use this page**, beside the address, hands it over. <kbd>F6</kbd> takes the keyboard out of the page and back to Primnox.

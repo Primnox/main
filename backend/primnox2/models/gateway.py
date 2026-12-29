@@ -1005,6 +1005,19 @@ def _without_images(messages: list[dict]) -> list[dict]:
     return [{k: v for k, v in m.items() if k != "images"} if "images" in m else m for m in messages]
 
 
+_NOT_SHOWN = ("[The pictures this speaks of were not sent: this model reads words only. Go by the words above. Never say what a picture "
+              "shows, and where that matters, tell the user that it takes a model that can see pictures.]")
+
+
+def _said_unseen(messages: list[dict]) -> list[dict]:
+    """What a tool saw, for a model that takes no pictures: the words stay, and it is told that there is nothing more.
+    It read "pictures of it follow", got none, and was free to make up what they showed (2026-12-29). The same line each
+    time, also where the pictures are too old to be sent, so that what was sent before stays as it was."""
+    return [{**{k: v for k, v in m.items() if k not in ("images", "pictured")}, "content": f"{m.get('content') or ''}\n\n{_NOT_SHOWN}",
+             **({"after": "\n\n".join(x for x in (_NOT_SHOWN, m.get("after")) if x)} if m.get("results") else {})}
+            if m.get("pictured") else m for m in messages]
+
+
 def _with_images(messages: list[dict], can_see: bool, style: str) -> list[dict]:
     """Pictures beside a message (context/images.py) as the provider's own image
     parts when the model can see; otherwise dropped, the OCR text being there."""
@@ -1164,8 +1177,9 @@ class OpenAICompatProvider:
         # Not where the fixed part is marked to be kept by itself: together, what is on somebody's list would be in it.
         if not (suppliers.is_openrouter(self.base_url) and needs_cache_markers(model or self.model)):
             messages = _one_system(messages)
-        steps = messages
-        messages = _with_images(_with_thinking(messages, self.base_url), _can_see(self.base_url, model or self.model), "openai")
+        sees = _can_see(self.base_url, model or self.model)
+        steps = messages = messages if sees else _said_unseen(messages)
+        messages = _with_images(_with_thinking(messages, self.base_url), sees, "openai")
         if self.is_ollama and all(isinstance(m.get("content"), str) for m in messages):
             yield from self._stream_ollama(messages, model, usage, on_thinking)
             return
@@ -1178,8 +1192,7 @@ class OpenAICompatProvider:
             _offer_forced.get() or (not self.is_local and _native_tools_on())) else None
         whole, messages = messages, _without_catalogue(messages, offered)
         if offered and messages is not whole and _is_code_session() and not needs_cache_markers(model or self.model):
-            messages = _with_images(_with_thinking(_as_calls(_without_catalogue(steps, offered)), self.base_url),
-                                    _can_see(self.base_url, model or self.model), "openai")
+            messages = _with_images(_with_thinking(_as_calls(_without_catalogue(steps, offered)), self.base_url), sees, "openai")
             messages[0] = {**messages[0], "content": _without_our_grammar(messages[0]["content"])}
         if on_openrouter and needs_cache_markers(model or self.model):
             whole, messages = _mark_for_cache(whole), _mark_for_cache(messages)
@@ -1676,7 +1689,8 @@ class AnthropicProvider:
         import urllib.request
 
         # Anthropic takes the system prompt as a top-level field, not a message.
-        messages = _with_images(_with_thinking(messages, ""), _can_see(self.base_url, model or self.model), "anthropic")
+        sees = _can_see(self.base_url, model or self.model)
+        messages = _with_images(_with_thinking(messages if sees else _said_unseen(messages), ""), sees, "anthropic")
         system = [m["content"] for m in messages if m["role"] == "system"]
         convo = [m for m in messages if m["role"] != "system"]
 
@@ -2531,7 +2545,7 @@ def _scrub_outbound(messages: list[dict]) -> tuple["ScrubSession | None", list[d
     # Pictures stay on this PC while the Mirror is on: it scrubs personal details
     # out of text, and a picture can't be scrubbed. The OCR text in the message
     # goes, scrubbed like the rest (context/images.py).
-    messages = _with_thinking(_without_images(messages), "")
+    messages = _with_thinking(_without_images(_said_unseen(messages)), "")
 
     try:
         from ..privacy.mirror import ScrubSession, ensure_model_ready, model_status

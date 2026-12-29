@@ -13,6 +13,8 @@
   It plays the video half as fast again and writes down what is said with a small model on your computer (whisper.cpp, 60 MB,
   fetched the first time); the sound goes nowhere. Captions, the video's own or YouTube's, are read instead, in seconds. Copy
   protection and "are you human?" checks are left alone (`coding/watching.py`, `models/hearing.py`).
+- **A model that can't see pictures is told that it got none.** In Code it read "pictures of it follow" after opening a page, and could
+  make up what they showed (`models/gateway.py`).
 - **A video on an `.html` page of your project can be moved along** in the preview. It jumped back to the beginning
   (`coding/site.py` answers Range requests now).
 - **One Admin, for the web and the desktop app.** It was one screen with half a picture: for somebody on the desktop app it showed

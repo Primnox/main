@@ -180,6 +180,8 @@ def test_a_picture_is_taken_when_another_scene_comes_and_not_of_the_same_one_aga
         pictures.see(float(at))
     # At the start, at the cut, and where little by little something moved; the same picture is not had twice.
     assert [t for t, _ in pictures.taken] == [0, 13, 40, 57]
+    assert watching._together([(0.7, b"")], [(0.0, 1.0, "One.")]) == ["[0:00, picture]", "[0:00] One."]
+    assert watching._together([], [(1.0, 2.0, "One.")]) == ["[0:01] One."]
     assert watching._together(pictures.taken[:2], [(1.0, 2.0, "One."), (12.8, 14.0, "Two."), (30.0, 31.0, "Three.")]) == [
         "[0:00, picture]", "[0:01] One.", "[0:13, picture]", "[0:12] Two. Three."]
 
