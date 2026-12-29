@@ -43,12 +43,13 @@ def _real_folder(folder: str) -> Path:
     return real
 
 
-def create(folder: str, mode: str = DEFAULT_MODE, engine: str = "") -> dict:
+def create(folder: str, mode: str = DEFAULT_MODE, engine: str = "", model: "str | None" = None, thinking: "str | None" = None) -> dict:
     """A new conversation bound to `folder`.
 
     Titled "New Chat" on purpose: the runtime retitles that from the first
     message, which says what the session is for better than the folder does.
-    The folder is shown beside the title instead.
+    The folder is shown beside the title instead. `model` and `thinking`: what another agent works with,
+    when it was chosen already (engines.py); None is what was chosen last.
     """
     real = _real_folder(folder)
     if (mode or DEFAULT_MODE) not in MODES:
@@ -64,7 +65,7 @@ def create(folder: str, mode: str = DEFAULT_MODE, engine: str = "") -> dict:
                   (conv["id"], str(real), int(time.time() * 1000)))
     mode = set_mode(conv["id"], mode)
     if who:
-        engines.keep(conv["id"], who)
+        engines.begin_with(conv["id"], who, model, thinking)
     return {**conv, "folder": str(real), "turn_count": 0, "mode": mode, "effort": DEFAULT_EFFORT, "engine": who or engines.PRIMNOX}
 
 

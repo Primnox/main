@@ -46,7 +46,7 @@ import { COLOURS, INK, dress } from '../desk/colours';
 import { DeskArt } from '../desk/DeskArt';
 import { seedOf, TileSkin } from '../liquid/Skin';
 import { ModelPicker } from '../ModelPicker';
-import { WhoWorks } from './EnginePicker';
+import { EngineStart, WhoWorks } from './EnginePicker';
 import { CodeComposer } from './CodeComposer';
 import { Drop } from '../Drop';
 import { homeMood } from '../dropMood';
@@ -69,6 +69,9 @@ export type StartChoices = {
   branch: string | null;
   effort: CodeEffort;
   engine: CodeEngineId;
+  /** What another agent works with, chosen here; left out, it is what it had last. */
+  model?: string;
+  thinking?: string;
 };
 
 const baseName = (folder: string) => folder.replace(/[\\/]+$/, '').split(/[\\/]/).pop() || folder;
@@ -203,6 +206,7 @@ export function StartScreen({
   const [mode, setMode] = useState<CodeMode>('ask');
   const [effort, setEffort] = useState<CodeEffort>('auto');
   const [engine, setEngine] = useState<CodeEngineId>('primnox');
+  const [theirs, setTheirs] = useState<{ model?: string; thinking?: string }>({});
   const [draft, setDraft] = useState('');
   const [worktree, setWorktree] = useState(false);
   const [branches, setBranches] = useState<{ branches: string[]; current: string | null; repo: boolean } | null>(null);
@@ -290,7 +294,7 @@ export function StartScreen({
       const into = folder ?? (await newProject(text));
       if (!folder) setFolder(into);
       const switchTo = branch && branch !== branches?.current ? branch : null;
-      await onStart({ folder: into, mode, text, assetIds, worktree, branch: worktree ? branch : switchTo, effort, engine });
+      await onStart({ folder: into, mode, text, assetIds, worktree, branch: worktree ? branch : switchTo, effort, engine, ...(engine === 'primnox' ? {} : theirs) });
       return true;
     } catch (e) {
       setError(codeError(e));
@@ -495,8 +499,9 @@ export function StartScreen({
                     {folderPicker}
                     {runsOn}
                     <span className={s.spacer} />
-                    <WhoWorks value={engine} onChange={setEngine} onManage={onManageModels} disabled={busy !== null} />
-                    {/* Another agent has models and thinking levels of its own, chosen in its session. */}
+                    <WhoWorks value={engine} onChange={(e) => { setEngine(e); setTheirs({}); }} onManage={onManageModels} disabled={busy !== null} />
+                    {/* Another agent has models and thinking levels of its own. */}
+                    {engine !== 'primnox' && <EngineStart engine={engine} chosen={theirs} onChange={setTheirs} disabled={busy !== null} />}
                     {engine === 'primnox' && <ModelPicker onManage={onManageModels} />}
                     {engine === 'primnox' && effortPicker}
                   </div>

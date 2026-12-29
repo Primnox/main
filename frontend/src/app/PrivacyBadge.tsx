@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Caption1, Tooltip, makeStyles, mergeClasses, tokens } from '@fluentui/react-components';
 import { onDeviceFor, PnxShield, PnxShieldFilled, PnxShieldProhibited } from '@primnox/ui';
 import { api } from '../lib/crs';
+import { onModelChange } from '../lib/modelLabel';
 
 const useStyles = makeStyles({
   badge: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalXXS, whiteSpace: 'nowrap', flexShrink: 0 },
@@ -43,30 +44,36 @@ export function PrivacyBadge({ compact = false }: { compact?: boolean } = {}) {
        flag, not from settings' provider.active_profile — that key goes stale
        (it read the name of a hosted one here while Ollama was serving every turn) and a
        badge built on it reported protection for unscrubbed turns. */
-    Promise.all([api.models(), api.describeSettings()])
-      .then(([m, s]) => {
-        if (!live) return;
-        const active = (m.profiles ?? []).find((p: any) => p.active);
-        const name = String(active?.name ?? 'the current model');
-        if (onDeviceFor(active?.kind, active?.base_url)) {
-          setState({ kind: 'local', profile: name });
-          return;
-        }
-        // An absent value is on — the gateway's own default, and Settings →
-        // Privacy reads it the same way. Requiring a stored 'on' told every
-        // fresh install "Not protected" while each turn was being scrubbed.
-        const mirror = s.stored?.['privacy.mirror_enabled'] ?? 'on';
-        // Without its model (the person's choice) the Mirror knows no names: “Protected” would say too much.
-        const partly = s.status?.privacy_model === 'declined';
-        setState({ kind: mirror === 'off' ? 'off' : partly ? 'partly' : 'on', profile: name });
-      })
-      .catch(() => {
-        // Unknown is not "off". Saying nothing is honest; claiming protection
-        // that could not be confirmed is not.
-        if (live) setState({ kind: 'loading' });
-      });
+    // Again whenever the model changes: it went on saying "On device" after a switch to a hosted one.
+    const look = () => {
+      Promise.all([api.models(), api.describeSettings()])
+        .then(([m, s]) => {
+          if (!live) return;
+          const active = (m.profiles ?? []).find((p: any) => p.active);
+          const name = String(active?.name ?? 'the current model');
+          if (onDeviceFor(active?.kind, active?.base_url)) {
+            setState({ kind: 'local', profile: name });
+            return;
+          }
+          // An absent value is on — the gateway's own default, and Settings →
+          // Privacy reads it the same way. Requiring a stored 'on' told every
+          // fresh install "Not protected" while each turn was being scrubbed.
+          const mirror = s.stored?.['privacy.mirror_enabled'] ?? 'on';
+          // Without its model (the person's choice) the Mirror knows no names: “Protected” would say too much.
+          const partly = s.status?.privacy_model === 'declined';
+          setState({ kind: mirror === 'off' ? 'off' : partly ? 'partly' : 'on', profile: name });
+        })
+        .catch(() => {
+          // Unknown is not "off". Saying nothing is honest; claiming protection
+          // that could not be confirmed is not.
+          if (live) setState({ kind: 'loading' });
+        });
+    };
+    look();
+    const stop = onModelChange(look);
     return () => {
       live = false;
+      stop();
     };
   }, []);
 

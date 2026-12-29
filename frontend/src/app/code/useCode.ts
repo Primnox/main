@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { CrsSocket, api, type CodeEngineId, type CodeMode, type CodeProject, type CodeSessionRow } from '../../lib/crs';
+import { CrsSocket, api, type CodeProject, type CodeSessionRow, type NewCodeSession } from '../../lib/crs';
 import { codeError } from './errors';
 import { emptyCode, foldCode, mergeHistory, type CodeState } from './codeFold';
 
@@ -44,7 +44,7 @@ export function useCodeSessions() {
   }, [busy, refresh]);
 
   const create = useCallback(
-    async (folder: string, opts: { mode?: CodeMode; worktree?: boolean; worktreeName?: string; branch?: string; engine?: CodeEngineId } = {}) => {
+    async (folder: string, opts: NewCodeSession = {}) => {
       const row = await api.createCodeSession(folder, opts);
       await refresh();
       return row;

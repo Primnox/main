@@ -4,7 +4,7 @@ lead: Every route the local engine answers.
 ---
 <!-- Written by documentation/reference.py from the code. Change the code, not this page. -->
 
-The backend answers on `http://127.0.0.1:4109` and nowhere else. These are its 341 routes, read from the source.
+The backend answers on `http://127.0.0.1:4109` and nowhere else. These are its 342 routes, read from the source.
 
 :::warning
 This is how the app talks to its own engine, not a public API: routes change between versions without notice. The installed app's engine answers only a request that carries the key the app made when it started, in `X-Primnox-Key`; `/health` is open to all. One you started with `python run.py` has no key, and then a request that changes something must come from an origin Primnox knows, or with none at all.
@@ -107,6 +107,7 @@ Errors come back as `{"detail": "a sentence for a person"}`. Replies stream over
 | `POST` `/code/batches/{batch_id}/merge` | {conversation_id}: keep one finished part. |
 | `GET` `/code/engines` | The agents that can work in a Code session besides Primnox itself, and whether each is installed and signed in. |
 | `POST` `/code/engines/{engine}/install` | A terminal window running its maker's installer. |
+| `GET` `/code/engines/{engine}/options` | The models and thinking levels it offers, before there is a session. |
 | `POST` `/code/engines/{engine}/sign-in` | The agent opens its maker's own sign-in page. |
 | `GET` `/code/folder-branches` | A folder's branches before a session exists (the start screen's Branch menu). |
 | `GET` `/code/import` | What other coding apps on this PC have that Primnox can use. |

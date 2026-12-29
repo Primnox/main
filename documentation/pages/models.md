@@ -2,7 +2,9 @@
 title: Connect a model
 lead: Use a model on your own computer, a service you have a key for, or a subscription you already pay for.
 ---
-Everything here is in **Settings › Models**. Each thing you connect is saved under a name, and you pick one in the box under your message.
+Everything here is in **Settings › Models**. Each thing you connect is saved under a name, and you pick a model in the menu under your message.
+
+That menu has every model of a service with up to six. Of one with more, such as OpenRouter, it shows the one in use and those you chose lately; **All models…** finds any other by a part of its name. What Ollama has on your computer is there by itself. A service without a model yet leads to Settings. If a switch doesn't work, Primnox says so and stays with the model you had.
 
 ## Which to choose
 

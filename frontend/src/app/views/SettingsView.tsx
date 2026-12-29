@@ -53,6 +53,7 @@ import { SETS_UP_CREDITS } from '../account/credits';
 import { BetaCreditSection } from '../../web/BetaCreditSection';
 import { PrivacyTab } from '../settings/PrivacyTab';
 import { ProvidersSection } from '../settings/ProvidersSection';
+import { modelChanged } from '../../lib/modelLabel';
 import { RoutingSection } from '../settings/RoutingSection';
 import { TuningTab } from '../settings/TuningTab';
 import { Section, useSettingsStyles } from '../settings/shared';
@@ -438,7 +439,10 @@ export function SettingsView({
     );
   }, [shownTools]);
 
-  const bump = () => setModelsVersion((v) => v + 1);
+  const bump = () => {
+    setModelsVersion((v) => v + 1);
+    modelChanged();             // the menu under the message is still there behind this
+  };
   const pageIn = usePageIn(tab);
 
   const findUI = (

@@ -43,8 +43,11 @@ describe('switching the model', () => {
     const heard = vi.fn();
     window.addEventListener(MODEL_CHANGED, heard);
     await choose(/OpenRouter|DeepSeek/i);
-    await waitFor(() => expect(models).toHaveBeenCalledTimes(2));
+    // As it appeared, as it was opened, and after the switch that failed.
+    await waitFor(() => expect(models).toHaveBeenCalledTimes(3));
     expect(heard).not.toHaveBeenCalled();
+    // The menu has closed by then: said nowhere, the next message simply went to the old model.
+    expect(await screen.findByRole('dialog', { name: 'The model wasn’t changed' })).toBeTruthy();
     window.removeEventListener(MODEL_CHANGED, heard);
   });
 });

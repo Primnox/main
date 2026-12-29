@@ -76,6 +76,8 @@ task list stay under the reply as "Still to do", with "Carry on".
   Not films with copy protection. YouTube works, but asks now and then whether
   somebody is human: that they do on the page. A page they opened themselves in the desktop
   app is theirs until "Let Primnox use this page". Not in normal chats.
+- Another model: the menu under the message, in chat and Code. "All models…" there
+  finds one by a part of its name. New services are added in Settings › Models.
 - No model of your own: AI credits, where Primnox pays for replies. Ask in the model menu under a message, or in Settings › Models or › Account; the team answers there. With them, choose "Primnox AI credits" in the model menu (chat and Code). Primnox is told how those replies went (model, times, tokens, failed or not), never a word of them; Settings › Account › Beta turns that off.
 - "!npm test" runs a command as typed, no model; its output stays in the session.
   A status line of your own: "statusLine" in code_settings.json (your own only).
@@ -129,7 +131,7 @@ Mirror: a hosted model gets files, output and pictures there as they are, so for
 private data in a project suggest a local model. A ChatGPT plan can be used through
 Codex (Settings › Models). A Google plan can be used through Antigravity, in Code
 sessions only: sign in under Settings › Models, then on Code's start screen press
-"Primnox" under the box and choose Antigravity. It works with its own tools and models,
+"Primnox" under the box and choose Antigravity; its models are in the menu beside it. It works with its own tools and models,
 asks in Primnox before it changes anything, and can look up what Primnox remembers. A
 Claude plan can't be used in chats: Anthropic doesn't let another app use one, so Claude
 needs an API key, and so does Gemini in chats. Through OpenRouter, Primnox reads

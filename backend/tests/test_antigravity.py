@@ -119,6 +119,7 @@ def agy(monkeypatch, tmp_path):
     monkeypatch.setattr(antigravity, "_home", lambda: home)
     monkeypatch.setattr(antigravity, "find", lambda: sys.executable)
     monkeypatch.setattr(antigravity, "_known", None)
+    monkeypatch.setattr(antigravity, "_offered", None)
     real = acp.AcpClient
     monkeypatch.setattr(acp, "AcpClient", lambda name, exe, args, cwd: real(name, exe, [str(script), *args], cwd=cwd))
 
@@ -421,11 +422,59 @@ def test_its_models_are_the_ones_to_choose_from_and_the_choice_is_kept(agy):
         assert next(s for s in client.get("/code/sessions").json()["sessions"] if s["id"] == c)["engine"] == "antigravity"
         antigravity.close(c)
         kept = client.get(f"/code/sessions/{c}/engine").json()["options"]
-        assert kept == [{"id": "model", "name": "Model", "value": "gemini-b", "choices": []}] and c not in antigravity._live
+        # There at once: it was asked for its list each time a menu was opened in a session it wasn't running in.
+        assert [(o["id"], o["value"], len(o["choices"])) for o in kept] == [("model", "gemini-b", 2)] and c not in antigravity._live
         assert len(client.get(f"/code/sessions/{c}/engine?ask=true").json()["options"][0]["choices"]) == 2
         assert client.post("/code/sessions", json={"folder": str(agy.project), "engine": "who"}).status_code == 400
         plain = client.post("/code/sessions", json={"folder": str(agy.project)}).json()
         assert plain["engine"] == "primnox" and engines.of(plain["id"]) is None
+
+
+def test_its_model_can_be_chosen_before_there_is_a_session_and_the_next_one_begins_with_it(agy):
+    """Until 2026-12-29 the start screen had no model for it, so the first message always went to its own choice."""
+    with db.tx() as c:
+        c.execute("DELETE FROM code_session_engine")            # what other tests chose last
+    with TestClient(app) as client:
+        here = {"folder": str(agy.project), "engine": "antigravity"}
+        assert client.get("/code/engines/antigravity/options").json() == {"engine": "antigravity", "name": "Antigravity", "options": []}
+        got = client.get("/code/engines/antigravity/options?ask=true").json()["options"]
+        assert [(o["id"], o["value"], [c["name"] for c in o["choices"]]) for o in got] == [("model", "gemini-a", ["Gemini A", "Gemini B"])]
+        assert not antigravity._live and Path([m for m in agy.heard() if m.get("method") == "session/new"][0]["params"]["cwd"]) != agy.project
+        c = client.post("/code/sessions", json={**here, "model": "gemini-b"}).json()["id"]
+        assert client.get(f"/code/sessions/{c}/engine").json()["options"][0]["value"] == "gemini-b"
+        agy.does([{"text": "Hello."}])
+        assert go(c, "hello")[1] == "completed"
+        set_ = [m["params"] for m in agy.heard() if m.get("method") == "session/set_config_option"]
+        assert [(p["configId"], p["value"]) for p in set_] == [("model", "gemini-b")], "before the message, not after it"
+        # The next session, and the start screen, begin with what was chosen last.
+        assert client.get("/code/engines/antigravity/options").json()["options"][0]["value"] == "gemini-b"
+        assert engines.row(client.post("/code/sessions", json=here).json()["id"])["model"] == "gemini-b"
+        assert client.get("/code/engines/who/options").status_code == 404
+        # Claude Code says "its own choice" with a word of its own, and gets no word that isn't on its list.
+        claude = {**here, "engine": "claude"}
+        assert engines.row(client.post("/code/sessions", json={**claude, "model": "opus", "thinking": "--boo"}).json()["id"]) == {
+            "engine": "claude", "session": None, "model": "opus", "thinking": None}
+        assert engines.row(client.post("/code/sessions", json={**claude, "model": "default"}).json()["id"])["model"] is None
+        assert engines.row(client.post("/code/sessions", json=claude).json()["id"])["model"] is None
+
+
+def test_a_model_can_be_chosen_in_a_project_with_hooks_of_its_own_before_anything_of_it_runs(agy):
+    (agy.project / ".agents").mkdir()
+    (agy.project / ".agents" / "hooks.json").write_text('{"a": 1}')
+    c = agy.session()
+    with TestClient(app) as client:
+        client.get("/code/engines/antigravity/options?ask=true")
+        got = client.patch(f"/code/sessions/{c}/engine", json={"option": "model", "value": "gemini-b"})
+        assert got.status_code == 200 and got.json()["options"][0]["value"] == "gemini-b" and not antigravity._live
+
+
+def test_a_list_it_does_not_give_is_said_and_asked_for_again(agy):
+    (agy.home / "signed-out").write_text("")
+    with TestClient(app) as client:
+        r = client.get("/code/engines/antigravity/options?ask=true")
+        assert r.status_code == 502 and r.json()["detail"] == antigravity.SIGNED_OUT
+        (agy.home / "signed-out").unlink()
+        assert client.get("/code/engines/antigravity/options?ask=true").json()["options"]
 
 
 def test_whether_it_is_installed_and_signed_in(agy, monkeypatch):

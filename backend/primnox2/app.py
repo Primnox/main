@@ -1808,11 +1808,11 @@ async def choose_model(name: str, request: Request) -> dict:
 
 
 @app.post("/models/{name}/discover")
-async def discover_models(name: str) -> dict:
+async def discover_models(name: str, keep: bool = False) -> dict:
     """Ask the provider what it offers. Ollama natively, everyone else through
-    the OpenAI-compatible /v1/models."""
+    the OpenAI-compatible /v1/models. `keep`: the model in use stays, whatever it lists."""
     try:
-        found = await run_in_threadpool(model_profiles.discover, name)
+        found = await run_in_threadpool(model_profiles.discover, name, keep)
     except KeyError:
         raise HTTPException(status_code=404, detail=f"There is no saved model called \"{name}\". It may have been removed.")
     return {"found": found, **(await _profiles_view())}
@@ -1821,6 +1821,9 @@ async def discover_models(name: str) -> dict:
 @app.post("/models/{name}/activate")
 async def activate_model_profile(name: str) -> dict:
     try:
+        # Chosen without one, the next message was only repeated back.
+        if not next((p["model"] for p in model_profiles.profiles() if p["name"] == name), "?"):
+            raise HTTPException(status_code=400, detail=f"{name} has no model yet. Choose one for it in Settings › Models, then switch to it.")
         model_profiles.activate(name)
     except KeyError:
         raise HTTPException(status_code=404, detail=f"There is no saved model called \"{name}\". It may have been removed.")
