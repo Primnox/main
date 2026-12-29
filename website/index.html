@@ -40,12 +40,18 @@
     setTimeout(function () { if (!window.primnoxOpening) d.classList.remove('opening'); }, 4000);
   })(document.documentElement);
 </script>
+<!-- What it is, said for machines: the name search engines show, the app, and who makes it. build-site.mjs puts the version in. -->
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Primnox","url":"https://www.primnox.tech/",
- "description":"A personal AI that lives on your own computer. Ask for slides, a budget, a lesson or a working app, and it makes it.",
- "applicationCategory":"ProductivityApplication","operatingSystem":"Windows 10, Windows 11",
- "offers":{"@type":"Offer","price":"0","priceCurrency":"USD","description":"Primnox for desktop is free."},
- "image":"https://www.primnox.tech/assets/img/og.png"}
+{"@context":"https://schema.org","@graph":[
+ {"@type":"WebSite","@id":"https://www.primnox.tech/#site","name":"Primnox","url":"https://www.primnox.tech/","inLanguage":"en","publisher":{"@id":"https://www.primnox.tech/#maker"}},
+ {"@type":"Organization","@id":"https://www.primnox.tech/#maker","name":"Primnox","url":"https://www.primnox.tech/",
+  "logo":"https://www.primnox.tech/assets/img/icon-512.png","sameAs":["https://github.com/Primnox"]},
+ {"@type":"SoftwareApplication","name":"Primnox","url":"https://www.primnox.tech/","publisher":{"@id":"https://www.primnox.tech/#maker"},
+  "description":"A personal AI that lives on your own computer. Ask for slides, a budget, a lesson or a working app, and it makes it.",
+  "applicationCategory":"ProductivityApplication","operatingSystem":"Windows 10, Windows 11","softwareVersion":"<!-- version -->",
+  "downloadUrl":"https://www.primnox.tech/download/","releaseNotes":"https://www.primnox.tech/whats-new/",
+  "offers":{"@type":"Offer","price":"0","priceCurrency":"USD","description":"Primnox for desktop is free."},
+  "image":"https://www.primnox.tech/assets/img/og.png"}]}
 </script>
 <script src="/assets/opening.js" defer></script>
 <script src="/assets/site.js" defer></script>
