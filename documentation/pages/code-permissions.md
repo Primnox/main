@@ -19,29 +19,30 @@ When it asks, you see the exact change or the exact command, and a warning on co
 
 ## Auto
 
-Primnox works through the task by itself. It looks at files and folders anywhere on the PC, and downloads files, without asking. Three more kinds of thing go ahead:
+Primnox works through the task by itself and asks only where it matters. It looks at files and folders anywhere on the PC and downloads files without asking. These go ahead too:
 
-- **What a build makes again.** `dist`, `node_modules` and the like, where git ignores them, a file Primnox made in this session, a file git has as it is.
-- **What can be brought back.** When a command deletes files in the project, or has git throw changes away, Primnox keeps a copy first, and [Rewind](code-rewind.html) on that request puts them back. That holds for up to 300 files and 20 MB in one command, none over 2 MB, and never for `.env` files and keys: past that it asks.
-- **What you asked for in that message.** Write "fix it and push" and `git push` runs. Give an address and it is cloned. A push by force always asks.
+- **What a build makes again.** `dist`, `node_modules` and the like, a file Primnox made in this session, a file git has as it is, a dev server's port freed or the server ended.
+- **What can be brought back.** When a command deletes files in the project, or has git throw changes away, Primnox keeps a copy first, and [Rewind](code-rewind.html) on that request puts them back. That holds for up to 300 files and 20 MB in one command, none over 2 MB, and never for `.env` files and keys: past that it asks. Commits and branches stay in git's own log.
+- **What everybody uses.** `npx` with a package that is downloaded more than 10,000 times a week (Primnox asks npm; a misspelled or made-up name isn't), developer tools such as Python, Node, Git or ffmpeg with `winget`, `choco`, `scoop` or `brew`, and packages for all your projects.
+- **A branch of its own.** `git push` to your project's remote, as long as it isn't `main` or another branch things are built from, and you haven't said not to push. It can be deleted again.
+- **What you asked for in that message.** "Fix it and push" pushes, to `main` as well. The same goes for "open a pull request", "merge it", "make a release", "deploy it", a tool you name to install, or a pull request you name by its number.
 
 It still stops for a command that:
 
-- deletes more than Rewind could bring back, or deletes in a way that doesn't say plainly what, or removes commits or a branch in git
-- sends something out that you didn't ask for: `git push`, a pull request; and always for `npm publish`, a deploy, `ssh`, looking up a name with `ping` or `nslookup`
-- downloads a program or code to run: an `.exe` or a script, `git clone`, a package from a URL, `npx` with a program your project doesn't have (installing a package by name goes ahead, and so do well-known tools such as `npm create vite`, `npx shadcn` or `npx prettier`)
+- shows a password or key: what is in a `.env` file, all environment variables at once, keys kept by a cloud service
+- posts, publishes or deploys something you didn't ask for; and always for `npm publish`, a push by force that isn't on a branch of its own, `ssh`, or changing what runs in your cloud
 - sends anything with a web request, asks an address on your own network, or uses an address that is only worked out as it runs
-- runs a program from a folder, or unpacks over files that are there, once this session has downloaded something by itself
-- has code written into it that opens a connection or starts another program, such as `python -c` or `node -e`
-- talks to Primnox itself
-- changes the computer: programs, services, the registry, `winget` (a package installed for all projects, `npm install -g`, goes ahead)
-- may show a password or key
-- may change something outside the project folder. Making a new folder there, and saving or unpacking a download into a new place, go ahead
+- deletes more than Rewind could bring back, or the data Docker keeps for your project
+- fetches a package or program hardly anybody uses, or a package from an address you didn't give
+- runs what it downloaded or cloned by itself, the first time it does something with it
+- changes the computer: other programs, services, the registry, your PATH
+- changes something outside the project folder. Making a new folder there, and saving or unpacking a download into a new place, go ahead
+- has code written into it that opens a connection or starts a program that would ask itself
 - reads Primnox's own data (your chats, account and keys), or a file on another computer on your network
 - makes a link, which could lead out of the project folder
 - hides what it runs or opens, such as a name put together from pieces, or may change a file that runs by itself later
 
-It says which of these it was. Your project's `deny` and `ask` rules hold as well. Opening something in another app or your browser, and adding a folder to the session, always ask. A folder you added counts as part of the project from then on.
+It says which of these it was. Your project's `deny` and `ask` rules hold as well. Opening something in another app or your browser asks, unless it is one of the project's own files or a page on this computer, and adding a folder to the session always asks. A folder you added counts as part of the project from then on.
 
 This reads the command, not what a script does once it is running. A script Primnox writes and then starts can do more than its command says, so use Auto in a project you trust and have in git. What Primnox reads anywhere on the PC goes to the model you chose, so for private files use a local model or another mode. A session starts in **Auto** only if you pick it.
 

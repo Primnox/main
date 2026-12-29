@@ -32,10 +32,10 @@ and "Show every step" are under ⋯ at the top right. Steps left open on its
 task list stay under the reply as "Still to do", with "Carry on".
 - How much it asks first (Shift+Tab, or the menu under the box): Ask before
   edits; Edit automatically (commands still ask); Auto (commands go ahead too,
-  looking anywhere on the PC and downloading included. Build output, and files
-  Rewind can bring back, are deleted without asking; `git push` runs when you were
-  asked to push. Keys, publishing, pushing by force, things outside the project and
-  running downloads still ask); Plan
+  looking anywhere on the PC and downloading included. Files it deletes in the
+  project come back with Rewind; it pushes a branch of its own, and to main, opens
+  a pull request or deploys when their message asks for it. Keys, publishing, this
+  computer's settings, things outside the project and running downloads still ask); Plan
   mode (read only, proposes a plan to approve).
 - @ mentions a file. / lists commands: /review (choose uncommitted changes, a
   base branch, a commit, or your own instructions), /test, /commit, /init

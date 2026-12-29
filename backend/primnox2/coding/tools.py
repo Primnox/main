@@ -1506,14 +1506,15 @@ def _mode_block(mode: "str | None") -> str:
             "Stop there: the user approves the plan before anything is built."
         )
     if mode == "auto":
-        return ("\n\nAUTO MODE is on: edits and commands run without asking, so work through the task without "
-                "stopping to check in. Commands that delete, publish, download, show secrets, change this computer or "
-                "leave the project folder are still put to the user: use them only when the task needs them.\n"
-                "So that nobody is asked for nothing: delete by plain name, `Remove-Item dist -Recurse -Force`, not with a "
-                "wildcard, a variable or a pipe (build output git ignores, files you made and files git has unchanged go without "
-                "asking). Start a server with code_run background: true and end it with code_stop, never with Start-Process, "
-                "Stop-Process or taskkill. Unstage with `git restore --staged`. When something is put to the user and they say "
-                "no, go on with the rest of the task and say at the end what is left.")
+        return ("\n\nAUTO MODE is on: edits and commands run without asking, so work through the task to its end without "
+                "stopping to check in. Deleting in the project is fine: a copy is kept, and the user can take it back. Still put "
+                "to the user: what shows keys, publishes, deploys or posts something they didn't ask for in their message, changes "
+                "this computer or something outside the project, runs code that was just downloaded, or hides what it does. Use "
+                "those only when the task needs them.\n"
+                "So that nobody is asked for nothing: write names out, `Remove-Item dist -Recurse -Force`, not a variable or an "
+                "alias; push a branch of its own and not main; read `.env.example`, not `.env`. Start a server with code_run "
+                "background: true and end it with code_stop. When something is put to the user and they say no, go on with the "
+                "rest of the task and say at the end what is left.")
     if mode == "edits":
         return "\n\nEdits apply without asking in this session; commands still ask."
     return ""

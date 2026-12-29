@@ -1880,12 +1880,26 @@ def _in_auto(ctx) -> bool:
         return False
 
 
-def _said_now(ctx) -> str:
-    """The person's own words in this request, with the notes they sent since."""
+def _said_now(ctx, all_of_it: bool = False) -> str:
+    """The person's own words in this request, with the notes they sent since; or in the whole session."""
     from ..chat import told
     from ..storage import db
-    at = (ctx.conversation_id, ctx.turn_id)
-    return "\n".join(r["text"] or "" for r in db.connect().execute(told.in_chat("m.turn_id = ?"), at * 2) if r["role"] == "user")
+    where, at = ("", (ctx.conversation_id,)) if all_of_it else ("m.turn_id = ?", (ctx.conversation_id, ctx.turn_id))
+    return "\n".join(r["text"] or "" for r in db.connect().execute(told.in_chat(where), at * 2) if r["role"] == "user")
+
+
+def _ran_so_far(conversation_id: str) -> "tuple[list[str], list[str]]":
+    """The commands Auto mode let run in this session, and those the person said yes to. From the record, so a restart
+    doesn't forget."""
+    from ..storage import db
+    asked, yes = {}, set()
+    for r in db.connect().execute("SELECT kind, payload FROM events WHERE conversation_id = ? AND kind IN ('permission.request', 'permission.resolved')", (conversation_id,)):
+        p = json.loads(r["payload"])
+        if r["kind"] == "permission.request":
+            asked[p.get("job_id")] = p
+        elif str(p.get("choice") or "").startswith("allow"):
+            yes.add(p.get("job_id"))
+    return ([p.get("code") or "" for p in asked.values() if p.get("auto")], [p.get("code") or "" for i, p in asked.items() if not p.get("auto") and i in yes])
 
 
 def _kept_copies(ids: "list[int]", ctx) -> str:
@@ -1905,7 +1919,8 @@ def _code_auto(arguments: dict, ctx) -> "tuple[bool, str | None, list[int]]":
             return False, None, []
         folder = code_sessions.folder_for(ctx.conversation_id)
         session = command_plain.Session(mine=lambda rel: checkpoints.made_here(ctx.conversation_id, folder, rel),
-                                        words=lambda: _said_now(ctx), can_undo=bool(ctx.turn_id))
+                                        words=lambda: _said_now(ctx), all_words=lambda: _said_now(ctx, all_of_it=True), can_undo=bool(ctx.turn_id),
+                                        ran=lambda: _ran_so_far(ctx.conversation_id)[0], allowed=lambda: _ran_so_far(ctx.conversation_id)[1])
         why = command_risk.reason_to_ask(str(arguments.get("command") or ""), folder,
                                          tuple(dirs.roots(ctx.conversation_id)), lambda: _auto_downloaded(ctx.conversation_id), session)
         if why is not None:

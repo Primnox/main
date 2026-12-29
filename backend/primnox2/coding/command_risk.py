@@ -83,7 +83,9 @@ _REASONS: list[tuple[str, tuple[re.Pattern, ...]]] = [
              r"|\\x[2-7][0-9a-f]|\\u00[2-7][0-9a-f]"),
         # What another shell runs is worked out first: bash -c '$(cat x) y', bash -c '$a y'.
         _any(r"\b(?:ba|z|da)?sh(?:\.exe)?\s+(?:-\w+\s+)*-\w*c\s*['\"]\s*(?:[^'\"\n]*[;|&]\s*)?(?:\$\(|`|\$\{?\w+\}?\s)"),
-        _any(r"(?:^|[;|\n{(])\s*[&.]\s*[\(\$]"), _any(r"\|\s*(?:sh|bash|zsh|powershell|pwsh|cmd|python3?|node)(?:\.exe)?\b"),
+        _any(r"(?:^|[;|\n{(])\s*[&.]\s*[\(\$]"), _any(r"\|\s*(?:(?:sh|bash|zsh|powershell|pwsh|cmd)(?:\.exe)?\b|(?:python3?|node)(?:\.exe)?\b"
+                                                          # Told which program of the project, it is only given something to read. (`python -m code` runs what it is given.)
+                                                          r"(?!\s+(?:-m\s+json\.tool\b|[\w./\\-]+\.(?:py|[mc]?js|ts)\b)))"),
     )),
     ("it deletes files", (
         _cmd("remove-item", "rm", "del", "erase", "rd", "rmdir", "ri", "unlink", "rimraf", "clear-content", "clc", "shred", "del-cli", "truncate", "dd"),
@@ -132,6 +134,10 @@ _REASONS: list[tuple[str, tuple[re.Pattern, ...]]] = [
              "mosquitto_pub", "websocat", "grpcurl", "plink", "pscp", "psftp", "croc", "wormhole", "localtunnel", "sshfs", "restic", "borg", "kubectl", "helm", "ssh", "scp", "sftp", "ftp", "rsync", "rclone", "ngrok", "cloudflared", "nc", "ncat", "telnet", "send-mailmessage"),
         _any(r"\b(?:npm|pnpm|yarn|bun)\s+(?:run\s+)?(?:deploy|release)\b"),
         _any(r"\b(?:make|just|rake|task|nx|turbo|gradlew?|mvnw?|invoke)\b[^;|&\n]*\s(?:deploy|release|publish|upload)\b"),
+    )),
+    # What a database in a container holds is nowhere else.
+    ("it deletes the data Docker keeps for this project, a database for one", (
+        _any(r"\b(?:docker|podman)\s+volume\s+(?:rm|remove|prune)\b|\b(?:docker|podman)\s+system\s+prune\b[^;|&\n]*--volumes|\b(?:docker|podman)(?:\s+|-)compose\b[^;|&\n]*\s(?:down|rm)\b[^;|&\n]*\s(?:-v|--volumes)\b"),
     )),
     ("it changes this computer, not the project", (
         _cmd("shutdown", "restart-computer", "stop-computer", "stop-process", "spps", "kill", "pkill", "taskkill", "reg", "regedit", "sc", "netsh", "schtasks",
@@ -289,7 +295,7 @@ def _primnoxs_own(command: str, folder: Path) -> bool:
 
 def went_to_the_web(command: str) -> bool:
     """Whether a command that ran may have brought a file in."""
-    return any(not _LOCAL_URL.match(u) for u in _URL.findall(command or "")) and bool(_WEB.search(command or "") or re.search(r"\bgit\s+clone\b", command or "", re.I))
+    return any(not _LOCAL_URL.match(u) for u in _URL.findall(command or "")) and bool(_WEB.search(command or ""))
 
 
 # ── read as the shell reads it ───────────────────────────────────────────────
@@ -418,7 +424,11 @@ def reason_to_ask(command: str, folder: "Path | None", also: "tuple[Path, ...]" 
     text = re.sub(r"[^\S\n]+", " ", re.sub(r"\s*\n\s*", "\n", text))
     text = _BRACED.sub(r"$\1", text)
     # What is plainly harmless, by its words and by what is on the disk, is no question (command_plain.py).
-    text = command_plain.without(text, folder, session)
+    text = command_plain.without(text, folder, session, lambda inner: reason_to_ask(inner, folder, also, downloaded, session) is None)
+    # What came in unasked is not also run unasked (`git clone`): the first time something is done with it, it is asked about.
+    if session is not None and any(re.search(command_plain._folder_named(name), text, re.I) for name in command_plain.brought(session)):
+        if why := _more_than_a_look(text, folder, also, "it may run something this session downloaded"):
+            return why
     if not text.strip():
         return None
     for written in dict.fromkeys((text, _put_together(text))):

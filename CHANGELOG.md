@@ -15,11 +15,12 @@
   protection and "are you human?" checks are left alone (`coding/watching.py`, `models/hearing.py`).
 - **OpenRouter lists Primnox by name.** Your activity there said "App: Unknown" for the desktop app. Requests say "Primnox" and
   `primnox.tech` now, on the web too, and only to OpenRouter (`models/suppliers.py`, `web/client/src/model/providers/`).
-- **Auto mode asks about a third as often.** Of 139 commands an agent runs while it builds and mends, it stopped at 53, its own `dist`
-  folder and `Test-Path .env` among them. Now 18. What a build makes again goes ahead; so does what can be brought back: Primnox keeps
-  a copy of the files a command throws away, and Rewind on that request returns them. And what you asked for in the message isn't
-  asked again: "fix it and push" pushes. Keys, publishing, pushing by force, this computer's settings and hidden commands still ask
-  (`coding/command_plain.py`, `coding/checkpoints.py`). Holds for Antigravity and Claude Code sessions too.
+- **Auto mode asks where it matters.** On five lists of everything an agent runs in ordinary projects, 666 commands, it stopped 264
+  times, for its own `dist` folder and `Test-Path .env` among them. Now 31. What a build makes again goes ahead; so does what can be
+  brought back, as Primnox keeps a copy of the files a command throws away and Rewind returns them; tools everybody uses, by how often
+  npm says they are downloaded; a push of a branch of its own; and what you asked for in the message: "fix it and push" pushes. Keys,
+  publishing, this computer's settings, code that was just downloaded and hidden commands still ask (`coding/command_plain.py`,
+  `coding/command_known.py`, `coding/checkpoints.py`). Holds for Antigravity and Claude Code sessions too.
 - **Code makes artifacts, and shows them.** Whether it could depended on words like "page" in what you wrote, and what it made left a
   card in the text and nothing else. The tools are there in every session, and a diagram or a report opens beside it as it is made.
   A hosted model can also call the tools it was only told the names of; it had no way to (`tools/runtime.py`, `CodeView.tsx`).
