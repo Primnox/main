@@ -18,6 +18,27 @@ export const when = (iso: string | null) => {
 /** A model without its maker in front: two of them in a narrow table were printed over each other. */
 export const shortModel = (m: string) => m.slice(m.lastIndexOf('/') + 1) || m;
 
+/** Why a reply failed, for the codes that say it best (kernel/scheduler.py on a PC, web/backend.ts on the web). */
+const WHY: Record<string, string> = {
+  provider_auth: 'key refused',
+  provider_quota: 'out of credit',
+  provider_rate_limited: 'too many requests',
+  provider_unreachable: 'no connection to the model',
+  model_unavailable: 'model not available',
+  usage_limit: 'limit reached, or paused',
+  context_overflow: 'chat too long',
+  empty_reply: 'the model sent nothing',
+  reply_cut_off: 'cut off',
+  internal: 'unexpected error',
+};
+
+/** How a reply ended. The bare code broke off in its narrow column: "failed (provider_un". */
+export function howItEnded(t: { status: string; error_code: string | null }): string {
+  if (t.status === 'completed') return 'Finished';
+  if (t.status === 'cancelled') return 'Stopped by them';
+  return t.error_code ? `Failed: ${WHY[t.error_code] ?? t.error_code.replace(/_/g, ' ')}` : 'Failed';
+}
+
 /** The last 14 days (UTC, as the server counts them), the ones without a reply too: left out, a week of nothing looked like none. */
 export function everyDay(daily: { day: string; turns: number; failed: number }[], now = Date.now()) {
   const had = new Map(daily.map((d) => [d.day, d]));

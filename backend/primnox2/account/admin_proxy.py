@@ -39,25 +39,50 @@ def _my_email() -> str | None:
     return email.lower() if isinstance(email, str) else None
 
 
+_SENTENCE = re.compile(r"^[A-Z].*\s.*[.!?]$", re.S)       # the web's rule for the same (frontend/src/web/said.ts)
+
+
+def _no_token() -> HTTPException:
+    """Why there is no token to ask with. Somebody signed in, on a train, was told to sign in."""
+    if not _user_id():
+        return HTTPException(401, "Sign in to your Primnox account on this PC first.")
+    if identity.last_session_problem == "session_ended":
+        return HTTPException(401, "Your Primnox session has ended. Sign in again.")
+    return HTTPException(503, "Primnox couldn’t renew your sign-in just now. Check your connection, then try again.")
+
+
+def _ask(method: str, path: str, body: dict | None, token: str) -> httpx.Response:
+    try:
+        with httpx.Client(timeout=_TIMEOUT) as c:
+            return c.request(method, f"{_server()}{path}", json=body, headers={"Authorization": f"Bearer {token}"})
+    except httpx.HTTPError:
+        raise HTTPException(503, "Primnox’s server didn’t answer. Check your connection, then try again.")
+
+
 def _call(method: str, path: str, body: dict | None = None) -> dict:
     token = identity.access_token()
     if not token:
-        raise HTTPException(401, "Sign in to your Primnox account on this PC first.")
-    try:
-        with httpx.Client(timeout=_TIMEOUT) as c:
-            r = c.request(method, f"{_server()}{path}", json=body,
-                          headers={"Authorization": f"Bearer {token}"})
-    except httpx.HTTPError:
-        raise HTTPException(503, "Primnox’s server didn’t answer. Check your connection, then try again.")
+        raise _no_token()
+    r = _ask(method, path, body, token)
+    if r.status_code == 401:
+        # The token had run out or was taken back, whatever this PC's clock says. The server turns it down before it does
+        # anything, so asking again does nothing twice.
+        token = identity.renewed_token(token)
+        if not token:
+            raise _no_token()
+        r = _ask(method, path, body, token)
     try:
         data = r.json()
     except ValueError:
         data = {}
     if r.status_code >= 400:
         said = data.get("error") if isinstance(data, dict) else None
-        # The server's refusals are sentences already ("Only admins and managers can see this.").
-        raise HTTPException(r.status_code, said if isinstance(said, str) and " " in said
-                            else "Primnox’s server didn’t take that. Try again.")
+        # The server's refusals are sentences already ("Only admins and managers can see this."), but for a few codes.
+        if isinstance(said, str) and _SENTENCE.match(said.strip()):
+            raise HTTPException(r.status_code, said.strip())
+        if r.status_code in (502, 503, 504):            # what stands before it answers while it starts again: a page, not words
+            raise HTTPException(503, "Primnox’s server is starting again. Try again in a minute.")
+        raise HTTPException(r.status_code, "Primnox’s server didn’t take that. Try again.")
     return data if isinstance(data, dict) else {}
 
 
@@ -67,10 +92,13 @@ def _person(email: str) -> str:
 
 @router.get("/web/admin/me")
 def admin_me() -> dict:
-    # Everyone asks this when the app opens: no account, no server, or no role all mean "not staff".
+    # Everyone asks this when the app opens. No account is no role. No answer is neither: it was said as "not staff", so an
+    # admin whose PC came up before its Wi-Fi had no Admin until the app was started again (2026-12-29).
     try:
         role = _call("GET", "/admin/me").get("role")
-    except HTTPException:
+    except HTTPException as exc:
+        if exc.status_code >= 500:
+            raise
         role = None
     return {"role": role, "email": _my_email()}
 
@@ -83,12 +111,12 @@ _HERE = "credits.here"                                       # {"user_id": whose
 _NO_CREDIT = {"has": False, "paused_until": None, "request": None, "can_ask": False, "in_use": False}
 
 
-def _break() -> "tuple[bool, float | None]":
-    """(this person has a key somewhere, when its break ends). The first is False without an answer from the server."""
+def _break() -> "tuple[bool | None, float | None]":
+    """(this person has a key somewhere, when its break ends). The first is None without an answer from the server."""
     try:
         until = _call("GET", "/model-key/usage").get("paused_until")
-    except HTTPException:                   # a person who has them and hasn't used them yet has no key
-        return False, None
+    except HTTPException as exc:            # 404: somebody who has them and hasn't used them yet has no key
+        return (False if exc.status_code == 404 else None), None
     return True, until if isinstance(until, (int, float)) and not isinstance(until, bool) else None
 
 
@@ -215,6 +243,18 @@ def credit_break() -> str:
     """What to say when the credits' key is turned down: they are on a break, and until when, or another PC has them now.
     That second one was said as a break that never ended, and Settings had no button to take them back."""
     has_one, until = _break()
+    if not has_one:                         # all of it was called a break, which never ended
+        try:
+            has = _call("GET", "/credits").get("has") if has_one is False else None
+        except HTTPException:
+            has = None
+        if has is None:
+            return "Your AI credits didn’t work just now. Try again in a minute, or pick another model."
+        if not has:
+            return "This account has no AI credits any more. Pick another model, or ask for them again in Settings › Account."
+        _keep_here(moved=True)              # so that Settings has its button
+        return ("Your AI credits need setting up again on this PC: choose them again under your message, or in "
+                "Settings › Account. You can also pick another model.")
     own = _own_key() if has_one and until is None else ""
     if own and _key_is_off(own):
         _keep_here(moved=True)

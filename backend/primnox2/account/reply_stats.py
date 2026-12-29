@@ -149,9 +149,9 @@ def _send(ended: dict) -> bool:
     return True
 
 
-def _loop() -> None:
+def _loop(waiting: "queue.Queue[dict | None]") -> None:
     while True:
-        ended = _waiting.get()
+        ended = waiting.get()
         if ended is None:
             return
         try:
@@ -161,10 +161,12 @@ def _loop() -> None:
 
 
 def start() -> None:
-    global _sub_id, _thread
+    global _sub_id, _thread, _waiting
     with _lock:
         if _thread is None or not _thread.is_alive():
-            _thread = threading.Thread(target=_loop, name="primnox2-reply-stats", daemon=True)
+            # A queue of its own: the "stop" left for the last thread ended the next one, if that started first.
+            _waiting = queue.Queue(maxsize=_UNDER_WAY_AT_MOST)
+            _thread = threading.Thread(target=_loop, args=(_waiting,), name="primnox2-reply-stats", daemon=True)
             _thread.start()
         if _sub_id is None:
             _sub_id = bus.subscribe(_on_event)
@@ -175,10 +177,18 @@ def stop() -> None:
     global _sub_id, _thread
     with _lock:
         sub, _sub_id = _sub_id, None
-        _thread = None
+        running, _thread = _thread is not None, None
+        waiting = _waiting
     if sub is not None:
         bus.unsubscribe(sub)
-    try:
-        _waiting.put_nowait(None)
-    except queue.Full:
-        pass
+    if not running:
+        return
+    while True:
+        try:
+            waiting.put_nowait(None)
+            return
+        except queue.Full:                      # nobody writes to it any more: room for the "stop" comes from what waits
+            try:
+                waiting.get_nowait()
+            except queue.Empty:
+                pass

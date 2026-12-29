@@ -7,6 +7,7 @@
  * Reply stats: for replies on beta credit only, how it went, never what was
  * said (model, tokens, time to first word, total time, how it ended). */
 import { fetchTesterStatus } from '../../../web/client/src/model/testerCredit';
+import { inTime, said } from './said';
 
 export const NOTICE_VERSION = 1;
 
@@ -35,6 +36,15 @@ export function httpNotice(base: string, accessToken: () => Promise<string>) {
 /** Asking for AI credits, and what became of it (web/server/src/credits.ts). */
 export type CreditRequest = { state: 'pending' | 'approved' | 'declined'; at: string; answered_at: string | null };
 export type Credits = { has: boolean; request: CreditRequest | null; can_ask: boolean };
+/** The server's own no, in its words. */
+export class CreditsError extends Error {
+  constructor(
+    readonly status: number,
+    message: string,
+  ) {
+    super(message);
+  }
+}
 export interface CreditsApi {
   mine(): Promise<Credits>;
   ask(note: string): Promise<void>;
@@ -44,11 +54,12 @@ export function httpCredits(base: string, accessToken: () => Promise<string>): C
   const call = async <T,>(method: string, path: string, body?: unknown): Promise<T> => {
     const r = await fetch(`${base}${path}`, {
       method,
+      signal: inTime(),
       headers: { authorization: `Bearer ${await accessToken()}`, ...(body ? { 'content-type': 'application/json' } : {}) },
       ...(body ? { body: JSON.stringify(body) } : {}),
     });
     const j = (await r.json().catch(() => ({}))) as { error?: string };
-    if (!r.ok) throw new Error(j.error?.includes(' ') ? j.error : 'Primnox’s server didn’t take that. Try again.');
+    if (!r.ok) throw new CreditsError(r.status, said(j, 'Primnox’s server didn’t take that. Try again.'));
     return j as T;
   };
   return {

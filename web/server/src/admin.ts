@@ -244,8 +244,9 @@ async function overview() {
   };
 }
 
-/** No role left, or an admin asked for a fresh one: this key stops spending now. */
-async function retireKey(email: string): Promise<number> {
+/** No role left, or an admin asked for a fresh one: this person's keys stop spending now. How many are off, and how many
+ *  OpenRouter didn't switch off: one of two can go while the other doesn't. */
+async function retireKey(email: string): Promise<{ off: number; left: number }> {
   const { rows } = await pool.query<{ id: string; key_hash: string }>(
     `SELECT k.id, k.key_hash FROM tester_model_keys k JOIN auth.users u ON u.id = k.user_id
       WHERE lower(u.email) = $1 AND k.disabled_at IS NULL`,
@@ -253,16 +254,15 @@ async function retireKey(email: string): Promise<number> {
   );
   // The web's and the PC's together: one after the other, an admin waited for OpenRouter twice.
   const openrouter = config.openrouterManagementKey ? openRouterKeys(config.openrouterManagementKey) : null;
-  const off = await Promise.allSettled(
+  const done = await Promise.allSettled(
     rows.map(async (k) => {
       await openrouter?.disable(k.key_hash);
       const usd = openrouter ? await spentBy(openrouter, k.key_hash) : null;
       await pool.query(`UPDATE tester_model_keys SET disabled_at = now(), usage_usd = greatest(usage_usd, $2::numeric) WHERE id = $1`, [k.id, usd]);
     }),
   );
-  const failed = off.find((r) => r.status === 'rejected');
-  if (failed) throw failed.reason;
-  return rows.length;
+  const left = done.filter((r) => r.status === 'rejected').length;
+  return { off: rows.length - left, left };
 }
 
 /** OpenRouter's own monthly cap on every key of this person's. A backstop: a key it can't be set on goes on with its old one. */
@@ -373,13 +373,9 @@ export function registerAdmin(r: FastifyInstance): void {
     // Removing a role that is already gone still sees to the key: that is what "try again" below
     // comes back as, and stopping here told the admin it had worked while the key went on spending.
     if (current === next && next !== null) return { email, role: next };
-    if (next === null) {
-      try {
-        await retireKey(email);
-      } catch {
-        req.log.warn('role removed but the credit key could not be switched off');
-        return refuse(reply, 502, 'The role was removed, but their AI credits couldn’t be switched off. Try again in a minute.');
-      }
+    if (next === null && (await retireKey(email)).left) {
+      req.log.warn('role removed but the credit key could not be switched off');
+      return refuse(reply, 502, 'The role was removed, but their AI credits couldn’t be switched off. Try again in a minute.');
     }
     return { email, role: next };
   });
@@ -392,7 +388,6 @@ export function registerAdmin(r: FastifyInstance): void {
       if (!isAdmin(me.role)) return refuse(reply, 403, 'Only admins can change someone’s AI credits.');
       const email = normEmail(req.params.email);
       if (!email) return refuse(reply, 400, 'That doesn’t look like an email address.');
-      if (!(await roleOf(email))) return refuse(reply, 400, 'Give them a role first: AI credits come with a role.');
       const b = req.body ?? {};
       let five: number | null | undefined, week: number | null | undefined, month: number | null | undefined;
       try {
@@ -403,17 +398,25 @@ export function registerAdmin(r: FastifyInstance): void {
         return refuse(reply, 400, (e as Error).message);
       }
       const paused = typeof b.paused === 'boolean' ? b.paused : undefined;
-      await pool.query(
-        `UPDATE roles SET
-           paused = coalesce($2, paused),
-           five_hour_usd = CASE WHEN $3 THEN $4 ELSE five_hour_usd END,
-           week_usd = CASE WHEN $5 THEN $6 ELSE week_usd END,
-           month_usd = CASE WHEN $7 THEN $8 ELSE month_usd END,
-           updated_at = now()
-         WHERE email = $1`,
-        [email, paused ?? null, five !== undefined, five ?? null, week !== undefined, week ?? null, month !== undefined, month ?? null],
-      );
-      await writeLog(me.email, 'credit.changed', email, { paused, five_hour_usd: five, week_usd: week, month_usd: month });
+      // With the roles held, and the record beside the change: an admin who had just been removed could still raise
+      // somebody's limits, and somebody whose role had just gone was told "saved" with nothing to save it on.
+      const no = await changingRoles(async (c) => {
+        if (!isAdmin(await roleOf(me.email, c))) return { code: 403, why: 'Only admins can change someone’s AI credits.' };
+        const kept = await c.query(
+          `UPDATE roles SET
+             paused = coalesce($2, paused),
+             five_hour_usd = CASE WHEN $3 THEN $4 ELSE five_hour_usd END,
+             week_usd = CASE WHEN $5 THEN $6 ELSE week_usd END,
+             month_usd = CASE WHEN $7 THEN $8 ELSE month_usd END,
+             updated_at = now()
+           WHERE email = $1`,
+          [email, paused ?? null, five !== undefined, five ?? null, week !== undefined, week ?? null, month !== undefined, month ?? null],
+        );
+        if (!kept.rowCount) return { code: 400, why: 'Give them a role first: AI credits come with a role.' };
+        await writeLog(me.email, 'credit.changed', email, { paused, five_hour_usd: five, week_usd: week, month_usd: month }, c);
+        return null;
+      });
+      if (no) return refuse(reply, no.code, no.why);
       const uid = await userIdOf(email);
       // OpenRouter's own cap on the key mustn't be below a raised month.
       if (uid && month !== undefined && config.openrouterManagementKey) {
@@ -433,13 +436,14 @@ export function registerAdmin(r: FastifyInstance): void {
     const email = normEmail(req.params.email);
     if (!email) return refuse(reply, 400, 'That doesn’t look like an email address.');
     if (!(await roleOf(email))) return refuse(reply, 400, 'Give them a role first: AI credits come with a role.');
-    try {
-      const n = await retireKey(email);
-      await writeLog(me.email, 'credit.fresh_key', email, { retired: n });
-      return { ok: true, retired: n };
-    } catch {
-      return refuse(reply, 502, 'OpenRouter didn’t switch the old key off. Try again in a minute.');
-    }
+    const { off, left } = await retireKey(email);
+    // One that did go off is written down, also when the other didn't: that person has already lost a working key.
+    if (off || !left) await writeLog(me.email, 'credit.fresh_key', email, { retired: off });
+    if (left)
+      return refuse(reply, 502, off
+        ? 'One of their two keys is off, and OpenRouter didn’t switch the other one off. Try again in a minute.'
+        : 'OpenRouter didn’t switch the old key off. Try again in a minute.');
+    return { ok: true, retired: off };
   });
 
   // An invitation: the role, recorded. The email itself is sent by the admin's browser (Supabase sign-in link).

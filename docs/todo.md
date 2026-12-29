@@ -68,4 +68,7 @@ KV-cache quantization and offloading, speculative decoding, continuous batching 
   hand first. `glib` 0.18.5 (moderate, Linux only) comes with GTK 3 and has no newer version there. Checked 2026-12-23.
 - **Installer size**: PyTorch and transformers are out since 2026-12-25; the engine packs to 372 MB on Linux, without the
   Mirror's model (370 MB). Windows not measured.
+- **Primnox Web's server and database**, by hand in their dashboards (checked 2026-12-29): the health check path `/health` on Render
+  (`web/README.md`); migration `0016_rights_tidied.sql`; a mail sender of its own for Supabase, whose built-in one sends a few emails
+  an hour, so invitations don't arrive; and "Prevent use of leaked passwords" under Supabase's Authentication (paid plans).
 - **Browser caching for Primnox Web**: the `Cache-Control` header in `web/README.md`, set on Render.

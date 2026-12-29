@@ -156,3 +156,26 @@ def test_a_whole_reply_and_a_refused_one_as_the_app_runs_them(on_credits, monkey
     assert good["first_token_ms"] is not None and good["total_ms"] >= good["first_token_ms"]
     assert bad["status"] == "failed" and bad["error_code"]
     assert not any(word in json.dumps(sent) for word in ("Lisbon", "May", "June", "402"))
+
+
+def test_it_still_tells_after_a_stop_and_a_start(on_credits):
+    """The app's window can close and open in one process, and a full queue mustn't leave the old thread behind."""
+    from conftest import run_turn, wait_until
+    sent, _kept = on_credits
+    reply_stats.told()
+    reply_stats.start()
+    first = reply_stats._thread
+    reply_stats.stop()
+    reply_stats.start()
+    second = reply_stats._thread
+    try:
+        wait_until(lambda: not first.is_alive(), what="the first thread to end")
+        assert second.is_alive()
+        for n in range(reply_stats._UNDER_WAY_AT_MOST + 5):                     # more than wait at once: dropped, not an error
+            reply_stats._on_event({"kind": "turn.status", "payload": {"status": "thinking"}, "ts": 1, "turn_id": f"t{n}"})
+            reply_stats._on_event({"kind": "turn.completed", "payload": {"usage": {"model_profile": "active"}}, "ts": 2, "turn_id": f"t{n}"})
+        wait_until(lambda: bool(sent), what="a summary from the second start")
+    finally:
+        reply_stats.stop()
+        reply_stats.stop()                                                       # twice is fine
+    wait_until(lambda: not second.is_alive(), what="the second thread to end")

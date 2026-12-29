@@ -18,6 +18,32 @@
   an admin can give as many as they like: they counted as the person's own replacements, so a fourth key in a month never came
   (`account/admin_proxy.py`, `web/server/src/tester-keys.ts`). Copies installed before this, up to alpha.7.2, get out of it with
   **Use them here** in Settings › Account: the server no longer tells them that there is nothing (`tester-limits-db.ts`).
+- **And it reaches a page that is open.** Primnox Web went on with the old key and said to check the API key in Settings, which
+  somebody on AI credits hasn't got, until the page was loaded again. It said the same to a person whom an admin had paused. Now the
+  new key is fetched and the message answered, and a pause is called one (`web/backend.ts`, `web/engine/session.ts`).
+- **The Primnox server doesn't stop when the database hangs up.** One connection closed by the database, as in a restart or an
+  update of it, ended the whole server, and everybody's remote control with it. It opens another one now. And it no longer waits
+  five minutes for an OpenRouter that doesn't answer, while the check that stops people at their limits stood still (`db.ts`,
+  `tester-keys.ts`).
+- **Admin changes hold to the last moment, and say what became of them.** An admin whose role was being taken away could still raise
+  somebody's limits, and a change for somebody without a role said it was saved. When one of two keys couldn't be switched off,
+  nothing told that the other one was. A raised month that didn't reach OpenRouter is put right by itself. How a reply ended is in
+  words, not in codes (`admin.ts`, `tester-limits.ts`, `adminWords.ts`).
+- **Admin and AI credits say what is wrong with the connection, and get over it.** Each of their connections was tried from the
+  desktop app through the server to a database, and with every link broken in turn. What came of it:
+  - No answer counted as "you're no admin": a PC that was up before its Wi-Fi had no Admin until the app was started again. It
+    asks again by itself, also after somebody was given a role, and Admin has **Try again** (`app/useStaff.ts`, `admin_proxy.py`).
+  - With one person's panel closed and another's opened before the server had answered, the first one's page stood under the
+    second one's address, and **Give a fresh key** went to the wrong person (`AdminView.tsx`).
+  - A sign-in the server turns down is renewed and asked with once more. A PC with a wrong clock was refused for up to an hour.
+    Somebody signed in but offline was told to sign in, and when the sign-in service was away the server told everybody so
+    (`account/identity.py`, `web/server/src/auth.ts`).
+  - Credits that were taken away, or that need setting up again on this PC, were "taking a break" that never ended.
+  - On a PC, **Open their chats** did nothing for somebody with a passphrase of their own. It says why now.
+  - Requests and Activity went away when they couldn't be read again, and Activity stayed away. "Failed to fetch", "invalid token"
+    and "internal" no longer reach a red box, and a server that doesn't answer is given up on after 30 seconds.
+  - Pages on the web ask the server half as often (`access-control-max-age`).
+- **Whose page an admin looked at is no longer in the server's log.** The addresses carry a person's email (`request-log.ts`).
 - **The app's own updates don't get stuck on a slow connection.** An update came over one connection, and where most of them crawl
   that was half an hour or more for 104 MB. It changes a connection that crawls, goes quiet or breaks off, and carries on from
   there, as Setup does: 13 to 20 seconds, four times of four. The signature is checked as before, over the whole file

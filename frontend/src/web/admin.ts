@@ -1,7 +1,7 @@
 /* The admin dashboard's data (AdminView.tsx). Everything lives on Primnox's
  * server (web/server/src/admin.ts); this calls it as the signed-in person. The
  * local mock gets an in-memory twin in which the person signed in is an admin. */
-import { said } from './said';
+import { inTime, said } from './said';
 
 export type Role = 'admin' | 'manager' | 'beta_tester';
 /** Where a person's AI credits have a key. */
@@ -136,6 +136,7 @@ export function httpAdminApi(base: string, accessToken: () => Promise<string>, f
   const call = async <T = Record<string, unknown>>(method: string, path: string, body?: unknown): Promise<T> => {
     const res = await f(`${base}${path}`, {
       method,
+      signal: inTime(),
       headers: { authorization: `Bearer ${await accessToken()}`, ...(body !== undefined ? { 'content-type': 'application/json' } : {}) },
       body: body === undefined ? undefined : JSON.stringify(body),
     });

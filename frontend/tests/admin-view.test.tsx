@@ -3,9 +3,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { FluentProvider, webDarkTheme } from '@fluentui/react-components';
+import { useStaff } from '../src/app/useStaff';
 import { AdminView } from '../src/web/AdminView';
 import type { Person, PersonDetail } from '../src/web/admin';
-import { amount, didWhat, everyDay, lastUsed, shortModel } from '../src/web/adminWords';
+import { amount, didWhat, everyDay, howItEnded, lastUsed, shortModel } from '../src/web/adminWords';
 
 const ago = (h: number) => new Date(Date.now() - h * 3_600_000).toISOString();
 const PC = 'Primnox desktop 2.0.0-alpha.7 · Windows 11';
@@ -134,6 +135,111 @@ describe('changing something', () => {
   });
 });
 
+describe('the connection', () => {
+  const ana: Person = { ...sam, email: 'ana@example.com' };
+  const later = <T,>() => {
+    let done!: (v: T) => void;
+    return { done: (v: T) => done(v), then: new Promise<T>((r) => (done = r)) };
+  };
+  const close = () => userEvent.click(screen.getByRole('button', { name: 'Close' }));
+
+  it('a slow answer about one person never stands under another, and nothing is done to the wrong one', async () => {
+    const slow = later<Response>();
+    answers['GET /people'] = () => reply({ people: [sam, ana] });
+    answers['GET /people/sam%40example.com'] = () => slow.then;
+    answers['GET /people/ana%40example.com'] = () => reply({ ...detail(), person: { ...ana, limits: { ...ana.limits, week_usd: 7 } } });
+    answers['POST /people/ana%40example.com/fresh-key'] = () => reply({ ok: true });
+    await panel();
+    await close();
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    await userEvent.click(await screen.findByRole('button', { name: 'ana@example.com' }));
+    const p = within(await screen.findByRole('dialog'));
+    expect(await p.findByLabelText('7 days')).toHaveValue('7');
+    slow.done(reply(detail()));
+    await new Promise((r) => setTimeout(r, 20));
+    expect(p.getByLabelText('7 days')).toHaveValue('7');
+    await userEvent.click(p.getByRole('button', { name: 'Give a fresh key' }));
+    await waitFor(() => expect(changes().map((c) => c.key)).toEqual(['POST /people/ana%40example.com/fresh-key']));
+  });
+
+  it('a no that comes after the panel was closed is said beside the list', async () => {
+    const slow = later<Response>();
+    answers['POST /people/sam%40example.com/fresh-key'] = () => slow.then;
+    const p = await panel();
+    await userEvent.click(await p.findByRole('button', { name: 'Give a fresh key' }));
+    await close();
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    slow.done(reply({ detail: 'OpenRouter didn’t switch the old key off. Try again in a minute.' }, 502));
+    expect(await screen.findByText('sam@example.com: OpenRouter didn’t switch the old key off. Try again in a minute.')).toBeVisible();
+  });
+
+  it('chats that can’t be opened on a PC say why', async () => {
+    answers['GET /people/sam%40example.com'] = () => reply(detail({ can_read_chats: true }));
+    answers['GET /people/sam%40example.com/chats'] = () => reply({ sealed: { vault: { kdf: {}, wrapped_dek: 'x' }, records: [] } });
+    const p = await panel();
+    await userEvent.click(await p.findByRole('button', { name: 'Open their chats' }));
+    expect(await p.findByText(/turned on their own passphrase/)).toBeVisible();
+    expect(p.getByRole('button', { name: 'Open their chats' })).toBeEnabled();
+  });
+
+  it('no answer isn’t “you’re no admin”, and Try again gets in', async () => {
+    const works = answers['GET /me'];
+    answers['GET /me'] = () => Promise.reject(new TypeError('Failed to fetch'));
+    await open();
+    expect(await screen.findByText(/background service isn’t responding/)).toBeVisible();
+    expect(document.body.textContent).not.toMatch(/Only admins|Failed to fetch/);
+    answers['GET /me'] = works;
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(await screen.findByRole('tab', { name: 'People' })).toBeVisible();
+  });
+
+  it('Requests and Activity keep what they had when they can’t be read again', async () => {
+    const entry = (id: number) => ({ id, at: ago(id), actor: 'boss@example.com', action: 'credit.fresh_key', target: `p${id}@example.com`, detail: null });
+    const q = { id: 'q', email: 'new@example.com', kind: 'first', note: null, state: 'pending', at: ago(1), joined_at: null, answered_at: null, answered_by: null };
+    answers['GET /requests'] = () => reply({ requests: [q] });
+    answers['GET /log'] = () => reply({ log: [entry(1)] });
+    await open('Activity');
+    expect(await screen.findByText('p1@example.com')).toBeVisible();
+    answers['GET /requests'] = answers['GET /log'] = () => reply({ detail: 'Primnox’s server is starting again. Try again in a minute.' }, 503);
+    window.dispatchEvent(new Event('focus'));
+    expect(await screen.findByText(/starting again/)).toBeVisible();
+    expect(screen.getByText('p1@example.com')).toBeVisible();
+    answers['GET /log'] = () => reply({ log: [entry(2), entry(1)] });
+    window.dispatchEvent(new Event('focus'));
+    expect(await screen.findByText('p2@example.com')).toBeVisible();
+    expect(screen.getAllByText('p1@example.com')).toHaveLength(1);
+    expect(screen.queryByText(/starting again/)).toBeNull();
+    await userEvent.click(screen.getByRole('tab', { name: 'Requests (1)' }));
+    expect(await screen.findByText(/starting again/)).toBeVisible();
+    expect(screen.getByText('new@example.com')).toBeVisible();
+  });
+
+  it('the sidebar asks again until it knows, and keeps what it knew', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      const works = answers['GET /me'];
+      const Rail = () => <p>{useStaff('boss@example.com') ? 'has Admin' : 'no Admin'}</p>;
+      answers['GET /me'] = () => reply({ detail: 'x' }, 503);
+      render(<Rail />);
+      await vi.advanceTimersByTimeAsync(100);
+      expect(screen.getByText('no Admin')).toBeVisible();
+      answers['GET /me'] = works;
+      await vi.advanceTimersByTimeAsync(5_000);
+      expect(screen.getByText('has Admin')).toBeVisible();
+      answers['GET /me'] = () => reply({ detail: 'x' }, 503);
+      await vi.advanceTimersByTimeAsync(11 * 60_000);
+      window.dispatchEvent(new Event('focus'));
+      await vi.advanceTimersByTimeAsync(100);
+      expect(screen.getByText('has Admin')).toBeVisible();
+      answers['GET /me'] = () => reply({ role: null, email: 'boss@example.com' });
+      await vi.advanceTimersByTimeAsync(5_000);
+      expect(screen.getByText('no Admin')).toBeVisible();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
 describe('the words', () => {
   it('a limit: an amount, empty for the default, and nothing else', () => {
     expect([amount(''), amount(' 0.3 '), amount('$2'), amount('1,5'), amount('100')]).toEqual([null, 0.3, 2, 1.5, 100]);
@@ -152,6 +258,13 @@ describe('the words', () => {
     expect(lastUsed({ ...sam, last_turn_at: ago(1) })!.where).toBe('PC and web');
     expect(lastUsed({ ...sam, web_seen_at: null, pc_seen_at: null })).toEqual({ at: sam.last_sign_in_at, where: '' });
     expect(lastUsed({ ...sam, web_seen_at: null, pc_seen_at: null, last_sign_in_at: null })).toBeNull();
+  });
+
+  it('says in words how a reply ended, also for a reason it has no words for', () => {
+    const said = (status: string, error_code: string | null = null) => howItEnded({ status, error_code });
+    expect([said('completed'), said('cancelled'), said('failed')]).toEqual(['Finished', 'Stopped by them', 'Failed']);
+    expect(said('failed', 'provider_auth')).toBe('Failed: key refused');
+    expect(said('failed', 'privacy_not_ready')).toBe('Failed: privacy not ready');
   });
 
   it('the log says what was changed, not only that something was', () => {

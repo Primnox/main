@@ -233,21 +233,34 @@ def _adopt(session: dict, home: Path | None) -> None:
         _adopt_locked(session, home)
 
 
+def _runs_out(session: dict) -> "float | None":
+    """When its access token runs out, by this PC's clock. From how long it lasts, not from the hour Supabase names: on a
+    PC whose clock was an hour slow a dead token looked fresh, and on a fast one each request renewed it."""
+    if session.get("expires_in"):
+        return _now() + float(session["expires_in"])
+    return float(session["expires_at"]) if session.get("expires_at") else None
+
+
+def _hold(uid: str, token: str, runs_out: "float | None") -> None:
+    _access_tokens[uid] = token
+    if runs_out:
+        _access_expiry[uid] = runs_out
+    else:
+        _access_expiry.pop(uid, None)       # the last one's end isn't this one's
+
+
 def _adopt_locked(session: dict, home: Path | None) -> None:
     user = session.get("user") or {}
     uid = user.get("id")
     if not uid or not session.get("access_token"):
         raise IdentityError("auth_error", "Sign-in didn't return an account. Try again.", 502)
-    expires_at = session.get("expires_at") or (
-        _now() + float(session["expires_in"]) if session.get("expires_in") else None)
+    expires_at = _runs_out(session)
     saved = tokens.save(tokens.Tokens(
         access_token=session["access_token"] if _KEEP_ACCESS_TOKEN else "",
         refresh_token=session.get("refresh_token"),
         access_expires_at=float(expires_at) if (expires_at and _KEEP_ACCESS_TOKEN) else None,
     ), tokens.SUPABASE)
-    _access_tokens[uid] = session["access_token"]
-    if expires_at:
-        _access_expiry[uid] = float(expires_at)
+    _hold(uid, session["access_token"], expires_at)
     meta = user.get("user_metadata") or {}
 
     def sign_in(data: dict) -> None:
@@ -339,14 +352,23 @@ def access_token(home: Path | None = None) -> str:
         return _keep_rotation(uid, pair, session, home)
 
 
+def renewed_token(refused: str, home: Path | None = None) -> str:
+    """Another token than the one a server has just turned down, or "" when there is none to be had. One that somebody else
+    renewed meanwhile is that other one. If the session was ended elsewhere, this is where this PC learns of it."""
+    with _session_lock:
+        for uid in [u for u, t in _access_tokens.items() if t == refused]:
+            _access_tokens.pop(uid, None)
+            _access_expiry.pop(uid, None)
+    return access_token(home)
+
+
 def _keep_rotation(uid: str, pair: tokens.Tokens, session: dict, home: Path | None) -> str:
     global last_session_problem
     fresh = str(session.get("access_token") or "")
     if not fresh:
         last_session_problem = "auth_error"
         return ""
-    expires_at = session.get("expires_at") or (
-        _now() + float(session["expires_in"]) if session.get("expires_in") else None)
+    expires_at = _runs_out(session)
     with _session_lock:
         if (state.load(home).get("account") or {}).get("user_id") != uid:
             # A sign-out, or somebody else, landed while we were waiting. The
@@ -357,9 +379,7 @@ def _keep_rotation(uid: str, pair: tokens.Tokens, session: dict, home: Path | No
             refresh_token=session.get("refresh_token") or pair.refresh_token,
             access_expires_at=float(expires_at) if (expires_at and _KEEP_ACCESS_TOKEN) else None,
         ), tokens.SUPABASE)
-        _access_tokens[uid] = fresh
-        if expires_at:
-            _access_expiry[uid] = float(expires_at)
+        _hold(uid, fresh, expires_at)
     last_session_problem = None
     return fresh
 

@@ -1,7 +1,11 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { WEB_API, WebBackend } from '../src/web/backend';
 import { httpAdminApi, memoryAdminApi } from '../src/web/admin';
+import { httpCredits } from '../src/web/beta';
+import { httpDevicesApi } from '../src/web/devices';
 import { memoryKV } from '../src/web/store';
+
+afterEach(() => vi.unstubAllGlobals());
 
 const call = (b: WebBackend, method: string, path: string, body?: unknown) => b.handle(method, new URL(WEB_API + path), body);
 
@@ -31,6 +35,25 @@ describe('the admin dashboard’s calls', () => {
     const b = new WebBackend({ kv: memoryKV() });
     expect((await call(b, 'GET', '/web/admin/me')).json).toEqual({ role: null, email: null });
     expect((await call(b, 'GET', '/web/admin/people')).status).toBe(404);
+  });
+
+  it('no answer is said as that: never as “no role”, and never in the browser’s words', async () => {
+    const down = { status: 503, words: 'Primnox’s server didn’t answer. Check your connection, then try again.' };
+    const ended = { status: 401, words: 'Your sign-in has ended. Sign in again.' };
+    for (const [why, want] of [[new TypeError('Failed to fetch'), down], [new DOMException('signal timed out', 'TimeoutError'), down], [new Error('session expired'), ended]] as const) {
+      vi.stubGlobal('fetch', vi.fn(async () => { throw why; }));
+      const token = async () => 'tok';
+      const b = new WebBackend({ kv: memoryKV(), admin: httpAdminApi('https://srv', token), devices: httpDevicesApi('https://srv', token), credits: httpCredits('https://srv', token) });
+      for (const [method, path] of [['GET', '/web/admin/me'], ['GET', '/web/admin/people'], ['GET', '/web/devices'], ['POST', '/web/beta-credit/request']] as const) {
+        const out = await call(b, method, path, method === 'POST' ? { note: 'x' } : undefined);
+        expect([path, out.status, (out.json as any).detail]).toEqual([path, want.status, want.words]);
+      }
+    }
+    // A no from the server itself keeps its number and its words.
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ error: 'You’ve asked already. The answer shows up here.' }), { status: 409 })));
+    const b = new WebBackend({ kv: memoryKV(), credits: httpCredits('https://srv', async () => 'tok') });
+    const out = await call(b, 'POST', '/web/beta-credit/request', {});
+    expect([out.status, (out.json as any).detail]).toEqual([409, 'You’ve asked already. The answer shows up here.']);
   });
 
   it('talks to Primnox’s server as the signed-in person', async () => {

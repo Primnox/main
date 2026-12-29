@@ -147,6 +147,8 @@ export interface KeyUsage {
   usd: number;
   /** Spent against its monthly limit, when OpenRouter says. */
   monthUsd: number | null;
+  /** That limit, OpenRouter's own on this key. */
+  capUsd?: number | null;
 }
 
 export interface LimitDeps {
@@ -163,7 +165,11 @@ export interface LimitDeps {
     id: string,
     v: { usageUsd: number; monthUsd: number | null; checkedAt: number; pausedUntil: number | null; pausedWindow: PauseReason | null },
   ): Promise<void>;
-  openrouter: { usage(hash: string): Promise<KeyUsage>; setDisabled(hash: string, disabled: boolean): Promise<void> };
+  openrouter: {
+    usage(hash: string): Promise<KeyUsage>;
+    setDisabled(hash: string, disabled: boolean): Promise<void>;
+    setLimit?(hash: string, limitUsd: number): Promise<void>;
+  };
 }
 
 export interface UsageStatus {
@@ -189,6 +195,9 @@ export async function checkKey(deps: LimitDeps, key: LiveKey): Promise<UsageStat
   }
 
   const limits = limitsFor(deps.limits, key);
+  // A raised month that never reached OpenRouter (it was down when the admin saved): the page said $5, and the key still
+  // stopped at $1. Put right here, at the next look.
+  if (u.capUsd != null && u.capUsd + 1e-9 < limits.monthUsd) await deps.openrouter.setLimit?.(key.keyHash, limits.monthUsd).catch(() => undefined);
   const ev = evaluate(samples, now, limits);
   let pausedUntil = key.pausedUntil;
   let pausedWindow = key.pausedWindow;

@@ -20,7 +20,8 @@ import { applyEdits, editsIn } from '../lib/patchText';
 import { FileMissing, Files, FilesFull, KEEP_VERSIONS, MAX_FILE_BYTES, isOffice, kindOf, readBytes, toBase64, type FileMeta } from './files';
 import { EventBus, FakeSocket } from './bus';
 import { toModelProfile } from './profiles';
-import type { CreditsApi } from './beta';
+import { CreditsError, type CreditsApi } from './beta';
+import { unanswered } from './said';
 import { TESTER_PROFILE_NAME, limitMessage, type TesterUsage } from '../../../web/client/src/model/testerCredit';
 import {
   ARTIFACT_PROMPT,
@@ -153,7 +154,7 @@ export type BackendOptions = {
   credits?: CreditsApi;
   /** Try the beta credit again when there is no model to answer with; returns
    *  why it failed in words for the person, or null. */
-  claimCredit?: () => Promise<string | null>;
+  claimCredit?: (refused?: string) => Promise<string | null>;
   /** How a reply on beta credit went, with no text in it (server: turn_stats). */
   reportTurn?: (stat: {
     model: string;
@@ -373,13 +374,15 @@ export class WebBackend {
         return await fn(this.admin);
       } catch (e) {
         if (e instanceof AdminError) throw new HttpError(e.status, e.message);
-        throw new HttpError(503, 'Primnox\u2019s server didn\u2019t answer. Check your connection, then try again.');
+        const { status, words } = unanswered(e);
+        throw new HttpError(status, words);
       }
     };
     // handle() has already decoded the path parameter.
     const person = (p: Record<string, string>) => p.email ?? '';
     this.on('GET', '/web/admin/me', async () => ({
-      role: this.admin ? await this.admin.me().catch(() => null) : null,
+      // No answer isn't "no role": the page asks again (web/staff.ts).
+      role: this.admin ? await admin((a) => a.me()) : null,
       email: this.account?.email()?.toLowerCase() ?? null,
     }));
     this.on('GET', '/web/admin/overview', () => admin((a) => a.overview()));
@@ -438,7 +441,8 @@ export class WebBackend {
         return await fn(this.devices);
       } catch (e) {
         if (e instanceof DevicesError) throw new HttpError(e.status, e.message);
-        throw new HttpError(503, 'Primnox\u2019s server didn\u2019t answer. Check your connection, then try again.');
+        const { status, words } = unanswered(e);
+        throw new HttpError(status, words);
       }
     };
     this.on('GET', '/web/devices', async () => ({ devices: await devices((d) => d.list()) }));
@@ -466,7 +470,9 @@ export class WebBackend {
       try {
         await this.credits.ask(String(body?.note ?? '').slice(0, 500));
       } catch (e) {
-        throw new HttpError(409, e instanceof Error ? e.message : 'That couldn’t be sent. Try again.');
+        if (e instanceof CreditsError) throw new HttpError(e.status, e.message);
+        const { status, words } = unanswered(e);
+        throw new HttpError(status, words);
       }
       return credit();
     });
@@ -1387,6 +1393,15 @@ export class WebBackend {
     return answer;
   }
 
+  private renewing: Promise<string | null> | null = null;
+  /** After a refused credit key: the new one, if there is one to be had. Once for all the replies under way. */
+  private renewCredit(refused: string): Promise<string | null> {
+    this.renewing ??= Promise.resolve(this.claimCredit?.(refused) ?? null)
+      .catch(() => null)
+      .finally(() => (this.renewing = null));
+    return this.renewing;
+  }
+
   /** The model call for one turn: stream, batch, persist, and say how it ended. */
   private async runTurn(turn: TurnRow, list: TurnRow[], profileName: string | null, note = ''): Promise<void> {
     const cid = turn.conversation_id;
@@ -1455,7 +1470,8 @@ export class WebBackend {
     await this.attachFiles(asked, clean);
 
     let servedModel: string | null = null;
-    const base = toModelProfile(profile);
+    let base = toModelProfile(profile);
+    let renewed = false;
     const open = () =>
       this.router.stream(
         {
@@ -1604,19 +1620,38 @@ export class WebBackend {
           finish = ev.finishReason;
         } else if (ev.type === 'error') {
           if (ev.code === 'cancelled_by_user' || ac.signal.aborted) break;
-          await finishArtifacts();
-          turn.assistant_message = text ? { text, partial: true, blocks: [], created_at: Date.now() } : null;
           // A paused or spent beta key looks like a refused key to OpenRouter's caller:
           // say which limit it was and when it frees up, not "check your key".
-          const limit =
-            profile.name === TESTER_PROFILE_NAME && (ev.code === 'provider_auth' || ev.code === 'provider_quota')
-              ? await this.testerUsage?.()
-                  .then((u) => (u ? limitMessage(u, Date.now()) : null))
-                  .catch(() => null)
-              : null;
+          const onCredits = profile.name === TESTER_PROFILE_NAME && (ev.code === 'provider_auth' || ev.code === 'provider_quota');
+          const limit = onCredits
+            ? await this.testerUsage?.()
+                .then((u) => (u ? limitMessage(u, Date.now()) : null))
+                .catch(() => null)
+            : null;
+          // An admin's fresh key switches the old one off. A page that was open went on with that one, and said to
+          // check it in Settings, until it was loaded again. As the desktop does it (account/admin_proxy.py
+          // key_after_refusal): the new key, and the same question once more.
+          let why: string | null = null;
+          if (onCredits && !limit && !renewed && !text && this.claimCredit) {
+            renewed = true;
+            why = await this.renewCredit(base.apiKey);
+            const now = this.activeProfile(profileName);
+            if (!ac.signal.aborted && now?.name === TESTER_PROFILE_NAME && now.api_key && now.api_key !== base.apiKey) {
+              base = toModelProfile(now);
+              source = open();
+              continue attempts;
+            }
+          }
+          await finishArtifacts();
+          turn.assistant_message = text ? { text, partial: true, blocks: [], created_at: Date.now() } : null;
           report('failed', limit ? 'usage_limit' : ev.code);
           if (limit) await fail('usage_limit', limit, false);
-          else await fail(ev.code, friendlyModelError(ev.code, ev.message, !!text), ev.retryable || ev.code === 'internal');
+          else {
+            const words = friendlyModelError(ev.code, ev.message, !!text);
+            // Whoever is on AI credits has no key or account with a provider to look after.
+            if (onCredits) await fail(ev.code, why ?? 'Your AI credits didn’t work just now. Try again in a minute, or pick another model.', true);
+            else await fail(ev.code, words, ev.retryable || ev.code === 'internal');
+          }
           return;
         }
       }

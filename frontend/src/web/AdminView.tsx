@@ -52,10 +52,10 @@ import {
 } from '@fluentui/react-components';
 import { GooSpinner, PnxAdd, PnxBook, PnxDelete, PnxDismiss, PnxSearch, PnxSync } from '@primnox/ui';
 import { Dialog } from '../app/Dialog';
-import { API } from '../lib/crs';
+import { API, errorText } from '../lib/crs';
 import { openChats, type OpenedChat } from './adminChats';
 import type { AdminRequest, LogEntry, Overview, Person, PersonDetail, Role, SealedChats } from './admin';
-import { amount, didWhat, everyDay, lastUsed, ROLE_NAME as LABEL, shortModel, usd, when } from './adminWords';
+import { amount, didWhat, everyDay, howItEnded, lastUsed, ROLE_NAME as LABEL, shortModel, usd, when } from './adminWords';
 
 const useStyles = makeStyles({
   page: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalL, padding: '24px 28px 48px', maxWidth: '1200px', width: '100%', boxSizing: 'border-box', margin: '0 auto' },
@@ -124,6 +124,8 @@ async function call<T>(method: string, path: string, body?: unknown): Promise<T>
   const r = await fetch(`${API}/web/admin${path}`, {
     method,
     ...(body !== undefined ? { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {}),
+  }).catch((e: unknown) => {
+    throw new Error(errorText(e)); // "Failed to fetch" stood in a red box
   });
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(typeof j?.detail === 'string' ? j.detail : (j?.detail?.message ?? 'That didn’t work. Try again.'));
@@ -355,12 +357,12 @@ function RequestsTab({ me, asked, error, reload }: { me: Role; asked: AdminReque
     await reload();
     setBusy(null);
   };
-  if (error) return <Problem text={error} />;
-  if (!asked) return <Caption1 className={s.dim}>Loading…</Caption1>;
+  if (!asked) return error ? <Problem text={error} /> : <Caption1 className={s.dim}>Loading…</Caption1>;
   const open = asked.filter((q) => q.state === 'pending');
   const done = asked.filter((q) => q.state !== 'pending');
   return (
     <>
+      <Problem text={error} />
       <Problem text={failed} />
       <div className={s.section}>
         <Subtitle1>Waiting for an answer</Subtitle1>
@@ -612,7 +614,10 @@ function PeopleTab({ me, myEmail }: { me: Role; myEmail: string | null }) {
         me={me}
         myEmail={myEmail}
         onClose={() => setOpen(null)}
-        onChanged={load}
+        onChanged={(failed) => {
+          if (failed) setError(failed);
+          load();
+        }}
       />
     </>
   );
@@ -647,19 +652,25 @@ function Meter({ label, used, limit, note }: { label: string; used: number | nul
   );
 }
 
-function PersonPanel({
-  email,
-  me,
-  myEmail,
-  onClose,
-  onChanged,
-}: {
-  email: string | null;
-  me: Role;
-  myEmail: string | null;
-  onClose: () => void;
-  onChanged: () => void;
-}) {
+type PanelProps = { me: Role; myEmail: string | null; onChanged: (failed?: string) => void };
+
+/** What is in it is one person's from the start (`key`). It was one panel for all of them: with Sam's closed and Ana's opened
+ *  before the server had answered for Sam, Sam's page stood under Ana's address, and "Give a fresh key" went to Sam. */
+function PersonPanel({ email, onClose, ...rest }: PanelProps & { email: string | null; onClose: () => void }) {
+  const s = useStyles();
+  return (
+    <OverlayDrawer open={!!email} position="end" onOpenChange={(_, v) => !v.open && onClose()} className={s.drawer}>
+      <DrawerHeader>
+        <DrawerHeaderTitle action={<Button appearance="subtle" aria-label="Close" icon={<PnxDismiss />} onClick={onClose} />}>
+          <span className={s.words}>{email}</span>
+        </DrawerHeaderTitle>
+      </DrawerHeader>
+      <DrawerBody>{email && <OnePerson key={email} email={email} {...rest} />}</DrawerBody>
+    </OverlayDrawer>
+  );
+}
+
+function OnePerson({ email, me, myEmail, onChanged }: PanelProps & { email: string }) {
   const s = useStyles();
   const [d, setD] = useState<PersonDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -675,7 +686,6 @@ function PersonPanel({
   const admin = me === 'admin';
 
   const load = useCallback(() => {
-    if (!email) return;
     setError(null);
     call<PersonDetail>('GET', who(email)).then(
       (r) => {
@@ -686,41 +696,36 @@ function PersonPanel({
       (e: Error) => setError(e.message),
     );
   }, [email]);
+  useEffect(load, [load]);
+  const here = useRef(true);
   useEffect(() => {
-    setD(null);
-    setChats(null);
-    setChat(null);
-    setNotice(null);
-    setFailed(null);
-    load();
-  }, [load]);
+    here.current = true;
+    return () => {
+      here.current = false;
+    };
+  }, []);
 
-  const act = async (now: string, fn: () => Promise<unknown>, done: string) => {
+  const act = async (now: string, fn: () => Promise<unknown>, done: string | null) => {
     setDoing(now);
     setFailed(null);
     setNotice(null);
+    let why: string | undefined;
     try {
       await fn();
       setNotice(done);
-      load();
+      if (here.current) load();
     } catch (e) {
-      setFailed((e as Error).message);
-    } finally {
-      setDoing(null);
-      onChanged();
+      why = (e as Error).message;
+      setFailed(why);
     }
+    setDoing(null);
+    // Closed before the answer came: a no is said beside the list, or nobody would hear of it.
+    onChanged(here.current ? undefined : why && `${email}: ${why}`);
   };
 
   const p = d?.person;
   const u = d?.usage;
   return (
-    <OverlayDrawer open={!!email} position="end" onOpenChange={(_, v) => !v.open && onClose()} className={s.drawer}>
-      <DrawerHeader>
-        <DrawerHeaderTitle action={<Button appearance="subtle" aria-label="Close" icon={<PnxDismiss />} onClick={onClose} />}>
-          <span className={s.words}>{email}</span>
-        </DrawerHeaderTitle>
-      </DrawerHeader>
-      <DrawerBody>
         <div className={s.panel}>
           <Problem text={error} />
           {!p ? (
@@ -897,7 +902,7 @@ function PersonPanel({
                               {t.input_tokens ?? '?'} / {t.output_tokens ?? '?'}
                             </TableCell>
                             <TableCell>{secs(t.first_token_ms)}</TableCell>
-                            <TableCell className={s.words}>{t.status === 'failed' ? `failed${t.error_code ? ` (${t.error_code})` : ''}` : t.status}</TableCell>
+                            <TableCell className={s.words}>{howItEnded(t)}</TableCell>
                           </TableRow>
                         ))}
                       </TableBody>
@@ -959,15 +964,18 @@ function PersonPanel({
                       <div className={s.actions}>
                         <Button
                           disabled={busy}
-                          onClick={() => {
-                            setDoing('Opening their chats…');
-                            setFailed(null);
-                            setNotice(null);
-                            call<{ chats?: OpenedChat[]; sealed?: SealedChats }>('GET', `${who(p.email)}/chats`)
-                              // Primnox Web's engine opens them; the desktop hands them over sealed, so they are opened here.
-                              .then(async (r) => setChats(r.chats ?? (r.sealed ? await openChats(r.sealed) : [])), (e: Error) => setFailed(e.message))
-                              .finally(() => setDoing(null));
-                          }}
+                          onClick={() =>
+                            void act(
+                              'Opening their chats…',
+                              async () => {
+                                const r = await call<{ chats?: OpenedChat[]; sealed?: SealedChats }>('GET', `${who(p.email)}/chats`);
+                                // Primnox Web's engine opens them; the desktop hands them over sealed, so they are opened here. For
+                                // somebody with a passphrase of their own that says no, which nothing on a PC showed.
+                                setChats(r.chats ?? (r.sealed ? await openChats(r.sealed) : []));
+                              },
+                              null,
+                            )
+                          }
                         >
                           Open their chats
                         </Button>
@@ -990,8 +998,6 @@ function PersonPanel({
             </>
           )}
         </div>
-      </DrawerBody>
-    </OverlayDrawer>
   );
 }
 
@@ -1005,18 +1011,23 @@ function ActivityTab() {
   const load = useCallback((before?: number) => {
     call<{ log: LogEntry[] }>('GET', `/log${before ? `?before=${before}` : ''}`).then(
       (r) => {
-        setLog((had) => (before ? [...(had ?? []), ...r.log] : r.log));
-        setMore(r.log.length >= 100);
+        setError(null);
+        setLog((had) => {
+          const all = [...(had ?? []), ...r.log.filter((l) => !had?.some((h) => h.id === l.id))];
+          return all.sort((a, b) => b.id - a.id);
+        });
+        // Reading the newest again says nothing about what is older than the oldest here.
+        setMore((was) => (before || r.log.length < 100 ? r.log.length >= 100 : was));
       },
       (e: Error) => setError(e.message),
     );
   }, []);
-  useEffect(() => load(), [load]);
-  if (error) return <Problem text={error} />;
-  if (!log) return <Caption1 className={s.dim}>Loading…</Caption1>;
+  useFresh(load);
+  if (!log) return error ? <Problem text={error} /> : <Caption1 className={s.dim}>Loading…</Caption1>;
   if (!log.length) return <Body1 className={s.dim}>Nothing yet. Role changes, AI credits, invitations and opened chats appear here.</Body1>;
   return (
     <>
+      <Problem text={error} />
       <div className={s.tableWrap}>
         <Table size="small" aria-label="Activity">
           <TableHeader>
@@ -1076,9 +1087,18 @@ export function AdminView() {
   const [tab, setTab] = useState<'overview' | 'requests' | 'people' | 'activity'>('overview');
   const [docsError, setDocsError] = useState<string | null>(null);
   const [me, setMe] = useState<{ role: Role | null; email: string | null } | null>(null);
-  useEffect(() => {
-    call<{ role: Role | null; email: string | null }>('GET', '/me').then(setMe, () => setMe({ role: null, email: null }));
+  /** Why it isn't known who this is. That was said as "Only admins and managers can open this", to admins too. */
+  const [unknown, setUnknown] = useState<string | null>(null);
+  const askMe = useCallback(() => {
+    call<{ role: Role | null; email: string | null }>('GET', '/me').then(
+      (r) => {
+        setMe(r);
+        setUnknown(null);
+      },
+      (e: Error) => setUnknown(e.message),
+    );
   }, []);
+  useFresh(askMe);
   const [asked, setAsked] = useState<AdminRequest[] | null>(null);
   const [askedError, setAskedError] = useState<string | null>(null);
   const loadAsked = useCallback(
@@ -1095,7 +1115,16 @@ export function AdminView() {
   const staff = me?.role === 'admin' || me?.role === 'manager';
   useFresh(useCallback(() => void (staff && loadAsked()), [staff, loadAsked, tab])); // eslint-disable-line react-hooks/exhaustive-deps
   const waiting = asked?.filter((q) => q.state === 'pending').length ?? 0;
-  if (!me) return null;
+  if (!me)
+    return unknown ? (
+      <div className={s.page}>
+        <Title2>Admin</Title2>
+        <Problem text={unknown} />
+        <div>
+          <Button onClick={askMe}>Try again</Button>
+        </div>
+      </div>
+    ) : null;
   if (me.role !== 'admin' && me.role !== 'manager')
     return (
       <div className={s.page}>

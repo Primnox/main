@@ -13,12 +13,16 @@
 const OPENROUTER_KEYS = 'https://openrouter.ai/api/v1/keys';
 const REPLACEMENT_WINDOW_DAYS = 30;
 const DAY_MS = 86_400_000;
+/** An answer takes a second or two. Node waits five minutes by itself, and the sweep that stops people at their limits goes
+ *  key by key. Saving somebody's limits asks three times in a row, and the desktop app gives up after 20 s
+ *  (backend/primnox2/account/admin_proxy.py). */
+const OPENROUTER_WAIT_MS = 6_000;
 
 export interface OpenRouterKeys {
   create(name: string, limitUsd: number): Promise<{ key: string; hash: string }>;
   disable(hash: string): Promise<void>;
-  /** The key's lifetime spend, and what counts against its monthly limit (tester-limits.ts). */
-  usage(hash: string): Promise<{ usd: number; monthUsd: number | null }>;
+  /** The key's lifetime spend, what counts against its monthly limit, and that limit (tester-limits.ts). */
+  usage(hash: string): Promise<{ usd: number; monthUsd: number | null; capUsd?: number | null }>;
   /** Pause or resume a key without retiring it. */
   setDisabled(hash: string, disabled: boolean): Promise<void>;
   /** Change a key's own monthly cap (an admin raised someone's month). */
@@ -31,6 +35,7 @@ export function openRouterKeys(managementKey: string, fetchImpl: typeof fetch = 
       method,
       headers: { authorization: `Bearer ${managementKey}`, 'content-type': 'application/json' },
       body: body === undefined ? undefined : JSON.stringify(body),
+      signal: AbortSignal.timeout(OPENROUTER_WAIT_MS),
     });
     // OpenRouter's own words go in the log: every beta key on the live site failed here,
     // with nothing to say why (2026-12-15). Its error bodies never echo the key.
@@ -66,7 +71,7 @@ export function openRouterKeys(managementKey: string, fetchImpl: typeof fetch = 
         out.data?.limit != null && out.data?.limit_remaining != null && Number.isFinite(limit) && Number.isFinite(left)
           ? Math.max(0, limit - left)
           : null;
-      return { usd, monthUsd };
+      return { usd, monthUsd, capUsd: out.data?.limit != null && Number.isFinite(limit) ? limit : null };
     },
     async setDisabled(hash, disabled) {
       await call(`${OPENROUTER_KEYS}/${encodeURIComponent(hash)}`, 'PATCH', { disabled });

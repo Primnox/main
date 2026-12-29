@@ -151,6 +151,51 @@ describe('the in-page web backend', () => {
     expect((await call(b, 'GET', '/web/beta-credit')).json).toEqual({ has: true, paused_until: usage.pausedUntil, request: null, can_ask: false, in_use: true });
   });
 
+  /** Somebody on AI credits whose saved key is turned down. `then`: what asking for a new one gives. */
+  const onDeadKey = async (then: (b: () => WebBackend) => Promise<string | null>, usage: object | null = null) => {
+    const keys: string[] = [];
+    let b!: WebBackend;
+    const router = {
+      async *stream(req: { profile: { apiKey: string } }): AsyncGenerator<StreamEvent> {
+        keys.push(req.profile.apiKey);
+        if (req.profile.apiKey === 'dead') yield { type: 'error', code: 'provider_auth', message: '401', retryable: false };
+        else yield* [{ type: 'token', text: 'Hello' }, { type: 'done', finishReason: 'stop' }] as StreamEvent[];
+      },
+    };
+    const claimCredit = vi.fn(() => then(() => b));
+    const stats: { status: string }[] = [];
+    b = new WebBackend({ kv: memoryKV(), router: router as never, flushMs: 1, claimCredit, testerUsage: async () => usage as never, reportTurn: (x) => void stats.push(x) });
+    await call(b, 'POST', '/models', { ...KEYED, name: 'Primnox beta credit', api_key: 'dead' });
+    const cid = ((await call(b, 'POST', '/conversations', { title: 'New Chat' })).json as { id: string }).id;
+    await call(b, 'POST', `/conversations/${cid}/turns`, { text: 'hi' });
+    return { turn: (await settle(b, cid)).turns[0], keys, claimCredit, stats };
+  };
+
+  it('goes on with the new key after an admin gave a fresh one, in a page that was open all along', async () => {
+    const { turn, keys, claimCredit, stats } = await onDeadKey(async (b) => {
+      await call(b(), 'POST', '/models', { ...KEYED, name: 'Primnox beta credit', api_key: 'new' });
+      return null;
+    });
+    expect(turn).toMatchObject({ status: 'completed', assistant_message: { text: 'Hello' } });
+    expect([keys, claimCredit.mock.calls]).toEqual([['dead', 'new'], [['dead']]]);
+    expect(stats.map((x) => x.status)).toEqual(['completed']); // one reply, counted once
+  });
+
+  it('asks for a new key once, and never tells somebody on AI credits to check an API key', async () => {
+    const { turn, keys, claimCredit } = await onDeadKey(async () => null);
+    expect([turn.status, keys, claimCredit.mock.calls.length]).toEqual(['failed', ['dead'], 1]);
+    expect(turn.error.message).toBe('Your AI credits didn’t work just now. Try again in a minute, or pick another model.');
+    const why = 'Your AI credits couldn’t be set up: OpenRouter turned down the request. The Primnox team can see why; try again later.';
+    expect((await onDeadKey(async () => why)).turn.error.message).toBe(why);
+  });
+
+  it('says that an admin paused them, and asks for no new key', async () => {
+    const spent = { usedUsd: 0, limitUsd: 1 };
+    const { turn, claimCredit } = await onDeadKey(async () => null, { fiveHour: spent, week: spent, month: { ...spent, resetsAt: 0 }, pausedUntil: Date.UTC(3000, 0, 1), pausedWindow: 'manual' });
+    expect(turn.error).toMatchObject({ code: 'usage_limit', message: 'Your AI credits are taking a break. They start again when the Primnox team turns them back on.' });
+    expect(claimCredit).not.toHaveBeenCalled();
+  });
+
   it('a refused reply on someone’s own key still says to check the key', async () => {
     const router = fakeRouter([{ type: 'error', code: 'provider_auth', message: '401', retryable: false } as StreamEvent]);
     const b = new WebBackend({ kv: memoryKV(), router: router as never, flushMs: 1, testerUsage: async () => null });

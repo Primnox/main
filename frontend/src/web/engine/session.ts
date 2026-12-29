@@ -28,7 +28,7 @@ import {
   type VaultBlob,
 } from '../../../../web/client/src/crypto';
 import { aadFor } from '../../../../web/client/src/crypto/aad';
-import { claimTesterKey, DEFAULT_MODEL, EARLIER_MODELS, fetchTesterStatus, TESTER_PROFILE_NAME } from '../../../../web/client/src/model/testerCredit';
+import { claimTesterKey, DEFAULT_MODEL, EARLIER_MODELS, fetchTesterStatus, testerKeyError, TESTER_PROFILE_NAME } from '../../../../web/client/src/model/testerCredit';
 import { fetchVault, putVault } from '../../../../web/client/src/vault/remote';
 import { LocalStore } from '../../../../web/client/src/storage/idb';
 import type { ProfileRow } from '../store';
@@ -336,8 +336,19 @@ export class Session {
    *  whose saved beta key was switched off (their role was removed, then given
    *  back), who would otherwise be left with a key that only says no. Never throws. */
   /** Sets up the beta credit model when this person has a role. Returns why it
-   *  couldn't, in words for them, or null (done, already there, or not a tester). */
-  async claimBetaCredit(): Promise<string | null> {
+   *  couldn't, in words for them, or null (done, already there, or not a tester).
+   *  `refused`: the key that was just turned down. Another tab or browser may have the new one already. */
+  async claimBetaCredit(refused?: string): Promise<string | null> {
+    if (refused) {
+      const kept = (await this.vault.get().catch(() => null))?.keysCt;
+      const keys = kept ? await openKeys(this.key, kept).catch(() => null) : null;
+      const theirs = keys?.profiles.find((p) => p.name === TESTER_PROFILE_NAME)?.api_key;
+      if (keys && theirs && theirs !== refused) {
+        this.keys = keys;
+        this.keysCt = kept!;
+        return null;
+      }
+    }
     // Saved on an earlier default (the first fixed model, OpenRouter's Auto Router, or Jev): move it onto
     // today's one. A model the person chose stays.
     const earlier = (p: { name: string; model: string }) => p.name === TESTER_PROFILE_NAME && EARLIER_MODELS.includes(p.model);
@@ -361,6 +372,8 @@ export class Session {
       await this.saveKeys([...this.keys.profiles.filter((p) => p.name !== TESTER_PROFILE_NAME), row], active);
       return null;
     } catch (e) {
+      // Another tab was quicker, and hasn't saved it yet: the next try finds it there.
+      if (refused && e instanceof Error && e.message === testerKeyError('already_issued')) return null;
       // Said when they send a message (backend.ts); Settings, then Models still takes a key of their own.
       return e instanceof Error && e.message ? e.message : 'Your AI credits couldn’t be set up just now. Try again later.';
     }

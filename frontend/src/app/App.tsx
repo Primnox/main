@@ -22,7 +22,7 @@ import { useLivePins } from './data/pinnedArtifacts';
 import { PinnedArtifacts } from './PinnedArtifacts';
 import { DeskContext, type DeskActions } from './desk/Desk';
 import { placeOf, useDeskPins } from './desk/pins';
-import { API, api } from '../lib/crs';
+import { api } from '../lib/crs';
 import { IS_REMOTE, IS_WEB } from '../lib/platform';
 import { RemoteBar } from '../web/remote/RemoteBar';
 import { ControlPanel } from './ControlPanel';
@@ -42,6 +42,7 @@ import { EventReminder } from './EventReminder';
 import { TodoView } from './views/TodoView';
 import { BetaNotice } from '../web/BetaNotice';
 import { openedAt, usePlace, type Place } from '../web/place';
+import { useStaff } from './useStaff';
 import { SavingNotice } from '../web/SavingNotice';
 
 /* Chat is what opens first; the other screens load when first visited, so the
@@ -290,18 +291,7 @@ function Shell() {
   const { account } = useAccount();
   const accountName = account.user?.name || account.user?.email?.split('@')[0] || '';
   const [activeView, setActiveView] = useState<RailView>('chats');
-  /* Admins and managers get Admin in the sidebar: in Primnox Web, and on the desktop, whose backend asks
-     Primnox's server for it (account/admin_proxy.py). The server checks the role again on every call.
-     Asked again when someone else signs in. */
-  const [staff, setStaff] = useState(false);
-  const signedInAs = account.user?.email ?? null;
-  useEffect(() => {
-    if (!signedInAs && !IS_WEB) { setStaff(false); return; }
-    fetch(`${API}/web/admin/me`)
-      .then((r) => (r.ok ? r.json() : null))
-      .then((j: { role?: string } | null) => setStaff(j?.role === 'admin' || j?.role === 'manager'))
-      .catch(() => undefined);
-  }, [signedInAs]);
+  const staff = useStaff(account.user?.email ?? null);
   const [artifactRequest, setArtifactRequest] = useState<{ id: string; conversationId: string; ask?: string } | null>(null);
   /* A pinned artifact open on its own, filling the window beside the sidebar. */
   const [openArtifact, setOpenArtifact] = useState<string | null>(null);

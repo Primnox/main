@@ -53,6 +53,12 @@ describe('beta credit limits', () => {
     );
     expect(limitMessage(usage(), NOW, 'en-US')).toBeNull();
   });
+
+  it('says that an admin paused them, and gives no date: the year 3000 stands for "until they say so"', () => {
+    expect(limitMessage(usage({ pausedUntil: Date.UTC(3000, 0, 1), pausedWindow: 'manual' }), NOW, 'en-US')).toBe(
+      'Your AI credits are taking a break. They start again when the Primnox team turns them back on.',
+    );
+  });
 });
 
 const deps = (fetchImpl: unknown) => ({
