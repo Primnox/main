@@ -13,7 +13,7 @@ lead: Get the app, sign in once, and keep it up to date.
 ## Install the app
 
 :::steps
-1. Download [Primnox Setup 2.0.0-alpha.7](https://downloads.primnox.workers.dev/releases/v2.0.0-alpha.7/Primnox-Setup.exe) and run it. Windows doesn't know it yet: choose **More info**, then **Run anyway**.
+1. Download [Primnox Setup 2.0.0-alpha.7.2](https://downloads.primnox.workers.dev/releases/v2.0.0-alpha.7.2/Primnox-Setup.exe) and run it. Windows doesn't know it yet: choose **More info**, then **Run anyway**.
 2. Choose the parts you want and press **Install**. Setup downloads the newest Primnox, about 100 MB, and the parts, and checks each. Then press **Open Primnox**.
 3. Sign in with your email address or with GitHub. You do this once.
 4. Choose what should answer you. You can change it later in **Settings › Models**.

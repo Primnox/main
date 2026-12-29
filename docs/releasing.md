@@ -206,6 +206,7 @@ By hand:
 | 2.0.0-alpha.5 | 2026-12-28 | Search, calendar and reminders, Code with Antigravity or Claude Code, three styles, a third of the memory. Built by the Installer workflow from `6d067899` (branch `claude/happy-rubin-dszqw4`), and on Cloudflare (`primnox-downloads`, served by the `downloads` Worker) without the updater's signature: installed copies aren't offered it until it is signed and on Primnox/public |
 | 2.0.0-alpha.6 | 2026-12-28 | Folders open in Code, no daily limit and no usage figures, AI credits people can ask for, a new start screen and sign-in, OmniRoute gone, the Privacy Mirror's model fetched as Primnox opens. Built by the Installer workflow from `e965c5cb` (branch `release/2.0.0-alpha.6`), and on Cloudflare without the updater's signature, like alpha.5 |
 | 2.0.0-alpha.7 | 2026-12-28 | Auto mode that looks around without asking and sees through disguised commands, AI credits in every model menu, downloads that carry on over a new connection. The first with Primnox Setup as the download, and the first signed one since alpha.4: installed copies are offered it |
+| 2.0.0-alpha.7.2 | 2026-12-29 | The app's own updates change a connection that crawls and carry on. Signed |
 
 ## What testers see
 

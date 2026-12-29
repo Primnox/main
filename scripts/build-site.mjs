@@ -37,7 +37,7 @@ if (broken.length) { console.error(`Links that go nowhere:\n${broken.join('\n')}
 // One download, told the same everywhere: Home said 650 MB for a build the download page gave 560.
 const stale = [];
 if (sizes.size > 1) stale.push(`The download is ${[...sizes].map(([mb, at]) => `${mb} MB on ${at.join(' and ')}`).join(', ')}.`);
-const version = (page) => /\d+\.\d+\.\d+(?:-[a-z]+\.\d+)?/.exec(fs.readFileSync(path.join(out, page), 'utf8').split('<main')[1] ?? '')?.[0];
+const version = (page) => /\d+\.\d+\.\d+(?:-[a-z]+(?:\.\d+)+)?/.exec(fs.readFileSync(path.join(out, page), 'utf8').split('<main')[1] ?? '')?.[0];
 const [offered, newest] = [version('download/index.html'), version('whats-new/index.html')];
 if (offered !== newest) stale.push(`The download page offers ${offered}, and the newest in What's new is ${newest}.`);
 if (stale.length) { console.error(`Pages that disagree:\n${stale.join('\n')}`); process.exit(1); }

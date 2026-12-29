@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 2.0.0-alpha.7.2 — 2026-12-29
+
 - **The app's own updates don't get stuck on a slow connection.** An update came over one connection, and where most of them crawl
   that was half an hour or more for 104 MB. It changes a connection that crawls, goes quiet or breaks off, and carries on from
   there, as Setup does: 13 to 20 seconds, four times of four. The signature is checked as before, over the whole file
