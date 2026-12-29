@@ -125,9 +125,12 @@ const useStyles = makeStyles({
   },
 });
 
+/** The tile's place beside a form, for another that stands there (AccountGate.tsx, BackupOffer). */
+export const useWelcomeStage = () => useStyles().stage;
+
 const still = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-function Tile({ ask, over }: { ask: Ask; over?: boolean }) {
+export function Tile({ ask, over }: { ask: Ask; over?: boolean }) {
   const s = useStyles();
   return (
     <div className={mergeClasses(s.tile, over && s.poured)} style={{ backgroundColor: ask.colour }}>

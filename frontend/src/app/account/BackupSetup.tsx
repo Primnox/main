@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   Body1,
   Button,
@@ -6,6 +6,7 @@ import {
   MessageBar,
   MessageBarBody,
   MessageBarTitle,
+  Subtitle1,
   Title2,
   makeStyles,
   tokens,
@@ -23,6 +24,7 @@ const useStyles = makeStyles({
   actions: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: tokens.spacingHorizontalS },
   working: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalS },
   fine: { color: tokens.colorNeutralForeground3 },
+  under: { margin: 0 },
 });
 
 type Step = 'offer' | 'words' | 'connect' | 'working' | 'install' | 'done';
@@ -39,10 +41,10 @@ type Step = 'offer' | 'words' | 'connect' | 'working' | 'install' | 'done';
  * is for backup only and never changes who is signed in. There is no path
  * through this screen that uploads anything unencrypted — the backend
  * refuses too, this just never asks it to. */
-export function BackupSetup({ variant, onClose }: { variant: 'first-run' | 'settings'; onClose: () => void }) {
+export function BackupSetup({ variant, onClose }: { variant: 'first-run' | 'setup' | 'settings'; onClose: () => void }) {
   const styles = useStyles();
   const { account, setAccount } = useAccount();
-  const [step, setStep] = useState<Step>(variant === 'first-run' ? 'offer' : 'working');
+  const [step, setStep] = useState<Step>(variant === 'settings' ? 'working' : 'offer');
   const [words, setWords] = useState<string | null>(null);
   const [error, setError] = useState<{ code: string | null; message: string } | null>(null);
   /* The phrase the person has already written down and proved. If switching
@@ -160,15 +162,19 @@ export function BackupSetup({ variant, onClose }: { variant: 'first-run' | 'sett
     }
   };
 
-  const finishLabel = variant === 'first-run' ? 'Continue to Primnox' : 'Close';
+  const later = variant === 'settings' ? 'Cancel' : 'Not now';
+  const finishLabel = variant === 'settings' ? 'Close' : variant === 'setup' ? 'Open Primnox' : 'Continue to Primnox';
+  /* Among the first screens (setup/Setup.tsx) the page has its heading already. */
+  const heading = (children: ReactNode) =>
+    variant === 'setup' ? <Subtitle1 as="h2" className={styles.under}>{children}</Subtitle1> : <Title2 as="h1">{children}</Title2>;
 
   return (
     <div className={styles.panel}>
       {step === 'offer' && (
         <>
-          <Title2 as="h1">Keep an encrypted backup on GitHub?</Title2>
+          {variant !== 'setup' && <Title2 as="h1">Keep an encrypted backup on GitHub?</Title2>}
           <Body1 className={styles.lead}>
-            If this computer is lost or breaks, your chats go with it. Primnox can keep a copy in a private repository in
+            {variant !== 'setup' && 'If this computer is lost or breaks, your chats go with it. '}Primnox can keep a copy in a private repository in
             your own GitHub account.
           </Body1>
           <ul className={styles.points}>
@@ -188,13 +194,13 @@ export function BackupSetup({ variant, onClose }: { variant: 'first-run' | 'sett
             </Button>
             <Button onClick={onClose}>Not now</Button>
           </div>
-          <Caption1 className={styles.fine}>You can turn it on later in Settings › Account.</Caption1>
+          {variant !== 'setup' && <Caption1 className={styles.fine}>You can turn it on later in Settings › Account.</Caption1>}
         </>
       )}
 
       {step === 'words' && words && (
         <>
-          <Title2 as="h1">First, your 12 words</Title2>
+          {heading('First, your 12 words')}
           <Body1 className={styles.lead}>
             These words are the key to your data on this computer and to the backup. Primnox will ask for three of them
             back, so write them down now.
@@ -202,7 +208,7 @@ export function BackupSetup({ variant, onClose }: { variant: 'first-run' | 'sett
           <RecoveryWords words={words} requireConfirm onDone={() => void confirmWords(words)} />
           <div className={styles.actions}>
             <Button appearance="subtle" onClick={onClose}>
-              {variant === 'first-run' ? 'Not now' : 'Cancel'}
+              {later}
             </Button>
           </div>
         </>
@@ -210,7 +216,7 @@ export function BackupSetup({ variant, onClose }: { variant: 'first-run' | 'sett
 
       {step === 'connect' && (
         <>
-          <Title2 as="h1">Connect GitHub for backup</Title2>
+          {heading('Connect GitHub for backup')}
           <Body1 className={styles.lead}>
             Backup writes to a private repository in your own GitHub account. Connecting GitHub doesn't change how you sign
             in to Primnox.
@@ -229,7 +235,7 @@ export function BackupSetup({ variant, onClose }: { variant: 'first-run' | 'sett
                   Connect GitHub
                 </Button>
                 <Button appearance="subtle" onClick={onClose}>
-                  {variant === 'first-run' ? 'Not now' : 'Cancel'}
+                  {later}
                 </Button>
               </div>
             </>
@@ -254,7 +260,7 @@ export function BackupSetup({ variant, onClose }: { variant: 'first-run' | 'sett
               backend; leaving only stops watching it. */}
           <div className={styles.actions}>
             <Button appearance="subtle" onClick={onClose}>
-              {variant === 'first-run' ? 'Continue to Primnox' : 'Cancel'}
+              {variant === 'settings' ? 'Cancel' : finishLabel}
             </Button>
           </div>
         </>
@@ -262,7 +268,7 @@ export function BackupSetup({ variant, onClose }: { variant: 'first-run' | 'sett
 
       {step === 'install' && (
         <>
-          <Title2 as="h1">Allow Primnox to write one repository</Title2>
+          {heading('Allow Primnox to write one repository')}
           <Body1 className={styles.lead}>
             On GitHub, install Primnox and choose <strong>Only select repositories</strong>. Primnox asks for access to one
             private repository, primnox-data, and can't see any other.
@@ -281,7 +287,7 @@ export function BackupSetup({ variant, onClose }: { variant: 'first-run' | 'sett
             </Button>
             <Button onClick={enable}>I've installed it</Button>
             <Button appearance="subtle" onClick={onClose}>
-              {variant === 'first-run' ? 'Not now' : 'Cancel'}
+              {later}
             </Button>
           </div>
           {error && (
@@ -303,7 +309,7 @@ export function BackupSetup({ variant, onClose }: { variant: 'first-run' | 'sett
             </MessageBar>
           ) : (
             <>
-              <Title2 as="h1">Backed up</Title2>
+              {heading('Backed up')}
               <Body1 className={styles.lead}>
                 An encrypted copy is in {account.backup.repo_full_name ?? 'your primnox-data repository'}. Primnox keeps it
                 up to date from now on.

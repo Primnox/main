@@ -6,7 +6,11 @@ import { IS_REMOTE } from '../../lib/platform';
 import { BackupSetup } from './BackupSetup';
 import { ChooseModel } from './ChooseModel';
 import { ACCOUNT_POLL_MS, AccountContext, needsPolling } from './context';
-import { SignInScreen } from './SignInScreen';
+import { SignInScreen, useSignInStyles } from './SignInScreen';
+import { COLOURS } from '../desk/colours';
+import { doneHere, isNewHere, showSetup, useSetupAsked } from '../setup/state';
+import { Setup } from '../setup/Setup';
+import { Tile, useWelcomeStage } from './Welcome';
 import { UpdateButton } from '../updates/UpdateButton';
 
 const useStyles = makeStyles({
@@ -26,6 +30,8 @@ const useStyles = makeStyles({
     display: 'flex',
     padding: `${tokens.spacingVerticalXXXL} ${tokens.spacingHorizontalXXL}`,
   },
+  /* Around the app: no box, so its own height goes on counting from the window. */
+  app: { display: 'contents' },
   card: {
     /* Auto margins, not align-items: center. Centred flex content taller than
        its container overflows upward too, where it can't be scrolled to — on a
@@ -64,6 +70,17 @@ const saidLater = () => {
   }
 };
 
+const later = () => {
+  try {
+    localStorage.setItem(LATER, '1');
+  } catch {
+    /* asked again at the next start */
+  }
+};
+/** Not known by then, somebody waits for a question about them: into the app. */
+const NEW_WITHIN_MS = 4000;
+const COPY = { said: 'Keep a copy only you can open', made: 'Twelve words are its key, and nobody else has them', picture: 'home', colour: COLOURS[0] } as const;
+
 /* Who is using Primnox, decided before anything else mounts.
  *
  * Three rules. "The backend isn't up yet" is not "signed out" — that shows a
@@ -71,14 +88,22 @@ const saidLater = () => {
  * it at people who signed in months ago. The answer comes from a local file
  * (GET /account never reaches GitHub), so offline is instant. And the backup
  * offer appears only straight after a sign-in in this window, never on an
- * ordinary launch. */
+ * ordinary launch.
+ *
+ * Somebody with nothing in Primnox yet gets the first screens (setup/Setup.tsx) instead of the two questions that
+ * others are asked here, about a model and a backup: both are among them. */
 export function AccountGate({ children }: { children: ReactNode }) {
   const styles = useStyles();
   const [account, setAccount] = useState<Account | null>(null);
   const [offerBackup, setOfferBackup] = useState(false);
   const [askModel, setAskModel] = useState(false);
+  /* 'ask' for the moment it takes to know whether they are new. A PC used from a browser was set up at the PC. */
+  const [setup, setSetup] = useState<'ask' | 'up' | 'leaving' | 'no'>(() => (GUEST || IS_REMOTE || doneHere() ? 'no' : 'ask'));
+  const again = useSetupAsked();
   const [bootError, setBootError] = useState<string | null>(null);
   const everSignedOut = useRef(false);
+  /* Its form stays while it is found out whether they are new: the start screen would only flash by. */
+  const [fromForm, setFromForm] = useState(false);
   /* The start screen opens into the app when the engine answers. The app is there underneath from the first moment:
      nobody waits for the drawing. */
   const [opening, setOpening] = useState(false);
@@ -136,6 +161,7 @@ export function AccountGate({ children }: { children: ReactNode }) {
     if (account.state !== 'signed_in') everSignedOut.current = true;
     else if (everSignedOut.current) {
       everSignedOut.current = false;
+      setFromForm(true);
       if (account.backup.state === 'off') setOfferBackup(true);
     }
   }, [account]);
@@ -144,13 +170,24 @@ export function AccountGate({ children }: { children: ReactNode }) {
      model or they said "Later". From a browser using this PC it is the PC's to choose. */
   const signedIn = account?.state === 'signed_in';
   useEffect(() => {
-    if (!signedIn || GUEST || IS_REMOTE || saidLater()) return;
+    if (!signedIn || setup !== 'ask') return;
+    let live = true;
+    // Whatever goes wrong here, the app opens: these screens are a help, not a gate.
+    const t = window.setTimeout(() => live && setSetup('no'), NEW_WITHIN_MS);
+    isNewHere().catch(() => false).then((yes) => live && setSetup(yes ? 'up' : 'no'));
+    return () => {
+      live = false;
+      window.clearTimeout(t);
+    };
+  }, [signedIn, setup]);
+  useEffect(() => {
+    if (!signedIn || setup !== 'no' || GUEST || IS_REMOTE || saidLater()) return;
     let live = true;
     api.health().then((h: { model?: { base_url?: string } }) => live && setAskModel(h.model?.base_url === 'local://echo'), () => undefined);
     return () => {
       live = false;
     };
-  }, [signedIn]);
+  }, [signedIn, setup]);
 
   useEffect(() => {
     if (!account || !needsPolling(account)) return;
@@ -187,7 +224,20 @@ export function AccountGate({ children }: { children: ReactNode }) {
     );
   }
 
-  const gated = !GUEST && (account.state !== 'signed_in' || offerBackup || askModel);
+  const asking = signedIn && setup === 'ask';
+  const settingUp = signedIn && (setup === 'up' || setup === 'leaving');
+  const gated = !GUEST && !settingUp && (!signedIn || asking || offerBackup || askModel);
+  const setupOver = () => {
+    if (settingUp) {
+      setOfferBackup(false);       // among its screens, and answered there
+      setSetup('no');
+      // Home came up under it, where nothing could take the keyboard.
+      requestAnimationFrame(() => {
+        if (!document.querySelector('[role="dialog"], [role="alertdialog"]')) document.querySelector<HTMLElement>('[data-pnx-app] .pnx-composer textarea')?.focus();
+      });
+    }
+    showSetup(false);
+  };
   return (
     <AccountContext.Provider value={{ account, setAccount: adopt }}>
       {opening && <SplashLoader leaving />}
@@ -195,29 +245,55 @@ export function AccountGate({ children }: { children: ReactNode }) {
         <div className={styles.frame}>
           <FluentTitleBar trailing={<UpdateButton />} />
           <main className={mergeClasses('pnx-aurora', styles.stage)}>
-            {account.state !== 'signed_in' ? (
+            {!signedIn || (asking && (everSignedOut.current || fromForm)) ? (
               <SignInScreen />
+            ) : asking ? (
+              <SplashLoader label="Starting Primnox…" />
             ) : askModel ? (
               <ChooseModel
                 onDone={() => {
-                  try {
-                    localStorage.setItem(LATER, '1');
-                  } catch {
-                    /* asked again at the next start */
-                  }
+                  later();
                   setAskModel(false);
                 }}
               />
             ) : (
-              <div className={styles.card}>
-                <BackupSetup variant="first-run" onClose={() => setOfferBackup(false)} />
-              </div>
+              <BackupOffer onClose={() => setOfferBackup(false)} />
             )}
           </main>
         </div>
       ) : (
-        children
+        (!settingUp || setup === 'leaving') && (
+          <div className={styles.app} data-pnx-app="" {...(settingUp || again ? { inert: '' } : {})}>
+            {children}
+          </div>
+        )
+      )}
+      {(settingUp || (again && signedIn && !gated)) && (
+        <Setup
+          first={settingUp}
+          onLeave={() => {
+            if (!settingUp) return;
+            later();
+            setSetup('leaving');
+          }}
+          onDone={setupOver}
+        />
       )}
     </AccountContext.Provider>
+  );
+}
+
+/** Signed in again, with chats here and no copy of them: the same two halves as the sign-in they come from. */
+function BackupOffer({ onClose }: { onClose: () => void }) {
+  const s = useSignInStyles();
+  return (
+    <div className={s.panel}>
+      <section className={useWelcomeStage()} aria-hidden="true">
+        <Tile ask={COPY} />
+      </section>
+      <div className={s.side}>
+        <BackupSetup variant="first-run" onClose={onClose} />
+      </div>
+    </div>
   );
 }

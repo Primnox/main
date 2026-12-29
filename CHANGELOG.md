@@ -15,6 +15,12 @@
   protection and "are you human?" checks are left alone (`coding/watching.py`, `models/hearing.py`).
 - **OpenRouter lists Primnox by name.** Your activity there said "App: Unknown" for the desktop app. Requests say "Primnox" and
   `primnox.tech` now, on the web too, and only to OpenRouter (`models/suppliers.py`, `web/client/src/model/providers/`).
+- **The first screens.** Somebody new went from the sign-in to a question about models, to one about GitHub, to an empty Home. Now
+  their own Home stands beside five short questions and changes with every answer: what to call them, what they will use Primnox for
+  (those ways to start come first), light or dark, style, colour and background, what Primnox does by itself (remembers, hides names,
+  tells you when it is done), what answers, and a copy. At the end it grows into the real one. Every step can be skipped, the web asks
+  what a browser can do, and nobody with a chat sees them. Settings › General has **Your name** and **First steps**, to go through them
+  again (`frontend/src/app/setup/`).
 - **Auto mode asks where it matters.** On five lists of everything an agent runs in ordinary projects, 666 commands, it stopped 264
   times, for its own `dist` folder and `Test-Path .env` among them. Now 31. What a build makes again goes ahead; so does what can be
   brought back, as Primnox keeps a copy of the files a command throws away and Rewind returns them; tools everybody uses, by how often

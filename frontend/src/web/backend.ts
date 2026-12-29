@@ -106,6 +106,12 @@ export function personal(text: unknown): string {
   return t ? `\n\nThe user's instructions for every chat. Follow them unless the user's message says otherwise:\n${t}` : '';
 }
 
+/** What they want to be called (context/service.py _called). */
+export function called(name: unknown): string {
+  const t = typeof name === 'string' ? name.replace(/\s+/g, ' ').trim().slice(0, 40) : '';
+  return t ? `\n\nThe user asked to be called "${t}", unless they have said otherwise since. Use it now and then, where a friend would, not in every reply.` : '';
+}
+
 const FOLDER_INSTRUCTIONS_MAX = 8000;
 
 /** A project's own instructions (desktop: context/service.py _project_block). */
@@ -1439,6 +1445,7 @@ export class WebBackend {
         ? SYSTEM_PROMPT + cardsPrompt(this.store.settings['chat.cards'], this.store.settings['look.style']) + ARTIFACT_PROMPT + artifactContext([...this.store.artifacts.values()].filter((a) => a.conversation_id === cid))
         : SYSTEM_PROMPT + cardsPrompt(this.store.settings['chat.cards'], this.store.settings['look.style'])) +
       (searches ? webSearchPrompt(new Date()) : '') +
+      (conv?.incognito ? '' : called(this.store.settings['person.name'])) +
       personal(this.store.settings['chat.instructions']) +
       forProject(conv?.folder_id ? this.store.folders.get(conv.folder_id)?.instructions : '') +
       (note ? `\n\n${note}` : '');

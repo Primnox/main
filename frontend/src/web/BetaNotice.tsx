@@ -15,6 +15,7 @@ import { Dialog } from '../app/Dialog';
 import { API } from '../lib/crs';
 import { IS_WEB } from '../lib/platform';
 import { CREDITS_USED } from '../app/account/credits';
+import { useSetupUp } from '../app/setup/state';
 
 export const BETA_CONDITION =
   'While the beta runs, the Primnox team can read your chats to find and fix problems. We also note how each reply went (which model, how long it took, how many tokens), never what you wrote. If you\u2019d rather no one else could read your chats, turn on your own passphrase in Settings, then Privacy & Security: then no one but you can open them.';
@@ -25,6 +26,8 @@ export const PC_CONDITION =
 /** `onSettings`: to where it is chosen, Privacy & Security on the web and Account on a PC. */
 export function BetaNotice({ onSettings }: { onSettings?: () => void }) {
   const [open, setOpen] = useState(false);
+  // After the first screens, not over the last of them.
+  const settingUp = useSetupUp();
   useEffect(() => {
     let live = true;
     const ask = () =>
@@ -44,7 +47,7 @@ export function BetaNotice({ onSettings }: { onSettings?: () => void }) {
     void fetch(`${API}/web/beta/notice`, { method: 'POST' }).catch(() => undefined);
   };
   return (
-    <Dialog open={open} modalType="alert">
+    <Dialog open={open && !settingUp} modalType="alert">
       <DialogSurface aria-describedby="pnx-beta-condition">
         <DialogBody>
           <DialogTitle>About your AI credits</DialogTitle>

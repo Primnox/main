@@ -181,7 +181,9 @@ week's events, so "meera says 9 is better" moves the dinner), Lessons
 
 ## Settings
 
-Account, General, Appearance (theme and accent colour; Lavender is the
+Account, General (Your name: what you call them; First steps › Go through them again:
+the first screens, where they choose what Home begins with, the look and what
+Primnox does by itself; instructions for every chat; notifications), Appearance (theme and accent colour; Lavender is the
 default; Style: what the whole app is made of, Flat, Poured or Liquid; Cards:
 the colours of the cards in a reply, Calm, Loud, Surprise me or No cards), Models (choose the provider and model, add a key or a local
 model), Integrations (connect GitHub, Google for Gmail, Drive and Calendar,

@@ -21,6 +21,7 @@ import { placeOf, togglePin, trade, useDeskPins } from './pins';
 import { Rolling } from './Rolling';
 import { Scene } from './Scene';
 import { inkOf } from './age';
+import { inOrder, useDeskFirst } from './first';
 import { arrange, newsOf, pinKey, STARTERS, type ChatRow, type Thing } from './things';
 import { designMissing } from './tiles';
 import { useTileDrag } from './useTileDrag';
@@ -114,9 +115,10 @@ export function Desk({ onStart, onHint }: { onStart: (text: string) => void; onH
   // "2m ago" and "48 min" stay true while you look at them.
   const minute = useMinute();
   const pinned = useDeskPins();
+  const first = useDeskFirst();
   const things = useMemo(
-    () => (desk && found ? arrange({ chats: desk.chats, ...found }, (ms) => ago(ms, minute), { starters: IS_WEB ? STARTERS.filter((s) => s.id !== 'code') : STARTERS, now: new Date(minute), pinned }) : []),
-    [desk, found, minute, pinned],
+    () => (desk && found ? arrange({ chats: desk.chats, ...found }, (ms) => ago(ms, minute), { starters: inOrder(IS_WEB ? STARTERS.filter((s) => s.id !== 'code') : STARTERS, first), now: new Date(minute), pinned }) : []),
+    [desk, found, minute, pinned, first],
   );
   // A chat you left while it was answering says so, and then that it has (data/replyMarks.ts).
   const marks = useReplyMarks();
