@@ -146,9 +146,11 @@ export async function issueTesterKey(deps: TesterKeyDeps, who: Who, opts: { repl
   // A replacement would otherwise be a way round a spent window.
   if (active && (await deps.isPaused?.(who.userId))) return { ok: false, code: 'limit_reached' };
 
-  // Every fresh key starts a fresh monthly cap, so replacements are rationed.
+  // Every fresh key starts a fresh monthly cap, so replacements are rationed. With none active there is nothing of
+  // theirs to replace: it is their first, or an admin took the last one back (admin.ts retireKey), and an admin's third
+  // fresh key in a month never arrived (2026-12-29).
   const since = new Date(deps.now().getTime() - REPLACEMENT_WINDOW_DAYS * DAY_MS);
-  if ((await deps.issuedSince(who.userId, since, place)) >= 1 + deps.reissuesPer30d) {
+  if (active && (await deps.issuedSince(who.userId, since, place)) >= 1 + deps.reissuesPer30d) {
     return { ok: false, code: 'too_many_replacements' };
   }
 

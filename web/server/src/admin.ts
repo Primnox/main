@@ -358,7 +358,8 @@ export function registerAdmin(r: FastifyInstance): void {
     },
   );
 
-  // A fresh credit key: the current one is switched off; their browser gets a new one on its next visit.
+  // A fresh credit key: the current one is switched off. Their browser gets a new one on its next visit, the desktop
+  // app with its next message (backend/primnox2/account/admin_proxy.py key_after_refusal).
   r.post<{ Params: { email: string } }>('/admin/people/:email/fresh-key', async (req, reply) => {
     const me = await who(req);
     if (!isAdmin(me.role)) return refuse(reply, 403, 'Only admins can give someone a fresh key.');

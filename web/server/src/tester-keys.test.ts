@@ -156,6 +156,15 @@ describe('giving a tester their own capped key', () => {
     expect(created).toHaveLength(3);
   });
 
+  it('a key an admin took back is no replacement of theirs: a fresh one always arrives', async () => {
+    const { deps, rows, created } = makeDeps();
+    for (let i = 0; i < 5; i++) {
+      expect((await issueTesterKey(deps, me, { replace: false, place: 'desktop' })).ok).toBe(true);
+      await deps.markDisabled(rows[rows.length - 1]!.id); // admin.ts retireKey
+    }
+    expect(created).toHaveLength(5);
+  });
+
   it('if switching the old key off fails, no new key is made', async () => {
     const { deps, created } = makeDeps();
     await issueTesterKey(deps, me, { replace: false });

@@ -2119,6 +2119,7 @@ def stream_completion(messages: list[dict], usage: dict | None = None,
     queue = list(_pinned_first(chain_call, pin_label))
     waited_out: set = set()
     asked_again: dict = {}
+    given_a_key: set = set()
     while queue:
         cand = queue.pop(0)
         if tried >= policy.max_attempts:
@@ -2228,6 +2229,18 @@ def stream_completion(messages: list[dict], usage: dict | None = None,
             failure = failures.from_exception(exc, cand.label, cand.model)
             # The body is read once, above; the turn's error message needs what it said.
             exc.primnox_failure = failure
+            # AI credits whose key an admin replaced: the new one is fetched and the same model asked again, before the
+            # refusal counts against it or a fallback answers in its place.
+            if failure.type == failures.AUTHENTICATION_ERROR and not cand.is_local and cand.key not in given_a_key:
+                from ..account import admin_proxy
+                if fresh := admin_proxy.key_after_refusal(str(getattr(cand.provider, "base_url", "") or ""), cand.api_key):
+                    given_a_key.add(cand.key)
+                    cand.provider.api_key = fresh
+                    log.warning("%s had its key replaced; asking it again with the new one", cand.label)
+                    note(provider=cand.label, model=cand.model, status="again", reason=failure.type, ms=round(elapsed))
+                    tried -= 1
+                    queue.insert(0, cand)
+                    continue
             # A provider's stumble (a 502, a dropped line) is asked again first, on the model the
             # person chose. With one provider, which most people have, one 500 used to end the turn
             # (2026-12-22), and two in a row paused the provider for half a minute. Not counted

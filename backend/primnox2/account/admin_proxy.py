@@ -13,6 +13,7 @@ chats, which the dashboard opens itself (adminChats.ts), as on the web.
 from __future__ import annotations
 
 import re
+import threading
 from urllib.parse import quote
 
 import httpx
@@ -122,6 +123,37 @@ def _own_key() -> str:
     if not me or _here().get("user_id") != me or not any(p["name"] == CREDIT_PROFILE for p in models.profiles()):
         return ""
     return models.get_key(CREDIT_PROFILE)
+
+
+_one_key_at_a_time = threading.Lock()
+_replaced: dict[str, str] = {}                  # {"key": the last one a fresh one stood in for}
+
+
+def key_after_refusal(base_url: str, refused: str) -> str:
+    """The key to go on with when OpenRouter turns the credits' one down, or "" when there is none to be had. An admin's
+    fresh key (Admin › People) switches the old one off, and nothing told this PC: it went on with it, said "taking a
+    break", and Settings had no button, because the app was "using them" (2026-12-29). Primnox's server gives a new one
+    only where it took the old one back: on a break, or with another PC using them, there is one still, and it says no.
+    Only for the credits' own key at its own host, and one at a time: each reply under way is refused alike."""
+    from ..settings import models
+    if base_url.rstrip("/") != _CREDIT_URL or not refused:
+        return ""
+    with _one_key_at_a_time:
+        own = _own_key()
+        if own != refused:                  # another reply was here first, or it is no key of the credits'
+            return own if refused == _replaced.get("key") else ""
+        try:
+            key = _call("POST", "/model-key", {"place": "desktop", "replace": False}).get("key")
+        except HTTPException:
+            return ""
+        if not isinstance(key, str) or not key:
+            return ""
+        _replaced["key"] = refused
+        models.save({"name": CREDIT_PROFILE, "api_key": key})
+        _keep_here(moved=False)
+        if models.active_name() == CREDIT_PROFILE:
+            models.activate(CREDIT_PROFILE)     # the running app reads its key from here
+        return key
 
 
 @router.get("/web/beta-credit")

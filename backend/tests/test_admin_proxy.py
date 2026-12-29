@@ -4,6 +4,8 @@ Primnox's server is a stand-in (httpx.MockTransport); nothing leaves the test.""
 from __future__ import annotations
 
 import json
+import os
+import urllib.error
 
 import httpx
 import pytest
@@ -175,6 +177,78 @@ def test_the_next_person_on_this_pc_does_not_spend_the_last_ones_credits(on_this
     answers[("POST", "/model-key")] = (200, {"key": "sk-or-sams", "limit_usd": 1})
     assert c.post("/web/beta-credit/use", json={}).json()["in_use"] is True
     assert models.get_key(admin_proxy.CREDIT_PROFILE) == "sk-or-sams"
+
+
+class _OnCredits:
+    """OpenRouter, as the gateway sees it: only the key that is on gets a reply."""
+    is_local, requires_key = False, True
+
+    def __init__(self, key: str, live: str, base_url: str = "https://openrouter.ai/api/v1"):
+        self.base_url, self.api_key, self.live, self.asked_with = base_url, key, live, []
+
+    def stream(self, messages, model=None, usage=None, thinking=False, on_thinking=None):
+        self.asked_with.append(self.api_key)
+        if self.api_key != self.live:
+            raise urllib.error.HTTPError(self.base_url, 401, "User not found", {}, None)
+        yield "hello"
+
+
+@pytest.fixture
+def ask(monkeypatch):
+    """One message to the model through the gateway, with what is behind it when the first one fails."""
+    from primnox2.models import gateway, health, routing
+    health.reset()
+    monkeypatch.setattr(gateway, "_scrub_watched", lambda messages: (None, messages))
+
+    def one(*providers) -> "tuple[str, list]":
+        route: list = []
+        monkeypatch.setattr(routing, "chain", lambda limit=None: iter(
+            [routing.Candidate(label=f"p{i}", provider=p, model="m") for i, p in enumerate(providers)]))
+        return "".join(gateway.stream_completion([{"role": "user", "content": "hi"}], route=route)), route
+    yield one
+    health.reset()
+
+
+def test_a_fresh_key_from_an_admin_reaches_this_pc_with_the_next_message(on_this_pc, ask):
+    """Admin says a fresh one arrives by itself. The app went on with the old one, said "taking a break", and Settings
+    had no button, because the app was "using them" (2026-12-29)."""
+    from primnox2.models import gateway
+    from primnox2.settings import models
+    c, seen, answers, _who = on_this_pc
+    answers[("GET", "/model-key/usage")] = (404, {"error": "no_key"})                    # the admin switched the only one off
+    answers[("POST", "/model-key")] = (200, {"key": "sk-or-fresh", "limit_usd": 1})
+    openrouter, other = _OnCredits("sk-or-first", live="sk-or-fresh"), _OnCredits("k", live="k", base_url="https://api.example.com/v1")
+    said, route = ask(openrouter, other)
+    assert said == "hello" and openrouter.asked_with == ["sk-or-first", "sk-or-fresh"]
+    assert other.asked_with == [] and gateway.failover_notice(route) is None             # nobody else answered for it
+    assert seen[-1] == ("POST", "/model-key", "Bearer tok", {"place": "desktop", "replace": False})
+    assert models.get_key(admin_proxy.CREDIT_PROFILE) == "sk-or-fresh" and os.environ["PRIMNOX_API_KEY"] == "sk-or-fresh"
+    assert c.get("/web/beta-credit").json()["in_use"] is True
+    # A reply that was on its way with the old key takes the new one, and doesn't ask for a third.
+    made = len([s for s in seen if s[:2] == ("POST", "/model-key")])
+    assert ask(_OnCredits("sk-or-first", live="sk-or-fresh"))[0] == "hello"
+    assert len([s for s in seen if s[:2] == ("POST", "/model-key")]) == made
+
+
+def test_a_refused_key_that_another_pc_or_a_break_explains_is_left_alone(on_this_pc, ask):
+    from primnox2.settings import models
+    _c, _seen, _answers, _who = on_this_pc                                               # the server still has one: 409
+    openrouter = _OnCredits("sk-or-first", live="sk-or-elsewhere")
+    with pytest.raises(urllib.error.HTTPError):
+        ask(openrouter)
+    assert openrouter.asked_with == ["sk-or-first"] and models.get_key(admin_proxy.CREDIT_PROFILE) == "sk-or-first"
+
+
+def test_a_fresh_credit_key_goes_to_nobody_but_openrouter(on_this_pc, ask):
+    """Another provider's refusal, or somebody's own OpenRouter key: neither has anything to do with the credits."""
+    _c, seen, answers, _who = on_this_pc
+    answers[("POST", "/model-key")] = (200, {"key": "sk-or-fresh", "limit_usd": 1})
+    made = len(seen)
+    for provider in (_OnCredits("sk-or-first", live="x", base_url="https://api.example.com/v1"), _OnCredits("sk-or-my-own", live="x")):
+        with pytest.raises(urllib.error.HTTPError):
+            ask(provider)
+        assert len(provider.asked_with) == 1
+    assert len(seen) == made
 
 
 def test_a_break_is_said_as_a_break_and_not_as_a_wrong_key(server, monkeypatch):

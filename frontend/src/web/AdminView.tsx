@@ -625,7 +625,7 @@ function PersonPanel({
                     )}
                   </>
                 ) : (
-                  <Caption1 className={s.dim}>{p.role ? 'They haven’t claimed their credit yet: it arrives the next time they open Primnox.' : 'No role, so no credit.'}</Caption1>
+                  <Caption1 className={s.dim}>{p.role ? 'They have no key yet. One is made when they use their AI credits.' : 'No role, so no credit.'}</Caption1>
                 )}
               </div>
 
@@ -672,7 +672,7 @@ function PersonPanel({
                       onClick={() =>
                         void act(
                           () => call('POST', `${who(p.email)}/fresh-key`, {}),
-                          'Their old key is off. A fresh one arrives the next time they open Primnox; their limits carry on.',
+                          'Their old key is off. A fresh one arrives by itself the next time they use Primnox; their limits carry on.',
                         )
                       }
                     >
