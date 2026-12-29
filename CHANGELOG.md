@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Ask for a look, and Primnox knows how to make it.** "A page for my tea shop that looks drawn by hand", "show the mug in 3D", "a pixel
+  art ramen shop", "critique my design". One new skill, Standout looks, has a card for each of 19 looks, built on the ideas of 19 open
+  projects, with credit. Primnox picks the card your message names by itself, uses the look in one place, and keeps the page usable
+  without it. In a chat each is drawn by the page itself and works offline: three.js, GSAP and the like can't load there, so every
+  card has a recipe of its own, tried under the real rules for artifacts. A machine with no graphics card gets a coarser picture, then a
+  still one. In a Code session it can install the real library, and names its licence first. A question about a look ("why are clouds
+  white?") brings none of it. Not in Primnox Web yet (`skills/standout-looks/`, `skills/loader.py`).
 - **The browser beside a Code session is one that Primnox uses, and you too.** It was two: Primnox got a page's words, fetched without
   a browser, and you a view of your own that it couldn't see. Now it opens the page, clicks, types, picks from lists and reads what
   came of it, on the app it built as on YouTube, and you watch it live and can take over at any time. On other people's sites it

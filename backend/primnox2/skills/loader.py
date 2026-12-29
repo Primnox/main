@@ -19,6 +19,7 @@ still ask: `read_skill` is a registered tool.
     skills/
       themed-documents/SKILL.md
       <name>/SKILL.md
+      <name>/cards/<card>.md      optional: parts of a skill, one or two of which come with it
 
 Each file opens with a `---` frontmatter block carrying `name`, `description`
 and `triggers`; everything after it is the instruction body.
@@ -27,7 +28,7 @@ from __future__ import annotations
 
 import json
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 SKILLS_DIR = Path(__file__).parent
@@ -46,6 +47,20 @@ def _max_asset_chars() -> int:
 
 
 MAX_ASSET_CHARS = 60_000   # default; the live value comes from _max_asset_chars()
+
+
+@dataclass
+class Card:
+    """One part of a skill that covers many things (`standout-looks` has a look on each).
+
+    A skill of nineteen looks is a hundred thousand characters, and a message wants one of
+    them. So the skill itself holds only what all of them share, and the card a message
+    names is added to it here, for the same reason skills are picked here and not by the
+    model: asking for it would cost a round trip.
+    """
+    name: str
+    triggers: list[str]
+    body: str
 
 
 @dataclass
@@ -69,6 +84,9 @@ class Skill:
     made: str = ""
     # Not in the list every turn carries: its triggers alone bring it in.
     quiet: bool = False
+    # Its parts, and the names of those already added to `body` for this turn.
+    cards: list[Card] = field(default_factory=list)
+    dealt: list[str] = field(default_factory=list)
 
     def index_line(self) -> str:
         desc = self.description if len(self.description) <= 200 else self.description[:197].rstrip() + "…"
@@ -151,6 +169,15 @@ def _parse(text: str, fallback_name: str, root: Path | None = None) -> Skill | N
     )
 
 
+def _cards(root: Path) -> list[Card]:
+    found = []
+    for path in sorted((root / "cards").glob("*.md")):
+        card = _parse(path.read_text(encoding="utf-8"), path.stem)
+        if card and card.triggers:
+            found.append(Card(path.stem, card.triggers, card.body))
+    return found
+
+
 _cache: dict[str, Skill] | None = None
 _off: set[str] = set()
 OFF_FILE = "off.json"
@@ -184,6 +211,8 @@ def all_skills(refresh: bool = False) -> dict[str, Skill]:
     for path in sorted(SKILLS_DIR.glob("*/SKILL.md")):
         try:
             skill = _parse(path.read_text(encoding="utf-8"), path.parent.name, path.parent)
+            if skill:
+                skill.cards = _cards(path.parent)   # Primnox's own only: a downloaded skill gets no more ways in
         except OSError:
             continue
         if skill and skill.name:
@@ -253,6 +282,33 @@ def _says(lowered: str, trigger: str) -> bool:
     return re.search(rf"(?<![a-z0-9]){re.escape(trigger)}(?:s|es)?(?![a-z0-9])", lowered) is not None
 
 
+# A card's words are also words people ask about: "why are clouds white", "what is an 8-bit
+# integer", "explain what a fragment shader does". Those want an answer, not a design kit, so
+# a card counts only in a message that wants something made, judged or changed. A message that
+# opens with "a" or "an" ("an exploded view of a lock") is such a wish too.
+_MAKING = re.compile(
+    r"\A\s*(?:an?|some)\s|\b(?:make|making|build|building|create|creating|design|designing|draw|drawing|generate|write|add|give|turn|"
+    r"put|use|using|want|need|try|show|animate|recreate|code|fix|change|redo|rework|improve|polish|critique|review|"
+    r"audit|unslop|de-?slop|look|looks|looking|feel|feels|style|page|site|website|app|game|poster|cover|logo|hero|"
+    r"banner|background|header|intro|animation|illustration|portfolio|screen|landing|readme)\b", re.IGNORECASE)
+
+
+def _hand(skill: Skill, lowered: str) -> list[tuple[int, Card]]:
+    """The cards of `skill` this message names, the most specific first."""
+    if not skill.cards or not _MAKING.search(lowered):
+        return []
+    hits = [(max(len(t) for t in said), card) for card in skill.cards
+            if (said := [t for t in card.triggers if _says(lowered, t)])]
+    return sorted(hits, key=lambda hit: (-hit[0], hit[1].name))
+
+
+def _deal(skill: Skill, cards: list[Card]) -> Skill:
+    """`skill` with `cards` at the end of its instructions. A copy: the loaded one is shared."""
+    if not cards:
+        return skill
+    return replace(skill, body="\n\n---\n\n".join([skill.body] + [c.body for c in cards]), dealt=[c.name for c in cards])
+
+
 def select(text: str, limit: int = 2) -> list[Skill]:
     """Which skills this request looks like it needs.
 
@@ -274,14 +330,23 @@ def select(text: str, limit: int = 2) -> list[Skill]:
     before it reads the question. The highest-ranked skill is always included
     even if it exceeds the budget by itself — dropping it would leave the turn
     with no instructions at all, which is worse than a tight window.
+
+    CARDS. A skill made of parts is matched by its cards' words too, and brings the
+    one the message names most closely. A second comes only in room that is left after
+    the companions: the rules every page needs are worth more than another look.
     """
     lowered = (text or "").lower()
+    hands = {s.name: hand for s in active_skills().values() if (hand := _hand(s, lowered))}
+
+    def size(skill: Skill) -> int:
+        return len(skill.body) + (len(hands[skill.name][0][1].body) if skill.name in hands else 0)
+
     scored: list[tuple[int, Skill]] = []
     mine: list[tuple[int, Skill]] = []
     for skill in active_skills().values():
-        matched = [t for t in skill.triggers if _says(lowered, t)]
+        matched = [len(t) for t in skill.triggers if _says(lowered, t)] + [score for score, _ in hands.get(skill.name, [])]
         if matched:
-            (mine if skill.made else scored).append((max(len(t) for t in matched), skill))
+            (mine if skill.made else scored).append((max(matched), skill))
     if not scored and not mine:
         return []
     mine.sort(key=lambda pair: (-pair[0], pair[1].name))
@@ -298,26 +363,34 @@ def select(text: str, limit: int = 2) -> list[Skill]:
     # and "how to make a PDF" are both needed for an invoice as a PDF. It comes
     # first, and takes none of the places.
     chosen: list[Skill] = [s for _, s in mine[:2]]
-    spent = sum(len(s.body) for s in chosen)
+    spent = sum(size(s) for s in chosen)
     limit += len(chosen)
     best = scored[0][0] if scored else 0
     for score, skill in scored:
         if score < best or len(chosen) >= limit:
             break
-        if chosen and spent + len(skill.body) > _budget():
+        if chosen and spent + size(skill) > _budget():
             break
         chosen.append(skill)
-        spent += len(skill.body)
+        spent += size(skill)
 
     # Companions, in what is left of the budget.
     known, matched = active_skills(), {s.name for _, s in scored}
     for skill in list(chosen):
         for name in skill.along + [n for n in skill.pairs if n in matched]:
             extra = known.get(name)
-            if extra and extra not in chosen and spent + len(extra.body) <= _budget():
+            if extra and extra not in chosen and spent + size(extra) <= _budget():
                 chosen.append(extra)
-                spent += len(extra.body)
-    return chosen
+                spent += size(extra)
+
+    dealt = []
+    for skill in chosen:
+        cards = [card for _, card in hands.get(skill.name, [])[:2]]
+        if len(cards) == 2 and spent + len(cards[1].body) > _budget():
+            cards.pop()
+        spent += sum(len(c.body) for c in cards[1:])
+        dealt.append(_deal(skill, cards))
+    return dealt
 
 
 # A change asked for in the next message ("make slide 3 about pricing", "make it warmer",
@@ -342,13 +415,14 @@ def carried(conversation_id: str | None, text: str) -> list[Skill]:
         (conversation_id,)).fetchone()
     if row is None:
         return []
-    names = []
+    names: dict[str, list[str]] = {}
     for e in db.connect().execute("SELECT payload FROM events WHERE turn_id=? AND kind='job.progress'", (row["turn_id"],)):
         try:
-            name = _json.loads(e["payload"]).get("skill")
+            said = _json.loads(e["payload"])
+            name = said.get("skill")
         except (ValueError, AttributeError):
             continue
-        if name and name not in names:
-            names.append(name)
+        if name:
+            names.setdefault(name, said.get("cards") or [])
     known = active_skills()
-    return [known[n] for n in names if n in known]
+    return [_deal(known[n], [c for c in known[n].cards if c.name in cards]) for n, cards in names.items() if n in known]

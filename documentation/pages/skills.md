@@ -19,7 +19,7 @@ A skill you made works together with the ones below: yours says how you like an 
 
 Every skill has a switch and, on its tile, something to try. One that is off is never read.
 
-## The 28 that come with Primnox
+## The 29 that come with Primnox
 
 | Skill | What it's for | Read when you say things like |
 |---|---|---|
@@ -32,7 +32,7 @@ Every skill has a switch and, on its tile, something to try. One that is off is 
 | `deep-research` | A thorough, sourced report on a topic | “deep research”, “research this”, “research report” |
 | `design-routes` | Composing slides by routing through a design system, not writing code | “compose slides”, “slide layout”, “presentation layout” |
 | `diagrams` | Drawing a flowchart or diagram that explains something | “flowchart”, “flow chart”, “diagram” |
-| `frontend-slides` | Building a presentation as an animated HTML deck, or converting a .pptx into one | “html deck”, “animated slides”, “html slides” |
+| `frontend-slides` | An animated HTML slide deck, or a .pptx turned into one | “html deck”, “animated slides”, “html slides” |
 | `hard-choices` | Thinking through a choice and coming out with an answer | “should i take”, “should i buy”, “should i quit” |
 | `interactive-apps` | Building a small app, page, tool or game the user keeps | “build an app”, “make an app”, “web app” |
 | `interview-practice` | A practice interview that asks like a real one | “interview me”, “mock interview”, “practice interview” |
@@ -40,17 +40,49 @@ Every skill has a switch and, on its tile, something to try. One that is off is 
 | `make-video` | An animated GIF or short clip drawn in the sandbox and attached to the reply | “animated gif”, “an animated gif”, “make a gif” |
 | `meal-planning` | What to cook, from what you have and how long you have | “what can i cook”, “what should i cook”, “what can i make with” |
 | `memory-and-recall` | Saving or finding what is known about the user, this chat, or the corpus | “remember”, “remind me”, “don't forget” |
-| `motion-graphics` | Fast-cut videos with music, cut on the beat, that play in the panel and save as MP4 | “motion graphics”, “motion graphic”, “make a video” |
-| `music` | Music, beats and songs made as code that play in the panel and save as an audio file | “make music”, “make some music”, “make me music” |
+| `motion-graphics` | Fast-cut videos with music, cut on the beat, saved as MP4 | “motion graphics”, “motion graphic”, “make a video” |
+| `music` | Music, beats and songs made as code, saved as an audio file | “make music”, “make some music”, “make me music” |
 | `pptx` | Making, reading or editing a PowerPoint deck (.pptx) | “pitch deck”, “slide deck”, “powerpoint” |
 | `primnox-help` | Questions about Primnox itself: what it can do, where things are, how to set them up | “primnox”, “this app”, “what can you do” |
 | `running-commands` | Running code or a command, and what the sandbox cannot reach | “run the tests”, “pytest”, “git status” |
 | `spreadsheets` | Making an Excel file people can use and change | “excel file”, “excel sheet”, “excel template” |
+| `standout-looks` | 3D, glass, shader, pixel, ASCII, hand-drawn or isometric looks | “make it unforgettable”, “a page people remember”, “wow factor” |
 | `themed-documents` | Making a PDF, Word document or styled chart | “pdf”, “docx”, “word document” |
 | `trip-planning` | Planning a trip or a day out that really works | “plan a trip”, “plan my trip”, “plan a weekend” |
 | `ui-design` | Making any page, app or screen look designed, not generated | “landing page”, “homepage”, “home page” |
 | `ui-feel` | Motion, presses, drags and timing, so a screen feels good to use | “micro-interaction”, “micro interaction”, “microinteraction” |
 | `writing-messages` | Writing an email, mail, message or reply for the user | “email”, “e-mail”, “mail to” |
+
+## Looks people remember
+
+`standout-looks` is one skill with a card for each look. Ask for a page, an app or a poster and name the look in your own words:
+"a page for my tea shop that looks drawn by hand". Primnox adds the card for it to its design rules, uses the look in one place, and
+keeps the words readable, the page usable without it, and still for people who asked their computer for less motion.
+
+In a chat everything is drawn by the page itself, so it works offline. In a Code session Primnox can install the real library, and
+says whose it is and under which licence before it does. Primnox Web doesn't have these looks yet.
+
+| Look | What it is | Say things like | Built on the ideas of |
+|---|---|---|---|
+| `anatomy` | The machine is the explanation | “exploded view”, “exploded diagram”, “explain it as a machine” | [wheresryan22/anatomy](https://github.com/wheresryan22/anatomy) |
+| `ascii` | Pictures out of characters | “ascii art”, “ascii animation”, “ascii banner” | [bas3line/ascii](https://github.com/bas3line/ascii) |
+| `canvas-ui` | A surface that answers the pointer | “canvas ui”, “canvas-ui”, “fluid effect” | [DavidHDev/canvas-ui](https://github.com/DavidHDev/canvas-ui) |
+| `cloud-lab` | Skies | “cloudscape”, “cloudy sky”, “sky background” | [lovisdotio/cloud-lab](https://github.com/lovisdotio/cloud-lab) |
+| `css-doodle` | Patterns from a rule and a seed | “css doodle”, “css-doodle”, “generative art” | [css-doodle/css-doodle](https://github.com/css-doodle/css-doodle) |
+| `dimensional-drawing` | One part, measured like a machine part | “dimensional drawing”, “technical drawing”, “component anatomy” | [enesozturk/dimensional-drawing](https://github.com/enesozturk/dimensional-drawing) |
+| `glsl-studies` | A material drawn by formula | “shader”, “glsl”, “fragment shader” | [gokayfem/glsl-studies](https://github.com/gokayfem/glsl-studies) |
+| `gsap` | Many parts moving as one | “gsap”, “greensock”, “scrolltrigger” | [greensock/GSAP](https://github.com/greensock/GSAP) |
+| `hairline` | A calm line figure that answers the pointer | “hairline figure”, “hairline illustration”, “hairline drawing” | [lucasmarkes/hairline](https://github.com/lucasmarkes/hairline) |
+| `impeccable` | Judging a design, and the last pass | “critique my design”, “critique this design”, “critique the design” | [pbakaus/impeccable](https://github.com/pbakaus/impeccable) |
+| `liquid-glass` | Controls of glass, over something worth seeing | “glassmorphism”, “frosted glass”, “glass effect” | [bilalgursen/liquid-glass](https://github.com/bilalgursen/liquid-glass) |
+| `looseleaf` | Paper and pen | “hand drawn”, “hand-drawn”, “handdrawn” | [kevintngo/looseleaf](https://github.com/kevintngo/looseleaf) |
+| `maptoposter` | A place as a poster | “map poster”, “city poster”, “map print” | [originalankur/maptoposter](https://github.com/originalankur/maptoposter) |
+| `pixelcore` | Pixels, properly | “pixel art”, “pixelart”, “pixel-art” | [xikhar/pixelcore](https://github.com/xikhar/pixelcore) |
+| `shadcn-ui` | An app out of known, solid parts | “shadcn”, “shadcn/ui”, “ui component library” | [shadcn-ui/ui](https://github.com/shadcn-ui/ui) |
+| `spectral` | Colours that mix like paint | “spectral.js”, “mix colors”, “mix colours” | [rvanwijnen/spectral.js](https://github.com/rvanwijnen/spectral.js) |
+| `tegaki` | Words that write themselves | “tegaki”, “handwriting animation”, “handwriting effect” | [gkurt/tegaki](https://github.com/gkurt/tegaki) |
+| `three-js` | An object to turn round | “three.js”, “threejs”, “three js” | [mrdoob/three.js](https://github.com/mrdoob/three.js) |
+| `unslop` | A screen that exists and looks generated | “unslop”, “ai slop”, “looks ai-generated” | [heydamir/unslop](https://github.com/heydamir/unslop) |
 
 ## Add one somebody else wrote
 

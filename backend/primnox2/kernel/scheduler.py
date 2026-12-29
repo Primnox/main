@@ -412,7 +412,7 @@ class Scheduler:
         chosen_skills = [s for s in skills.select(payload["text"]) or skills.carried(conversation_id, payload["text"])
                          if context.estimate_tokens(s.body) <= window * SKILL_SHARE]
         for skill in chosen_skills:
-            bus.emit("job.progress", {"job_id": job["id"], "skill": skill.name},
+            bus.emit("job.progress", {"job_id": job["id"], "skill": skill.name, **({"cards": skill.dealt} if skill.dealt else {})},
                      conversation_id=conversation_id, turn_id=turn_id)
 
         # Handed to `build` rather than inserted afterwards. These two blocks
