@@ -611,7 +611,10 @@ def _remember(args: dict, ctx: ToolContext) -> dict:
         # back so the model stops trying to file it and moves on.
         return {"status": "error", "summary": "not a fact about the user",
                 "output": str(exc)}
-    from ..memory import likes
+    from ..memory import lasting, likes
+    if ctx.turn_id:
+        from ..chat.turns import _user_text_of
+        lasting.hear_name(text, _user_text_of(ctx.turn_id) or "")
     likes.notice_fact(text)                          # "Prefers short replies" is also how to answer from now on
     if not result["stored"]:
         return {"status": "success", "summary": "already known",

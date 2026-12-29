@@ -15,6 +15,12 @@
   protection and "are you human?" checks are left alone (`coding/watching.py`, `models/hearing.py`).
 - **OpenRouter lists Primnox by name.** Your activity there said "App: Unknown" for the desktop app. Requests say "Primnox" and
   `primnox.tech` now, on the web too, and only to OpenRouter (`models/suppliers.py`, `web/client/src/model/providers/`).
+- **Primnox remembers without being asked.** "Suggest a dinner, I'm vegetarian" was kept only if the model that answered thought of
+  saving it, which small and busy ones hardly ever do. Now a chat in which you say something of yourself is read once more when it
+  has gone quiet, and what will still be true in a year is kept: your name, your people and pets, your work, what you like. Only on
+  your own quoted words, looked at twice; not from a file, a story, a plan or a joke, and nothing sensitive. It is said under the
+  reply, **Remembered**, with **Forget** beside it. "Call me Alex" also changes how Home greets you. **Remember what I mention,
+  without being asked** on the Memory screen turns it off (`memory/lasting.py`, `memory.notice`).
 - **The first screens.** Somebody new went from the sign-in to a question about models, to one about GitHub, to an empty Home. Now
   their own Home stands beside five short questions and changes with every answer: what to call them, what they will use Primnox for
   (those ways to start come first), light or dark, style, colour and background, what Primnox does by itself (remembers, hides names,

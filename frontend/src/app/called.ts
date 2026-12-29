@@ -10,7 +10,6 @@ const HERE = 'primnox.called';
 const tidy = (v: unknown) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, NAME_MAX) : '');
 
 let now: string | null = null;
-let asked = false;
 let written = 0;
 const listeners = new Set<() => void>();
 
@@ -46,14 +45,12 @@ const read = () => {
     if (at !== written || !(NAME_KEY in (r.stored ?? {}))) return;
     showCalled(tidy(r.stored?.[NAME_KEY]));
     try { localStorage.setItem(HERE, here()); } catch { /* read again next time */ }
-  }).catch(() => { asked = false; });
+  }).catch(() => undefined);
 };
 const listen = (f: () => void) => {
   listeners.add(f);
-  if (!asked) {
-    asked = true;
-    read();
-  }
+  // Each time Home comes up: "call me Alex" in a chat changes it too (backend memory/lasting.py, hear_name).
+  if (listeners.size === 1) read();
   return () => void listeners.delete(f);
 };
 /** '' until they have said. */

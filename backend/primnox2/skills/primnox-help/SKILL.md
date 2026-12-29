@@ -210,8 +210,10 @@ decks). Its skills are listed too, and it reads one when a task needs it.
 Skills have their own page, Library > Skills: say what Primnox should be good at and
 it writes the skill for you to read, change and save; turn any skill on or off; try one.
 Asking in a chat works too: it shows the skill and asks before keeping it.
-Primnox remembers lasting facts about you when you ask it to, and you can
-see and delete them in Memory. By itself it learns two more things, both shown there with a way to change them:
+Primnox remembers lasting facts about you by itself: when a chat goes quiet it reads once more what you wrote and keeps
+what will still be true in a year (name, people, pets, work, likes), says so under the reply with Forget beside it, and
+lists it in Memory. Ask it to remember something and it does so at once. "Remember what I mention, without being asked" at
+the foot of Memory turns the first off. It learns two more things, both shown there with a way to change them:
 - **How you like your answers** (short or detailed, simple or expert, casual or polite, bullet points, emoji, jokes, asking
   first): from what you ask for again and again and how you write. "From now on keep it short" sets it at once. Once sure, it
   stays; only your words or a click change it.
