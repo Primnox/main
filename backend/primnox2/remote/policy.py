@@ -32,7 +32,7 @@ _RULES: list[tuple[set[str] | None, re.Pattern, str]] = [
      "Remote control can only be changed on the PC itself."),
     (None, re.compile(r"^/account/(signin|signup|signout|oauth|github|open|beta|backup)(/|$)"),
      "Your Primnox account and its backup can only be changed on the PC itself."),
-    (None, re.compile(r"^/web/beta-credit(/|$)"),
+    (None, re.compile(r"^/web/beta(-credit)?(/|$)"),
      "AI credits are asked for and set up at the PC itself."),
     (None, re.compile(r"^/vault/"),
      "Encryption can only be changed on the PC itself."),

@@ -126,9 +126,14 @@ export async function usageFor(userId: string, freshMs: number): Promise<UsageSt
   if (keys.some((k) => k.checkedAt === null || Date.now() - k.checkedAt > freshMs)) {
     try {
       lastCheck.set(userId, Date.now());
-      // Both places' keys: each is paused and let go again on its own check. The last one knows what every one has spent.
+      // OpenRouter is the slow part, over a second a question: both places' keys are asked about together. An admin
+      // waited 9 seconds for a saved limit (2026-12-29).
+      const read = new Map(keys.map((k) => [k.keyHash, deps.openrouter.usage(k.keyHash)]));
+      for (const r of read.values()) r.catch(() => undefined);
+      const asked = { ...deps, openrouter: { ...deps.openrouter, usage: (hash: string) => read.get(hash) ?? deps.openrouter.usage(hash) } };
+      // Then each is paused and let go again on its own check. The last one knows what every one has spent.
       let now: UsageStatus | null = null;
-      for (const k of keys) now = await checkKey(deps, k);
+      for (const k of keys) now = await checkKey(asked, k);
       return now;
     } catch {
       // OpenRouter didn't answer: the last figures are still worth showing.

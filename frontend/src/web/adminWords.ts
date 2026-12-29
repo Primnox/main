@@ -1,0 +1,77 @@
+/* What the admin dashboard (AdminView.tsx) says about people, money and changes, apart from the screen so it can be tested. */
+import type { LogEntry, Person, Role } from './admin';
+
+export const ROLE_NAME: Record<Role, string> = { admin: 'Admin', manager: 'Manager', beta_tester: 'Beta tester' };
+
+export const usd = (n: number | null | undefined) => (n === null || n === undefined ? '—' : `$${n < 1 ? n.toFixed(3).replace(/0$/, '') : n.toFixed(2)}`);
+
+export const when = (iso: string | null) => {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  const ago = Date.now() - d.getTime();
+  if (ago < 60_000) return 'just now';
+  if (ago < 3_600_000) return `${Math.round(ago / 60_000)} min ago`;
+  if (ago < 86_400_000) return `${Math.round(ago / 3_600_000)} h ago`;
+  return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+};
+
+/** A limit as typed: a dollar amount, or null for the default when the box is empty. What isn't one is said. "1,50" was sent
+ *  as nothing, which is the default, and the page said "Their limits are saved." */
+export function amount(typed: string): number | null {
+  const t = typed.trim().replace(/^\$/, '').replace(',', '.');
+  if (!t) return null;
+  const n = Number(t);
+  if (!Number.isFinite(n) || n < 0.01 || n > 100)
+    throw new Error(`“${typed.trim()}” can’t be a limit. Type a dollar amount from 0.01 to 100, or leave the box empty for the default. To give them nothing, switch their AI credits off.`);
+  return n;
+}
+
+/** The last time they used Primnox anywhere, and where they do. The sign-in alone said little: it lasts for months. */
+export function lastUsed(p: Person): { at: string; where: string } | null {
+  const seen = [
+    { at: p.web_seen_at, where: 'web' },
+    { at: p.pc_seen_at, where: 'PC' },
+  ].filter((x): x is { at: string; where: string } => !!x.at);
+  if (!seen.length) return p.last_sign_in_at ? { at: p.last_sign_in_at, where: '' } : null;
+  seen.sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
+  // A reply is use as well, and the check-in comes once a day.
+  const at = p.last_turn_at && Date.parse(p.last_turn_at) > Date.parse(seen[0]!.at) ? p.last_turn_at : seen[0]!.at;
+  return { at, where: seen.map((x) => x.where).join(' and ') };
+}
+
+const role = (x: unknown) => (typeof x === 'string' && x in ROLE_NAME ? ROLE_NAME[x as Role].toLowerCase() : 'no role');
+
+/** One line of the log, after who did it: "changed the role from beta tester to manager". */
+export function didWhat(l: Pick<LogEntry, 'action' | 'detail'>): string {
+  const d = l.detail ?? {};
+  switch (l.action) {
+    case 'role.given':
+      return `gave the role ${role(d.to)}`;
+    case 'role.changed':
+      return `changed the role from ${role(d.from)} to ${role(d.to)}`;
+    case 'role.removed':
+      return d.from ? `took away the role ${role(d.from)}` : 'took the role away';
+    case 'credit.changed': {
+      const limits = ([['five_hour_usd', '5 hours'], ['week_usd', '7 days'], ['month_usd', 'month']] as const)
+        .filter(([k]) => k in d)
+        .map(([k, name]) => `${name} ${d[k] === null ? 'default' : usd(Number(d[k]))}`);
+      const said = [
+        ...(d.paused === true ? ['paused the AI credits'] : d.paused === false ? ['switched the AI credits back on'] : []),
+        ...(limits.length ? [`set the limits: ${limits.join(', ')}`] : []),
+      ];
+      return said.join(' and ') || 'changed the AI credits';
+    }
+    case 'credit.fresh_key':
+      return 'gave a fresh key';
+    case 'credit.approved':
+      return d.kind === 'more' ? 'doubled the limits, as asked' : 'gave AI credits, as asked';
+    case 'credit.declined':
+      return d.kind === 'more' ? 'said no to more AI credits' : 'said no to AI credits';
+    case 'invited':
+      return `invited as ${role(d.role)}`;
+    case 'chats.opened':
+      return 'opened their chats';
+    default:
+      return l.action;
+  }
+}

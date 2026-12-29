@@ -51,8 +51,10 @@ describe('credit, chats and reply stats', () => {
     expect(parseLimit(null)).toBeNull();
     expect(parseLimit('')).toBeNull();
     expect(parseLimit('0.255')).toBe(0.26);
-    expect(() => parseLimit(-1)).toThrow('0 to 100');
-    expect(() => parseLimit('lots')).toThrow('0 to 100');
+    expect(() => parseLimit(-1)).toThrow('0.01 to 100');
+    expect(() => parseLimit('lots')).toThrow('0.01 to 100');
+    // A window with a limit of 0 is one without a limit (tester-limits.ts), the opposite of what an admin means by it.
+    for (const nothing of [0, '0', 0.001]) expect(() => parseLimit(nothing)).toThrow('switch their AI credits off');
   });
 
   it('a reply summary keeps numbers and a model, never text', () => {

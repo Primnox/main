@@ -28,12 +28,12 @@ export interface TesterStatus {
 }
 
 const MESSAGES: Record<string, string> = {
-  not_configured: 'Beta credit is not switched on yet. Add your own key for now.',
+  not_configured: 'AI credits are not switched on yet. Add your own key for now.',
   not_a_tester: 'This account is not on the beta tester list.',
   already_issued: 'You already have a beta key. Look for it in your saved models, or get a new one.',
   too_many_replacements: 'You have replaced your beta key too often this month. Ask the Primnox team for help.',
-  limit_reached: 'Your beta credit is paused until its limit frees up, so a new key wouldn’t help yet.',
-  openrouter_failed: 'Your beta credit couldn’t be set up: OpenRouter turned down the request. The Primnox team can see why; try again later.',
+  limit_reached: 'Your AI credits are taking a break, so a new key wouldn’t help yet.',
+  openrouter_failed: 'Your AI credits couldn’t be set up: OpenRouter turned down the request. The Primnox team can see why; try again later.',
 };
 
 export const testerKeyError = (code: string): string => MESSAGES[code] ?? 'Could not get a beta key. Try again later.';

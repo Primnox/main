@@ -657,7 +657,7 @@ function Shell() {
       connected={state.connected}
       accountName={accountName}
       // Nothing counts usage on the web: the panel only ever said the service had a
-      // problem. What's left of the beta credit is in Settings › Account.
+      // problem. What's left of the AI credits is in Settings › Account.
       onSettings={() =>
         glide(() => {
           setSettingsTab('Account');
@@ -773,10 +773,11 @@ function Shell() {
       )}
       {IS_REMOTE && <RemoteBar />}
       {IS_WEB && <SavingNotice />}
-      {IS_WEB && (
+      {/* Not in a browser using this PC: the account stays at the PC (remote/policy.py). */}
+      {!IS_REMOTE && (
         <BetaNotice
-          onPrivacy={() => {
-            setSettingsTab('Privacy & Security');
+          onSettings={() => {
+            setSettingsTab(IS_WEB ? 'Privacy & Security' : 'Account');
             setSettingsOpen(true);
           }}
         />

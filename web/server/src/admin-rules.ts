@@ -34,13 +34,16 @@ export function mayChange(
 export const isAdmin = (role: Role | null): boolean => role === 'admin';
 export const isStaff = (role: Role | null): boolean => role === 'admin' || role === 'manager';
 
-/** A limit an admin typed: a dollar amount from 0 to 100, or null for the default. */
+/** A limit an admin typed: a dollar amount up to 100, or null for the default. Not 0: a window with no limit is written
+    that way (tester-limits.ts evaluate), so an admin's 0, meant as "nothing", would have let them spend without end. */
 export function parseLimit(x: unknown): number | null | undefined {
   if (x === undefined) return undefined;
   if (x === null || x === '') return null;
   const n = typeof x === 'number' ? x : Number(x);
-  if (!Number.isFinite(n) || n < 0 || n > 100) throw new Error('Limits are dollar amounts from 0 to 100.');
-  return Math.round(n * 100) / 100;
+  const cents = Math.round(n * 100) / 100;
+  if (!Number.isFinite(n) || cents <= 0 || n > 100)
+    throw new Error('A limit is a dollar amount from 0.01 to 100. To give them nothing, switch their AI credits off instead.');
+  return cents;
 }
 
 export interface TurnStat {

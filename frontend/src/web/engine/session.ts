@@ -362,7 +362,7 @@ export class Session {
       return null;
     } catch (e) {
       // Said when they send a message (backend.ts); Settings, then Models still takes a key of their own.
-      return e instanceof Error && e.message ? e.message : 'Your beta credit couldn’t be set up just now. Try again later.';
+      return e instanceof Error && e.message ? e.message : 'Your AI credits couldn’t be set up just now. Try again later.';
     }
   }
 

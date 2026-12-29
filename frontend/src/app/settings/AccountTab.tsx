@@ -368,7 +368,7 @@ export function AccountTab() {
         )}
       </Section>
 
-      <Section boxed title="Beta" lead="Primnox is in beta. These two are the only things it sends about you, and both are yours to switch off.">
+      <Section boxed title="Beta" lead="Primnox is in beta. These three are the only things it sends about you, and each is yours to switch off.">
         <div className={styles.betaRow}>
           <Switch
             checked={account.beta.checkin}
@@ -377,8 +377,21 @@ export function AccountTab() {
             label="Tell Primnox this build is in use"
           />
           <Caption1 className={s.sub}>
-            Sends your account, this computer's id, and which version and operating system it runs — once each time
-            Primnox starts. Never what you write, open or ask.
+            Sends your account, this computer's id, and which version and operating system it runs, when Primnox starts and
+            once a day while it's open. Never what you write, open or ask.
+          </Caption1>
+        </div>
+
+        <div className={styles.betaRow}>
+          <Switch
+            checked={account.beta.stats}
+            disabled={busy}
+            onChange={(_, d) => run(() => api.setBeta({ stats: d.checked }))}
+            label="Tell Primnox how replies on AI credits went"
+          />
+          <Caption1 className={s.sub}>
+            Only for replies Primnox pays for: which model, how long it took, how many tokens, and whether it failed. Never
+            what you wrote or the answer, and nothing from incognito chats.
           </Caption1>
         </div>
 

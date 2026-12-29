@@ -3,7 +3,7 @@
  *   admin        everything: roles, credit (pause, limits, a fresh key), and
  *                reading the chats of people shown the beta condition
  *   manager      sees everything else; gives or removes beta tester only
- *   beta_tester  gets beta credit
+ *   beta_tester  gets AI credits
  *
  * Roles live in `roles` (0008), keyed by lower-case email so one can wait for
  * someone who hasn't signed up; 0010 adds a pause and per-person limits there.
@@ -14,12 +14,18 @@
  * admin can open their chats. The server only hands the admin's browser the
  * person's sealed vault and records; the browser opens them with the built-in
  * key, which fails for anyone with their own passphrase. Every opening is in
- * admin_log, which managers can read too. */
+ * admin_log, which managers can read too.
+ *
+ * One picture of a person, wherever they use Primnox: the web and the desktop
+ * app both send how a reply on AI credits went (turn_stats) and spend from one
+ * set of limits; the desktop's daily check-in (devices, account/checkin.py) says
+ * which build a PC runs and when it last did. Chats in the desktop app are on
+ * the person's PC only, so there are none here to open. */
 
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { pool, tx, type Client } from './db.js';
 import { config } from './config.js';
-import { openRouterKeys } from './tester-keys.js';
+import { openRouterKeys, type Place } from './tester-keys.js';
 import { usageFor } from './tester-limits-db.js';
 import { isAdmin, isRole, isStaff, mayChange, normEmail, parseLimit, parseTurnStat, type Role } from './admin-rules.js';
 export { mayChange, normEmail, type Role };
@@ -66,8 +72,19 @@ export interface Person {
   turns_7d: number;
   last_turn_at: string | null;
   notice_seen: boolean;
+  /** Where they have a key for their AI credits: the web, their PC, or both. */
+  places: Place[];
+  /** Last use on the web, from their browsers' sign-ins. */
+  web_seen_at: string | null;
+  /** Last use on a PC, and what it runs, from the beta check-in: null also when they switched that off. */
+  pc_seen_at: string | null;
+  pc: string | null;
   credit: null | { month_usd: number | null; limit_usd: number; paused_until: string | null; paused_window: string | null };
 }
+
+/** A sign-in from a browser. The desktop's name themselves, and before that sent httpx's own name (devices.ts describe). */
+const FROM_A_BROWSER = `(user_agent NOT LIKE 'Primnox desktop%' AND user_agent NOT LIKE 'python-httpx/%')`;
+const SESSION_USED = `greatest(refreshed_at AT TIME ZONE 'UTC', updated_at, created_at)`;
 
 async function people(onlyEmail?: string): Promise<Person[]> {
   const { rows } = await pool.query(
@@ -81,15 +98,23 @@ async function people(onlyEmail?: string): Promise<Person[]> {
             (k.id IS NOT NULL) AS has_key, k.month_usd, k.limit_usd, k.paused_until, k.paused_window,
             (SELECT count(*) FROM turn_stats t WHERE t.user_id = u.id AND t.at > now() - interval '7 days') AS turns_7d,
             (SELECT max(at) FROM turn_stats t WHERE t.user_id = u.id) AS last_turn_at,
-            (n.user_id IS NOT NULL) AS notice_seen
+            (n.user_id IS NOT NULL) AS notice_seen,
+            coalesce(k.places, '{}') AS places, w.at AS web_seen_at, d.last_seen_at AS pc_seen_at, d.label AS pc
        FROM u FULL OUTER JOIN roles r ON r.email = u.email
        -- One line a person, though they may have a key on the web and one on their PC.
        LEFT JOIN LATERAL (
          SELECT (array_agg(id))[1] AS id, sum(month_usd) AS month_usd, max(limit_usd) AS limit_usd, max(paused_until) AS paused_until,
-                (array_agg(paused_window) FILTER (WHERE paused_window IS NOT NULL))[1] AS paused_window
+                (array_agg(paused_window) FILTER (WHERE paused_window IS NOT NULL))[1] AS paused_window,
+                array_agg(DISTINCT place) AS places
            FROM tester_model_keys WHERE user_id = u.id AND disabled_at IS NULL HAVING count(*) > 0
        ) k ON true
        LEFT JOIN beta_notice n ON n.user_id = u.id
+       -- When they last signed in said little: both the web and the desktop stay signed in for months.
+       LEFT JOIN LATERAL (SELECT max(${SESSION_USED}) AS at FROM auth.sessions WHERE user_id = u.id AND ${FROM_A_BROWSER}) w ON true
+       LEFT JOIN LATERAL (
+         SELECT label, last_seen_at FROM devices WHERE user_id = u.id AND revoked_at IS NULL AND last_seen_at IS NOT NULL
+          ORDER BY last_seen_at DESC LIMIT 1
+       ) d ON true
       WHERE ($1::text IS NULL OR coalesce(u.email, r.email) = $1)
       ORDER BY (r.role IS NULL), coalesce(u.created_at, r.updated_at) DESC
       LIMIT 2000`,
@@ -106,6 +131,10 @@ async function people(onlyEmail?: string): Promise<Person[]> {
     turns_7d: Number(r.turns_7d ?? 0),
     last_turn_at: iso(r.last_turn_at),
     notice_seen: !!r.notice_seen,
+    places: r.places ?? [],
+    web_seen_at: iso(r.web_seen_at),
+    pc_seen_at: iso(r.pc_seen_at),
+    pc: r.pc ?? null,
     credit: r.has_key
       ? { month_usd: num(r.month_usd), limit_usd: Number(r.limit_usd ?? 0), paused_until: iso(r.paused_until), paused_window: r.paused_window }
       : null,
@@ -130,9 +159,16 @@ async function overview() {
   const today = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
   const month = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
   const week = new Date(now.getTime() - 7 * 86_400_000);
-  const [counts, spendToday, spendWeek, spendMonth, replies, byModel, daily] = await Promise.all([
+  const [counts, spendToday, spendWeek, spendMonth, replies, byModel, daily, builds] = await Promise.all([
     pool.query(
-      `SELECT (SELECT count(*) FROM auth.users) AS accounts,
+      `WITH seen AS (
+         SELECT user_id, 'pc' AS place FROM devices WHERE last_seen_at > now() - interval '7 days'
+          UNION
+         SELECT user_id, 'web' FROM auth.sessions WHERE ${FROM_A_BROWSER} AND ${SESSION_USED} > now() - interval '7 days')
+       SELECT (SELECT count(*) FROM auth.users) AS accounts,
+              (SELECT count(DISTINCT user_id) FROM seen) AS used_7d,
+              (SELECT count(*) FROM seen WHERE place = 'web') AS web_7d,
+              (SELECT count(*) FROM seen WHERE place = 'pc') AS pc_7d,
               (SELECT count(*) FROM auth.users WHERE email_confirmed_at IS NOT NULL) AS confirmed,
               (SELECT count(*) FROM auth.users WHERE last_sign_in_at > now() - interval '7 days') AS signed_in_7d,
               (SELECT count(DISTINCT user_id) FROM turn_stats WHERE at > now() - interval '7 days') AS chatting_7d,
@@ -163,6 +199,11 @@ async function overview() {
          FROM turn_stats WHERE at > now() - interval '14 days'
         GROUP BY 1 ORDER BY 1`,
     ),
+    pool.query(
+      `SELECT label, count(*) AS pcs FROM devices
+        WHERE label IS NOT NULL AND revoked_at IS NULL AND last_seen_at > now() - interval '30 days'
+        GROUP BY label ORDER BY count(*) DESC, label DESC LIMIT 12`,
+    ),
   ]);
   const c = counts.rows[0] ?? {};
   const rp = replies.rows[0] ?? {};
@@ -172,6 +213,9 @@ async function overview() {
       accounts: n(c.accounts),
       confirmed: n(c.confirmed),
       signed_in_7d: n(c.signed_in_7d),
+      used_7d: n(c.used_7d),
+      web_7d: n(c.web_7d),
+      pc_7d: n(c.pc_7d),
       chatting_7d: n(c.chatting_7d),
       admins: n(c.admins),
       managers: n(c.managers),
@@ -196,6 +240,7 @@ async function overview() {
       output_tokens: n(m.output_tokens),
     })),
     daily: daily.rows.map((d) => ({ day: d.day, turns: n(d.turns), failed: n(d.failed) })),
+    builds: builds.rows.map((b) => ({ label: b.label, pcs: n(b.pcs) })),
   };
 }
 
@@ -206,11 +251,22 @@ async function retireKey(email: string): Promise<number> {
       WHERE lower(u.email) = $1 AND k.disabled_at IS NULL`,
     [email],
   );
-  for (const k of rows) {
-    if (config.openrouterManagementKey) await openRouterKeys(config.openrouterManagementKey).disable(k.key_hash);
-    await pool.query(`UPDATE tester_model_keys SET disabled_at = now() WHERE id = $1`, [k.id]);
-  }
+  // The web's and the PC's together: one after the other, an admin waited for OpenRouter twice.
+  const off = await Promise.allSettled(
+    rows.map(async (k) => {
+      if (config.openrouterManagementKey) await openRouterKeys(config.openrouterManagementKey).disable(k.key_hash);
+      await pool.query(`UPDATE tester_model_keys SET disabled_at = now() WHERE id = $1`, [k.id]);
+    }),
+  );
+  const failed = off.find((r) => r.status === 'rejected');
+  if (failed) throw failed.reason;
   return rows.length;
+}
+
+/** OpenRouter's own monthly cap on every key of this person's. A backstop: a key it can't be set on goes on with its old one. */
+export async function capKeys(userId: string, usd: number): Promise<void> {
+  const { rows } = await pool.query<{ key_hash: string }>(`SELECT key_hash FROM tester_model_keys WHERE user_id = $1 AND disabled_at IS NULL`, [userId]);
+  await Promise.all(rows.map((k) => openRouterKeys(config.openrouterManagementKey).setLimit(k.key_hash, usd).catch(() => undefined)));
 }
 
 /** Gives, changes or takes a role, if `actor` may. One at a time: reading both roles, deciding and writing were three
@@ -268,7 +324,7 @@ export function registerAdmin(r: FastifyInstance): void {
     const [person] = await people(email);
     if (!person) return refuse(reply, 404, 'There’s no one with that email.');
     const uid = await userIdOf(email);
-    const [usage, turns, history] = await Promise.all([
+    const [usage, turns, history, pcs] = await Promise.all([
       uid ? usageFor(uid, 60_000).catch(() => null) : null,
       uid
         ? pool.query(
@@ -278,6 +334,13 @@ export function registerAdmin(r: FastifyInstance): void {
           )
         : null,
       pool.query(`SELECT id, at, actor, action, target, detail FROM admin_log WHERE target = $1 ORDER BY at DESC LIMIT 30`, [email]),
+      uid
+        ? pool.query(
+            `SELECT label, last_seen_at FROM devices WHERE user_id = $1 AND revoked_at IS NULL AND last_seen_at IS NOT NULL
+              ORDER BY last_seen_at DESC LIMIT 10`,
+            [uid],
+          )
+        : null,
     ]);
     reply.header('cache-control', 'no-store');
     return {
@@ -285,6 +348,7 @@ export function registerAdmin(r: FastifyInstance): void {
       usage,
       turns: (turns?.rows ?? []).map((t) => ({ ...t, at: iso(t.at) })),
       log: history.rows.map((l) => ({ ...l, at: iso(l.at) })),
+      pcs: (pcs?.rows ?? []).map((d) => ({ label: d.label, last_seen_at: iso(d.last_seen_at) })),
       can_read_chats: isAdmin(me.role) && !!uid && person.notice_seen,
     };
   });
@@ -306,7 +370,7 @@ export function registerAdmin(r: FastifyInstance): void {
         await retireKey(email);
       } catch {
         req.log.warn('role removed but the credit key could not be switched off');
-        return refuse(reply, 502, 'The role was removed, but their beta credit key couldn’t be switched off. Try again in a minute.');
+        return refuse(reply, 502, 'The role was removed, but their AI credits couldn’t be switched off. Try again in a minute.');
       }
     }
     return { email, role: next };
@@ -317,10 +381,10 @@ export function registerAdmin(r: FastifyInstance): void {
     '/admin/people/:email/credit',
     async (req, reply) => {
       const me = await who(req);
-      if (!isAdmin(me.role)) return refuse(reply, 403, 'Only admins can change someone’s credit.');
+      if (!isAdmin(me.role)) return refuse(reply, 403, 'Only admins can change someone’s AI credits.');
       const email = normEmail(req.params.email);
       if (!email) return refuse(reply, 400, 'That doesn’t look like an email address.');
-      if (!(await roleOf(email))) return refuse(reply, 400, 'Give them a role first: credit comes with a role.');
+      if (!(await roleOf(email))) return refuse(reply, 400, 'Give them a role first: AI credits come with a role.');
       const b = req.body ?? {};
       let five: number | null | undefined, week: number | null | undefined, month: number | null | undefined;
       try {
@@ -345,12 +409,7 @@ export function registerAdmin(r: FastifyInstance): void {
       const uid = await userIdOf(email);
       // OpenRouter's own cap on the key mustn't be below a raised month.
       if (uid && month !== undefined && config.openrouterManagementKey) {
-        const { rows } = await pool.query<{ key_hash: string }>(
-          `SELECT key_hash FROM tester_model_keys WHERE user_id = $1 AND disabled_at IS NULL`,
-          [uid],
-        );
-        const cap = Math.max(config.testerMonthlyLimitUsd, month ?? 0);
-        for (const k of rows) await openRouterKeys(config.openrouterManagementKey).setLimit(k.key_hash, cap).catch(() => undefined);
+        await capKeys(uid, Math.max(config.testerMonthlyLimitUsd, month ?? 0));
       }
       // Take effect now, not at the next sweep.
       const usage = uid ? await usageFor(uid, 0).catch(() => null) : null;
@@ -365,7 +424,7 @@ export function registerAdmin(r: FastifyInstance): void {
     if (!isAdmin(me.role)) return refuse(reply, 403, 'Only admins can give someone a fresh key.');
     const email = normEmail(req.params.email);
     if (!email) return refuse(reply, 400, 'That doesn’t look like an email address.');
-    if (!(await roleOf(email))) return refuse(reply, 400, 'Give them a role first: credit comes with a role.');
+    if (!(await roleOf(email))) return refuse(reply, 400, 'Give them a role first: AI credits come with a role.');
     try {
       const n = await retireKey(email);
       await writeLog(me.email, 'credit.fresh_key', email, { retired: n });
@@ -409,7 +468,7 @@ export function registerAdmin(r: FastifyInstance): void {
     if (!uid) return refuse(reply, 404, 'They haven’t signed up yet, so there are no chats.');
     const { rows: seen } = await pool.query(`SELECT 1 FROM beta_notice WHERE user_id = $1`, [uid]);
     if (!seen.length)
-      return refuse(reply, 403, 'They haven’t been shown the beta condition yet, so their chats stay closed. It appears the next time they open Primnox.');
+      return refuse(reply, 403, 'They haven’t been shown the beta condition yet, so their chats stay closed. It appears the next time they open Primnox on the web.');
     const [vault, records] = await Promise.all([
       pool.query(
         `SELECT kdf, wrapped_dek, wrapped_dek_recovery, recovery_salt_b64, keys_ct, key_version FROM vault WHERE user_id = $1`,
@@ -450,7 +509,7 @@ export function registerAdmin(r: FastifyInstance): void {
     return { version: rows[0]?.version ?? 0, current: NOTICE_VERSION };
   });
 
-  // How a reply on beta credit went: no text. Kept only for people with a role.
+  // How a reply on AI credits went, on the web or on a PC (account/reply_stats.py): no text. Kept only for people with a role.
   // A row a reply, and nobody gets this many in a day. They aren't in the account's 50 MB (room.ts), so without an end
   // one tester's page could add hundreds of MB a day.
   r.post<{ Body: unknown }>('/telemetry/turn', async (req, reply) => {

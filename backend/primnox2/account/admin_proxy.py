@@ -1,4 +1,4 @@
-"""/web/admin/*, /web/devices and /web/beta-credit: what Primnox's server knows of an account, in the desktop app too.
+"""/web/admin/*, /web/devices, /web/beta/notice and /web/beta-credit: what Primnox's server knows of an account, in the desktop app too.
 
 The dashboard (frontend/src/web/AdminView.tsx) asks for /web/admin/... In Primnox Web its engine in the
 page answers, from Primnox's server. Since the desktop signs in to the same account base (supabase.py,
@@ -233,6 +233,21 @@ def _when(ms: float) -> str:
     return f"at {clock}" if at.date() == now.date() else f"on {at.day} {at:%B}, {clock}"
 
 
+@router.get("/web/beta/notice")
+def beta_notice() -> dict:
+    """Whether to say what is noted about replies on AI credits (reply_stats.py, BetaNotice.tsx). Kept on this PC: the server's
+    own mark means that somebody agreed to have their chats on the web read, which nobody is asked here."""
+    from . import reply_stats
+    return {"show": reply_stats.to_tell()}
+
+
+@router.post("/web/beta/notice")
+def beta_notice_seen() -> dict:
+    from . import reply_stats
+    reply_stats.told()
+    return {"ok": True}
+
+
 @router.get("/web/admin/overview")
 def admin_overview() -> dict:
     return _call("GET", "/admin/overview")
@@ -320,8 +335,9 @@ def admin_invite(payload: dict = Body(...)) -> dict:
         send_sign_in_link(email)
     except supabase.AuthError as exc:
         # The role is given either way; only the email didn't go.
-        why = ("Primnox’s mail sender only allows a few emails an hour" if exc.code == "rate_limited"
-               else "the email didn’t go")
+        # In the web's words (frontend/src/web/backend.ts).
+        why = ("the sign-in email wasn’t sent: Primnox’s mail sender only allows a few emails an hour" if exc.code == "rate_limited"
+               else "the sign-in email didn’t go")
         raise HTTPException(503, f"{email} has the role, but {why}. They can still make an account at "
                                  "tester.primnox.tech with this email.")
     return {"email": email, "role": role, "sent": True}

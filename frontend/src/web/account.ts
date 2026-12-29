@@ -12,7 +12,7 @@ export const SIGNED_OUT = {
   pending: null,
   github: { connected: false, login: null, avatar_url: null, reauth_needed: false, credentials_saved: false, device: null },
   backup: { state: 'off', repo_full_name: null, repo_url: null, install_url: null, last_pushed_at: null, last_error: null },
-  beta: { checkin: false, escrow: false, escrow_withdraw_pending: false, escrow_pushed_at: null, escrow_error: null, escrow_warning: '' },
+  beta: { checkin: false, stats: false, escrow: false, escrow_withdraw_pending: false, escrow_pushed_at: null, escrow_error: null, escrow_warning: '' },
   revoke_url: '',
 } as const;
 
