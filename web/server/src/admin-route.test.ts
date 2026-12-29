@@ -55,6 +55,7 @@ vi.mock('./tester-keys.js', () => ({
       if (!openRouterUp) throw new Error('OpenRouter is down');
     },
   }),
+  spentBy: async () => 0,
 }));
 
 const { registerAdmin } = await import('./admin.js');
