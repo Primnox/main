@@ -19,6 +19,11 @@
 //! download and an install of an update this side found and verified, and
 //! nothing else — the plugin's commands are not granted to the window.
 //!
+//! The plugin finds an update and installs it. The installer itself is fetched
+//! by `carry.rs`, which changes a connection that crawls or breaks off; the
+//! plugin would wait for the one it has. So the signature is checked here, as
+//! the plugin does it and with the same library (`genuine`).
+//!
 //! The flow is check → download (verified against the public key in
 //! tauri.conf.json before it is kept) → install on the person's word. Nothing
 //! installs by itself: a reply, or a window under control, stops when the
@@ -44,13 +49,13 @@ use tauri::ipc::Channel;
 use tauri::{AppHandle, Runtime, State, Url};
 use tauri_plugin_updater::{Error, Update, UpdaterExt};
 
-use crate::backend;
+use crate::{backend, carry};
 
 /// How long one place may take over `latest.json`, a kilobyte or two.
 const MANIFEST_TIMEOUT: Duration = Duration::from_secs(20);
-/// How long a place may take to pick up, or fall silent in the middle of the
-/// installer, before the next is asked. The whole download has no limit: on a
-/// slow line it takes as long as it takes.
+/// How long a place may take to pick up when asked what is new. For the
+/// installer see `carry.rs`, where the whole download has no limit: on a slow
+/// line it takes as long as it takes.
 const SILENCE: Duration = Duration::from_secs(30);
 
 /// What has been found and downloaded so far, between one command and the next.
@@ -145,9 +150,32 @@ pub fn signed_file(signature: &str) -> Option<String> {
 
 /// Was this signature made for `version`'s installer? The bundler names it
 /// `<product>_<version>_<arch>…`, so the underscores keep 2.0.1 from matching
-/// 2.0.10. Only meaningful after `download` has verified the signature.
+/// 2.0.10. Only meaningful once the signature is verified (`genuine`).
 pub fn signed_for(signature: &str, version: &str) -> bool {
     signed_file(signature).is_some_and(|file| file.contains(&format!("_{version}_")))
+}
+
+/// Is this the installer of `version`, signed with the key this build trusts?
+/// The first half is what the plugin's own `download` does: minisign over the
+/// bytes, which covers the trusted comment too, and a `version:` in there must
+/// be the one announced. Only then is the comment's file name worth reading.
+pub fn genuine(bytes: &[u8], signature: &str, pubkey: &str, version: &str) -> bool {
+    let text = |encoded: &str| {
+        let decoded = base64::engine::general_purpose::STANDARD.decode(encoded.trim());
+        String::from_utf8(decoded.ok()?).ok()
+    };
+    let check = || -> Option<bool> {
+        let key = minisign_verify::PublicKey::decode(&text(pubkey)?).ok()?;
+        let signed = minisign_verify::Signature::decode(&text(signature)?).ok()?;
+        key.verify(bytes, &signed, true).ok()?;
+        let said = signed
+            .trusted_comment()
+            .split('\t')
+            .find_map(|f| f.strip_prefix("version:"));
+        let plain = |v: &str| v.trim_start_matches('v').to_string();
+        Some(said.is_none_or(|v| plain(v) == plain(version)) && signed_for(signature, version))
+    };
+    check().unwrap_or(false)
 }
 
 /// A sentence for the person, not the error's debug text.
@@ -225,22 +253,18 @@ async fn check_places<R: Runtime>(
     Err(fault)
 }
 
-/// The installer `update` names, verified. `download` checks the signature
-/// before it returns the bytes — and with it the trusted comment, which is
-/// what makes `signed_for` worth asking.
-async fn fetch(update: &Update, on: &mut impl FnMut(Progress)) -> Result<Vec<u8>, String> {
-    let mut downloaded: u64 = 0;
-    let bytes = update
-        .download(
-            |chunk, total| {
-                downloaded += chunk as u64;
-                on(Progress::Chunk { downloaded, total });
-            },
-            || {},
-        )
-        .await
-        .map_err(|e| describe(&e))?;
-    if !signed_for(&update.signature, &update.version) {
+/// The installer `update` names, verified before anybody gets the bytes.
+async fn fetch(
+    update: &Update,
+    pubkey: &str,
+    on: &mut impl FnMut(Progress),
+) -> Result<Vec<u8>, String> {
+    let bytes = carry::download(&update.download_url, &mut |downloaded, total| {
+        on(Progress::Chunk { downloaded, total })
+    })
+    .await
+    .map_err(|e| describe(&e))?;
+    if !genuine(&bytes, &update.signature, pubkey, &update.version) {
         return Err(SIGNATURE_REFUSED.into());
     }
     on(Progress::Finished);
@@ -255,7 +279,8 @@ async fn fetch_somewhere<R: Runtime>(
     places: &[Url],
     on: &mut impl FnMut(Progress),
 ) -> Result<(Update, Vec<u8>), String> {
-    let fault = match fetch(&update, on).await {
+    let pubkey = configured_pubkey(app.config().plugins.0.get("updater"));
+    let fault = match fetch(&update, &pubkey, on).await {
         Ok(bytes) => return Ok((update, bytes)),
         Err(e) => e,
     };
@@ -267,7 +292,7 @@ async fn fetch_somewhere<R: Runtime>(
             continue;
         }
         eprintln!("[updater] {fault} Trying {}", other.download_url);
-        if let Ok(bytes) = fetch(&other, on).await {
+        if let Ok(bytes) = fetch(&other, &pubkey, on).await {
             return Ok((other, bytes));
         }
     }
@@ -533,16 +558,19 @@ Qk9C
 
     /// Check and download as the two commands do, with `first` before `second`.
     fn update_from(first: &str, second: &str) -> Result<(Url, Vec<u8>), String> {
-        let places: Vec<Url> = [first, second]
-            .iter()
-            .map(|p| format!("{p}/latest.json").parse().unwrap())
-            .collect();
+        let places = [first, second].map(|p| format!("{p}/latest.json"));
+        update_with(serde_json::json!({"pubkey": KEY, "endpoints": places}))
+    }
+
+    /// The same for an app of 2.0.0 with this in its configuration.
+    fn update_with(updater: serde_json::Value) -> Result<(Url, Vec<u8>), String> {
         let mut context = tauri::test::mock_context(tauri::test::noop_assets());
         context.config_mut().version = Some("2.0.0".into());
-        context.config_mut().plugins.0.insert(
-            "updater".into(),
-            serde_json::json!({"pubkey": KEY, "endpoints": places}),
-        );
+        context
+            .config_mut()
+            .plugins
+            .0
+            .insert("updater".into(), updater);
         let app = tauri::test::mock_builder()
             .plugin(tauri_plugin_updater::Builder::new().build())
             .build(context)
@@ -629,10 +657,103 @@ Qk9C
         );
     }
 
+    /// A place whose installer breaks off after `first`, and goes on with `rest` when asked for what is missing.
+    fn in_two(first: &'static [u8], rest: &'static [u8]) -> Place {
+        use std::io::{BufRead, BufReader, Write};
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let at = format!("http://{}", listener.local_addr().unwrap());
+        let manifest = latest(&at, "9.0.0", NEW_SIG);
+        let asked = std::sync::Arc::new(std::sync::atomic::AtomicUsize::new(0));
+        let count = asked.clone();
+        std::thread::spawn(move || {
+            for stream in listener.incoming() {
+                let mut stream = stream.unwrap();
+                let said: Vec<String> = BufReader::new(stream.try_clone().unwrap())
+                    .lines()
+                    .map(|l| l.unwrap().to_lowercase())
+                    .take_while(|l| !l.is_empty())
+                    .collect();
+                count.fetch_add(1, Ordering::SeqCst);
+                let whole = first.len() + rest.len();
+                let (head, body): (String, &[u8]) = if said[0].contains("latest.json") {
+                    (
+                        format!("200 OK\r\ncontent-length: {}", manifest.len()),
+                        &manifest,
+                    )
+                } else if said.contains(&format!("range: bytes={}-", first.len())) {
+                    let range = format!("{}-{}/{whole}", first.len(), whole - 1);
+                    (
+                        format!(
+                            "206 Part\r\ncontent-range: bytes {range}\r\ncontent-length: {}",
+                            rest.len()
+                        ),
+                        rest,
+                    )
+                } else {
+                    (format!("200 OK\r\ncontent-length: {whole}"), first)
+                };
+                let _ = write!(stream, "HTTP/1.1 {head}\r\nconnection: close\r\n\r\n");
+                let _ = stream.write_all(body);
+            }
+        });
+        Place { at, asked }
+    }
+
+    #[test]
+    fn an_installer_that_breaks_off_is_carried_on_where_it_was() {
+        let (cloudflare, github) = (in_two(&NEW[..9], &NEW[9..]), good());
+        came_from(update_from(&cloudflare.at, &github.at), &cloudflare);
+        // The manifest, the first nine bytes, the rest.
+        assert_eq!(cloudflare.asked.load(Ordering::SeqCst), 3);
+        assert_eq!(github.asked.load(Ordering::SeqCst), 0);
+    }
+
+    #[test]
+    fn one_whose_second_half_is_another_files_is_refused() {
+        let changed = || in_two(&NEW[..9], b"est installeR");
+        assert_eq!(NEW.len(), 9 + b"est installeR".len());
+        let github = good();
+        came_from(update_from(&changed().at, &github.at), &github);
+        assert_eq!(
+            update_from(&changed().at, &changed().at).unwrap_err(),
+            SIGNATURE_REFUSED
+        );
+    }
+
+    #[test]
+    fn only_the_trusted_key_and_the_announced_version_will_do() {
+        assert!(genuine(NEW, NEW_SIG, KEY, "9.0.0"));
+        assert!(!genuine(NEW, NEW_SIG, KEY, "9.0.1"));
+        assert!(!genuine(NEW, OLD_SIG, KEY, "9.0.0"));
+        assert!(!genuine(OLD, NEW_SIG, KEY, "9.0.0"));
+        assert!(!genuine(NEW, "", KEY, "9.0.0"));
+        assert!(!genuine(NEW, NEW_SIG, "", "9.0.0"));
+        // The key installed copies trust did not sign the tests' installer.
+        let config: serde_json::Value =
+            serde_json::from_str(include_str!("../tauri.conf.json")).unwrap();
+        let ours = configured_pubkey(config["plugins"].get("updater"));
+        assert!(!genuine(NEW, NEW_SIG, &ours, "9.0.0"));
+    }
+
     #[test]
     fn with_both_down_it_says_so() {
         let said = update_from(&down(), &down()).unwrap_err();
         assert!(said.contains("Couldn't reach"), "{said}");
+    }
+
+    #[test]
+    #[ignore = "downloads the published installer, 104 MB; run it by hand, built with PRIMNOX_REAL_WAITS=1"]
+    fn the_published_update_comes_and_is_genuine() {
+        let config: serde_json::Value =
+            serde_json::from_str(include_str!("../tauri.conf.json")).unwrap();
+        let began = std::time::Instant::now();
+        let (url, bytes) = update_with(config["plugins"]["updater"].clone()).unwrap();
+        println!(
+            "{} bytes from {url} in {:.0?}",
+            bytes.len(),
+            began.elapsed()
+        );
+        assert_eq!(url.host_str(), Some("downloads.primnox.workers.dev"));
     }
 
     #[test]

@@ -36,6 +36,13 @@ tauri = { version = "2", features = ["unstable"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 tauri-plugin-updater = "2"
+# An installer over as many connections as it takes, and the check of its signature (src/carry.rs, src/updater.rs).
+# All in the tree through the updater, which says how `reqwest` does TLS.
+reqwest = { version = "0.13", default-features = false, features = ["stream"] }
+minisign-verify = "0.2"
+futures-util = "0.3"
+rustls = { version = "0.23", default-features = false, features = ["ring"] }
+tokio = { version = "1", features = ["time"] }
 # A second launch focuses the running window instead of opening another app
 # whose backend start kills the first one's (both want port 4109).
 tauri-plugin-single-instance = "2"

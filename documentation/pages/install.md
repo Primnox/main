@@ -29,7 +29,7 @@ Setup asks whether you want them and downloads them. What it didn't get, Primnox
 
 ## Keep it up to date
 
-Primnox looks for a new version when it starts and every six hours. When there is one, **Update ready** shows in the title bar. It comes from Primnox's downloads on Cloudflare, or from GitHub when those don't answer. Nothing is installed until you say so, and an installer that isn't signed with Primnox's key is refused.
+Primnox looks for a new version when it starts and every six hours. When there is one, **Update ready** shows in the title bar. It comes from Primnox's downloads on Cloudflare, or from GitHub when those don't answer. A connection that crawls or breaks off is changed for another, and the download carries on from there. Nothing is installed until you say so, and an installer that isn't signed with Primnox's key is refused.
 
 Turn the checking off in **Settings › About**.
 
