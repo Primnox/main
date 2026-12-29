@@ -54,12 +54,13 @@ def tools() -> None:
         for name, words in rows.items():
             s = specs[name]
             takes = ", ".join(f"`{k}`" + ("" if v.get("required") else "?") for k, v in s.parameters.items()) or "nothing"
-            asks = "every time" if s.always_ask else "when set to" if s.danger != "low" or s.manifest is not None else "no"
+            asks = "every time" if s.always_ask else "on some sites" if s.asks is not None else "when set to" if s.danger != "low" or s.manifest is not None else "no"
             parts.append(f"| `{name}` | {words} | {takes} | {asks} |")
         parts.append("")
     body = (f"Primnox has {total} tools on Windows. The model asks for one, the app checks the request, asks you if it has "
             "to, runs it and hands back the result.\n\nUnder **Takes**, a `?` marks what can be left out. Under **Asks**: "
-            "*every time* can't be switched off in Settings; *when set to* follows **Settings › Advanced › Permissions**; *no* "
+            "*every time* can't be switched off in Settings; *when set to* follows **Settings › Advanced › Permissions**; *on some sites* asks "
+            "[where the page isn't on your computer](code-permissions.html), and can't be switched off either; *no* "
             "only reads, or changes something inside Primnox that you can undo.\n\n:::note\nIn a "
             "[Code session](code-permissions.html) the session's mode and the project's rules decide for the `code_` tools. "
             "Tools an [MCP server](mcp.html) adds are named `mcp__server__tool`.\n:::\n\n" + "\n".join(parts))

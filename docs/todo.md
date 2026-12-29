@@ -71,4 +71,7 @@ KV-cache quantization and offloading, speculative decoding, continuous batching 
 - **Primnox Web's server and database**, by hand in their dashboards (checked 2026-12-29): the health check path `/health` on Render
   (`web/README.md`); migration `0016_rights_tidied.sql`; a mail sender of its own for Supabase, whose built-in one sends a few emails
   an hour, so invitations don't arrive; and "Prevent use of leaked passwords" under Supabase's Authentication (paid plans).
+- **The browser a Code session shares** (`coding/browser.py`, 2026-12-29) was tried with Chromium on Linux, on a test shop and on
+  YouTube. Still to try by hand in the installed Windows app, with Edge: typing with an input method, a page opened in the pane's own
+  view and handed over, and that no window or profile is left when Primnox closes.
 - **Browser caching for Primnox Web**: the `Cache-Control` header in `web/README.md`, set on Render.

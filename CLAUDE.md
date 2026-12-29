@@ -110,6 +110,9 @@ install folders, `C:\` paths or `bubblewrap`. Anything else failing is real.
   person put in Auto: its commands run, but those `coding/command_risk.py` stops still ask, as do
   project `ask` rules. Auto is never a default, and nothing but the person switches it on. Model code runs only in the sandbox,
   or is refused unless `PRIMNOX2_ALLOW_UNSANDBOXED=1`.
+- **The browser beside a Code session** (`coding/browser.py`): a throwaway profile, never the person's own. On a site that isn't on this
+  computer every click, key or word asks, in Auto too (`ToolSpec.asks`); passwords and cards there are typed by the person only. Primnox's own
+  address is never opened, and a site can't send the browser to this computer or its network, but back to an app opened here.
 - **Another agent in a Code session** (`coding/antigravity.py`) runs unmodified, as itself, and never as a plain model: its maker's
   terms (`settings/cli_connections.py` `plan_refused`). Every write and command it makes is asked of Primnox, by `_own_rules`, and
   answered by the session's mode, the project's rules and the person; one made unasked stops the turn. It isn't started while a

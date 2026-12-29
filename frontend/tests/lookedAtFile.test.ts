@@ -7,8 +7,9 @@ const turn = (url: string) => ({ items: [{ k: 'tool', name: 'code_browser', args
 
 describe('pages the agent opened', () => {
   it.each([
-    ['index.html', []],
-    ['pages/about.html', []],
+    // A file has no address here: it shows where the browser is the one Primnox shares.
+    ['index.html', ['']],
+    ['pages/about.html', ['']],
     ['5173', ['http://localhost:5173']],
     ['5173/index.html', ['http://localhost:5173/index.html']],
     ['http://localhost:8000/index.html', ['http://localhost:8000/index.html']],

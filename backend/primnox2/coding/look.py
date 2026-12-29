@@ -211,6 +211,17 @@ def _socket_address(profile: Path, proc: subprocess.Popen) -> str:
     raise RuntimeError("the browser did not start")
 
 
+def start(exe: str, profile: Path, *more: str) -> subprocess.Popen:
+    """The browser without a window, with nothing of the person's in it: here for a picture, and in
+    browser.py for the page beside a session."""
+    args = [exe, "--headless=new", "--remote-debugging-port=0", f"--user-data-dir={profile}", "--no-first-run", "--no-default-browser-check",
+            "--disable-extensions", "--disable-sync", "--disable-background-networking", "--disable-component-update", "--mute-audio", *more]
+    if hasattr(os, "geteuid") and os.geteuid() == 0:
+        args.append("--no-sandbox")             # it refuses to start as root otherwise
+    return subprocess.Popen([*args, "about:blank"], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                            env=child_env(), creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+
+
 def look(url: str) -> "dict | None":
     """{"pictures": [(what it shows, path)], "wide": [...], "phone": [...], "errors": [...]}, or None when
     there is no browser here or it wouldn't. Never raises: the page's words are still an answer."""
@@ -221,13 +232,7 @@ def look(url: str) -> "dict | None":
 
     from .background import kill_tree
     profile = Path(tempfile.mkdtemp(prefix="primnox-look-"))
-    args = [exe, "--headless=new", "--remote-debugging-port=0", f"--user-data-dir={profile}", "--no-first-run", "--no-default-browser-check",
-            "--disable-extensions", "--disable-sync", "--disable-background-networking", "--disable-component-update", "--mute-audio",
-            "--hide-scrollbars", "--force-device-scale-factor=1"]
-    if hasattr(os, "geteuid") and os.geteuid() == 0:
-        args.append("--no-sandbox")             # it refuses to start as root otherwise
-    proc = subprocess.Popen([*args, "about:blank"], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                            env=child_env(), creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    proc = start(exe, profile, "--hide-scrollbars", "--force-device-scale-factor=1")
     ends = time.monotonic() + ALL_S
     found: dict = {"pictures": [], "wide": [], "phone": [], "errors": []}
     try:

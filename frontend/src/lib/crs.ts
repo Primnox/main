@@ -844,6 +844,33 @@ export type Adjust = 'shorter' | 'longer' | 'simpler';
 
 export type CodeSearchHit = { id: string; title: string; folder: string; updated_at: number; archived: boolean; snippet: string; role: string };
 
+/** The browser beside a Code session, as it stands (backend coding/browser.py `state`). `can`: there is one on that computer. */
+export type SessionBrowser = {
+  can: boolean;
+  open: boolean;
+  tick?: number;
+  n?: number;
+  url?: string;
+  title?: string;
+  loading?: boolean;
+  failed?: boolean;
+  back?: boolean;
+  forward?: boolean;
+  dialog?: { kind: string; text: string; value: string } | null;
+  /** What Primnox is doing on the page just now, in words. */
+  acting?: string;
+  mark?: { x: number; y: number; n: number } | null;
+  width?: number;
+  height?: number;
+  /** The picture, a JPEG as base64, when it is a new one. */
+  frame?: string | null;
+};
+/** One of the person's own clicks, keys or words on that page. */
+export type BrowserHand = Record<string, string | number | boolean | undefined> & {
+  t: 'down' | 'up' | 'move' | 'wheel' | 'key' | 'text' | 'copy' | 'pick';
+};
+export type BrowserMenu = { on: number; x: number; y: number; width: number; options: { label: string; value: number; chosen: boolean; off: boolean }[] };
+
 /** GET /code/sessions/{id}/git — coding/project.py::git_status. */
 export type DownloadedSkill = { name: string; description: string; source: string; installed: string; chars: number };
 export type Skill = { name: string; title: string; description: string; example: string; kind: 'yours' | 'added' | 'primnox'; everyday: boolean; on: boolean };
@@ -1728,6 +1755,15 @@ export const api = {
     fetch(`${API}/code/sessions/${id}/file?path=${encodeURIComponent(path)}`).then(json),
   /** An address on this PC for a web page in the folder (backend coding/site.py). */
   codePage: (id: string, path: string): Promise<{ url: string }> => postJson(`${API}/code/sessions/${id}/page`, { path }),
+  /* The browser beside the session, which Primnox drives and the person watches and uses too (coding/browser.py). */
+  codeBrowser: (id: string): Promise<SessionBrowser> => fetch(`${API}/code/sessions/${encodeURIComponent(id)}/browser`).then(json),
+  /** Answers when something is different from `after`, with the picture when it isn't `have`. */
+  codeBrowserLive: (id: string, at: { after: number; have: number; width: number; height: number; ratio: number }, signal?: AbortSignal): Promise<SessionBrowser> =>
+    fetch(`${API}/code/sessions/${encodeURIComponent(id)}/browser/live?${new URLSearchParams(Object.entries(at).map(([k, v]) => [k, String(v)]))}`, { signal }).then(json),
+  codeBrowserDo: (id: string, body: { do: 'open' | 'back' | 'forward' | 'reload' | 'close' | 'answer'; url?: string; yes?: boolean; text?: string }): Promise<SessionBrowser> =>
+    postJson(`${API}/code/sessions/${encodeURIComponent(id)}/browser`, body),
+  codeBrowserHands: (id: string, events: BrowserHand[]): Promise<{ cursor?: string; copied?: string; menu?: BrowserMenu }> =>
+    postJson(`${API}/code/sessions/${encodeURIComponent(id)}/browser/hands`, { events }),
   codeInstructions: (id: string): Promise<{ file: string | null; candidates: string[]; files?: { name: string; chars: number }[]; limit?: number }> =>
     fetch(`${API}/code/sessions/${id}/instructions`).then(json),
   /* Git the person starts from the Changes panel. */

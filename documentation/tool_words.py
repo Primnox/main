@@ -18,6 +18,7 @@ TOOLS = {
         "code_plan": "Shows and updates the task list",
         "code_agent": "Sends up to three helpers to look around at once",
         "code_browser": "Opens a page in the browser beside the session. One on your computer it also looks at, at desktop and phone size",
+        "code_page": "Clicks, types and reads on that page while you watch. On other people's sites it asks first",
         "code_schedule": "Runs a prompt again later, or when files change",
     },
     "Running code": {

@@ -57,6 +57,24 @@ const lookedFor = (pattern: unknown): string | null => {
   return listed(words.map((w) => `“${clip(w, 28)}”`)).replace(/ and /, ' or ');
 };
 
+/* The page beside the session (code_page). The call names a thing by its number ("5"); what came back names it
+   in words ("Click “Save”"), so a step still running is told from the call and a finished one from its answer. */
+const PAGE_NOW: Record<string, string> = {
+  click: 'Clicking on the page', type: 'Typing on the page', press: 'Pressing a key on the page', choose: 'Choosing on the page', answer: 'Answering the page',
+  scroll: 'Scrolling the page', back: 'Going back', forward: 'Going forward', reload: 'Reloading the page', wait: 'Waiting for the page', look: 'Looking at the page',
+  read: 'Reading the page',
+};
+export const pageDoing = (args: Record<string, unknown> | undefined): string => PAGE_NOW[String(args?.do ?? '').toLowerCase()] ?? 'Using the page';
+const PAGE_DONE: [RegExp, string][] = [
+  [/^Click /, 'Clicked '], [/^Type /, 'Typed '], [/^Press /, 'Pressed '], [/^Choose /, 'Chose '], [/^Answer /, 'Answered '], [/^Point at /, 'Pointed at '],
+  [/^Scroll$/, 'Scrolled the page'], [/^Go back$/, 'Went back'], [/^Go forward$/, 'Went forward'], [/^Reload$/, 'Reloaded the page'], [/^Wait$/, 'Waited for the page'],
+];
+export function pageDone(summary: string | undefined): string | null {
+  const said = summary ?? '';
+  for (const [was, now] of PAGE_DONE) if (was.test(said)) return said.replace(was, now);
+  return /^(Read|Looked) /.test(said) ? said : null;
+}
+
 const isNew = (t: ToolItem) => /^Created\b/.test(t.summary ?? '');
 /** A command that ran and came back with something wrong ("exit 1"). */
 export const cameBackWrong = (t: ToolItem) => /^exit (?!0\b)-?\d+/.test(t.summary ?? '');
@@ -98,6 +116,8 @@ export function stepSaid(t: ToolItem): string {
       return 'Stopped what was running';
     case 'code_browser':
       return 'Looked at the page';
+    case 'code_page':
+      return (t.status === 'success' && pageDone(t.summary)) || 'Used the page';
     case 'code_schedule':
       return 'Set it to run again later';
     case 'artifact_create':
@@ -126,6 +146,7 @@ export function workSaid(items: Item[], live = false): string {
   const ran: string[] = [];
   const other: string[] = [];
   let looked = false;
+  let used = false;
   for (const t of good) {
     const path = String(t.args?.path ?? t.path ?? '');
     if (t.name === 'code_read') read.add(path);
@@ -133,6 +154,8 @@ export function workSaid(items: Item[], live = false): string {
     else if (t.name === 'code_write' && isNew(t)) made.add(path);
     else if (t.name === 'code_write' || t.name === 'code_edit') changed.add(path);
     else if (t.name === 'code_run') ran.push(lower(past(commandFor(t))));
+    // Six clicks and a word typed are one thing to whoever reads the line.
+    else if (t.name === 'code_page') used = true;
     else other.push(lower(stepSaid(t)));
   }
   for (const p of made) changed.delete(p);
@@ -145,7 +168,8 @@ export function workSaid(items: Item[], live = false): string {
   else if (touched) parts.push(`${changed.size ? 'changed' : 'made'} ${touched}${read.size > 1 ? '' : ' files'}`);
   const runs = [...new Set(ran)];
   if (runs.length) parts.push(runs.length <= 1 ? runs[0]! : `ran ${ran.length} commands`);
-  const others = [...new Set(other)];
+  const others = [...new Set(used ? other.filter((o) => o !== 'looked at the page') : other)];
+  if (used) parts.push('used the page');
   parts.push(...(others.length > 2 ? [`did ${others.length} other things`] : others));
   const said = listed(parts);
   const whole = said.charAt(0).toUpperCase() + said.slice(1);

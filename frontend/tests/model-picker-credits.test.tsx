@@ -1,11 +1,15 @@
 /* AI credits in the model picker under a message (app/ModelPicker.tsx). They were offered in Settings › Account alone,
  * so nobody with a model of their own came across them. */
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import { configure, cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { FluentProvider, webLightTheme } from '@fluentui/react-components';
 import { api } from '../src/lib/crs';
 import { MODEL_CHANGED, ModelPicker } from '../src/app/ModelPicker';
+
+/* In jsdom, which has no layout, Fluent can leave an open dialog aria-hidden when the machine is busy (as in bulkDelete.test.tsx):
+   it was there, and not found, about once in three runs of the whole suite. */
+configure({ defaultHidden: true });
 
 const NAME = 'Primnox AI credits';
 const own = (active = true) => ({ name: 'OpenRouter', model: 'some/model', active });

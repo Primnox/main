@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **The browser beside a Code session is one that Primnox uses, and you too.** It was two: Primnox got a page's words, fetched without
+  a browser, and you a view of your own that it couldn't see. Now it opens the page, clicks, types, picks from lists and reads what
+  came of it, on the app it built as on YouTube, and you watch it live and can take over at any time. On other people's sites it
+  asks before it touches anything, in every mode, and passwords are yours to type. Nothing in it is kept, and it isn't signed in to
+  your accounts. In the desktop app a page you opened yourself stays yours until **Let Primnox use this page** (`coding/browser.py`,
+  `LivePage.tsx`). A project's `WebFetch(domain:…)` rules hold for it; until now they matched nothing (`coding/hooks.py`).
 - **One Admin, for the web and the desktop app.** It was one screen with half a picture: for somebody on the desktop app it showed
   money spent, no replies, and a last sign-in from months ago. People and Overview say now who uses which, when they last did, and
   which version their PC runs. On a phone the panel was pushed sideways, and its last box ran off the edge on any screen

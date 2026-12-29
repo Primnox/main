@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from primnox2.coding import look, sessions
+from primnox2.coding import browser, look, sessions
 from primnox2.coding import tools as code_tools
 from primnox2.tools.registry import ToolContext
 from test_blank_replies import _code_turn, _reply
@@ -38,6 +38,8 @@ def ctx(tmp_path):
 def eyes(monkeypatch):
     monkeypatch.setenv("PRIMNOX2_CODE_LOOK", "1")
     monkeypatch.setenv("PRIMNOX2_BROWSER", str(CHROMIUM))
+    yield
+    browser.shutdown()
 
 
 @needs_a_browser
@@ -45,12 +47,12 @@ def test_what_is_wrong_is_named(eyes, ctx, tmp_path):
     (tmp_path / "index.html").write_text(BROKEN)
     r = code_tools._browser({"url": "index.html"}, ctx)
     said = r["output"]
-    assert r["status"] == "success" and "url" not in r                     # nothing for the browser beside the session
+    assert r["status"] == "success" and r["url"].startswith("http://127.0.0.1:")     # in the browser beside the session, at an address of its own
     for fault in ('A table row that is not laid out as one (its cells no longer line up): <tr.top> "1 Flat white 41"', "Script error at line",
                   "nothing is not defined", "scrolls sideways", 'too faint for its background', "<p.pale>", "Text cut off by its box: <div.cut>",
                   "Buttons and links with no name", 'No <meta name="viewport">'):
         assert fault in said, fault
-    assert "An answer nobody sees yet" not in said.split("Words in the file")[0]
+    assert "An answer nobody sees yet" not in said
 
 
 @needs_a_browser

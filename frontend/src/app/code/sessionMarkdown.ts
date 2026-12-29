@@ -15,6 +15,7 @@ export const OUTPUT_LINES = 40;
 const PERMISSION: Record<string, string> = {
   allow_once: 'allowed once',
   allow_turn: 'allowed for this turn',
+  allow_site: 'allowed on this site',
   allow_auto: 'allowed automatically',
   deny: 'not allowed',
 };

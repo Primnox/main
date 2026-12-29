@@ -22,9 +22,10 @@ import {
 } from '@fluentui/react-components';
 import { DeskTitle } from '../desk/DeskTitle';
 import { Dialog } from '../Dialog';
-import { GooSpinner, PnxArrowLeft16, PnxArrowRight16, PnxDelete16, PnxDismiss20, PnxGlobe16, PnxOpen16, PnxRefresh16 } from '@primnox/ui';
-import { api } from '../../lib/crs';
+import { GooSpinner, PnxArrowLeft16, PnxArrowRight16, PnxDelete16, PnxDismiss20, PnxGlobe16, PnxOpen16, PnxRefresh16, PnxSparkle16 } from '@primnox/ui';
+import { api, errorText, type SessionBrowser } from '../../lib/crs';
 import * as native from '../../lib/nativeBrowser';
+import { LivePage } from './LivePage';
 import { codeError } from './errors';
 import { likelyBase, reviewPrompt, type ReviewTarget } from './reviewPrompt';
 import type { CodeTurn } from './codeFold';
@@ -72,6 +73,7 @@ const useStyles = makeStyles({
     color: tokens.colorNeutralForeground3,
   },
   chips: { display: 'flex', flexWrap: 'wrap', gap: tokens.spacingHorizontalS, justifyContent: 'center' },
+  wrong: { padding: `${tokens.spacingVerticalXS} ${tokens.spacingHorizontalM}`, color: tokens.colorPaletteRedForeground1 },
   hint: {
     padding: `${tokens.spacingVerticalXS} ${tokens.spacingHorizontalM}`,
     color: tokens.colorNeutralForeground3,
@@ -93,10 +95,11 @@ const useStyles = makeStyles({
 });
 
 /* ── Browser pane ─────────────────────────────────────────────────────────
- * A page beside the session, for what the project serves: a dev server on
- * localhost most of all. It is an iframe, so a site that refuses to be shown
- * inside another page (most big ones do) stays blank; "Open in your browser"
- * is always one click away for those. */
+ * A page beside the session. Where Primnox opened it, it is the very page
+ * Primnox is using, live, and the person's own clicks and keys go into it too
+ * (LivePage). One the person opens themselves is, in the desktop app, a real
+ * browser view, which Primnox doesn't see until it is handed over; elsewhere it
+ * is the shared one as well, or, on a computer with no browser for that, an iframe. */
 
 const LOCAL_URL = /\bhttps?:\/\/(?:localhost|127\.0\.0\.1|\[::1\]|0\.0\.0\.0)(?::\d{2,5})?(?:\/[^\s'"`)]*)?/g;
 
@@ -114,7 +117,8 @@ export function localUrlsIn(turns: CodeTurn[], extra: string[] = []): string[] {
 
 /* Pages the agent opened with code_browser (coding/tools.py), newest last,
    from requests still running: those open in the pane at once, even over a
-   page already showing there. */
+   page already showing there. An .html file of the project has no address
+   here, and is '': it shows where the page is the shared one. */
 export function browserCallsIn(turns: CodeTurn[]): string[] {
   const out: string[] = [];
   for (const t of turns)
@@ -123,7 +127,10 @@ export function browserCallsIn(turns: CodeTurn[]): string[] {
         const asked = String((it.args as Record<string, unknown>)?.url ?? '').trim();
         /* "index.html", "pages/a.html": a file it looked at by itself. As an address it opened
            https://index.html in the pane. */
-        if (/\.html?$/i.test(asked) && !/^([a-z]+:|localhost\b|127\.0\.0\.1\b|:?\d{2,5}\/)/i.test(asked)) continue;
+        if (/\.html?$/i.test(asked) && !/^([a-z]+:|localhost\b|127\.0\.0\.1\b|:?\d{2,5}\/)/i.test(asked)) {
+          out.push('');
+          continue;
+        }
         const url = normalise(asked);
         if (/^https?:\/\//i.test(url)) out.push(url);
       }
@@ -198,6 +205,49 @@ function useNativeView(frame: React.RefObject<HTMLDivElement>, url: string, onNa
   return error;
 }
 
+/** The browser this session shares with Primnox: whether that computer has one, and whether a page is open in it.
+ *  Asked again while a call of Primnox's may just be opening it. */
+export function useSessionBrowser(id: string, calls: number) {
+  const [now, setNow] = useState<{ id: string; can: boolean; open: boolean; opening: boolean }>({ id, can: false, open: false, opening: false });
+  // Another session, or the same one looked at again, is nothing being opened; one more call in it is.
+  const had = useRef({ id, calls });
+  useEffect(() => {
+    let over = false;
+    const more = had.current.id === id && calls > had.current.calls;
+    had.current = { id, calls };
+    const ends = Date.now() + (more ? 15_000 : 0);
+    if (more) setNow((n) => ({ ...n, opening: n.can && !n.open }));
+    const ask = async (): Promise<void> => {
+      const s = await api.codeBrowser(id).catch(() => null);
+      if (over) return;
+      const wait = !!s?.can && !s.open && Date.now() < ends;
+      setNow({ id, can: !!s?.can, open: !!s?.open, opening: wait });
+      if (!wait) return;
+      await new Promise((r) => setTimeout(r, 400));
+      if (!over) return ask();
+    };
+    void ask();
+    return () => {
+      over = true;
+    };
+  }, [id, calls]);
+  return {
+    ...(now.id === id ? now : { can: false, open: false, opening: false }),
+    setOpen: (open: boolean) => setNow((n) => ({ ...n, id, can: n.can || open, open, opening: false })),
+    /** Opens a page in it, for the person; throws the sentence that says why not. */
+    go: async (url: string) => {
+      const s = await api.codeBrowserDo(id, { do: 'open', url }).catch(async (e: unknown) => {
+        // It didn't load, but the browser is there now, and says so in its own words.
+        const at = await api.codeBrowser(id).catch(() => null);
+        if (at?.open) setNow({ id, can: true, open: true, opening: false });
+        throw e;
+      });
+      setNow({ id, can: true, open: s.open, opening: false });
+    },
+  };
+}
+export type SharedBrowser = ReturnType<typeof useSessionBrowser>;
+
 const LOOPBACK = /^https?:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?(?:[/?#]|$)/i;
 
 export function BrowserPane({
@@ -205,8 +255,13 @@ export function BrowserPane({
   suggestions,
   start,
   changed = 0,
+  session,
+  shared,
   onClose,
 }: {
+  session: string;
+  /** The browser Primnox drives. While a page is open in it, that page is what this pane shows. */
+  shared: SharedBrowser;
   overlay: boolean;
   suggestions: string[];
   /** Counts the requests that changed what the page is made of: each shows it anew. */
@@ -226,18 +281,37 @@ export function BrowserPane({
   /* In the real browser the address follows the page (links, redirects);
      the requested address is only what was asked for. */
   const [shown, setShown] = useState('');
-  const url = at >= 0 ? history[at] : '';
+  const live = shared.open || shared.opening;
+  const [page, setPage] = useState<SessionBrowser | null>(null);
+  const [liveError, setLiveError] = useState<string | null>(null);
+  const address = useRef<HTMLInputElement>(null);
+  const own = at >= 0 ? history[at] : '';
+  const url = live ? page?.url ?? '' : own;
   const frame = useRef<HTMLDivElement>(null);
-  const nativeError = useNativeView(frame, url, (n) => {
+  // Its own window over the pane, so there is none while the shared page is what shows here.
+  const nativeError = useNativeView(frame, live ? '' : own, (n) => {
     setShown(n.url);
     setLoading(n.loading);
   });
-  useEffect(() => setTyped(shown || url), [url, shown]);
-  useEffect(() => setShown(''), [url]);
+  useEffect(() => {
+    // Not from under somebody who is typing the next one.
+    if (document.activeElement !== address.current) setTyped(live ? url : shown || url);
+  }, [url, shown, live]);
+  useEffect(() => setShown(''), [url, live]);
+  useEffect(() => {
+    if (!live) setPage(null);
+    else if (real) void native.close().catch(() => undefined);
+  }, [live, real]);
+  /** One thing the bar above the shared page does. */
+  const drive = (what: () => Promise<unknown>) => {
+    setLiveError(null);
+    what().catch((e) => setLiveError(errorText(e)));
+  };
 
   const go = (raw: string) => {
     const next = normalise(raw);
     if (!next) return;
+    if (live || (shared.can && !real)) return drive(() => shared.go(next));
     setHistory((h) => [...h.slice(0, at + 1), next]);
     setAt((a) => a + 1);
   };
@@ -247,9 +321,10 @@ export function BrowserPane({
     if (seenChange.current === changed) return;
     seenChange.current = changed;
     if (!local) return;
-    if (real) void native.go('reload').catch(() => undefined);
+    if (live) void api.codeBrowserDo(session, { do: 'reload' }).catch(() => undefined);
+    else if (real) void native.go('reload').catch(() => undefined);
     else setNonce((n) => n + 1);
-  }, [changed, local, real]);
+  }, [changed, local, real, live, session]);
 
   return (
     <aside
@@ -264,8 +339,8 @@ export function BrowserPane({
             appearance="subtle"
             size="small"
             icon={<PnxArrowLeft16 />}
-            disabled={real ? !url : at <= 0}
-            onClick={() => (real ? void native.go('back') : setAt((a) => a - 1))}
+            disabled={live ? !page?.back : real ? !url : at <= 0}
+            onClick={() => (live ? drive(() => api.codeBrowserDo(session, { do: 'back' })) : real ? void native.go('back') : setAt((a) => a - 1))}
           />
         </Tooltip>
         <Tooltip content="Forward" relationship="label">
@@ -273,14 +348,14 @@ export function BrowserPane({
             appearance="subtle"
             size="small"
             icon={<PnxArrowRight16 />}
-            disabled={real ? !url : at >= history.length - 1}
-            onClick={() => (real ? void native.go('forward') : setAt((a) => a + 1))}
+            disabled={live ? !page?.forward : real ? !url : at >= history.length - 1}
+            onClick={() => (live ? drive(() => api.codeBrowserDo(session, { do: 'forward' })) : real ? void native.go('forward') : setAt((a) => a + 1))}
           />
         </Tooltip>
         <Tooltip content="Reload" relationship="label">
-          <Button appearance="subtle" size="small" icon={loading ? <GooSpinner size="extra-tiny" /> : <PnxRefresh16 />}
+          <Button appearance="subtle" size="small" icon={(live ? page?.loading : loading) ? <GooSpinner size="extra-tiny" /> : <PnxRefresh16 />}
             disabled={!url}
-            onClick={() => (real ? void native.go('reload') : setNonce((n) => n + 1))}
+            onClick={() => (live ? drive(() => api.codeBrowserDo(session, { do: 'reload' })) : real ? void native.go('reload') : setNonce((n) => n + 1))}
           />
         </Tooltip>
         <form
@@ -293,6 +368,7 @@ export function BrowserPane({
           <Input
             size="small"
             style={{ width: '100%' }}
+            input={{ ref: address }}
             contentBefore={<PnxGlobe16 />}
             value={typed}
             placeholder="localhost:5173, or any address"
@@ -300,6 +376,11 @@ export function BrowserPane({
             onChange={(_, d) => setTyped(d.value)}
           />
         </form>
+        {!live && url && shared.can && (
+          <Tooltip content="Let Primnox use this page" relationship="label">
+            <Button appearance="subtle" size="small" icon={<PnxSparkle16 />} onClick={() => drive(() => shared.go(shown || url))} />
+          </Tooltip>
+        )}
         <Tooltip content="Open in your browser" relationship="label">
           <Button
             appearance="subtle"
@@ -316,8 +397,16 @@ export function BrowserPane({
           <Button appearance="subtle" size="small" icon={<PnxDismiss20 />} onClick={onClose} />
         </Tooltip>
       </div>
-      <div className={mergeClasses(s.frameWrap, real && s.frameNative)} ref={frame}>
-        {url && real ? (
+      {liveError && <Caption1 className={s.wrong} role="alert">{liveError}</Caption1>}
+      <div className={mergeClasses(s.frameWrap, real && !live && s.frameNative)} ref={frame}>
+        {live ? (
+          shared.open ? (
+            <LivePage id={session} onError={setLiveError} onClosed={() => shared.setOpen(false)} leave={() => address.current?.focus()}
+              onState={(n) => { setPage(n); if (!n.failed) setLiveError(null); }} />
+          ) : (
+            <div className={s.blank}><GooSpinner size="tiny" /><Caption1>Primnox is opening the page…</Caption1></div>
+          )
+        ) : url && real ? (
           nativeError ? (
             <div className={s.blank}>
               <Body1>{nativeError}</Body1>
@@ -359,7 +448,8 @@ export function BrowserPane({
           </div>
         )}
       </div>
-      {url && !local && !real && (
+      {live && <Caption1 className={s.hint}>You and Primnox share this page: click and type in it as you like. Nothing in it is kept, and it isn’t signed in to your accounts.</Caption1>}
+      {!live && url && !local && !real && (
         <Caption1 className={s.hint}>Many sites refuse to show inside another app. If it stays blank, open it in your browser.</Caption1>
       )}
     </aside>

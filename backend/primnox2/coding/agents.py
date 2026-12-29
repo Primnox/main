@@ -42,7 +42,7 @@ from ..tools.registry import ToolContext, get
 TOOLS = ("code_map", "code_list", "code_search", "code_read")
 # What a named agent may be given beyond looking. Each goes through
 # tools/runtime.execute: rules, hooks, plan mode and the approval card.
-ACTING = ("code_edit", "code_write", "code_run", "code_browser")
+ACTING = ("code_edit", "code_write", "code_run", "code_browser", "code_page")
 MAX_TASKS = 3
 MAX_STEPS = 10
 MAX_STEPS_ACTING = 20

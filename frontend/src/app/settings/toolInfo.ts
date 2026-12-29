@@ -62,6 +62,7 @@ const T: Record<string, Info> = {
   code_schedule: { area: 'Code', label: 'Schedule a request', about: 'Runs a request again later in the session: every so often, or when files change.' },
   code_plan: { area: 'Code', label: 'Show its plan', about: 'Shows the steps it will take, and ticks them off as it goes.' },
   code_browser: { area: 'Code', label: 'Open the built-in browser', about: 'Opens a page beside the session, where you can see it too, and looks at the ones it built.' },
+  code_page: { area: 'Code', label: 'Use the page in the built-in browser', about: 'Clicks, types and reads on the page beside the session while you watch. On other people’s sites it asks you before it clicks or types.' },
   graph_query: { area: 'Code', label: 'Search the code map', about: 'Looks up files, symbols and how a system fits together.' },
 
   web_search: { area: 'Web', label: 'Search the web', about: 'Searches the web for anything current.' },

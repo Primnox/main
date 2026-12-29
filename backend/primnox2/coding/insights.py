@@ -16,7 +16,7 @@ from . import checks, hooks, sessions
 MAX_EVENTS = 200_000
 TOOL_WORDS = {"code_read": "Read files", "code_search": "Search", "code_list": "List files", "code_map": "Map the project",
               "code_edit": "Edit files", "code_write": "Write files", "code_run": "Run commands", "code_agent": "Helpers",
-              "code_check": "Run your check", "code_browser": "Open pages", "code_plan": "Keep a task list",
+              "code_check": "Run your check", "code_browser": "Open pages", "code_page": "Use pages", "code_plan": "Keep a task list",
               "code_output": "Watch a background command", "code_stop": "Stop a background command",
               "code_schedule": "Schedule", "code_batch": "Batches"}
 

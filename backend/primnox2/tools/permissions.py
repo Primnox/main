@@ -26,6 +26,8 @@ ALLOW_AUTO = "allow_auto"
 # "Always allow" a command in a Code session (coding/sessions.py rules). The
 # caller sees ALLOW_ONCE; the event log keeps "allow_always".
 ALLOW_ALWAYS = "allow_always"
+# Acting on one site for the rest of a Code session (coding/browser.py). Returned as it is: the caller keeps it.
+ALLOW_SITE = "allow_site"
 
 # Outcomes of a question that produced no usable answer. Three distinct values
 # rather than one, because the model should say different things: nobody was
@@ -126,6 +128,7 @@ class PermissionBroker:
         should_cancel=None,
         always_ask: bool = False,
         code: str | None = None,
+        site: str | None = None,
     ) -> str:
         """Ask, park the turn, and block this worker until answered.
 
@@ -195,6 +198,7 @@ class PermissionBroker:
             *([{"id": ALLOW_TURN, "label": "Allow for this turn"}] if reusable else []),
             *([{"id": ALLOW_ALWAYS, "label": f"Always allow {always_rule}", "rule": always_rule}]
               if always_rule else []),
+            *([{"id": ALLOW_SITE, "label": f"Allow on {site} in this session"}] if site else []),
             {"id": DENY, "label": "Don't allow"},
         ]
 
