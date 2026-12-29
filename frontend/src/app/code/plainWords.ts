@@ -62,7 +62,7 @@ const lookedFor = (pattern: unknown): string | null => {
 const PAGE_NOW: Record<string, string> = {
   click: 'Clicking on the page', type: 'Typing on the page', press: 'Pressing a key on the page', choose: 'Choosing on the page', answer: 'Answering the page',
   scroll: 'Scrolling the page', back: 'Going back', forward: 'Going forward', reload: 'Reloading the page', wait: 'Waiting for the page', look: 'Looking at the page',
-  read: 'Reading the page',
+  read: 'Reading the page', watch: 'Watching the video',
 };
 export const pageDoing = (args: Record<string, unknown> | undefined): string => PAGE_NOW[String(args?.do ?? '').toLowerCase()] ?? 'Using the page';
 const PAGE_DONE: [RegExp, string][] = [
@@ -72,7 +72,7 @@ const PAGE_DONE: [RegExp, string][] = [
 export function pageDone(summary: string | undefined): string | null {
   const said = summary ?? '';
   for (const [was, now] of PAGE_DONE) if (was.test(said)) return said.replace(was, now);
-  return /^(Read|Looked) /.test(said) ? said : null;
+  return /^(Read|Looked|Watched) /.test(said) ? said : null;
 }
 
 const isNew = (t: ToolItem) => /^Created\b/.test(t.summary ?? '');

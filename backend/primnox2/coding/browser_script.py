@@ -61,6 +61,11 @@ const said = e => {
   const n = name(e, 400);
   return '[' + numberOf(e) + ' ' + (r === 'clickable' && !n ? 'clickable area' : r) + (n ? ' "' + n.replace(/"/g, "'") + '"' : '') + (more.length ? ' ' + more.join(', ') : '') + ']';
 };
+// Where a video is. Not of one that only decorates the page, over and over: it would read differently each time.
+const plays = e => /^(VIDEO|AUDIO)$/.test(tag(e));
+const clock = s => { s = Math.floor(s || 0); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s % 60).padStart(2, '0'); };
+const playing = e => !e.currentSrc && !e.srcObject ? ', empty' : e.loop && e.muted ? ', over and over' :
+  ' at ' + clock(e.currentTime) + (Number.isFinite(e.duration) ? ' of ' + clock(e.duration) : e.duration === Infinity ? ', live' : '') + (e.ended ? ', ended' : e.paused ? ', paused' : ', playing');
 const read = () => {
   const lines = []; let cur = '', left = 14000, mute = false;
   const line = (before = '') => { const t = cur.replace(/\s+/g, ' ').replace(/^[\s|]+|[\s|]+$/g, '').trim(); cur = ''; if (t && t !== '-' && lines.length < 2500) lines.push(before + t); };
@@ -73,7 +78,8 @@ const read = () => {
     if (t === 'BR' || t === 'HR') return line();
     if (t === 'SVG') { const s = x.getAttribute('aria-label') || x.querySelector('title')?.textContent; if (s) cur += ' (picture: ' + clip(s) + ') '; return; }
     if (t === 'IMG') { if (x.alt) cur += ' (picture: ' + clip(x.alt) + ') '; return; }
-    if (t === 'CANVAS' || t === 'VIDEO' || t === 'AUDIO') { cur += t === 'CANVAS' ? ' (a drawing, seen only in a picture) ' : ' (' + t.toLowerCase() + ') '; return; }
+    if (t === 'CANVAS') { cur += ' (a drawing, seen only in a picture) '; return; }
+    if (plays(x)) { const n = clip(x.getAttribute('aria-label') || x.title); cur += ' [' + numberOf(x) + ' ' + t.toLowerCase() + (n ? ' "' + n.replace(/"/g, "'") + '"' : '') + playing(x) + '] '; return; }
     if (t === 'IFRAME' || t === 'FRAME') { let d = null; try { d = x.contentDocument; } catch {}
       line(); if (d && d.body) { kids(d.body); line(); } else if (boxed(x)) { let h = ''; try { h = new URL(x.src).host; } catch {} lines.push('(a part from ' + (h || 'another site') + ' that can only be seen in a picture)'); } return; }
     const r = role(x);
@@ -143,8 +149,48 @@ const at = (x, y) => { const h = under(document, x, y); if (!h) return {cursor: 
   return {cursor: 'default', menu: {on: numberOf(s), x: r.left, y: r.bottom, width: r.width, options: [...s.options].slice(0, 500).map(o => ({label: clip(o.label, 200), value: o.index, chosen: o.selected, off: o.disabled}))}}; };
 const pick = (n, i) => { const e = byId.get(n); if (!e?.isConnected) return; e.focus(); e.selectedIndex = i; tell(e, 'input', 'change'); };
 const copied = () => { const f = document.activeElement; if (f && 'selectionStart' in f && f.selectionStart !== null && !secret(f)) return f.value.slice(f.selectionStart, f.selectionEnd); return String(getSelection()); };
+// ── A video, watched and listened to (watching.py) ──
+// The one `n` is, or holds; else the one that plays, or the largest.
+const film = n => {
+  const e = byId.get(n), all = [...byId].filter(([, v]) => v.isConnected && plays(v)), own = e && all.find(([, v]) => v === e || holds(e, v));
+  if (own) return own[0];
+  const big = v => { const r = v.getBoundingClientRect(); return r.width * r.height; }, on = v => !v.paused && !v.loop;
+  return all.sort(([, a], [, b]) => !!(b.currentSrc || b.srcObject) - !!(a.currentSrc || a.srcObject) || on(b) - on(a) || big(b) - big(a))[0]?.[0] || 0;
+};
+const filmed = n => { const e = byId.get(n); if (!e?.isConnected) return null;
+  return {at: e.currentTime, long: Number.isFinite(e.duration) ? e.duration : 0, live: e.duration === Infinity, paused: e.paused, over: e.ended, seeking: e.seeking, ready: e.readyState,
+    wrong: e.error ? e.error.message || 'error ' + e.error.code : '', locked: !!e.mediaKeys, empty: !e.currentSrc && !e.srcObject, wide: e.videoWidth || 0, high: e.videoHeight || 0,
+    rate: e.playbackRate, muted: e.muted, ad: !!e.closest('.ad-showing'), url: location.href}; };
+const roll = (n, rate) => { const e = byId.get(n); e.muted = false; e.playbackRate = rate; e.play().catch(() => {}); };
+const rest = (n, was) => { const e = byId.get(n); if (!e) return; e.playbackRate = was.rate; e.muted = was.muted; if (was.paused || was.over) e.pause(); else e.play().catch(() => {}); };
+const seek = (n, t) => { byId.get(n).currentTime = t; };
+// Its picture as it is, without the buttons over it. '' for one from another address, which only a picture of the page shows.
+const shot = (n, most) => { const e = byId.get(n), c = document.createElement('canvas'), k = Math.min(1, most / (e.videoWidth || 1)); c.width = e.videoWidth * k; c.height = e.videoHeight * k;
+  try { c.getContext('2d').drawImage(e, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', .85).split(',')[1] || ''; } catch { return ''; } };
+// What it looks like in 32 by 18 greys: enough to tell when another picture has come.
+const gist = n => { const c = document.createElement('canvas'), out = []; c.width = 32; c.height = 18;
+  try { const g = c.getContext('2d', {willReadFrequently: true}); g.drawImage(byId.get(n), 0, 0, 32, 18); const d = g.getImageData(0, 0, 32, 18).data;
+    for (let i = 0; i < d.length; i += 4) out.push(Math.round(d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11)); } catch {} return out; };
+const frame = n => { const e = byId.get(n); e.scrollIntoView({block: 'center', behavior: 'instant'}); const r = e.getBoundingClientRect(); let x = r.left, y = r.top;
+  for (let q = e.ownerDocument.defaultView; q !== q.parent; q = q.parent) { const f = q.frameElement; if (!f) break; const b = f.getBoundingClientRect(); x += b.left + f.clientLeft; y += b.top + f.clientTop; }
+  return {x: x + scrollX, y: y + scrollY, width: r.width, height: r.height}; };
+const captions = n => [...byId.get(n).textTracks].map((t, i) => ({i, kind: t.kind, called: t.label || t.language, on: t.mode === 'showing'})).filter(t => /^(captions|subtitles)$/.test(t.kind));
+const cues = (n, i) => { const t = byId.get(n).textTracks[i]; if (t.mode === 'disabled') t.mode = 'hidden'; return [...t.cues || []].slice(0, 9000).map(c => [c.startTime, c.endTime, c.text || '']); };
+// Its sound, 16,000 samples a second, in pieces that are taken away as it plays. What is missing while it loads or stands still is left out.
+// One stream to a video, for good: a second one, made after the video has ended once, stays silent (Chromium, 2026-12-29).
+let ear = null; const streams = new WeakMap();
+const hush = () => { if (!ear) return; ear.from?.disconnect(); ear.node.disconnect(); ear.stream.onaddtrack = null; ear.c.close(); ear = null; };
+const hear = n => { hush(); const e = byId.get(n); let stream; try { stream = streams.get(e) || e.captureStream(); streams.set(e, stream); } catch (x) { return x.name; }
+  const c = new AudioContext({sampleRate: 16000}), node = c.createScriptProcessor(4096, 1, 1), me = ear = {c, node, stream, from: null, got: [], when: []};
+  node.onaudioprocess = v => { if (e.paused && !e.ended || e.seeking || e.readyState < 2) return; const f = v.inputBuffer.getChannelData(0), s = new Int16Array(f.length);
+    for (let k = 0; k < f.length; k++) s[k] = Math.max(-1, Math.min(1, f[k])) * 32767; me.got.push(s); me.when.push(e.currentTime); };
+  // A seek or an advertisement can give it new tracks.
+  const join = () => { const t = stream.getAudioTracks().filter(t => t.readyState === 'live'); if (!t.length) return; me.from?.disconnect(); me.from = c.createMediaStreamSource(new MediaStream(t)); me.from.connect(node); };
+  stream.onaddtrack = join; join(); node.connect(c.destination); c.resume(); return ''; };
+const heard = () => { if (!ear) return null; const got = ear.got.splice(0), when = ear.when.splice(0), all = new Uint8Array(got.length * 8192); got.forEach((s, i) => all.set(new Uint8Array(s.buffer), i * 8192));
+  let t = ''; for (let k = 0; k < all.length; k += 32768) t += String.fromCharCode(...all.subarray(k, k + 32768)); return {sound: btoa(t), when, tracks: !!ear.from, on: ear.c.state === 'running'}; };
 const words = () => document.body?.innerText || '';
 const called = n => { const e = byId.get(n); return e ? name(e) || role(e) || '' : ''; };
 const inSecret = () => { let f = document.activeElement; while (f?.shadowRoot?.activeElement) f = f.shadowRoot.activeElement; return !!f && secret(f); };
-globalThis.__p = {read, aim, called, inSecret, named, ready, fill, choose, at, pick, copied, words, moved: () => moved, to: (x, y) => scrollTo({left: x, top: y, behavior: 'instant'})};
+globalThis.__p = {read, aim, called, inSecret, named, ready, fill, choose, at, pick, copied, words, film, filmed, roll, rest, seek, shot, gist, frame, captions, cues, hear, heard, hush, moved: () => moved, to: (x, y) => scrollTo({left: x, top: y, behavior: 'instant'})};
 })()"""

@@ -51,14 +51,22 @@ If a terminal loses its connection, it says **Disconnected. Reconnecting…** an
 
 ## The browser you share
 
-Ask Primnox to try what it built, or to look something up on a site, and it opens the page in the browser beside the session. It clicks, types, scrolls and picks from lists there, and reads what came of it: "fill in the form and see that it sends", "find that video on YouTube and tell me what its transcript says".
+Ask Primnox to try what it built, or to look something up on a site, and it opens the page in the browser beside the session. It clicks, types, scrolls and picks from lists there, and reads what came of it: "fill in the form and see that it sends", "watch the demo on our start page and tell me where it stalls".
 
 You see the same page as it happens, with a line that says what Primnox is doing. You can use it yourself at any time: click, type, paste, scroll. Primnox reads what you did the next time it looks.
 
 - **On your own computer**, such as the dev server of your project, Primnox uses the page freely.
 - **On any other site** it reads freely, and asks before it clicks or types, whatever the session's mode. **Allow** is for that one step, **Allow on example.com in this session** for the site until the browser closes.
 - **Passwords, card numbers and "are you human?" checks** on a site are yours to do, on the page.
-- **It starts clean.** None of your sign-ins or cookies are in it, and nothing done in it is kept. Downloads are off and it makes no sound. It closes after 15 minutes without use, and with its session.
+- **It starts clean.** None of your sign-ins or cookies are in it, and nothing done in it is kept. Downloads are off, and you hear no sound from it. It closes after 15 minutes without use, and with its session.
+
+### Videos
+
+Primnox can watch a video on the page and hear what is said in it. Ask "watch this and tell me what they decide", or name a part: "watch 1:20 to 2:00".
+
+It sees and hears it in one go: a picture each time the scene or the slide changes, and beside it what was said meanwhile. Without captions the video is played, half as fast again, and what is said is written down by a small model **on your computer**. That takes about as long as the part itself, three minutes of video at most at a time. Where a video has captions, its own or YouTube's, they are read, and even a long one takes seconds; say "with its sound" to have it listened to as well. The sound is sent nowhere. The model is 60 MB, comes the first time it is needed, and can mishear a name or a number.
+
+What it can't watch: films with copy protection, and a video that only shows after a sign-in or an "are you human?" check, until you have done that on the page. YouTube asks for that check now and then. If a site plays its video from another address, Primnox may only see it, not hear it.
 
 In the desktop app, a page you open yourself is a view of your own, which Primnox doesn't see. **Let Primnox use this page**, beside the address, hands it over. <kbd>F6</kbd> takes the keyboard out of the page and back to Primnox.
 

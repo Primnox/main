@@ -82,6 +82,16 @@ def _holds_a_key(at: Path) -> bool:
         return True
 
 
+def _part(asked: "str | None", size: int) -> "tuple[int, int] | None":
+    """The first and last byte of the one part of a file that is asked for; None: all of it. Without this a video on
+    a page can't be moved along: the browser goes back to its beginning (2026-12-29)."""
+    m = re.fullmatch(r"bytes=(\d*)-(\d*)", (asked or "").strip())
+    if not m or not (m[1] or m[2]) or not size:
+        return None
+    first, last = (int(m[1]), min(int(m[2] or size - 1), size - 1)) if m[1] else (max(0, size - int(m[2])), size - 1)
+    return (first, last) if first <= last else None
+
+
 class _Handler(BaseHTTPRequestHandler):
     server: "_Site"
     timeout = 20
@@ -111,10 +121,23 @@ class _Handler(BaseHTTPRequestHandler):
         try:
             with at.open("rb") as f:
                 size = at.stat().st_size
-                self.send_response(200)
-                self._heads(TYPES[at.suffix.lower()], size)
-                if body:
-                    shutil.copyfileobj(f, self.wfile)
+                part = _part(self.headers.get("Range"), size)
+                if part is None:
+                    self.send_response(200)
+                    self.send_header("Accept-Ranges", "bytes")
+                    self._heads(TYPES[at.suffix.lower()], size)
+                    if body:
+                        shutil.copyfileobj(f, self.wfile)
+                    return
+                first, last = part
+                self.send_response(206)
+                self.send_header("Content-Range", f"bytes {first}-{last}/{size}")
+                self._heads(TYPES[at.suffix.lower()], last - first + 1)
+                f.seek(first)
+                left = last - first + 1 if body else 0
+                while left > 0 and (some := f.read(min(left, 1 << 16))):
+                    self.wfile.write(some)
+                    left -= len(some)
         except OSError:
             self.close_connection = True      # the page went away, or the file did: nothing to tell anybody
 

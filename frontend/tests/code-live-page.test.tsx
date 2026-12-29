@@ -4,7 +4,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import type { CodeTurn, ToolItem } from '../src/app/code/codeFold';
 import { LivePage } from '../src/app/code/LivePage';
 import { nowDoing } from '../src/app/code/nowDoing';
-import { stepSaid, workSaid } from '../src/app/code/plainWords';
+import { pageDoing, stepSaid, workSaid } from '../src/app/code/plainWords';
 import { CodeView, PermissionCard } from '../src/app/views/CodeView';
 import { api, type BrowserHand, type SessionBrowser } from '../src/lib/crs';
 
@@ -190,6 +190,8 @@ describe('what it did there, in words', () => {
     expect(stepSaid(used({ do: 'click', on: '5' }, 'Click “Save”'))).toBe('Clicked “Save”');
     expect(stepSaid(used({ do: 'type', on: 2, text: 'Ada' }, 'Type “Ada” into “Name”'))).toBe('Typed “Ada” into “Name”');
     expect(stepSaid(used({ do: 'click', on: '5' }, 'There is no 5 on the page.', 'error'))).toBe('Used the page');
+    expect(stepSaid(used({ do: 'watch' }, 'Watched Talk, 0:00 to 1:00 of 2:24'))).toBe('Watched Talk, 0:00 to 1:00 of 2:24');
+    expect(pageDoing({ do: 'watch', text: 'all' })).toBe('Watching the video');
     expect(nowDoing([used({ do: 'type', on: 2 }, '', 'running')])).toBe('Typing on the page');
   });
   it('is one thing in the line about the whole request', () => {

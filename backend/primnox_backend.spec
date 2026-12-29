@@ -73,6 +73,15 @@ for pkg in ("tokenizers", "safetensors", "huggingface_hub"):
     binaries += pkg_binaries
     hiddenimports += pkg_hidden
 
+# What hears a video (models/hearing.py): whisper.cpp behind `_pywhispercpp`, a native module of its own beside the
+# package, which only the program started with --hear imports. A build machine without it still builds: a video is then
+# watched and its captions read, not listened to.
+try:
+    import _pywhispercpp  # noqa: F401
+    hiddenimports += ["_pywhispercpp", "pywhispercpp.model"]
+except ImportError as exc:
+    print(f"WARNING: no pywhispercpp ({exc}): this build can't listen to videos")
+
 # SQLCipher (storage/db.py): primnox.db itself when encryption is on. Its
 # native extension is the database driver, so unlike pywinpty there is no
 # fallback: a build without it could not open an encrypted user's data.

@@ -59,8 +59,8 @@ about 300 MB, and the installer is larger):
    the token's two keys, and the endpoint shown beside them. For **no_check_bucket** say
    `true`. The keys stay in rclone's own file on that PC. Never in this repository.
 
-**The models**, two that search memory and the Privacy Mirror's, are fetched by Primnox
-Setup or the first time they are needed, from Cloudflare and then from Hugging Face, and
+**The models**, two that search memory, one that hears videos (whisper.cpp, `ggml-base-q5_1.bin`)
+and the Privacy Mirror's, are fetched by Primnox Setup (not the one that hears) or the first time they are needed, from Cloudflare and then from Hugging Face, and
 used only when their SHA-256 is the one in `backend/primnox2/models/files.json`. To put
 them there, or when one changes (with the backend's venv):
 

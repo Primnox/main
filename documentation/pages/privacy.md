@@ -10,7 +10,7 @@ lead: What leaves your computer, when, and what never does.
 | What you send to a **local** model | No |
 | What you send to a **hosted** model | Yes, to that service, with personal details swapped out where they were found |
 | Web searches and pages you ask for | Yes, to the search service and that site |
-| Looking for updates, and fetching the models for the Privacy Mirror and memory search, once | Only what any download shows: your IP address and that it is Primnox. To Cloudflare; to GitHub or Hugging Face when it doesn't answer |
+| Looking for updates, and fetching the models for the Privacy Mirror, memory search and hearing videos, once | Only what any download shows: your IP address and that it is Primnox. To Cloudflare; to GitHub or Hugging Face when it doesn't answer |
 | An encrypted backup, if you turn it on | Yes, to your own GitHub |
 | Signing in | Yes, your email address, to Primnox's account service |
 | The beta check-in | Yes: your account, the version, the operating system and the time. Nothing about what you did. Switch it off in **Settings › Account › Beta**. |

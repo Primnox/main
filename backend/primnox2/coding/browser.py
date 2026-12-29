@@ -53,7 +53,7 @@ KEPT = 3                        # at once, one per session; the one unused longe
 IDLE_S = 15 * 60
 WATCHED_S = 4.0                 # a pane asks for the next picture at least this often (routes.py)
 MAX_TEXT = 6000                 # of a page, as the model reads it
-READS, ACTS = ("read", "look", "scroll", "hover", "back", "forward", "reload", "wait"), ("click", "type", "press", "choose", "answer")
+READS, ACTS = ("read", "look", "watch", "scroll", "hover", "back", "forward", "reload", "wait"), ("click", "type", "press", "choose", "answer")
 DOS = READS + ACTS
 
 
@@ -492,8 +492,9 @@ class Live:
                 "mark": self.mark, "width": self.size[0], "height": self.size[1], "frame": self.frame if self.frame_n != have else None}
 
     # ── The page ──
-    def js(self, call: str, wait: float = 10.0):
-        """One of browser_script.py's functions, in its own world beside the page's scripts."""
+    def js(self, call: str, wait: float = 10.0, by_hand: bool = False):
+        """One of browser_script.py's functions, in its own world beside the page's scripts. `by_hand`: as if after a
+        click, without which a page may play no sound."""
         for again in (True, False):
             if self.dialog:
                 raise PageError(self.asks())
@@ -501,7 +502,7 @@ class Live:
                 if self.world is None:
                     self.world = self.ask("Page.createIsolatedWorld", frameId=self.main, worldName="primnox")["executionContextId"]
                     self.ask("Runtime.evaluate", wait, expression=SCRIPT, contextId=self.world)
-                r = self.ask("Runtime.evaluate", wait, expression=f"__p.{call}", contextId=self.world, returnByValue=True)
+                r = self.ask("Runtime.evaluate", wait, expression=f"__p.{call}", contextId=self.world, returnByValue=True, userGesture=by_hand)
             except (PageError, KeyError):
                 self.world = None                               # it has moved to another page meanwhile
                 if not again or self.dead:
@@ -702,7 +703,7 @@ class Live:
         short = text if len(text) <= 80 else text[:79] + "…"
         return {"click": f"Click “{name}”", "type": f"Type “{short}”" + (f" into “{name}”" if name else ""), "press": f"Press {short}",
                 "choose": f"Choose “{short}” in “{name}”", "answer": f"Answer “{(self.dialog or {}).get('text', '')[:120]}” with “{short}”", "hover": f"Point at “{name}”",
-                "scroll": "Scroll", "back": "Go back", "forward": "Go forward", "reload": "Reload", "wait": "Wait", "look": "Look at the page",
+                "scroll": "Scroll", "back": "Go back", "forward": "Go forward", "reload": "Reload", "wait": "Wait", "look": "Look at the page", "watch": "Watch the video",
                 "read": "Read the page"}.get(do, do)
 
     def act(self, do: str, on=None, text: str = "", enter: bool = False) -> str:

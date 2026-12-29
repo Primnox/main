@@ -1169,6 +1169,8 @@ _spec(name="code_browser",
 def _page_do(args: dict) -> "tuple[str, str]":
     from . import browser
     do = str(args.get("do") or "").strip().lower()
+    if do in ("listen", "hear"):
+        return "watch", f"{args.get('text') or ''} with sound".strip()
     return {"select": "choose", "pick": "choose", "fill": "type", "key": "press", "screenshot": "look", "tap": "click", "refresh": "reload",
             "accept": "answer"}.get(do, do), str(args.get("text") if args.get("text") is not None else "")
 
@@ -1190,6 +1192,12 @@ def _page_precheck(args: dict, ctx: ToolContext) -> "str | None":
         return f"Say what to {do} with \"on\": its number in brackets, e.g. 5."
     if do in ("press", "choose", "answer") and not text.strip():
         return {"press": "Say which key with \"text\", e.g. Enter.", "choose": "Say which option with \"text\".", "answer": "Say \"ok\" or \"cancel\" with \"text\"."}[do]
+    if do == "watch":
+        from . import watching
+        try:
+            watching.stretch(text)
+        except browser.PageError as exc:
+            return str(exc)
     if do in ("click", "type", "choose", "press") and args.get("on") not in (None, ""):
         try:
             live._find(args.get("on"), do)
@@ -1218,6 +1226,10 @@ def _use_page(args: dict, ctx: ToolContext) -> dict:
         if do == "look":
             says, at = live.picture()
             return _result("success", "Looked at the page", f"A picture of {says} follows.\n{live.read(since=True)}", pictures=[[says, at]])
+        if do == "watch":
+            from . import watching
+            done, words, pictures = watching.watch(live, args.get("on"), text, ctx.should_cancel)
+            return _result("success", done, words, pictures=pictures)
         if do == "read":
             start = re.fullmatch(r"\s*from (\d+)\s*", text)
             return _result("success", f"Read {live.title or 'the page'}", live.read("" if start else text.strip(), start=int(start.group(1)) if start else 0))
@@ -1234,13 +1246,14 @@ _spec(name="code_page",
       description="Use the page that is open in the built-in browser as a person would, and read what came of it. "
                   "do is one of: click, type (enter true presses Enter after it), press (a key), choose (from a list), hover, scroll, "
                   "back, forward, reload, wait (for words or seconds), read (all of it again, or the lines around some words), "
-                  "look (a picture of it as it shows now), answer (what the page asks). Try what you built: fill in the form, "
+                  "look (a picture of it as it shows now), watch (a video on it, or anything with sound: you see it and hear it, each "
+                  "new scene with what is said over it, a minute at a time or the part you name in text), answer (what the page asks). Try what you built: fill in the form, "
                   "press the button, see that it works. The user sees it happen and can use the page too. A password, a "
                   "sign-in, a check that somebody is human: stop, and ask them to do it on the page. On other people's sites they are "
                   "asked before you click or type.",
-      parameters={"do": {"type": "string", "required": True, "description": "click, type, press, choose, hover, scroll, back, forward, reload, wait, read, look or answer"},
+      parameters={"do": {"type": "string", "required": True, "description": "click, type, press, choose, hover, scroll, back, forward, reload, wait, read, look, watch or answer"},
                   "on": {"type": "string", "description": "What to do it to: its number in brackets, e.g. 5, or its name"},
-                  "text": {"type": "string", "description": "What to type; the key (Enter, Control+A); the option; the words to find or wait for; up, down, top or bottom; ok or cancel"},
+                  "text": {"type": "string", "description": "What to type; the key (Enter, Control+A); the option; the words to find or wait for; up, down, top or bottom; ok or cancel; the part to watch (1:20-2:00, all; add \"with sound\" to hear a video that has captions as well)"},
                   "enter": {"type": "boolean", "description": "After typing, press Enter"}},
       handler=_use_page, danger=LOW, precheck=_page_precheck, asks=_page_asks, granted=_granted)
 
@@ -1545,7 +1558,7 @@ def prompt_block(folder: Path, mode: "str | None" = None, conversation_id: "str 
         "- Primnox has its own browser, built in beside this session. You drive it, and the user watches and "
         "can use the same page. To show a page or check that one works (a dev server you started, an .html file, "
         "docs), call code_browser: it opens the page there, lists its controls, and for a page on this computer shows you "
-        "pictures of it and what is wrong. Then use it with code_page: click, type, read. A page you built is not "
+        "pictures of it and what is wrong. Then use it with code_page: click, type, read, and watch a video that is on it. A page you built is not "
         "done until you have seen it, and one that does something not until you have tried it. "
         "Do not tell the user to open a browser themselves, and do not try to launch one with "
         "code_run.\n"

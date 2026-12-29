@@ -41,6 +41,8 @@ LICENCE = {
         "Apache-2.0", "Made from nreimers/MiniLM-L6-H384-uncased, which its page gives under the MIT licence."),
     "thenlper/gte-small": (
         "MIT", "Its page says MIT and names no copyright holder. Paper: arXiv:2308.03281."),
+    "ggerganov/whisper.cpp": (
+        "MIT", "OpenAI's Whisper, base, in the form whisper.cpp reads. Copyright (c) 2022 OpenAI."),
     "Isotonic/deberta-v3-base_finetuned_ai4privacy_v2": (
         "CC-BY-NC-4.0", "By Isotonic, made from microsoft/deberta-v3-base. Not for commercial use."),
 }
@@ -56,6 +58,9 @@ GIT_IDS = {
         "config.json": "bcc565b3b20a79e17f048e97717303f26ea833e5",
         "tokenizer.json": "c17ed520ed8438736732a54957a69306b8822215",
         "README.md": "a63a40dd837769f330d2c27995a95d9ed549e587",
+    },
+    "ggerganov/whisper.cpp": {
+        "README.md": "bb0749e3c17cdf1d040a7e95fbf45610a212ec0a",
     },
     "Isotonic/deberta-v3-base_finetuned_ai4privacy_v2": {
         "config.json": "f3881e594c9e492c99aa26131a0a880fe0624f72",
@@ -135,7 +140,7 @@ def main(argv: "list[str] | None" = None) -> int:
     before = LIST.read_text(encoding="utf-8")
     said = json.loads(before)
     try:
-        for name, about in said["memory"].items():
+        for name, about in {**said["memory"], **said["hearing"]}.items():
             lay_out(name, about["version"], about["files"], args.write_hashes, args.out)
         for name, about in said["mirror"].items():
             lay_out(name, about["packed"], about["original"], args.write_hashes, args.out, packed=about["files"])

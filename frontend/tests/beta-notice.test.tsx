@@ -1,10 +1,13 @@
 /* What comes with AI credits, on a PC (web/BetaNotice.tsx): said once, before anything about a reply is sent. */
 import { afterEach, expect, it, vi } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { configure, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { act } from 'react';
 import { CREDITS_USED } from '../src/app/account/credits';
 import { BetaNotice } from '../src/web/BetaNotice';
+
+/* In jsdom, which has no layout, Fluent can leave an open dialog aria-hidden when the machine is busy (as in admin-view.test.tsx). */
+configure({ defaultHidden: true });
 
 const reply = (body: unknown) => new Response(JSON.stringify(body), { headers: { 'content-type': 'application/json' } });
 let show = false;

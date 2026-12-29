@@ -18,6 +18,14 @@
       }
     }
   },
+  "hearing": {
+    "ggerganov/whisper.cpp": {
+      "version": "5359861c739e955e79d9a303bcbc70fb988958b1",
+      "files": {
+        "ggml-base-q5_1.bin": {"bytes": 59707625, "sha256": "422f1ae452ade6f30a004d7e5c6a43195e4433bc370bf23fac9cc591f01a8898"}
+      }
+    }
+  },
   "mirror": {
     "Isotonic/deberta-v3-base_finetuned_ai4privacy_v2": {
       "version": "9814d1113e03f72e8d383423188a51b43d5534c9",
