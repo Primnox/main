@@ -8,6 +8,7 @@
 
 import type { FileMeta } from './files';
 import type { ArtifactRec } from './artifacts';
+import { noMark, type Fact, type ReadMark } from './memory/store';
 
 const DB_NAME = 'primnox-web';
 const STORE = 'kv';
@@ -88,6 +89,9 @@ export interface ChatStore {
   artifacts: Map<string, ArtifactRec>;
   /** Projects, by id. Each is a record of its own, so two devices changing different ones keep both. */
   folders: Map<string, FolderRow>;
+  /** What is remembered of the person (memory/), by id: forgotten and replaced ones too, until they are erased. */
+  memories: Map<string, Fact>;
+  memoryMark: ReadMark;
   load(): Promise<void>;
   turnsOf(cid: string): Promise<TurnRow[]>;
   peekTurns(cid: string): TurnRow[];
@@ -105,6 +109,10 @@ export interface ChatStore {
   deleteArtifact(id: string): Promise<void>;
   saveFolder(f: FolderRow): Promise<void>;
   deleteFolder(id: string): Promise<void>;
+  saveMemory(f: Fact): Promise<void>;
+  /** Erased: no word of it is left. */
+  dropMemory(id: string): Promise<void>;
+  saveMemoryMark(): Promise<void>;
   /** Streaming text to the person's other open tabs and devices. */
   liveTurn?(t: TurnRow, offset: number, delta: string): void;
   /** Ask whichever tab or device is running this reply to stop it. */
@@ -176,6 +184,8 @@ export class WebStore implements ChatStore {
   files: FileMeta[] = [];
   artifacts = new Map<string, ArtifactRec>();
   folders = new Map<string, FolderRow>();
+  memories = new Map<string, Fact>();
+  memoryMark = noMark();
 
   constructor(private kv: KV) {}
 
@@ -189,6 +199,8 @@ export class WebStore implements ChatStore {
     this.files = (await this.kv.get<FileMeta[]>('files')) ?? [];
     for (const a of (await this.kv.get<ArtifactRec[]>('artifacts')) ?? []) this.artifacts.set(a.id, a);
     for (const f of (await this.kv.get<FolderRow[]>('folders')) ?? []) this.folders.set(f.id, f);
+    for (const f of (await this.kv.get<Fact[]>('memories')) ?? []) this.memories.set(f.id, f);
+    this.memoryMark = { ...noMark(), ...(await this.kv.get<ReadMark>('memory_mark')) };
   }
 
   async turnsOf(cid: string): Promise<TurnRow[]> {
@@ -265,5 +277,19 @@ export class WebStore implements ChatStore {
   async deleteFolder(id: string): Promise<void> {
     await this.kv.set('folders', [...this.folders.values()].filter((x) => x.id !== id));
     this.folders.delete(id);
+  }
+
+  async saveMemory(f: Fact): Promise<void> {
+    this.memories.set(f.id, f);
+    await this.kv.set('memories', [...this.memories.values()]);
+  }
+
+  async dropMemory(id: string): Promise<void> {
+    this.memories.delete(id);
+    await this.kv.set('memories', [...this.memories.values()]);
+  }
+
+  async saveMemoryMark(): Promise<void> {
+    await this.kv.set('memory_mark', this.memoryMark);
   }
 }

@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'react';
 import { Text, makeStyles, mergeClasses, tokens } from '@fluentui/react-components';
-import { IS_WEB } from '../lib/platform';
 import type { MyCommand } from './myCommands';
 import { PnxAdd, PnxDocumentSearch, PnxLightbulb, PnxList, PnxMemory, PnxSearch, PnxTextLines, PnxWand } from '@primnox/ui';
 
@@ -22,8 +21,7 @@ const ALL_COMMANDS: SlashCommand[] = [
   { id: 'research', label: 'Research', description: 'A thorough report with sources', icon: <PnxDocumentSearch fontSize={18} />, template: 'Research thoroughly and give me a report with sources on: ' },
   { id: 'remember', label: 'Remember', description: 'Save to memory', icon: <PnxMemory fontSize={18} />, template: 'Remember this: ' },
 ];
-/** There is no memory on the web, so nothing would be remembered. */
-export const SLASH_COMMANDS = IS_WEB ? ALL_COMMANDS.filter((c) => c.id !== 'remember') : ALL_COMMANDS;
+export const SLASH_COMMANDS = ALL_COMMANDS;
 
 /** Names the person can't take for a command of their own. */
 export const BUILT_IN_NAMES = [...ALL_COMMANDS.map((c) => c.id), 'new-command'];

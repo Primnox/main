@@ -15,7 +15,7 @@ Say something of yourself in passing, "suggest a dinner, I'm vegetarian and my w
 
 The model of that chat does the reading, one or two short requests, and a chat in which you say nothing of yourself isn't read. Turn it off with **Remember what I mention, without being asked** at the foot of **Memory**; then Primnox keeps what you ask it to.
 
-Primnox on the web has no memory yet.
+Primnox on the web has a [simpler memory of its own](web.html#what-it-remembers). The two don't share what they know yet.
 
 ## Remember and forget
 

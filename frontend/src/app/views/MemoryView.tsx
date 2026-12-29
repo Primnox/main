@@ -38,6 +38,7 @@ import { KnowledgeGraph } from '../knowledge/KnowledgeGraph';
 import { Forgotten } from './Forgotten';
 import { KnowsYou } from './KnowsYou';
 import { isComposing } from '../../lib/keys';
+import { IS_WEB } from '../../lib/platform';
 import { useDressed } from '../liquid/Painted';
 import { Circles } from '../memory/Circles';
 import { MemoryRow, type RowDeeds } from '../memory/MemoryRow';
@@ -290,7 +291,8 @@ export function MemoryView() {
     </Card>
   );
   const knows = <KnowsYou key={wiped} hidden={!!query.trim() || paused} />;
-  const tabs = (
+  // The web has no map of what connects: its memory is a list (web/memory/).
+  const tabs = !IS_WEB && (
     <TabList selectedValue={tab} onTabSelect={(_, d) => setTab(d.value as MemoryTab)} className={mergeClasses('pnx-fade-x', styles.tabs)}>
       <Tab value="memories">About you</Tab>
       <Tab value="graph">How it connects</Tab>
@@ -454,7 +456,7 @@ export function MemoryView() {
               });
             }}
           />
-          <Switch
+          {!IS_WEB && <Switch
             labelPosition="before"
             className={styles.choice}
             checked={searchChats}
@@ -467,7 +469,7 @@ export function MemoryView() {
                 setNote({ intent: 'error', text: errorText(e, 'Could not change that.') });
               });
             }}
-          />
+          />}
           <Switch
             labelPosition="before"
             className={styles.choice}

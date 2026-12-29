@@ -22,6 +22,7 @@ import type { ArtifactRec } from '../artifacts';
 import type { ChatStore, ConversationRow, FolderRow, KV, ProfileRow, RemoteChange, TurnRow } from '../store';
 import { ACCOUNT_FULL, HttpFail, type Cache, type Live, type RecordsApi, type Row } from './io';
 import type { FileMeta } from '../files';
+import { noMark, type Fact, type ReadMark } from '../memory/store';
 import { openLive, openRecord, sealLive, sealRecord, type Kind } from './seal';
 
 type ConvBody = Pick<ConversationRow, 'title' | 'created_at' | 'pinned_at' | 'archived_at' | 'folder_id' | 'memory_off'>;
@@ -62,6 +63,9 @@ const ARTIFACT_PREFIX = 'set_';
 /** One record per project: set_folder_… */
 const isFolderRecord = (id: string) => id.startsWith('set_folder_');
 const isArtifactRecord = (id: string) => id.startsWith('set_art_');
+/** One record per remembered fact: set_mem_… . How far the chats were read is one more. A page from before these passes them over. */
+const isMemoryRecord = (id: string) => id.startsWith('set_mem_');
+const MARK_ID = 'set_memread';
 const MAX_BATCH = 200;
 /* The server keeps room of their own for saves up to 256 KB (web/server/src/inflight.ts), so that big uploads can't
    keep them out. As one 2 MB save on a slow line, with six accounts pushing uploads at the server, two people in five got
@@ -94,6 +98,8 @@ export class Engine implements ChatStore {
   files: FileMeta[] = [];
   artifacts = new Map<string, ArtifactRec>();
   folders = new Map<string, FolderRow>();
+  memories = new Map<string, Fact>();
+  memoryMark: ReadMark = noMark();
 
   /** Every record known here, sealed, by id. */
   private rows = new Map<string, Row>();
@@ -311,6 +317,20 @@ export class Engine implements ChatStore {
   async deleteFolder(id: string): Promise<void> {
     await this.write('set', `set_${id}`, null, null);
     this.folders.delete(id);
+  }
+
+  async saveMemory(f: Fact): Promise<void> {
+    this.memories.set(f.id, f);
+    await this.write('set', `set_${f.id}`, null, f);
+  }
+
+  async dropMemory(id: string): Promise<void> {
+    this.memories.delete(id);
+    await this.write('set', `set_${id}`, null, null);
+  }
+
+  async saveMemoryMark(): Promise<void> {
+    await this.write('set', MARK_ID, null, this.memoryMark);
   }
 
   async saveDrafts(): Promise<void> {
@@ -531,6 +551,7 @@ export class Engine implements ChatStore {
         if (opened[i]) this.applySet(r.id, opened[i]);
         else if (r.deleted && isArtifactRecord(r.id)) this.artifacts.delete(r.id.slice(ARTIFACT_PREFIX.length));
         else if (r.deleted && isFolderRecord(r.id)) this.folders.delete(r.id.slice('set_'.length));
+        else if (r.deleted && isMemoryRecord(r.id)) this.memories.delete(r.id.slice('set_'.length));
         // The sidebar lists projects with the chats.
         if (isFolderRecord(r.id)) listChanged = true;
       } else {
@@ -633,7 +654,11 @@ export class Engine implements ChatStore {
     else if (isFolderRecord(id)) {
       const f = body as FolderRow;
       if (f && typeof f.id === 'string' && typeof f.name === 'string') this.folders.set(f.id, f);
-    } else if (isArtifactRecord(id)) {
+    } else if (isMemoryRecord(id)) {
+      const f = body as Fact;
+      if (f && typeof f.id === 'string' && typeof f.text === 'string') this.memories.set(f.id, f);
+    } else if (id === MARK_ID) this.memoryMark = { ...noMark(), ...(body as ReadMark) };
+    else if (isArtifactRecord(id)) {
       const a = body as ArtifactRec;
       if (a && typeof a.id === 'string' && Array.isArray(a.versions) && a.versions.length) this.artifacts.set(a.id, a);
     }

@@ -91,6 +91,8 @@ install folders, `C:\` paths or `bubblewrap`. Anything else failing is real.
   the person's own words (a small local model needs that most), and `tests/test_memory_reads.py` replays 79 good answers that have
   to come through unchanged. Somebody who sounds as if they don't want to go on gets no style notes at all
   (`cognition/moment.py` `low`).
+- **The web's memory** (`frontend/src/web/memory/`) goes by the same prompts, lists and patterns, written by `scripts/web_memory.py`: run it
+  after a change to `memory/lasting.py`, `grounded.py`, `never_save.py` or `lately.py`. Facts leave the browser only sealed, and to the model.
 - **Nobody takes another's place** (`cognition/side_by_side.py`): a second daughter, friend or allergy retires none that is known,
   whoever judges it, and a word with two meanings (Ruby, Swift) is a tool only where one uses a tool.
 - **What is off stays off, what is local stays local**: a chat with memory off is never found or read, also as a copy, moved, or left

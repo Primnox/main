@@ -192,7 +192,7 @@ export function Setup({ first, onLeave, onDone }: {
   const [step, setStep] = useState<Step>('you');
   const [leaving, setLeaving] = useState<'no' | 'growing' | 'gone'>('no');
   const [typing, setTyping] = useState(false);
-  const itself = useItself(!IS_WEB);
+  const itself = useItself();
 
   const page = useRef<HTMLDivElement>(null);
   const win = useRef<HTMLDivElement>(null);
@@ -206,7 +206,7 @@ export function Setup({ first, onLeave, onDone }: {
     void answering().catch(() => 'Model').then((m) => {
       if (!live) return;
       setModel(m);
-      const all: Step[] = ['you', 'look', ...(IS_WEB ? [] : ['itself' as const]), ...(m === null ? ['model' as const] : []), ...(!IS_WEB && account.backup.state === 'off' ? ['backup' as const] : [])];
+      const all: Step[] = ['you', 'look', 'itself', ...(m === null ? ['model' as const] : []), ...(!IS_WEB && account.backup.state === 'off' ? ['backup' as const] : [])];
       setSteps(all);
       const at = readAt() as Step | null;
       if (first && at && all.includes(at)) setStep(at);
@@ -294,7 +294,7 @@ export function Setup({ first, onLeave, onDone }: {
           <section className={mergeClasses(s.stage, leaving !== 'no' && s.free)} style={{ backgroundColor: p.main }}>
             <SmallHome
               winRef={win} page={page} root={page} called={called} account={own} first={uses} mood={mood}
-              shows={step === 'itself' && leaving === 'no' ? { remembered: itself.memory, told: itself.tell, hidden: itself.mirror } : null}
+              shows={step === 'itself' && leaving === 'no' ? { remembered: itself.memory, told: itself.tell, hidden: IS_WEB ? null : itself.mirror } : null}
               model={model && short(model)} modelLit={step === 'model' && leaving === 'no'} copied={step === 'backup' && leaving === 'no'}
             />
           </section>
@@ -441,18 +441,18 @@ function Look() {
 }
 
 /** What Primnox does without being asked, as it is set now. On until it is known otherwise: that is how each one starts. */
-function useItself(on: boolean) {
+function useItself() {
   const [memory, setMemory] = useState(true);
   const [mirror, setMirror] = useState(true);
   const [tell, setTell] = useState(readNotifyWhenReady);
   const [names, setNames] = useState<PartState['status'] | null>(null);
   const [wrong, setWrong] = useState<string | null>(null);
   useEffect(() => {
-    if (!on) return;
     api.tunables().then((d) => setMemory(Number(d.tunables.find((t) => t.key === 'memory.paused')?.value ?? 0) !== 1), () => undefined);
+    if (IS_WEB) return; // nothing is swapped out there before it is sent
     api.settings().then((r) => setMirror((r.stored?.['privacy.mirror_enabled'] ?? 'on') !== 'off'), () => undefined);
     api.parts().then((all) => setNames(all.mirror.status), () => undefined);
-  }, [on]);
+  }, []);
   const change = (show: (v: boolean) => void, keep: (v: boolean) => Promise<unknown>) => (v: boolean) => {
     show(v);
     setWrong(null);
@@ -476,13 +476,13 @@ function Itself({ of }: { of: ReturnType<typeof useItself> }) {
   const s = useStyles();
   const rows = [
     { name: 'Remembers what you tell it', line: 'Say it once: people, plans, how you like things. You can see all of it, and delete any of it, in Memory.', on: of.memory, set: of.setMemory },
-    {
+    ...(IS_WEB ? [] : [{
       name: 'Hides names from cloud models',
       line: of.names === 'declined'
         ? 'You left out the part that finds names and addresses, so only emails, cards and keys are hidden. Settings › Privacy & Security adds it.'
         : 'Names, addresses, cards and keys are covered before a message leaves this PC, and put back in the answer.',
       on: of.mirror, set: of.setMirror,
-    },
+    }]),
     { name: 'Tells you when it’s done', line: 'A notification when an answer is ready and you are doing something else.', on: of.tell, set: of.setTell },
   ];
   return (

@@ -15,6 +15,10 @@
   protection and "are you human?" checks are left alone (`coding/watching.py`, `models/hearing.py`).
 - **OpenRouter lists Primnox by name.** Your activity there said "App: Unknown" for the desktop app. Requests say "Primnox" and
   `primnox.tech` now, on the web too, and only to OpenRouter (`models/suppliers.py`, `web/client/src/model/providers/`).
+- **The web remembers too.** Every chat there began from nothing: memory was second in the plan and passed over. Now what you say of
+  yourself in one chat is known in the next, under the desktop's own checks, and shown under the reply with **Forget**. The Memory
+  screen is there, and "remember that…", "forget where I work" and "don't save this" work. It is encrypted and synced like the
+  chats, with nothing new on the server (`frontend/src/web/memory/`, `scripts/web_memory.py`).
 - **Primnox remembers without being asked.** "Suggest a dinner, I'm vegetarian" was kept only if the model that answered thought of
   saving it, which small and busy ones hardly ever do. Now a chat in which you say something of yourself is read once more when it
   has gone quiet, and what will still be true in a year is kept: your name, your people and pets, your work, what you like. Only on
