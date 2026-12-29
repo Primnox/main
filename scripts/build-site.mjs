@@ -45,7 +45,9 @@ if (stale.length) { console.error(`Pages that disagree:\n${stale.join('\n')}`); 
 
 // For search engines. In December 2026 they still showed "Primnox is still being built", a page long gone: the sitemap
 // never said that anything had changed. So each page comes with the day it last did, from git.
-const site = 'https://www.primnox.tech';
+// The address without www, which Render serves (documentation/pages/website.md): with www it only leads there, and a sitemap of
+// addresses that lead elsewhere lists nothing.
+const site = 'https://primnox.tech';
 const git = (...args) => { try { return execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { return ''; } };
 const oldest = new Set((() => { try { return fs.readFileSync(path.resolve(root, git('rev-parse', '--git-path', 'shallow')), 'utf8').split('\n'); } catch { return []; } })().filter(Boolean));
 const changed = (page) => {
