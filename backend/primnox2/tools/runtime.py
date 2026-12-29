@@ -61,7 +61,7 @@ try:
 except Exception as _exc:                       # pragma: no cover - platform
     COMPUTER_USE = False
     COMPUTER_USE_UNAVAILABLE = f"{type(_exc).__name__}: {_exc}"
-from .permissions import DENY, broker
+from .permissions import ALLOW_SITE, DENY, broker
 from .registry import FAMILIES, HIGH, LOW, ToolContext, all_specs, describe_for_prompt, get, named_only, tool_names
 
 _TOOL_BLOCK = re.compile(r"""<tool\s+name=["']([^"']+)["']\s*>(.*?)</tool>""", re.S)
@@ -1672,12 +1672,23 @@ def execute(name: str, arguments: dict, ctx: ToolContext) -> dict:
         auto, auto_stop = _code_auto(arguments, ctx)
         if auto:
             gate.approved = "Auto mode"
+    # What this one call has to ask about, if anything (a click on somebody's site).
+    asked, site = None, None
+    if spec.asks is not None:
+        try:
+            asked, site = spec.asks(arguments, ctx) or (None, None)
+        except Exception as exc:
+            return _error(name, "invalid_arguments", str(exc) or f"{name} could not be asked about.")
+    if asked:
+        gate.approved = None
     if gate.approved and needs_permission(spec) and not gate.must_ask:
         broker.announce_grant(action=name, detail=f"Allowed by {gate.approved}.",
                               turn_id=ctx.turn_id, conversation_id=ctx.conversation_id,
                               code=(arguments.get("command") if name == "code_run" else None))
-    elif needs_permission(spec) or gate.must_ask:
-        if spec.prompt is not None:
+    elif needs_permission(spec) or gate.must_ask or asked:
+        if asked:
+            detail = asked
+        elif spec.prompt is not None:
             try:
                 detail = spec.prompt(arguments)
             except Exception as exc:
@@ -1691,7 +1702,9 @@ def execute(name: str, arguments: dict, ctx: ToolContext) -> dict:
         # The card's code block. A code_* tool supplies its own: for an edit,
         # the diff it is about to make, which is the thing being approved.
         preview = getattr(spec, "preview", None)
-        if preview is not None:
+        if asked:
+            code = None
+        elif preview is not None:
             try:
                 code = preview(arguments, ctx)
             except Exception as exc:
@@ -1710,14 +1723,14 @@ def execute(name: str, arguments: dict, ctx: ToolContext) -> dict:
             # A bespoke prompt stands alone. Appending the description and the
             # raw arguments to it would bury the sentence that was written to
             # be read under the boilerplate it was written to replace.
-            detail=(detail if spec.prompt is not None else
+            detail=(detail if spec.prompt is not None or asked else
                     f"{spec.description}\n\n{detail}"),
             code=code,
             turn_id=ctx.turn_id, conversation_id=ctx.conversation_id,
             reusable=_reusable(spec), should_cancel=ctx.should_cancel,
             # A protected file (coding/hooks.py PROTECTED) asks whatever the
             # session's mode says.
-            always_ask=spec.always_ask or bool(gate.must_ask),
+            always_ask=spec.always_ask or bool(gate.must_ask) or bool(asked), site=site,
         )
         if choice == DENY:
             # Worded for the model, which is the only reader of this string.
@@ -1731,6 +1744,8 @@ def execute(name: str, arguments: dict, ctx: ToolContext) -> dict:
                 "call. Do not retry it. Continue without it, and do not tell "
                 "the user the tool is unavailable.",
             )
+        if site and spec.granted is not None:
+            spec.granted(ctx.conversation_id or "", site, choice == ALLOW_SITE)
 
     if ctx.conversation_id:
         bus.emit("tool.call", {"job_id": ctx.job_id, "name": name, "arguments": arguments},

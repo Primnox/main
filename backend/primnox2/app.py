@@ -389,6 +389,11 @@ async def _shutdown() -> None:
         remote_connector.shutdown()
     except Exception:
         pass
+    try:
+        from .coding import browser as _code_browser
+        _code_browser.shutdown()
+    except Exception:
+        pass
     global _loop, _push_sub_id
     scheduler.scheduler.stop()
     from .coding import engines
@@ -853,7 +858,8 @@ def design_conversation_tile(conversation_id: str) -> dict:
 
 def _code_session_ended(conversation_id: str, why: str) -> None:
     """A Code session is closed: its goal goes, and the project's SessionEnd hooks run."""
-    from .coding import engines, goals, hooks, sessions as code_sessions
+    from .coding import browser, engines, goals, hooks, sessions as code_sessions
+    browser.close(conversation_id)
     try:
         goals.clear(conversation_id)
         # Archived is put away, not gone: what was left to do on it is still there when it comes back.

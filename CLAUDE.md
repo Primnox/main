@@ -12,7 +12,7 @@ macOS build but lack some pieces (desktop control, terminal, the Windows sandbox
 | `frontend/src-tauri/` | The desktop shell (Rust): windows, updater, native browser. |
 | `installer/` | Primnox Setup, the window people download: it asks, then runs the signed installer and fetches the models (Rust, plain HTML in `ui/`). `cargo test` there. |
 | `packages/ui/` | Shared components (`@primnox/ui`), imported from source. Includes the icon family in `src/icons/`. |
-| `backend/primnox2/` | The service: `app.py` routes, `kernel/scheduler.py` turns and failures, `context/` the prompt, `models/` providers and routing, and the three small models read with numpy (`small_bert.py`, `small_deberta.py`: no PyTorch), `memory/`, `tools/`, `sandbox/`, `artifacts/`, `coding/` (Code sessions), `agenda/` (calendar, reminders), `todos/`, `integrations/`, `account/` (sign-in, encrypted backup). `backend/sdl/` makes a synthetic life to test memory with. |
+| `backend/primnox2/` | The service: `app.py` routes, `kernel/scheduler.py` turns and failures, `context/` the prompt, `models/` providers and routing, the three small models read with numpy (`small_bert.py`, `small_deberta.py`: no PyTorch) and the one that hears videos (`hearing.py`: whisper.cpp, in a program of its own), `memory/`, `tools/`, `sandbox/`, `artifacts/`, `coding/` (Code sessions), `agenda/` (calendar, reminders), `todos/`, `integrations/`, `account/` (sign-in, encrypted backup). `backend/sdl/` makes a synthetic life to test memory with. |
 | `backend/tests/` | pytest. `frontend/tests/`, `packages/ui/tests/`: vitest. |
 | `design-system/` | The icon family: `icons/FAMILY.md` is its contract, `icons/specimen/` its drawings and generators. |
 | `documentation/` | The documentation site: `pages/*.md`, built by `build.mjs`. Tools, settings, shortcuts, commands, tuning and routes are written from the code (`reference.py`, `build.mjs`); a new tool or setting needs words in `tool_words.py` or `settings-words.json`. |
@@ -110,6 +110,9 @@ install folders, `C:\` paths or `bubblewrap`. Anything else failing is real.
   person put in Auto: its commands run, but those `coding/command_risk.py` stops still ask, as do
   project `ask` rules. Auto is never a default, and nothing but the person switches it on. Model code runs only in the sandbox,
   or is refused unless `PRIMNOX2_ALLOW_UNSANDBOXED=1`.
+- **The browser beside a Code session** (`coding/browser.py`): a throwaway profile, never the person's own. On a site that isn't on this
+  computer every click, key or word asks, in Auto too (`ToolSpec.asks`); passwords and cards there are typed by the person only. Primnox's own
+  address is never opened, and a site can't send the browser to this computer or its network, but back to an app opened here.
 - **Another agent in a Code session** (`coding/antigravity.py`) runs unmodified, as itself, and never as a plain model: its maker's
   terms (`settings/cli_connections.py` `plan_refused`). Every write and command it makes is asked of Primnox, by `_own_rules`, and
   answered by the session's mode, the project's rules and the person; one made unasked stops the turn. It isn't started while a

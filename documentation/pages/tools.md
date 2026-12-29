@@ -4,9 +4,9 @@ lead: Everything the model can ask Primnox to do, and which of it asks you first
 ---
 <!-- Written by documentation/reference.py from the code. Change the code, not this page. -->
 
-Primnox has 94 tools on Windows. The model asks for one, the app checks the request, asks you if it has to, runs it and hands back the result.
+Primnox has 95 tools on Windows. The model asks for one, the app checks the request, asks you if it has to, runs it and hands back the result.
 
-Under **Takes**, a `?` marks what can be left out. Under **Asks**: *every time* can't be switched off in Settings; *when set to* follows **Settings › Advanced › Permissions**; *no* only reads, or changes something inside Primnox that you can undo.
+Under **Takes**, a `?` marks what can be left out. Under **Asks**: *every time* can't be switched off in Settings; *when set to* follows **Settings › Advanced › Permissions**; *on some sites* asks [where the page isn't on your computer](code-permissions.html), and can't be switched off either; *no* only reads, or changes something inside Primnox that you can undo.
 
 :::note
 In a [Code session](code-permissions.html) the session's mode and the project's rules decide for the `code_` tools. Tools an [MCP server](mcp.html) adds are named `mcp__server__tool`.
@@ -30,7 +30,8 @@ In a [Code session](code-permissions.html) the session's mode and the project's 
 | `code_check` | Runs the check you set for the project | nothing | no |
 | `code_plan` | Shows and updates the task list | `steps` | no |
 | `code_agent` | Sends up to three helpers to look around at once | `tasks` | no |
-| `code_browser` | Opens a page in the browser beside the session. One on your computer it also looks at, at desktop and phone size | `url` | no |
+| `code_browser` | Opens a page in the browser beside the session. One on your computer it also looks at, at desktop and phone size | `url` | on some sites |
+| `code_page` | Clicks, types and reads on that page while you watch, and watches and hears a video on it. On other people's sites it asks before it clicks or types | `do`, `on`?, `text`?, `enter`? | on some sites |
 | `code_schedule` | Runs a prompt again later, or when files change | `prompt`, `every`?, `watch`?, `until`?, `times`? | when set to |
 
 ## Running code

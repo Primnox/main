@@ -2,12 +2,16 @@
 state and "open in" actions (project.py)."""
 from __future__ import annotations
 
+import asyncio
 import json
+import logging
+import re
+import time
 
 from fastapi import APIRouter, HTTPException, Request, WebSocket, WebSocketDisconnect
 from fastapi.concurrency import run_in_threadpool
 
-from . import aside, background, checks, dirs, engines, goals, hooks, pick, project, routes_setup, sessions, shared_memory, site
+from . import aside, background, browser, checks, dirs, engines, goals, hooks, pick, project, routes_setup, sessions, shared_memory, site
 from . import tools as _tools  # noqa: F401 - registers the code_* tools
 
 router = APIRouter()
@@ -339,6 +343,93 @@ async def session_page(conversation_id: str, request: Request) -> dict:
         raise HTTPException(status_code=400, detail=str(exc))
     except OSError as exc:
         raise HTTPException(status_code=400, detail=f"Couldn't open the page. {_said(exc)}")
+
+
+# ── The browser beside the session (browser.py) ──────────────────────────────
+@router.get("/code/sessions/{conversation_id}/browser")
+def session_browser(conversation_id: str) -> dict:
+    """Whether there is one to have on this computer, and what is open in it."""
+    _session_folder(conversation_id)
+    live = browser.get(conversation_id)
+    return live.state(live.frame_n) if live else {"can": browser.can(), "open": False}
+
+
+class _NoPictures(logging.Filter):
+    """The pane asks for the next picture up to sixty times a second: a line each would be all the log is."""
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        path = record.args[2] if isinstance(record.args, tuple) and len(record.args) > 2 else ""
+        return not re.search(r"^/code/sessions/[^/]+/browser/(live|hands)\b", str(path))
+
+
+logging.getLogger("uvicorn.access").addFilter(_NoPictures())
+
+
+@router.get("/code/sessions/{conversation_id}/browser/live")
+async def watch_session_browser(conversation_id: str, after: int = -1, have: int = -1, width: int = 0, height: int = 0, ratio: float = 1.0) -> dict:
+    """What it shows in a pane of this size: answered as soon as something is different from `after`, with the
+    picture when it isn't the one the pane has. The next question is the pane's sign that it is still there."""
+    live = browser.get(conversation_id)
+    if live is None:
+        _session_folder(conversation_id)
+        return {"can": browser.can(), "open": False}
+    live.viewers += 1
+    try:
+        if width > 0 and height > 0:
+            await run_in_threadpool(live.watch, width, height, ratio)
+        ends = time.monotonic() + 8.0
+        while live.tick == after and not live.dead and time.monotonic() < ends:
+            await asyncio.sleep(0.015)
+    except browser.PageError:
+        pass                                    # it closed, or the page is busy: what is known is still said
+    finally:
+        live.viewers -= 1
+        live.last_seen = time.monotonic()
+    return live.state(have)
+
+
+@router.post("/code/sessions/{conversation_id}/browser")
+async def use_session_browser(conversation_id: str, request: Request) -> dict:
+    """The bar above the page: an address, back, forward, reload, an answer to what the page asks, or close."""
+    _session_folder(conversation_id)
+    body = await _body(request)
+    do = str(body.get("do") or "")
+
+    def act() -> dict:
+        if do == "close":
+            browser.close(conversation_id)
+            return {"can": browser.can(), "open": False}
+        live = browser.open_for(conversation_id) if do == "open" else browser.get(conversation_id)
+        if live is None:
+            raise browser.PageError("The browser has closed. Type an address to open it again.")
+        live.touched = True
+        if do == "open":
+            live.go(str(body.get("url") or "")[:4000])
+        elif do == "answer":
+            live.reply(bool(body.get("yes")), str(body.get("text") or "")[:4000])
+        elif do in ("back", "forward", "reload"):
+            live.move(do)
+        else:
+            raise browser.PageError("The browser can’t do that.")
+        return live.state(live.frame_n)
+
+    try:
+        return await run_in_threadpool(act)
+    except (browser.PageError, browser.NoBrowser) as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@router.post("/code/sessions/{conversation_id}/browser/hands")
+async def hands_on_session_browser(conversation_id: str, request: Request) -> dict:
+    """The person's own clicks and keys on the page, in order."""
+    live = browser.get(conversation_id)
+    if live is None:
+        raise HTTPException(status_code=404, detail="The browser has closed. Type an address to open it again.")
+    events = (await _body(request)).get("events")
+    try:
+        return await run_in_threadpool(live.hands, [e for e in events if isinstance(e, dict)] if isinstance(events, list) else [])
+    except browser.PageError as exc:
+        raise HTTPException(status_code=409, detail=str(exc))
 
 
 @router.get("/code/sessions/{conversation_id}/instructions")

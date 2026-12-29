@@ -34,6 +34,8 @@ LOG_MAX_BYTES = 10 * 1024 * 1024
 # The app is its own bridge to a ChatGPT plan (cli_bridge.py): there is no Python here to run a script with, and
 # `sys.executable` is this. Until 2.0.0-alpha.5 the bridge wasn't in the build at all, so connecting one failed.
 BRIDGE = "--bridge" in sys.argv[1:]
+# And the program that writes down what is said in a video (primnox2/models/hearing.py says why it is one of its own).
+HEAR = sys.argv[1:2] == ["--hear"]
 
 
 def _give_streams_somewhere_to_go(name: str = "backend.log") -> None:
@@ -53,12 +55,18 @@ def _give_streams_somewhere_to_go(name: str = "backend.log") -> None:
 
 
 # A file of its own: two programs at the end of one would start it again under each other.
-_give_streams_somewhere_to_go("bridge.log" if BRIDGE else "backend.log")
+_give_streams_somewhere_to_go("bridge.log" if BRIDGE else "hearing.log" if HEAR else "backend.log")
 
 if __name__ == "__main__" and BRIDGE:
     import cli_bridge  # the static analysis reads this too, which is what puts it in the build
 
     cli_bridge.main()
+    raise SystemExit
+
+if __name__ == "__main__" and HEAR:
+    from primnox2.models import hearing
+
+    hearing.main(sys.argv[2:])
     raise SystemExit
 
 import uvicorn  # noqa: E402 — after the streams exist; its logging reads them

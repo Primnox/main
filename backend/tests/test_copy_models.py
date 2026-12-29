@@ -27,6 +27,7 @@ def files(monkeypatch, tmp_path):
     entry = lambda name, known="": {"bytes": 0, "sha256": known}                                   # noqa: E731
     said = {"cloudflare": "x",
             "memory": {SMALL: {"version": "v1", "files": {"config.json": entry(0), "model.safetensors": entry(0, sha(numbers))}}},
+            "hearing": {},
             "mirror": {MIRROR: {"version": "v2", "packed": "v2-fp16", "files": {f: entry(0) for f in list(there)[:3]},
                                 "original": {"config.json": entry(0), "tokenizer.json": entry(0),
                                              "model.safetensors": entry(0, sha(numbers))}}}}
@@ -76,6 +77,6 @@ def test_every_model_we_copy_has_its_licence_and_the_list_keeps_its_form():
     text = (Path(hub.__file__).parent / "files.json").read_text(encoding="utf-8")
     said = json.loads(text)
     assert cm.as_written(said) == text
-    assert set(cm.LICENCE) == set(cm.GIT_IDS) == {*said["memory"], *said["mirror"]}
+    assert set(cm.LICENCE) == set(cm.GIT_IDS) == {*said["memory"], *said["hearing"], *said["mirror"]}
     for licence, _ in cm.LICENCE.values():
         assert (cm.LICENCES / f"{licence}.txt").is_file()

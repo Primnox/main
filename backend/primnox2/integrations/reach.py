@@ -535,8 +535,8 @@ def _stamp(seconds: float) -> str:
     return f"{s // 3600}:{s % 3600 // 60:02d}:{s % 60:02d}" if s >= 3600 else f"{s // 60}:{s % 60:02d}"
 
 
-def transcript(video_id: str) -> tuple[str, str]:
-    """(language note, timestamped text). Raises the library's own errors."""
+def captions(video_id: str) -> tuple[str, list[tuple[float, float, str]]]:
+    """(language note, [(from, to, words)]). Raises the library's own errors."""
     from youtube_transcript_api import NoTranscriptFound, YouTubeTranscriptApi
 
     listing = YouTubeTranscriptApi().list(video_id)
@@ -544,21 +544,31 @@ def transcript(video_id: str) -> tuple[str, str]:
         chosen = listing.find_transcript(["en", "en-US", "en-GB"])
     except NoTranscriptFound:
         chosen = next(iter(listing))
-    fetched = chosen.fetch()
-    paragraphs: list[str] = []
-    start, words = None, []
-    for snip in fetched.snippets:
-        if start is None:
-            start = snip.start
-        words.append(snip.text.replace("\n", " ").strip())
-        if snip.start + snip.duration - start >= PARAGRAPH_S:
-            paragraphs.append(f"[{_stamp(start)}] {' '.join(w for w in words if w)}")
-            start, words = None, []
-    if words:
-        paragraphs.append(f"[{_stamp(start or 0)}] {' '.join(w for w in words if w)}")
     kind = "auto-generated" if getattr(chosen, "is_generated", False) else "captions"
     return f"{getattr(chosen, 'language', '') or getattr(chosen, 'language_code', '')} {kind}".strip(), \
-        "\n\n".join(paragraphs)
+        [(s.start, s.start + s.duration, s.text.replace("\n", " ").strip()) for s in chosen.fetch().snippets]
+
+
+def paragraphs(said: "list[tuple[float, float, str]]", every: float = PARAGRAPH_S) -> list[str]:
+    """Words with their times, a paragraph for each `every` seconds."""
+    out: list[str] = []
+    start, words = None, []
+    for begins, ends, text in said:
+        if start is None:
+            start = begins
+        words.append(text)
+        if ends - start >= every:
+            out.append(f"[{_stamp(start)}] {' '.join(w for w in words if w)}")
+            start, words = None, []
+    if words:
+        out.append(f"[{_stamp(start or 0)}] {' '.join(w for w in words if w)}")
+    return out
+
+
+def transcript(video_id: str) -> tuple[str, str]:
+    """(language note, timestamped text). Raises the library's own errors."""
+    language, said = captions(video_id)
+    return language, "\n\n".join(paragraphs(said))
 
 
 def _youtube(host: str, parts, ctx) -> dict | None:

@@ -421,14 +421,28 @@ def _command_matches(spec: str, command: str, *, strict: bool, depth: int = 0) -
 _RULE = re.compile(r"^\s*([A-Za-z_][\w-]*)\s*(?:\((.*)\))?\s*$", re.DOTALL)
 
 
-def rule_matches(rule: str, name: str, arguments: dict, folder: Path, *, strict: bool) -> bool:
+def _site_of(arguments: dict, session: "str | None") -> str:
+    """The site a browser call is about: the address it names, or the page that is open."""
+    from urllib.parse import urlsplit
+
+    from . import browser, tools
+    live = None if arguments.get("url") else browser.get(session)
+    try:
+        return (urlsplit(live.url if live else tools._address(str(arguments.get("url") or ""))).hostname or "").lower()
+    except ValueError:
+        return ""
+
+
+def rule_matches(rule: str, name: str, arguments: dict, folder: Path, *, strict: bool, session: "str | None" = None) -> bool:
     m = _RULE.match(rule or "")
     if m is None:
         return False
-    tool = canonical(m.group(1))
+    tool, called = canonical(m.group(1)), canonical(name)
+    # A project that keeps Primnox off the browser, or off a site, means using the page as well as opening it.
+    if tool == "code_browser" and called == "code_page" and not strict:
+        called = tool
     # "mcp__github" covers every tool of that MCP server, as in Claude Code.
-    if tool != canonical(name) and not (tool.startswith("mcp__") and tool.count("__") == 1
-                                        and canonical(name).startswith(tool + "__")):
+    if tool != called and not (tool.startswith("mcp__") and tool.count("__") == 1 and called.startswith(tool + "__")):
         return False
     spec = m.group(2)
     if spec is None or spec.strip() in ("", "*"):
@@ -439,11 +453,14 @@ def rule_matches(rule: str, name: str, arguments: dict, folder: Path, *, strict:
         return _path_matches(spec, str(arguments.get("path") or ""), folder)
     if tool == "code_search":
         return fnmatch.fnmatchcase(str(arguments.get("pattern") or ""), spec)
+    if tool == "code_browser" and spec.strip().lower().startswith("domain:"):
+        site, asked = spec.strip()[7:].strip().lower(), _site_of(arguments, session)
+        return bool(site) and (asked == site.removeprefix("*.") and not site.startswith("*.") or asked.endswith("." + site.removeprefix("*.")))
     return False
 
 
-def denied_by(cfg: Config, name: str, arguments: dict, folder: Path) -> str | None:
-    return next((r for r in cfg.deny if rule_matches(r, name, arguments, folder, strict=False)), None)
+def denied_by(cfg: Config, name: str, arguments: dict, folder: Path, session: "str | None" = None) -> str | None:
+    return next((r for r in cfg.deny if rule_matches(r, name, arguments, folder, strict=False, session=session)), None)
 
 
 def allowed_by(cfg: Config, name: str, arguments: dict, folder: Path) -> str | None:
@@ -642,7 +659,7 @@ def before_tool(name: str, arguments: dict, folder: Path | None, session_id: str
     from . import dirs
     also = dirs.root_of(str(arguments.get("path") or ""), session_id) if canonical(name) in _PATH_TOOLS else None
     places = [folder] + ([also] if also is not None else [])
-    rule = next((r for p in places if (r := denied_by(cfg, name, arguments, p))), None)
+    rule = next((r for p in places if (r := denied_by(cfg, name, arguments, p, session_id))), None)
     if rule:
         return Gate(refusal=f"Your project's rules deny this: `{rule}`. Do not try it again or find another way "
                             "round it; continue without it, or ask the user to change the rule.")
@@ -655,7 +672,7 @@ def before_tool(name: str, arguments: dict, folder: Path | None, session_id: str
         if guarded:
             return Gate(must_ask=guarded)
     allow = allowed_by(cfg, name, arguments, folder)
-    asked = next((r for r in cfg.ask for p in places if rule_matches(r, name, arguments, p, strict=False)), None)
+    asked = next((r for r in cfg.ask for p in places if rule_matches(r, name, arguments, p, strict=False, session=session_id)), None)
     if asked:
         return Gate(must_ask=asked)
     if hooked.decision == "ask":

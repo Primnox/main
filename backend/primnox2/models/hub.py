@@ -1,13 +1,14 @@
-"""The three small models Primnox reads, each at one fixed version.
+"""The small models Primnox reads, each at one fixed version.
 
 They were asked for by name alone, which means whatever is there on the day. Whoever
 got hold of one of those pages could have changed what the Privacy Mirror hides, on
 every computer that hadn't fetched it yet. A version is a commit's hash, so what it
-names can't be changed. Safetensors only: the other format can carry code.
+names can't be changed. Safetensors only: the other format can carry code. (The one that
+hears is whisper.cpp's own, numbers and words as well.)
 
 They are fetched from Primnox's own downloads on Cloudflare, and from Hugging Face when
-those don't answer: the two that search memory the first time they are needed, the Privacy
-Mirror's by Primnox Setup or as Primnox opens (mirror.fetch_ahead), if the person
+those don't answer: the two that search memory and the one that hears (hearing.py) the first
+time they are needed, the Privacy Mirror's by Primnox Setup or as Primnox opens (mirror.fetch_ahead), if the person
 wants it (parts.py). Whichever place gives a file, it is used only when its SHA-256 is the
 one in files.json. The installer reads the same list (installer/src/).
 
@@ -42,12 +43,16 @@ CLOUDFLARE: str = _LIST["cloudflare"]
 [(MIRROR, _MIRROR)] = _LIST["mirror"].items()
 
 # Which tools a message needs (tools/retrieval.py), and memory search (memory/embeddings.py).
-VERSIONS: "dict[str, str]" = {name: said["version"] for name, said in {**_LIST["memory"], **_LIST["mirror"]}.items()}
+VERSIONS: "dict[str, str]" = {name: said["version"] for part in ("memory", "hearing", "mirror") for name, said in _LIST[part].items()}
+
+# What is said in a video (hearing.py): one file.
+[(HEARING, _HEARING)] = _LIST["hearing"].items()
+[HEARING_FILE] = _HEARING["files"]
 
 # What each file has to be, whoever gives it. "" is a hash not written yet: such a file is
 # refused like a wrong one, and tests/test_model_downloads.py fails until it is there.
 SHA256: "dict[str, dict[str, str]]" = {
-    name: {f: about["sha256"] for f, about in said["files"].items()} for name, said in _LIST["memory"].items()}
+    name: {f: about["sha256"] for f, about in said["files"].items()} for name, said in {**_LIST["memory"], **_LIST["hearing"]}.items()}
 MIRROR_PACKED: "dict[str, str]" = {f: about["sha256"] for f, about in _MIRROR["files"].items()}
 MIRROR_ORIGINAL: "dict[str, str]" = {f: about["sha256"] for f, about in _MIRROR["original"].items()}
 MEMORY_BYTES: int = sum(about["bytes"] for said in _LIST["memory"].values() for about in said["files"].values())
@@ -95,7 +100,7 @@ def load(cls: Any, name: str, **kw) -> Any:
 
 def file(name: str, filename: str) -> str:
     """Where one file of `name` is on this computer, at its fixed version; fetched the first time."""
-    if parts.declined("memory"):
+    if name in _LIST["memory"] and parts.declined("memory"):
         raise NotWanted("the memory search models were turned down")
     want = SHA256.get(name, {}).get(filename)
     if not want:

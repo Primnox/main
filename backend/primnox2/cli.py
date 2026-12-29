@@ -624,7 +624,7 @@ class Follower:
             # the broker's allow/deny vocabulary.
             p = row["permission"]
             ids = {o.get("id") for o in p.get("options") or []}
-            is_permission = bool(ids) and ids <= {"allow_once", "allow_turn", "deny"}
+            is_permission = bool(ids) and ids <= {"allow_once", "allow_turn", "allow_always", "allow_site", "deny"}
             payload = {**p, "job_id": p.get("id")}
             if not is_permission:
                 payload["question"] = p.get("action")
@@ -892,6 +892,9 @@ class Follower:
         if "allow_turn" in ids:
             keys["a"] = "allow_turn"
             menu += "   [bold cyan]a[/] always (this turn)"
+        elif "allow_site" in ids:
+            keys["a"] = "allow_site"
+            menu += "   [bold cyan]a[/] always on this site (this session)"
         menu += "   [bold red]n[/] deny"
 
         if not self.t.tty_in:
@@ -910,7 +913,7 @@ class Follower:
                 self._interrupt()
                 return
             choice = keys[key]
-            label = {"allow_once": "allowed once", "allow_turn": "allowed for this turn",
+            label = {"allow_once": "allowed once", "allow_turn": "allowed for this turn", "allow_site": "allowed on this site",
                      "deny": "denied"}[choice]
             self.t.line(f"  [dim]→ {label}[/]")
         self._answer(job, choice)

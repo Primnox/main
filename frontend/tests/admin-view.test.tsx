@@ -1,12 +1,16 @@
 /* The admin dashboard (web/AdminView.tsx): one screen for the web and the desktop app, and one picture of a person. */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { configure, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { FluentProvider, webDarkTheme } from '@fluentui/react-components';
 import { useStaff } from '../src/app/useStaff';
 import { AdminView } from '../src/web/AdminView';
 import type { Person, PersonDetail } from '../src/web/admin';
 import { amount, didWhat, everyDay, howItEnded, lastUsed, shortModel } from '../src/web/adminWords';
+
+/* In jsdom, which has no layout, Fluent can leave an open dialog aria-hidden when the machine is busy (as in bulkDelete.test.tsx):
+   it was there, and not found, about once in three runs of the whole suite. */
+configure({ defaultHidden: true });
 
 const ago = (h: number) => new Date(Date.now() - h * 3_600_000).toISOString();
 const PC = 'Primnox desktop 2.0.0-alpha.7 · Windows 11';

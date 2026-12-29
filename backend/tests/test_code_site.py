@@ -56,6 +56,20 @@ def test_the_page_and_what_it_is_made_of(shop):
     assert site.address(shop, "index.html") == url                # one address a folder, whatever is opened
 
 
+def test_a_part_of_a_file_is_given_when_one_is_asked_for(shop):
+    """A video on a page can't be moved along without: the browser goes back to its beginning."""
+    (shop / "talk.webm").write_bytes(bytes(range(100)))
+    url = site.address(shop, "index.html")
+    assert ask(url, "/talk.webm")[0].getheader("Accept-Ranges") == "bytes"
+    for asked, given, where in (("bytes=10-19", bytes(range(10, 20)), "10-19"), ("bytes=90-", bytes(range(90, 100)), "90-99"),
+                                ("bytes=-5", bytes(range(95, 100)), "95-99"), ("bytes=95-500", bytes(range(95, 100)), "95-99")):
+        r, body = ask(url, "/talk.webm", Range=asked)
+        assert (r.status, body, r.getheader("Content-Range")) == (206, given, f"bytes {where}/100"), asked
+    for odd in ("bytes=200-300", "bytes=1-2,5-6", "bytes=-", "lines=1-2"):
+        r, body = ask(url, "/talk.webm", Range=odd)
+        assert (r.status, len(body)) == (200, 100), odd
+
+
 def test_a_page_in_a_folder_finds_its_own_files_from_the_top(shop):
     url = site.address(shop, "public/index.html")
     assert ask(url, "/style.css")[1] == b"body{}"

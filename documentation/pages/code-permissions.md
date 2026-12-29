@@ -39,6 +39,12 @@ It says which of these it was. Your project's `deny` and `ask` rules hold as wel
 
 This reads the command, not what a script does once it is running. A script Primnox writes and then starts can do more than its command says, so use Auto in a project you trust and have in git. What Primnox reads anywhere on the PC goes to the model you chose, so for private files use a local model or another mode. A session starts in **Auto** only if you pick it.
 
+### On other people's sites
+
+In the [browser beside the session](code.html), Primnox asks before it clicks, types, presses a key or picks from a list on a site that isn't on this computer. That holds in every mode, Auto too: what a site is told can't be taken back, and what stands on it may be written to steer a model. Reading a page, or watching a video on it, asks nothing. An address on your own network asks before it is opened. Primnox's own address is never opened, and a site can't send the browser to anything on your computer, but back to your app after a sign-in.
+
+A rule on a site covers both: `"deny": ["WebFetch(domain:example.com)"]`.
+
 ## Rules for a project
 
 Write rules in `.primnox/settings.json` in the project, or in your own `code_settings.json` for every project. Primnox reads `.claude/settings.json` as well, so rules you already have work.

@@ -4,7 +4,7 @@ lead: Every route the local engine answers.
 ---
 <!-- Written by documentation/reference.py from the code. Change the code, not this page. -->
 
-The backend answers on `http://127.0.0.1:4109` and nowhere else. These are its 337 routes, read from the source.
+The backend answers on `http://127.0.0.1:4109` and nowhere else. These are its 341 routes, read from the source.
 
 :::warning
 This is how the app talks to its own engine, not a public API: routes change between versions without notice. The installed app's engine answers only a request that carries the key the app made when it started, in `X-Primnox-Key`; `/health` is open to all. One you started with `python run.py` has no key, and then a request that changes something must come from an origin Primnox knows, or with none at all.
@@ -137,6 +137,10 @@ Errors come back as `{"detail": "a sentence for a person"}`. Replies stream over
 | `GET` `/code/sessions/{conversation_id}/background` | Commands Code left running in this session (background.py), newest first. |
 | `DELETE` `/code/sessions/{conversation_id}/background/{job_id}` | Stop one; with forget, also take it off the list. |
 | `GET` `/code/sessions/{conversation_id}/batches` | The batches this session started, with how each part is doing. |
+| `GET` `/code/sessions/{conversation_id}/browser` | Whether there is one to have on this computer, and what is open in it. |
+| `POST` `/code/sessions/{conversation_id}/browser` | The bar above the page: an address, back, forward, reload, an answer to what the page asks, or close. |
+| `POST` `/code/sessions/{conversation_id}/browser/hands` | The person's own clicks and keys on the page, in order. |
+| `GET` `/code/sessions/{conversation_id}/browser/live` | What it shows in a pane of this size: answered as soon as something is different from `after`, with the picture when it isn't the one the pane has. |
 | `GET` `/code/sessions/{conversation_id}/check` | The command that checks this project after changes, and ones it already has. |
 | `PUT` `/code/sessions/{conversation_id}/check` | Set it (for the folder, so every session there uses it); empty turns it off. |
 | `GET` `/code/sessions/{conversation_id}/checkpoints` | Which requests changed files that can be rewound. |

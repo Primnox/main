@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+- **The browser beside a Code session is one that Primnox uses, and you too.** It was two: Primnox got a page's words, fetched without
+  a browser, and you a view of your own that it couldn't see. Now it opens the page, clicks, types, picks from lists and reads what
+  came of it, on the app it built as on YouTube, and you watch it live and can take over at any time. On other people's sites it
+  asks before it touches anything, in every mode, and passwords are yours to type. Nothing in it is kept, and it isn't signed in to
+  your accounts. In the desktop app a page you opened yourself stays yours until **Let Primnox use this page** (`coding/browser.py`,
+  `LivePage.tsx`). A project's `WebFetch(domain:…)` rules hold for it; until now they matched nothing (`coding/hooks.py`).
+- **Primnox watches a video and hears what is said in it**, in the browser beside a Code session: "watch this and tell me what they
+  decide", "watch 1:20 to 2:00". It sees and hears in one go: a picture each time the scene changes, and what was said over it.
+  It plays the video half as fast again and writes down what is said with a small model on your computer (whisper.cpp, 60 MB,
+  fetched the first time); the sound goes nowhere. Captions, the video's own or YouTube's, are read instead, in seconds. Copy
+  protection and "are you human?" checks are left alone (`coding/watching.py`, `models/hearing.py`).
+- **A model that can't see pictures is told that it got none.** In Code it read "pictures of it follow" after opening a page, and could
+  make up what they showed (`models/gateway.py`).
+- **A video on an `.html` page of your project can be moved along** in the preview. It jumped back to the beginning
+  (`coding/site.py` answers Range requests now).
 - **One Admin, for the web and the desktop app.** It was one screen with half a picture: for somebody on the desktop app it showed
   money spent, no replies, and a last sign-in from months ago. People and Overview say now who uses which, when they last did, and
   which version their PC runs. On a phone the panel was pushed sideways, and its last box ran off the edge on any screen

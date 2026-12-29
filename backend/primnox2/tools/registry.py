@@ -113,6 +113,11 @@ class ToolSpec:
     # must not first be shown to someone as a thing to approve. Given the
     # arguments and the ToolContext.
     precheck: "Callable[[dict, ToolContext], str | None] | None" = None
+    # For a tool that has to ask about some of its calls: (what to ask, the site it is about), or None for a
+    # call that needs no asking. What it asks is asked whatever the settings, the mode or a rule say, and the
+    # person may say yes to that site for the rest of the session; `granted` is told (session, site, for good).
+    asks: "Callable[[dict, ToolContext], tuple[str, str] | None] | None" = None
+    granted: "Callable[[str, str, bool], None] | None" = None
 
     def is_available(self) -> bool:
         if self.available is None:

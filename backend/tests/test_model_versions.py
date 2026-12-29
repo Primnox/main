@@ -61,4 +61,4 @@ def test_every_model_named_in_the_code_has_a_version():
     from primnox2.memory import embeddings
     from primnox2.privacy import mirror
     from primnox2.tools import retrieval
-    assert {embeddings.SEARCH_ENCODER, retrieval.ENCODER, mirror._MODEL_ID} == set(hub.VERSIONS)
+    assert {embeddings.SEARCH_ENCODER, retrieval.ENCODER, mirror._MODEL_ID, hub.HEARING} == set(hub.VERSIONS)

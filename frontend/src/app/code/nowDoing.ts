@@ -6,7 +6,7 @@
 
 import type { StepKind } from '@primnox/ui';
 import type { Item, ToolItem } from './codeFold';
-import { commandFor } from './plainWords';
+import { commandFor, pageDoing } from './plainWords';
 import { parseSteps, type Task } from './SessionPanes';
 
 // Verbs whose last consonant doubles: run → running.
@@ -84,6 +84,8 @@ export function toolPhrase(t: ToolItem): string | null {
       return gerund(clip(commandFor(t)));
     case 'code_browser':
       return 'Looking at the page';
+    case 'code_page':
+      return pageDoing(a);
     case 'artifact_create':
       return a.title ? `Making “${clip(String(a.title), 40)}”` : 'Making it';
     default:
@@ -129,6 +131,7 @@ export function stepKind(name: string, args: Record<string, any> = {}, opts: { f
     case 'code_schedule':
       return 'schedule';
     case 'code_browser':
+    case 'code_page':
       return 'browse';
     case 'code_plan':
       return parseSteps(args.steps).some((t) => t.status !== 'todo') ? 'plan-update' : 'plan';

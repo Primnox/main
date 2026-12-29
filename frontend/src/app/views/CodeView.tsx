@@ -50,6 +50,7 @@ import { askToNotify, useNotifyFromList } from '../notifyAway';
 import { kindIcon, kindLabel } from '../artifactMeta';
 import { stripToolEcho } from '../code/echo';
 import { api, type CodeEffort, type CodeMode, type CodeSessionRow } from '../../lib/crs';
+import * as nativeBrowser from '../../lib/nativeBrowser';
 import { IS_REMOTE } from '../../lib/platform';
 import { codeError } from '../code/errors';
 import { foldAllowed, foldExploration, isFinal, latestContext, gatherThinking, readingFacts, type CodeTurn, type Item, type PermissionItem, type SentFile, type ToolItem } from '../code/codeFold';
@@ -90,6 +91,7 @@ import { StartScreen, type StartChoices } from '../code/StartScreen';
 import { TerminalTabs } from '../code/XtermPane';
 import {
   BrowserPane,
+  useSessionBrowser,
   COMPACT_PROMPT,
   RewindDialog,
   ReviewDialog,
@@ -124,7 +126,7 @@ import { MarkdownMessage } from '../MarkdownMessage';
 import { PlainTurn, SafetyNet } from '../SafetyNet';
 import { SayContext } from '../ReplyCards';
 import { cardsInWords } from '../cards';
-import { cameBackWrong, stepSaid, workSaid } from '../code/plainWords';
+import { cameBackWrong, pageDoing, stepSaid, workSaid } from '../code/plainWords';
 import { MODEL_CHANGED, ModelPicker } from '../ModelPicker';
 import { ENGINE_NAMES, EngineOptions, NOT_FOR_ENGINES } from '../code/EnginePicker';
 import { useElementWidth } from '../useWidth';
@@ -1247,6 +1249,16 @@ function Session({
     () => localUrlsIn(turns.filter((t) => !isFinal(t.status)), [...termEntries.map((e) => e.output ?? ''), ...ptyUrls]),
     [turns, termEntries, ptyUrls],
   );
+  const pageCalls = useMemo(() => browserCallsIn(turns.filter((t) => !isFinal(t.status))), [turns]);
+  /* The browser Primnox drives and you use too (coding/browser.py). */
+  const shared = useSessionBrowser(session.id, pageCalls.length);
+  /** A page the person asked for, or their project's own: in the shared browser where that is the one showing, or where there is no better. */
+  const showPage = (u: string) => {
+    setFreshUrl(null);
+    if (shared.open || (shared.can && !nativeBrowser.available())) void shared.go(u).catch(() => setBrowserStart(u));      // it wouldn't start: the page in a frame, as without one
+    else setBrowserStart(u);
+    showBrowser(true);
+  };
   const seenUrls = useRef<Set<string> | null>(null);
   const [browserStart, setBrowserStart] = useState<string | undefined>(undefined);
   const [freshUrl, setFreshUrl] = useState<string | null>(null);
@@ -1259,9 +1271,9 @@ function Session({
     if (!added.length) return;
     added.forEach((u) => seenUrls.current!.add(u));
     const u = added[0];
-    if (!browserOpen && !paneOverlay) {
-      setBrowserStart(u);
-      showBrowser(true);
+    // Not over what Primnox has open in the shared one, which it may be in the middle of using.
+    if (!browserOpen && !paneOverlay && !shared.open) {
+      showPage(u);
       setInfo(`Opened ${u.replace(/^https?:\/\//, '').replace(/\/$/, '')} beside the session: it started just now.`);
     } else if (!browserOpen || browserStart !== u) {
       setFreshUrl(u);
@@ -1271,7 +1283,6 @@ function Session({
   /* The agent asked to show a page (code_browser): open the pane on it, or
      move the open pane there. Each call opens once; an old session's calls
      are taken as already seen. */
-  const pageCalls = useMemo(() => browserCallsIn(turns.filter((t) => !isFinal(t.status))), [turns]);
   const pageCallsSeen = useRef<number | null>(null);
   useEffect(() => {
     if (pageCallsSeen.current === null || pageCalls.length < pageCallsSeen.current) {
@@ -1281,9 +1292,10 @@ function Session({
     if (pageCalls.length === pageCallsSeen.current) return;
     pageCallsSeen.current = pageCalls.length;
     const u = pageCalls[pageCalls.length - 1];
-    seenUrls.current?.add(u);
+    if (!u && !shared.can) return;
+    if (u) seenUrls.current?.add(u);
     setFreshUrl(null);
-    setBrowserStart(u);
+    if (!shared.can) setBrowserStart(u);
     showBrowser(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pageCalls]);
@@ -1304,11 +1316,7 @@ function Session({
   }, [turns, lastChanged]);
   const [pageChanged, setPageChanged] = useState(0);
   const openPage = (path: string) =>
-    api.codePage(session.id, path).then(({ url }) => {
-      setFreshUrl(null);
-      setBrowserStart(url);
-      showBrowser(true);
-    });
+    api.codePage(session.id, path).then(({ url }) => showPage(url));
   const wasRunning = useRef(false);
   useEffect(() => {
     const ended = wasRunning.current && !running;
@@ -1602,11 +1610,9 @@ function Session({
     try { localStorage.setItem(STEPS_KEY, on ? '1' : ''); } catch { /* kept until the window closes */ }
   };
   const toggleBrowser = () => {
-    if (!freshUrl && !browserOpen && !browserStart && page) return void openPage(page).catch(() => showBrowser(true));
+    if (!freshUrl && !browserOpen && !browserStart && !shared.open && page) return void openPage(page).catch(() => showBrowser(true));
     if (!freshUrl) return showBrowser(!browserOpen);
-    setBrowserStart(freshUrl);
-    setFreshUrl(null);
-    showBrowser(true);
+    showPage(freshUrl);
   };
   /** A fix a sheet offers: the slash command of that name, as if it were typed. */
   const fix = (name: string) => {
@@ -2329,7 +2335,7 @@ function Session({
         </div>
       )}
       {tasksOpen && !artifactId && <TasksPane turns={turns} overlay={paneOverlay} onClose={() => setTasksOpen(false)} />}
-      {browserOpen && !artifactId && <BrowserPane key={browserStart} start={browserStart} changed={pageChanged} overlay={paneOverlay} suggestions={urls} onClose={() => setBrowserOpen(false)} />}
+      {browserOpen && !artifactId && <BrowserPane key={shared.open || shared.opening ? 'shared' : browserStart} session={session.id} shared={shared} start={browserStart} changed={pageChanged} overlay={paneOverlay} suggestions={urls} onClose={() => setBrowserOpen(false)} />}
     </div>
     </SayContext.Provider>
     </FolderContext.Provider>
@@ -2903,6 +2909,8 @@ function describe(item: ToolItem): { verb: string; target: string; icon: JSX.Ele
       return of('', <PnxShield16 />);
     case 'code_browser':
       return of(a.url, <PnxGlobe16 />);
+    case 'code_page':
+      return of(item.summary || pageDoing(a), <PnxGlobe16 />);      // "Click “Save”", where the call only had its number
     default:
       return of('', item.name.startsWith('artifact_') ? <PnxSparkle16 /> : <PnxSearch16 />);
   }
@@ -3090,6 +3098,7 @@ const RESOLVED: Record<string, string> = {
   allow_turn: 'Allowed for this turn',
   allow_auto: 'Allowed',
   allow_always: 'Always allowed',
+  allow_site: 'Allowed on this site',
   deny: 'You said no',
 };
 
@@ -3120,7 +3129,9 @@ export function PermissionCard({
             ? 'Add this folder to the session?'
             : item.action === 'agent_step'      // another agent's, which has said what it is (coding/antigravity.py)
               ? head.endsWith('?') ? head : `Allow “${head}”?`
-            : `Allow ${item.action.replace(/_/g, ' ')}?`;
+              : item.action === 'code_page' || item.action === 'code_browser'      // its own question, which names the site (coding/browser.py)
+                ? head
+                : `Allow ${item.action.replace(/_/g, ' ')}?`;
   const isDiff = !!item.code && /^(---|\+\+\+|@@)/m.test(item.code);
   const folder = useContext(FolderContext);
   const risk = item.action === 'code_run' && item.code ? riskOf(item.code) : null;
@@ -3152,6 +3163,7 @@ export function PermissionCard({
   };
   const turnOption = item.options.find((o) => o.id === 'allow_turn');
   const alwaysOption = item.options.find((o) => o.id === 'allow_always');
+  const siteOption = item.options.find((o) => o.id === 'allow_site');
   return (
     <div className="pnx-approve" data-danger={risk?.level === 'danger' || undefined} role="group" aria-label="Approval needed">
       <TileSkin colour={risk?.level === 'danger' ? COLOURS[4] : COLOURS[3]} seed={3} />
@@ -3165,7 +3177,7 @@ export function PermissionCard({
           <PnxWarning16 aria-hidden /> {risk.text}
         </Caption1>
       )}
-      {!['code_edit', 'code_write', 'code_run', 'code_batch', 'agent_step'].includes(item.action) && item.detail && (
+      {!['code_edit', 'code_write', 'code_run', 'code_batch', 'agent_step', 'code_page', 'code_browser'].includes(item.action) && item.detail && (
         <Caption1>{item.detail}</Caption1>
       )}
       {(['code_edit', 'code_write', 'agent_step'].includes(item.action) || (item.action === 'code_run' && !risk)) && more.map((line) => <Caption1 key={line}>{line}</Caption1>)}
@@ -3178,6 +3190,11 @@ export function PermissionCard({
         {turnOption && (
           <Button disabled={busy} onClick={() => answer('allow_turn')}>
             Allow for this turn
+          </Button>
+        )}
+        {siteOption && (
+          <Button disabled={busy} onClick={() => answer('allow_site')}>
+            {siteOption.label}
           </Button>
         )}
         {alwaysOption && (

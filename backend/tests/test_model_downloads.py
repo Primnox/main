@@ -448,6 +448,13 @@ def test_without_the_memory_models_nothing_is_asked_for_and_the_other_choice_sta
     assert parts.declined("mirror")
 
 
+def test_the_model_that_hears_comes_though_the_memory_models_were_turned_down(cloudflare, hugging_face, monkeypatch):
+    parts.write("memory", False)
+    monkeypatch.setitem(hub.SHA256, hub.HEARING, {hub.HEARING_FILE: hashlib.sha256(RIGHT).hexdigest()})
+    cloudflare.files[f"/{hub.HEARING}/{hub.VERSIONS[hub.HEARING]}/{hub.HEARING_FILE}"] = RIGHT
+    assert _read(hub.file(hub.HEARING, hub.HEARING_FILE)) == RIGHT
+
+
 def test_a_choice_nobody_can_read_is_no_choice(tmp_path):
     (tmp_path / "models").mkdir()
     for said in ("", "[]", '{"mirror": true}', "\x00"):
@@ -459,6 +466,6 @@ def test_a_choice_nobody_can_read_is_no_choice(tmp_path):
                          + [("packed", f) for f in hub.MIRROR_PACKED] + [("original", f) for f in hub.MIRROR_ORIGINAL])
 def test_every_file_has_its_hash_written_down(name, filename):
     """Read from the list itself, not as the fixtures above change it."""
-    written = {**{n: a["files"] for n, a in hub._LIST["memory"].items()},
+    written = {**{n: a["files"] for n, a in {**hub._LIST["memory"], **hub._LIST["hearing"]}.items()},
                "packed": hub._MIRROR["files"], "original": hub._MIRROR["original"]}
     assert re.fullmatch(r"[0-9a-f]{64}", written[name][filename]["sha256"]), "run scripts/release/copy_models.py --write-hashes"

@@ -2020,14 +2020,14 @@ _OBSERVING = frozenset({
     "code_read", "code_list", "code_search", "code_run",
     # And looking at a page again, or asking a check or a server again. Refused as repeats, a model
     # added "?v=2" to the address to see its own fix (2026-12-22).
-    "code_browser", "code_check", "code_output",
+    "code_browser", "code_page", "code_check", "code_output",
 })
 
 # The map as well: sent as a reference, it was fetched with read_result in the very next call, every time.
 _CODE_WHOLE = frozenset({"code_read", "code_list", "code_search", "code_run", "code_map",
                          "code_edit", "code_write",
                          # What is wrong with a page: as a reference it was fetched in the next call, every time.
-                         "code_browser"})
+                         "code_browser", "code_page"})
 
 
 def _call_key(call: dict) -> str:
