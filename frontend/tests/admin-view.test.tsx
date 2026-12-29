@@ -5,7 +5,7 @@ import userEvent from '@testing-library/user-event';
 import { FluentProvider, webDarkTheme } from '@fluentui/react-components';
 import { AdminView } from '../src/web/AdminView';
 import type { Person, PersonDetail } from '../src/web/admin';
-import { amount, didWhat, lastUsed } from '../src/web/adminWords';
+import { amount, didWhat, everyDay, lastUsed, shortModel } from '../src/web/adminWords';
 
 const ago = (h: number) => new Date(Date.now() - h * 3_600_000).toISOString();
 const PC = 'Primnox desktop 2.0.0-alpha.7 · Windows 11';
@@ -135,6 +135,13 @@ describe('the words', () => {
   it('a limit: an amount, empty for the default, and nothing else', () => {
     expect([amount(''), amount(' 0.3 '), amount('$2'), amount('1,5'), amount('100')]).toEqual([null, 0.3, 2, 1.5, 100]);
     for (const no of ['0', '0.001', '-1', '101', 'lots', '1,000.5']) expect(() => amount(no)).toThrow(/can’t be a limit/);
+  });
+
+  it('a day without a reply is a day too', () => {
+    const days = everyDay([{ day: '2026-12-25', turns: 3, failed: 1 }], Date.UTC(2026, 11, 29, 7));
+    expect([days.length, days[0]!.day, days[13]!.day]).toEqual([14, '2026-12-16', '2026-12-29']);
+    expect(days.filter((d) => d.turns)).toEqual([{ day: '2026-12-25', turns: 3, failed: 1 }]);
+    expect([shortModel('deepseek/some-flash'), shortModel('llama3:8b')]).toEqual(['some-flash', 'llama3:8b']);
   });
 
   it('last used is the latest of any place, a reply included', () => {

@@ -14,6 +14,7 @@ lead: What leaves your computer, when, and what never does.
 | An encrypted backup, if you turn it on | Yes, to your own GitHub |
 | Signing in | Yes, your email address, to Primnox's account service |
 | The beta check-in | Yes: your account, the version, the operating system and the time. Nothing about what you did. Switch it off in **Settings › Account › Beta**. |
+| How replies on [AI credits](models.html#ai-credits-from-primnox) went | Yes, to Primnox, which pays for them: the model, how long it took, how many tokens, and whether it failed. Never what you wrote or the answer, and nothing from an incognito chat. Not before Primnox has told you so on that PC. Switch it off in **Settings › Account › Beta**. |
 
 The engine listens only on your own computer and can't be reached from your network.
 

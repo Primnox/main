@@ -15,6 +15,18 @@ export const when = (iso: string | null) => {
   return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
 };
 
+/** A model without its maker in front: two of them in a narrow table were printed over each other. */
+export const shortModel = (m: string) => m.slice(m.lastIndexOf('/') + 1) || m;
+
+/** The last 14 days (UTC, as the server counts them), the ones without a reply too: left out, a week of nothing looked like none. */
+export function everyDay(daily: { day: string; turns: number; failed: number }[], now = Date.now()) {
+  const had = new Map(daily.map((d) => [d.day, d]));
+  return Array.from({ length: 14 }, (_, i) => {
+    const day = new Date(now - (13 - i) * 86_400_000).toISOString().slice(0, 10);
+    return had.get(day) ?? { day, turns: 0, failed: 0 };
+  });
+}
+
 /** A limit as typed: a dollar amount, or null for the default when the box is empty. What isn't one is said. "1,50" was sent
  *  as nothing, which is the default, and the page said "Their limits are saved." */
 export function amount(typed: string): number | null {

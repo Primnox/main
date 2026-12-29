@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- **One Admin, for the web and the desktop app.** It was one screen with half a picture: for somebody on the desktop app it showed
+  money spent, no replies, and a last sign-in from months ago. People and Overview say now who uses which, when they last did, and
+  which version their PC runs. On a phone the panel was pushed sideways, and its last box ran off the edge on any screen
+  (`web/AdminView.tsx`, `web/server/src/admin.ts`).
+- **Admin says what it is doing, where you clicked.** Pausing somebody took up to 9 seconds with nothing on the screen, and what
+  became of it stood at the top, out of sight. The web's and the PC's keys are asked about and switched off together now.
+- **A limit of 0 is refused.** It meant no limit. And "1,50" was saved as the default while the page said it was saved. Taking
+  somebody's role away asks first.
+- **The desktop app tells Primnox how a reply on AI credits went**, as the web does: the model, the times, the tokens and whether
+  it failed. Never a word of the chat, nothing from incognito, and nothing before it has told you so, once. The switch is in
+  **Settings › Account › Beta** (`account/reply_stats.py`).
 - **A fresh key from Admin reaches the desktop app.** The old key went off, and the app went on with it: it said "taking a break",
   or that another PC was using the credits, and Settings had no button. The next message fetches the new key and is answered. And
   an admin can give as many as they like: they counted as the person's own replacements, so a fourth key in a month never came

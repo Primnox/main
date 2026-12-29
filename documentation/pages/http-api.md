@@ -4,7 +4,7 @@ lead: Every route the local engine answers.
 ---
 <!-- Written by documentation/reference.py from the code. Change the code, not this page. -->
 
-The backend answers on `http://127.0.0.1:4109` and nowhere else. These are its 335 routes, read from the source.
+The backend answers on `http://127.0.0.1:4109` and nowhere else. These are its 337 routes, read from the source.
 
 :::warning
 This is how the app talks to its own engine, not a public API: routes change between versions without notice. The installed app's engine answers only a request that carries the key the app made when it started, in `X-Primnox-Key`; `/health` is open to all. One you started with `python run.py` has no key, and then a request that changes something must come from an origin Primnox knows, or with none at all.
@@ -21,7 +21,7 @@ Errors come back as `{"detail": "a sentence for a person"}`. Replies stream over
 | `POST` `/account/backup/disable` | Backup disable. |
 | `POST` `/account/backup/enable` | Backup enable. |
 | `POST` `/account/backup/run` | Backup run. |
-| `POST` `/account/beta` | The two beta switches. |
+| `POST` `/account/beta` | The beta switches. |
 | `POST` `/account/github/cancel` | Github connect cancel. |
 | `POST` `/account/github/connect` | Github connect start. |
 | `POST` `/account/github/disconnect` | Github disconnect. |
@@ -511,6 +511,8 @@ Errors come back as `{"detail": "a sentence for a person"}`. Replies stream over
 | `GET` `/web/beta-credit` | Whether this account has AI credits, when a break ends, and what became of a request for them. |
 | `POST` `/web/beta-credit/request` | Ask for credit. |
 | `POST` `/web/beta-credit/use` | A key of this PC's own, kept in its keychain like any other, and never handed to a screen. |
+| `GET` `/web/beta/notice` | Whether to say what is noted about replies on AI credits (reply_stats.py, BetaNotice.tsx). |
+| `POST` `/web/beta/notice` | Beta notice seen. |
 | `GET` `/web/devices` | Devices. |
 | `POST` `/web/devices/sign-out-others` | Devices sign out others. |
 | `DELETE` `/web/devices/{session_id}` | Device sign out. |

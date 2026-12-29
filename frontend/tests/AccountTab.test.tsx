@@ -116,6 +116,15 @@ describe('AccountTab', () => {
   });
 
   /* ── the beta switches ──────────────────────────────────────────────── */
+  it('how replies on AI credits went has a switch of its own', async () => {
+    const setBeta = vi.spyOn(api, 'setBeta').mockResolvedValue(makeAccount({ beta: { ...makeAccount().beta, stats: false } }));
+    renderWithAccount(<AccountTab />, makeAccount());
+    const tell = screen.getByRole('switch', { name: 'Tell Primnox how replies on AI credits went' });
+    expect(tell).toBeChecked();
+    await userEvent.click(tell);
+    expect(setBeta).toHaveBeenCalledWith({ stats: false });
+  });
+
   it('says what the check-in sends, and can be switched off', async () => {
     const setBeta = vi.spyOn(api, 'setBeta').mockResolvedValue(makeAccount({ beta: { checkin: false, escrow: false, escrow_pushed_at: null, escrow_error: null, escrow_warning: 'w' } }));
     renderWithAccount(<AccountTab />, makeAccount());

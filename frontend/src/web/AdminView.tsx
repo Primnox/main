@@ -55,13 +55,13 @@ import { Dialog } from '../app/Dialog';
 import { API } from '../lib/crs';
 import { openChats, type OpenedChat } from './adminChats';
 import type { AdminRequest, LogEntry, Overview, Person, PersonDetail, Role, SealedChats } from './admin';
-import { amount, didWhat, lastUsed, ROLE_NAME as LABEL, usd, when } from './adminWords';
+import { amount, didWhat, everyDay, lastUsed, ROLE_NAME as LABEL, shortModel, usd, when } from './adminWords';
 
 const useStyles = makeStyles({
   page: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalL, padding: '24px 28px 48px', maxWidth: '1200px', width: '100%', boxSizing: 'border-box', margin: '0 auto' },
   head: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalM, flexWrap: 'wrap' },
   grow: { flex: 1 },
-  tiles: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(170px, 1fr))', gap: tokens.spacingHorizontalM },
+  tiles: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: tokens.spacingHorizontalM },
   tile: {
     display: 'flex',
     flexDirection: 'column',
@@ -90,7 +90,19 @@ const useStyles = makeStyles({
   panel: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalL, paddingBottom: '32px' },
   meter: { display: 'flex', flexDirection: 'column', gap: '4px' },
   meterHead: { display: 'flex', justifyContent: 'space-between' },
-  limits: { display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: tokens.spacingHorizontalS },
+  /* 0, not auto: an input is never narrower than 20 letters by itself, so the last box ran off the panel, and on a phone the
+     whole panel could be pushed sideways. */
+  limits: { display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: tokens.spacingHorizontalS },
+  limit: { width: '100%', minWidth: 0 },
+  repliesTable: { minWidth: '540px' },
+  wide: { width: '34%' },
+  emails: { width: '21%' },
+  roles: { width: '15%' },
+  account: { width: '12%' },
+  used: { width: '14%' },
+  narrow: { width: '11%' },
+  buildName: { width: '75%' },
+  words: { overflowWrap: 'anywhere' },
   actions: { display: 'flex', gap: tokens.spacingHorizontalS, flexWrap: 'wrap', alignItems: 'center' },
   chatList: { display: 'flex', flexDirection: 'column', gap: '4px' },
   chatItem: {
@@ -120,7 +132,9 @@ async function call<T>(method: string, path: string, body?: unknown): Promise<T>
 const who = (email: string) => `/people/${encodeURIComponent(email)}`;
 
 const secs = (ms: number | null | undefined) => (ms === null || ms === undefined ? '—' : `${(ms / 1000).toFixed(1)} s`);
-const big = (n: number) => (n >= 1_000_000 ? `${(n / 1_000_000).toFixed(1)}M` : n >= 1000 ? `${(n / 1000).toFixed(1)}k` : String(n));
+const big = (n: number) => (n >= 1_000_000 ? `${short(n / 1_000_000)}M` : n >= 1000 ? `${short(n / 1000)}k` : String(n));
+const short = (n: number) => n.toFixed(n < 100 ? 1 : 0).replace(/\.0$/, '');
+const many = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
 
 /** Read again when the window is come back to, and once a minute while it is looked at: an admin's page left open said
  *  what had been true that morning. */
@@ -215,7 +229,8 @@ function OverviewTab() {
   if (error && !o) return <Problem text={error} />;
   if (!o) return <Caption1 className={s.dim}>Loading…</Caption1>;
   const r = o.replies_7d;
-  const peak = Math.max(1, ...o.daily.map((d) => d.turns));
+  const daily = everyDay(o.daily);
+  const peak = Math.max(1, ...daily.map((d) => d.turns));
   return (
     <>
       <Problem text={error} />
@@ -234,7 +249,7 @@ function OverviewTab() {
           <Tile label="Used it this week" value={String(o.people.used_7d)} note={`${o.people.web_7d ?? 0} on the web · ${o.people.pc_7d ?? 0} on a PC`} />
         )}
         <Tile label="Chatting this week" value={String(o.people.chatting_7d)} note="on AI credits" />
-        <Tile label="With a role" value={String(o.people.testers + o.people.managers + o.people.admins)} note={`${o.people.testers} testers · ${o.people.managers} managers · ${o.people.admins} admins`} />
+        <Tile label="With a role" value={String(o.people.testers + o.people.managers + o.people.admins)} note={[many(o.people.testers, 'tester'), many(o.people.managers, 'manager'), many(o.people.admins, 'admin')].join(' · ')} />
         <Tile label="Waiting to sign up" value={String(o.people.waiting)} />
         <Tile label="Paused now" note="limit reached, or by an admin" value={String(o.people.paused_now)} />
       </div>
@@ -258,10 +273,10 @@ function OverviewTab() {
         <div className={s.section}>
           <Caption1 className={s.dim}>Replies a day, last 14 days (red: failed)</Caption1>
           <div className={s.chart} role="img" aria-label="Replies a day for the last 14 days">
-            {o.daily.map((d) => (
+            {daily.map((d) => (
               <div key={d.day} className={s.barCol} title={`${d.day}: ${d.turns} replies, ${d.failed} failed`}>
                 {d.failed > 0 && <div className={mergeClasses(s.bar, s.barFail)} style={{ height: `${(100 * d.failed) / peak}%` }} />}
-                <div className={s.bar} style={{ height: `${(100 * (d.turns - d.failed)) / peak}%` }} />
+                {d.turns > d.failed && <div className={s.bar} style={{ height: `${(100 * (d.turns - d.failed)) / peak}%` }} />}
                 <Caption1 className={s.dim}>{d.day.slice(8)}</Caption1>
               </div>
             ))}
@@ -274,7 +289,7 @@ function OverviewTab() {
           <Table size="small" aria-label="Models used">
             <TableHeader>
               <TableRow>
-                <TableHeaderCell>Model</TableHeaderCell>
+                <TableHeaderCell className={s.wide}>Model</TableHeaderCell>
                 <TableHeaderCell>Replies</TableHeaderCell>
                 <TableHeaderCell>Failed</TableHeaderCell>
                 <TableHeaderCell>First word after</TableHeaderCell>
@@ -284,7 +299,7 @@ function OverviewTab() {
             <TableBody>
               {o.models.map((m) => (
                 <TableRow key={m.model}>
-                  <TableCell>{m.model}</TableCell>
+                  <TableCell className={s.words} title={m.model}>{shortModel(m.model)}</TableCell>
                   <TableCell>{m.turns}</TableCell>
                   <TableCell>{m.failed}</TableCell>
                   <TableCell>{secs(m.first_token_ms)}</TableCell>
@@ -304,7 +319,7 @@ function OverviewTab() {
             <Table size="small" aria-label="Versions on people’s PCs">
               <TableHeader>
                 <TableRow>
-                  <TableHeaderCell>Version</TableHeaderCell>
+                  <TableHeaderCell className={s.buildName}>Version</TableHeaderCell>
                   <TableHeaderCell>PCs</TableHeaderCell>
                 </TableRow>
               </TableHeader>
@@ -506,12 +521,12 @@ function PeopleTab({ me, myEmail }: { me: Role; myEmail: string | null }) {
           <Table size="small" aria-label="People" className={s.peopleTable}>
             <TableHeader>
               <TableRow>
-                <TableHeaderCell>Email</TableHeaderCell>
-                <TableHeaderCell>Role</TableHeaderCell>
-                <TableHeaderCell>Account</TableHeaderCell>
-                <TableHeaderCell>Last used</TableHeaderCell>
-                <TableHeaderCell>This month</TableHeaderCell>
-                <TableHeaderCell>Replies (7 days)</TableHeaderCell>
+                <TableHeaderCell className={s.emails}>Email</TableHeaderCell>
+                <TableHeaderCell className={s.roles}>Role</TableHeaderCell>
+                <TableHeaderCell className={s.account}>Account</TableHeaderCell>
+                <TableHeaderCell className={s.used}>Last used</TableHeaderCell>
+                <TableHeaderCell className={s.account}>This month</TableHeaderCell>
+                <TableHeaderCell className={s.narrow}>Replies (7 days)</TableHeaderCell>
                 <TableHeaderCell>AI credits</TableHeaderCell>
               </TableRow>
             </TableHeader>
@@ -701,7 +716,9 @@ function PersonPanel({
   return (
     <OverlayDrawer open={!!email} position="end" onOpenChange={(_, v) => !v.open && onClose()} className={s.drawer}>
       <DrawerHeader>
-        <DrawerHeaderTitle action={<Button appearance="subtle" aria-label="Close" icon={<PnxDismiss />} onClick={onClose} />}>{email}</DrawerHeaderTitle>
+        <DrawerHeaderTitle action={<Button appearance="subtle" aria-label="Close" icon={<PnxDismiss />} onClick={onClose} />}>
+          <span className={s.words}>{email}</span>
+        </DrawerHeaderTitle>
       </DrawerHeader>
       <DrawerBody>
         <div className={s.panel}>
@@ -731,12 +748,13 @@ function PersonPanel({
                     d!.pcs.map((c, i) => (
                       <Caption1 key={`${c.label}-${i}`}>
                         On a PC: {c.label ?? 'version unknown'}, last used {when(c.last_seen_at)}
+                        {i === 0 && p.places?.includes('desktop') && ', with AI credits'}
                       </Caption1>
                     ))
                   ) : (
-                    <Caption1>On a PC: {p.places?.includes('desktop') ? 'yes, but its check-in is switched off or hasn’t come yet' : 'not seen'}</Caption1>
+                    <Caption1>On a PC: {p.places?.includes('desktop') ? 'yes, with AI credits, but its check-in is switched off or hasn’t come yet' : 'not seen'}</Caption1>
                   )}
-                  {p.places?.includes('desktop') && <Caption1 className={s.dim}>Their PC has a key for AI credits too. Both spend from the same limits.</Caption1>}
+                  {(p.places?.length ?? 0) > 1 && <Caption1 className={s.dim}>AI credits in both places are spent from the same limits.</Caption1>}
                 </div>
               )}
 
@@ -783,13 +801,13 @@ function PersonPanel({
                   <Caption1 className={s.dim}>Their own limits, in dollars. Leave a box empty for the default.</Caption1>
                   <div className={s.limits}>
                     <Field label="5 hours">
-                      <Input inputMode="decimal" placeholder="0.15" value={limits.five_hour_usd} onChange={(_, v) => setLimits({ ...limits, five_hour_usd: v.value })} />
+                      <Input className={s.limit} input={{ className: s.limit }} inputMode="decimal" placeholder="0.15" value={limits.five_hour_usd} onChange={(_, v) => setLimits({ ...limits, five_hour_usd: v.value })} />
                     </Field>
                     <Field label="7 days">
-                      <Input inputMode="decimal" placeholder="0.40" value={limits.week_usd} onChange={(_, v) => setLimits({ ...limits, week_usd: v.value })} />
+                      <Input className={s.limit} input={{ className: s.limit }} inputMode="decimal" placeholder="0.40" value={limits.week_usd} onChange={(_, v) => setLimits({ ...limits, week_usd: v.value })} />
                     </Field>
                     <Field label="Month">
-                      <Input inputMode="decimal" placeholder="1.00" value={limits.month_usd} onChange={(_, v) => setLimits({ ...limits, month_usd: v.value })} />
+                      <Input className={s.limit} input={{ className: s.limit }} inputMode="decimal" placeholder="1.00" value={limits.month_usd} onChange={(_, v) => setLimits({ ...limits, month_usd: v.value })} />
                     </Field>
                   </div>
                   <div className={s.actions}>
@@ -856,12 +874,11 @@ function PersonPanel({
                   </Caption1>
                 ) : (
                   <div className={s.tableWrap}>
-                    <Table size="extra-small" aria-label="Recent replies">
+                    <Table size="extra-small" aria-label="Recent replies" className={s.repliesTable}>
                       <TableHeader>
                         <TableRow>
                           <TableHeaderCell>When</TableHeaderCell>
-                          <TableHeaderCell>Model</TableHeaderCell>
-                          <TableHeaderCell>Answered by</TableHeaderCell>
+                          <TableHeaderCell className={s.wide}>Model</TableHeaderCell>
                           <TableHeaderCell>Tokens</TableHeaderCell>
                           <TableHeaderCell>First word</TableHeaderCell>
                           <TableHeaderCell>How it ended</TableHeaderCell>
@@ -871,16 +888,16 @@ function PersonPanel({
                         {d!.turns.map((t, i) => (
                           <TableRow key={`${t.at}-${i}`}>
                             <TableCell>{when(t.at)}</TableCell>
-                            <TableCell title={t.reason ?? undefined}>
-                              {t.model}
+                            {/* Who answered. What was asked for, when it says something else, is under the pointer. */}
+                            <TableCell className={s.words} title={[t.model, t.reason].filter(Boolean).join(' · ')}>
+                              {shortModel(t.served_model ?? t.model)}
                               {t.rerouted ? ' (switched: the first choice couldn’t take it)' : ''}
                             </TableCell>
-                            <TableCell>{t.served_model ?? '\u2014'}</TableCell>
                             <TableCell>
                               {t.input_tokens ?? '?'} / {t.output_tokens ?? '?'}
                             </TableCell>
                             <TableCell>{secs(t.first_token_ms)}</TableCell>
-                            <TableCell>{t.status === 'failed' ? `failed${t.error_code ? ` (${t.error_code})` : ''}` : t.status}</TableCell>
+                            <TableCell className={s.words}>{t.status === 'failed' ? `failed${t.error_code ? ` (${t.error_code})` : ''}` : t.status}</TableCell>
                           </TableRow>
                         ))}
                       </TableBody>
