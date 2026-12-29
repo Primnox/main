@@ -17,7 +17,7 @@ import type { SyncQueue } from './sync.js';
 import { bootstrapUserRepo } from './github-connection.js';
 import { config } from './config.js';
 import { issueTesterKey, openRouterKeys, testerKeyStatus, type TesterKeyDeps, placeOf } from './tester-keys.js';
-import { creditIsOff, nudge, usageFor } from './tester-limits-db.js';
+import { creditIsOff, nudge, usageFor, usageWithoutKey } from './tester-limits-db.js';
 import { registerAdmin, roleOf } from './admin.js';
 import { registerCredits } from './credits.js';
 import { DocsGate, registerDocsSite, registerDocsTicket } from './docs.js';
@@ -492,7 +492,8 @@ export function registerRoutes(app: FastifyInstance, deps: RouteDeps): void {
 
     // What a tester has spent in each window, and whether their key is paused.
     r.get('/model-key/usage', async (req, reply) => {
-      const u = await usageFor(req.principal!.userId, 30_000);
+      const me = req.principal!.userId;
+      const u = (await usageFor(me, 30_000)) ?? (await usageWithoutKey(me));
       if (!u) return reply.code(404).send({ error: 'no_key' });
       reply.header('cache-control', 'no-store');
       return {

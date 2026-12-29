@@ -5,7 +5,7 @@
 import { pool } from './db.js';
 import { config } from './config.js';
 import { openRouterKeys } from './tester-keys.js';
-import { checkAll, checkKey, evaluate, limitsFor, nextMonthStart, samplesSince, type LimitDeps, type LiveKey, type PauseReason, type UsageStatus } from './tester-limits.js';
+import { checkAll, checkKey, evaluate, limitsFor, MANUAL_UNTIL, nextMonthStart, samplesSince, type LimitDeps, type LiveKey, type PauseReason, type UsageStatus } from './tester-limits.js';
 
 const ms = (d: Date | null): number | null => (d ? d.getTime() : null);
 
@@ -117,25 +117,50 @@ async function checkTogether(deps: LimitDeps, keys: LiveKey[]): Promise<UsageSta
   return now;
 }
 
+/** What this person's own spending says, whether they have a key or not: `has` is false for somebody without credits. */
+async function standing(userId: string, deps: LimitDeps) {
+  const { rows } = await pool.query<{ paused: boolean; five_hour_usd: string | null; week_usd: string | null; month_usd: string | null }>(
+    `SELECT r.paused, r.five_hour_usd, r.week_usd, r.month_usd FROM roles r JOIN auth.users u ON lower(u.email) = r.email WHERE u.id = $1`,
+    [userId],
+  );
+  const r = rows[0];
+  const own = (v: string | null | undefined, usual: number) => (v == null ? usual : Number(v));
+  const now = deps.now();
+  const spent = evaluate(await deps.samples(userId, samplesSince(now)), now, {
+    fiveHourUsd: own(r?.five_hour_usd, deps.limits.fiveHourUsd),
+    weekUsd: own(r?.week_usd, deps.limits.weekUsd),
+    monthUsd: own(r?.month_usd, deps.limits.monthUsd),
+  });
+  return { has: !!r, paused: !!r?.paused, spent };
+}
+
 /** May this person spend nothing right now? Asked before a key is made, of OpenRouter and not of the last sweep, which
  *  may be two minutes old: six keys, each emptied and changed for the next, gave $6 of a $1 month (2026-12-28).
  *  Also right for somebody who has no key to pause yet. Throws when OpenRouter doesn't answer. */
 export async function creditIsOff(userId: string): Promise<boolean> {
   const deps = limitDeps();
   await checkTogether(deps, await deps.activeKeys(userId));
-  const { rows } = await pool.query<{ paused: boolean; five_hour_usd: string | null; week_usd: string | null; month_usd: string | null }>(
-    `SELECT r.paused, r.five_hour_usd, r.week_usd, r.month_usd FROM roles r JOIN auth.users u ON lower(u.email) = r.email WHERE u.id = $1`,
-    [userId],
-  );
-  const r = rows[0];
-  if (r?.paused) return true;
-  const own = (v: string | null | undefined, usual: number) => (v == null ? usual : Number(v));
-  const now = deps.now();
-  return !!evaluate(await deps.samples(userId, samplesSince(now)), now, {
-    fiveHourUsd: own(r?.five_hour_usd, deps.limits.fiveHourUsd),
-    weekUsd: own(r?.week_usd, deps.limits.weekUsd),
-    monthUsd: own(r?.month_usd, deps.limits.monthUsd),
-  }).over;
+  const { paused, spent } = await standing(userId, deps);
+  return paused || !!spent.over;
+}
+
+/** The figures of somebody with credits whose last key an admin took back (admin.ts retireKey), or null for anybody else.
+ *  To "no key" the desktop app up to 2.0.0-alpha.7.2 says "taking a break", with no button, for good: a PC was stuck from
+ *  06:27 to 06:32 after "Give a fresh key" (2026-12-29). Told that there are credits and no break, it offers "Use them
+ *  here", which fetches the new key. */
+export async function usageWithoutKey(userId: string): Promise<UsageStatus | null> {
+  const had = await pool.query(`SELECT 1 FROM tester_model_keys WHERE user_id = $1 LIMIT 1`, [userId]);
+  if (!had.rows.length) return null;
+  const deps = limitDeps();
+  const { has, paused, spent } = await standing(userId, deps);
+  if (!has) return null;
+  return {
+    fiveHour: spent.fiveHour,
+    week: spent.week,
+    month: { ...spent.month, resetsAt: nextMonthStart(deps.now()) },
+    pausedUntil: paused ? MANUAL_UNTIL : spent.until,
+    pausedWindow: paused ? 'manual' : spent.over,
+  };
 }
 
 /** Older than 32 days (a month back, for the month window): gone, except each person's latest such sample (the baseline). */

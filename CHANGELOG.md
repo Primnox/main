@@ -16,7 +16,8 @@
 - **A fresh key from Admin reaches the desktop app.** The old key went off, and the app went on with it: it said "taking a break",
   or that another PC was using the credits, and Settings had no button. The next message fetches the new key and is answered. And
   an admin can give as many as they like: they counted as the person's own replacements, so a fourth key in a month never came
-  (`account/admin_proxy.py`, `web/server/src/tester-keys.ts`).
+  (`account/admin_proxy.py`, `web/server/src/tester-keys.ts`). Copies installed before this, up to alpha.7.2, get out of it with
+  **Use them here** in Settings › Account: the server no longer tells them that there is nothing (`tester-limits-db.ts`).
 - **The app's own updates don't get stuck on a slow connection.** An update came over one connection, and where most of them crawl
   that was half an hour or more for 104 MB. It changes a connection that crawls, goes quiet or breaks off, and carries on from
   there, as Setup does: 13 to 20 seconds, four times of four. The signature is checked as before, over the whole file

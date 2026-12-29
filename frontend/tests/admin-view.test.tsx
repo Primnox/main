@@ -106,18 +106,21 @@ describe('changing something', () => {
     expect(changes()[0]!.body).toEqual({ limits: { five_hour_usd: null, week_usd: null, month_usd: 1.5 } });
   });
 
-  it('taking a role away asks first', async () => {
+  /* Two tests, not one: with the other suites beside it, both ways through the menu took 5.3 s and ran into the 5 s a test has. */
+  const takeAway = async () => {
     answers['PUT /people/sam%40example.com'] = () => reply({ role: null });
     await open('People');
-    const pick = async () => {
-      await userEvent.click(await screen.findByRole('combobox', { name: 'Role for sam@example.com' }));
-      await userEvent.click(await screen.findByRole('option', { name: 'No role' }));
-      return within(await screen.findByRole('dialog', { name: 'Take their role away?' }));
-    };
-    await userEvent.click((await pick()).getByRole('button', { name: 'Cancel' }));
-    expect(changes()).toEqual([]);
+    await userEvent.click(await screen.findByRole('combobox', { name: 'Role for sam@example.com' }));
+    await userEvent.click(await screen.findByRole('option', { name: 'No role' }));
+    return within(await screen.findByRole('dialog', { name: 'Take their role away?' }));
+  };
+  it('taking a role away asks first, and Cancel changes nothing', async () => {
+    await userEvent.click((await takeAway()).getByRole('button', { name: 'Cancel' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
-    await userEvent.click((await pick()).getByRole('button', { name: 'Take it away' }));
+    expect(changes()).toEqual([]);
+  });
+  it('and a yes takes it, and says what else went', async () => {
+    await userEvent.click((await takeAway()).getByRole('button', { name: 'Take it away' }));
     expect(await screen.findByText(/has no role now. Their AI credits are switched off/)).toBeVisible();
     expect(changes()).toEqual([{ key: 'PUT /people/sam%40example.com', body: { role: null } }]);
   });

@@ -23,7 +23,7 @@ vi.mock('./tester-keys.js', () => ({
     setDisabled: async (h: string, off: boolean) => void (keys.get(h)!.off = off),
   }),
 }));
-const { creditIsOff } = await import('./tester-limits-db.js');
+const { creditIsOff, usageWithoutKey } = await import('./tester-limits-db.js');
 
 describe.skipIf(!url)('whether a person may have another key', () => {
   let me = '';
@@ -80,5 +80,25 @@ describe.skipIf(!url)('whether a person may have another key', () => {
     await key(`x${me}`, 'web');
     down = true;
     await expect(creditIsOff(me)).rejects.toThrow('no answer');
+  });
+
+  /* What GET /model-key/usage says to an app whose key an admin has just taken back. */
+  it('an admin took the last key back: there are credits and no break, so the app offers to fetch the new key', async () => {
+    expect(await usageWithoutKey(me)).toBeNull(); // never had one
+    await key(`r${me}`, 'desktop', 60);
+    await db.query(`UPDATE tester_model_keys SET disabled_at = now() WHERE user_id = $1`, [me]);
+    await db.query(`INSERT INTO tester_usage_samples VALUES ($1, now(), 0.1)`, [me]);
+    const u = await usageWithoutKey(me);
+    expect(u).toMatchObject({ pausedUntil: null, pausedWindow: null });
+    expect(u!.fiveHour.usedUsd).toBeCloseTo(0.1);
+    // Out of credits, or paused, it is a break, with its end; and with no role any more there is nothing.
+    await db.query(`UPDATE roles SET five_hour_usd = 0.05 WHERE email = $1`, [`${me}@example.com`]);
+    const over = await usageWithoutKey(me);
+    expect(over!.pausedWindow).toBe('five_hour');
+    expect(over!.pausedUntil).toBeGreaterThan(Date.now());
+    await db.query(`UPDATE roles SET paused = true WHERE email = $1`, [`${me}@example.com`]);
+    expect(await usageWithoutKey(me)).toMatchObject({ pausedUntil: Date.UTC(3000, 0, 1), pausedWindow: 'manual' });
+    await db.query(`DELETE FROM roles WHERE email = $1`, [`${me}@example.com`]);
+    expect(await usageWithoutKey(me)).toBeNull();
   });
 });
