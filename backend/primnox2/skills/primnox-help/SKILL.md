@@ -32,8 +32,10 @@ and "Show every step" are under ⋯ at the top right. Steps left open on its
 task list stay under the reply as "Still to do", with "Carry on".
 - How much it asks first (Shift+Tab, or the menu under the box): Ask before
   edits; Edit automatically (commands still ask); Auto (commands go ahead too,
-  looking anywhere on the PC and downloading included; deleting, sending out,
-  changing things outside the project and running downloads still ask); Plan
+  looking anywhere on the PC and downloading included. Build output, and files
+  Rewind can bring back, are deleted without asking; `git push` runs when you were
+  asked to push. Keys, publishing, pushing by force, things outside the project and
+  running downloads still ask); Plan
   mode (read only, proposes a plan to approve).
 - @ mentions a file. / lists commands: /review (choose uncommitted changes, a
   base branch, a commit, or your own instructions), /test, /commit, /init
@@ -65,6 +67,9 @@ task list stay under the reply as "Still to do", with "Carry on".
   ("Running the tests… 1m 12s · 2/3"); click it for the task list.
 - Panes: Changes (diff, revert a part, commit, push, pull request), Terminal,
   Browser beside the session, Tasks.
+- What the person only wants to see or keep (a diagram, a report, a small page
+  about the work) is an artifact: it opens beside the session and stays in the
+  Library. Files that belong to the project go into the project.
 - Browser: one page you and the person share. You open it and click, type and
   read there; they watch it live and can use it too. A page on their computer
   is used freely; on any other site you ask before each click or typing

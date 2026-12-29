@@ -60,6 +60,10 @@ You see the same page as it happens, with a line that says what Primnox is doing
 - **Passwords, card numbers and "are you human?" checks** on a site are yours to do, on the page.
 - **It starts clean.** None of your sign-ins or cookies are in it, and nothing done in it is kept. Downloads are off, and you hear no sound from it. It closes after 15 minutes without use, and with its session.
 
+### What it makes for you
+
+Ask for a diagram, a plan, a report or a small page about the work, and it opens beside the session as an artifact, stays in your [Library](files-and-library.html), and leaves the project as it is. **⋯ › What it made** lists them. Files that belong to the project are written into the project.
+
 ### Videos
 
 Primnox can watch a video on the page and hear what is said in it. Ask "watch this and tell me what they decide", or name a part: "watch 1:20 to 2:00".

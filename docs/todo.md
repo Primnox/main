@@ -28,6 +28,10 @@
 
 ## Then
 
+- **A guide in front of the conversation costs the cache once.** When a message calls up another of Primnox's guides (`skills.select`),
+  it is put into the instructions (`kernel/scheduler.py` `preamble`), so all of the conversation after it is bought again at full
+  price: once for each change of subject, as follow-ups keep it (`skills.carried`). Found 2026-12-29. Beside the message it belongs to
+  it would cost nothing, but whether models follow it as well there has to be measured first.
 4. **The rest of the November branch** `claude/cool-ramanujan-jbjy7z`: a board, "save to Desktop, Documents or Downloads" and
    marks on documents that disagree. Its reminders and tasks are on `main` in another form since 2026-12-25.
 5. **Starting over in Primnox Web.** Somebody who has lost both the passphrase and the recovery words can't use that account

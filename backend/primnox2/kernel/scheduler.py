@@ -612,7 +612,7 @@ class Scheduler:
             shown_before = len(visible_total)
             # The first step sends the message itself; later ones send it again.
             hears = gateway.telling_hidden(payload["text"], say_hidden) if step == 0 else nullcontext()
-            with (hears, gateway.same_reply(own_words), gateway.offering(tools.schemas_in(preamble), forced=offer_next),
+            with (hears, gateway.same_reply(own_words), gateway.offering(tools.schemas_in(preamble, named=in_code), forced=offer_next),
                   gateway.act_now(bool(totals.get("plans_stopped")))):
                 reply, stopped = self._stream_once(job, turn_id, conversation_id,
                                                    messages, visible_total, totals,

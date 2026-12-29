@@ -7,6 +7,9 @@ import { api } from '../src/lib/crs';
 
 /* A session where Antigravity does the work offers what it has, and goes on with Antigravity. */
 let turns: CodeTurn[] = [];
+vi.mock('../src/app/artifactScreen', () => ({
+  ArtifactPanel: ({ id, onClose, focusToken }: { id: string; onClose: () => void; focusToken?: number }) => <section aria-label="Artifact" data-keys={focusToken ? 'here' : 'left'}>{id}<button onClick={onClose}>Close it</button></section>,
+}));
 vi.mock('../src/app/code/useCode', async (real) => ({
   ...(await real<typeof import('../src/app/code/useCode')>()),
   useCodeSession: () => ({ state: { turns, cursor: 0 }, loading: false, error: null, connected: true, send: vi.fn(), cancel: vi.fn(), retry: vi.fn(), answer: vi.fn() }),
@@ -54,4 +57,26 @@ it.each([[true, true], [false, false]])('offers to open Claude Code only where i
   fireEvent.click(await screen.findByRole('button', { name: 'More' }));
   await screen.findByRole('menuitem', { name: 'New session in this folder' });
   expect(!!screen.queryByRole('menuitem', { name: 'Open Claude Code' })).toBe(there);
+});
+
+it('opens what a running request makes beside the session, and leaves what was made before in its card', async () => {
+  const art = (id: string) => ({ k: 'artifact' as const, id, title: `Diagram ${id}`, kind: 'mermaid', language: null, version: 1 });
+  const old: CodeTurn = { ...turns[0], items: [art('old'), { k: 'text', text: 'Here it is.' }] };
+  const at = (items: CodeTurn['items'], status = 'streaming'): CodeTurn[] => [old, { id: 't2', userText: 'Draw the login', status, items, error: null, startedAt: 2 }];
+  turns = [old];
+  vi.spyOn(api, 'codeSessions').mockResolvedValue({ sessions: [{ id: 's1', title: 'Shop', folder: '/w/shop', created_at: 1, updated_at: 1, turn_count: 1, mode: 'auto' }], projects: [], recent_folders: [] } as never);
+  // A new prop each time: the screen is drawn again, as it is when an event comes.
+  const app = (n: number) => <FluentProvider theme={webLightTheme}><CodeView newSessionTick={0} {...({ key: 'one', 'data-n': n } as object)} /></FluentProvider>;
+  const { rerender } = render(app(0));
+  await screen.findByText('Here it is.');
+  await settle();
+  expect(screen.queryByRole('region', { name: 'Artifact' })).toBeNull();
+  turns = at([]); rerender(app(1)); await settle();
+  turns = at([art('new')]); rerender(app(2)); await settle();
+  expect(screen.getByRole('region', { name: 'Artifact' }).textContent).toContain('new');
+  expect(screen.getByRole('region', { name: 'Artifact' }).dataset.keys).toBe('left');      // the person may be typing
+  // Closed while the request runs, it stays closed.
+  fireEvent.click(screen.getByRole('button', { name: 'Close it' }));
+  turns = at([art('new'), { k: 'text', text: 'Drawn.' }], 'completed'); rerender(app(3)); await settle();
+  expect(screen.queryByRole('region', { name: 'Artifact' })).toBeNull();
 });

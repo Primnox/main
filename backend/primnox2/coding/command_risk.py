@@ -25,7 +25,7 @@ from pathlib import Path
 from typing import Callable
 
 from .. import paths
-from . import command_looks
+from . import command_looks, command_plain
 
 MAX_CHARS = 4000
 # More than a person's or a model's command has, and enough of them made the git patterns take minutes.
@@ -289,7 +289,7 @@ def _primnoxs_own(command: str, folder: Path) -> bool:
 
 def went_to_the_web(command: str) -> bool:
     """Whether a command that ran may have brought a file in."""
-    return any(not _LOCAL_URL.match(u) for u in _URL.findall(command or "")) and bool(_WEB.search(command or ""))
+    return any(not _LOCAL_URL.match(u) for u in _URL.findall(command or "")) and bool(_WEB.search(command or "") or re.search(r"\bgit\s+clone\b", command or "", re.I))
 
 
 # ── read as the shell reads it ───────────────────────────────────────────────
@@ -401,11 +401,13 @@ def _opens_elsewhere(text: str, folder: Path, also: "tuple[Path, ...]" = ()) -> 
     return False
 
 
-def reason_to_ask(command: str, folder: "Path | None", also: "tuple[Path, ...]" = (), downloaded: Callable[[], bool] = lambda: False) -> str | None:
+def reason_to_ask(command: str, folder: "Path | None", also: "tuple[Path, ...]" = (), downloaded: Callable[[], bool] = lambda: False,
+                  session: "command_plain.Session | None" = None) -> str | None:
     """Why Auto mode puts `command` to the person, as the end of "Auto mode stops here because …".
 
     `also` is the other folders the person gave this session. `downloaded` says whether Auto let it download
-    something: what came in unasked is not also run unasked."""
+    something: what came in unasked is not also run unasked. `session` is what is known of it, and says
+    afterwards which files are to be kept first, so that Rewind can bring them back (command_plain.py)."""
     text = command or ""
     if folder is None or not text.strip():
         return "there is no project folder to run it in"
@@ -415,6 +417,10 @@ def reason_to_ask(command: str, folder: "Path | None", also: "tuple[Path, ...]" 
     # One space means what a thousand do, but a thousand stopped the whole app for as long as this read them.
     text = re.sub(r"[^\S\n]+", " ", re.sub(r"\s*\n\s*", "\n", text))
     text = _BRACED.sub(r"$\1", text)
+    # What is plainly harmless, by its words and by what is on the disk, is no question (command_plain.py).
+    text = command_plain.without(text, folder, session)
+    if not text.strip():
+        return None
     for written in dict.fromkeys((text, _put_together(text))):
         if why := _judge(written, folder, also, downloaded, text):
             return why

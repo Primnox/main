@@ -1188,6 +1188,12 @@ function Session({
   const [quickOpen, setQuickOpen] = useState(false);
   const [preview, setPreview] = useState<{ path: string; line?: number } | null>(null);
   const [artifactId, setArtifactId] = useState<string | null>(null);
+  /* Pressed open, the panel gets the keys. One that opens by itself leaves them in the message box. */
+  const [artifactFocus, setArtifactFocus] = useState(0);
+  const openArtifact = (id: string) => {
+    setArtifactFocus((n) => n + 1);
+    setArtifactId(id);
+  };
   /* What the session made (pages, diagrams, documents), newest first. Only
      each one's card in the transcript led to it, so a long session's first
      artifact meant scrolling back to find it. */
@@ -1373,6 +1379,28 @@ function Session({
     [turns],
   );
   /* Tasks, the browser and an artifact share the right side: one at a time. */
+  /* What a running request makes opens beside the session as it is made, as in a chat (ChatView.tsx). It left a card in the
+     text and nothing else, so it looked as if nothing had come. One from before stays closed, and so does one that was
+     closed while its request runs; the browser is there again behind it. */
+  const openedMade = useRef<Set<string>>(new Set());
+  const sawAtWork = useRef<Set<string>>(new Set());
+  useEffect(() => {
+    openedMade.current = new Set();
+    sawAtWork.current = new Set();
+  }, [session.id]);
+  useEffect(() => {
+    for (const t of turns) {
+      if (!isFinal(t.status)) sawAtWork.current.add(t.id);
+      else if (!sawAtWork.current.has(t.id)) continue;
+      for (const it of t.items) {
+        if (it.k !== 'artifact' || openedMade.current.has(`${t.id} ${it.id}`)) continue;
+        openedMade.current.add(`${t.id} ${it.id}`);
+        setTasksOpen(false);
+        setArtifactFocus(0);
+        setArtifactId(it.id);
+      }
+    }
+  }, [turns]);
   const showTasks = (open: boolean) => {
     setTasksOpen(open);
     if (open) setBrowserOpen(false);
@@ -1898,7 +1926,7 @@ function Session({
                       <MenuPopover>
                         <MenuList>
                           {made.map((a) => (
-                            <MenuItem key={a.id} icon={kindIcon(a.kind)} secondaryContent={kindLabel(a.kind, a.language)} onClick={() => setArtifactId(a.id)}>
+                            <MenuItem key={a.id} icon={kindIcon(a.kind)} secondaryContent={kindLabel(a.kind, a.language)} onClick={() => openArtifact(a.id)}>
                               {a.title}
                             </MenuItem>
                           ))}
@@ -2123,7 +2151,7 @@ function Session({
                 }
                 onComment={comment}
                 onOpenFile={openFile}
-                onOpenArtifact={setArtifactId}
+                onOpenArtifact={openArtifact}
                 activeArtifact={artifactId}
                 onFork={isFinal(t.status) ? () => void fork(t.id) : undefined}
                 onRewind={isFinal(t.status) && !running ? () => setRewindTurn(t.id) : undefined}
@@ -2333,7 +2361,7 @@ function Session({
       </div>
       {artifactId && (
         <div className={paneOverlay ? styles.artifactDock : styles.artifactBeside}>
-          <ArtifactPanel id={artifactId} onClose={() => setArtifactId(null)} resizable={!paneOverlay} focusToken={1} />
+          <ArtifactPanel id={artifactId} onClose={() => setArtifactId(null)} resizable={!paneOverlay} focusToken={artifactFocus} />
         </div>
       )}
       {tasksOpen && !artifactId && <TasksPane turns={turns} overlay={paneOverlay} onClose={() => setTasksOpen(false)} />}

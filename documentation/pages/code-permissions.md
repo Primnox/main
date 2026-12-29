@@ -19,16 +19,22 @@ When it asks, you see the exact change or the exact command, and a warning on co
 
 ## Auto
 
-Primnox works through the task by itself. It looks at files and folders anywhere on the PC, and downloads files, without asking. It still stops for a command that:
+Primnox works through the task by itself. It looks at files and folders anywhere on the PC, and downloads files, without asking. Three more kinds of thing go ahead:
 
-- deletes files, or throws away work or changes the history in git
-- sends something out: `git push`, `npm publish`, a deploy, `ssh`, looking up a name with `ping` or `nslookup`
-- downloads a program or code to run: an `.exe` or a script, `git clone`, a package from a URL, `npx` with a program your project doesn't have (installing a package by name goes ahead)
+- **What a build makes again.** `dist`, `node_modules` and the like, where git ignores them, a file Primnox made in this session, a file git has as it is.
+- **What can be brought back.** When a command deletes files in the project, or has git throw changes away, Primnox keeps a copy first, and [Rewind](code-rewind.html) on that request puts them back. That holds for up to 300 files and 20 MB in one command, none over 2 MB, and never for `.env` files and keys: past that it asks.
+- **What you asked for in that message.** Write "fix it and push" and `git push` runs. Give an address and it is cloned. A push by force always asks.
+
+It still stops for a command that:
+
+- deletes more than Rewind could bring back, or deletes in a way that doesn't say plainly what, or removes commits or a branch in git
+- sends something out that you didn't ask for: `git push`, a pull request; and always for `npm publish`, a deploy, `ssh`, looking up a name with `ping` or `nslookup`
+- downloads a program or code to run: an `.exe` or a script, `git clone`, a package from a URL, `npx` with a program your project doesn't have (installing a package by name goes ahead, and so do well-known tools such as `npm create vite`, `npx shadcn` or `npx prettier`)
 - sends anything with a web request, asks an address on your own network, or uses an address that is only worked out as it runs
 - runs a program from a folder, or unpacks over files that are there, once this session has downloaded something by itself
 - has code written into it that opens a connection or starts another program, such as `python -c` or `node -e`
 - talks to Primnox itself
-- changes the computer: programs, services, the registry, global installs
+- changes the computer: programs, services, the registry, `winget` (a package installed for all projects, `npm install -g`, goes ahead)
 - may show a password or key
 - may change something outside the project folder. Making a new folder there, and saving or unpacking a download into a new place, go ahead
 - reads Primnox's own data (your chats, account and keys), or a file on another computer on your network
