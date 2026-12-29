@@ -7,8 +7,9 @@ before the first change made at or after that request.
 A file is restored only while it still holds exactly what Primnox last wrote
 to it. If it changed since (the person edited it, a command rewrote it), it is
 reported as a conflict and left alone: rewinding must never throw away work
-it did not make. Changes made by commands (code_run) are not recorded, so
-they cannot be rewound; the result says so.
+it did not make. Of what commands (code_run) change, only the files are
+recorded that Auto mode lets one throw away without asking (`keep`); the
+rest can't be rewound, and the result says so.
 """
 from __future__ import annotations
 
@@ -19,6 +20,8 @@ from pathlib import Path
 from ..storage import db
 
 MAX_CHECKPOINT_BYTES = 2_000_000
+# In place of what a file held afterwards: it is gone.
+GONE = b"\0primnox: gone\0"
 
 
 def record(conversation_id: str | None, turn_id: str | None, path: str,
@@ -31,6 +34,49 @@ def record(conversation_id: str | None, turn_id: str | None, path: str,
         c.execute("INSERT INTO code_checkpoints (conversation_id, turn_id, path, before, after, created_at)"
                   " VALUES (?,?,?,?,?,?)",
                   (conversation_id, turn_id, path, before, after, int(time.time() * 1000)))
+
+
+def keep(conversation_id: str, turn_id: str, folder: Path, files: "list[str]") -> "list[int]":
+    """Copies of files a command is about to throw away. Raises when one can't be read: then it is not to run unasked."""
+    held = [(rel, (Path(folder) / rel).read_bytes()) for rel in files]
+    now = int(time.time() * 1000)
+    with db.tx() as c:
+        return [c.execute("INSERT INTO code_checkpoints (conversation_id, turn_id, path, before, after, created_at) VALUES (?,?,?,?,?,?)",
+                          (conversation_id, turn_id, rel, before, GONE, now)).lastrowid for rel, before in held]
+
+
+def settle(folder: Path, ids: "list[int]") -> int:
+    """After the command: what became of them. A file it left as it was needs no copy. Returns how many it changed."""
+    changed = 0
+    with db.tx() as c:
+        for i in ids:
+            row = c.execute("SELECT path, before FROM code_checkpoints WHERE id = ?", (i,)).fetchone()
+            if row is None:
+                continue
+            there = Path(folder) / row["path"]
+            try:
+                now = there.read_bytes() if there.is_file() else None
+            except OSError:
+                now = None
+            if now == row["before"]:
+                c.execute("DELETE FROM code_checkpoints WHERE id = ?", (i,))
+                continue
+            changed += 1
+            if now is not None and len(now) <= MAX_CHECKPOINT_BYTES:
+                c.execute("UPDATE code_checkpoints SET after = ? WHERE id = ?", (now, i))
+    return changed
+
+
+def made_here(conversation_id: "str | None", folder: Path, rel: str) -> bool:
+    """Whether this session made the file and nobody has touched it since: then there is nothing in it but its own."""
+    if not conversation_id:
+        return False
+    rows = db.connect().execute("SELECT before, after FROM code_checkpoints WHERE conversation_id = ? AND path = ? ORDER BY id",
+                                (conversation_id, rel)).fetchall()
+    try:
+        return bool(rows) and rows[0]["before"] is None and (Path(folder) / rel).read_bytes() == rows[-1]["after"]
+    except OSError:
+        return False
 
 
 def _rows_from(conversation_id: str, turn_id: str) -> list:
@@ -66,9 +112,12 @@ def _plan(folder: Path, rows) -> list[dict]:
         if not kept:
             continue
         current = target.read_bytes() if target.is_file() else None
+        gone = last[rel] == GONE
+        if gone and current == before:
+            continue                                # the command was stopped before it got to it
         out.append({"path": rel, "target": target, "before": before,
                     "action": "delete" if before is None else "restore",
-                    "conflict": current != last[rel]})
+                    "conflict": current is not None if gone else current != last[rel]})
     return out
 
 

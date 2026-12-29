@@ -13,7 +13,7 @@ You see which files will change before anything happens.
 ## What it won't do
 
 - **Overwrite your work.** A file you changed after Primnox did is listed and left alone, unless you say otherwise.
-- **Undo commands.** Only Primnox's own edits are recorded. What `npm install` or a script changed stays.
+- **Undo commands.** Only Primnox's own edits are recorded, and the files a command deleted or put back by git in [Auto](code-permissions.html#auto) without asking you. What `npm install` or a script changed stays.
 
 It isn't a replacement for git: commit what you want to keep.
 

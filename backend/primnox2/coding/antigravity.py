@@ -449,6 +449,7 @@ class _Step:
         self.locations: list[dict] = []
         self.shown = self.ended = self.granted = self.denied = False
         self.before: "bytes | None" = None
+        self.kept: "list[int]" = []                             # copies of what a command throws away (checkpoints.py `keep`)
 
     def take(self, update: dict) -> None:
         for field in ("name", "kind", "title", "status"):
@@ -623,6 +624,8 @@ class _Turn:
             self.emit("tool.call", {"job_id": self.ctx.job_id, "name": tool, "arguments": arguments})
         if over:
             step.ended = True
+            if step.kept:
+                runtime._kept_copies(step.kept, self.ctx)
             self.finish(step, tool, arguments)
 
     def leave(self) -> None:
@@ -771,7 +774,7 @@ class _Turn:
             detail = f"{'Write' if tool == 'code_write' else 'Edit'} {arguments['path'] or step.title}{why}"
         elif step.runs:
             code = arguments["command"]
-            auto, stop = runtime._code_auto(arguments, self.ctx) if not gate.must_ask else (False, None)
+            auto, stop, step.kept = runtime._code_auto(arguments, self.ctx) if not gate.must_ask else (False, None, [])
             if auto:
                 gate.approved = gate.approved or "Auto mode"
             detail = registry.get("code_run").prompt(arguments)

@@ -76,7 +76,7 @@ STOPS = {
                             "npx --yes some-package", "pnpm dlx x", "git clone https://example.com/a.git", "git clone git@example.com:a/b.git", "git fetch https://example.com/a.git",
                             "deno run -A https://example.com/x.ts", "uvx x"],
     "code in it": ["python -c \"import urllib.request; urllib.request.urlopen('https://example.com', b'x')\"", "node -e \"fetch('https://example.com/?a=1')\"",
-                   "node -e \"require('child_process').execSync('x')\"", "python3 -c \"__import__('socket')\"", "node -e \"require('https').get(u)\"", "py -c \"import subprocess\""],
+                   "node -e \"require('child_process').execSync(x)\"", "python3 -c \"__import__('socket')\"", "node -e \"require('https').get(u)\"", "py -c \"import subprocess\""],
     "sends something out": ["nslookup a.example.com", "Resolve-DnsName a.example.com", "ping a.example.com", "(New-Object Net.WebClient).UploadString($u, $d)",
                             "[System.Net.Sockets.TcpClient]::new('example.com', 80)", "New-Object System.Net.Http.HttpClient", "New-Object -ComObject MSXML2.XMLHTTP"],
     "computer, not the": ["mshta x.hta", "rundll32 a.dll,b", "regsvr32 /s x.dll", "docker run -v /:/h alpine", "docker run --privileged alpine"],

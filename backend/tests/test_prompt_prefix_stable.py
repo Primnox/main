@@ -71,7 +71,9 @@ def test_a_code_session_keeps_its_tools_so_that_what_was_sent_is_read_back(tmp_p
         m.setattr(gw, "stream_completion", fake_stream)
         # Room for the whole session: the tests' own model has too little for a Code session's earlier messages.
         m.setattr("primnox2.context.service.budget_for_model", lambda *a, **k: 100_000)
-        for first, more in (("[the session] Why does the login fail?", True), ("[the session] Make a page for my shop", False)):
+        # A guide a message calls up stands there too, and still costs this (docs/todo.md): "we discussed" brings memory's.
+        m.setattr("primnox2.skills.loader.select", lambda *a, **k: [])
+        for first, less in (("[the session] Why does the login fail?", True), ("[the session] Make a page for my shop", False)):
             sent.clear()
             c = sessions.create(str(tmp_path), "auto")["id"]
             for n, said in enumerate((first, "Now build a page with a chart, from the pdf we discussed last week", "Remind me every Friday to look at the slides"), 1):
@@ -81,4 +83,27 @@ def test_a_code_session_keeps_its_tools_so_that_what_was_sent_is_read_back(tmp_p
             for before, after in zip(sent, sent[1:]):
                 assert after.startswith(before[:len(before) - 200]), "the start of the request changed between two messages"
             # What isn't described is named, with how to ask for it.
-            assert "artifact_create" in sent[0] and ('<tool name="artifact_create">' not in sent[0]) is more
+            assert "create_workspace" in sent[0] and ('<tool name="create_workspace">{' not in sent[0]) is less
+
+
+def test_a_code_session_can_make_an_artifact_and_call_every_tool_however_it_began(tmp_path):
+    """With the list fixed by the first message, a hosted model asked for a diagram after "fix the tests" had nothing to make
+    one with. And a tool that was only named had never been callable by one: it can call only what the request lists."""
+    from primnox2.coding import sessions
+    from primnox2.tools import registry, runtime
+    from primnox2.tools.registry import ToolContext
+    c = sessions.create(str(tmp_path), "auto")["id"]
+    prompt = runtime.system_prompt(conversation_id=c, user_text="fix the tests")
+    offered = {t["function"]["name"]: t["function"] for t in runtime.schemas_in(prompt, named=True)}
+    assert {"title", "content"} <= set(offered["artifact_create"]["parameters"]["properties"]) and "artifact_update" in offered
+    assert "opens it beside this session" in prompt
+    named = prompt[prompt.index("More tools, by name only"):]
+    assert "artifact_create" not in named.split("\n\n")[0], "described, so not said to be only named"
+    for name in ("create_workspace", "calendar_add", "code_schedule", "read_asset", "run_python"):
+        assert offered[name]["parameters"]["properties"] == {} and "with {} first" in offered[name]["description"], name
+        assert len(offered[name]["description"]) < 230, name
+        said = runtime.execute(name, {}, ToolContext(conversation_id=c, turn_id=None))
+        assert f'<tool name="{name}">' in said["output"], name
+    # An ordinary chat has our own way of calling in its prompt, for those.
+    assert "create_workspace" not in {t["function"]["name"] for t in runtime.schemas_in(prompt)}
+    assert all(registry.get(n) for n in offered)

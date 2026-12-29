@@ -782,7 +782,7 @@ _spec(name="code_write",
 
 _spec(name="code_run",
       description="Run a PowerShell command in the project folder on the user's computer (tests, "
-                  "builds, git, package managers). The user approves each command. Output is returned. "
+                  "builds, git, package managers). The user approves it, unless this session's mode says otherwise. Output is returned. "
                   "For something that keeps running (a dev server, a watcher), set background: it "
                   "returns after a few seconds with the first output and the server's address, and "
                   "keeps running while you work.",
@@ -1506,9 +1506,15 @@ def _mode_block(mode: "str | None") -> str:
             "Stop there: the user approves the plan before anything is built."
         )
     if mode == "auto":
-        return ("\n\nAUTO MODE is on: edits and commands run without asking, so work through the task without "
-                "stopping to check in. Commands that delete, publish, download, show secrets, change this computer or "
-                "leave the project folder are still put to the user: use them only when the task needs them.")
+        return ("\n\nAUTO MODE is on: edits and commands run without asking, so work through the task to its end without "
+                "stopping to check in. Deleting in the project is fine: a copy is kept, and the user can take it back. Still put "
+                "to the user: what shows keys, publishes, deploys or posts something they didn't ask for in their message, changes "
+                "this computer or something outside the project, runs code that was just downloaded, or hides what it does. Use "
+                "those only when the task needs them.\n"
+                "So that nobody is asked for nothing: write names out, `Remove-Item dist -Recurse -Force`, not a variable or an "
+                "alias; push a branch of its own and not main; read `.env.example`, not `.env`. Start a server with code_run "
+                "background: true and end it with code_stop. When something is put to the user and they say no, go on with the "
+                "rest of the task and say at the end what is left.")
     if mode == "edits":
         return "\n\nEdits apply without asking in this session; commands still ask."
     return ""
@@ -1548,8 +1554,9 @@ def prompt_block(folder: Path, mode: "str | None" = None, conversation_id: "str 
         + ("- Send every edit you already know how to make in one reply, each in its own block, and the "
            "command that checks them after the last: they run in order and stop at the first that fails. "
            "Read everything you need in one reply too.\n" if mode in ("edits", "auto") else "") +
-        "- Run tests, builds and git with code_run (PowerShell, in the project folder). The user "
-        "approves each command, so run what is needed, not exploratory one-liners.\n"
+        "- Run tests, builds and git with code_run (PowerShell, in the project folder). "
+        + ("It runs by itself; what still asks stands below.\n" if mode == "auto" else
+           "The user approves each command, so run what is needed, not exploratory one-liners.\n") +
         "- Think briefly, then act. Never draft a file in your thoughts: write it with code_write, one "
         "file at a time, and go on to the next. Only what you write is kept.\n"
         "- Paths are relative to the project folder. \"@some/file.ts\" in a message names a file "
@@ -1562,6 +1569,9 @@ def prompt_block(folder: Path, mode: "str | None" = None, conversation_id: "str 
         "done until you have seen it, and one that does something not until you have tried it. "
         "Do not tell the user to open a browser themselves, and do not try to launch one with "
         "code_run.\n"
+        "- What belongs to the project is a file in it: code_write. What the user only wants to see or keep, a diagram, a plan, "
+        "a report, a drawing, a small page or chart about the work, is an artifact: artifact_create opens it beside this "
+        "session and keeps it in their Library. Don't put such things into the project unasked.\n"
         "- For work with three or more steps, keep a task list with code_plan and update it "
         "as each step finishes. Mark exactly one step [~] while you work on it; the user sees "
         "it as what you are doing now. You decide what stays: drop a step that turns out not to be "

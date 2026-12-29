@@ -410,3 +410,15 @@ def _chats_are_not_read_afterwards(request, monkeypatch):
     test runs by then, with that test's model."""
     if request.module.__name__.rpartition(".")[2] != "test_memory_lately":
         monkeypatch.setattr("primnox2.memory.lately.soon", lambda *a, **k: None)
+
+
+@pytest.fixture(autouse=True)
+def nobody_asks_npm(monkeypatch):
+    """Which packages are widely used is npm's to say (coding/command_known.py). In tests it is said here."""
+    from primnox2.coding import command_known
+
+    def on_npm(name: str) -> bool:
+        if name in ("no-connection",):
+            raise OSError("no connection")
+        return name in ("knip", "madge", "sort-package-json", "lighthouse")
+    monkeypatch.setattr(command_known, "_on_npm", on_npm)

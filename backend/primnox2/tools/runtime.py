@@ -342,6 +342,10 @@ def _left_out(conversation_id: "str | None", user_text: "str | None", incognito:
         return set()
 
 
+# What a Code session shows beside itself, and keeps in the Library.
+ALWAYS_IN_CODE = frozenset({"artifact_create", "artifact_update", "artifact_read"})
+
+
 def _begun_with(conversation_id: str, user_text: str) -> str:
     """The first message of a Code session: what decides which tools are described in it, as long as it lasts.
 
@@ -581,6 +585,9 @@ def _system_prompt(*, incognito: bool = False,
         if user_text is not None and conversation_id:
             rare = rare_now(_begun_with(conversation_id, user_text))
             left_out_names |= frozenset(n for names in rare.values() for n in names)
+            # Always there, whatever the session began with: asked for a diagram after "fix the tests", a hosted model had
+            # nothing to make one with (2026-12-29).
+            left_out_names -= ALWAYS_IN_CODE
     # Said every turn, either way. The memory guide warns that "an incognito
     # chat saves nothing", and with no word on which kind this was, a small
     # model told an ordinary chat "Memory is off in this incognito chat".
@@ -642,7 +649,8 @@ def _system_prompt(*, incognito: bool = False,
         "Available tools:\n" + describe_for_prompt(
             exclude_persistent=incognito, focus=focus,
             only=only, exclude=(_memory_tools_if_off(conversation_id) or frozenset()) | left_out_names | hidden)
-        + (named_only(left_out, exclude_persistent=incognito, others=rare) if only is None or code_folder else "")
+        + (named_only(left_out, exclude_persistent=incognito, others=rare,
+                      exclude=ALWAYS_IN_CODE if code_folder and left_out_names else None) if only is None or code_folder else "")
     )
 
     # The desktop tools get a shape as well as a description, and only they do.
@@ -1550,10 +1558,16 @@ def visible_text(text: str) -> str:
     return native_calls.strip(without).strip()
 
 
-def schemas_in(prompt: str) -> list[dict]:
+_NAMED_ONLY = re.compile(r"^More tools, by name only\..*\n((?:- .*\n?)+)", re.M)
+
+
+def schemas_in(prompt: str, named: bool = False) -> list[dict]:
     """The tools described in `prompt`, as an OpenAI-style request lists them
     (gateway.offering). In full: where this list is sent, the prompt's own is taken
-    out (gateway._without_catalogue), but for one too long to send whole."""
+    out (gateway._without_catalogue), but for one too long to send whole.
+
+    `named`: those it only names as well, in a sentence each. A hosted model in a Code session can call nothing that
+    isn't in this list, so "call it with {} first" was said of tools it had no way to call."""
     from ..models.gateway import LONGEST_DESCRIPTION as gateway_limit
     out = []
     for name in dict.fromkeys(re.findall(r'^<tool name="([\w.-]+)">\{', prompt or "", re.M)):
@@ -1570,6 +1584,16 @@ def schemas_in(prompt: str) -> list[dict]:
             "name": name, "description": spec.description[:gateway_limit],
             "parameters": {"type": "object", "properties": properties,
                            "required": [k for k, p in spec.parameters.items() if p.get("required")]}}})
+    if named and (rest := _NAMED_ONLY.search(prompt or "")):
+        there = {t["function"]["name"] for t in out}
+        for name in re.findall(r"[\w.-]+", " ".join(line.rpartition(": ")[2] for line in rest[1].splitlines())):
+            if name in there or (spec := get(name)) is None:
+                continue
+            there.add(name)
+            about = re.split(r"(?<=[.:])\s", spec.description.strip(), maxsplit=1)[0][:160]
+            out.append({"type": "function", "function": {
+                "name": name, "description": f"{about} Call it with {{}} first: the answer says what it takes.",
+                "parameters": {"type": "object", "properties": {}, "additionalProperties": True}}})
     return out
 
 
@@ -1619,8 +1643,9 @@ def execute(name: str, arguments: dict, ctx: ToolContext) -> dict:
         # Reported back to the model as a correctable result rather than a
         # failure, so it can fix the call instead of the turn dying.
         # A tool that was only named in the prompt is described here, when it is wanted.
+        # In a Code session more are only named (coding/tools.py RARE_IN_CODE), and one called with nothing asks for this.
         how = (f"How to call it:\n{spec.to_grammar_line()}"
-               if any(name in names for _, names in FAMILIES.values()) else "")
+               if not arguments or any(name in names for _, names in FAMILIES.values()) else "")
         return {**_error(name, "invalid_arguments", "; ".join(errors)), "output": how}
     problem = spec.precheck(arguments, ctx) if spec.precheck else None
     if problem:
@@ -1680,11 +1705,15 @@ def execute(name: str, arguments: dict, ctx: ToolContext) -> dict:
         gate.approved = None
     # A Code session in Auto mode (the person chose it, for that session) runs its
     # commands, but for the ones worth a look (coding/command_risk.py).
-    auto_stop = None
+    auto_stop, kept = None, []
     if name == "code_run" and not gate.approved and not gate.must_ask:
-        auto, auto_stop = _code_auto(arguments, ctx)
+        auto, auto_stop, kept = _code_auto(arguments, ctx)
         if auto:
             gate.approved = "Auto mode"
+    # Code that is shut in, without the network or the project, asks nothing there either: it was put to the person while
+    # the project's own commands ran freely.
+    elif name in _SHUT_IN and _reusable(spec) and not gate.approved and not gate.must_ask and _in_auto(ctx):
+        gate.approved = "Auto mode"
     # What this one call has to ask about, if anything (a click on somebody's site).
     asked, site = None, None
     if spec.asks is not None:
@@ -1769,6 +1798,8 @@ def execute(name: str, arguments: dict, ctx: ToolContext) -> dict:
         result = started.result() if started is not None else spec.handler(arguments, ctx)
     except Exception as exc:
         result = {"status": "error", "summary": f"{type(exc).__name__}: {exc}", "output": ""}
+    if kept and (note := _kept_copies(kept, ctx)):
+        result = {**result, "output": "\n".join([result.get("output") or "", note]).strip()}
 
     # cognition/validator.py — a deterministic check on what this result's
     # own status/summary does not say (see that module's docstring for the
@@ -1837,17 +1868,69 @@ def _auto_downloaded(conversation_id: str) -> bool:
     return any(p.get("auto") and command_risk.went_to_the_web(p.get("code") or "") for p in seen)
 
 
-def _code_auto(arguments: dict, ctx) -> tuple[bool, str | None]:
-    """(run it without asking, why it asks although Auto mode is on)."""
-    from ..coding import command_risk, dirs, sessions as code_sessions
+# Run and forgotten. `save_tool` is shut in as well, but what it saves stays.
+_SHUT_IN = frozenset({"run_python", "run_node", "run_workspace_script"})
+
+
+def _in_auto(ctx) -> bool:
+    from ..coding import sessions as code_sessions
+    try:
+        return code_sessions.mode_for(ctx.conversation_id) == "auto"
+    except Exception:  # pragma: no cover - never let this grant more
+        return False
+
+
+def _said_now(ctx, all_of_it: bool = False) -> str:
+    """The person's own words in this request, with the notes they sent since; or in the whole session."""
+    from ..chat import told
+    from ..storage import db
+    where, at = ("", (ctx.conversation_id,)) if all_of_it else ("m.turn_id = ?", (ctx.conversation_id, ctx.turn_id))
+    return "\n".join(r["text"] or "" for r in db.connect().execute(told.in_chat(where), at * 2) if r["role"] == "user")
+
+
+def _ran_so_far(conversation_id: str) -> "tuple[list[str], list[str]]":
+    """The commands Auto mode let run in this session, and those the person said yes to. From the record, so a restart
+    doesn't forget."""
+    from ..storage import db
+    asked, yes = {}, set()
+    for r in db.connect().execute("SELECT kind, payload FROM events WHERE conversation_id = ? AND kind IN ('permission.request', 'permission.resolved')", (conversation_id,)):
+        p = json.loads(r["payload"])
+        if r["kind"] == "permission.request":
+            asked[p.get("job_id")] = p
+        elif str(p.get("choice") or "").startswith("allow"):
+            yes.add(p.get("job_id"))
+    return ([p.get("code") or "" for p in asked.values() if p.get("auto")], [p.get("code") or "" for i, p in asked.items() if not p.get("auto") and i in yes])
+
+
+def _kept_copies(ids: "list[int]", ctx) -> str:
+    from ..coding import checkpoints, sessions as code_sessions
+    try:
+        n = checkpoints.settle(code_sessions.folder_for(ctx.conversation_id), ids)
+    except Exception:  # pragma: no cover - the copies are there all the same
+        return ""
+    return f"Primnox kept {'a copy of the file' if n == 1 else f'copies of the {n} files'} this threw away: Rewind on this request brings {'it' if n == 1 else 'them'} back." if n else ""
+
+
+def _code_auto(arguments: dict, ctx) -> "tuple[bool, str | None, list[int]]":
+    """(run it without asking, why it asks although Auto mode is on, the copies kept of what it throws away)."""
+    from ..coding import checkpoints, command_plain, command_risk, dirs, sessions as code_sessions
     try:
         if code_sessions.mode_for(ctx.conversation_id) != "auto":
-            return False, None
-        why = command_risk.reason_to_ask(str(arguments.get("command") or ""), code_sessions.folder_for(ctx.conversation_id),
-                                         tuple(dirs.roots(ctx.conversation_id)), lambda: _auto_downloaded(ctx.conversation_id))
-        return why is None, why
+            return False, None, []
+        folder = code_sessions.folder_for(ctx.conversation_id)
+        session = command_plain.Session(mine=lambda rel: checkpoints.made_here(ctx.conversation_id, folder, rel),
+                                        words=lambda: _said_now(ctx), all_words=lambda: _said_now(ctx, all_of_it=True), can_undo=bool(ctx.turn_id),
+                                        ran=lambda: _ran_so_far(ctx.conversation_id)[0], allowed=lambda: _ran_so_far(ctx.conversation_id)[1])
+        why = command_risk.reason_to_ask(str(arguments.get("command") or ""), folder,
+                                         tuple(dirs.roots(ctx.conversation_id)), lambda: _auto_downloaded(ctx.conversation_id), session)
+        if why is not None:
+            return False, why, []
+        try:
+            return True, None, checkpoints.keep(ctx.conversation_id, ctx.turn_id, folder, session.copies) if session.copies else []
+        except Exception:                                   # noqa: BLE001 - no copy, no going ahead
+            return False, "it deletes files, and Primnox couldn't keep a copy of them first", []
     except Exception:  # pragma: no cover - never let this grant more
-        return False, None
+        return False, None, []
 
 
 def _code_after(name: str, arguments: dict, result: dict, ctx) -> list[str]:
