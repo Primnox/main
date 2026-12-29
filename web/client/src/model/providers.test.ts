@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { streamOf } from './sse';
+import { openrouterProvider } from './providers';
 import { makeOpenAICompatProvider } from './providers/openai-compat';
 import { anthropicProvider } from './providers/anthropic';
 import { geminiProvider } from './providers/gemini';
@@ -161,5 +162,30 @@ describe('pictures and PDFs with a message', () => {
   it('a message without files is still a plain string', async () => {
     const body = await sentBody(makeOpenAICompatProvider({ id: 'openrouter', defaultBaseUrl: 'https://x/v1' }).stream(req()));
     expect(body.messages[1]).toEqual({ role: 'user', content: 'hi' });
+  });
+});
+
+describe('who is asking', () => {
+  afterEach(() => vi.unstubAllGlobals());
+  const asked = async (baseUrl?: string) => {
+    const seen: RequestInit[] = [];
+    vi.stubGlobal('location', { origin: 'https://not-for-everybody.example' });
+    vi.stubGlobal('fetch', vi.fn(async (_: unknown, init: RequestInit) => {
+      seen.push(init);
+      return new Response('data: [DONE]\n\n', { headers: { 'content-type': 'text/event-stream' } });
+    }));
+    await drain(openrouterProvider.stream(req({ profile: { provider: 'openrouter', model: 'x', apiKey: 'k', baseUrl } })));
+    return seen[0];
+  };
+
+  it('is told to OpenRouter by the public site, and never by the address this page is open at', async () => {
+    const init = await asked();
+    expect(init.headers).toMatchObject({ 'http-referer': 'https://primnox.tech', 'x-openrouter-title': 'Primnox' });
+    expect(JSON.stringify(init)).not.toContain('not-for-everybody');
+    expect(init.referrerPolicy).toBe('no-referrer');
+  });
+
+  it('is told to nobody else', async () => {
+    expect(Object.keys((await asked('https://api.example.com/v1')).headers as object)).toEqual(['content-type', 'authorization']);
   });
 });

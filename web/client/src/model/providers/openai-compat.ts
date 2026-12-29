@@ -58,8 +58,11 @@ export function makeOpenAICompatProvider(opts: Options): Provider {
           headers: {
             'content-type': 'application/json',
             authorization: `Bearer ${req.profile.apiKey}`,
-            ...(opts.extraHeaders?.(req) ?? {}),
+            // No other service is told which app this is.
+            ...(onOpenRouter ? opts.extraHeaders?.(req) ?? {} : {}),
           },
+          // Nor does the browser add this page's address by itself.
+          referrerPolicy: 'no-referrer',
           body: JSON.stringify({
             model: req.profile.model,
             messages,

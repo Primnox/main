@@ -1231,6 +1231,7 @@ class OpenAICompatProvider:
                 headers={
                     "Content-Type": "application/json",
                     "User-Agent": USER_AGENT,
+                    **suppliers.app_headers(self.base_url),
                     **({"Authorization": f"Bearer {self.api_key}"} if self.api_key else {}),
                 },
             )
@@ -1728,6 +1729,7 @@ class AnthropicProvider:
                     "User-Agent": USER_AGENT,
                     "x-api-key": self.api_key,
                     "anthropic-version": "2023-06-01",
+                    **suppliers.app_headers(self.base_url),
                 },
             )
 

@@ -13,6 +13,8 @@
   It plays the video half as fast again and writes down what is said with a small model on your computer (whisper.cpp, 60 MB,
   fetched the first time); the sound goes nowhere. Captions, the video's own or YouTube's, are read instead, in seconds. Copy
   protection and "are you human?" checks are left alone (`coding/watching.py`, `models/hearing.py`).
+- **OpenRouter lists Primnox by name.** Your activity there said "App: Unknown" for the desktop app. Requests say "Primnox" and
+  `primnox.tech` now, on the web too, and only to OpenRouter (`models/suppliers.py`, `web/client/src/model/providers/`).
 - **A long Code session costs less.** A provider reads back what it was sent before for about a tenth of the price, up to the first
   difference. In a Code session that was lost once or twice: the list of tools in front of the conversation grew at the first message
   with "page" or "app" in it, and everything after it was paid for again. The first message decides that list now, for the whole
