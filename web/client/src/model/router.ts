@@ -62,8 +62,8 @@ export class ModelRouter {
 }
 
 /** ~4 chars per token — good enough for an egress estimate and a budget guard. */
-export function approxTokens(req: Pick<ModelRequest, 'system' | 'messages'>): number {
-  let chars = req.system?.length ?? 0;
+export function approxTokens(req: Pick<ModelRequest, 'system' | 'systemForNow' | 'messages'>): number {
+  let chars = (req.system?.length ?? 0) + (req.systemForNow?.length ?? 0);
   for (const m of req.messages) chars += m.content.length + 4;
   return Math.ceil(chars / 4);
 }

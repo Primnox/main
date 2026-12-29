@@ -34,15 +34,20 @@ export interface ModelProfile {
 }
 
 export interface ModelRequest {
+  /** What is the same with every message of a chat, so that a provider can keep it (promptCache.ts). */
   system?: string;
+  /** What is said for this message only, after it. */
+  systemForNow?: string;
   messages: ChatMessage[];
   profile: ModelProfile;
   signal?: AbortSignal;
+  /** The chat this belongs to: never sent, only a hash of it to OpenRouter (promptCache.ts). */
+  conversationId?: string;
 }
 
 export type StreamEvent =
   | { type: 'token'; text: string }
-  | { type: 'usage'; inputTokens: number; outputTokens: number; /** OpenRouter's web search tool, this request */ webSearches?: number; /** In dollars, when the provider says (OpenRouter does) */ costUsd?: number }
+  | { type: 'usage'; inputTokens: number; outputTokens: number; /** Of the input, what the provider had kept from before */ cachedTokens?: number; /** OpenRouter's web search tool, this request */ webSearches?: number; /** In dollars, when the provider says (OpenRouter does) */ costUsd?: number }
   /** The model that actually answered, when a router picked it (OpenRouter's chunk `model`). */
   | { type: 'model'; model: string }
   | { type: 'done'; finishReason: string }

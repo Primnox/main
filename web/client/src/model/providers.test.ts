@@ -76,7 +76,7 @@ describe('anthropic provider', () => {
     ]);
     const events = await drain(anthropicProvider.stream(req({ profile: { provider: 'anthropic', model: 'claude', apiKey: 'k' } })));
     expect(text(events)).toBe('Hi');
-    expect(events).toContainEqual({ type: 'usage', inputTokens: 7, outputTokens: 3 });
+    expect(events).toContainEqual({ type: 'usage', inputTokens: 7, outputTokens: 3, cachedTokens: 0 });
     expect(events.at(-1)).toEqual({ type: 'done', finishReason: 'end_turn' });
   });
 

@@ -5,6 +5,7 @@
    top-level field, not a message. SSE events are typed:
    message_start / content_block_delta / message_delta / message_stop / error. */
 
+import { markForCache, type Wire } from '../promptCache';
 import { parseSSE } from '../sse';
 import { ModelRequest, Provider, StreamEvent, codeForStatus } from '../types';
 
@@ -15,29 +16,31 @@ export const anthropicProvider: Provider = {
   defaultBaseUrl: DEFAULT_BASE,
   async *stream(req: ModelRequest): AsyncGenerator<StreamEvent> {
     const base = req.profile.baseUrl ?? DEFAULT_BASE;
+    const wire = req.messages
+      .filter((m) => m.role === 'user' || m.role === 'assistant')
+      .map((m): Wire =>
+        m.attachments?.length
+          ? {
+              role: m.role,
+              content: [
+                ...m.attachments.map((a) =>
+                  a.type === 'image'
+                    ? { type: 'image', source: { type: 'base64', media_type: a.mime, data: a.data } }
+                    : { type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: a.data } },
+                ),
+                { type: 'text', text: m.content },
+              ],
+            }
+          : { role: m.role, content: m.content },
+      );
+    const kept = markForCache(req.system ?? '', req.systemForNow ?? '', wire);
     const body = {
       model: req.profile.model,
-      system: req.system,
+      system: kept.system.length ? kept.system : undefined,
       max_tokens: req.profile.maxOutputTokens ?? 4096,
       temperature: req.profile.temperature,
       stream: true,
-      messages: req.messages
-        .filter((m) => m.role === 'user' || m.role === 'assistant')
-        .map((m) =>
-          m.attachments?.length
-            ? {
-                role: m.role,
-                content: [
-                  ...m.attachments.map((a) =>
-                    a.type === 'image'
-                      ? { type: 'image', source: { type: 'base64', media_type: a.mime, data: a.data } }
-                      : { type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: a.data } },
-                  ),
-                  { type: 'text', text: m.content },
-                ],
-              }
-            : { role: m.role, content: m.content },
-        ),
+      messages: kept.conversation,
     };
 
     let res: Response;
@@ -75,6 +78,7 @@ export const anthropicProvider: Provider = {
     }
 
     let inputTokens = 0;
+    let cachedTokens = 0;
     let outputTokens = 0;
     let finish = 'stop';
 
@@ -88,7 +92,9 @@ export const anthropicProvider: Provider = {
       }
       switch (ev.type) {
         case 'message_start':
-          inputTokens = ev.message?.usage?.input_tokens ?? 0;
+          // `input_tokens` leaves out what was kept and what is being kept.
+          cachedTokens = ev.message?.usage?.cache_read_input_tokens ?? 0;
+          inputTokens = (ev.message?.usage?.input_tokens ?? 0) + cachedTokens + (ev.message?.usage?.cache_creation_input_tokens ?? 0);
           break;
         case 'content_block_delta':
           if (ev.delta?.type === 'text_delta' && ev.delta.text) {
@@ -112,14 +118,14 @@ export const anthropicProvider: Provider = {
       }
     }
 
-    yield { type: 'usage', inputTokens, outputTokens };
+    yield { type: 'usage', inputTokens, outputTokens, cachedTokens };
     yield { type: 'done', finishReason: finish };
   },
 };
 
 interface AnthropicEvent {
   type: string;
-  message?: { usage?: { input_tokens?: number } };
+  message?: { usage?: { input_tokens?: number; cache_read_input_tokens?: number; cache_creation_input_tokens?: number } };
   delta?: { type?: string; text?: string; stop_reason?: string };
   usage?: { output_tokens?: number };
   error?: { message?: string };

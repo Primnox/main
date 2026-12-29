@@ -1475,10 +1475,12 @@ export class WebBackend {
     const open = () =>
       this.router.stream(
         {
-          system: system + skillPrompt(turn.user_message.text),
+          system,
+          systemForNow: skillPrompt(turn.user_message.text),
           messages: clean,
           profile: searches ? { ...base, extraBody: withWebSearch(base.extraBody) } : base,
           signal: ac.signal,
+          conversationId: cid,
         },
         {},
       );

@@ -319,13 +319,17 @@ def _focus(conversation_id: "str | None", user_text: "str | None" = None) -> "st
     return None
 
 
-def _left_out(conversation_id: "str | None", user_text: "str | None", incognito: bool) -> "set[str]":
+def _left_out(conversation_id: "str | None", user_text: "str | None", incognito: bool, code: bool = False) -> "set[str]":
     """The tool families this chat has given no sign of needing (registry.FAMILIES).
-    None of them when the caller didn't say what was asked."""
+    None of them when the caller didn't say what was asked.
+
+    In a Code session it is what its first message was about, for good (`_begun_with`)."""
     if user_text is None or not conversation_id:
         return set()
     from ..cognition.tool_domain import families
     try:
+        if code:
+            return set(FAMILIES) - families([(_begun_with(conversation_id, user_text), "")])
         if not incognito and _has_made_something(conversation_id):
             made = {"making"}
         else:
@@ -336,6 +340,16 @@ def _left_out(conversation_id: "str | None", user_text: "str | None", incognito:
         return set(FAMILIES) - wanted - made
     except Exception:                                        # noqa: BLE001 - then all are described
         return set()
+
+
+def _begun_with(conversation_id: str, user_text: str) -> str:
+    """The first message of a Code session: what decides which tools are described in it, as long as it lasts.
+
+    The list stands in front of the conversation, and a provider reuses what it was sent only up to the first change.
+    Read from every message, as in a chat, the list grew by eight tools at the first one with "page" or "app" in it, and the
+    whole session so far was bought again at full price; a model on this computer had to read it all again (measured
+    2026-12-29: 21% of the request before was kept). What isn't described is named, and can be called."""
+    return next((said for said, _before in _exchanges(conversation_id)), "") or user_text
 
 
 def _has_todos(conversation_id: str) -> bool:
@@ -550,7 +564,7 @@ def _system_prompt(*, incognito: bool = False,
     focus = "no_desktop" if code_folder else _focus(conversation_id, user_text)
     only = _shortlist(request)
     # Driving a window already narrows to the desktop tools.
-    left_out = set() if focus == "desktop" else _left_out(conversation_id, user_text, incognito)
+    left_out = set() if focus == "desktop" else _left_out(conversation_id, user_text, incognito, code=bool(code_folder))
     left_out_names = frozenset(n for f in left_out for n in FAMILIES[f][1])
     rare: "dict[str, frozenset[str]]" = {}
     hidden: "frozenset[str]" = frozenset()
@@ -565,8 +579,7 @@ def _system_prompt(*, incognito: bool = False,
         # Left out below, not taken off the shortlist here: a shortlist with nothing left on it means "show everything",
         # and everything had these in it, in Plan mode the tools that edit too (2026-12-27).
         if user_text is not None and conversation_id:
-            said = "\n".join([*(a for a, _b in _exchanges(conversation_id)), user_text])
-            rare = rare_now(said)
+            rare = rare_now(_begun_with(conversation_id, user_text))
             left_out_names |= frozenset(n for names in rare.values() for n in names)
     # Said every turn, either way. The memory guide warns that "an incognito
     # chat saves nothing", and with no word on which kind this was, a small
