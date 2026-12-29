@@ -34,7 +34,7 @@ Press **Add provider**, choose the kind, put in its address, the model's name an
 
 The key goes into your computer's keychain, not into a file. If a service sends Primnox on to another address, the key isn't sent along. If you change the address to another host, the saved key is forgotten: put in the one for the new address.
 
-Through OpenRouter, Primnox reads OpenRouter's own list of models, once a day, for how much each one can take at once, whether it sees pictures and whether it takes tools. That's how DeepSeek V4.1 Flash gets its full window of about a million tokens and is sent your pictures. For other services Primnox asks the service, or goes by what it knows of the model's family.
+Through OpenRouter, Primnox reads OpenRouter's own list of models, once a day, for how much each one can take at once, whether it sees pictures and whether it takes tools. That's how DeepSeek V4.1 Flash gets its full window of about a million tokens and is sent your pictures. For other services Primnox asks the service, or goes by what it knows of the model's family. OpenRouter is told that a request comes from Primnox, and shows that name in your activity there. No other service is.
 
 ## A subscription you already pay for
 

@@ -7,9 +7,11 @@ export const openrouterProvider: Provider = makeOpenAICompatProvider({
   id: 'openrouter',
   defaultBaseUrl: 'https://openrouter.ai/api/v1',
   extraHeaders: () => ({
-    // optional attribution headers OpenRouter recommends for browser apps
-    'http-referer': typeof location !== 'undefined' ? location.origin : 'https://primnox.web',
-    'x-title': 'Primnox Web',
+    // Which app a request comes from (openrouter.ai/docs/app-attribution). The site everybody may know and never the address
+    // this page is open at: until 2026-12-29 it was that one, and OpenRouter made a public page for it.
+    // The same as the desktop's (backend/primnox2/models/suppliers.py `APP`).
+    'http-referer': 'https://primnox.tech',
+    'x-openrouter-title': 'Primnox',
   }),
 });
 

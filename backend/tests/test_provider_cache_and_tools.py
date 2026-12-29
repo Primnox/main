@@ -375,3 +375,22 @@ def test_the_instructions_are_one_message_at_the_start(sent, url, model, apart):
     if not apart:
         first = bodies[0]["messages"][0]["content"]
         assert first.startswith("word ") and first.endswith("\n\nlooked up for this question")
+
+
+def test_openrouter_is_told_that_it_is_primnox_and_nobody_else_is(monkeypatch):
+    """Everybody's own list of requests there said "App: Unknown"."""
+    import urllib.request
+    asked: list = []
+
+    def opened(request, timeout=None):
+        asked.append({k.lower(): v for k, v in request.header_items()})
+        raise OSError("enough")
+    monkeypatch.setattr(gateway, "_open", opened)
+    for url in ("https://openrouter.ai/api/v1", "https://api.deepseek.com/v1", "http://127.0.0.1:1234/v1"):
+        try:
+            list(gateway.OpenAICompatProvider(url, "k", "some/model").stream([{"role": "user", "content": "hi"}]))
+        except Exception:                                   # noqa: BLE001 - it was only to be asked
+            pass
+    assert asked[0]["http-referer"] == "https://primnox.tech" and asked[0]["x-openrouter-title"] == "Primnox"
+    assert len(asked) >= 3 and all("http-referer" not in h and "x-openrouter-title" not in h for h in asked if h is not asked[0])
+    assert urllib.request

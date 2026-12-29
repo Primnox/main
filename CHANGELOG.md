@@ -13,6 +13,8 @@
   It plays the video half as fast again and writes down what is said with a small model on your computer (whisper.cpp, 60 MB,
   fetched the first time); the sound goes nowhere. Captions, the video's own or YouTube's, are read instead, in seconds. Copy
   protection and "are you human?" checks are left alone (`coding/watching.py`, `models/hearing.py`).
+- **OpenRouter lists Primnox by name.** Your activity there said "App: Unknown" for the desktop app. Requests say "Primnox" and
+  `primnox.tech` now, on the web too, and only to OpenRouter (`models/suppliers.py`, `web/client/src/model/providers/`).
 - **Auto mode asks about a third as often.** Of 139 commands an agent runs while it builds and mends, it stopped at 53, its own `dist`
   folder and `Test-Path .env` among them. Now 18. What a build makes again goes ahead; so does what can be brought back: Primnox keeps
   a copy of the files a command throws away, and Rewind on that request returns them. And what you asked for in the message isn't

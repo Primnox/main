@@ -34,6 +34,17 @@ _KEY = "openrouter.blank"
 _lock = threading.Lock()
 
 
+# Which app a request comes from, as OpenRouter wants it told (openrouter.ai/docs/app-attribution): without it, everybody's
+# own list there said "App: Unknown". Asked for by the owner on 2026-12-29, who knows that OpenRouter shows a public page
+# with an app's total use. Nothing about the person. The same as the web's (web/client/src/model/providers/index.ts).
+APP = {"HTTP-Referer": "https://primnox.tech", "X-OpenRouter-Title": "Primnox"}
+
+
+def app_headers(base_url: str) -> dict[str, str]:
+    """Only for OpenRouter itself: no other service is told."""
+    return dict(APP) if is_openrouter(base_url) else {}
+
+
 def is_openrouter(base_url: str) -> bool:
     host = (urlsplit(base_url or "").hostname or "").lower()
     return host == HOST or host.endswith("." + HOST)
