@@ -559,12 +559,15 @@ def discover_all() -> dict:
     return found
 
 
-def discover(name: str) -> list[str]:
+def discover(name: str, keep: bool = False) -> list[str]:
     """Ask a provider what models it offers, and remember the answer.
 
     Ollama is asked natively; everything else is asked through the
     OpenAI-compatible `/v1/models`, which Anthropic and most proxies implement.
     A provider that answers nothing keeps whatever was saved.
+
+    `keep`: only the list is wanted (the menu under a message looks for more to choose from), so the
+    model in use stays, also when the provider doesn't list it.
     """
     profile = next((p for p in profiles() if p["name"] == name), None)
     if profile is None:
@@ -616,7 +619,7 @@ def discover(name: str) -> list[str]:
             now = next((p for p in rows if p["name"] == name), None)
             if now is None or now["base_url"] != profile["base_url"]:
                 return sorted(set(found)) if now is None else now.get("models", [])
-            now["models"] = sorted(set(found))
+            now["models"] = sorted({*found, *([now["model"]] if keep and now.get("model") else [])})
             if now.get("model") not in now["models"]:
                 now["model"] = now["models"][0]
             _write(PROFILES_KEY, rows)
@@ -637,8 +640,8 @@ def use_model(name: str, model: str) -> dict:
     profile["model"] = model
     if model not in profile.get("models", []):
         profile["models"] = sorted(set(profile.get("models", []) + [model]))
-    rows = [p for p in profiles() if p["name"] != name] + [profile]
-    _write(PROFILES_KEY, rows)
+    # In its place: moved to the end, the menu had another order after each choice.
+    _write(PROFILES_KEY, [profile if p["name"] == name else p for p in profiles()])
     if active_name() == name:
         activate(name)              # live immediately, not on next restart
     return profile
@@ -684,9 +687,8 @@ def save(profile: dict) -> dict:
         if active_name() == name:
             os.environ.pop("PRIMNOX_API_KEY", None)
 
-    rows = [p for p in profiles() if p["name"] != name]
-    rows.append(record)
-    _write(PROFILES_KEY, rows)
+    rows = profiles()
+    _write(PROFILES_KEY, [record if p["name"] == name else p for p in rows] + ([] if existing else [record]))
 
     if profile.get("api_key") is not None:
         set_key(name, str(profile["api_key"]))
@@ -804,10 +806,13 @@ def drop_refused_plans() -> list[str]:
 
 def describe() -> dict:
     """The profile list for the UI. Keys are reported as present, never returned."""
-    active = active_name()
+    active, ollama = active_name(), ollama_status()
+    # What Ollama has now, not what it had when somebody last pressed refresh: a model installed since could not be chosen.
+    installed = [m["name"] for m in ollama["models"] if m["name"]]
     return {
         "profiles": [
-            {**p, "has_key": has_key(p["name"]), "active": p["name"] == active}
+            {**p, **({"models": installed} if installed and p.get("kind") == "ollama" and p["base_url"].startswith(OLLAMA_HOST) else {}),
+             "has_key": has_key(p["name"]), "active": p["name"] == active}
             for p in profiles()
         ],
         "active": active,
@@ -815,7 +820,7 @@ def describe() -> dict:
         # Surfaced whether or not an Ollama profile is active: "is the engine
         # even running" is the first question when a local model does not answer,
         # and the answer used to require a terminal.
-        "ollama": ollama_status(),
+        "ollama": ollama,
         # Carried here now that the catalogue payload that used to supply them
         # is gone. Both are small, per-profile, and read on the same screen —
         # a second round trip for two dictionaries was never worth it.

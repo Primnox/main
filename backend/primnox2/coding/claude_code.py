@@ -143,7 +143,20 @@ def sign_in() -> None:
 
 
 def options(conversation_id: str, ask: bool = False) -> list[dict]:
-    kept = engines.row(conversation_id) or {}
+    return _menus(engines.row(conversation_id) or {})
+
+
+def offers(ask: bool = False) -> list[dict]:
+    return _menus({})
+
+
+def kept(model: "str | None", thinking: "str | None") -> dict:
+    """What of it can be kept: "default" is its own choice, which is none."""
+    return {"model": model if model in dict(MODELS) and model != "default" else None,
+            "thinking": thinking if thinking in dict(EFFORTS) and thinking != "default" else None}
+
+
+def _menus(kept: dict) -> list[dict]:
     return [{"id": i, "name": name, "value": kept.get(field) or "default", "choices": [{"value": v, "name": n} for v, n in choices]}
             for i, name, field, choices in (("model", "Model", "model", MODELS), ("thought_level", "Thinking level", "thinking", EFFORTS))]
 

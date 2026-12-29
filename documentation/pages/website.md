@@ -26,7 +26,7 @@ node scripts/serve-site.mjs
 
 Then open `http://127.0.0.1:5295/` for the site and `http://127.0.0.1:5295/project-p/` for Project P. Here, a right guess in Project P goes to this copy of the site instead of the live one.
 
-`build-site.mjs` stops if a page links to a page or a file that isn't there, if two pages give the download a different size, or if the version on the download page isn't the newest on the what's new page. It also writes `sitemap.xml` and `robots.txt` from the pages it finds.
+`build-site.mjs` stops if a page links to a page or a file that isn't there, if two pages give the download a different size, or if the version on the download page isn't the newest on the what's new page. It also writes `sitemap.xml`, with the day each page last changed, and `robots.txt` from the pages it finds, and stops if two pages have the same title or description or a page gives a wrong address for itself.
 
 The tab icon, the phone home-screen icon and the manifest's icons are drawn from the mark by `python scripts/make-site-icons.py` (needs Pillow). Run it again if the mark changes.
 
@@ -51,10 +51,21 @@ Without `P_ANSWER` the route isn't there at all. `P_ORIGINS` lists the pages all
 
 | What | Where it is served from | How |
 |---|---|---|
-| The site | The `Primnox/primnox.github.io` repository, branch `master`, on GitHub Pages | Replace its files with `website-dist/`, keeping `.gitattributes`, and push |
+| The site | A static site on Render, built from this repository's `main` with `node scripts/build-site.mjs` and served from `website-dist/` | Merge to `main`. Render builds and publishes it by itself |
 | Project P | A static site on Render, from the `guess-project-p` repository | Copy `project-p/index.html` in and push. Render publishes it by itself |
 
 Both take a minute or two to show.
+
+Until the domain points at Render, visitors still get the copy on GitHub Pages, from the `Primnox/primnox.github.io` repository. That one has to stay public until then: made private on GitHub's free plan, the site is gone. In the domain's DNS, `www` is a CNAME to the site's own address on Render, and the bare `primnox.tech` an ANAME or ALIAS to it, or an A record to the address Render names.
+
+## In search results
+
+Google finds the site by its sitemap, and shows each page by its title and description. In December 2026 it still showed a page that was long gone, under the `http://` address. Two things can only be done by whoever owns the accounts:
+
+- **The domain's DNS**: Google's TXT record, `google-site-verification=…`, stays there for as long as Search Console is used. On Render `http://` leads to `https://` by itself; on GitHub Pages it was a second copy of the site.
+- **[Google Search Console](https://search.google.com/search-console)**: add `primnox.tech`, hand in `https://www.primnox.tech/sitemap.xml` under **Sitemaps** once, and after a larger change paste a page's address into the box at the top and press **Request indexing**. It takes from a day to a few weeks to show.
+
+The app in the browser is not for search results: `frontend/index.html` says so to search engines, and the public site never links to it.
 
 ## Keep it true
 

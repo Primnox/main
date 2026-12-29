@@ -210,6 +210,40 @@ def test_profiles_round_trip_over_http(client):
     assert client.delete("/models/Temp").status_code == 404
 
 
+def test_looking_for_more_models_never_changes_the_one_in_use(monkeypatch):
+    monkeypatch.setattr(models, "_fetch", lambda url, headers=None: {"data": [{"id": "a"}, {"id": "b"}]})
+    models.save({"name": "Temp", "base_url": "https://temp.test/v1", "model": "an-alias"})
+    got = TestClient(app).post("/models/Temp/discover?keep=true").json()
+    assert got["found"] == ["a", "an-alias", "b"]
+    assert next(p for p in got["profiles"] if p["name"] == "Temp")["model"] == "an-alias"
+
+
+def test_choosing_a_model_leaves_the_list_in_its_order(monkeypatch):
+    """The one that was chosen went to the end, so the menu had another order each time."""
+    monkeypatch.setattr(models, "ollama_status", lambda: {"running": False, "host": "", "models": []})
+    names = [p["name"] for p in models.profiles()]
+    first = next(p for p in models.profiles() if p["name"] == names[0])
+    models.use_model(names[0], "another")
+    models.save({**first, "model": "a third"})
+    models.save({"name": "Newest", "base_url": "https://new.test/v1", "model": "x"})
+    assert [p["name"] for p in models.profiles()] == [*names, "Newest"]
+    assert next(p for p in models.profiles() if p["name"] == names[0])["model"] == "a third"
+
+
+def test_what_ollama_has_now_can_be_chosen_and_nothing_without_a_model(monkeypatch):
+    has: list = []
+    monkeypatch.setattr(models, "ollama_status", lambda: {"running": True, "host": "", "models": [{"name": n} for n in has]})
+    models.save({"name": "Mine", "kind": "ollama", "base_url": models.OLLAMA_HOST + "/v1", "model": ""})
+    client = TestClient(app)
+    r = client.post("/models/Mine/activate")
+    assert r.status_code == 400 and "has no model yet" in r.json()["detail"] and models.active_name() != "Mine"
+    has += ["qwen3:8b", "gemma3"]                    # installed while Primnox is open
+    row = next(p for p in client.get("/models").json()["profiles"] if p["name"] == "Mine")
+    assert row["models"] == ["qwen3:8b", "gemma3"]
+    client.post("/models/Mine/model", json={"model": "gemma3"})
+    assert client.post("/models/Mine/activate").json()["active"] == "Mine"
+
+
 def _slow_list(monkeypatch, meanwhile):
     """The provider takes its time over its model list, and the person goes on in Settings."""
     monkeypatch.setattr(models, "_fetch", lambda *a, **k: (meanwhile(), {"data": [{"id": "a-model"}, {"id": "b-model"}]})[1])

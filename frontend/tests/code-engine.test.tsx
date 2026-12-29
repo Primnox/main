@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { FluentProvider, webLightTheme } from '@fluentui/react-components';
-import { EngineOptions, NOT_FOR_ENGINES, WhoWorks } from '../src/app/code/EnginePicker';
+import { EngineOptions, EngineStart, NOT_FOR_ENGINES, WhoWorks } from '../src/app/code/EnginePicker';
 import { COMMANDS, CodeComposer } from '../src/app/code/CodeComposer';
 import { stepSaid } from '../src/app/code/plainWords';
 import { api, type CodeEngine } from '../src/lib/crs';
@@ -73,6 +73,35 @@ describe('who works in a Code session', () => {
     await waitFor(() => expect(screen.getByRole('button', { name: 'Model: Gemini B' })).toBeTruthy());
     expect(ask).toHaveBeenLastCalledWith('c1', true);
     expect(set).toHaveBeenCalledWith('c1', 'model', 'b');
+  });
+
+  it('has its models to choose from before the session begins, with what it had last', async () => {
+    const choices = [{ value: 'a', name: 'Gemini A' }, { value: 'b', name: 'Gemini B' }];
+    const read = vi.spyOn(api, 'codeEngineOptions').mockImplementation(async (_id, ask) => ({
+      engine: 'antigravity', options: ask ? [{ id: 'model', name: 'Model', value: 'b', choices }] : [],
+    }));
+    const chose = vi.fn();
+    inApp(<EngineStart engine="antigravity" chosen={{}} onChange={chose} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Model: Gemini B' }));      // asked at once, not when the menu opens
+    expect(read.mock.calls).toEqual([['antigravity', false], ['antigravity', true]]);
+    fireEvent.click(await screen.findByRole('menuitemradio', { name: 'Gemini A' }));
+    expect(chose).toHaveBeenCalledWith({ model: 'a' });
+    cleanup();
+    inApp(<EngineStart engine="antigravity" chosen={{ model: 'a' }} onChange={chose} />);
+    expect(await screen.findByRole('button', { name: 'Model: Gemini A' })).toBeTruthy();
+  });
+
+  it('says why it has no models, and asks again', async () => {
+    const ask = vi.spyOn(api, 'codeSessionEngine').mockImplementation(async (_id, asked) => {
+      if (asked) throw new Error('Antigravity isn’t signed in.');
+      return { engine: 'antigravity', options: [] };
+    });
+    inApp(<EngineOptions sessionId="c1" engine="antigravity" settled={0} onError={() => undefined} />);
+    fireEvent.click(await screen.findByRole('button', { name: /^Model: / }));
+    expect(await screen.findByText(/isn’t signed in/)).toBeTruthy();
+    ask.mockResolvedValue({ engine: 'antigravity', options: [{ id: 'model', name: 'Model', value: 'a', choices: [{ value: 'a', name: 'Gemini A' }] }] });
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Try again' }));
+    expect(await screen.findByRole('menuitemradio', { name: 'Gemini A' })).toBeTruthy();
   });
 
   it("sends a command that is Antigravity's own to it, and keeps Primnox's for Primnox", async () => {

@@ -84,6 +84,31 @@ def options(conversation_id: str, ask: bool = False) -> dict:
     return {"engine": engine, "name": NAMES[engine], "options": _module(engine).options(conversation_id, ask)}
 
 
+def _last(engine: str) -> dict:
+    """The model and thinking level of the session it was last used or set in. A new one begins with them (`begin_with`),
+    so none there means that the person went back to its own choice."""
+    found = db.connect().execute("SELECT model, thinking FROM code_session_engine WHERE engine = ? ORDER BY updated_at DESC, rowid DESC LIMIT 1",
+                                 (engine,)).fetchone()
+    return dict(found) if found is not None else {}
+
+
+def offers(engine: str, ask: bool = False) -> dict:
+    """What it offers before there is a session, with what was chosen last: its model could only be chosen once a session
+    had begun, so the first message always went to its own choice (2026-12-29)."""
+    last, listed = _last(engine), _module(engine).offers(ask)
+    return {"engine": engine, "name": NAMES[engine], "options": [
+        {**o, "value": now if (now := last.get("model" if o["id"] == "model" else "thinking")) in [c["value"] for c in o["choices"]] else o["value"]}
+        for o in listed]}
+
+
+def begin_with(conversation_id: str, engine: str, model: "str | None", thinking: "str | None") -> None:
+    """For a new session: what was chosen before it began, or else last time. None of it is certain to be there still: one
+    that has gone is let go of when it starts (antigravity.py `_open`), which the menu then shows."""
+    last = _last(engine)
+    kept = _module(engine).kept(model if model is not None else last.get("model"), thinking if thinking is not None else last.get("thinking"))
+    keep(conversation_id, engine, **kept)
+
+
 def choose(conversation_id: str, option: str, value: str) -> dict:
     engine = of(conversation_id)
     if engine is None:

@@ -26,6 +26,7 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
+import { AllModels } from '../AllModels';
 import { Dialog } from '../Dialog';
 import { BusyIcon, GooSpinner, onDeviceFor, PnxAdd, PnxCheckCircleFilled, PnxDelete, PnxDownload, PnxEdit, PnxMore, PnxNote, PnxPin, PnxPinFilled, PnxPinOff, PnxPlug, PnxRefresh, PnxUpload } from '@primnox/ui';
 import { api, type ConnectionTest, type ModelHealth, type ModelProfileRow, type ModelProfiles, errorText } from '../../lib/crs';
@@ -48,6 +49,7 @@ const useStyles = makeStyles({
     borderTop: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
   },
   hiddenInput: { display: 'none' },
+  oneLine: { minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
 });
 
 const modelName = (m: string) => m;
@@ -86,6 +88,7 @@ export function ProvidersSection({ refreshKey, onChanged }: { refreshKey: number
   const [noting, setNoting] = useState<string | null>(null);
   const [noteDraft, setNoteDraft] = useState('');
   const [dialog, setDialog] = useState<{ open: boolean; editing: ModelProfileRow | null }>({ open: false, editing: null });
+  const [finding, setFinding] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<ModelProfileRow | null>(null);
   const [message, setMessage] = useState<{ intent: 'success' | 'error' | 'info'; text: string } | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
@@ -254,7 +257,7 @@ export function ProvidersSection({ refreshKey, onChanged }: { refreshKey: number
         const status = statusOf(benchedEndpoints.has(p.base_url.replace(/\/$/, '')), result, p);
         const pinned = favourites.includes(p.name);
         const local = onDeviceFor(p.kind, p.base_url);
-        const choices = p.models?.length ? p.models : [p.model];
+        const choices = p.models?.length ? p.models : p.model ? [p.model] : [];
         return (
           <Card key={p.name} className={s.card}>
             <div className={s.sectionHead}>
@@ -277,11 +280,18 @@ export function ProvidersSection({ refreshKey, onChanged }: { refreshKey: number
                 </Caption1>
               </div>
               <div className={s.cardActions}>
+                {choices.length > 12 ? (
+                  // Hundreds of names in a list that can't be searched.
+                  <Button size="small" className={styles.modelPicker} disabled={busy !== null} aria-label={`Model for ${p.name}`} title={p.model} onClick={() => setFinding(p.name)}>
+                    <span className={styles.oneLine}>{modelName(p.model) || 'Choose a model…'}</span>
+                  </Button>
+                ) : (
                 <Dropdown
                   className={styles.modelPicker}
                   size="small"
                   aria-label={`Model for ${p.name}`}
                   value={modelName(p.model)}
+                  placeholder={choices.length ? 'Choose a model' : 'No models yet'}
                   selectedOptions={[p.model]}
                   disabled={busy !== null}
                   onOptionSelect={(_, d) =>
@@ -294,11 +304,12 @@ export function ProvidersSection({ refreshKey, onChanged }: { refreshKey: number
                     </Option>
                   ))}
                 </Dropdown>
+                )}
                 <Button size="small" disabled={busy !== null} onClick={() => test(p.name)} icon={busy === p.name ? <BusyIcon kind="network" /> : undefined}>
                   Test
                 </Button>
                 {!p.active && (
-                  <Button size="small" appearance="primary" disabled={busy !== null} onClick={() => act(p.name, () => api.activateModel(p.name), onChanged)}>
+                  <Button size="small" appearance="primary" disabled={busy !== null || !p.model} title={p.model ? undefined : 'Choose a model for it first'} onClick={() => act(p.name, () => api.activateModel(p.name), onChanged)}>
                     Use
                   </Button>
                 )}
@@ -408,6 +419,9 @@ export function ProvidersSection({ refreshKey, onChanged }: { refreshKey: number
           onChanged();
         }}
       />
+
+      <AllModels open={!!finding} only={finding ?? undefined} profiles={profiles} onClose={() => setFinding(null)} onFound={load}
+        onChoose={(name, model) => void act(name, () => api.useModel(name, model), onChanged)} />
 
       <Dialog open={!!deleting} onOpenChange={(_, d) => !d.open && setDeleting(null)}>
         <DialogSurface>

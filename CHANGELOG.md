@@ -13,6 +13,18 @@
   It plays the video half as fast again and writes down what is said with a small model on your computer (whisper.cpp, 60 MB,
   fetched the first time); the sound goes nowhere. Captions, the video's own or YouTube's, are read instead, in seconds. Copy
   protection and "are you human?" checks are left alone (`coding/watching.py`, `models/hearing.py`).
+- **Choosing a model works the way it looks.** The menu under a message showed one model a provider: another of OpenRouter's meant
+  Settings, and a list there that couldn't be searched. It has them all now, with **All models…** to find one by typing. It offered
+  Ollama without a model, which then only repeated what you wrote. It went on showing the old model after a switch in Settings, on
+  the phone or in the terminal, and so did the shield beside it, which could say **On device** for a hosted one. A switch that
+  failed said nothing, a list that couldn't be read took the menu away until the next start, and the order changed with every choice
+  (`ModelPicker.tsx`, `AllModels.tsx`, `settings/models.py`).
+- **Antigravity's model is chosen before the first message**, on Code's start screen, and a new session begins with the one you had
+  last. Until now the first message always went to its own choice. When it doesn't give its list, the menu says why and tries again;
+  it said "Asking Antigravity…" for ever. The same goes for Claude Code (`EnginePicker.tsx`, `coding/engines.py`).
+- **What Google knows of Primnox is put right.** It showed a page that was long gone. The site's sitemap says now when each page
+  changed, every page has a title that says what it is, and the site tells machines its name, the version and where it is
+  downloaded. The app in the browser tells search engines to stay out (`scripts/build-site.mjs`, `frontend/index.html`).
 - **A model that can't see pictures is told that it got none.** In Code it read "pictures of it follow" after opening a page, and could
   make up what they showed (`models/gateway.py`).
 - **A video on an `.html` page of your project can be moved along** in the preview. It jumped back to the beginning

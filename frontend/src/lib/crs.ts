@@ -758,6 +758,9 @@ export type CodeEngine = {
 /** A choice the engine offers in its session: its model, how hard it thinks. */
 export type EngineOption = { id: string; name: string; value: string | null; choices: { value: string; name: string }[] };
 
+/** `model` and `thinking`: what another agent works with. Left out, it is what was chosen for it last. */
+export type NewCodeSession = { mode?: CodeMode; worktree?: boolean; worktreeName?: string; branch?: string; engine?: CodeEngineId; model?: string; thinking?: string };
+
 /** How a Code session works: edits approved first, edits applied, or read-only planning. */
 export type CodeMode = 'ask' | 'edits' | 'auto' | 'plan';
 /** How hard a Code session's model thinks; 'auto' changes nothing (9.16). */
@@ -1711,7 +1714,7 @@ export const api = {
     }).then(json),
   createCodeSession: (
     folder: string,
-    opts: { mode?: CodeMode; worktree?: boolean; worktreeName?: string; branch?: string; engine?: CodeEngineId } = {},
+    opts: NewCodeSession = {},
   ): Promise<CodeSessionRow> =>
     postJson(`${API}/code/sessions`, {
       folder,
@@ -1720,9 +1723,14 @@ export const api = {
       worktree_name: opts.worktreeName,
       branch: opts.branch || undefined,
       engine: opts.engine,
+      model: opts.model,
+      thinking: opts.thinking,
     }),
   /** Who else can work in a session. `fresh` asks again now: the answer is kept for two minutes. */
   codeEngines: (fresh = false): Promise<{ engines: CodeEngine[] }> => fetch(`${API}/code/engines${fresh ? '?fresh=true' : ''}`).then(json),
+  /** The models and thinking levels it offers, before there is a session. `ask` starts it to find out. */
+  codeEngineOptions: (id: CodeEngine['id'], ask = false): Promise<{ engine: CodeEngineId; options: EngineOption[] }> =>
+    fetch(`${API}/code/engines/${id}/options${ask ? '?ask=true' : ''}`).then(json),
   codeEngineAction: (id: CodeEngine['id'], action: 'install' | 'sign-in'): Promise<{ opened: boolean }> => postJson(`${API}/code/engines/${id}/${action}`, {}),
   /** `ask` starts the engine when it isn't running, to learn what it offers. */
   codeSessionEngine: (id: string, ask = false): Promise<{ engine: CodeEngineId; options: EngineOption[] }> =>
@@ -2040,8 +2048,9 @@ export const api = {
     }).then(json),
   deleteProfile: (name: string): Promise<ModelProfiles> =>
     fetch(`${API}/models/${encodeURIComponent(name)}`, { method: 'DELETE' }).then(json),
-  discoverModels: (name: string): Promise<ModelProfiles & { found: string[] }> =>
-    fetch(`${API}/models/${encodeURIComponent(name)}/discover`, { method: 'POST' }).then(json),
+  /** `keep`: only its list is wanted; the model in use stays, whatever the provider lists. */
+  discoverModels: (name: string, keep = false): Promise<ModelProfiles & { found: string[] }> =>
+    fetch(`${API}/models/${encodeURIComponent(name)}/discover${keep ? '?keep=true' : ''}`, { method: 'POST' }).then(json),
   discoverAllModels: (): Promise<ModelProfiles> =>
     fetch(`${API}/models/discover-all`, { method: 'POST' }).then(json),
   favouriteProfile: (name: string, pinned: boolean): Promise<{ favourites: string[] }> =>

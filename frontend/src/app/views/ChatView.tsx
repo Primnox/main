@@ -89,6 +89,7 @@ import { ChatMap } from '../ChatMap';
 import { printChat } from '../printChat';
 import { ContextPanel } from '../ContextPanel';
 import { ModelPicker } from '../ModelPicker';
+import { onModelChange } from '../../lib/modelLabel';
 import { PrivacyBadge } from '../PrivacyBadge';
 import { AskedLine } from '../AskedLine';
 import { FileTiles } from '../files/FileTiles';
@@ -651,14 +652,16 @@ export function ChatView({
   const [preview, setPreview] = useState<PreviewTarget | null>(null);
   const [retrying, setRetrying] = useState<string | null>(null);
   /* The saved models other than the one in use, for "Ask again with another
-     model". Read once, when the chat opens; none means no menu. */
+     model". Read when the chat opens and when the model changes; none means no menu. */
   const [otherModels, setOtherModels] = useState<{ name: string; model: string }[]>([]);
   useEffect(() => {
     let live = true;
-    api.models().then((d) => {
+    const look = () => void api.models().then((d) => {
       if (live) setOtherModels((d.profiles ?? []).filter((p: { active: boolean }) => !p.active).map((p: { name: string; model: string }) => ({ name: p.name, model: p.model })));
     }).catch(() => undefined);
-    return () => { live = false; };
+    look();
+    const stop = onModelChange(look);
+    return () => { live = false; stop(); };
   }, []);
   const sendingRef = useRef(false);
   /* An attachment is extracted before the turn starts, so no asset.ready

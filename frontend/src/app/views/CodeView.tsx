@@ -757,6 +757,8 @@ export function CodeView({
       worktreeName: o.text.split(/\s+/).slice(0, 4).join('-'),
       branch: o.branch ?? undefined,
       engine: o.engine,
+      model: o.model,
+      thinking: o.thinking,
     });
     // Chosen before the first message, as the model is; a new session starts on "auto".
     if (o.effort && o.effort !== 'auto') await api.setCodeEffort(row.id, o.effort).catch(failed('The session started, but its effort could not be set.'));

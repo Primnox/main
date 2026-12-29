@@ -67,7 +67,8 @@ async def create_code_session(request: Request) -> dict:
             # there and what is checked out in `folder` is left alone.
             real = sessions._real_folder(folder)
             folder = str(await run_in_threadpool(project.add_worktree, real, str(body.get("worktree_name") or ""), branch))
-        return sessions.create(folder, mode, str(body.get("engine") or ""))
+        chosen = {k: str(body[k])[:200] for k in ("model", "thinking") if isinstance(body.get(k), str)}
+        return sessions.create(folder, mode, str(body.get("engine") or ""), **chosen)
     except sessions.FolderError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
     except project.GitError as exc:
@@ -262,6 +263,15 @@ def _known_engine(name: str) -> str:
     if name not in engines.NAMES:
         raise HTTPException(status_code=404, detail="Primnox doesn't know that agent. Choose Primnox, Antigravity or Claude Code.")
     return name
+
+
+@router.get("/code/engines/{engine}/options")
+async def engine_offers(engine: str, ask: bool = False) -> dict:
+    """The models and thinking levels it offers, before there is a session. `ask` starts it to find out."""
+    try:
+        return await run_in_threadpool(engines.offers, _known_engine(engine), ask)
+    except engines.EngineError as exc:
+        raise HTTPException(status_code=502, detail=str(exc))
 
 
 @router.post("/code/engines/{engine}/sign-in")

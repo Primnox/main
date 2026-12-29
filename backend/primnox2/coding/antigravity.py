@@ -27,6 +27,7 @@ import threading
 import time
 from pathlib import Path
 
+from .. import paths
 from ..chat import guest, told, turns
 from ..ids import new_id
 from ..kernel import steering
@@ -192,13 +193,13 @@ def sign_in() -> None:
     ended = threading.Event()
 
     def wait() -> None:
-        global _known
+        global _known, _offered
         try:
             client.request("authenticate", {"methodId": "oauth-personal"}, timeout=SIGN_IN_TIMEOUT_S)
         except McpError as exc:
             failed.append(exc)
         finally:
-            _known = None
+            _known = _offered = None                        # another account may have other models
             client.close()
             _signing_in.release()
             ended.set()
@@ -225,10 +226,14 @@ class _Live:
         self.busy = False
 
     def take(self, answer: dict) -> None:
+        global _offered
         if isinstance(answer.get("configOptions"), list):
             self.options = [o for o in answer["configOptions"] if isinstance(o, dict)]
+            _offered = _menus(self.options)
 
 
+# What it last said it has, in any session: the account's, not the session's. So a new session's menu is there at once.
+_offered: "list[dict] | None" = None
 _live: dict[str, _Live] = {}
 _lock = threading.RLock()
 _opening: dict[str, threading.Lock] = {}
@@ -314,7 +319,8 @@ def _set(live: _Live, option: str, value: str, quietly: bool = False) -> None:
 
 
 def options(conversation_id: str, ask: bool = False) -> list[dict]:
-    """Its models and how hard it thinks, as it lists them. Until it has run, only what was chosen before."""
+    """Its models and how hard it thinks, as it lists them. Until it runs here: as it listed them last, with what was
+    chosen; and before it has run at all, only that."""
     if ask and (folder := sessions.folder_for(conversation_id)) is not None:
         try:
             _open(conversation_id, folder)
@@ -323,13 +329,44 @@ def options(conversation_id: str, ask: bool = False) -> list[dict]:
     with _lock:
         live = _live.get(conversation_id)
     kept = engines.row(conversation_id) or {}
-    if live is None:
-        return [{"id": i, "name": n, "value": kept[k], "choices": []}
-                for i, n, k in (("model", "Model", "model"), ("thought_level", "Thinking level", "thinking")) if kept.get(k)]
+    if live is not None:
+        return _menus(live.options)
+    if _offered:
+        return [{**o, "value": kept.get("model" if o["id"] == "model" else "thinking") or o["value"]} for o in _offered]
+    return [{"id": i, "name": n, "value": kept[k], "choices": []}
+            for i, n, k in (("model", "Model", "model"), ("thought_level", "Thinking level", "thinking")) if kept.get(k)]
+
+
+def _menus(said: list[dict]) -> list[dict]:
     return [{"id": o["id"], "name": str(o.get("name") or o["id"]), "value": o.get("currentValue"),
              "choices": [{"value": c.get("value"), "name": str(c.get("name") or c.get("value"))}
                          for c in o.get("options") or [] if isinstance(c, dict) and c.get("value")]}
-            for o in live.options if o.get("id") in ("model", "thought_level")]
+            for o in said if o.get("id") in ("model", "thought_level")]
+
+
+def offers(ask: bool = False) -> list[dict]:
+    """The same before there is a session. `ask` starts it, in an empty folder of ours, where no project's hooks are."""
+    global _offered
+    if _offered is None and ask:
+        folder = paths.root() / "cache" / "antigravity"
+        folder.mkdir(parents=True, exist_ok=True)
+        if engine_trust.brought(folder):
+            raise engines.EngineError("Antigravity has hooks or servers of its own set up for every folder. Send a message first, and Primnox "
+                                      "shows you what they are before anything of it runs.")
+        client = _start(folder)
+        try:
+            said = client.request("session/new", {"cwd": str(folder), "mcpServers": []}, timeout=START_TIMEOUT_S)
+        except McpError as exc:
+            raise engines.EngineError(_in_words(exc)) from exc
+        finally:
+            client.close()
+        _offered = _menus([o for o in said.get("configOptions") or [] if isinstance(o, dict)])
+    return _offered or []
+
+
+def kept(model: "str | None", thinking: "str | None") -> dict:
+    """What can be kept of a choice made before its session began: only it knows whether it still has that."""
+    return {"model": model or None, "thinking": thinking or None}
 
 
 def choose(conversation_id: str, option: str, value: str) -> None:
@@ -337,7 +374,10 @@ def choose(conversation_id: str, option: str, value: str) -> None:
     if option not in ("model", "thought_level") or not value or folder is None:
         raise engines.EngineError("Choose one of the models or thinking levels Antigravity lists.")
     try:
-        _set(_open(conversation_id, folder), option, value)
+        # Not started for a choice from the list it gave: `_open` sets it. A project with hooks of its own couldn't be
+        # given a model before its first message, as starting it there has to be asked about.
+        if conversation_id in _live or not any(c["value"] == value for o in _offered or [] if o["id"] == option for c in o["choices"]):
+            _set(_open(conversation_id, folder), option, value)
     except McpError as exc:
         raise engines.EngineError(_in_words(exc)) from exc
     engines.keep(conversation_id, ENGINE, **{"model" if option == "model" else "thinking": value})
