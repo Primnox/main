@@ -43,6 +43,10 @@ const useStyles = makeStyles({
     backgroundColor: 'transparent',
     ':focus-visible': { outline: `2px solid ${tokens.colorBrandStroke1}`, outlineOffset: '-2px' },
   },
+  /* The table the lines are rows of, said outright. In a plain inline <code> the browser makes one up around them,
+     and Chromium then puts lines that arrive several at a time in the wrong place: of four new ones only the last
+     joined it, and the other three stood in a row to its left (seen 2026-12-30 on a nine-line Java reply). */
+  lines: { display: 'table' },
   line: { display: 'table-row' },
   gutter: {
     display: 'table-cell',
@@ -188,7 +192,7 @@ export function CodeBlock({ language, code, whole = false }: { language: string;
               {...(wide && { tabIndex: 0, role: 'group', 'aria-label': `${language || 'Code'}, wider than the chat` })}
               className={mergeClasses(styles.pre, foldable && styles.pre_motion, folded && styles.folded)}
             >
-              <code>
+              <code className={styles.lines}>
                 {lines.map((line, i) => {
                   const { className: _lineClass, ...lineProps } = getLineProps({ line });
                   return (

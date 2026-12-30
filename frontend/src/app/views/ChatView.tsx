@@ -33,7 +33,7 @@ import { PnxArrowDown, PnxBookmark, PnxBranch, PnxCheck, PnxCollapse, PnxExpand,
 import { quoteForReply } from '../../lib/quote';
 import { STATUS_COPY, pastRuns, type PastRun, useElapsed, GooSpinner, busyButtonClass, toolWords, WorkMark, workKindOf, type ToolCall, type WorkKind } from '@primnox/ui';
 
-import { api, errorText, type Adjust, type ConversationState, type TurnFeedback } from '../../lib/crs';
+import { api, errorText, type Adjust, type ConversationState, type TurnFeedback, type Turn, } from '../../lib/crs';
 import { IS_WEB } from '../../lib/platform';
 import { ArtifactCard } from '../ArtifactCard';
 import { ArtifactPanel } from '../artifactScreen';
@@ -227,6 +227,8 @@ const stepShown = (c: { name: string; status: string }) =>
 
 /** Attached by you, not made by the reply. On the web every file in a message is. */
 const wasSent = (a: { sent?: boolean }) => (IS_WEB ? a.sent !== false : !!a.sent);
+/** A message by its words or, when it is only files, by their names. */
+const saidOrSent = (t: Turn) => (t.userText.trim() ? t.userText : t.assets.filter(wasSent).map((a) => a.name).join(', '));
 
 const useStyles = makeStyles({
   frame: { position: 'relative', flex: 1, display: 'flex', minHeight: 0, minWidth: 0 },
@@ -791,11 +793,22 @@ export function ChatView({
      reply, Stop cancelled the queued message and the reply carried on. */
   const inFlight = state.turns.filter((t) => !TERMINAL.includes(t.status));
   const runningTurn = inFlight[inFlight.length - 1];
+  /** With its words, or a message that was only a picture would be gone. */
+  const filesBackInBox = (turns: Turn[]) => {
+    const files = turns.flatMap((t) => t.assets.filter(wasSent));
+    if (!files.length) return;
+    setAttachments((list) => [
+      ...files.filter((f) => !list.some((a) => a.id === f.id)).map((f) => ({ localId: `back-${f.id}`, id: f.id, name: f.name, kind: f.kind, bytes: f.bytes, status: 'ready' as const })),
+      ...list,
+    ]);
+  };
   const stopReply = () => {
     // A follow-up still waiting its turn is the person's own words, so
     // stopping puts them back in the box instead of losing them.
-    const waiting = inFlight.slice(1).filter((t) => t.status === 'queued').map((t) => t.userText).filter(Boolean);
-    if (waiting.length) setDraft((d) => [...waiting, d.trim()].filter(Boolean).join('\n\n'));
+    const waiting = inFlight.slice(1).filter((t) => t.status === 'queued');
+    const words = waiting.map((t) => t.userText).filter(Boolean);
+    if (words.length) setDraft((d) => [...words, d.trim()].filter(Boolean).join('\n\n'));
+    filesBackInBox(waiting);
     for (const t of inFlight) onCancel(t.id).catch(() => undefined);
   };
   /* Escape stops the reply after a click on the chat too, not only from the
@@ -1191,19 +1204,21 @@ export function ChatView({
      a failed send must never swallow what was typed. */
   const submit = async () => {
     const text = boxText().trim();
-    if (text && uploading && !sendingRef.current) {
+    // A file by itself is a message too: a photo, a screenshot, a page to read.
+    const something = !!text || attachments.length > 0;
+    if (something && uploading && !sendingRef.current) {
       // Enter while a file is still uploading used to do nothing at all, as if
       // the key were broken. Send it the moment the upload finishes instead.
       setSendWhenReady(true);
       return;
     }
-    if (text && sendingRef.current) {
+    if (something && sendingRef.current) {
       // The message before this one is still being saved. Enter was ignored then, and
       // the words sat in the box as if the key were broken. They go next.
       sendNext.current = true;
       return;
     }
-    if (!text || uploading) return;
+    if (!something || uploading) return;
     if (failedUpload) {
       // The red chip was the only sign it hadn't uploaded, and Send cleared
       // it: the message went without the file the person meant to include.
@@ -1256,7 +1271,7 @@ export function ChatView({
   useEffect(() => {
     if (!sendWhenReady || uploading) return;
     setSendWhenReady(false);
-    if (draft.trim() && !failedUpload) void submit();
+    if ((draft.trim() || attachments.length) && !failedUpload) void submit();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sendWhenReady, uploading]);
 
@@ -1697,7 +1712,7 @@ export function ChatView({
             }
             // Ctrl/Cmd+Enter while a reply is running cuts it off and sends the
             // new message now, instead of queueing it behind the reply.
-            if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && runningTurn && boxText().trim()) {
+            if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && runningTurn && (boxText().trim() || attachments.length)) {
               e.preventDefault();
               for (const t of inFlight) onCancel(t.id).catch(() => undefined);
               submit();
@@ -1717,7 +1732,7 @@ export function ChatView({
           disabled={!state.id}
         />
         <ComposerActions
-          canSend={!!state.id && !!draft.trim() && !uploading && !failedUpload}
+          canSend={!!state.id && (!!draft.trim() || attachments.length > 0) && !uploading && !failedUpload}
           onSend={submit}
           onAttach={takeFiles}
           attachDisabledReason={attachBlocked}
@@ -1807,12 +1822,12 @@ export function ChatView({
   const days = useMemo(() => dayMarks(state.turns.filter((t) => !otherVersions.has(t.id))), [state.turns, otherVersions]);
   const marks = useMarks();
   const mapItems = useMemo(
-    () => state.turns.filter((t) => !otherVersions.has(t.id) && t.userText.trim()).map((t) => ({ id: t.id, text: t.userText, marked: !!marks[t.id] || margin.notes.some((n) => n.turn_id === t.id) })),
+    () => state.turns.filter((t) => !otherVersions.has(t.id) && saidOrSent(t)).map((t) => ({ id: t.id, text: saidOrSent(t), marked: !!marks[t.id] || margin.notes.some((n) => n.turn_id === t.id) })),
     [state.turns, otherVersions, marks, margin.notes],
   );
 
   const askedLines = useMemo(
-    () => state.turns.filter((t) => t.userText.trim()).map((t) => ({ id: t.id, text: byItself(t.userText).words, files: t.assets.filter(wasSent).length })),
+    () => state.turns.filter(saidOrSent).map((t) => ({ id: t.id, text: byItself(saidOrSent(t)).words, files: t.userText.trim() ? t.assets.filter(wasSent).length : 0 })),
     [state.turns],
   );
 
@@ -1955,7 +1970,7 @@ export function ChatView({
                     </Button>
                   </div>
                 </div>
-              ) : (
+              ) : !t.userText.trim() && t.assets.some(wasSent) ? null /* only files: they are the message, below */ : (
               <div className={mergeClasses('pnx-user-row', styles.userRow)}>
                 {t.userText.trim() && (
                   <Tooltip content={copied === `you-${t.id}` ? 'Copied' : 'Copy your message'} relationship="label">
@@ -1983,13 +1998,13 @@ export function ChatView({
                     </Tooltip>
                   );
                 })()}
-                {i === 0 && !state.incognito && wordCount(t.userText) !== 'many' ? (
+                {i === 0 && !state.incognito && t.userText.trim() && wordCount(t.userText) !== 'many' ? (
                   <Cover id={state.id ?? t.id} text={byItself(t.userText).words} hidden={t.hidden} />
                 ) : (
                 <div data-jump="prompt" data-words={wordCount(byItself(t.userText).words)} className={mergeClasses('pnx-you', styles.userBubble, isFresh(t.createdAt) && 'pnx-bubble-in')}>
                   <span className={styles.speaker}>You:</span>
                   <Body1 className={mergeClasses('pnx-you-words', styles.userText)} dir="auto">
-                    <HiddenWords text={byItself(t.userText).words} hidden={t.hidden} />
+                    {t.userText.trim() ? <HiddenWords text={byItself(t.userText).words} hidden={t.hidden} /> : 'A file that has since been deleted.'}
                   </Body1>
                   {byItself(t.userText).when && <Caption1 className={styles.byItself}>Asked by your calendar, {byItself(t.userText).when}</Caption1>}
                 </div>
@@ -1998,7 +2013,7 @@ export function ChatView({
               )}
 
               {t.assets.some(wasSent) && (
-                <SentFiles files={t.assets.filter(wasSent)} onOpen={(id, name) => setPreview({ id, name })} />
+                <SentFiles files={t.assets.filter(wasSent)} alone={!t.userText.trim()} onOpen={(id, name) => setPreview({ id, name })} />
               )}
 
               {/* Queued turns get the row too: a follow-up sent while a reply
@@ -2177,6 +2192,7 @@ export function ChatView({
                           onEdit={() => {
                             // Back into the box, after anything already typed there.
                             setDraft((d) => [d.trim(), t.userText].filter(Boolean).join('\n\n'));
+                            filesBackInBox([t]);
                             onCancel(t.id).catch(() => undefined);
                           }}
                           onRemove={() => { onCancel(t.id).catch(failed('Could not take that message out of the queue.')); }}

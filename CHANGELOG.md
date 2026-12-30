@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **Send a picture or a file on its own.** Chat wanted something typed with it, and Send stayed grey. Now the file is the message, on
+  Primnox Web too: it stands in the chat by itself, and the chat is called after it until it has a better name. The model is told that
+  there were no words, and none are made up for you (`chat/wordless.py`). A message that waits comes back into the box with its
+  files when you edit it or press Stop, and one asked again keeps its files on the screen.
+- **The lines of a code block stay under each other while a reply comes in.** When several lines arrived at once, all but the last of
+  them could end up in one row to the left of the block, with the rest pushed out of sight, and stayed so after the reply was done
+  (`CodeBlock.tsx`).
+
 ## 2.0.0-alpha.8 — 2026-12-30
 
 - **Ask for a look, and Primnox knows how to make it.** "A page for my tea shop that looks drawn by hand", "show the mug in 3D", "a

@@ -26,7 +26,7 @@ import threading
 from typing import Callable
 
 from ..storage import db
-from . import ephemeral, turns
+from . import ephemeral, turns, wordless
 
 log = logging.getLogger(__name__)
 
@@ -64,10 +64,10 @@ def clean(raw: object) -> str | None:
 
 def _first_message(conversation_id: str) -> str | None:
     row = db.connect().execute(
-        "SELECT m.text FROM messages m JOIN turns t ON t.id = m.turn_id"
+        "SELECT m.text, m.turn_id FROM messages m JOIN turns t ON t.id = m.turn_id"
         " WHERE t.conversation_id = ? AND m.role = 'user'"
         " ORDER BY t.seq_in_conversation ASC LIMIT 1", (conversation_id,)).fetchone()
-    return row["text"] if row else None
+    return (row["text"] or wordless.titled(wordless.names(row["turn_id"]))) if row else None
 
 
 def still_derived(conversation_id: str) -> str | None:
