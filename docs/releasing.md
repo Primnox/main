@@ -170,8 +170,16 @@ By hand:
    a file deep in the backend. The path passes Windows' 260-character limit through
    `src-tauri\..\..\`. Pass a config that points `bundle.resources` at the backend's
    absolute path instead. From the main checkout the path is short enough.
-   Then build **Primnox Setup**, the one people download. It is a program by itself and has
-   no signature: it checks Primnox's.
+   Then **Primnox Setup**, the one people download. It is a program by itself, it installs whatever release is the newest,
+   and it checks Primnox's signature. **Give out the same file again** unless `installer/` changed, or the models under
+   `mirror` or `memory` in `backend/primnox2/models/files.json`: Windows' warning goes by the file, and a build of the same
+   code is another file that starts from nothing (alpha.7's and alpha.7.2's differ in 1,673 bytes).
+
+   ```
+   curl -fsSLo Primnox-Setup.exe https://downloads.primnox.workers.dev/releases/v<the last one>/Primnox-Setup.exe
+   ```
+
+   When it did change, build it:
 
    ```
    cd installer
@@ -190,6 +198,19 @@ By hand:
    ```
 
    Unset it again before building the one people download.
+
+   Setup has no Windows signature yet, so Windows names no publisher. The updater's key can't give it one: that takes a
+   certificate from an authority Windows trusts, for a person or a company whose papers it has seen (read 2026-12-30:
+   Microsoft's Artifact Signing, for people in the US and Canada, or for companies there and in some more countries; or for
+   example Certum's in the cloud). With one, sign the file once and give that one out from then on. The timestamp (`/tr`) is
+   what keeps the signature good after the certificate has run out:
+
+   ```
+   signtool sign /a /fd sha256 /tr <the authority's timestamp address> /td sha256 Primnox-Setup.exe
+   signtool verify /pa /v Primnox-Setup.exe
+   ```
+
+   Windows can still warn at first, with the name in it, until enough people have run that file.
 4. Write the two manifests, one for each place, naming the installer in that place:
 
    ```
