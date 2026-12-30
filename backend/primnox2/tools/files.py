@@ -533,7 +533,8 @@ def _read_file(args: dict, ctx: ToolContext) -> dict:
     except Refused as exc:
         return {"status": "error", "summary": str(exc), "output": str(exc)}
     except Exception as exc:
-        msg = f"{shown(path)} could not be read ({type(exc).__name__})."
+        msg = (f"{shown(path)} is locked with a password. Ask for a copy without one." if type(exc).__name__ == "FileNotDecryptedError"
+               else f"{shown(path)} could not be read ({type(exc).__name__}).")
         return {"status": "error", "summary": msg, "output": msg}
     lines = text.splitlines()
     start = max(1, int(args.get("start_line") or 1))

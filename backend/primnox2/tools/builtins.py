@@ -12,6 +12,7 @@ from __future__ import annotations
 import html
 import json
 import re
+import time
 
 from ..artifacts import review, service as artifacts
 from ..assets import service as assets
@@ -340,6 +341,9 @@ def _asset_named(name: str, ctx: ToolContext) -> dict | None:
     return assets.get(row[0]) if row else None
 
 
+READ_WAIT_S = 100.0
+
+
 def _read_asset(args: dict, ctx: ToolContext) -> dict:
     asset = assets.get(args["asset_id"]) or _asset_named(str(args["asset_id"]).strip(), ctx)
     if asset is not None:
@@ -351,6 +355,11 @@ def _read_asset(args: dict, ctx: ToolContext) -> dict:
     if asset is None:
         return {"status": "error", "summary": "no such asset",
                 "output": "Pass the asset id (asset_…) or the exact file name shown in this chat."}
+    # One that a tool has just fetched. A scan takes a while, and "not ready yet" ended the answer there.
+    ends = time.monotonic() + READ_WAIT_S
+    while asset["status"] == "ingesting" and time.monotonic() < ends and not ctx.should_cancel():
+        time.sleep(0.3)
+        asset = assets.get(asset["id"]) or {**asset, "status": "failed"}
     if asset["status"] != "ready":
         # §2.6 — never proceed with empty content for an unready asset.
         return {"status": "error",
@@ -358,7 +367,7 @@ def _read_asset(args: dict, ctx: ToolContext) -> dict:
                 "output": f'The document "{asset["original_name"]}" is not ready yet.'}
     text = asset.get("extracted_text") or ""
     if not text:
-        why = assets.why_no_text(asset["metadata"])
+        why = assets.why_no_text(asset["metadata"], asset["kind"])
         return {"status": "error", "summary": why.split(":")[0],
                 "output": f'"{asset["original_name"]}" has no text ({why}).'}
     return _document_page(text, asset["original_name"], args)

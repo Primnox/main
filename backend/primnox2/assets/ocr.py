@@ -8,6 +8,7 @@ from __future__ import annotations
 import base64
 import logging
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -20,8 +21,13 @@ log = logging.getLogger("primnox2.assets.ocr")
 TIMEOUT_SECONDS = 40
 # The recogniser refuses very large bitmaps, and a phone photo easily is one.
 MAX_SIDE = 2500
+# A till receipt a metre long, drawn 2500 high, is too narrow to read: a page is at least this wide, as far as the recogniser goes.
+MIN_ACROSS = 1200
 # Their numbers go to the recogniser in one variable, and Windows gives that 32,767 characters.
 MAX_PAGES = 4000
+
+_CJK = "\u3001-\u30ff\u3400-\u9fff\uf900-\ufaff\uff01-\uff5e"
+_APART = re.compile(f"(?<=[{_CJK}]) (?=[{_CJK}])")
 
 _HEAD = r"""
 $ErrorActionPreference = 'Stop'
@@ -65,7 +71,9 @@ foreach ($n in $env:PRIMNOX_OCR_PAGES.Split(',')) {
   $page = $null; $drawn = $null; $lines = @()
   try {
     $page = $pdf.GetPage([uint32]$n)
-    $scale = [Math]::Min(4.0, [int]$env:PRIMNOX_OCR_SIDE / [Math]::Max($page.Size.Width, $page.Size.Height))
+    $long = [Math]::Max($page.Size.Width, $page.Size.Height); $short = [Math]::Min($page.Size.Width, $page.Size.Height)
+    $scale = [Math]::Max([double]$env:PRIMNOX_OCR_SIDE / $long, [double]$env:PRIMNOX_OCR_ACROSS / $short)
+    $scale = [Math]::Min([Math]::Min(4.0, $scale), [double][Windows.Media.Ocr.OcrEngine]::MaxImageDimension / $long)
     $how = [Windows.Data.Pdf.PdfPageRenderOptions]::new()
     $how.DestinationWidth = [uint32][Math]::Max(1.0, $page.Size.Width * $scale)
     $how.DestinationHeight = [uint32][Math]::Max(1.0, $page.Size.Height * $scale)
@@ -101,7 +109,7 @@ def read_text(path: Path) -> str:
     smaller: Path | None = None
     try:
         smaller = _shrunk(path)
-        return _run(_PICTURE, TIMEOUT_SECONDS, PRIMNOX_OCR_PATH=str((smaller or path).resolve())).strip()
+        return _joined(_run(_PICTURE, TIMEOUT_SECONDS, PRIMNOX_OCR_PATH=str((smaller or path).resolve())).strip())
     except Exception:  # noqa: BLE001 — a picture we cannot read is still a picture
         log.warning("text recognition failed", exc_info=True)
         return ""
@@ -117,7 +125,7 @@ def read_pages(path: Path, numbers: "list[int]", seconds: float) -> "dict[int, s
     if not available() or not numbers or seconds < 1:
         return {}
     try:
-        said = _run(_PAGES, seconds + TIMEOUT_SECONDS, PRIMNOX_OCR_PATH=str(Path(path).resolve()), PRIMNOX_OCR_SIDE=str(MAX_SIDE),
+        said = _run(_PAGES, seconds + TIMEOUT_SECONDS, PRIMNOX_OCR_PATH=str(Path(path).resolve()), PRIMNOX_OCR_SIDE=str(MAX_SIDE), PRIMNOX_OCR_ACROSS=str(MIN_ACROSS),
                     PRIMNOX_OCR_SECONDS=str(int(seconds)), PRIMNOX_OCR_PAGES=",".join(map(str, numbers[:MAX_PAGES])))
     except Exception:  # noqa: BLE001 - a scan we cannot read is still a scan
         log.warning("reading a scan failed", exc_info=True)
@@ -125,8 +133,13 @@ def read_pages(path: Path, numbers: "list[int]", seconds: float) -> "dict[int, s
     out = {}
     for part in said.split("\f")[1:]:
         number, _, lines = part.partition("\n")
-        out[int(number)] = lines.strip()
+        out[int(number)] = _joined(lines.strip())
     return out
+
+
+def _joined(text: str) -> str:
+    """Chinese and Japanese without the space the recogniser puts after each character."""
+    return _APART.sub("", text)
 
 
 def _run(script: str, timeout: float, **env: str) -> str:

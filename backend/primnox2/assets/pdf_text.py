@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import io
 import logging
+import re
 import time
 from pathlib import Path
 from typing import NamedTuple
@@ -33,8 +34,12 @@ MAX_SECONDS = 300.0
 # For scanned pages. A message waits two minutes for its file (kernel/scheduler.py ASSET_WAIT_S), then it fails: better the
 # pages read by then, and a word about the rest.
 SCAN_SECONDS = 90.0
-# A scanning app writes its name on each page, and that is all the text the page has.
-FEW_LETTERS = 40
+# A scanned page can have text of its own over the picture: the name of a scanning app, or what a court prints along the top
+# ("Case 1:20-cv-01234 Document 12 Filed 03/04/21 Page 3 of 20"). So much of it at most, and most of the page is the picture.
+STAMP_LETTERS, SCAN_COVERS = 200, 0.6
+# What the picture of a page has to say more than the page's own text, and what makes it a page of words, not a photo with a sign.
+SAYS_MORE, SAYS_MUCH = 20, 20
+_PAINTS = re.compile(rb"(?:^|\s)(?:f\*?|F|[Bb]\*?|S|s|sh|Do|EI)(?=\s|$)")
 
 
 class Read(NamedTuple):
@@ -42,6 +47,7 @@ class Read(NamedTuple):
     total: int                  # how many pages the file has
     scanned: list[int] = []     # the numbers of those read from a picture of the page
     unread: list[int] = []      # and of those that are a picture whose words weren't read
+    looked: bool = False        # whether the reader looked at any page: it can be missing, or fail
     shown: int = 0              # the pictures on scanned pages: the page itself, not a picture in the document
 
     def notes(self) -> list[str]:
@@ -66,13 +72,13 @@ def read(source: "bytes | str | Path", scans: bool = False) -> Read:
     size = len(source) if isinstance(source, bytes) else Path(source).stat().st_size
     most = min(MAX_CHARS, max(SUSPECT, MAX_RATIO * size))
     total, texts, chars, ends = len(reader.pages), [], 0, time.monotonic() + MAX_SECONDS
-    bare: dict[int, int] = {}       # pages with next to no text, and how many pictures each shows
+    bare: dict[int, int] = {}       # pages that are a picture, and how many pictures each shows
     for page in reader.pages:
         if chars > most or time.monotonic() > ends:
             break
         texts.append(page.extract_text() or "")
         chars += len(texts[-1])
-        if scans and _letters(texts[-1]) < FEW_LETTERS and (shows := _shows(page, ends)):
+        if scans and _letters(texts[-1]) < STAMP_LETTERS and (shows := _is_picture(page, texts[-1], ends)) is not None:
             bare[len(texts) - 1] = shows
     if not bare or isinstance(source, bytes):
         return Read(texts, total)
@@ -84,26 +90,46 @@ def _with_scans(path: Path, texts: list[str], total: int, bare: "dict[int, int]"
     scanned, unread, shown = [], [], 0
     for n, shows in bare.items():
         had, found = _letters(texts[n]), _letters(seen.get(n, ""))
-        # What the page says as text is right to the letter. A title over a photo stays as it is, unless the picture says more.
-        if found > had + FEW_LETTERS / 2 or (found and not had):
-            texts[n] = seen[n]
+        if found and (not had or found > had + SAYS_MORE):
+            # What the page says as text is right to the letter, so it stays, with the rest under it.
+            texts[n] = "\n".join(filter(None, (texts[n].strip(), seen[n])))
             scanned.append(n + 1)
-            shown += 0 if had else shows
-        elif n not in seen and not had:
+            shown += shows if found >= SAYS_MUCH else 0
+        elif n not in seen and shows and not had:
             unread.append(n + 1)
-    return Read(texts, total, scanned, unread, shown)
+    return Read(texts, total, scanned, unread, bool(seen), shown)
 
 
 def _letters(text: str) -> int:
     return sum(ch.isalnum() for ch in text)
 
 
-def _shows(page, ends: float) -> int:
+def _is_picture(page, text: str, ends: float) -> "int | None":
+    """How many pictures a page shows whose words are in what is drawn on it, or None for one that has them as text.
+
+    Without a letter, anything drawn counts: some programs save each letter as a shape, or in a font that doesn't say what
+    it is, and those come out as signs that are no letters."""
     try:
-        return pictures.on_page(page, ends)
+        shows = pictures.on_page(page, ends)
+        if not _letters(text):
+            content = page.get_contents()
+            return shows if text.strip() or content is not None and _PAINTS.search(content.get_data()) else None
+        return shows if shows and _covered(page) >= SCAN_COVERS else None
     except Exception:  # noqa: BLE001 - its text could be read, so the file is no loss for a picture that can't
         log.debug("couldn't look at a page's pictures", exc_info=True)
-        return 0
+        return None
+
+
+def _covered(page) -> float:
+    """The share of a page its pictures lie on. Strips add up; one over another counts twice."""
+    things, sizes = page["/Resources"].get("/XObject") or {}, []
+
+    def at(operator, operands, matrix, _):
+        if operator == b"Do" and (thing := things.get(operands[0])) is not None and thing.get_object().get("/Subtype") == "/Image":
+            sizes.append(abs(matrix[0] * matrix[3] - matrix[1] * matrix[2]))
+    things = things.get_object()
+    page.extract_text(visitor_operand_before=at)
+    return sum(sizes) / max(1.0, abs(float(page.mediabox.width) * float(page.mediabox.height)))
 
 
 def _named(numbers: list[int], total: int) -> str:

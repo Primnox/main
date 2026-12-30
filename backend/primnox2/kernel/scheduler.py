@@ -1551,9 +1551,12 @@ class Scheduler:
                 return False
             if self._fail_on_broken_assets(job, turn_id, assets):
                 return False
-            pending = assets.pending_for_turn(turn_id)
-            if not pending:
+            left = assets.pending_for_turn(turn_id)
+            if not left:
                 return True
+            if len(left) < len(pending):            # ten scans take longer than one: as long as they get done, wait
+                deadline = time.time() + ASSET_WAIT_S
+            pending = left
             time.sleep(0.2)
 
         turns.fail(turn_id, "asset_unavailable",

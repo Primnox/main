@@ -922,7 +922,7 @@ def _render_assets(attached: list[dict], allowance: int) -> tuple[str, int, list
             # The reference stays in the bundle even with no text, so the model
             # is told the file exists and why it cannot read it — rather than
             # being handed silence and inventing an answer.
-            why = assets.why_no_text(a.get("metadata"))
+            why = assets.why_no_text(a.get("metadata"), a.get("kind") or "")
             parts.append(f"{header}\n[{why}]")
             used += estimate_tokens(header) + estimate_tokens(why)
             continue

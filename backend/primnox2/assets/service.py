@@ -177,14 +177,21 @@ def text_without_keeping(data: bytes, name: str) -> str:
     return (_extract_text(data, kind)[0] or "") if kind == "pdf" or kind in _TEXTUAL else ""
 
 
-def why_no_text(meta: "dict | str | None") -> str:
+_SCAN = {"looked": "Primnox found no words in them that it could read",
+         "failed": "the text reader of Windows, which Primnox reads them with, didn't work",
+         "unread": "Primnox can read those only on Windows"}
+
+
+def why_no_text(meta: "dict | str | None", kind: str = "") -> str:
     """Why a file has no text, said to a model. "needs OCR" let it make a scan's words up, or send the person to a program."""
     meta = json.loads(meta or "{}") if not isinstance(meta, dict) else meta
     if meta.get("scan"):
-        return ("a scan: its pages are pictures, and " + ("Primnox found no words in them that it could read" if meta["scan"] == "looked"
-                                                          else "Primnox can read those only on Windows")
-                + ". Tell the person so, and don't guess what it says")
-    return ("needs OCR" if "ocr_required" in meta
+        return f"a scan: its pages are pictures, and {_SCAN[meta['scan']]}. Tell the person so, and don't guess what it says"
+    if "ocr_required" in meta:
+        return ("no words were read from this picture" if kind in ("image", "screenshot")
+                else "no text in it: it is empty, or has only pictures, which Primnox doesn't read in this kind of file. "
+                     "Tell the person so, and don't guess what it says")
+    return ("locked with a password: ask the person for a copy without one" if "locked" in meta
             else "not readable text: it looks like a binary file" if "binary" in meta
             else "could not be opened: the file may be damaged, or not really this kind of file" if "damaged" in meta
             else "no text could be extracted")
@@ -207,7 +214,7 @@ def _extract_text(path: "Path | bytes", kind: str) -> tuple[str | None, dict]:
 
     if kind == "pdf":
         try:
-            import pypdf  # noqa: F401
+            import pypdf.errors
         except ImportError:
             return None, {"ocr_required": True, "reason": "no pdf extractor installed"}
         try:
@@ -221,9 +228,11 @@ def _extract_text(path: "Path | bytes", kind: str) -> tuple[str | None, dict]:
             if not text:
                 # A PDF with pages but no extractable text is a scan.
                 meta["ocr_required"] = True
-                meta["scan"] = "looked" if ocr.available() else "unread"
+                meta["scan"] = "looked" if got.looked else "failed" if ocr.available() else "unread"
                 return None, meta
             return "\n\n".join([*got.notes(), text]), meta
+        except pypdf.errors.FileNotDecryptedError:
+            return None, {"locked": True}
         except Exception as exc:
             # A file that won't open is damaged, or not a PDF at all; OCR would
             # not help. Filed as "needs OCR", the model told the user to run it.
@@ -585,8 +594,8 @@ def sweep_on_boot() -> int:
 
 
 def read_old_scans() -> int:
-    """Read the scans that came in before Primnox could (2026-12-30), each once: attaching one again finds the file that is
-    here already, and it would have stayed without words for good. One after the other, and not as jobs: a shelf of them
+    """Read the scans that came in before Primnox could (2026-12-30), or while the reader didn't work, until it has looked at
+    each: attaching one again finds the file that is here already, and it would have stayed without words for good. One after the other, and not as jobs: a shelf of them
     would hold every worker, and a message would wait."""
     if not ocr.available():
         return 0
@@ -598,7 +607,10 @@ def read_old_scans() -> int:
         if not meta.get("ocr_required") or meta.get("scan") == "looked":
             continue
         try:
-            read += bool(_ingest(r, r["id"], None, {"scope": "ambient"})["chars"])
+            if _ingest(r, r["id"], None, {"scope": "ambient"})["chars"]:
+                read += 1
+                with db.tx() as c:          # a course had put down that its pages say nothing
+                    c.execute("DELETE FROM study_source_pages WHERE asset_id = ?", (r["id"],))
         except Exception:  # noqa: BLE001 - one that breaks, or was deleted meanwhile, leaves the others
             log.warning("couldn't read the old scan %s", r["id"], exc_info=True)
     return read

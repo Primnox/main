@@ -76,18 +76,18 @@ def test_a_scan_is_read_and_says_that_it_was(tmp_path, reader):
 
 
 def test_a_file_with_text_is_not_read_as_a_picture(tmp_path, reader):
-    _pdf(tmp_path / "a.pdf", ["The budget for 2027 is open to everybody who works here.", "", ("A longer title that says what the photo under it shows", _picture())])
+    _pdf(tmp_path / "a.pdf", ["The budget for 2027 is open to everybody who works here.", " ", ("The shop", _picture()), "17"])
     text, meta = assets._extract_text(tmp_path / "a.pdf", "pdf")
     assert reader.asked == [] and "[" not in text and "ocr" not in meta
 
 
 def test_only_the_scanned_pages_are_read(tmp_path, reader):
-    reader.says = {1: "\n".join(WORDS), 3: "", 4: "Summer 2026 SHOP"}
+    reader.says = {1: "\n".join(WORDS), 3: ""}
     got = pdf_text.read(_pdf(tmp_path / "a.pdf", ["The budget for 2027 is open to everybody who works here.", _picture(), _picture(), _picture([]),
                                                   ("Summer 2026", _picture(["SHOP"]))]), scans=True)
-    assert reader.asked == [[1, 2, 3, 4]]
+    assert reader.asked == [[1, 2, 3]]                              # the last is a title over a photo
     assert got.scanned == [2] and got.unread == [3]                 # the third wasn't reached, the fourth has no words
-    assert got.pages[4].strip() == "Summer 2026"                    # its own text is right to the letter
+    assert got.pages[4].strip() == "Summer 2026"
     said = " ".join(got.notes())
     assert "read page 2 from pictures" in said and "[Not read: page 3, which is a picture" in said
 
@@ -98,13 +98,14 @@ def test_pages_are_named_in_few_words(numbers, total, said):
     assert pdf_text._named(numbers, total).endswith(said)
 
 
-@pytest.mark.parametrize("there, why", [(False, "can read those only on Windows"), (True, "found no words in them")])
-def test_a_scan_that_cannot_be_read_is_called_that(tmp_path, monkeypatch, there, why):
+@pytest.mark.parametrize("there, says, why", [(False, {}, "can read those only on Windows"), (True, {0: ""}, "found no words in them"),
+                                              (True, {}, "the text reader of Windows, which Primnox reads them with, didn't work")])
+def test_a_scan_that_cannot_be_read_is_called_that(tmp_path, monkeypatch, there, says, why):
     monkeypatch.setattr(ocr, "available", lambda: there)
-    monkeypatch.setattr(ocr, "read_pages", lambda *a: {})
-    asset = _kept(_pdf(tmp_path / "a.pdf", [_picture()]), f"letter-{there}.pdf")
+    monkeypatch.setattr(ocr, "read_pages", lambda *a: says)
+    asset = _kept(_pdf(tmp_path / "a.pdf", [_picture()]), f"letter-{len(why)}.pdf")
     block, *_ = context._render_assets([asset], 1000)
-    told = _read_asset({"asset_id": asset["id"]}, SimpleNamespace(conversation_id=None, turn_id=None))
+    told = _read_asset({"asset_id": asset["id"]}, SimpleNamespace(conversation_id=None, turn_id=None, should_cancel=lambda: False))
     for words in (block, told["output"]):
         assert "a scan" in words and why in words and "don't guess" in words and "OCR" not in words
     db.connect().execute("DELETE FROM assets WHERE id=?", (asset["id"],))
@@ -154,6 +155,87 @@ def test_a_new_document_made_from_a_scan_is_not_missing_its_pictures(tmp_path, r
     monkeypatch.setattr(assets, "for_turn", lambda turn: [scan])
     _pdf(tmp_path / "new.pdf", ["Invoice 2041"])
     assert review._pictures_lost(str(tmp_path), ["new.pdf"], {}, "turn", "chat") == []
+
+
+COURT = "Case 1:20-cv-01234-ABC   Document 12   Filed 03/04/21   Page 3 of 20"
+
+
+def test_a_scan_with_a_stamp_over_it_is_read_and_keeps_the_stamp(tmp_path, reader):
+    from reportlab.lib.utils import ImageReader
+    from reportlab.pdfgen import canvas
+    c = canvas.Canvas(str(tmp_path / "a.pdf"), pagesize=(595, 842))
+    for n in range(4):                                          # in four strips, as some scanners send it
+        c.drawImage(ImageReader(_picture().crop((0, n * 438, 1240, (n + 1) * 438))), 20, 816 - (n + 1) * 198, 555, 198)
+    c.drawString(40, 828, COURT)
+    c.save()
+    reader.says = {0: COURT + "\n" + "\n".join(WORDS)}
+    got = pdf_text.read(tmp_path / "a.pdf", scans=True)
+    assert got.scanned == [1] and got.pages[0].startswith("Case 1:20-cv-01234-ABC") and "4,250 rupees" in got.pages[0]
+
+
+def test_words_saved_as_shapes_are_read_too(tmp_path, reader):
+    from reportlab.pdfgen import canvas
+    c = canvas.Canvas(str(tmp_path / "a.pdf"))
+    path = c.beginPath()
+    for x in range(60, 400, 12):
+        path.rect(x, 700, 6, 14)
+    c.drawPath(path, fill=1)
+    c.save()
+    reader.says = {0: "Open day on Saturday"}
+    text, meta = assets._extract_text(tmp_path / "a.pdf", "pdf")
+    assert "Open day on Saturday" in text and meta["ocr"] is True
+
+
+def test_a_photo_with_a_sign_on_it_is_still_a_picture_in_the_document(tmp_path, reader):
+    reader.says = {1: "STOP"}
+    asset = _kept(_pdf(tmp_path / "a.pdf", ["The crossing by the school, seen from the road, in May.", _picture(["STOP"])]), "crossing.pdf")
+    assert "STOP" in asset["extracted_text"] and asset["metadata"]["pictures"] == 1
+
+
+def test_a_locked_file_is_called_locked(tmp_path, monkeypatch):
+    from pypdf import PdfReader, PdfWriter
+    out = PdfWriter(clone_from=PdfReader(_pdf(tmp_path / "a.pdf", ["Budget"])))
+    out.encrypt("secret", "other", algorithm="AES-256")
+    out.write(tmp_path / "locked.pdf")
+    text, meta = assets._extract_text(tmp_path / "locked.pdf", "pdf")
+    assert text is None and "locked with a password" in assets.why_no_text(meta)
+    monkeypatch.setattr(files, "resolve", lambda path: (tmp_path / path, None))
+    monkeypatch.setattr(files, "shown", lambda path: path.name)
+    assert "locked with a password" in files._read_file({"path": "locked.pdf"}, None)["output"]
+
+
+def test_a_file_a_tool_has_just_fetched_is_waited_for(tmp_path, reader, monkeypatch):
+    import threading
+    go = threading.Event()
+    monkeypatch.setattr(ocr, "read_pages", lambda *a: go.wait(20) and {0: "\n".join(WORDS)})
+    asset = assets.ingest_bytes(_pdf(tmp_path / "a.pdf", [_picture()]).read_bytes(), "fetched.pdf")
+    threading.Timer(1.0, go.set).start()
+    ctx = SimpleNamespace(conversation_id=None, turn_id=None, should_cancel=lambda: False)
+    assert "4,250 rupees" in _read_asset({"asset_id": asset["id"]}, ctx)["output"]
+
+
+def test_many_scans_are_waited_for_as_long_as_they_get_done(monkeypatch):
+    from primnox2.kernel import scheduler
+    left = [["a", "b", "c"]] * 4 + [["b", "c"]] * 4 + [["c"]] * 4 + [[]]        # each takes 0.8 s, and one may take 1
+    fake = SimpleNamespace(pending_for_turn=lambda turn: left.pop(0) if len(left) > 1 else left[0], failed_for_turn=lambda turn: [])
+    monkeypatch.setattr(scheduler, "ASSET_WAIT_S", 1.0)
+    monkeypatch.setattr(scheduler.turns, "set_status", lambda *a, **k: None)
+    here = SimpleNamespace(_fail_on_broken_assets=lambda *a: False, _cancelled=lambda job: False)
+    assert scheduler.Scheduler._await_assets(here, {"id": "job"}, "turn", "chat", fake) is True
+
+
+def test_a_course_forgets_that_an_old_scan_said_nothing(tmp_path, reader, monkeypatch):
+    from primnox2.study import material
+    asset = _kept(_pdf(tmp_path / "a.pdf", [_picture()]), "lecture.pdf")            # the reader has no answer yet
+    assert asset["metadata"]["scan"] == "failed" and material.pages(asset["id"]) == [(1, "")]
+    reader.says = {0: "\n".join(WORDS)}
+    assert assets.read_old_scans() >= 1
+    assert "4,250 rupees" in material.pages(asset["id"])[0][1]
+
+
+def test_chinese_and_japanese_come_without_a_space_after_each_character():
+    assert ocr._joined("\u8bf7 \u5728 3 \u6708 15 \u65e5 \u524d \u4ed8 \u6b3e \u3002 Thank you") == "\u8bf7\u5728 3 \u6708 15 \u65e5\u524d\u4ed8\u6b3e\u3002 Thank you"
+    assert ocr._joined("\ud68c\uc758 \ub294 at ten") == "\ud68c\uc758 \ub294 at ten"               # Korean puts spaces between words
 
 
 def test_changing_a_scan_says_what_can_be_done(tmp_path):
