@@ -6,9 +6,8 @@ Download `desktop/primnox.db.vault` from the `backup/<device>` branch of your
 private primnox-data repo first. The words are read from the terminal, not from
 the command line, so they never land in shell history.
 
-This is the proof that a backup is a backup: it needs no Primnox install, no
-GitHub, no keyring — only the file and the words. Restoring inside the app is a
-later feature; this is how you check one by hand until then.
+Primnox made these until 2.0.0-alpha.7.2. It needs no Primnox install, no GitHub, no
+keyring — only the file and the words, so a copy somebody still has stays readable.
 """
 from __future__ import annotations
 

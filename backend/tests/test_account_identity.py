@@ -54,7 +54,6 @@ def test_password_sign_in_keeps_the_session_in_the_keyring_only(env):
     identity.sign_in_password("  ada@example.com ", PASSWORD, env["home"])
     acct = _account(env)
     assert acct["user_id"] == "u-1" and acct["email"] == "ada@example.com" and acct["provider"] == "email"
-    assert state.load(env["home"])["last_owner_id"] == "u-1"
     assert tokens.load(tokens.SUPABASE).refresh_token == "sb-refresh-u-1"
     assert json.loads(env["sb"].requests[0].content)["email"] == "ada@example.com"   # trimmed
     raw = (env["home"] / state.FILE).read_text(encoding="utf-8")
@@ -219,32 +218,13 @@ def test_starting_again_replaces_the_old_flow(env):
     assert err.value.code == "oauth_unknown" and old_flow != new_flow
 
 
-# ── who owns this computer ───────────────────────────────────────────────────
-def test_a_different_account_blocks_backup_until_confirmed(env):
-    state.update(lambda d: (d.update(last_owner_id="u-old"), d["backup"].update(enabled=True)), env["home"])
-    env["sb"].on("POST", f"{TOKEN}?grant_type=password", (200, session(uid="u-1")))
-    identity.sign_in_password("ada@example.com", PASSWORD, env["home"])
-    data = state.load(env["home"])
-    assert data["last_owner_id"] == "u-old"
-    assert data["backup"]["owner_mismatch"] is True and data["backup"]["enabled"] is False
-
-
-def test_the_same_account_signing_back_in_is_not_a_mismatch(env):
-    state.update(lambda d: d.update(last_owner_id="u-1"), env["home"])
-    env["sb"].on("POST", f"{TOKEN}?grant_type=password", (200, session(uid="u-1")))
-    identity.sign_in_password("ada@example.com", PASSWORD, env["home"])
-    assert state.load(env["home"])["backup"]["owner_mismatch"] is False
-
-
 # ── sign out ─────────────────────────────────────────────────────────────────
 def _signed_in(env, expires_at=9e12):
     env["sb"].on("POST", f"{TOKEN}?grant_type=password", (200, {**session(), "expires_at": expires_at}))
     identity.sign_in_password("ada@example.com", PASSWORD, env["home"])
-    tokens.save(tokens.Tokens(access_token="ghu"), tokens.GITHUB)
-    state.update(lambda d: d.update(github={"login": "octo"}), env["home"])
 
 
-def test_sign_out_revokes_the_session_and_forgets_both_credentials(env):
+def test_sign_out_revokes_the_session_and_forgets_its_credential(env):
     _signed_in(env)
     env["sb"].on("POST", "/auth/v1/logout?scope=local", (204, {}))
     device = state.load(env["home"])["device_id"]
@@ -252,8 +232,8 @@ def test_sign_out_revokes_the_session_and_forgets_both_credentials(env):
     logout = env["sb"].calls("POST", "/auth/v1/logout")[0]
     assert logout.headers["authorization"] == "Bearer sb-access-u-1"
     data = state.load(env["home"])
-    assert data["account"] is None and data["github"] is None and data["device_id"] == device
-    assert tokens.load(tokens.SUPABASE) is None and tokens.load(tokens.GITHUB) is None
+    assert data["account"] is None and data["device_id"] == device
+    assert tokens.load(tokens.SUPABASE) is None
     assert env["kr"].store == {}
 
 

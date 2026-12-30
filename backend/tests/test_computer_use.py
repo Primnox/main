@@ -388,7 +388,7 @@ def test_an_unknown_ref_names_the_real_ones(window):
         active.read_tree()
         with pytest.raises(LookupError) as caught:
             active.element("e9999")
-        assert "Actionable refs were" in str(caught.value)
+        assert "Actionable ones were: e" in str(caught.value)
     finally:
         sessions.close_all("test finished")
 

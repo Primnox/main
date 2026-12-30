@@ -298,7 +298,7 @@ export function SignInScreen() {
       <Caption1 className={styles.fine}>
         {IS_WEB
           ? 'Your chats are encrypted before they\u2019re saved. For a passphrase only you know, turn one on in Settings.'
-          : 'Your chats are kept on this computer. They leave it only when you pick a cloud model or turn on backup. While Primnox is in beta it also records that this build is in use.'}
+          : 'Your chats are kept on this computer. They leave it only when you pick a cloud model, or say yes to having them in Primnox Web too. While Primnox is in beta it also records that this build is in use.'}
       </Caption1>
       </div>
     </div>

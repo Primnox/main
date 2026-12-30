@@ -4,7 +4,7 @@ lead: Every number in Primnox you can change, with what it costs to move it.
 ---
 <!-- Written by documentation/reference.py from the code. Change the code, not this page. -->
 
-There are 90. Change them in **Settings › Advanced › Tuning**, or with an environment variable, which wins over what is set in the app. The variable's name is the key in capitals with `PRIMNOX2_` in front: `context.compact_at` is `PRIMNOX2_CONTEXT_COMPACT_AT`.
+There are 89. Change them in **Settings › Advanced › Tuning**, or with an environment variable, which wins over what is set in the app. The variable's name is the key in capitals with `PRIMNOX2_` in front: `context.compact_at` is `PRIMNOX2_CONTEXT_COMPACT_AT`.
 
 ## context
 
@@ -58,6 +58,7 @@ There are 90. Change them in **Settings › Advanced › Tuning**, or with an en
 | `memory.sensitive` | 0 | 0 to 1 | **Let memory keep sensitive topics: health, religion, politics, orientation.** Off (0) by default: Primnox does not save these on its own, and says so when it declines. On (1) it may. Things typed into the Memory screen are always kept, and card, bank and ID numbers are never kept either way. |
 | `memory.paused` | 0 | 0 to 1 | **Pause memory: it is kept, but not used and not added to.** While on (1), no memory reaches a prompt, nothing new is saved or learned from chats, and "remember this" is declined with a reason. Everything already remembered stays. Turn it off (0) and memory carries on from where it was. |
 | `memory.lately` | 1 | 0 to 1 | **Remember for some weeks what is going on in the person's life: an exam on Thursday, a break-up, a trip.** On (1), once a chat has gone quiet its own model writes down at most three short lines of what the person said about their life, for the next chats to know. They are on the Memory screen, fade by themselves, and go when the chat is deleted. Costs one short request for a chat that is about something in their life, none for the rest. Off (0), nothing new is written down and nothing of it is used. |
+| `memory.notice` | 1 | 0 to 1 | **Remember lasting facts said in passing, without being asked: "suggest a dinner, I'm vegetarian".** On (1), a chat in which the person says something of themselves is read once more when it has gone quiet, and what will still be true in a year is kept. Only on their own quoted words, looked at twice, and said under the reply with Forget beside it. Costs one or two short requests for such a chat, none for the rest. Off (0), memory keeps what they ask for and what the answering model thinks of itself. |
 | `memory.likes` | 1 | 0 to 1 | **Learn how the person likes to be answered: short or detailed, casual or polite, with or without lists.** On (1), Primnox picks it up from what they ask for again and again ("shorter") and from how they write, follows it in every chat, and stops changing it once it is sure. Off (0), everybody is answered the same way and nothing new is learned; what was learned is kept, not used. |
 | `memory.duplicate_threshold` | 0.85 | 0.0 to 1.0 | **Word-overlap score above which two memories are one.** Too low merges distinct facts ('Postgres' vs 'Postgres 16'); too high fills the store with restatements of one sentence. |
 | `memory.max_chars` | 240 | 40 to 2000 | **Longest a single memory may be.** Memory is injected into every prompt whole, on the assumption that it is small. One pasted paragraph spends the entire budget and silently clips every other fact out of the prompt. |
@@ -173,10 +174,3 @@ There are 90. Change them in **Settings › Advanced › Tuning**, or with an en
 | Key | Default | Range | What it is, and what moving it costs |
 |---|---|---|---|
 | `chat.smart_titles` | 1 | 0 to 1 | **Name a chat in a few words written by the model, after its first reply (0 off, 1 on).** Until then, and when off or when the model fails, a chat is named from its first message. Adds one short call to the active model after one of a chat's first three replies, on a background thread; never before a reply, never over a name you chose, never for an incognito chat. |
-
-## backup
-
-| Key | Default | Range | What it is, and what moving it costs |
-|---|---|---|---|
-| `backup.interval_hours` | 24 | 1 to 720 | **How often the encrypted backup is pushed to your GitHub repo, at most.** Every push uploads the whole encrypted database — there are no deltas — so a short interval on a large database spends bandwidth all day. A push is also skipped when nothing changed since the last one. |
-| `backup.retry_minutes` | 30 | 5 to 1440 | **How long a failed backup waits before trying again.** Short retries hammer GitHub while you are offline; long ones leave a day's work unbacked-up after a brief outage. |

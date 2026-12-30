@@ -388,8 +388,7 @@ def state(db_path: Path) -> str:
 
 
 def is_enabled(db_path: Path) -> bool:
-    """On, or turning on at the next start. Turning OFF counts as off at once:
-    the backup stops the moment the person says so, as it always has."""
+    """On, or turning on at the next start. Turning OFF counts as off at once."""
     return state(db_path) in (ENCRYPTED, PENDING_ENCRYPT)
 
 
@@ -419,9 +418,9 @@ def setup_vault(db_path: Path, mnemonic: Optional[str] = None, *,
 
     The words themselves are kept in the keychain only with keep_phrase
     (beta escrow is on and must upload them). Otherwise only the derived key
-    is: it opens this computer's database, but the words also open every
-    GitHub backup, so anything that can read the keychain should not get
-    them for free.
+    is: it opens this computer's database, but the words also open every copy
+    a backup to GitHub left there (account/former_backup.py), so anything that
+    can read the keychain should not get them for free.
     """
     if is_encrypted_db(db_path):
         # Still keyed to the old words until the restart that decrypts it.
@@ -573,18 +572,12 @@ def disable_vault(db_path: Path) -> None:
 
 def current_key() -> Optional[bytes]:
     """The vault key from the OS keychain, or None when the vault is off or
-    the keychain cannot be read. For the backup (account/snapshot.py), which
-    must seal with exactly the key the 12 words derive."""
+    the keychain cannot be read."""
     return _keychain_load()
 
 
-def seal(data: bytes, key: bytes) -> bytes:
-    """Encrypt bytes into the same PRN2 format as primnox.db.vault, so a
-    backup opens with the same 12 words and the same code."""
-    return _encrypt_bytes(data, key)
-
-
 def open_sealed(blob: bytes, key: bytes) -> bytes:
+    """A copy the backup to GitHub sealed, while there was one (backend/scripts/decrypt_backup.py)."""
     return _decrypt_bytes(blob, key)
 
 
@@ -667,12 +660,6 @@ def _export(src: Path, src_key: Optional[bytes], dst: Path, dst_key: Optional[by
         conn.execute("DETACH DATABASE dst")
     finally:
         conn.close()
-
-
-def export_plaintext(db_path: Path, key: bytes, dst: Path, timeout: float = 30.0) -> None:
-    """A point-in-time plaintext copy of an encrypted primnox.db at dst, for
-    the backup to seal (account/snapshot.py). The caller deletes dst."""
-    _export(db_path, key, dst, None, timeout)
 
 
 def _tables(conn) -> list[str]:

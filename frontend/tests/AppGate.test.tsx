@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { PrimnoxFluentProvider } from '@primnox/ui';
 import { api } from '../src/lib/crs';
 import { AccountGate } from '../src/app/account/AccountGate';
-import { connected, githubPending, makeAccount, signedOut } from './account-helpers';
+import { githubPending, makeAccount, signedOut } from './account-helpers';
 
 const renderGate = () =>
   render(
@@ -29,11 +29,11 @@ describe('AccountGate', () => {
     expect(screen.queryByText('the app')).not.toBeInTheDocument();
   });
 
-  it('signed in: straight into the app, no backup offer on an ordinary launch', async () => {
+  it('signed in: straight into the app', async () => {
     vi.spyOn(api, 'account').mockResolvedValue(makeAccount());
     renderGate();
     expect(await screen.findByText('the app')).toBeInTheDocument();
-    expect(screen.queryByText('Keep an encrypted backup on GitHub?')).not.toBeInTheDocument();
+    expect(screen.queryByText(/backup/i)).not.toBeInTheDocument();
   });
 
   it('a backend still starting is a spinner, never the sign-in screen', async () => {
@@ -49,25 +49,42 @@ describe('AccountGate', () => {
     expect(account).toHaveBeenCalledTimes(3);
   });
 
-  it('right after signing in, backup is offered once; "Not now" opens the app', async () => {
+  it('right after signing in, the app opens: nothing is asked in between', async () => {
     vi.spyOn(api, 'account').mockResolvedValue(signedOut());
     vi.spyOn(api, 'signinPassword').mockResolvedValue(makeAccount());
     renderGate();
     await signIn();
-    expect(await screen.findByText('Keep an encrypted backup on GitHub?')).toBeInTheDocument();
-    expect(screen.queryByText('the app')).not.toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Not now' }));
     expect(await screen.findByText('the app')).toBeInTheDocument();
+  });
+
+  it('who had a backup on GitHub is told once that it ended, and where the copy is', async () => {
+    const had = makeAccount({
+      former_backup: { repo_full_name: 'octo/primnox-data', repo_url: 'https://github.com/octo/primnox-data/tree/backup/d', last_pushed_at: '2026-12-29T12:00:00Z' },
+    });
+    vi.spyOn(api, 'account').mockResolvedValue(had);
+    const open = vi.spyOn(api, 'openFormerBackup').mockResolvedValue(had);
+    const dismiss = vi.spyOn(api, 'dismissFormerBackup').mockRejectedValueOnce(new TypeError('Failed to fetch')).mockResolvedValue(makeAccount());
+    renderGate();
+    expect(await screen.findByRole('heading', { name: 'Backup to GitHub has ended' })).toBeInTheDocument();
+    expect(screen.queryByText('the app')).not.toBeInTheDocument();
+    expect(screen.getByText(/December 29, 2026.*octo\/primnox-data/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'See the copy' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Take away Primnox’s access' }));
+    expect(open.mock.calls).toEqual([['repo'], ['revoke']]);
+    await userEvent.click(screen.getByRole('button', { name: 'Continue' }));
+    expect(await screen.findByText(/isn.t responding/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Continue' }));
+    expect(await screen.findByText('the app')).toBeInTheDocument();
+    expect(dismiss).toHaveBeenCalledTimes(2);
   });
 
   it('a GitHub browser sign-in polls and lets the app in when it lands', async () => {
     const account = vi
       .spyOn(api, 'account')
       .mockResolvedValueOnce(signedOut(githubPending()))
-      .mockResolvedValue(makeAccount({}, { state: 'ready' }, connected));
+      .mockResolvedValue(makeAccount());
     renderGate();
     expect(await screen.findByText('Finish signing in with GitHub in your browser…')).toBeInTheDocument();
-    // Backup already on (the same account on a reinstall): no offer, straight in.
     expect(await screen.findByText('the app', {}, { timeout: 5000 })).toBeInTheDocument();
     expect(account.mock.calls.length).toBeGreaterThanOrEqual(2);
   });

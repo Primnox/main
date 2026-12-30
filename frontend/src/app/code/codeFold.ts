@@ -92,10 +92,10 @@ const MAX_OUTPUT_LINES = 300;
 const FINAL = new Set(['completed', 'failed', 'cancelled']);
 export const isFinal = (status: string) => FINAL.has(status);
 
-/* A step a deny rule or a hook stopped (tools/runtime.py sends the code; a
-   reopened session has only the summary). */
+/* A step a deny rule or a hook stopped, or that Auto left for later (tools/runtime.py
+   sends the code; a reopened session has only the summary). It didn't run, and nothing failed. */
 const isBlocked = (p: Record<string, any>) =>
-  p.code === 'blocked_by_rule' || /^blocked by your project's rules/i.test(String(p.summary ?? ''));
+  p.code === 'blocked_by_rule' || p.code === 'left_for_later' || /^(blocked by your project's rules|left for later: )/i.test(String(p.summary ?? ''));
 
 function patchTurn(state: CodeState, id: string, fn: (t: CodeTurn) => CodeTurn): CodeState {
   const i = state.turns.findIndex((t) => t.id === id);

@@ -8,8 +8,8 @@ import { SETTINGS_TABS } from '../src/app/views/SettingsView';
 
 // Where each tab's words are written.
 const FILES: Record<string, string[]> = {
-  Account: ['settings/AccountTab.tsx', 'settings/RemoteControlSection.tsx', 'settings/DevicesSection.tsx', '../web/remote/YourPcsSection.tsx', '../web/BetaCreditSection.tsx'],
-  General: ['views/SettingsView.tsx', 'settings/WellbeingSection.tsx', 'settings/NotificationsSection.tsx', 'settings/PagesSection.tsx', 'settings/InstructionsSection.tsx', 'settings/CommandsSection.tsx', 'settings/LibrariesSection.tsx', 'settings/PartRow.tsx'],
+  Account: ['settings/AccountTab.tsx', 'settings/RemoteControlSection.tsx', 'settings/WebSyncSection.tsx', 'settings/DevicesSection.tsx', '../web/remote/YourPcsSection.tsx', '../web/BetaCreditSection.tsx'],
+  General: ['views/SettingsView.tsx', 'settings/WellbeingSection.tsx', 'settings/NotificationsSection.tsx', 'settings/PagesSection.tsx', 'settings/InstructionsSection.tsx', 'settings/FirstStepsSection.tsx', 'settings/CommandsSection.tsx', 'settings/LibrariesSection.tsx', 'settings/PartRow.tsx'],
   Appearance: ['views/SettingsView.tsx', 'settings/CardsSection.tsx', 'settings/StyleSection.tsx'],
   Models: ['settings/CliConnectionsSection.tsx', 'settings/ProvidersSection.tsx', 'settings/CompareSection.tsx', 'settings/RoutingSection.tsx'],
   Tuning: ['settings/TuningTab.tsx'],
@@ -52,12 +52,13 @@ describe('searchSettings', () => {
     expect(labels('color')).toContain('Colour');
   });
   it('every word must match, in any order', () => {
-    expect(labels('backup github')).toEqual(['GitHub for backup']);
-    expect(labels('backup zebra')).toEqual([]);
+    expect(labels('words recovery')).toEqual(['Encrypted database']);
+    expect(labels('words zebra')).toEqual([]);
   });
   it('a label that starts with the query comes before one that only mentions it', () => {
-    const r = labels('encrypted');
-    expect(r.slice(0, 2).sort()).toEqual(['Encrypted backup', 'Encrypted database']);
+    const r = labels('database');
+    expect(r[0]).toBe('Database');
+    expect(r).toContain('Encrypted database');
   });
   it('& and "and" are the same', () => {
     expect(searchSettings('privacy and security').length).toBeGreaterThan(0);

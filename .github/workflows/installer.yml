@@ -3,9 +3,12 @@
 #
 # It runs when a version gets its notes for testers (scripts/release/notes/), and by hand. It takes about half an hour.
 #
-# Signed only when the repository has the secret TAURI_SIGNING_PRIVATE_KEY. Without the signature the installer works, but
-# installed copies don't take it as an update (docs/releasing.md): to publish one, sign it on the PC that has the key.
+# What it builds is not signed: it can be installed and tried, but installed copies don't take it as an update. The one that
+# was tried and is good gets its signature from the job "sign", by hand: Actions > Installer > Run workflow, with the number of
+# its run. The key is in the environment "signing", which GitHub opens only when the owner says yes to that run
+# (docs/releasing.md).
 name: Installer
+run-name: ${{ inputs.sign_run && format('Sign the installer of run {0}', inputs.sign_run) || '' }}
 
 on:
   push:
@@ -13,16 +16,22 @@ on:
       - scripts/release/notes/**
       - .github/workflows/installer.yml
   workflow_dispatch:
+    inputs:
+      sign_run:
+        description: "Sign a finished installer: the number at the end of its run's address. Empty: build one."
+        required: false
+        default: ''
 
 permissions:
   contents: read
 
 concurrency:
-  group: installer-${{ github.ref }}
+  group: installer-${{ github.ref }}-${{ inputs.sign_run }}
   cancel-in-progress: true
 
 jobs:
   windows:
+    if: ${{ !inputs.sign_run }}
     runs-on: windows-latest
     timeout-minutes: 90
     defaults:
@@ -53,18 +62,9 @@ jobs:
         working-directory: frontend
       - name: the installer
         working-directory: frontend
-        run: |
-          if [ -n "$KEY" ]; then
-            export TAURI_SIGNING_PRIVATE_KEY="$KEY"
-            npx tauri build --config src-tauri/tauri.bundle.conf.json --config src-tauri/tauri.release.conf.json
-          else
-            echo "::notice::No signing key here: this installer is for trying, not for updates."
-            npx tauri build --config src-tauri/tauri.bundle.conf.json
-          fi
+        run: npx tauri build --config src-tauri/tauri.bundle.conf.json
         env:
           RUSTUP_TOOLCHAIN: stable-x86_64-pc-windows-msvc
-          # Here and in no other step: what pip and npm bring runs in those, and with this it could sign an update.
-          KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
       - name: it installs, and starts
         shell: pwsh
         run: |
@@ -108,4 +108,59 @@ jobs:
           path: frontend/src-tauri/target/release/bundle/nsis/Primnox_*
           if-no-files-found: error
           retention-days: 7
+          compression-level: 0
+
+  # A job of its own, so that nothing pip, npm or cargo brings into the build is ever in the same place as the key: whoever has
+  # it can ship code to every installed Primnox.
+  sign:
+    if: ${{ inputs.sign_run }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: signing
+    permissions:
+      contents: read
+      actions: read
+    env:
+      RUN: ${{ inputs.sign_run }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: the installer, from a finished build of ours
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$RUN" =~ ^[0-9]+$ ]] || { echo "::error::sign_run is only the number at the end of the run's address."; exit 1; }
+          IFS=$'\t' read -r path result from commit < <(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN" --jq '[.path, .conclusion, .head_repository.full_name, .head_sha] | @tsv')
+          [[ "$path" == .github/workflows/installer.yml* && "$result" == success && "$from" == "$GITHUB_REPOSITORY" ]] || { echo "::error::Run $RUN is not a finished build of the installer ($path, $result)."; exit 1; }
+          gh run download "$RUN" --name Primnox-installer --dir signed
+          name=$(cd signed && ls Primnox_*_x64-setup.exe)
+          version=${name#Primnox_}; version=${version%_x64-setup.exe}
+          # The notes as they were in that build. Only read, never run.
+          gh api "repos/$GITHUB_REPOSITORY/contents/scripts/release/notes/$version.md?ref=$commit" -H 'Accept: application/vnd.github.raw' > notes.md || { echo "::error::$version has no notes for testers, so it was a build to try, not a release."; exit 1; }
+          { echo "NAME=$name"; echo "VERSION=$version"; } >> "$GITHUB_ENV"
+          echo "$version, from $commit"
+      # Tauri's own signer, at the version the lock file names, without running any package's scripts.
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+        working-directory: frontend
+      - name: the signature
+        run: |
+          [ -n "$TAURI_SIGNING_PRIVATE_KEY" ] || { echo "::error::The environment 'signing' has no secret TAURI_SIGNING_PRIVATE_KEY yet. docs/releasing.md says how to add it."; exit 1; }
+          frontend/node_modules/.bin/tauri signer sign "signed/$NAME" < /dev/null
+        env:
+          # Here and in no other step.
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+      - name: installed copies will take it
+        run: |
+          python3 -m venv /tmp/check && /tmp/check/bin/pip install --quiet cryptography
+          /tmp/check/bin/python scripts/release/check_signature.py "signed/$NAME"
+          python3 scripts/release/update_manifest.py --installer "signed/$NAME" --version "$VERSION" --tag "v$VERSION" --notes-file notes.md --out-dir signed
+          sha256sum "signed/$NAME"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Primnox-signed
+          path: signed/
+          if-no-files-found: error
+          retention-days: 30
           compression-level: 0

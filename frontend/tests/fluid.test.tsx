@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { render } from '@testing-library/react';
 import { PrimnoxFluentProvider } from '@primnox/ui';
 import { MarkdownMessage } from '../src/app/MarkdownMessage';
-import { firstName } from '../src/app/ChatHome';
+import { firstName } from '../src/app/called';
 import { WEB_SETTINGS } from '../src/app/settings/settingsIndex';
 
 const show = (text: string, streaming: boolean) =>

@@ -120,6 +120,14 @@ def main(exe: Path) -> int:
         check(status == 200 and json.loads(said).get("total") == 1, "Search finds the message", said)
         status, said = ask(f"{base}/code/engines", timeout=90, **mine)
         check(status == 200 and {e["id"] for e in json.loads(said)["engines"]} == {"antigravity", "claude"}, "both agents for Code are there", said)
+        # Skills are files beside the code, found by walking a folder: one that isn't packed is only missing from a list.
+        ours = {p.parent.name for p in (Path(__file__).resolve().parents[1] / "backend/primnox2/skills").glob("*/SKILL.md")}
+        status, said = ask(f"{base}/skills", **mine)
+        there = {s["name"] for s in json.loads(said)["all"]} if status == 200 else set()
+        check(status == 200 and ours <= there, f"all {len(ours)} skills are there", sorted(ours - there) or said[:300])
+        looks = next((p for p in exe.parent.rglob("skills/standout-looks") if p.is_dir()), None)
+        packed = [len(list(looks.glob("cards/*.md"))), (looks / "kit/looks.js").is_file()] if looks else None
+        check(packed == [19, True], "Standout looks has its cards and its drawing kit", packed)
         if os.name == "nt":
             opened, said = folder_window(lambda: ask(f"{base}/code/pick-folder", {}, timeout=60, **mine))
             check(opened and said == (200, '{"folder":null}'), "the window for choosing a folder opens, and Cancel is a cancel", (opened, said))

@@ -3,7 +3,10 @@ import { happened } from '../dropMood';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { CrsSocket, api, emptyState, friendlyError, reduce, turnsFromHistory, type Adjust, type ConversationState } from '../../lib/crs';
 
+import { IS_REMOTE, IS_WEB } from '../../lib/platform';
 import { noteReplyEvent, seenReply } from './replyMarks';
+
+const ENDED = new Set(['turn.completed', 'turn.failed', 'turn.cancelled']);
 
 /* Why the screen has no chat to show, when it is because something failed.
    `id` is the chat that would not open; null means a new chat could not be
@@ -193,6 +196,23 @@ export function useChat() {
     return () => window.removeEventListener('primnox:chat-gone', gone);
   }, [leave]);
 
+  /* A browser wrote something, and it is in this PC's database now (backend sync/worker.py). The list and the open chat
+     are read again; one that is being answered here waits for the end of that reply, which a reload would take off the screen. */
+  const behind = useRef<string | null>(null);
+  const synced = useRef<(what: { chats?: string[]; gone?: string[]; list?: boolean; memory?: boolean }) => void>(() => undefined);
+  synced.current = (what) => {
+    if (what.memory) window.dispatchEvent(new Event('pnx:memories'));       // the Memory screen reads again
+    const open = stateRef.current.id;
+    if (open && what.gone?.includes(open)) {
+      void leave(open).catch(() => undefined);
+      return;
+    }
+    if (what.list || what.gone?.length) refreshList().catch(() => undefined);
+    if (!open || !what.chats?.includes(open)) return;
+    if (stateRef.current.turns.some((t) => !ENDED.has(`turn.${t.status}`))) behind.current = open;
+    else openConversation(open).catch(() => undefined);
+  };
+
   const renameConversation = useCallback(
     async (id: string, title: string) => {
       await api.updateConversation(id, { title });
@@ -281,7 +301,13 @@ export function useChat() {
         // Named by the model after its reply (chat/titles.py): the rail shows it.
         noteReplyEvent(e, stateRef.current.id);
         if (e.kind === 'conversation.titled') refreshList().catch(() => undefined);
+        if (e.kind === 'chats.synced') synced.current(e.payload);
         setState((s) => reduce(s, e));
+        const open = stateRef.current.id;
+        if (open && open === behind.current && e.conversation_id === open && ENDED.has(e.kind)) {
+          behind.current = null;
+          openConversation(open).catch(() => undefined);
+        }
       },
       onStatus: ({ connected, synced }) => setState((s) => ({ ...s, connected, synced })),
       getCursor: () => stateRef.current.cursor,
@@ -309,7 +335,10 @@ export function useChat() {
        the list when this one comes back to the front, so it does not keep
        sending into a conversation it can no longer see. */
     const onFocus = () => {
-      if (document.visibilityState === 'visible') refreshList().catch(() => undefined);
+      if (document.visibilityState !== 'visible') return;
+      refreshList().catch(() => undefined);
+      // They are here: what was written in a browser meanwhile is fetched now, not at the next look.
+      if (!IS_WEB && !IS_REMOTE) api.webSyncNow().catch(() => undefined);
     };
     window.addEventListener('focus', onFocus);
     document.addEventListener('visibilitychange', onFocus);

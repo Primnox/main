@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from conftest import run_turn, wait_for_turn
+from conftest import run_turn, wait_for_turn, wait_until
 from primnox2.chat import turns
 from primnox2.models import gateway
 from primnox2.privacy import kept, mirror
@@ -63,6 +63,9 @@ def restart():
 def say(cid: str, text: str) -> str:
     tid = run_turn(cid, text)
     assert wait_for_turn(tid) == "completed"
+    # What was read is kept after the reply is done, and before its job is. A slow Windows machine looks in between.
+    wait_until(lambda: db.connect().execute("SELECT 1 FROM jobs WHERE turn_id = ? AND status IN ('queued', 'running')", (tid,)).fetchone() is None,
+               what="the reply's job to end")
     return tid
 
 

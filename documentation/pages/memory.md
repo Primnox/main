@@ -4,9 +4,22 @@ lead: What Primnox keeps about you, what it never keeps, and how to change it.
 ---
 Primnox remembers lasting facts across chats: your name, how you like answers, the projects you keep coming back to. It uses them without being asked, and you can see all of them under **Memory**, in the menu behind your name at the foot of the sidebar.
 
+## By itself
+
+Say something of yourself in passing, "suggest a dinner, I'm vegetarian and my wife hates mushrooms", and Primnox keeps it. When a chat has been quiet for a minute and a half, or you go on in another one, it reads once more what you wrote and keeps what will still be true in a year: your name, where you live, your work, your people and pets, what you like and can't stand.
+
+- **Only your own words count.** Each fact has to rest on a sentence you wrote about yourself, and is looked at twice. A file, a story, a joke, a plan or somebody else's life leaves nothing behind.
+- **You see it.** The reply it came from says **Remembered**: Is vegetarian, with **Forget** beside it.
+- **"Call me Alex"** also changes how Home greets you.
+- **Health, religion and politics** are left out unless you turn them on under **Memory**.
+
+The model of that chat does the reading, one or two short requests, and a chat in which you say nothing of yourself isn't read. Turn it off with **Remember what I mention, without being asked** at the foot of **Memory**; then Primnox keeps what you ask it to.
+
+With [your chats on the web too](web.html#the-same-chats-as-on-your-pc), Primnox Web knows the same facts, and what it learns there is known here. They pass the same checks on this computer as any other. The rest of this page is the desktop's.
+
 ## Remember and forget
 
-Say it in a chat:
+Or say it in a chat:
 
 ```text
 Remember that our release day is Thursday.
@@ -21,7 +34,7 @@ When a reply saves something, a line under it says what: **Remembered**: Lives i
 
 Name a person and all that is known of them goes; say "my wife's birthday", "my weight" or "where I work" and only that does. If two people share a name, say which: "my boss Rahul".
 
-What was forgotten is out of everything at once. For 30 days you can put it back, at the foot of **Memory** under **Forgotten**, or erase it right away. Then it is erased for good, from the log of changes too. An encrypted backup made before that still has it.
+What was forgotten is out of everything at once. For 30 days you can put it back, at the foot of **Memory** under **Forgotten**, or erase it right away. Then it is erased for good, from the log of changes too. A copy of the database that you made before that still has it.
 
 "Forget everything about Kiran" also holds for your old chats: they stay in your list, but Primnox no longer brings him up from them. Say "don't save this" in a chat, and nothing of that chat is used in another one.
 

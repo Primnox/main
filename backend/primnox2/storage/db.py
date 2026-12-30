@@ -112,8 +112,9 @@ def configure(path: str | Path, key: bytes | None = None) -> None:
 
     It cannot reach connections other threads have already opened; there is no
     portable way to close a sqlite3 handle owned by another thread, and doing so
-    mid-query would be worse than the staleness. So this must be called before
-    the scheduler starts, which is the one place production calls it.
+    mid-query would be worse than the staleness. Each thread lets go of its own
+    the next time it asks for one (connect()). Production calls this once, before
+    the scheduler starts.
     """
     global _db_path, _db_key
     close_connection()
@@ -157,18 +158,25 @@ def connect() -> sqlite3.Connection:
     of the pool, which is the classic way to end up with unenforced foreign
     keys in production and enforced ones in tests.
     """
+    # Read once. Read again after opening, it could be the next file's name on the last file's connection, for good: a worker
+    # then waited on a database that nothing is written to any more.
+    path = _db_path
     conn = getattr(_local, "conn", None)
     if conn is not None:
-        return conn
-    if _db_path is None:
+        if getattr(_local, "path", None) == path:
+            return conn
+        # The runtime was pointed at another file since. Threads of a pool outlive the test that opened them, so on Windows a
+        # request read the database of the test before, and what had just been saved wasn't there (2026-12-30).
+        close_connection()
+    if path is None:
         raise RuntimeError("storage.configure() must be called before connect()")
 
-    conn = open(_db_path, _db_key)
+    conn = open(path, _db_key)
     conn.execute("PRAGMA journal_mode = WAL")
     conn.execute("PRAGMA synchronous = NORMAL")
     conn.execute("PRAGMA foreign_keys = ON")
     conn.execute("PRAGMA busy_timeout = 5000")
-    _local.conn = conn
+    _local.conn, _local.path = conn, path
     return conn
 
 
@@ -176,7 +184,7 @@ def open(path: str | Path, key: bytes | None = None, *, timeout: float = 10):
     """A new connection to `path` with the runtime's row factory, keyed and
     given the large page cache when `key` is set. Not cached and not
     configured for WAL: connect() does that for the runtime; vault.py's
-    conversions and the backup snapshot open their own.
+    conversions open their own.
 
     A wrong key surfaces here, as DatabaseError, rather than on some later
     query: the first read after PRAGMA key is what checks it.

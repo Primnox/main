@@ -1270,3 +1270,111 @@ CREATE TABLE IF NOT EXISTS todo_times (
     alert_at INTEGER                                     -- when to say so; NULL it was said, or was late already
 );
 CREATE INDEX IF NOT EXISTS idx_todo_times_alert ON todo_times(alert_at) WHERE alert_at IS NOT NULL;
+
+-- The same chats and memory on Primnox Web (sync/). No word of anything is in these: ids, times, and a hash made with the
+-- account's key, so that what was forgotten or deleted needs no clearing out here (memory/erasing.py).
+CREATE TABLE IF NOT EXISTS sync_accounts (
+    user_id  TEXT    PRIMARY KEY,
+    live     INTEGER NOT NULL DEFAULT 0,          -- the one that is synced now: 1 for at most one
+    key_name TEXT    NOT NULL,                    -- which key it was sealed with; another one is another store
+    cursor   INTEGER NOT NULL DEFAULT 0,          -- the server's count up to which we have everything
+    marks    TEXT    NOT NULL DEFAULT '{}',       -- how far the web read each chat for memory: ids and numbers
+    again    INTEGER NOT NULL DEFAULT 0           -- something was passed over (memory paused): read all once more
+);
+CREATE TABLE IF NOT EXISTS sync_records (
+    user_id         TEXT    NOT NULL,
+    id              TEXT    NOT NULL,             -- conv_…, turn_…, set_mem_…, set_folder_…, set_art_…
+    conversation_id TEXT,
+    ts              INTEGER NOT NULL,             -- the account's time of it
+    says            TEXT    NOT NULL,             -- a keyed hash of what it said when both sides agreed
+    how             TEXT    NOT NULL,             -- sent | gone | stays | large | refused
+    theirs          INTEGER NOT NULL DEFAULT 0,   -- 1: written in a browser, or on another PC
+    PRIMARY KEY (user_id, id)
+);
+CREATE INDEX IF NOT EXISTS idx_sync_records_chat ON sync_records(user_id, conversation_id) WHERE conversation_id IS NOT NULL;
+-- What changed here and hasn't been looked at. A log and not a flag, so that a change made while the last one is being sent
+-- is a line of its own. Written by the triggers below, whoever makes the change, and only while an account is synced.
+CREATE TABLE IF NOT EXISTS sync_log (
+    n  INTEGER PRIMARY KEY AUTOINCREMENT,
+    id TEXT    NOT NULL,
+    at INTEGER NOT NULL
+);
+
+CREATE TRIGGER IF NOT EXISTS sync_conv_new AFTER INSERT ON conversations WHEN EXISTS (SELECT 1 FROM sync_accounts WHERE live = 1)
+BEGIN INSERT INTO sync_log (id, at) VALUES (NEW.id, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER)); END;
+CREATE TRIGGER IF NOT EXISTS sync_conv_changed AFTER UPDATE OF title, folder_id, archived_at, pinned_at ON conversations WHEN EXISTS (SELECT 1 FROM sync_accounts WHERE live = 1)
+BEGIN INSERT INTO sync_log (id, at) VALUES (NEW.id, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER)); END;
+CREATE TRIGGER IF NOT EXISTS sync_conv_gone AFTER DELETE ON conversations WHEN EXISTS (SELECT 1 FROM sync_accounts WHERE live = 1)
+BEGIN INSERT INTO sync_log (id, at) VALUES (OLD.id, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER)); END;
+CREATE TRIGGER IF NOT EXISTS sync_conv_off AFTER INSERT ON conversation_memory_off WHEN EXISTS (SELECT 1 FROM sync_accounts WHERE live = 1)
+BEGIN INSERT INTO sync_log (id, at) VALUES (NEW.conversation_id, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER)); END;
+CREATE TRIGGER IF NOT EXISTS sync_conv_on AFTER DELETE ON conversation_memory_off WHEN EXISTS (SELECT 1 FROM sync_accounts WHERE live = 1)
+BEGIN INSERT INTO sync_log (id, at) VALUES (OLD.conversation_id, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER)); END;
+
+CREATE TRIGGER IF NOT EXISTS sync_folder_new AFTER INSERT ON folders WHEN EXISTS (SELECT 1 FROM sync_accounts WHERE live = 1)
+BEGIN INSERT INTO sync_log (id, at) VALUES ('set_' || NEW.id, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER)); END;
+CREATE TRIGGER IF NOT EXISTS sync_folder_changed AFTER UPDATE ON folders WHEN EXISTS (SELECT 1 FROM sync_accounts WHERE live = 1)
+BEGIN INSERT INTO sync_log (id, at) VALUES ('set_' || NEW.id, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER)); END;
+CREATE TRIGGER IF NOT EXISTS sync_folder_gone AFTER DELETE ON folders WHEN EXISTS (SELECT 1 FROM sync_accounts WHERE live = 1)
+BEGIN INSERT INTO sync_log (id, at) VALUES ('set_' || OLD.id, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER)); END;
+CREATE TRIGGER IF NOT EXISTS sync_folder_told AFTER INSERT ON folder_instructions WHEN EXISTS (SELECT 1 FROM sync_accounts WHERE live = 1)
+BEGIN INSERT INTO sync_log (id, at) VALUES ('set_' || NEW.folder_id, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER)); END;
+CREATE TRIGGER IF NOT EXISTS sync_folder_untold AFTER DELETE ON folder_instructions WHEN EXISTS (SELECT 1 FROM sync_accounts WHERE live = 1)
+BEGIN INSERT INTO sync_log (id, at) VALUES ('set_' || OLD.folder_id, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER)); END;
+-- A project's memory switch is that of the chats in it as well.
+CREATE TRIGGER IF NOT EXISTS sync_folder_off AFTER INSERT ON folder_memory_off WHEN EXISTS (SELECT 1 FROM sync_accounts WHERE live = 1)
+BEGIN INSERT INTO sync_log (id, at) SELECT c.id, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) FROM conversations c WHERE c.folder_id = NEW.folder_id
+      UNION ALL SELECT 'set_' || NEW.folder_id, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER); END;
+CREATE TRIGGER IF NOT EXISTS sync_folder_on AFTER DELETE ON folder_memory_off WHEN EXISTS (SELECT 1 FROM sync_accounts WHERE live = 1)
+BEGIN INSERT INTO sync_log (id, at) SELECT c.id, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER) FROM conversations c WHERE c.folder_id = OLD.folder_id
+      UNION ALL SELECT 'set_' || OLD.folder_id, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER); END;
+
+CREATE TRIGGER IF NOT EXISTS sync_turn_new AFTER INSERT ON turns WHEN NEW.completed_at IS NOT NULL AND EXISTS (SELECT 1 FROM sync_accounts WHERE live = 1)
+BEGIN INSERT INTO sync_log (id, at) VALUES (NEW.id, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER)); END;
+CREATE TRIGGER IF NOT EXISTS sync_turn_ended AFTER UPDATE ON turns WHEN NEW.completed_at IS NOT NULL AND EXISTS (SELECT 1 FROM sync_accounts WHERE live = 1)
+BEGIN INSERT INTO sync_log (id, at) VALUES (NEW.id, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER)); END;
+CREATE TRIGGER IF NOT EXISTS sync_turn_gone AFTER DELETE ON turns WHEN EXISTS (SELECT 1 FROM sync_accounts WHERE live = 1)
+BEGIN INSERT INTO sync_log (id, at) VALUES (OLD.id, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER)); END;
+CREATE TRIGGER IF NOT EXISTS sync_message_new AFTER INSERT ON messages WHEN EXISTS (SELECT 1 FROM sync_accounts WHERE live = 1)
+BEGIN INSERT INTO sync_log (id, at) VALUES (NEW.turn_id, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER)); END;
+CREATE TRIGGER IF NOT EXISTS sync_message_changed AFTER UPDATE OF text, blocks ON messages WHEN EXISTS (SELECT 1 FROM sync_accounts WHERE live = 1)
+BEGIN INSERT INTO sync_log (id, at) VALUES (NEW.turn_id, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER)); END;
+CREATE TRIGGER IF NOT EXISTS sync_said_new AFTER INSERT ON turn_said WHEN EXISTS (SELECT 1 FROM sync_accounts WHERE live = 1)
+BEGIN INSERT INTO sync_log (id, at) VALUES (NEW.turn_id, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER)); END;
+CREATE TRIGGER IF NOT EXISTS sync_rated AFTER INSERT ON turn_feedback WHEN EXISTS (SELECT 1 FROM sync_accounts WHERE live = 1)
+BEGIN INSERT INTO sync_log (id, at) VALUES (NEW.turn_id, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER)); END;
+CREATE TRIGGER IF NOT EXISTS sync_rated_other AFTER UPDATE ON turn_feedback WHEN EXISTS (SELECT 1 FROM sync_accounts WHERE live = 1)
+BEGIN INSERT INTO sync_log (id, at) VALUES (NEW.turn_id, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER)); END;
+CREATE TRIGGER IF NOT EXISTS sync_unrated AFTER DELETE ON turn_feedback WHEN EXISTS (SELECT 1 FROM sync_accounts WHERE live = 1)
+BEGIN INSERT INTO sync_log (id, at) VALUES (OLD.turn_id, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER)); END;
+CREATE TRIGGER IF NOT EXISTS sync_noted AFTER INSERT ON margin_notes WHEN EXISTS (SELECT 1 FROM sync_accounts WHERE live = 1)
+BEGIN INSERT INTO sync_log (id, at) VALUES (NEW.turn_id, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER)); END;
+CREATE TRIGGER IF NOT EXISTS sync_noted_other AFTER UPDATE ON margin_notes WHEN EXISTS (SELECT 1 FROM sync_accounts WHERE live = 1)
+BEGIN INSERT INTO sync_log (id, at) VALUES (NEW.turn_id, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER)); END;
+CREATE TRIGGER IF NOT EXISTS sync_unnoted AFTER DELETE ON margin_notes WHEN EXISTS (SELECT 1 FROM sync_accounts WHERE live = 1)
+BEGIN INSERT INTO sync_log (id, at) VALUES (OLD.turn_id, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER)); END;
+
+CREATE TRIGGER IF NOT EXISTS sync_memory_new AFTER INSERT ON memories WHEN EXISTS (SELECT 1 FROM sync_accounts WHERE live = 1)
+BEGIN INSERT INTO sync_log (id, at) VALUES ('set_' || NEW.id, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER)); END;
+CREATE TRIGGER IF NOT EXISTS sync_memory_changed AFTER UPDATE OF text, superseded_by, deleted_at ON memories WHEN EXISTS (SELECT 1 FROM sync_accounts WHERE live = 1)
+BEGIN INSERT INTO sync_log (id, at) VALUES ('set_' || NEW.id, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER)); END;
+CREATE TRIGGER IF NOT EXISTS sync_memory_gone AFTER DELETE ON memories WHEN EXISTS (SELECT 1 FROM sync_accounts WHERE live = 1)
+BEGIN INSERT INTO sync_log (id, at) VALUES ('set_' || OLD.id, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER)); END;
+
+CREATE TRIGGER IF NOT EXISTS sync_artifact_new AFTER INSERT ON artifacts WHEN EXISTS (SELECT 1 FROM sync_accounts WHERE live = 1)
+BEGIN INSERT INTO sync_log (id, at) VALUES ('set_' || NEW.id, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER)); END;
+CREATE TRIGGER IF NOT EXISTS sync_artifact_changed AFTER UPDATE ON artifacts WHEN EXISTS (SELECT 1 FROM sync_accounts WHERE live = 1)
+BEGIN INSERT INTO sync_log (id, at) VALUES ('set_' || NEW.id, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER)); END;
+CREATE TRIGGER IF NOT EXISTS sync_artifact_gone AFTER DELETE ON artifacts WHEN EXISTS (SELECT 1 FROM sync_accounts WHERE live = 1)
+BEGIN INSERT INTO sync_log (id, at) VALUES ('set_' || OLD.id, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER)); END;
+CREATE TRIGGER IF NOT EXISTS sync_artifact_written AFTER UPDATE ON artifact_versions WHEN EXISTS (SELECT 1 FROM sync_accounts WHERE live = 1)
+BEGIN INSERT INTO sync_log (id, at) VALUES ('set_' || NEW.artifact_id, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER)); END;
+CREATE TRIGGER IF NOT EXISTS sync_artifact_pinned AFTER INSERT ON artifact_pins WHEN EXISTS (SELECT 1 FROM sync_accounts WHERE live = 1)
+BEGIN INSERT INTO sync_log (id, at) VALUES ('set_' || NEW.artifact_id, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER)); END;
+CREATE TRIGGER IF NOT EXISTS sync_artifact_unpinned AFTER DELETE ON artifact_pins WHEN EXISTS (SELECT 1 FROM sync_accounts WHERE live = 1)
+BEGIN INSERT INTO sync_log (id, at) VALUES ('set_' || OLD.artifact_id, CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER)); END;
+-- Files attached to a message on Primnox Web: names, not bytes. A table of its own, as they are no files of this PC.
+CREATE TABLE IF NOT EXISTS sync_files (
+    turn_id TEXT PRIMARY KEY REFERENCES turns(id) ON DELETE CASCADE,
+    files   TEXT NOT NULL                          -- JSON: [{id, name, kind}]
+);

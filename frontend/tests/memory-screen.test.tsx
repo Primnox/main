@@ -46,3 +46,11 @@ it('remembers something said in the box, and leaves the filing to Primnox', asyn
   fireEvent.keyDown(box, { key: 'Enter' });
   await waitFor(() => expect(add).toHaveBeenCalledWith('Meera is my sister'));
 });
+
+it('reads again when something arrives from Primnox Web', async () => {
+  await show();
+  vi.mocked(api.memories).mockResolvedValue({ memories: [row('m3', 'Lives in Pune')], stats: { total: 1, forgotten: 0 }, categories: ['personal'] } as never);
+  window.dispatchEvent(new Event('pnx:memories'));
+  expect(await screen.findByText('Lives in Pune')).toBeInTheDocument();
+  expect(screen.queryByText('You drink filter coffee')).not.toBeInTheDocument();
+});

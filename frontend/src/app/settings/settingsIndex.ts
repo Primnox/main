@@ -17,14 +17,14 @@ export const SETTINGS_INDEX: SettingEntry[] = [
   // Account
   { tab: 'Account', label: 'Primnox account', words: 'sign in sign out login email profile' },
   { tab: 'Account', label: 'AI credits', words: 'beta credit free ask request primnox pays money tokens' },
-  { tab: 'Account', label: 'Encrypted backup', words: 'backup restore sync' },
-  { tab: 'Account', label: 'Your 12 recovery words', words: 'recovery phrase seed words lost' },
-  { tab: 'Account', label: 'GitHub for backup', words: 'github repository backup' },
   { tab: 'Account', label: 'Beta', words: 'beta tester check in replies ai credits how they went' },
   { tab: 'Account', label: 'Signed-in devices', words: 'devices sessions sign out log out logged in phone browser computer everywhere else security' },
+  { tab: 'Account', label: 'Chats on the web too', words: 'sync synchronise synchronize same chats memory facts primnox web browser phone cloud upload both places devices passphrase' },
   { tab: 'Account', label: 'Remote control', words: 'use this pc from primnox web browser phone away remotely connect' },
   { tab: 'Account', label: 'Your PCs', words: 'remote control use my pc computer desktop laptop code connect' },
   // General
+  { tab: 'General', label: 'Your name', words: 'call me nickname greeting who am i' },
+  { tab: 'General', label: 'First steps', words: 'introduction intro welcome onboarding setup set up wizard tour start again customise personalise' },
   { tab: 'General', label: 'Service', words: 'backend engine running status port' },
   { tab: 'General', label: 'Answering with', words: 'current model provider' },
   { tab: 'General', label: 'Code sandbox', words: 'python node shell docker sandbox' },
@@ -65,7 +65,7 @@ export const SETTINGS_INDEX: SettingEntry[] = [
   { tab: 'Privacy & Security', label: 'Privacy Mirror', words: 'scrub redact personal data pii' },
   { tab: 'Privacy & Security', label: 'Detection model', words: 'pii detector' },
   { tab: 'Privacy & Security', label: 'Export your chats', words: 'export download save backup markdown history data' },
-  { tab: 'Privacy & Security', label: 'Encrypted database', words: 'encryption password vault lock' },
+  { tab: 'Privacy & Security', label: 'Encrypted database', words: 'encryption password vault lock your 12 recovery words phrase seed lost' },
   { tab: 'Privacy & Security', label: 'What leaves this device', words: 'cloud data sent online' },
   // Advanced
   { tab: 'Advanced', label: 'Permissions', words: 'approve ask before acting auto approve' },
@@ -86,9 +86,9 @@ export const SETTINGS_INDEX: SettingEntry[] = [
 
 /* What the web build leaves out of Settings, so a search there never lands on nothing. */
 const DESKTOP_ONLY = new Set([
-  'Encrypted backup', 'Your 12 recovery words', 'GitHub for backup', 'Beta', 'Service', 'Answering with', 'Code sandbox', 'Python libraries', 'Memory search models', 'Database', 'Compare', 'Routing',
+  'Beta', 'Service', 'Answering with', 'Code sandbox', 'Python libraries', 'Memory search models', 'Database', 'Compare', 'Routing',
   'Privacy Mirror', 'Detection model', 'Encrypted database', 'What leaves this device', 'Check for updates automatically', 'Stronger model for hard questions',
-  'Remote control', 'Calendar reminders',
+  'Remote control', 'Chats on the web too', 'Calendar reminders',
 ]);
 /* And what only the web build has: a PC lists the browsers' way in under its own name. */
 const WEB_ONLY = new Set(['Your PCs']);

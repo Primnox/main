@@ -103,6 +103,9 @@ SYSTEM_KINDS = {"sync.complete", "sync.required"}
 AMBIENT_KINDS = {
     "now_playing", "flow_state", "focus_changed", "proactive_message",
     "mic_state", "vad_level", "transcript",
+    # What a browser wrote is in the database now (sync/worker.py): {"chats", "gone", "list", "memory"}. The open window reads
+    # again what it shows. No event of the chats themselves: nothing was said on this PC, and nothing here is to react to it.
+    "chats.synced",
 }
 ALL_KINDS = CONVERSATION_KINDS | SYSTEM_KINDS | AMBIENT_KINDS
 

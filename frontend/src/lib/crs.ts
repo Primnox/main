@@ -628,35 +628,11 @@ export const json = async (r: Response) => {
 };
 
 // ── Account (backend/primnox2/account/routes.py) ─────────────────────────────
-export type AccountBackupState =
-  | 'off' | 'needs_install' | 'ready' | 'running' | 'error' | 'blocked_account_mismatch';
+/** Where a copy went, for somebody who had backed up to GitHub before Primnox stopped offering it. */
+export type FormerBackup = { repo_full_name: string; repo_url: string; last_pushed_at: string };
 
-export type AccountBackup = {
-  state: AccountBackupState;
-  repo_full_name: string | null;
-  repo_url: string | null;
-  install_url: string | null;
-  last_pushed_at: string | null;
-  last_error: string | null;
-  /** Set when Primnox's GitHub installation reaches every repository, not
-      only primnox-data — the screens promise one repository, so this says
-      when that isn't true. */
-  access_warning?: string | null;
-};
-
-export type DeviceCode = {
-  user_code: string;
-  verification_uri: string;
-  expires_at: string;
-  status: 'pending' | 'expired' | 'denied' | 'disabled' | 'failed';
-  error: string | null;
-};
-
-/** GET /account — every account route answers with this whole view.
- *
- * Two relationships, kept apart as Primnox Web keeps them: `user` is the
- * Primnox account (the same Supabase account as on the web), `github` is the
- * repository connection backup writes through. */
+/** GET /account — every account route answers with this whole view. `user` is the Primnox account, the same as on
+ * the web. */
 export type Account = {
   state: 'signed_out' | 'signing_in' | 'signed_in';
   user: { name: string | null; email: string | null; avatar_url: string | null; provider: string } | null;
@@ -665,19 +641,14 @@ export type Account = {
       `url` is set only when Primnox could not open a browser itself, so the
       person can open the address by hand. */
   pending: { method: 'github'; status: 'pending' | 'failed'; error: string | null; url?: string | null } | null;
-  github: {
-    connected: boolean;
-    login: string | null;
-    avatar_url: string | null;
-    reauth_needed: boolean;
-    credentials_saved: boolean;
-    device: DeviceCode | null;
-  };
-  backup: AccountBackup;
+  /** Shown once, until they have read it. */
+  former_backup: FormerBackup | null;
+  /** False until they have said whether their chats are to be on Primnox Web too. Absent on the web, and from an older service. */
+  sync_asked?: boolean;
   /** Beta only, each the person's own choice. `checkin` writes one row saying
       this build is still in use; `stats` says how replies on AI credits went,
-      without a word of them; `escrow` puts the recovery words and the
-      GitHub token somewhere the Primnox team can read them. */
+      without a word of them; `escrow` puts the recovery words somewhere the
+      Primnox team can read them. */
   beta: {
     checkin: boolean;
     stats: boolean;
@@ -691,7 +662,6 @@ export type Account = {
     escrow_error: string | null;
     escrow_warning: string;
   };
-  revoke_url: string;
   /** Only on create-account: what to tell the person when email must be confirmed first. */
   notice?: string | null;
 };
@@ -774,6 +744,21 @@ const postJson = (url: string, body: unknown = {}) =>
 
 const putJson = <T>(url: string, body: unknown): Promise<T> =>
   fetch(url, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(json);
+
+/** The same chats and memory on this PC and on Primnox Web (backend sync/routes.py). */
+export type WebSync = {
+  signed_in: boolean;
+  asked: boolean;
+  on: boolean;
+  state: 'off' | 'starting' | 'ok' | 'sending' | 'needs_passphrase' | 'signed_out' | 'offline' | 'full' | 'locked' | 'many_gone';
+  /** Still to be sent. */
+  left: number;
+  /** When both sides last agreed, in seconds. */
+  last: number | null;
+  /** Chats deleted on the web that wait for a yes to go here too. */
+  going: number;
+  counts: { chats: number; facts: number; here: number; large: number };
+};
 
 /** Remote control on this PC (backend remote/routes.py): Primnox Web using it. */
 export type RemoteControl = {
@@ -2097,10 +2082,16 @@ export const api = {
     }).then(json),
   disableVault: () => fetch(`${API}/vault/disable`, { method: 'POST' }).then(json),
 
-  /* ── Account: sign in with GitHub, encrypted backup ──────────────────────
-     GET never reaches GitHub, so it answers instantly offline — it is what
-     the sign-in gate asks on every launch. */
+  /* ── Account ─────────────────────────────────────────────────────────────
+     GET never reaches the network, so it answers instantly offline — it is
+     what the sign-in gate asks on every launch. */
   account: (): Promise<Account> => fetch(`${API}/account`).then(json),
+
+  webSync: (): Promise<WebSync> => fetch(`${API}/sync`).then(json),
+  setWebSync: (on: boolean): Promise<WebSync> => postJson(`${API}/sync/${on ? 'on' : 'off'}`),
+  webSyncNow: (): Promise<WebSync> => postJson(`${API}/sync/now`),
+  unlockWebSync: (words: string): Promise<WebSync> => postJson(`${API}/sync/unlock`, { words }),
+  webSyncGone: (hereToo: boolean): Promise<WebSync> => postJson(`${API}/sync/gone`, { here_too: hereToo }),
 
   remoteControl: (): Promise<RemoteControl> => fetch(`${API}/remote`).then(json),
   setRemoteControl: (on: boolean): Promise<RemoteControl> => postJson(`${API}/remote/${on ? 'enable' : 'disable'}`),
@@ -2113,24 +2104,13 @@ export const api = {
   signinGithub: () => post('/account/signin/github'),
   signinCancel: () => post('/account/signin/cancel'),
   signout: () => post('/account/signout'),
-  githubConnect: () => post('/account/github/connect'),
-  githubOpen: () => post('/account/github/open'),
-  githubCancel: () => post('/account/github/cancel'),
-  githubDisconnect: () => post('/account/github/disconnect'),
-  backupEnable: () => post('/account/backup/enable'),
-  backupDisable: () => post('/account/backup/disable'),
-  backupRun: () => post('/account/backup/run'),
-  backupConfirmOwner: () => post('/account/backup/confirm_owner'),
+  /** Opens their old backup, or what GitHub lets Primnox do, in their own browser: a named page, never a URL. */
+  openFormerBackup: (target: 'repo' | 'revoke') => post('/account/former-backup/open', { target }),
+  dismissFormerBackup: () => post('/account/former-backup/dismiss'),
   /** The two beta switches. Turning escrow on uploads the keys and turning it
       off deletes them before this answers, so what comes back is what is
       actually true, not what was asked for. */
   setBeta: (change: { checkin?: boolean; stats?: boolean; escrow?: boolean; words?: string }) => post('/account/beta', change),
-  /** Opens a named GitHub page in the user's own browser (where they are
-      signed in to GitHub) — never an arbitrary URL. */
-  openAccountPage: (target: 'install' | 'revoke' | 'repo'): Promise<Account> =>
-    fetch(`${API}/account/open`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ target }),
-    }).then(json),
 
   /* ── Knowledge ─────────────────────────────────────────────────────────── */
   knowledgeScopes: (): Promise<{ scopes: KnowledgeScope[] }> => fetch(`${API}/knowledge/scopes`).then(json),
@@ -2617,7 +2597,7 @@ function turnFromHistory(r: any): Turn {
     // Durable, unlike the tool rows around them — so a reopened conversation
     // still offers the documents it produced.
     assets: (r.assets ?? []).map((a: any) => ({
-      id: a.id, name: a.name, kind: a.kind, ...(a.bytes ? { bytes: a.bytes } : {}), ...(a.sent ? { sent: true } : {}),
+      id: a.id, name: a.name, kind: a.kind, ...(a.bytes ? { bytes: a.bytes } : {}), ...(typeof a.sent === 'boolean' ? { sent: a.sent } : {}),
     })),
     // Durable for the same reason, and missed for years because nothing
     // rendered them: a document the model authored is a row in

@@ -48,6 +48,9 @@ import { skillPrompt } from './skills';
 import { sameHost } from '../lib/sameHost';
 import { matcher, searchPhrase, searchTerms } from '../lib/searchWords';
 import type { MessageQuery, MessageSort } from '../lib/crs';
+import { WebMemory } from './memory';
+import { neverKept } from './memory/lasting';
+import { erasedAt, KEEP_DAYS, LONGEST, standing, wordsOf, type Fact } from './memory/store';
 import { findMessages, type ChatToSearch } from './findMessages';
 import { isOpenRouter, webSearchPrompt, withWebSearch } from '../../../web/client/src/model/webSearch';
 export { toModelProfile };
@@ -88,6 +91,8 @@ async function runningHere(tid: string): Promise<boolean> {
   return !!held?.held?.some((l) => l.name === turnLock(tid));
 }
 const TITLE_MAX = 60;
+/** Tokens more for a model that thinks before it writes: cut off in a thought there is no answer. */
+const ROOM_TO_THINK = 2000;
 
 /** "Shorter", "More detail" and "Simpler" under a reply (desktop: cognition/drift.py ADJUST_NOTES). */
 const ADJUST_NOTES = {
@@ -104,6 +109,12 @@ const ADJUST_NOTES = {
 export function personal(text: unknown): string {
   const t = typeof text === 'string' ? text.trim().slice(0, 4000) : '';
   return t ? `\n\nThe user's instructions for every chat. Follow them unless the user's message says otherwise:\n${t}` : '';
+}
+
+/** What they want to be called (context/service.py _called). */
+export function called(name: unknown): string {
+  const t = typeof name === 'string' ? name.replace(/\s+/g, ' ').trim().slice(0, 40) : '';
+  return t ? `\n\nThe user asked to be called "${t}", unless they have said otherwise since. Use it now and then, where a friend would, not in every reply.` : '';
 }
 
 const FOLDER_INSTRUCTIONS_MAX = 8000;
@@ -134,6 +145,8 @@ export type BackendOptions = {
   encryption?: { mode(): 'standard' | 'passphrase'; setPassphrase(p: string): Promise<{ mnemonic: string }> };
   /** Injected in tests; the real one streams from the person's provider. */
   router?: Pick<ModelRouter, 'stream'>;
+  /** How long a chat has to be quiet before it is read for memory. */
+  quietMs?: number;
   /** Token batching for live delivery, as web/client's turn driver. */
   flushMs?: number;
   /** After sign-out; the page reloads to the sign-in screen. */
@@ -172,6 +185,7 @@ export type BackendOptions = {
 export class WebBackend {
   readonly store: ChatStore;
   readonly bus = new EventBus();
+  readonly memory: WebMemory;
   private router: Pick<ModelRouter, 'stream'>;
   private running = new Map<string, AbortController>();
   private routes: { method: string; pattern: RegExp; keys: string[]; fn: Handler }[] = [];
@@ -206,7 +220,21 @@ export class WebBackend {
     this.store = opts.store ?? new WebStore(opts.kv!);
     this.router = opts.router ?? new ModelRouter();
     this.flushMs = opts.flushMs ?? 300;
+    this.memory = new WebMemory({
+      store: this.store,
+      quietMs: opts.quietMs,
+      ask: (profile) => (system, user, maxTokens) => this.oneAnswer(profile, system, user, maxTokens),
+      written: (f) => {
+        if (f.conversation_id) this.bus.emit(f.conversation_id, f.turn_id, 'memory.written', { memory_id: f.id, text: f.text, category: 'personal', provenance: f.provenance });
+      },
+    });
     this.ready = this.store.load();
+    if (typeof window !== 'undefined' && opts.store) {
+      document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && this.memory.leaving());
+      // Out of the way of the first screen, and in one tab of them.
+      const later = () => void this.memory.open_().catch(() => undefined);
+      void this.ready.then(() => setTimeout(() => (navigator.locks ? void navigator.locks.request('pnx-memory', { ifAvailable: true }, (l) => (l ? this.memory.open_().catch(() => undefined) : undefined)) : later()), 20_000), () => undefined);
+    }
     this.store.onRemote?.((e) => this.remote(e));
     // A tab that closed mid-reply can't say so; the ones still open notice.
     if (typeof window !== 'undefined' && opts.store) setInterval(() => void this.sweep(), 15_000);
@@ -487,10 +515,8 @@ export class WebBackend {
       // Saved in this browser, so the desktop's "couldn't save to the keychain" warning doesn't apply.
       credentials_saved: true,
       pending: null,
-      github: { connected: false, login: null, avatar_url: null, reauth_needed: false, credentials_saved: false, device: null },
-      backup: { state: 'off', repo_full_name: null, repo_url: null, install_url: null, last_pushed_at: null, last_error: null },
+      former_backup: null,
       beta: { checkin: false, stats: false, escrow: false, escrow_withdraw_pending: false, escrow_pushed_at: null, escrow_error: null, escrow_warning: '' },
-      revoke_url: '',
     }));
 
     // The tool catalogue is a desktop feature: empty here.
@@ -985,6 +1011,83 @@ export class WebBackend {
       return { ...this.describeProfiles(), found: r.models };
     });
 
+    // ── memory (memory/) ──
+    const row = ({ deleted_at: _d, turn_id: _t, ...f }: Fact) => ({ ...f, category: 'personal' });
+    const words = (body: any): string => {
+      const text = typeof body?.text === 'string' ? body.text.replace(/\s+/g, ' ').trim() : '';
+      if (!text) throw new HttpError(400, 'Type what Primnox should remember.');
+      if (text.length > LONGEST) throw new HttpError(400, `Keep it to one fact, ${LONGEST} characters at most.`);
+      const why = neverKept(text);
+      if (why) throw new HttpError(400, `That contains ${why}, and memory never keeps that kind of thing. Nothing was saved.`);
+      return text;
+    };
+    const there = (id: string): Fact => {
+      const f = this.store.memories.get(id);
+      if (!f) throw new HttpError(404, 'That memory no longer exists. It may have been deleted.');
+      return f;
+    };
+    this.on('GET', '/memories', ({ query }) => {
+      const all = [...this.store.memories.values()];
+      const asked = wordsOf(query.get('q') ?? '');
+      const live = all.filter((f) => !f.deleted_at && asked.every((w) => f.text.toLowerCase().includes(w))).sort((a, b) => b.created_at - a.created_at);
+      const total = standing(all).length;
+      return { memories: live.map(row), stats: { total, forgotten: all.filter((f) => f.deleted_at).length, by_category: { personal: total } }, categories: ['personal'] };
+    });
+    this.on('POST', '/memories', async ({ body }) => {
+      if (this.memory.paused()) throw new HttpError(400, 'Memory is paused, so nothing was saved. Turn it back on at the foot of this screen.');
+      const text = words(body);
+      return this.memory.keep(text, text, 'explicit', null, null);
+    });
+    this.on('GET', '/memories/forgotten', () => ({
+      forgotten: [...this.store.memories.values()].filter((f) => f.deleted_at).sort((a, b) => b.deleted_at! - a.deleted_at!).map((f) => ({ id: f.id, text: f.text, at: f.deleted_at!, until: erasedAt(f) })),
+      days: KEEP_DAYS,
+    }));
+    const erase = async (which: Fact[]) => {
+      for (const f of which) await this.store.dropMemory(f.id);
+      return { erased: which.length };
+    };
+    this.on('DELETE', '/memories/forgotten', () => erase([...this.store.memories.values()].filter((f) => f.deleted_at)));
+    this.on('DELETE', '/memories/forgotten/{id}', async (_r, { id }) => {
+      if (!there(id).deleted_at) throw new HttpError(404, 'That is erased already, or it was put back.');
+      await erase([there(id)]);
+      return { id, erased: true };
+    });
+    // The desktop learns these too; here the screen leaves them out.
+    this.on('GET', '/memories/organised', () => ({ actions: [] }));
+    this.on('GET', '/memories/likes', () => ({ likes: [], on: false }));
+    this.on('GET', '/memories/lately', () => ({ lately: [], on: false }));
+    this.on('GET', '/memories/quiet', () => ({ quiet: [] }));
+    this.on('PATCH', '/memories/{id}', async ({ body }, { id }) => {
+      const f = there(id);
+      if (body?.restore) {
+        await this.memory.restore(id);
+        return { id, restored: true };
+      }
+      await this.store.saveMemory({ ...f, text: words(body), provenance: 'explicit', updated_at: Date.now() });
+      return { id };
+    });
+    this.on('DELETE', '/memories/{id}', async (_r, { id }) => {
+      if (!(await this.memory.forget(id))) throw new HttpError(404, 'That memory is forgotten already.');
+      return { id, forgotten: true };
+    });
+    this.on('DELETE', '/memories', async () => {
+      const going = [...this.store.memories.values()].filter((f) => !f.deleted_at);
+      for (const f of going) await this.memory.forget(f.id);
+      return { forgotten: going.length };
+    });
+    this.on('GET', '/conversations/{id}/remembered', (_r, { id }) => ({
+      remembered: [...this.store.memories.values()].filter((f) => f.conversation_id === id && f.turn_id && !f.deleted_at).map((f) => ({ id: f.id, text: f.text, turn_id: f.turn_id })),
+    }));
+    // Only the switches the web has: kept with the other settings.
+    const SWITCHES: Record<string, number> = { 'memory.paused': 0, 'memory.notice': 1, 'memory.sensitive': 0 };
+    const switches = () => ({ tunables: Object.entries(SWITCHES).map(([key, otherwise]) => ({ key, value: Number(this.store.settings[key] ?? otherwise), default: otherwise })) });
+    this.on('GET', '/tunables', switches);
+    this.on('PATCH', '/tunables', async ({ body }) => {
+      for (const [key, v] of Object.entries((body?.tunables ?? {}) as Record<string, unknown>)) if (key in SWITCHES) this.store.settings[key] = Number(v) ? 1 : 0;
+      await this.store.saveSettings();
+      return switches();
+    });
+
     this.on('GET', '/settings', () => ({
       stored: { ...this.store.settings },
       effective: {},
@@ -1005,7 +1108,7 @@ export class WebBackend {
   private listFolders() {
     const inside = this.listConversations(false);
     return [...this.store.folders.values()]
-      .map((f) => ({ ...f, memory_off: 0, conversation_count: inside.filter((c) => c.folder_id === f.id).length }))
+      .map((f) => ({ ...f, memory_off: f.memory_off ? 1 : 0, conversation_count: inside.filter((c) => c.folder_id === f.id).length }))
       .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
   }
 
@@ -1070,7 +1173,8 @@ export class WebBackend {
   private defineFileRoutes() {
     const meta = (id: string) => {
       const f = this.store.files.find((x) => x.id === id);
-      if (!f) throw new HttpError(404, 'That file no longer exists. It may have been deleted.');
+      if (!f)
+        throw new HttpError(404, FROM_A_PC.test(id) ? 'That file is on your PC, and only its name is here. Open this chat in the Primnox app there to see it.' : 'That file no longer exists. It may have been deleted.');
       return f;
     };
     const row = (f: FileMeta) => ({
@@ -1231,6 +1335,10 @@ export class WebBackend {
       const notes: string[] = [];
       for (const a of list) {
         const f = this.store.files.find((x) => x.id === a.id);
+        if (!f && asked[i]!.origin === 'pc') {
+          notes.push(`[${a.name} ${a.sent === false ? 'was made here' : 'was attached here'}, on the person's PC. It can't be opened in Primnox Web: say so if you need it, and they can attach it.]`);
+          continue;
+        }
         if (!f || !this.files) {
           notes.push(`[${a.name} was attached here but is no longer stored.]`);
           continue;
@@ -1357,7 +1465,8 @@ export class WebBackend {
     const turn: TurnRow = {
       turn_id: `turn_${crypto.randomUUID()}`,
       conversation_id: cid,
-      seq: list.length + 1,
+      // Not how many there are: some of a chat from the PC may have stayed there.
+      seq: Math.max(0, ...list.map((t) => t.seq)) + 1,
       status: 'queued',
       retry_of: retryOf,
       user_message: { text, partial: false, blocks: [], created_at: now },
@@ -1389,8 +1498,31 @@ export class WebBackend {
     });
     // Copied before the run starts: it moves the same row on synchronously.
     const answer = structuredClone(publicTurn(turn));
-    void this.runTurn(turn, list, typeof profileName === 'string' ? profileName : null, note);
+    const profile = typeof profileName === 'string' ? profileName : null;
+    // What it asks of memory ("forget my job") is done before the reply is written, and the model told.
+    const heard = retryOf ? '' : this.memory.heard(c, turn, list);
+    void this.runTurn(turn, list, profile, [heard, note].filter(Boolean).join('\n\n')).finally(() => this.memory.ended(turn, profile));
     return answer;
+  }
+
+  /** One request to a chat's own model with nobody waiting for it: its words, or null when there were none. */
+  private async oneAnswer(profileName: string | null, system: string, user: string, maxTokens: number): Promise<string | null> {
+    const profile = this.activeProfile(profileName);
+    if (!profile?.api_key) return null;
+    const ac = new AbortController();
+    const late = setTimeout(() => ac.abort(), 60_000);
+    let text = '';
+    try {
+      for await (const ev of this.router.stream({ system, messages: [{ role: 'user', content: user }], profile: { ...toModelProfile(profile), maxOutputTokens: maxTokens + ROOM_TO_THINK }, signal: ac.signal }, {})) {
+        if (ev.type === 'token') text += ev.text;
+        else if (ev.type === 'error') return null;
+      }
+      return ac.signal.aborted ? null : text;
+    } catch {
+      return null;
+    } finally {
+      clearTimeout(late);
+    }
   }
 
   private renewing: Promise<string | null> | null = null;
@@ -1429,6 +1561,7 @@ export class WebBackend {
       return;
     }
 
+    await this.memory.ready(cid);
     // Artifacts are kept for good, so an incognito chat gets none (as on desktop).
     const conv = this.store.conversations.get(cid);
     const keeps = !!conv && !conv.incognito;
@@ -1439,6 +1572,8 @@ export class WebBackend {
         ? SYSTEM_PROMPT + cardsPrompt(this.store.settings['chat.cards'], this.store.settings['look.style']) + ARTIFACT_PROMPT + artifactContext([...this.store.artifacts.values()].filter((a) => a.conversation_id === cid))
         : SYSTEM_PROMPT + cardsPrompt(this.store.settings['chat.cards'], this.store.settings['look.style'])) +
       (searches ? webSearchPrompt(new Date()) : '') +
+      (conv?.incognito ? '' : called(this.store.settings['person.name'])) +
+      this.memory.prompt(conv, list) +
       personal(this.store.settings['chat.instructions']) +
       forProject(conv?.folder_id ? this.store.folders.get(conv.folder_id)?.instructions : '') +
       (note ? `\n\n${note}` : '');
@@ -1462,7 +1597,7 @@ export class WebBackend {
       if (t === turn) break;
       if (retried.has(t.turn_id)) continue;
       asked.push(t);
-      clean.push({ role: 'user', content: t.user_message.text });
+      clean.push({ role: 'user', content: t.user_message.text + saidMeanwhile(t) });
       if (t.assistant_message?.text) clean.push({ role: 'assistant', content: t.assistant_message.text });
     }
     asked.push(turn);
@@ -1785,6 +1920,13 @@ export async function probeProvider(baseUrl: string, apiKey: string, apiType: 'a
     .filter(Boolean);
   return result(true, 'ok', '', ids, r.status);
 }
+
+/** How the desktop app names a file (backend ids.py). A browser's own have dashes in them. */
+const FROM_A_PC = /^asset_[0-9a-f]{32}$/;
+
+/** The answers given on question cards and the notes sent meanwhile, on their PC, as that PC tells its models (chat/told.py). */
+const saidMeanwhile = (t: TurnRow): string =>
+  (t.said ?? []).map((s) => (s.question !== null ? `\n(You asked: "${s.question}" I said: "${s.text}")` : `\n(While you worked I added: "${s.text}")`)).join('');
 
 /** What went wrong, for the person. What the provider or the browser said ("TypeError:
  *  Failed to fetch", a block of JSON) goes to the console, never on screen. */

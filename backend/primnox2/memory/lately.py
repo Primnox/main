@@ -119,6 +119,12 @@ def off() -> bool:
     return service.is_paused() or not tunables.get("memory.lately")
 
 
+def _nothing_to_read() -> bool:
+    """Neither what is going on nor what lasts (lasting.py) is wanted."""
+    from . import lasting
+    return off() and lasting.off()
+
+
 # ── reading a chat ───────────────────────────────────────────────────────────
 def _day(ms: int) -> date:
     return datetime.fromtimestamp(ms / 1000).date()
@@ -526,9 +532,9 @@ class _Later(Exception):
 def read(conversation_id: str, *, call=None) -> int:
     """Read what is new in a chat and keep what is going on. Returns how many lines it left. Never raises."""
     from ..settings import tunables
-    from . import service
+    from . import lasting, service
     try:
-        if off() or not _is_theirs(conversation_id):
+        if _nothing_to_read() or not _is_theirs(conversation_id):
             return 0
         after = _through(conversation_id)
         said, last = _said(conversation_id, after)
@@ -539,8 +545,12 @@ def read(conversation_id: str, *, call=None) -> int:
                 c.execute("DELETE FROM memory_lately WHERE conversation_id = ?", (conversation_id,))
                 c.execute("INSERT INTO memory_lately_read VALUES (?, ?) ON CONFLICT(conversation_id) DO UPDATE SET through_seq = excluded.through_seq",
                           (conversation_id, 1 << 60))
+            for m in service.live(limit=5_000):     # and what was noticed in it, though not what they asked to have kept
+                if m.get("conversation_id") == conversation_id and m.get("provenance") == service.INFERRED:
+                    service.forget(m["id"])
             return 0
         kept: "list[dict]" = []
+        lasts: "list[dict]" = []
         at, said = (said[-1]["created_at"] if said else 0), grounded.without_games(grounded.without_plays(grounded.without_excuses(said)))
         # What is said in the plainest words needs no model. The Memory screen can put it back.
         again = grounded.together_again(said)
@@ -550,13 +560,22 @@ def read(conversation_id: str, *, call=None) -> int:
         over: "set[str]" = {r["id"] for r in have if again and grounded.IT_ENDED.search(r["text"])}
         facts = _facts(said)
         known_names = kept_out.names_in([r["text"] for r in have] + [m["text"] for m in facts.values()])
-        if _worth_it(said, known_names):
-            if call is None:
-                from ..models import oneshot
-                if oneshot.stays_here(conversation_id):
+        going_on, about_them = not off() and _worth_it(said, known_names), not lasting.off() and lasting.worth_it(said)
+        if call is None and (going_on or about_them):
+            from ..models import oneshot
+            if oneshot.stays_here(conversation_id):
+                if going_on:
                     grounded.not_so_any_more(again + lost)
-                    return 0                        # a talk with a model on this PC is not read by one in the cloud
-                call = oneshot.for_conversation(conversation_id)
+                return 0                            # a talk with a model on this PC is not read by one in the cloud
+            call = oneshot.for_conversation(conversation_id)
+        if about_them:                              # first: when it has to give way to a reply, nothing is written down yet
+            try:
+                lasts = lasting.look(said, call)
+            except lasting.Unanswered:
+                if going_on:
+                    grounded.not_so_any_more(again + lost)
+                return 0
+        if going_on:
             day, notes, known = _day(said[-1]["created_at"]), _noted(names), _known(facts)
             result = call(first_look(said, names, facts, tunables.get("memory.sensitive")), SCHEMA, max_tokens=700, timeout_s=120.0, background=True)
             if getattr(result, "unanswered", None) == "later":
@@ -586,6 +605,8 @@ def read(conversation_id: str, *, call=None) -> int:
             for m in ended:                         # with nothing in its place. The Memory screen can put it back
                 service.forget(m["id"])
         grounded.not_so_any_more(again + lost)
+        if lasts and db.connect().execute("SELECT 1 FROM conversations WHERE id = ?", (conversation_id,)).fetchone() is not None:
+            lasting.keep(lasts, said, conversation_id, known_names)
         with db.tx() as c:
             if c.execute("SELECT 1 FROM conversations WHERE id = ?", (conversation_id,)).fetchone() is None:
                 return 0                            # deleted while it was read
@@ -619,7 +640,7 @@ def soon(conversation_id: str, incognito: bool = False) -> None:
     """A reply has ended. Read the chat once it has been quiet for a while; other chats waiting, now:
     whoever writes here has left them."""
     global _worker
-    if incognito or off():
+    if incognito or _nothing_to_read():
         return
     now = time.monotonic()
     with _lock:
@@ -659,7 +680,7 @@ def settle(conversation_id: str, wait: float = WAIT_S) -> None:
     """Before a reply in this chat: have the one they came from read, if something happened in it. "Bruno died last
     night", a new chat, "hey": two seconds later is too late to know. Not with a model on this PC, which would only
     keep them waiting for both."""
-    if off():
+    if _nothing_to_read():
         return
     with _lock:
         late = [c for c in _due if c != conversation_id]

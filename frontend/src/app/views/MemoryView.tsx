@@ -38,6 +38,7 @@ import { KnowledgeGraph } from '../knowledge/KnowledgeGraph';
 import { Forgotten } from './Forgotten';
 import { KnowsYou } from './KnowsYou';
 import { isComposing } from '../../lib/keys';
+import { IS_WEB } from '../../lib/platform';
 import { useDressed } from '../liquid/Painted';
 import { Circles } from '../memory/Circles';
 import { MemoryRow, type RowDeeds } from '../memory/MemoryRow';
@@ -135,6 +136,8 @@ export function MemoryView() {
   const [paused, setPaused] = useState(false);
   // Health, religion, politics and the like are not saved unless this is on.
   const [sensitive, setSensitive] = useState(false);
+  // Whether what you mention in passing is kept, or only what you ask for (backend memory/lasting.py).
+  const [notices, setNotices] = useState(true);
   // Whether Primnox may look through earlier chats when you refer back to them.
   const [searchChats, setSearchChats] = useState(true);
   useEffect(() => {
@@ -144,6 +147,8 @@ export function MemoryView() {
         const on = (key: string) => Number(d.tunables.find((t) => t.key === key)?.value ?? 0) === 1;
         setPaused(on('memory.paused'));
         setSensitive(on('memory.sensitive'));
+        const notice = d.tunables.find((t) => t.key === 'memory.notice');
+        setNotices(notice ? Number(notice.value) === 1 : true);
         const found = d.tunables.find((t) => t.key === 'chats.search_past');
         setSearchChats(found ? Number(found.value) === 1 : true);
       })
@@ -169,6 +174,12 @@ export function MemoryView() {
     const handle = setTimeout(() => load(query), query ? 200 : 0);
     return () => clearTimeout(handle);
   }, [query, load]);
+  // Something was learned or forgotten on the web, and has just arrived here (useChat's `chats.synced`).
+  useEffect(() => {
+    const again = () => void load(queryRef.current);
+    window.addEventListener('pnx:memories', again);
+    return () => window.removeEventListener('pnx:memories', again);
+  }, [load]);
 
   const run = async (work: () => Promise<void>) => {
     setBusy(true);
@@ -286,7 +297,8 @@ export function MemoryView() {
     </Card>
   );
   const knows = <KnowsYou key={wiped} hidden={!!query.trim() || paused} />;
-  const tabs = (
+  // The web has no map of what connects: its memory is a list (web/memory/).
+  const tabs = !IS_WEB && (
     <TabList selectedValue={tab} onTabSelect={(_, d) => setTab(d.value as MemoryTab)} className={mergeClasses('pnx-fade-x', styles.tabs)}>
       <Tab value="memories">About you</Tab>
       <Tab value="graph">How it connects</Tab>
@@ -439,6 +451,20 @@ export function MemoryView() {
           <Switch
             labelPosition="before"
             className={styles.choice}
+            checked={notices}
+            label="Remember what I mention, without being asked"
+            onChange={(_, d) => {
+              const next = d.checked;
+              setNotices(next);
+              api.setTunables({ 'memory.notice': next ? 1 : 0 }).catch((e) => {
+                setNotices(!next);
+                setNote({ intent: 'error', text: errorText(e, 'Could not change that.') });
+              });
+            }}
+          />
+          {!IS_WEB && <Switch
+            labelPosition="before"
+            className={styles.choice}
             checked={searchChats}
             label="Look things up in earlier chats"
             onChange={(_, d) => {
@@ -449,7 +475,7 @@ export function MemoryView() {
                 setNote({ intent: 'error', text: errorText(e, 'Could not change that.') });
               });
             }}
-          />
+          />}
           <Switch
             labelPosition="before"
             className={styles.choice}

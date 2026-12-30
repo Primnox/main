@@ -58,35 +58,48 @@ _BROWSER_NAMES = {"arc", "firefox", "mozilla firefox", "nimbus", "primnox's nimb
                   "opera", "vivaldi", "zen", "new tab"}
 
 
+# Edge and Chrome put what a tab costs in the tab's own name ("Inbox - Memory usage - 26.0 MB"), and it is another
+# number every few seconds: a key press that did nothing would read as one that changed tabs.
+_MEMORY = re.compile(_SEPARATORS + r"(?:high )?memory usage" + _SEPARATORS + r"[\d.,]+\s*[KMGT]?B\b", re.I)
+
+
 def _role_key(role: str) -> str:
     return re.sub(r"[\s_-]+", "", (role or "").lower()).replace("control", "")
 
 
-def tabs_from(elements) -> "list[tuple[str, bool]]":
-    """(name, is_active) for every TabItem, in tree order."""
+def _tabs(elements) -> "list[tuple[object, str, bool]]":
     out = []
     for element in elements:
         if _role_key(element.role) != "tabitem":
             continue
-        name = (element.name or "").strip()
-        if not name:
-            continue
-        out.append((name, "selected" in (element.state or "").lower()))
+        name = _MEMORY.sub("", (element.name or "").strip()).strip()
+        if name:
+            out.append((element, name, "selected" in (element.state or "").lower()))
     return out
 
 
-def header(target: targets.Target, elements, title: "str | None" = None) -> str:
-    """The text that opens a browser window read. Empty for other windows."""
+def tabs_from(elements) -> "list[tuple[str, bool]]":
+    """(name, is_active) for every TabItem, in tree order."""
+    return [(name, on) for _, name, on in _tabs(elements)]
+
+
+def header(target: targets.Target, elements, title: "str | None" = None, generation: "int | None" = None) -> str:
+    """The text that opens a browser window read. Empty for other windows.
+
+    Each tab with the ref that click_element takes: the rows below it are shortened to fit, and the tab strip is among
+    the first to go (2026-12-30, Edge on Windows: the tab to go to was named here and nowhere in the read).
+    """
     if not is_browser(target):
         return ""
-    tabs = tabs_from(elements)
+    found = _tabs(elements)
+    tabs = [(name, on) for _, name, on in found]
     current = active_title(title if title is not None else target.title)
     if not current:
         current = next((name for name, on in tabs if on), "")
     lines = [f"Active tab: {current or '(unknown: not in the window title or the tab list; look for the page heading or address bar below)'}"]
     if tabs:
-        shown = [f"{i}. {name[:80]}{' [active]' if on else ''}"
-                 for i, (name, on) in enumerate(tabs[:MAX_TABS], 1)]
+        shown = [f"{i}. {name[:80]} [{element.qualified(generation)}]{' [active]' if on else ''}"
+                 for i, (element, name, on) in enumerate(found[:MAX_TABS], 1)]
         more = f" (+{len(tabs) - MAX_TABS} more)" if len(tabs) > MAX_TABS else ""
         lines.append(f"Tabs ({len(tabs)}): " + " ".join(shown) + more)
     return "\n".join(lines)

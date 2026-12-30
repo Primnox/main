@@ -6,7 +6,7 @@ from __future__ import annotations
 import os
 import tempfile
 import time
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 import pytest
 
@@ -172,7 +172,7 @@ def test_a_file_put_back_to_its_last_commit_asks_and_a_branch_does_not(tmp_path)
 
 
 def test_paths_as_macos_and_linux_write_them():
-    here = Path("/home/me/proj")
+    here = PurePosixPath("/home/me/proj")               # on Windows a Path writes it with its own slashes
     assert "outside the project" in reason_to_ask("python run.py /etc/passwd", here)
     assert "outside the project" in reason_to_ask("python run.py /home/me/project2/a", here)
     assert reason_to_ask("npm test > /dev/null", here) is None

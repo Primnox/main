@@ -8,6 +8,7 @@
 
 import type { FileMeta } from './files';
 import type { ArtifactRec } from './artifacts';
+import { noMark, type Fact, type ReadMark } from './memory/store';
 
 const DB_NAME = 'primnox-web';
 const STORE = 'kv';
@@ -26,7 +27,8 @@ export type ConversationRow = {
 };
 
 /** A project: a name, and what its chats should follow. A chat says which one it is in. */
-export type FolderRow = { id: string; name: string; created_at: number; instructions: string };
+/** `memory_off`: switched off for the whole project on the person's PC (desktop: chat/turns.py), which this holds to. */
+export type FolderRow = { id: string; name: string; created_at: number; instructions: string; memory_off?: boolean };
 
 export type MessageRow = { text: string; partial: boolean; blocks: unknown[]; created_at: number };
 
@@ -41,12 +43,16 @@ export type TurnRow = {
   error: { code: string; message: string; retryable: boolean } | null;
   model?: string | null;
   /** Files sent with the question (files.ts): what the desktop's history calls `assets`. */
-  assets?: { id: string; name: string; kind: string }[];
+  /** `sent: false` is one a reply on the person's PC made. */
+  assets?: { id: string; name: string; kind: string; sent?: boolean }[];
   /** Artifacts this reply made or changed (artifacts.ts), at the version it left. */
   artifacts?: { id: string; title: string; kind: string; language: string | null; version: number }[];
-  /** The browser running it (backend.ts DEVICE), so a reply left behind by a closed page is recognised. */
+  /** The browser running it (backend.ts DEVICE), so a reply left behind by a closed page is recognised. 'pc': from the
+      desktop app, whose own memory reads it (backend sync/shape.py). */
   origin?: string;
   feedback?: { rating: 1 | -1; reason: string | null } | null;
+  /** What they said while the reply was being made, on their PC: answers on question cards, and notes (desktop: chat/told.py). */
+  said?: { question: string | null; text: string; created_at: number }[];
   /** What the person wrote beside this reply (desktop: chat/margin.py). Sealed with the rest of the turn. */
   margin?: { id: string; at: number; size: number; of: number; text: string; created_at: number; updated_at: number }[];
 };
@@ -88,6 +94,9 @@ export interface ChatStore {
   artifacts: Map<string, ArtifactRec>;
   /** Projects, by id. Each is a record of its own, so two devices changing different ones keep both. */
   folders: Map<string, FolderRow>;
+  /** What is remembered of the person (memory/), by id: forgotten and replaced ones too, until they are erased. */
+  memories: Map<string, Fact>;
+  memoryMark: ReadMark;
   load(): Promise<void>;
   turnsOf(cid: string): Promise<TurnRow[]>;
   peekTurns(cid: string): TurnRow[];
@@ -105,6 +114,10 @@ export interface ChatStore {
   deleteArtifact(id: string): Promise<void>;
   saveFolder(f: FolderRow): Promise<void>;
   deleteFolder(id: string): Promise<void>;
+  saveMemory(f: Fact): Promise<void>;
+  /** Erased: no word of it is left. */
+  dropMemory(id: string): Promise<void>;
+  saveMemoryMark(): Promise<void>;
   /** Streaming text to the person's other open tabs and devices. */
   liveTurn?(t: TurnRow, offset: number, delta: string): void;
   /** Ask whichever tab or device is running this reply to stop it. */
@@ -176,6 +189,8 @@ export class WebStore implements ChatStore {
   files: FileMeta[] = [];
   artifacts = new Map<string, ArtifactRec>();
   folders = new Map<string, FolderRow>();
+  memories = new Map<string, Fact>();
+  memoryMark = noMark();
 
   constructor(private kv: KV) {}
 
@@ -189,6 +204,8 @@ export class WebStore implements ChatStore {
     this.files = (await this.kv.get<FileMeta[]>('files')) ?? [];
     for (const a of (await this.kv.get<ArtifactRec[]>('artifacts')) ?? []) this.artifacts.set(a.id, a);
     for (const f of (await this.kv.get<FolderRow[]>('folders')) ?? []) this.folders.set(f.id, f);
+    for (const f of (await this.kv.get<Fact[]>('memories')) ?? []) this.memories.set(f.id, f);
+    this.memoryMark = { ...noMark(), ...(await this.kv.get<ReadMark>('memory_mark')) };
   }
 
   async turnsOf(cid: string): Promise<TurnRow[]> {
@@ -265,5 +282,19 @@ export class WebStore implements ChatStore {
   async deleteFolder(id: string): Promise<void> {
     await this.kv.set('folders', [...this.folders.values()].filter((x) => x.id !== id));
     this.folders.delete(id);
+  }
+
+  async saveMemory(f: Fact): Promise<void> {
+    this.memories.set(f.id, f);
+    await this.kv.set('memories', [...this.memories.values()]);
+  }
+
+  async dropMemory(id: string): Promise<void> {
+    this.memories.delete(id);
+    await this.kv.set('memories', [...this.memories.values()]);
+  }
+
+  async saveMemoryMark(): Promise<void> {
+    await this.kv.set('memory_mark', this.memoryMark);
   }
 }

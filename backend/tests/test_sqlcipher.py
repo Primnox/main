@@ -19,7 +19,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 sqlcipher = pytest.importorskip("sqlcipher3.dbapi2")
 
-from primnox2.account import snapshot  # noqa: E402
 from primnox2.storage import db, vault  # noqa: E402
 
 BACKEND = Path(__file__).resolve().parents[1]
@@ -331,25 +330,3 @@ def test_turning_it_off_before_the_first_restart_behaves_as_today(tmp_path, _iso
     assert vault.current_key() is None
 
 
-# ── backup snapshot of an encrypted database ─────────────────────────────────
-
-def test_a_backup_of_an_encrypted_database_opens_with_only_the_12_words(tmp_path):
-    # An app shutdown earlier in the session leaves the snapshot module closed
-    # (test_account_snapshot.py does the same).
-    snapshot.reopen()
-    path = tmp_path / "primnox.db"
-    _make_plain_db(path, rows=25)
-    expected = _rows(path, None)
-    phrase, _key = _enable(path)
-    vault.prepare(path)
-    snap = snapshot.take(path)
-    # What scripts/decrypt_backup.py does, offline, with nothing but the words.
-    plain = vault.open_sealed(snap.ciphertext, vault.derive_key(phrase))
-    assert plain[:16] == PLAIN_HEADER
-    out = tmp_path / "restored.db"
-    out.write_bytes(plain)
-    conn = sqlite3.connect(out)
-    assert conn.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
-    assert conn.execute("SELECT id, text, n FROM memories ORDER BY id").fetchall() == expected
-    conn.close()
-    assert not any(p.name.startswith(".primnox-backup-") for p in tmp_path.iterdir())

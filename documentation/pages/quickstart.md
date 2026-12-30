@@ -2,7 +2,7 @@
 title: Quickstart
 lead: Ten minutes: a chat, a document, and a change to some code.
 ---
-This assumes Primnox is [installed](install.html) and a [model is connected](models.html).
+This assumes Primnox is [installed](install.html), you have been through its [first steps](install.html#the-first-steps), and a [model is connected](models.html).
 
 ## Ask something
 

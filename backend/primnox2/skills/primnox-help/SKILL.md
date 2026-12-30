@@ -37,7 +37,8 @@ task list stay under the reply as "Still to do", with "Carry on".
   looking anywhere on the PC and downloading included. Files it deletes in the
   project come back with Rewind; it pushes a branch of its own, and to main, opens
   a pull request or deploys when their message asks for it. Keys, publishing, this
-  computer's settings, things outside the project and running downloads still ask); Plan
+  computer's settings, things outside the project and running downloads still need
+  a yes: they are left for later while the rest gets done, and asked at the end); Plan
   mode (read only, proposes a plan to approve).
 - @ mentions a file. / lists commands: /review (choose uncommitted changes, a
   base branch, a commit, or your own instructions), /test, /commit, /init
@@ -183,7 +184,9 @@ week's events, so "meera says 9 is better" moves the dinner), Lessons
 
 ## Settings
 
-Account, General, Appearance (theme and accent colour; Lavender is the
+Account, General (Your name: what you call them; First steps › Go through them again:
+the first screens, where they choose what Home begins with, the look and what
+Primnox does by itself; instructions for every chat; notifications), Appearance (theme and accent colour; Lavender is the
 default; Style: what the whole app is made of, Flat, Poured or Liquid; Cards:
 the colours of the cards in a reply, Calm, Loud, Surprise me or No cards), Models (choose the provider and model, add a key or a local
 model), Integrations (connect GitHub, Google for Gmail, Drive and Calendar,
@@ -215,8 +218,10 @@ objects, glass, shaders, skies, pixel art, ASCII, hand-drawn, handwriting, line 
 scrolling, machines that explain, technical drawings, map posters from your own route. Drawn and ready: 66 hand-drawn pictures, six
 pixel scenes (shop, house, camp, sea, room, city; any hour, rain or snow), fifteen 3D things, from a mug to a lighthouse, five places in
 thin lines (library, house, office, city, warehouse) and five machines that run (coffee machine, engine, lock, fridge, water tank). "Critique my design" and "unslop this page" work too.
-Primnox remembers lasting facts about you when you ask it to, and you can
-see and delete them in Memory. By itself it learns two more things, both shown there with a way to change them:
+Primnox remembers lasting facts about you by itself: when a chat goes quiet it reads once more what you wrote and keeps
+what will still be true in a year (name, people, pets, work, likes), says so under the reply with Forget beside it, and
+lists it in Memory. Ask it to remember something and it does so at once. "Remember what I mention, without being asked" at
+the foot of Memory turns the first off. It learns two more things, both shown there with a way to change them:
 - **How you like your answers** (short or detailed, simple or expert, casual or polite, bullet points, emoji, jokes, asking
   first): from what you ask for again and again and how you write. "From now on keep it short" sets it at once. Once sure, it
   stays; only your words or a click change it.
@@ -228,6 +233,10 @@ see and delete them in Memory. By itself it learns two more things, both shown t
   in Memory > Never brought up.
   Somebody close has another name now, or it was written wrongly: say it once ("Rohan is called Riya now, she's my daughter",
   "my daughter's name is Ayesha, not Aisha") and all that is known goes along, with Undo.
+- **The same on the web**: Settings › Account › Chats on the web too keeps chats, projects, artifacts and memory the same on this PC and in
+  Primnox Web (any browser, a phone too, signed in to the same account). Asked once, off until they say yes. An encrypted copy is on
+  Primnox's server; Primnox could open it unless they set their own passphrase in Primnox Web. Deleting in one place deletes in the
+  other. Never sent: incognito chats, chats a model on this PC answered in, Code sessions, files (their names only).
 - Somebody else types and says so ("hi, this is his sister"): nothing is learned from it and nothing about the owner is shown (memory, to-do list, calendar),
   until "it's me again", an hour later, or in another chat. What only a file or a web page says is not remembered by itself.
   A Code session gets only what has to do with the work; it can look up the rest when asked.

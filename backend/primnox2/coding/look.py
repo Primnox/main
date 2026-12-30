@@ -222,6 +222,17 @@ def start(exe: str, profile: Path, *more: str) -> subprocess.Popen:
                             env=child_env(), creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
 
 
+def remove(profile: Path) -> None:
+    """The profile of a browser that has just been ended. Windows lets go of its files a moment later: removed once, one was
+    left on the disk after every look (2026-12-30)."""
+    for _ in range(12):
+        shutil.rmtree(profile, ignore_errors=True)
+        if not profile.exists():
+            return
+        time.sleep(0.25)
+    log.warning("a browser's profile could not be removed: %s", profile)
+
+
 def look(url: str) -> "dict | None":
     """{"pictures": [(what it shows, path)], "wide": [...], "phone": [...], "errors": [...]}, or None when
     there is no browser here or it wouldn't. Never raises: the page's words are still an answer."""
@@ -274,5 +285,5 @@ def look(url: str) -> "dict | None":
             proc.wait(timeout=5)
         except subprocess.TimeoutExpired:
             pass
-        shutil.rmtree(profile, ignore_errors=True)
+        remove(profile)
     return found

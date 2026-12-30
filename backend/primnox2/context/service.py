@@ -369,13 +369,14 @@ def build(
     # the Privacy Mirror treats them like anything else the user wrote.
     project_block = _project_block(conversation_id, bundle.budget)
     spent += estimate_tokens(project_block) if project_block else 0
-    personal_block = _personal_block(bundle.budget)
+    # Somebody else at the keyboard isn't called by the owner's name, nor is it told where nothing is remembered.
+    a_guest = guest.typing(conversation_id, turn_id)
+    personal_block = _personal_block(bundle.budget, "" if a_guest or _memory_off(conversation_id) else _called(conversation_id))
     spent += estimate_tokens(personal_block) if personal_block else 0
     # How they like to be answered (memory/likes.py). Not in a chat that starts from a blank slate, and not
     # when somebody sounds as if they don't want to go on: "short" and "a joke now and then" can wait.
     said_before = _said_before(conversation_id) if read_moment else []
     # Somebody else at the keyboard ("hi, this is his sister"): nothing about the owner (chat/guest.py).
-    a_guest = guest.typing(conversation_id, turn_id)
     likes_block = "" if a_guest or _memory_off(conversation_id) or moment.low(user_text, said_before) else likes.prompt()
     spent += estimate_tokens(likes_block) if likes_block else 0
 
@@ -1002,7 +1003,20 @@ def _artifacts_block(conversation_id: str) -> str:
         for r in rows)
 
 
-def _personal_block(budget: int) -> str:
+def _called(conversation_id: str) -> str:
+    """What the person wants to be called (the first screens, or Settings > General). Not in a Code session: that goes
+    out as it is, and the work has no need of it."""
+    from ..coding import sessions as code_sessions
+    from ..settings import service as settings_service
+
+    name = str(settings_service.get("person.name", "") or "").strip()
+    if not name or code_sessions.folder_for(conversation_id) is not None:
+        return ""
+    return (f'The user asked to be called "{name}", unless they have said otherwise since. Use it now and then, where a '
+            "friend would, not in every reply.")
+
+
+def _personal_block(budget: int, called: str = "") -> str:
     """The person's instructions for every chat (Settings > General), held to an
     eighth of the window. Applied in incognito too: they say how to answer,
     they are not something remembered from a chat."""
@@ -1010,8 +1024,8 @@ def _personal_block(budget: int) -> str:
 
     text = str(settings_service.get("chat.instructions", "") or "").strip()
     if not text:
-        return ""
-    return ("The user's instructions for every chat. Follow them unless this chat's "
+        return called
+    return ((called + "\n\n" if called else "") + "The user's instructions for every chat. Follow them unless this chat's "
             "project or the user's message says otherwise:\n" + _clip(text, max(200, budget // 8)))
 
 

@@ -1,9 +1,9 @@
-"""HTTP for the Primnox account, the GitHub connection, and backup.
+"""HTTP for the Primnox account.
 
 A router rather than more of app.py, the way integrations/routes.py is: this is
 a new surface with no state shared with the conversation runtime.
 
-Handlers that reach Supabase or GitHub are plain `def`, so FastAPI runs them on
+Handlers that reach Supabase are plain `def`, so FastAPI runs them on
 its thread pool — a slow network must not stall the websocket streaming a
 reply. `GET /account` reaches nothing: it is what the sign-in gate asks on
 every launch, and a signed-in user who is offline must get an answer at once.
@@ -19,12 +19,13 @@ from __future__ import annotations
 import html
 import logging
 import re
-import webbrowser
 
 from fastapi import APIRouter, Body, HTTPException
 from fastapi.responses import HTMLResponse
 
-from . import backup, checkin, escrow, github_connect, identity, reply_stats, state
+from .. import paths
+from ..sync import choice as sync_choice
+from . import checkin, escrow, former_backup, identity, reply_stats, state
 
 router = APIRouter()
 
@@ -48,7 +49,6 @@ class _RedactCallbackQuery(logging.Filter):
 _REDACT = re.compile(r"\b(code|flow)=[^&\s\"]+")
 logging.getLogger("uvicorn.access").addFilter(_RedactCallbackQuery())
 
-_ERRORS = (identity.IdentityError, github_connect.ConnectError, backup.BackupError)
 
 
 def _fail(code: str, message: str, status: int):
@@ -61,7 +61,6 @@ def account_view() -> dict:
     except state.StateError as exc:
         _fail("account_file_newer", str(exc), 500)
     acct = data.get("account")
-    gh = data.get("github")
     pending = identity.pending_view()
     if acct is not None:
         status = "signed_in"
@@ -75,18 +74,10 @@ def account_view() -> dict:
         "credentials_saved": bool(acct.get("credentials_saved", True)) if acct else True,
         # A browser sign-in in progress, or the reason the last one failed.
         "pending": pending,
-        "github": {
-            "connected": gh is not None,
-            "login": gh.get("login") if gh else None,
-            "avatar_url": gh.get("avatar_url") if gh else None,
-            "reauth_needed": bool(gh and gh.get("reauth_needed")),
-            "credentials_saved": bool(gh.get("credentials_saved", True)) if gh else True,
-            # Present while a connect runs, and kept after it ends badly
-            # (expired, denied, switched off) so the screen can say which.
-            "device": github_connect.device_view(),
-        },
-        "backup": backup.view(data),
-        "revoke_url": github_connect.REVOKE_URL,
+        # Once, for whoever had a backup to GitHub: that it has ended, and where the last copy is.
+        "former_backup": former_backup.view(data),
+        # Whether they were asked already if their chats and memory are to be on the web too (sync/).
+        "sync_asked": acct is None or sync_choice.of(paths.root(), acct.get("user_id")) is not None,
         # Beta only, and both are the person's own choice. The warning travels
         # with the state so the words the UI shows and the ones the escrow
         # module acts on cannot drift apart.
@@ -109,7 +100,7 @@ def account_view() -> dict:
 def _call(fn, *args) -> dict:
     try:
         fn(*args)
-    except _ERRORS as exc:
+    except identity.IdentityError as exc:
         _fail(exc.code, exc.message, exc.status)
     return account_view()
 
@@ -181,74 +172,19 @@ def signout() -> dict:
     return _call(identity.sign_out)
 
 
-# ── the GitHub connection (backup only) ──────────────────────────────────────
-@router.post("/account/github/connect")
-def github_connect_start() -> dict:
-    return _call(github_connect.start)
-
-
-@router.post("/account/github/open")
-def github_connect_open() -> dict:
-    return _call(github_connect.open_browser)
-
-
-@router.post("/account/github/cancel")
-def github_connect_cancel() -> dict:
-    return _call(github_connect.cancel)
-
-
-@router.post("/account/github/disconnect")
-def github_disconnect() -> dict:
-    return _call(github_connect.disconnect)
-
-
-# ── pages on GitHub, opened in the user's own browser ────────────────────────
-def _page_url(target: str, data: dict) -> str | None:
-    if target == "install":
-        return backup.INSTALL_URL
-    if target == "revoke":
-        return github_connect.REVOKE_URL
-    if target == "repo":
-        return backup.view(data)["repo_url"]
-    raise KeyError(target)
-
-
-@router.post("/account/open")
-def open_page(payload: dict = Body(...)) -> dict:
-    """Open one of a fixed set of GitHub pages in the user's own browser —
-    where they are already signed in to GitHub, which a webview popup is not.
-    The client names a page; it never supplies a URL, so this cannot be turned
-    into "open anything"."""
-    target = str(payload.get("target") or "")
-    try:
-        url = _page_url(target, state.load())
-    except KeyError:
-        _fail("unknown_page", f"There is no page called {target!r}.", 400)
-    if not url:
-        _fail("no_repo", "Backup hasn't set up a repo yet.", 409)
-    webbrowser.open(url)
+# ── what is left of the backup to GitHub (former_backup.py) ──────────────────
+@router.post("/account/former-backup/open")
+def former_backup_open(payload: dict = Body(...)) -> dict:
+    """Open one of two GitHub pages in the user's own browser, where they are signed in to GitHub. The client names a page; it
+    never supplies a URL, so this cannot be turned into "open anything"."""
+    if not former_backup.open_page(str(payload.get("target") or "")):
+        _fail("no_repo", "There is no backup on GitHub to open.", 409)
     return account_view()
 
 
-# ── backup ───────────────────────────────────────────────────────────────────
-@router.post("/account/backup/enable")
-def backup_enable() -> dict:
-    return _call(backup.enable)
-
-
-@router.post("/account/backup/disable")
-def backup_disable() -> dict:
-    return _call(backup.disable)
-
-
-@router.post("/account/backup/run")
-def backup_run() -> dict:
-    return _call(backup.run_now)
-
-
-@router.post("/account/backup/confirm_owner")
-def backup_confirm_owner() -> dict:
-    return _call(backup.confirm_owner)
+@router.post("/account/former-backup/dismiss")
+def former_backup_dismiss() -> dict:
+    return _call(former_backup.dismiss)
 
 
 # ── beta ─────────────────────────────────────────────────────────────────────

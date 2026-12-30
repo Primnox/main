@@ -20,6 +20,7 @@ import traceback
 from contextlib import nullcontext
 
 from ..chat import ephemeral, titles, told, turns
+from ..coding import auto_later
 from ..ids import JOB, new_id
 from ..memory import capitals
 from ..models import gateway, local_slots
@@ -256,7 +257,17 @@ class Scheduler:
     def _loop(self, stop_flag: threading.Event) -> None:
         try:
             while not stop_flag.is_set():
-                job = self._claim()
+                try:
+                    job = self._claim()
+                except Exception:
+                    # The database couldn't be read just now (locked for longer than it waits, a disk that is busy, a file that
+                    # is being replaced). It ended the thread, for good: after eight of those every message stayed "queued"
+                    # until Primnox was started again. With a new connection next time, and not at full speed.
+                    if not stop_flag.is_set():
+                        logging.getLogger(__name__).warning("a worker couldn't look for work, and tries again", exc_info=True)
+                    db.close_connection()
+                    stop_flag.wait(0.5)
+                    continue
                 if job is None:
                     _wake.wait(timeout=0.5)
                     _wake.clear()
@@ -268,7 +279,13 @@ class Scheduler:
                     self._run(job)
                 except Exception:
                     traceback.print_exc()
-                    self._finish(job["id"], "failed", error=traceback.format_exc(limit=3))
+                    why = traceback.format_exc(limit=3)
+                    try:
+                        self._finish(job["id"], "failed", error=why)
+                    except Exception:
+                        # Not even that could be written down. The worker is still there for the next message.
+                        logging.getLogger(__name__).warning("a job's end couldn't be written down", exc_info=True)
+                        db.close_connection()
         finally:
             # _claim() opens a connection on this thread on its very first
             # poll, whether or not a job was ever queued — so by the time
@@ -1071,7 +1088,7 @@ class Scheduler:
                     looked_at_agenda = True
                 if call["name"] == "todo" and result.get("todos"):       # looking at the list changes nothing on it
                     changed_todos = True
-            seen_calls[key] = {"status": result.get("status", "success"),
+            seen_calls[key] = {"status": result.get("status", "success"), "code": result.get("code"),
                                "summary": result.get("summary", ""),
                                "hash": fingerprint, "streak": streak}
             if call["name"] == "read_file" and isinstance(call.get("arguments"), dict):
@@ -1100,7 +1117,9 @@ class Scheduler:
             # slips past the identical-call guard above. Measured 2026-11-21:
             # list_folder refused 19 times in a row ("outside the folders I can
             # read"), each on a new path, until the step limit.
-            if result.get("status") == "error":
+            if result.get("code") == auto_later.CODE:
+                pass                                        # it didn't run, so it didn't fail either
+            elif result.get("status") == "error":
                 failing_streak[call["name"]] = failing_streak.get(call["name"], 0) + 1
             else:
                 failing_streak.pop(call["name"], None)
@@ -1222,7 +1241,7 @@ class Scheduler:
                 in_this_reply.add(extra_key)
                 totals["tool_calls"] += 1
                 extra_result = tools.execute(extra["name"], extra["arguments"], ctx)
-                seen_calls[extra_key] = {"status": extra_result.get("status", "success"),
+                seen_calls[extra_key] = {"status": extra_result.get("status", "success"), "code": extra_result.get("code"),
                                          "summary": extra_result.get("summary", ""),
                                          "hash": _result_fingerprint(extra_result, None), "streak": 1}
                 if extra_result.get("status", "success") == "success":
@@ -2056,8 +2075,11 @@ def _repeat_is_pointless(name: str, earlier: dict) -> bool:
 
     It failed last time (it will fail the same way), or it changes something
     (running it again does the same thing twice). A read that succeeded may be
-    repeated — the thing it reads can have changed in between.
+    repeated — the thing it reads can have changed in between. And a command Auto left
+    for later is asked about when it is sent again: that is what it was told to do.
     """
+    if earlier.get("code") == auto_later.CODE:
+        return False
     return earlier["status"] == "error" or name not in _OBSERVING
 
 

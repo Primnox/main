@@ -49,12 +49,12 @@ function pickPositions(count: number): number[] {
   return [...out].sort((a, b) => a - b);
 }
 
-/* The recovery words, shown exactly once: twelve for a desktop backup, and
+/* The recovery words, shown exactly once: twelve for the encrypted database on a PC, and
  * twenty-four for Primnox Web's vault (web/client/src/crypto).
  *
- * `requireConfirm` asks for three of them back before continuing. Backup
- * setup uses it: a backup whose words were never written down is a file
- * nobody can open, and finding that out after the laptop dies is too late.
+ * `requireConfirm` asks for three of them back before continuing: data
+ * whose words were never written down opens for nobody once the keychain
+ * loses the key, and finding that out then is too late.
  * Without it (Settings › Privacy) an explicit acknowledgement closes it. */
 export function RecoveryWords({
   words,

@@ -22,6 +22,7 @@ import re
 from datetime import datetime
 
 from ..chat import guest, turns
+from ..coding import auto_later
 from ..ids import new_id
 from ..kernel.events import bus
 from ..memory import whose_words
@@ -1710,6 +1711,12 @@ def execute(name: str, arguments: dict, ctx: ToolContext) -> dict:
         auto, auto_stop, kept = _code_auto(arguments, ctx)
         if auto:
             gate.approved = "Auto mode"
+        elif auto_stop and (left := auto_later.leave(ctx, str(arguments.get("command") or ""), auto_stop)):
+            said = {"job_id": ctx.job_id, "name": name}
+            bus.emit("tool.call", {**said, "arguments": arguments}, conversation_id=ctx.conversation_id, turn_id=ctx.turn_id)
+            bus.emit("tool.result", {**said, "status": "error", "code": auto_later.CODE, "summary": auto_later.summary(auto_stop)},
+                     conversation_id=ctx.conversation_id, turn_id=ctx.turn_id)
+            return _error(name, auto_later.CODE, left)
     # Code that is shut in, without the network or the project, asks nothing there either: it was put to the person while
     # the project's own commands ran freely.
     elif name in _SHUT_IN and _reusable(spec) and not gate.approved and not gate.must_ask and _in_auto(ctx):

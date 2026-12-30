@@ -32,7 +32,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import github_connect, state, supabase, tokens
+from . import state, supabase, tokens
 
 log = logging.getLogger("primnox2.account")
 
@@ -96,7 +96,7 @@ _access_expiry: dict[str, float] = {}
 # request with it.
 _EXPIRY_MARGIN_S = 60.0
 # One rotation at a time. Supabase retires a refresh token when it is used;
-# two threads using the same one at launch (the check-in, a backup, an escrow
+# two threads using the same one at launch (the check-in, an escrow
 # push) is a reuse, and outside Supabase's short reuse window that revokes
 # the whole session.
 _refresh_lock = threading.Lock()
@@ -274,12 +274,8 @@ def _adopt_locked(session: dict, home: Path | None) -> None:
                 if previous["user_id"] not in beta["escrow_orphans"]:
                     beta["escrow_orphans"].append(previous["user_id"])
             beta.update(escrow=False, escrow_pushed_at=None, escrow_error=None, escrow_withdraw_pending=False)
-        if previous.get("user_id") not in (None, uid) and data.get("github") is not None:
-            # A different person: the GitHub connection, its repository and its
-            # token belong to whoever signed in before.
-            state.clear_github(data)
-            tokens.clear(tokens.GITHUB)
-            github_connect.reset()
+        if previous.get("user_id") not in (None, uid):
+            data["former_backup"] = None                # where it went belongs to whoever signed in before
         data["account"] = {
             "user_id": uid,
             "email": user.get("email"),
@@ -289,17 +285,6 @@ def _adopt_locked(session: dict, home: Path | None) -> None:
             "signed_in_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "credentials_saved": saved,
         }
-        owner = data.get("last_owner_id")
-        if owner is None:
-            data["last_owner_id"] = uid
-        elif owner != uid:
-            # Someone else's data may be on this computer. Backup waits for an
-            # explicit yes (backup.confirm_owner) before it pushes anything
-            # into this account's repository.
-            data["backup"]["owner_mismatch"] = True
-            data["backup"]["enabled"] = False
-        else:
-            data["backup"]["owner_mismatch"] = False
 
     state.update(sign_in, home)
     log.info("signed in to Primnox (%s)", (user.get("app_metadata") or {}).get("provider") or "email")
@@ -308,6 +293,17 @@ def _adopt_locked(session: dict, home: Path | None) -> None:
     # left-behind escrow copies can be deleted now that they have a token.
     from . import checkin
     checkin.nudge()
+    _spawn(lambda: _sync_follows(home))
+
+
+def _sync_follows(home: Path | None) -> None:
+    """The same chats on the web (sync/worker.py) is for one person: it goes with them, and starts when they are back."""
+    from .. import paths
+    from ..sync import worker
+    try:
+        worker.apply(Path(home) if home else paths.root())
+    except Exception:                               # noqa: BLE001 - signing in or out never fails because of it
+        log.exception("syncing didn't follow the account")
 
 
 def access_token(home: Path | None = None) -> str:
@@ -390,7 +386,6 @@ def sign_out(home: Path | None = None) -> None:
     offline sign-out must still sign out."""
     with _session_lock:
         reset()
-        github_connect.reset()
         pair = tokens.load(tokens.SUPABASE)
         data = state.load(home)
         uid = (data.get("account") or {}).get("user_id")
@@ -403,8 +398,8 @@ def sign_out(home: Path | None = None) -> None:
         if uid:
             _access_expiry.pop(uid, None)
         tokens.clear(tokens.SUPABASE)
-        tokens.clear(tokens.GITHUB)
         state.update(state.clear_account, home)
+    _spawn(lambda: _sync_follows(home))
     if pair is not None or access:
         withdraw = (uid, device) if escrowed else None
         _spawn(lambda: _revoke(pair, access, withdraw, home))

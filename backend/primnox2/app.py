@@ -48,9 +48,9 @@ from .sandbox import supervisor
 from .kernel.trace import recorder
 from .request_body import json_object
 from .storage import db, vault
-from .account import backup as account_backup
 from .account import checkin as account_checkin
 from .account import escrow as account_escrow
+from .account import former_backup
 from .account import reply_stats as account_reply_stats
 from .account import routes as account_routes
 from .study import routes as study_routes
@@ -149,6 +149,8 @@ app.include_router(artifact_routes.router)
 app.include_router(todo_routes.router)
 from .remote import routes as remote_routes  # noqa: E402
 app.include_router(remote_routes.router)
+from .sync import routes as sync_routes  # noqa: E402
+app.include_router(sync_routes.router)
 from .account import admin_proxy  # noqa: E402
 app.include_router(admin_proxy.router)
 
@@ -297,8 +299,8 @@ async def _startup() -> None:
     _push_sub_id = bus.subscribe(_push_to_clients)
     recorder.start()
     scheduler.scheduler.start()
-    # After db.init(): the schedule reads its interval from the tunables table.
-    account_backup.start_scheduler(APPDATA)
+    # Off the startup path: it asks the keychain, once, for whoever had a backup to GitHub.
+    threading.Thread(target=former_backup.clear_out, args=(APPDATA,), name="primnox2-former-backup", daemon=True).start()
     # Beta only: says this build is still in use, on its own thread so a slow
     # network cannot delay the window. Does nothing when signed out or off.
     account_checkin.start(APPDATA)
@@ -331,6 +333,13 @@ async def _startup() -> None:
         remote_connector.apply(APPDATA)
     except Exception as exc:
         print(f"[boot] remote control not started: {exc}")
+
+    # The same chats and memory on Primnox Web (sync/): for who said yes, on its own thread.
+    try:
+        from .sync import worker as sync_worker
+        sync_worker.apply(APPDATA)
+    except Exception as exc:
+        print(f"[boot] syncing not started: {exc}")
 
     # Chats of the last days that ended with Primnox, for what is going on in the person's life.
     from .memory import lately as _lately
@@ -390,6 +399,11 @@ async def _shutdown() -> None:
     except Exception:
         pass
     try:
+        from .sync import worker as sync_worker
+        sync_worker.shutdown()
+    except Exception:
+        pass
+    try:
         from .coding import browser as _code_browser
         _code_browser.shutdown()
     except Exception:
@@ -405,12 +419,6 @@ async def _shutdown() -> None:
     ollama_server.shutdown()
     from .coding import site
     site.shutdown()
-    # The backup reads primnox.db through its own connection, which the
-    # scheduler's join() knows nothing about; the vault lock below deletes
-    # that file. Wait out a snapshot in progress and let no new one start.
-    if not account_backup.stop(timeout=10.0):
-        clean = False
-
     # Release every Computer Use grant before anything else unwinds. Authority
     # over the user's own applications is a live thing, not stored state: a
     # session that outlives the process that was exercising it is a window
@@ -949,6 +957,7 @@ def history(conversation_id: str) -> dict:
         return {"turns": [], "head": bus.head(), "gone": True}
 
     # CRS §3.3.3 — a state read, not a replay.
+    from .sync import shape as synced
     rows = turns.get_history(conversation_id)
     # A turn parked in `awaiting_input` is blocked on a question the database
     # does not hold. The state read has to carry it, or reloading mid-prompt
@@ -968,6 +977,8 @@ def history(conversation_id: str) -> dict:
         files = assets.for_turn(row["turn_id"])
         if files:
             row["assets"] = [_file_row(a) for a in files]
+        elif elsewhere := synced.files_of(row["turn_id"]):
+            row["assets"] = elsewhere           # attached in a browser: its name, and a sentence when it is opened
 
         # Documents the turn authored, for exactly the reason the files above
         # are carried: `turn_workspaces` is durable state, and leaving it out
@@ -1024,6 +1035,13 @@ async def contradictions(conversation_id: str) -> dict:
 # model twice. In memory: such a resend comes within moments, not after a restart.
 _accepted_messages: "dict[tuple[str, str], dict]" = {}
 ACCEPTED_MESSAGES_KEPT = 500
+
+
+def _no_such_file(asset_id: str) -> str:
+    from .sync import shape
+    if shape.is_elsewhere(asset_id):
+        return "That file isn't on this PC, only its name is. Open the chat where you attached it, in Primnox Web or on your other PC."
+    return "That file no longer exists. It may have been deleted."
 
 
 def _file_row(a: dict) -> dict:
@@ -1361,7 +1379,7 @@ async def reprocess_assets() -> dict:
 async def get_asset(asset_id: str) -> dict:
     asset = assets.get(asset_id)
     if asset is None:
-        raise HTTPException(status_code=404, detail="That file no longer exists. It may have been deleted.")
+        raise HTTPException(status_code=404, detail=_no_such_file(asset_id))
     return asset
 
 
@@ -1390,7 +1408,7 @@ async def preview_asset(asset_id: str) -> dict:
     """
     asset = assets.get(asset_id)
     if asset is None:
-        raise HTTPException(status_code=404, detail="That file no longer exists. It may have been deleted.")
+        raise HTTPException(status_code=404, detail=_no_such_file(asset_id))
     # A large workbook takes seconds to read, and every chat waited for it.
     return await run_in_threadpool(preview.describe, asset)
 
@@ -1409,7 +1427,7 @@ async def slide_image(asset_id: str, ref: int):
 
     asset = assets.get(asset_id)
     if asset is None:
-        raise HTTPException(status_code=404, detail="That file no longer exists. It may have been deleted.")
+        raise HTTPException(status_code=404, detail=_no_such_file(asset_id))
     path = Path(asset["path"])
     if not path.is_file():
         raise HTTPException(status_code=410, detail="The saved copy of this file is missing from disk. Attach it again.")
@@ -1444,7 +1462,7 @@ async def download_asset(asset_id: str, inline: bool = False, latest: bool = Fal
         asset_id = asset_versions_service.head(asset_id)
     asset = assets.get(asset_id)
     if asset is None:
-        raise HTTPException(status_code=404, detail="That file no longer exists. It may have been deleted.")
+        raise HTTPException(status_code=404, detail=_no_such_file(asset_id))
     path = Path(asset["path"])
     if not path.is_file():
         raise HTTPException(status_code=410, detail="The saved copy of this file is missing from disk. Attach it again.")
@@ -1527,7 +1545,7 @@ async def asset_versions(asset_id: str) -> dict:
     """
     from .assets import versions as asset_versions_service
     if assets.get(asset_id) is None:
-        raise HTTPException(status_code=404, detail="That file no longer exists. It may have been deleted.")
+        raise HTTPException(status_code=404, detail=_no_such_file(asset_id))
     return {"versions": asset_versions_service.versions(asset_id),
             "head": asset_versions_service.head(asset_id),
             "retention": asset_versions_service.retention()}
@@ -1539,7 +1557,7 @@ async def save_edited_asset(asset_id: str, file: UploadFile = File(...)) -> dict
     from .assets import versions as asset_versions_service
     asset = assets.get(asset_id)
     if asset is None:
-        raise HTTPException(status_code=404, detail="That file no longer exists. It may have been deleted.")
+        raise HTTPException(status_code=404, detail=_no_such_file(asset_id))
     suffix = Path(asset["original_name"] or "").suffix.lower()
     if suffix not in asset_versions_service.EDITABLE:
         raise HTTPException(status_code=400, detail="Only Word, Excel, PowerPoint and CSV files can be changed here.")
@@ -2233,7 +2251,7 @@ async def vault_status() -> dict:
 async def vault_phrase() -> dict:
     """A phrase to show, with nothing switched on yet.
 
-    Backup setup shows the twelve words before encrypting anything, because
+    The setup shows the twelve words before encrypting anything, because
     the words are shown exactly once: if setup_vault() ran first and the
     person closed the window at that screen, their data would be keyed to
     twelve words nobody had read, and no part of this app could show them

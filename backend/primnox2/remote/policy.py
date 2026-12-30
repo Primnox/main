@@ -7,9 +7,9 @@ models. Permissions still ask (an `always_ask` tool asks in the browser, and
 only the person answers it).
 
 What stays on the PC itself is what would let someone who got into the
-account keep or widen their hold: remote control's own switch, the account
-and its backup, the encryption vault and its words, and exporting every saved
-model key in one file. So do things that open a window or a sign-in page on
+account keep or widen their hold: remote control's own switch, the account,
+the encryption vault and its words, and exporting every saved model key in one
+file. So do things that open a window or a sign-in page on
 the PC, which nobody at the browser could see or finish.
 
 Checked twice: by the connector before a request leaves the link, and by the
@@ -30,8 +30,10 @@ READS = {"GET", "HEAD"}
 _RULES: list[tuple[set[str] | None, re.Pattern, str]] = [
     (None, re.compile(r"^/remote(/|$)"),
      "Remote control can only be changed on the PC itself."),
-    (None, re.compile(r"^/account/(signin|signup|signout|oauth|github|open|beta|backup)(/|$)"),
-     "Your Primnox account and its backup can only be changed on the PC itself."),
+    (None, re.compile(r"^/sync(/|$)"),
+     "What of this PC is on Primnox Web can only be changed on the PC itself."),
+    (None, re.compile(r"^/account/(signin|signup|signout|oauth|beta|former-backup)(/|$)"),
+     "Your Primnox account can only be changed on the PC itself."),
     (None, re.compile(r"^/web/beta(-credit)?(/|$)"),
      "AI credits are asked for and set up at the PC itself."),
     (None, re.compile(r"^/vault/"),

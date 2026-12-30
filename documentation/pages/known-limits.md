@@ -22,7 +22,7 @@ If something must not leave your computer, use a [local model](local-models.html
 
 ## Encryption
 
-If you encrypt the database and your computer's keychain loses the key, the app has no screen for getting back in with your 12 words yet. Keep a copy of what matters.
+If you encrypt the database and your computer's keychain loses the key, the app has no screen for getting back in with your 12 words yet. Primnox makes no backup of its own either: [keep a copy](privacy.html#keep-a-copy-yourself) of what matters.
 
 ## Using your apps
 
@@ -30,18 +30,25 @@ Letting Primnox work a window is experimental. It does best with ordinary apps a
 
 ## Code
 
-- Going back to an earlier point restores files Primnox edited. What a **command** changed isn't recorded and can't be put back.
+- Going back to an earlier point restores files Primnox edited, and those a command deleted in Auto without asking you. What else a **command** changed can't be put back.
 - Schedules and goals run only while Primnox is open.
 - A session has one folder. Other folders can't be added to it.
 
 ## The workspace
 
 - Charts don't travel: they are left out of a saved Excel file, and left behind when you open one.
-- Two people can't edit one file together, and there are no share links. Primnox has no server that could read your files.
+- Two people can't edit one file together, and there are no share links.
 
 ## Linux and macOS
 
 Chat, the workspace and the parts of Code that don't need a terminal work from source. Missing: desktop control, your-files tools, the built-in terminal, and, on macOS, the sandbox, so code won't run there.
+
+## The same chats on the web
+
+- Files don't go along, only their names.
+- A very long message, more than about 500 KB with everything a reply did, stays on the PC.
+- Settings, models and keys are set in each place.
+- A chat that a model on your PC answered in stays there for good, also if a hosted one goes on with it.
 
 ## Remote control
 

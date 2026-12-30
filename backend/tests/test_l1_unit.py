@@ -360,11 +360,13 @@ class TestUsageAccounting:
     """
 
     def test_completed_turn_records_usage(self, conversation, events, scripted):
-        from conftest import run_turn, wait_for_turn
+        from conftest import run_turn, wait_for_turn, wait_until
 
         scripted("A measured reply.")
         tid = run_turn(conversation, "how much did this cost?")
         assert wait_for_turn(tid) == "completed"
+        # The status is written a moment before the event goes out, and a slow Windows machine looks in between.
+        wait_until(lambda: events.of_kind("turn.completed", tid), what="turn.completed event")
 
         completed = events.of_kind("turn.completed", tid)
         assert completed, "no turn.completed event"

@@ -15,6 +15,7 @@ from primnox2.memory import lately
 from primnox2.models import gateway, oneshot, routing
 from primnox2.storage import db
 
+BOTH = 2                        # what lasts (memory/lasting.py), and what is going on (memory/lately.py)
 HERE, CLOUD = SimpleNamespace(is_local=True, base_url="http://127.0.0.1:11434"), SimpleNamespace(is_local=False, base_url="https://api.example.com")
 
 
@@ -47,13 +48,13 @@ def test_yesterdays_talk_with_a_local_model_is_not_read_by_todays_cloud_one(monk
     assert lately.read(cid) == 0 and asked == []
     active(monkeypatch, HERE)
     lately.read(cid)
-    assert len(asked) == 1, "and as soon as there is one on this PC again, it is"
+    assert len(asked) == BOTH, "and as soon as there is one on this PC again, it is"
 
 
 def test_a_talk_that_was_in_the_cloud_anyway_is_read_there(monkeypatch, asked):
     active(monkeypatch, CLOUD)
     lately.read(chat("my dad has his operation tomorrow", local=False))
-    assert len(asked) == 1
+    assert len(asked) == BOTH
 
 
 def test_continued_with_a_cloud_model_the_person_has_chosen(monkeypatch, asked):
@@ -61,14 +62,23 @@ def test_continued_with_a_cloud_model_the_person_has_chosen(monkeypatch, asked):
     cid = chat("my dad has his operation tomorrow", local=True)
     turns.complete(turns.create_turn(cid, "what should i take along?")["turn_id"], "A charger.", usage={"model": "big", "local": False})
     lately.read(cid)
-    assert len(asked) == 1
+    assert len(asked) == BOTH
 
 
 def test_a_chat_whose_own_local_model_is_still_there_is_read_by_that_one(monkeypatch, asked):
     active(monkeypatch, CLOUD)
     monkeypatch.setattr(routing, "head_candidate_for", lambda profile: SimpleNamespace(provider=HERE, model="gemma") if profile == "Mine" else None)
     lately.read(chat("my dad has his operation tomorrow", local=True, profile="Mine"))
-    assert [p for p, _ in asked] == ["Mine"]
+    assert [p for p, _ in asked] == ["Mine"] * BOTH
+
+
+def test_what_lasts_is_not_looked_for_by_a_cloud_model_either(monkeypatch, asked):
+    active(monkeypatch, CLOUD)
+    cid = chat("suggest a dinner, i'm vegetarian and i live in lisbon", local=True)
+    assert lately.read(cid) == 0 and asked == []
+    active(monkeypatch, HERE)
+    lately.read(cid)
+    assert asked and "vegetarian" in asked[0][1]
 
 
 def test_its_tile_on_the_desk_isnt_designed_in_the_cloud(monkeypatch, asked):

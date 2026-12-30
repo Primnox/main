@@ -16,12 +16,23 @@ lead: Get the app, sign in once, and keep it up to date.
 1. Download [Primnox Setup 2.0.0-alpha.7](https://downloads.primnox.workers.dev/releases/v2.0.0-alpha.7/Primnox-Setup.exe) and run it. Windows doesn't know it yet: choose **More info**, then **Run anyway**.
 2. Choose the parts you want and press **Install**. Setup downloads the newest Primnox, about 100 MB, and the parts, and checks each. Then press **Open Primnox**.
 3. Sign in with your email address or with GitHub. You do this once.
-4. Choose what should answer you. You can change it later in **Settings › Models**.
+4. Go through the [first steps](#the-first-steps), or press **Skip the rest**.
 :::
 
 The installer by itself, without Setup's window, and older versions are on [the releases page](https://github.com/Primnox/public/releases).
 
 To run it from its source code instead, see [Build from source](build-from-source.html).
+
+## The first steps
+
+The first time, your own Home stands beside a few short questions and changes as you answer. Every one of them has an answer already, so pressing **Continue** is enough.
+
+- **What to call you**, and what you will use Primnox for. Home begins with those; your own chats and files take their places as they come.
+- **How it looks**: light or dark, flat, poured or liquid, a colour and a background.
+- **What it does by itself**: it remembers what you tell it, hides names from cloud models and tells you when an answer is ready. Switch off what you don't want.
+- **What should answer you**, if nothing can yet. See [Connect a model](models.html).
+
+If you close Primnox half way, to get a model for one, it goes on where you were. To see these screens again, press **Go through them again** in **Settings › General**. All of it can be changed in Settings at any time. On the web there are only the steps a browser can do.
 
 ## The small models
 

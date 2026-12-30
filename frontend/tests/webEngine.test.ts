@@ -317,3 +317,47 @@ describe('what goes to the server at once', () => {
     expect(nextBatch([])).toEqual([]);
   });
 });
+
+describe('what is remembered', () => {
+  const texts = (d: Awaited<ReturnType<typeof device>>) => d.call('GET', '/memories').then((r) => r.memories.map((m: { text: string }) => m.text).sort());
+
+  it('is on the person’s other browser, and two that each learn something keep both', async () => {
+    const w = await world();
+    const [a, b] = [await device(w), await device(w)];
+    await a.call('POST', '/memories', { text: 'Is vegetarian' });
+    await b.call('POST', '/memories', { text: 'Has a dog named Biscuit' });
+    await settle(a.engine, b.engine);
+    expect(await texts(a)).toEqual(['Has a dog named Biscuit', 'Is vegetarian']);
+    expect(await texts(b)).toEqual(await texts(a));
+    // A browser that signs in for the first time has it too.
+    const c = await device(w);
+    await c.call('GET', '/memories');
+    await settle(c.engine);
+    expect(await texts(c)).toEqual(await texts(a));
+  });
+
+  it('forgotten on one it is forgotten on the other, and erased there is no word of it', async () => {
+    const w = await world();
+    const [a, b] = [await device(w), await device(w)];
+    const { id } = await a.call('POST', '/memories', { text: 'Has a cat named Miso' });
+    await settle(a.engine, b.engine);
+    await b.call('DELETE', `/memories/${id}`);
+    await settle(a.engine, b.engine);
+    expect(await texts(a)).toEqual([]);
+    expect((await a.call('GET', '/memories/forgotten')).forgotten).toHaveLength(1);
+    await a.call('DELETE', '/memories/forgotten');
+    await settle(a.engine, b.engine);
+    expect((await b.call('GET', '/memories/forgotten')).forgotten).toEqual([]);
+    expect(w.api.rows.get(`set_${id}`)?.body ?? null).toBeNull();
+  });
+
+  it('leaves the browser sealed, as the chats do', async () => {
+    const w = await world();
+    const a = await device(w);
+    await a.call('POST', '/memories', { text: 'Has a cat named Miso' });
+    await settle(a.engine);
+    const kept = JSON.stringify([...w.api.rows.values()]);
+    expect(kept).toContain('set_mem_');
+    expect(kept).not.toMatch(/Miso|cat named/);
+  });
+});

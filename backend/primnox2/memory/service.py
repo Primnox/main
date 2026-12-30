@@ -774,6 +774,9 @@ def forget(memory_id: str) -> bool:
             "UPDATE memories SET deleted_at=?, updated_at=? WHERE id=? AND deleted_at IS NULL",
             (now_ms(), now_ms(), memory_id),
         )
+    if cur.rowcount and (row := get(memory_id)):
+        from . import lasting
+        lasting.name_goes(row["text"])
     erasing.clear_out()
     return cur.rowcount > 0
 

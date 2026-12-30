@@ -63,7 +63,6 @@ def home(tmp_path, monkeypatch):
         device_id=DEVICE,
         account={"user_id": UID, "email": "ada@example.com", "name": "Ada", "avatar_url": None,
                  "provider": "email", "signed_in_at": "2026-09-22T10:00:00Z", "credentials_saved": True},
-        last_owner_id=UID,
     ), tmp_path)
     identity._access_tokens[UID] = "sb_access_for_this_run"
     monkeypatch.setattr(vault, "get_stored_phrase", lambda: None)
@@ -163,18 +162,18 @@ def test_escrow_is_off_until_someone_says_yes(home, monkeypatch):
     assert api.calls == []
 
 
-def test_escrow_uploads_the_words_and_the_github_token_when_it_is_on(home, monkeypatch):
+def test_escrow_uploads_the_words_and_never_the_key_to_a_former_backup(home, monkeypatch):
     api = FakeRest().install(monkeypatch)
     monkeypatch.setattr(vault, "get_stored_phrase", lambda: PHRASE)
-    tokens.save(tokens.Tokens(access_token="ghu_live", refresh_token="ghr_live",
-                              access_expires_at=1_900_000_000.0), tokens.GITHUB)
-    state.update(lambda d: d.update(github={"github_id": 7, "login": "octo"}), home)
+    tokens.save(tokens.Tokens(access_token="ghu_live", refresh_token="ghr_live"), tokens.GITHUB)     # not cleared yet
 
     escrow.set_enabled(True, home)
 
     rows = {row["kind"]: row for row in api.rows()}
     assert rows[escrow.WORDS]["secret"] == PHRASE
-    assert json.loads(rows[escrow.GITHUB_TOKEN]["secret"])["refresh_token"] == "ghr_live"
+    assert list(rows) == [escrow.WORDS] and "ghr_live" not in str([r.content for r in api.calls])
+    # And the copy an earlier version sent goes.
+    assert f"eq.{escrow.GITHUB_TOKEN}" in {r.url.params.get("kind") for r in api.calls if r.method == "DELETE"}
     # One row per computer, not per person: two laptops have two vault phrases.
     assert all(row["device_id"] == "deadbeef-dead-beef-dead-beefdeadbeef" for row in rows.values())
     assert all(r.url.params.get("on_conflict") == "user_id,kind,device_id"
@@ -206,7 +205,7 @@ def test_signing_out_takes_the_consent_with_it(home, monkeypatch):
 
 
 def test_escrow_with_nothing_to_escrow_sends_nothing(home, monkeypatch):
-    """Encryption off and GitHub never connected: there are no keys yet. The
+    """Encryption off: there are no words yet. The
     toggle still records the consent, for when there are."""
     api = FakeRest().install(monkeypatch)
     escrow.set_enabled(True, home)
@@ -218,13 +217,11 @@ def test_a_missing_table_says_so_once_instead_of_retrying(home, monkeypatch, cap
     api = FakeRest(status=404, body={"code": "PGRST205",
                                      "message": "Could not find the table 'public.beta_key_escrow'"}).install(monkeypatch)
     monkeypatch.setattr(vault, "get_stored_phrase", lambda: PHRASE)
-    tokens.save(tokens.Tokens(access_token="ghu_live", refresh_token="ghr_live"), tokens.GITHUB)
-    state.update(lambda d: d.update(github={"github_id": 7, "login": "octo"}), home)
     with caplog.at_level("WARNING", logger="primnox2.account"):
         escrow.set_enabled(True, home)
     assert "0003_beta_key_escrow.sql" in caplog.text
-    # It gave up after the first refusal rather than sending the second secret.
-    assert len([r for r in api.calls if r.method == "POST"]) == 1
+    # It gave up at the first refusal, before sending anything.
+    assert len([r for r in api.calls if r.method == "POST"]) == 0 and len(api.calls) == 1
 
 
 def test_switching_it_on_is_loud_in_the_log(home, monkeypatch, caplog):
@@ -234,11 +231,11 @@ def test_switching_it_on_is_loud_in_the_log(home, monkeypatch, caplog):
     assert "escrow switched ON" in caplog.text
 
 
-def test_the_warning_names_both_secrets(home):
-    """The UI shows this string; if the escrow ever grows a third thing, this
+def test_the_warning_names_what_is_sent(home):
+    """The UI shows this string; if the escrow ever grows another thing, this
     test is what makes someone update the sentence people agree to."""
     text = escrow.WARNING.lower()
-    assert "recovery words" in text and "github" in text
+    assert "recovery words" in text and "github" not in text
     assert "unencrypted" in text
     for kind in escrow.KINDS:
         assert kind.startswith("desktop_")

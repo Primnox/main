@@ -5,7 +5,6 @@ import { useEffect, useState } from 'react';
 import { Button, Caption1, Link } from '@fluentui/react-components';
 import { PnxMemory } from '@primnox/ui';
 import { api, errorText } from '../lib/crs';
-import { IS_WEB } from '../lib/platform';
 
 export type Kept = { id: string; text: string };
 
@@ -14,7 +13,7 @@ export function useRemembered(chatId: string | null, incognito: boolean): Record
   const [by, setBy] = useState<Record<string, Kept[]>>({});
   useEffect(() => {
     setBy({});
-    if (!chatId || incognito || IS_WEB) return undefined;
+    if (!chatId || incognito) return undefined;
     let live = true;
     api.remembered(chatId).then((r) => {
       if (!live || !Array.isArray(r?.remembered)) return;

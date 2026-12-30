@@ -961,7 +961,8 @@ def _read_window(args: dict, ctx: ToolContext) -> dict:
         source = snapshot.title or active.target.label()
         body = [source]
         tabs_header = browser_tabs.header(active.target, snapshot.elements,
-                                          title=snapshot.title or active.target.title)
+                                          title=snapshot.title or active.target.title,
+                                          generation=snapshot.generation or None)
         if tabs_header:
             body.insert(0, tabs_header)
         needle = (args.get("find") or "").strip()
