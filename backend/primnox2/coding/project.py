@@ -706,6 +706,16 @@ TERMINAL_TIMEOUT_S = 120
 MAX_TERMINAL_CHARS = 60_000
 
 
+def powershell() -> str:
+    """The shell of a Code session. On Windows it is always there; elsewhere the person and the model got
+    "[Errno 2] No such file or directory: 'powershell'"."""
+    found = shutil.which("pwsh") or shutil.which("powershell")
+    if found is None:
+        raise PathError("Commands in Code run in PowerShell, which isn't on this computer. Install PowerShell 7 from "
+                        "github.com/PowerShell/PowerShell, then try again.")
+    return found
+
+
 def run_command(folder: Path, command: str) -> dict:
     """Run one PowerShell command in the folder for the person, who typed it.
 
@@ -717,7 +727,7 @@ def run_command(folder: Path, command: str) -> dict:
         raise PathError("Type a command first.")
     if not folder.is_dir():
         raise PathError(f"{folder} no longer exists.")
-    shell = shutil.which("pwsh") or shutil.which("powershell") or "powershell"
+    shell = powershell()
     started = time.time()
     proc = subprocess.Popen([shell, "-NoLogo", "-NoProfile", "-NonInteractive", "-Command", command],
                             cwd=str(folder), stdout=subprocess.PIPE, stderr=subprocess.STDOUT,

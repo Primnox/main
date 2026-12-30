@@ -117,7 +117,7 @@ def main(version: str, node: str) -> None:
 HEAD = """---
 name: reverse-engineer-anything
 title: Take something apart to see how it works
-example: How does the login screen in this app work? The app is in this folder.
+example: Decompile the program in this folder and tell me what it does when it starts.
 description: How a finished program, app, website, package, firmware or game file works inside, with REA by morluto: decompile it, search it, compare two versions, or watch what it does. For something whose source isn't here.
 triggers: reverse engineer, reverse-engineer, reverse engineering, decompile, decompiler, disassemble, disassembly, use rea, rea skill, how is this site built, ghidra, frida, apktool, firmware image, malware sample, il2cpp
 quiet: yes

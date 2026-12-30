@@ -12,6 +12,8 @@
   website came after number 200. It takes up to 1,000 now. When describing them would cost over 5,000 tokens in every request, they are listed by name, and
   one is described when the model asks, before it runs. A hosted model calls them through one function, `use_tool`: it can call only what is sent with the
   request. What a server answers goes to the model whole, no longer put aside to be read back in a second step. A server's answer may be 40,000 characters long; at 20,000, pages of 32 KB were broken off in the middle.
+- **Code says so when PowerShell is missing.** On a Mac or Linux PC without it, a command ended in "[Errno 2] No such file or directory: 'powershell'". Now a
+  sentence says what to install.
 - **Code sees pages that change as they are scrolled.** A page with a 3D scene or picture that fills the screen while the page moves under it was photographed
   as one tall picture: the first screen, then black. It is scrolled now, and photographed at up to four places (`coding/look.py`).
 - **Ask about a page, and about what is drawn on it.** Of a PDF a model got the words as one long text. "What's on page 3?" was a

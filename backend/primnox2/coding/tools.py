@@ -233,7 +233,7 @@ def _guard(fn):
     def run(args: dict, ctx: ToolContext) -> dict:
         try:
             return fn(args, ctx)
-        except Refused as exc:
+        except (Refused, project.PathError) as exc:
             return _result("error", str(exc), str(exc))
         except OSError as exc:
             return _result("error", f"{type(exc).__name__}: {exc}", str(exc))
@@ -485,8 +485,7 @@ def _write_file(args: dict, ctx: ToolContext) -> dict:
 
 # ── Running commands ─────────────────────────────────────────────────────────
 def _shell() -> list[str]:
-    exe = shutil.which("pwsh") or shutil.which("powershell") or "powershell"
-    return [exe, "-NoProfile", "-NonInteractive", "-Command"]
+    return [project.powershell(), "-NoProfile", "-NonInteractive", "-Command"]
 
 
 _kill_tree = background.kill_tree
