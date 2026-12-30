@@ -1,9 +1,9 @@
 ---
-triggers: hand drawn, hand-drawn, handdrawn, drawn by hand, sketchy style, sketchy look, sketchbook, notebook look, notebook style, paper look, paper style, scrapbook, doodle style, pen and paper look, looseleaf
+triggers: hand drawn, hand-drawn, handdrawn, drawn by hand, sketchy style, sketchy look, sketchbook, notebook look, notebook style, paper look, paper style, scrapbook, doodle style, pen and paper look, looseleaf, hand-made look, handmade look, crayon, pencil sketch, like a sketch, drawn with a pen
 ---
 # looseleaf: paper and pen
 
-After Looseleaf, github.com/kevintngo/looseleaf (MIT). The recipe is Primnox's own.
+After Looseleaf, github.com/kevintngo/looseleaf (MIT).
 
 **Take it for** school, craft, food, children, notes, anything made by a person for people. **Not for** money, medicine, or a tool that
 must look exact.
@@ -17,46 +17,26 @@ must look exact.
 
 ## In an artifact
 
-`ink(el)` draws an outline behind any element, again when it changes size. `scribble` fills like a crayon.
+Real elements, then a call for the lines. `Looks.ink(what, { as, fill, colour, width })` draws round them: `as` is `box`, `underline`, `circle`
+or `line`; `fill` is a crayon colour for the one thing to press. `Looks.sketch('#pic', { of: 'bread', fill, accent })` **draws the page's subject,
+large, near the top**: it is what people remember, boxes alone are not enough. `of` is a name or a list of `bread croissant cake cup teapot pot bottle apple fish cat dog bird flower leaf plant tree house shop bicycle boat car book pencil letter camera guitar lamp clock key scissors yarn mountain sun moon cloud heart star wheat bowl oven milk glass pizza bee rocket train plane shirt shoe gift umbrella laptop phone dumbbell paw`. If you draw well, or need another: a plain SVG of your own, then `Looks.sketch('svg')`.
 
 ```html
 <style>
-  .paper { --ink: #26334a; background: #fbf7ec; color: var(--ink); padding: 32px 24px; font: 17px/1.5 Charter, "Iowan Old Style", Georgia, serif; }
-  .paper h2 { font-size: clamp(30px, 5vw, 48px); line-height: 1.1; margin: 0 0 20px; font-weight: 600; }
-  .paper ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
-  .drawn { position: relative; isolation: isolate; padding: 20px; } .drawn > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; z-index: -1; pointer-events: none; }
-  .drawn path { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } .drawn path.fill { stroke: var(--crayon, #f2c14e); stroke-width: 9; opacity: .8; }
-  .paper button { font: inherit; font-weight: 600; color: var(--ink); background: none; border: 0; padding: 12px 24px; margin-top: 24px; cursor: pointer; transition: transform .16s; }
-  .paper button:active { transform: scale(.97) rotate(-.5deg); } .paper button:focus-visible { outline: 3px dashed var(--ink); outline-offset: 5px; }
+  body { margin: 0; background: #fbf7ec; color: #26334a; font: 17px/1.5 Charter, "Iowan Old Style", Georgia, serif; }
+  main { max-width: 920px; margin: auto; padding: 48px 24px; } h1 { font-size: clamp(36px, 7vw, 64px); line-height: 1.05; margin: 0; }
+  .top { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 32px; align-items: center; } .top button { justify-self: start; }
+  ul { list-style: none; padding: 0; margin: 48px 0 0; display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); } li { padding: 20px; }
+  button { font: inherit; font-weight: 600; color: inherit; background: none; border: 0; padding: 14px 28px; margin-top: 24px; cursor: pointer; } button:active { transform: scale(.97); }
 </style>
-<section class="paper" id="jam"><h2>Saturday is jam day</h2>
-  <ul><li class="drawn"><strong>Plums</strong><br>Four kilos, still warm</li><li class="drawn"><strong>Sugar</strong><br>Half their weight</li><li class="drawn"><strong>Jars</strong><br>Eleven, one with a chip</li></ul>
-  <button class="drawn" data-fill>Start the pot</button></section>
+<main><section class="top"><div><h1>Saturday is <span class="mark">jam day</span></h1><p>Bring a jar with a lid that still fits. We bring the plums and the big pot.</p><button>Keep me a jar</button></div><div id="pic"></div></section>
+  <ul><li><strong>Plums</strong><br>Four kilos, still warm</li><li><strong>Sugar</strong><br>Half their weight</li><li><strong>Jars</strong><br>Eleven, one with a chip</li></ul></main>
+<script src="https://primnox.tech/kit/looks.js"></script>
 <script>
-{
-  const NS = 'http://www.w3.org/2000/svg';
-  // A stroke from a to b: it bows, and ends a hair off.
-  const stroke = (r, x1, y1, x2, y2) => {
-    const n = Math.hypot(x2 - x1, y2 - y1) || 1, w = Math.min(2, .5 + n / 220), j = () => (r() - .5) * 2 * w, bow = j() * 1.6, px = -(y2 - y1) / n, py = (x2 - x1) / n;
-    const mid = (f) => `${(x1 + (x2 - x1) * f + px * bow + j() * .4).toFixed(1)} ${(y1 + (y2 - y1) * f + py * bow + j() * .4).toFixed(1)}`;
-    return `M${(x1 + j() * .7).toFixed(1)} ${(y1 + j() * .7).toFixed(1)}C${mid(.33)} ${mid(.66)} ${(x2 + j() * .7).toFixed(1)} ${(y2 + j() * .7).toFixed(1)}`;
-  };
-  const outline = (r, w, h, i = 3) => [[i, i, w - i, i], [w - i, i, w - i, h - i], [w - i, h - i, i, h - i], [i, h - i, i, i]].map((s) => stroke(r, ...s)).join('');
-  function scribble(r, w, h) {                       // one crayon line, back and forth, never lifted
-    let d = ''; for (let x = 8, up = false; x < w + h * .3; x += 7, up = !up) { const a = Math.min(w - 8, x), b = Math.max(8, Math.min(w - 8, x - h * .3)); d += `${d ? 'L' : 'M'}${(up ? a : b) + (r() - .5) * 4} ${up ? 8 + r() * 3 : h - 8 - r() * 3}`; }
-    return d;
-  }
-  function ink(el, seed) {
-    const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('aria-hidden', 'true'); el.prepend(svg);
-    new ResizeObserver(() => {
-      const w = el.offsetWidth, h = el.offsetHeight, r = rng(seed); svg.replaceChildren();
-      const add = (d, cls) => { const p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); if (cls) p.setAttribute('class', cls); svg.append(p); };
-      if ('fill' in el.dataset) add(scribble(r, w, h), 'fill');
-      add(outline(r, w, h)); if (el.tagName === 'BUTTON') add(outline(r, w, h, 4));    // gone over twice: this one can be pressed
-    }).observe(el);
-  }
-  document.querySelectorAll('#jam .drawn').forEach((el, i) => ink(el, 41 + i * 17));
-}
+  Looks.sketch('#pic', { of: 'pot', fill: '#7b4b75', accent: '#c9d3cf' });
+  Looks.ink('li');
+  Looks.ink('.mark', { as: 'underline', colour: '#c8452d', width: 3 });
+  Looks.ink('button', { fill: '#f2c14e' });
 </script>
 ```
 

@@ -27,6 +27,19 @@ def test_a_good_page_gets_no_notes():
     assert review.review_html(GOOD) == []
 
 
+@pytest.mark.parametrize("script, missing", [
+    ("Looks.clouds('#top'); Looks.ink('li');", "Looks.clouds()"),
+    ("Looks.vase('#a'); Looks.box('#b');", "Looks.box() and Looks.vase()"),
+    ("Looks.sky('#top', { hour: 'dawn' });", ""),
+    ("const c = Looks.mix(['#fff', 1]); Looks.pattern('#p').another();", ""),
+    ("shop.Looks.browse();", ""),
+])
+def test_a_call_the_looks_kit_does_not_have_is_told(script, missing):
+    """A made-up call stops the script, and the place it was to draw in stays empty (skills/standout-looks)."""
+    notes = review.review_html(GOOD.replace("</script>", script + "</script>"))
+    assert ([n for n in notes if n.startswith(f"It calls {missing}, ")] == notes and len(notes) == 1) if missing else notes == []
+
+
 def test_a_bad_page_is_told_what_stops_it_working_first():
     notes = review.review_html(BAD)
     text = "\n".join(notes)

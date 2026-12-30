@@ -87,6 +87,9 @@ class Skill:
     # Its parts, and the names of those already added to `body` for this turn.
     cards: list[Card] = field(default_factory=list)
     dealt: list[str] = field(default_factory=list)
+    # For a small window (`fitted`): the headings it can do without, and `body` as it was before the cards.
+    spare: list[str] = field(default_factory=list)
+    bare: str = ""
 
     def index_line(self) -> str:
         desc = self.description if len(self.description) <= 200 else self.description[:197].rstrip() + "…"
@@ -103,6 +106,17 @@ class Skill:
             and p.name != "SKILL.md"
         )
 
+    def asset_path(self, relative: str) -> Path | None:
+        """Where a supporting file is, or None if it is not one of this skill's."""
+        if self.root is None:
+            return None
+        target = (self.root / relative).resolve()
+        try:
+            target.relative_to(self.root.resolve())
+        except ValueError:
+            return None
+        return target if target.is_file() and target.suffix.lower() in READABLE_SUFFIXES else None
+
     def read_asset(self, relative: str) -> str | None:
         """Read one supporting file, or None if it is not one.
 
@@ -112,14 +126,8 @@ class Skill:
         be inside the skill directory: `relative` arrives from the model, and
         `../../../etc/passwd` is the obvious thing to try.
         """
-        if self.root is None:
-            return None
-        target = (self.root / relative).resolve()
-        try:
-            target.relative_to(self.root.resolve())
-        except ValueError:
-            return None
-        if not target.is_file() or target.suffix.lower() not in READABLE_SUFFIXES:
+        target = self.asset_path(relative)
+        if target is None:
             return None
         text = target.read_text(encoding="utf-8", errors="replace")
         cap = _max_asset_chars()
@@ -166,6 +174,7 @@ def _parse(text: str, fallback_name: str, root: Path | None = None) -> Skill | N
         example=fields.get("example", ""),
         made="" if source else fields.get("made", ""),
         quiet=fields.get("quiet", "").lower() in ("yes", "true"),
+        spare=_names(fields.get("spare")),
     )
 
 
@@ -302,11 +311,14 @@ def _hand(skill: Skill, lowered: str) -> list[tuple[int, Card]]:
     return sorted(hits, key=lambda hit: (-hit[0], hit[1].name))
 
 
+_JOIN = "\n\n---\n\n"
+
+
 def _deal(skill: Skill, cards: list[Card]) -> Skill:
     """`skill` with `cards` at the end of its instructions. A copy: the loaded one is shared."""
     if not cards:
         return skill
-    return replace(skill, body="\n\n---\n\n".join([skill.body] + [c.body for c in cards]), dealt=[c.name for c in cards])
+    return replace(skill, body=_JOIN.join([skill.body] + [c.body for c in cards]), dealt=[c.name for c in cards], bare=skill.body)
 
 
 def select(text: str, limit: int = 2) -> list[Skill]:
@@ -374,6 +386,13 @@ def select(text: str, limit: int = 2) -> list[Skill]:
         chosen.append(skill)
         spent += size(skill)
 
+    # A look somebody names is a wish of its own, not another reading of the request: "a page for my command line
+    # tool with ascii art" went to the skill about commands, whose words are longer, and the look was lost.
+    for skill in (s for _, s in scored if s.name in hands and s not in chosen):
+        if spent + size(skill) <= _budget():
+            chosen.append(skill)
+            spent += size(skill)
+
     # Companions, in what is left of the budget.
     known, matched = active_skills(), {s.name for _, s in scored}
     for skill in list(chosen):
@@ -391,6 +410,50 @@ def select(text: str, limit: int = 2) -> list[Skill]:
         spent += sum(len(c.body) for c in cards[1:])
         dealt.append(_deal(skill, cards))
     return dealt
+
+
+# ── a small window ───────────────────────────────────────────────────────────
+#
+# A look, the design rules and the tools came to 17,500 tokens on a 16k model, and an 8k one got no look
+# at all. Whoever asks for pixel art wants pixel art, so the look goes first and shorter, and the rules
+# every page has come in what is left. By headings, so there is one text to keep and not three.
+
+_CODE_ONLY, _CHAT_ONLY = "in a code session", "in an artifact"
+
+
+def _without(body: str, headings: list[str]) -> str:
+    parts = re.split(r"(?m)^(?=## )", body)
+    return "".join(p for p in parts if not p.startswith("## ") or not p[3:].lower().startswith(tuple(headings))).strip()
+
+
+def _shorter(skill: Skill, code: bool, words: bool) -> Skill:
+    """`skill` with one card and without what this turn can't use; `words`: without its example too."""
+    bare, cards = skill.bare or skill.body, [c for c in skill.cards if c.name in skill.dealt[:1]]
+    # A chat can't install a library. A Code session can, so there the example is what goes.
+    away = [_CHAT_ONLY] if code else [_CODE_ONLY]
+    texts = [_without(c.body, away) for c in cards]
+    if words:
+        texts = [re.sub(r"(?ms)^```.*?^```\n?", "", _without(t, [_CHAT_ONLY])).strip() for t in texts]
+    drop = ([] if code else [_CODE_ONLY]) + (skill.spare if cards else ["another card"] if words else [])
+    if words or (cards and not any("Looks." in t for t in texts)):
+        drop.append("the kit")
+    return replace(skill, body=_JOIN.join([_without(bare, drop)] + texts), dealt=[c.name for c in cards])
+
+
+def fitted(skills: list[Skill], room: int, cost, *, code: bool = False) -> list[Skill]:
+    """`skills` in at most `room` tokens, as `cost` counts them. All of them whole when they fit. Otherwise a
+    look comes short, or in words alone, right after the skill the message is about, and any other whole or not."""
+    if sum(cost(s.body) for s in skills) <= room:
+        return skills
+    kept: dict[str, Skill] = {}
+    for skill in sorted(skills, key=lambda s: (s is not skills[0], not s.cards)):
+        sizes = [_shorter(skill, code, False), _shorter(skill, code, True)] if skill.cards else [skill]
+        for one in sizes:
+            if cost(one.body) <= room:
+                kept[skill.name] = one
+                room -= cost(one.body)
+                break
+    return [kept[s.name] for s in skills if s.name in kept]
 
 
 # A change asked for in the next message ("make slide 3 about pricing", "make it warmer",

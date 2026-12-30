@@ -1,9 +1,9 @@
 ---
-triggers: ascii art, ascii animation, ascii banner, ascii look, ascii style, ascii.rest, made of characters, made of text characters, terminal look, terminal style, terminal aesthetic, text-mode, text mode art, readme banner, cli splash
+triggers: ascii art, ascii animation, ascii banner, ascii look, ascii style, ascii.rest, made of characters, made of text characters, terminal look, terminal style, terminal aesthetic, text-mode, text mode art, readme banner, cli splash, in ascii, ascii picture, ascii drawing, out of characters, out of text characters
 ---
 # ascii: pictures out of characters
 
-After ascii.rest by bas3line, github.com/bas3line/ascii (MIT). The recipe is Primnox's own.
+After ascii.rest by bas3line, github.com/bas3line/ascii (MIT).
 
 **Take it for** developer tools, READMEs, plain quiet pages, a splash in a terminal. **Not for** a page whose type is not monospaced
 anywhere: it looks pasted in.
@@ -17,44 +17,30 @@ anywhere: it looks pasted in.
 
 ## In an artifact
 
-`shade(x, y, t)` gives light from 0 to 1 at a point, y up, the middle at 0. Change the shape there, and the ramp.
+`Looks.ascii('pre', (c, w, h, t) => { … })`: paint the picture on `c` with ordinary canvas commands, white on black, and light picks the
+character. Fill whole shapes and shade them with gradients; thin lines vanish. A picture on the page works too: `Looks.ascii('pre', '#photo')`.
+**Not sure of your drawing? Name one**: `Looks.ascii('pre', 'cat')`, of `bread cake cup teapot bottle fish cat dog bird flower leaf tree house shop bicycle boat car book camera
+guitar clock key mountain moon heart star`.
+Options: `cols` 92, `rows` 26, `fps` 12, `ramp` (thin to dense).
 
 ```html
 <style>
-  .tty { background: #0f1b1a; color: #e8dfc4; padding: 24px; font: 14px/1.5 ui-monospace, "Cascadia Code", Menlo, Consolas, monospace; overflow: hidden; }
-  .tty pre { margin: 0; width: max-content; line-height: 1; font-family: inherit; user-select: none; } .tty p { margin: 16px 0 0; max-width: 60ch; }
+  body { margin: 0; background: #0f1b1a; color: #e8dfc4; font: 15px/1.6 ui-monospace, "Cascadia Code", Menlo, Consolas, monospace; } main { max-width: 960px; margin: auto; padding: 32px 24px; } p { max-width: 58ch; }
 </style>
-<section class="tty" id="light"><pre role="img" aria-label="A lighthouse at night in characters, its beam turning over the sea"></pre><p>keeper 2.4: tells you when a job has stopped answering. Before your customers do.</p></section>
+<main><div><pre aria-label="A lighthouse at night in characters, its beam turning over the sea"></pre></div><h1>keeper 2.4</h1><p>Tells you when a job has stopped answering. Before your customers do.</p></main>
+<script src="https://primnox.tech/kit/looks.js"></script>
 <script>
-{
-  const pre = document.querySelector('#light pre'), RAMP = ' .:-=+*#%@', COLS = innerWidth < 600 ? 60 : 92, ROWS = 26, calm = matchMedia('(prefers-reduced-motion: reduce)');
-  const r = rng(5), stars = Array.from({ length: 26 }, () => [Math.floor(r() * COLS), Math.floor(r() * ROWS * .6), r() * 6]), clamp = (v) => Math.max(0, Math.min(1, v));
-  function shade(x, y, t) {                                   // x from -1.8 to 1.8, y from -1 to 1
-    const tx = x - (COLS < 92 ? .5 : .75), wide = .09 + (.35 - y) * .045;         // the tower, wider at the foot
-    if (y < .42 && y > -.52 && Math.abs(tx) < wide) return clamp(.35 + .6 * (1 - Math.abs(tx / wide + .45))) * (Math.floor((y + 2) * 5.4) % 2 ? 1 : .45);
-    if (y >= .42 && y < .62 && Math.abs(tx) < .1) return 1;                 // the lamp
-    if (y >= .62 && y < .8 && Math.abs(tx) < .13 - (y - .62) * .7) return .62;    // its roof
-    if (y < -.42 - .16 * (tx * 1.7) ** 2 && y > -.62 && Math.abs(tx) < .55) return .5 + .2 * Math.sin(x * 40 + y * 30);   // the rock
-    const a = t * .7, dx = -tx, dy = y - .52, beam = Math.cos(a), len = Math.abs(beam) * 2.7, along = dx * Math.sign(beam);
-    const ray = along > 0 && along < len ? clamp(1 - Math.abs(dy - .06 * Math.sin(a) * along) / (.03 + along * .13)) * (1 - along / len) * .75 : 0;
-    if (y < -.55) { const near = (-.55 - y) / .45, w = Math.sin(x * (15 - near * 8) + t * 1.3 + Math.sin(y * 19 + t) * 1.4) * Math.sin(y * 38 - t * 1.2); return clamp(w * .5 + .1 + clamp(1 - Math.abs(tx) * 1.5) * .3 + ray); }
-    return ray;
-  }
-  function draw(t) {
-    let s = '';
-    for (let j = 0; j < ROWS; j++) { for (let i = 0; i < COLS; i++) {
-      const v = shade((i / (COLS - 1) * 2 - 1) * 1.8, 1 - j / (ROWS - 1) * 2, t), star = v < .05 && stars.find((q) => q[0] === i && q[1] === j);
-      s += star ? (Math.sin(t + star[2]) > -.6 ? '.' : ' ') : RAMP[Math.min(9, Math.floor(v * 10))]; } s += '\n'; }
-    pre.textContent = s;
-  }
-  const fit = () => { pre.style.fontSize = '10px'; pre.style.fontSize = Math.max(6, Math.min(18, (pre.parentElement.clientWidth - 48) / pre.offsetWidth * 10)) + 'px'; };
-  let t = 1.1, seen = true; new IntersectionObserver(([e]) => { seen = e.isIntersecting; }).observe(pre);
-  draw(t); fit(); addEventListener('resize', fit); setInterval(() => { if (seen && !calm.matches && !document.hidden) draw(t += 1 / 12); }, 1000 / 12);
-}
+  Looks.ascii('pre', (c, w, h, t) => {
+    const x = w * .7, lamp = h * .3, sea = h * .78, side = Math.cos(t * .7);            // the beam goes round
+    const beam = c.createLinearGradient(x, 0, x + side * w * .7, 0); beam.addColorStop(0, '#ccc'); beam.addColorStop(1, '#000');
+    c.fillStyle = beam; c.beginPath(); c.moveTo(x, lamp - 2); c.lineTo(x + side * w * .7, lamp - h * .14); c.lineTo(x + side * w * .7, lamp + h * .14); c.lineTo(x, lamp + 2); c.fill();
+    for (let i = 0; i < 5; i++) { const y = lamp + h * .06 + i * h * .085, k = 1 + i * .12, g = c.createLinearGradient(x - 14 * k, 0, x + 14 * k, 0); g.addColorStop(0, i % 2 ? '#fff' : '#888'); g.addColorStop(1, i % 2 ? '#666' : '#222'); c.fillStyle = g; c.fillRect(x - 13 * k, y, 26 * k, h * .086); }   // lit from the left
+    c.fillStyle = '#fff'; c.fillRect(x - 9, lamp - 8, 18, 18); c.fillStyle = '#999'; c.beginPath(); c.moveTo(x - 14, lamp - 8); c.lineTo(x, lamp - 26); c.lineTo(x + 14, lamp - 8); c.fill();
+    c.fillStyle = '#777'; c.beginPath(); c.ellipse(x, sea + 4, w * .16, h * .07, 0, 0, 7); c.fill();                          // the rock
+    for (let y = sea; y < h; y += 8) for (let a = 0; a < w; a += 6) { const v = Math.sin(a * .06 + t * 1.3 + y) * Math.sin(y * .5 - t); if (v > .1) { c.fillStyle = `rgb(${v * 200} ${v * 200} ${v * 200})`; c.fillRect(a, y, 6, 8); } }
+  });
 </script>
 ```
-
-A photo works the same way: draw it small on a hidden canvas (`COLS` by `ROWS`), read each pixel's brightness, look it up in the ramp.
 
 ## In a Code session
 

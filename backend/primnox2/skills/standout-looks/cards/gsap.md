@@ -1,10 +1,10 @@
 ---
-triggers: gsap, greensock, scrolltrigger, scroll trigger, scroll animation, scroll animations, scroll-driven, scroll driven, scrollytelling, animate on scroll, animates on scroll, as you scroll, as i scroll, pinned section, splittext, animation timeline, timeline animation
+triggers: gsap, greensock, scrolltrigger, scroll trigger, scroll animation, scroll animations, scroll-driven, scroll driven, scrollytelling, animate on scroll, animates on scroll, as you scroll, as i scroll, pinned section, splittext, animation timeline, timeline animation, while you scroll, scroll story, scrolling story, story as you scroll, scroll through the story
 ---
 # gsap: many parts moving as one
 
 GSAP by GreenSock, github.com/greensock/GSAP. Free, commercial use included, under its own licence (gsap.com/standard-license), not MIT.
-The recipe is Primnox's own.
+The kit's story is Primnox's own.
 
 **Take it for** a story told by scrolling, or several parts whose order matters. **Not for** one fade or a hover: that is CSS (ui-feel).
 
@@ -16,50 +16,47 @@ The recipe is Primnox's own.
 
 ## In an artifact
 
-`scene(el, steps)`: each step is `[selector, keyframes, from, to]`, with from and to between 0 and 1 of the way through the pinned part.
+**How something is made or done, step by step, a history, a day, a journey: always this way.** `Looks.story('#box', { pictures: ['wheat', 'bowl', …], fill, accent })` keeps the box on the screen while the page is scrolled past. The `.say` lines take turns, and each line has its picture, which
+draws itself and fills with colour while you scroll. One picture for each line, four to six lines, no other parts; `fill` is one colour or one for each picture. Ready: `bread croissant cake cup teapot pot bottle apple fish cat dog bird flower leaf plant tree house shop bicycle boat car book pencil letter camera guitar lamp clock key scissors yarn mountain sun moon cloud heart star wheat bowl oven milk glass pizza bee rocket train plane shirt shoe gift umbrella laptop phone dumbbell paw`.
 
 ```html
 <style>
-  .story { height: 320vh; background: #f4efe3; color: #2b2a22; } .story .pin { position: sticky; top: 0; height: 100vh; display: grid; place-items: center; overflow: hidden; }
-  .story svg { width: min(92vw, 560px); height: 76vh; } .story .say { position: absolute; left: 24px; right: 24px; top: 7vh; text-align: center; margin: 0; font: 500 clamp(22px, 3.4vw, 34px)/1.2 Charter, Georgia, serif; }
-  .story .say + .say { opacity: 0; }
+  body { margin: 0; background: #f8f1e1; color: #3a2a1e; font: 18px/1.5 Charter, Georgia, serif; } header, footer { max-width: 40ch; margin: auto; padding: 18vh 24px; text-align: center; } h1 { font-size: clamp(34px, 6vw, 56px); line-height: 1.05; margin: 0 0 12px; }
+  .say { font: 500 clamp(22px, 3.4vw, 32px)/1.25 Charter, Georgia, serif; }
 </style>
-<section class="story" id="bean"><div class="pin">
-  <p class="say one">Day one: it only drinks</p><p class="say two">Day four: the root goes first</p><p class="say three">Day nine: it finds the light</p>
-  <svg viewBox="0 0 400 420" role="img" aria-label="A bean in soil: the root grows down, then the shoot comes up and opens two leaves" fill="none" stroke-linecap="round">
-    <rect y="210" width="400" height="210" fill="#6b4a35"/><path d="M0 210H400" stroke="#3f2b20" stroke-width="4"/>
-    <g fill="#8a6448"><circle cx="60" cy="280" r="9"/><circle cx="330" cy="250" r="7"/><circle cx="110" cy="370" r="6"/><circle cx="300" cy="360" r="11"/><circle cx="350" cy="320" r="5"/></g>
-    <g stroke="#efe2c4" stroke-width="7"><path class="side" pathLength="1" d="M202 312C180 326 168 330 150 352"/><path class="side" pathLength="1" d="M203 338C222 350 236 352 252 374"/><path class="root" pathLength="1" d="M200 262C196 300 210 330 198 398"/></g>
-    <path class="stem" pathLength="1" d="M200 254C206 220 188 170 200 96" stroke="#5d8a3a" stroke-width="10"/>
-    <path class="leaf l" d="M200 100C150 100 128 70 120 40C160 38 196 62 200 100Z" fill="#7bab4d"/><path class="leaf r" d="M200 100C246 96 272 66 278 34C240 34 204 58 200 100Z" fill="#6a9b41"/>
-    <ellipse class="seed" cx="200" cy="256" rx="27" ry="18" fill="#c98b4b" stroke="#8d5a2a" stroke-width="3"/></svg></div></section>
+<header><h1>A pot of tea, properly</h1><p>Five minutes, and four of them are waiting.</p></header>
+<section id="tea">
+  <p class="say">Pick two leaves and the bud</p><p class="say">Warm the pot first</p><p class="say">Four minutes. Not three.</p><p class="say">Pour, and sit down</p>
+</section>
+<footer><p>That was all of it.</p></footer>
+<script src="https://primnox.tech/kit/looks.js"></script>
 <script>
-{
-  function scene(el, steps) {
-    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, E = 'cubic-bezier(.33, 0, .2, 1)';
-    const met = new Set();                               // a second step on the same thing stays out of the way until its turn
-    const runs = steps.flatMap(([sel, frames, from, to]) => [...el.querySelectorAll(sel)].map((n) => { const a = n.animate(frames, { delay: from * 1000, duration: (to - from) * 1000, fill: met.has(n) ? 'forwards' : 'both', easing: E }); met.add(n); a.pause(); return a; }));
-    if (calm) { el.style.height = 'auto'; for (const a of runs) a.currentTime = 1000; return; }
-    let now = -1, want = 0, id = 0, was = 0;
-    const read = () => { const b = el.getBoundingClientRect(); want = Math.min(1, Math.max(0, -b.top / Math.max(1, b.height - innerHeight))); if (!id) { was = performance.now(); id = requestAnimationFrame(move); } };
-    const move = (at) => { id = 0; now = now < 0 ? want : now + (want - now) * (1 - Math.exp((was - at) / 70)); was = at; if (Math.abs(want - now) < .0005) now = want; for (const a of runs) a.currentTime = now * 1000; if (now !== want) id = requestAnimationFrame(move); };
-    addEventListener('scroll', read, { passive: true }); addEventListener('resize', read); read();
-  }
-  const draw = [{ strokeDasharray: '1 1', strokeDashoffset: 1, opacity: 0, offset: 0 }, { opacity: 1, offset: .02 }, { strokeDasharray: '1 1', strokeDashoffset: 0, opacity: 1, offset: 1 }];
-  const open = [{ transform: 'scale(.05) rotate(20deg)', opacity: 0 }, { opacity: 1, offset: .2 }, { transform: 'none', opacity: 1 }];
-  for (const leaf of document.querySelectorAll('#bean .leaf')) leaf.style.transformOrigin = '200px 100px';
-  document.querySelector('#bean .seed').style.transformOrigin = '200px 256px';
-  scene(document.getElementById('bean'), [
-    ['.seed', [{ transform: 'scale(.72)' }, { transform: 'scale(1)' }], 0, .22],
-    ['.one', [{ opacity: 1 }, { opacity: 0 }], .2, .26], ['.two', [{ opacity: 0 }, { opacity: 1 }], .27, .33],
-    ['.root', draw, .2, .48], ['.side', draw, .38, .6], ['.two', [{ opacity: 1 }, { opacity: 0 }], .56, .61], ['.three', [{ opacity: 0 }, { opacity: 1 }], .62, .68],
-    ['.stem', draw, .5, .8], ['.leaf.l', open, .72, .92], ['.leaf.r', open, .78, .98],
-  ]);
-}
+  Looks.story('#tea', { pictures: ['leaf', 'teapot', 'clock', 'cup'], fill: ['#8fae5d', '#c98b4b', '#e2b65a', '#b8573c'], accent: '#6f8f5a' });
 </script>
 ```
 
-Two steps on the same thing: list them in order, and start the later one from where the earlier one ended.
+**Only when one single thing changes before your eyes**, like a seed that opens, and you draw well: `Looks.story('#box', steps)`, one large SVG with a class on each part that moves. A step is `[selector, move, from, to]`, times from 0 to 1. Moves: `draw` (a line draws itself), `grow`, `shrink`, `rise`, `drop`, `left`, `right`,
+`turn`, `show`, `hide`, or keyframes. A fifth entry is the point it grows from, in the picture's own units. The `.say` lines are never in the steps.
+
+```html
+<section id="bean">
+  <p class="say">Day one: it only drinks</p><p class="say">Day four: the root goes first</p><p class="say">Day nine: it finds the light</p>
+  <svg viewBox="0 0 400 420" role="img" aria-label="A bean in soil: the root grows down, then the shoot comes up and opens two leaves" fill="none" stroke-linecap="round">
+    <rect x="-2000" y="210" width="4400" height="2000" fill="#6b4a35"/><path d="M-2000 210H2400" stroke="#3f2b20" stroke-width="4"/>
+    <g class="roots" stroke="#efe2c4" stroke-width="7"><path d="M200 262C196 300 210 330 198 398"/><path d="M202 312C180 326 168 330 150 352"/><path d="M203 338C222 350 236 352 252 374"/></g>
+    <path class="stem" d="M200 254C206 220 188 170 200 96" stroke="#5d8a3a" stroke-width="10"/>
+    <path class="leaf" d="M200 100C150 100 128 70 120 40C160 38 196 62 200 100Z" fill="#7bab4d"/><path class="leaf two" d="M200 100C246 96 272 66 278 34C240 34 204 58 200 100Z" fill="#6a9b41"/>
+    <ellipse class="seed" cx="200" cy="256" rx="27" ry="18" fill="#c98b4b" stroke="#8d5a2a" stroke-width="3"/></svg>
+</section>
+<script>
+  Looks.story('#bean', [
+    ['.seed', [{ transform: 'scale(.72)' }, { transform: 'scale(1)' }], 0, .25],
+    ['.roots', 'draw', .28, .6],
+    ['.stem', 'draw', .55, .82],
+    ['.leaf', 'grow', .74, .94, '200px 100px'],
+  ]);
+</script>
+```
 
 ## In a Code session
 

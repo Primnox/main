@@ -15,6 +15,8 @@ const LOADERS: Record<ArtifactLib, () => Promise<{ default: string }>> = {
   'react-dom': () => import('../../node_modules/react-dom/umd/react-dom.production.min.js?raw'),
   babel: () => import('../../node_modules/@babel/standalone/babel.min.js?raw'),
   motion: () => import('./kits/motion.js?raw'),
+  // Beside its skill, so there is one copy: a Code session takes it from there.
+  looks: () => import('../../../backend/primnox2/skills/standout-looks/kit/looks.js?raw'),
 };
 
 setArtifactLibrarySource(async (lib) => (await LOADERS[lib]()).default);

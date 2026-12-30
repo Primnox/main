@@ -9,7 +9,7 @@ import diagrams from '../../../backend/primnox2/skills/diagrams/SKILL.md?raw';
 import feel from '../../../backend/primnox2/skills/ui-feel/SKILL.md?raw';
 
 /** `along` always comes with it; `pairs` only when the message matched that one too. */
-type Skill = { name: string; triggers: string[]; along: string[]; pairs: string[]; body: string };
+export type Skill = { name: string; triggers: string[]; along: string[]; pairs: string[]; spare: string[]; body: string };
 
 export function parse(text: string): Skill {
   const m = /^---\s*\n([\s\S]*?)\n---\s*\n([\s\S]*)$/.exec(text.replace(/\r\n/g, '\n'));
@@ -19,7 +19,7 @@ export function parse(text: string): Skill {
     if (at > 0) fields[line.slice(0, at).trim().toLowerCase()] = line.slice(at + 1).trim();
   }
   const list = (v = '') => v.split(',').map((x) => x.trim().toLowerCase()).filter(Boolean);
-  return { name: fields.name ?? '', triggers: list(fields.triggers), along: list(fields.with), pairs: list(fields.pairs), body: (m?.[2] ?? '').trim() };
+  return { name: fields.name ?? '', triggers: list(fields.triggers), along: list(fields.with), pairs: list(fields.pairs), spare: list(fields.spare), body: (m?.[2] ?? '').trim() };
 }
 
 const DESIGN = parse(design);
@@ -29,7 +29,11 @@ DESIGN.triggers.push(...parse(apps).triggers);
 export const SKILLS = [DESIGN, parse(feel), parse(apple), parse(backend), parse(diagrams)];
 
 /** As whole words, plurals allowed: "explain" is not "plan" (skills/loader.py). */
-const says = (text: string, trigger: string) => new RegExp(`(?<![a-z0-9])${trigger.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?:s|es)?(?![a-z0-9])`).test(text);
+export const says = (text: string, trigger: string) => new RegExp(`(?<![a-z0-9])${trigger.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?:s|es)?(?![a-z0-9])`).test(text);
+
+/** What asks for something made, judged or changed (skills/loader.py `_MAKING`): "why are clouds white?" wants an answer. */
+export const MAKING =
+  /^\s*(?:an?|some)\s|\b(?:make|making|build|building|create|creating|design|designing|draw|drawing|generate|write|add|give|turn|put|use|using|want|need|try|show|animate|recreate|code|fix|change|redo|rework|improve|polish|critique|review|audit|unslop|de-?slop|look|looks|looking|feel|feels|style|page|site|website|app|game|poster|cover|logo|hero|banner|background|header|intro|animation|illustration|portfolio|screen|landing|readme)\b/i;
 
 const withCompanions = (best: Skill, matched: Skill[] = []): Skill[] => [
   best,
@@ -37,10 +41,11 @@ const withCompanions = (best: Skill, matched: Skill[] = []): Skill[] => [
   ...matched.filter((s) => best.pairs.includes(s.name) && !best.along.includes(s.name)),
 ];
 
-/** The closest match by its longest trigger, and the one it pairs with when that matched too. */
-export function pick(text: string): Skill[] {
+/** The closest match by its longest trigger, and the one it pairs with when that matched too.
+ *  `look`: the nineteen looks, already down to the one this message names (looks.ts). */
+export function pick(text: string, look?: Skill | null): Skill[] {
   const low = text.toLowerCase();
-  const scored = SKILLS.map((s) => ({ s, n: Math.max(0, ...s.triggers.filter((t) => says(low, t)).map((t) => t.length)) }))
+  const scored = [...(look ? [look] : []), ...SKILLS].map((s) => ({ s, n: Math.max(0, ...s.triggers.filter((t) => says(low, t)).map((t) => t.length)) }))
     .filter((x) => x.n > 0)
     .sort((a, b) => b.n - a.n);
   const best = scored[0]?.s;
@@ -48,8 +53,11 @@ export function pick(text: string): Skill[] {
 }
 
 /** What to add to the system prompt for this message. `making`: the person wants a thing made. */
-export function skillPrompt(text: string, making = false): string {
-  const chosen = pick(text);
+export async function skillPrompt(text: string, making = false): Promise<string> {
+  // The looks are 110 KB of words, so they come only when something is to be made. Without them (offline, or a new version is out
+  // and this page is an old one) the design rules do.
+  const look = MAKING.test(text) ? await import('./looks').then((m) => m.lookFor(text), () => null) : null;
+  const chosen = pick(text, look);
   // "Something to track my water" names no kind of page; what comes back is one all the same.
   if (!chosen.length && making && /\b(?:app|tool|page|site|track|game|quiz|form|planner|timer|screen|button|colou?r|layout|dashboard)/i.test(text)) chosen.push(...withCompanions(DESIGN));
   return chosen.length ? `\n\nHow to do this well:\n\n${chosen.map((s) => s.body).join('\n\n')}` : '';

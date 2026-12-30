@@ -54,7 +54,10 @@ def contrast(a: str, b: str) -> float | None:
 # ── Pages ────────────────────────────────────────────────────────────────────
 # Scripts Primnox swaps for its own offline copies (packages/ui artifactLibs.ts).
 _KNOWN_SCRIPTS = ("cdn.tailwindcss.com", "cdn.jsdelivr.net/npm/chart.js", "cdn.jsdelivr.net/npm/d3", "unpkg.com/react",
-                  "unpkg.com/react-dom", "unpkg.com/@babel/standalone", "primnox.tech/kit/motion")
+                  "unpkg.com/react-dom", "unpkg.com/@babel/standalone", "primnox.tech/kit/motion", "primnox.tech/kit/looks")
+# What `Looks` can do (skills/standout-looks/kit/looks.js); a test holds the two together.
+_LOOKS = frozenset("ascii between blend drawing field figure glass ink inkOn machine material mix object pattern pixels play poster "
+                   "rng run shader sketch sky smooth story write".split())
 _EMOJI = re.compile("[\U0001F300-\U0001FAFF\U00002600-\U000026FF\U00002705\U0000274C\U00002728\U0001F000-\U0001F2FF]")
 _PX = re.compile(r"^(-?[\d.]+)(px|rem|em)$")
 
@@ -155,6 +158,10 @@ def review_html(content: str) -> list[str]:
             notes.append(f"{' and '.join(f'{f}()' for f in found)} does nothing in an artifact. Show the message or the question in the page.")
     if re.search(r"(?<![\w.])fetch\s*\(\s*['\"`]https?:|XMLHttpRequest|new WebSocket", js):
         notes.append("It asks the internet for data, which is blocked here. Work from data in the page, and say so if it is sample data.")
+    # A model that half remembers the looks kit (skills/standout-looks) makes a call up, and that script stops there.
+    if made_up := sorted({n for n in re.findall(r"(?<![\w.$])Looks\.([A-Za-z]\w*)\s*\(", js) if n not in _LOOKS}):
+        notes.append(f"It calls {' and '.join(f'Looks.{n}()' for n in made_up)}, which the kit doesn't have, so that script stops there. "
+                     f"It has {', '.join(sorted(_LOOKS))}.")
     if re.search(r"lorem ipsum|john doe|jane doe|your (?:text|content|title) here|\bTODO\b", " ".join(page.words), re.I):
         notes.append("It still has filler text. Write real words about the subject.")
 

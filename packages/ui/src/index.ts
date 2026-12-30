@@ -15,7 +15,7 @@ export { LiquidSelection } from './components/LiquidSelection';
 export { PrimnoxFluentProvider } from './components/PrimnoxFluentProvider';
 export { PrimnoxMark } from './components/PrimnoxMark';
 export { ArtifactFrame, ARTIFACT_CSP, PREVIEW_SANDBOX, MAX_VIDEO_BYTES, withArtifactCsp, withPicker, svgDataUrl } from './components/ArtifactFrame';
-export { setArtifactLibrarySource, useArtifactLibScripts, neededArtifactLibs } from './components/artifactLibs';
+export { setArtifactLibrarySource, useArtifactLibScripts, neededArtifactLibs, withOwnKits } from './components/artifactLibs';
 export type { ArtifactLib } from './components/artifactLibs';
 export type { FrameHandle, PageEdit, PickedElement } from './components/ArtifactFrame';
 export { StartCheck } from './components/StartCheck';

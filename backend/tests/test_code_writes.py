@@ -67,6 +67,23 @@ def test_a_shortlist_with_nothing_on_it_opens_nothing_hidden(tmp_path, monkeypat
     assert not [n for n in ("code_check", "code_edit", "code_write") if f'<tool name="{n}">' in prompt]
 
 
+def test_a_file_a_skill_brings_is_written_by_its_name(tmp_path):
+    """The looks kit is 90 kB: no model types that out, and none should. It is a write like any other: asked, shown, undone."""
+    from primnox2.skills import loader
+    from primnox2.tools.registry import ToolContext
+    conv = sessions.create(str(tmp_path), mode="edits")["id"]
+    ctx = ToolContext(conversation_id=conv, turn_id="t")
+    args = {"path": "public/looks.js", "content": "skill:standout-looks/kit/looks.js"}
+    kit = (loader.get("standout-looks").root / "kit" / "looks.js").read_text(encoding="utf-8")
+    assert code_tools._write_precheck(args, ctx) is None and "+/* Primnox looks kit" in code_tools._write_preview(args, ctx)
+    assert code_tools._write_file(args, ctx)["status"] == "success"
+    assert (tmp_path / "public" / "looks.js").read_bytes().replace(b"\r\n", b"\n").decode() == kit
+    for wrong in ("skill:standout-looks/../loader.py", "skill:standout-looks/kit/nothing.js", "skill:nobody/kit/looks.js"):
+        assert "There is no file" in code_tools._write_precheck({**args, "content": wrong}, ctx)
+    # Words that only speak of one are words.
+    assert code_tools._of_skill("see skill:standout-looks/kit/looks.js\n") == "see skill:standout-looks/kit/looks.js\n"
+
+
 def _offered_or_not(tmp_path):
     conv = sessions.create(str(tmp_path), mode="auto")["id"]
     code_tools.ACTIVE.set(tmp_path)

@@ -1,7 +1,7 @@
 # Third-party notice
 
-Each card in `cards/` was written for Primnox after reading the project named here. The words, the rules as they stand and every
-recipe are Primnox's own: **no source code of any of these projects is included.** A card also names the project's own package or
+Each card in `cards/` was written for Primnox after reading the project named here. The words, the rules as they stand, every
+example and the drawing kit they call (`kit/looks.js`) are Primnox's own: **no source code of any of these projects is included.** A card also names the project's own package or
 command, for people who install it themselves in a Code session; it then comes from its authors, under their licence.
 
 | Card | Project | By | Licence |

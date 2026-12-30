@@ -46,7 +46,7 @@ Every skill has a switch and, on its tile, something to try. One that is off is 
 | `primnox-help` | Questions about Primnox itself: what it can do, where things are, how to set them up | “primnox”, “this app”, “what can you do” |
 | `running-commands` | Running code or a command, and what the sandbox cannot reach | “run the tests”, “pytest”, “git status” |
 | `spreadsheets` | Making an Excel file people can use and change | “excel file”, “excel sheet”, “excel template” |
-| `standout-looks` | 3D, glass, shader, pixel, ASCII, hand-drawn or isometric looks | “make it unforgettable”, “a page people remember”, “wow factor” |
+| `standout-looks` | 3D, glass, shader, pixel, ASCII, hand-drawn or isometric looks | “make it unforgettable”, “unforgettable page”, “unforgettable site” |
 | `themed-documents` | Making a PDF, Word document or styled chart | “pdf”, “docx”, “word document” |
 | `trip-planning` | Planning a trip or a day out that really works | “plan a trip”, “plan my trip”, “plan a weekend” |
 | `ui-design` | Making any page, app or screen look designed, not generated | “landing page”, “homepage”, “home page” |
@@ -59,8 +59,17 @@ Every skill has a switch and, on its tile, something to try. One that is off is 
 "a page for my tea shop that looks drawn by hand". Primnox adds the card for it to its design rules, uses the look in one place, and
 keeps the words readable, the page usable without it, and still for people who asked their computer for less motion.
 
-In a chat everything is drawn by the page itself, so it works offline. In a Code session Primnox can install the real library, and
-says whose it is and under which licence before it does. Primnox Web doesn't have these looks yet.
+In a chat everything is drawn by the page itself, with a kit Primnox writes into it. So it works offline, and in the file you get from
+**Download as HTML**. The model only says what to draw, which a small one on your own PC can do too. In a Code session Primnox can install the real library, and
+says whose it is and under which licence before it does. Primnox Web draws them the same way as a chat.
+
+Some things are drawn and ready, so they come out well with any model:
+
+- **By hand:** 55 pictures, from a loaf of bread to a bicycle. In a scroll story each line gets one, which draws itself as you scroll.
+- **Pixel art:** a shop with your sign, a house, a camp, the sea, a room or a city, by day, in the evening or at night, with rain or snow.
+- **3D:** a mug, teapot, vase, bowl, bottle, candle, lamp, chair, table, camera, speaker, house, lighthouse, ring or mushroom to turn round.
+
+A model that can't read much at once gets a shorter card: name one look, not three.
 
 | Look | What it is | Say things like | Built on the ideas of |
 |---|---|---|---|

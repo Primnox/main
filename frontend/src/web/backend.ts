@@ -1469,6 +1469,8 @@ export class WebBackend {
     clean.push({ role: 'user', content: turn.user_message.text });
     await this.attachFiles(asked, clean);
 
+    const howTo = await skillPrompt(turn.user_message.text);
+
     let servedModel: string | null = null;
     let base = toModelProfile(profile);
     let renewed = false;
@@ -1476,7 +1478,7 @@ export class WebBackend {
       this.router.stream(
         {
           system,
-          systemForNow: skillPrompt(turn.user_message.text),
+          systemForNow: howTo,
           messages: clean,
           profile: searches ? { ...base, extraBody: withWebSearch(base.extraBody) } : base,
           signal: ac.signal,
