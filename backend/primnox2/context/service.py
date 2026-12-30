@@ -431,7 +431,7 @@ def build(
             bundle.retrieved.append(f"assets_via_graph:{len(indexed)}")
         if unindexed:
             allowance = int((bundle.budget - spent) * _tune("context.asset_share"))
-            asset_block, used, truncated = _render_assets(unindexed, allowance)
+            asset_block, used, truncated = _render_assets(unindexed, allowance, conversation_id)
             bundle.truncated_assets = truncated
             spent += used
 
@@ -905,7 +905,7 @@ def _clip(text: str, token_budget: int) -> str:
     return text[: cut if cut > 0 else limit] + "\n…"
 
 
-def _render_assets(attached: list[dict], allowance: int) -> tuple[str, int, list[str]]:
+def _render_assets(attached: list[dict], allowance: int, conversation_id: str | None = None) -> tuple[str, int, list[str]]:
     """Render asset text into one system block, fairly divided."""
     if allowance <= 0 or not attached:
         return "", 0, []
@@ -914,10 +914,13 @@ def _render_assets(attached: list[dict], allowance: int) -> tuple[str, int, list
     truncated: list[str] = []
     parts: list[str] = []
     used = 0
+    # Two of one name in a message: the second is "invoice (2).docx" to code, and has to be here as well.
+    from ..assets import versions
+    named = {f["came_as"]: n for n, f in versions.chat_files(conversation_id).items()} if len(attached) > 1 else {}
 
     for a in attached:
         text = a.get("extracted_text") or ""
-        header = f'--- {a["original_name"]} (asset {a["id"]}) ---'
+        header = f'--- {named.get(a["id"], a["original_name"])} (asset {a["id"]}) ---'
         if not text:
             # The reference stays in the bundle even with no text, so the model
             # is told the file exists and why it cannot read it — rather than
@@ -967,6 +970,9 @@ def _files_block(conversation_id: str, shown: set[str]) -> str:
     if any(shows.values()):
         lines[0] += (" You see only a document's words, not its pictures: a new document made out of one needs them too, "
                      "and `primnox_change.pictures_from(name)` gives those of a PDF or Word file as files.")
+    from ..sandbox.manager import MAX_ARTIFACT_BYTES
+    if large := [n for n, a in files.items() if (a.get("bytes") or 0) > MAX_ARTIFACT_BYTES]:
+        lines.append(f"Too large for code to open (over {MAX_ARTIFACT_BYTES >> 20} MB): {', '.join(large)}. Tell the person so if it is needed.")
     for name, a in files.items():
         if a["edited"] and a["id"] not in shown:
             says = a.get("extracted_text")

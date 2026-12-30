@@ -78,12 +78,12 @@ def test_a_pipe_in_the_way_does_not_hang_the_app(folder):
 
 
 def test_the_next_script_and_helper_are_not_written_through_links(folder, mine):
-    _link(mine, folder / "main.py")
+    _link(mine, folder / "primnox_main.py")
     _link(mine, folder / workspace.HELPER_NAME)
     workspace.install_helpers(folder, "python")
     workspace.write_script(folder, "python", "print('a\r\nb')\n")
     assert mine.read_text() == "mine"
-    assert (folder / "main.py").read_bytes() == b"print('a\r\nb')\n"
+    assert (folder / "primnox_main.py").read_bytes() == b"print('a\r\nb')\n"
     assert (folder / workspace.HELPER_NAME).stat().st_size > 1000
 
 

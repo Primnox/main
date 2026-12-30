@@ -23,6 +23,7 @@ from reportlab.platypus import Paragraph
 
 from primnox2.artifacts import review
 from primnox2.assets import pictures, service as assets, versions
+from primnox2.chat import turns
 from primnox2.context import service as context
 from primnox2.sandbox import doc_changes, doc_themes, manager
 from primnox2.skills import loader
@@ -650,3 +651,114 @@ def test_the_installer_takes_the_python_the_sandbox_copies():
     from primnox2.sandbox import workspace
     needed = {workspace._HELPER_SOURCE, workspace._CHANGE_SOURCE, *(package / "skills" / "pptx").rglob("*.py")}
     assert needed <= taken
+
+
+# ── the right file, of two chats, two tries, two of one name ─────────────────
+def _change(name: str, old: str, new: str) -> str:
+    return f"from primnox_change import Change\nc = Change({name!r})\nc.replace({old!r}, {new!r})\nprint(c.save())"
+
+
+def _says(asset: dict) -> str:
+    return "\n".join(p.text for p in docx.Document(asset["path"]).paragraphs)
+
+
+def _word(text: str, name: str) -> str:
+    d = docx.Document()
+    d.add_paragraph(text)
+    d.save(name)
+    return name
+
+
+def _chat() -> str:
+    return turns.create_conversation("x")["id"]
+
+
+def test_two_chats_that_change_one_file_each_keep_their_own(scripted, folder, sandbox_ready):
+    """The CV for one firm was the other firm's in both chats, and the Library had only the later one."""
+    one, other = _chat(), _chat()
+    aid, t1 = attach(one, scripted, _word("To COMPANY, from Priya of the two chats", "cv.docx"))
+    assert run(one, t1, _change("cv.docx", "COMPANY", "Apple"))["status"] == "success"
+    _, t2 = attach(other, scripted, "cv.docx")
+    assert run(other, t2, _change("cv.docx", "COMPANY", "Bosch"))["status"] == "success"
+    assert "Apple" in _says(versions.chat_files(one)["cv.docx"]) and "Bosch" in _says(versions.chat_files(other)["cv.docx"])
+    listed = {r["id"] for r in assets.list_assets()}
+    assert {versions.chat_files(c)["cv.docx"]["id"] for c in (one, other)} <= listed and aid not in listed
+    mine = versions.chat_files(one)["cv.docx"]["id"]
+    assert versions.head(mine) == mine                                  # what the viewer opens
+
+
+def test_a_new_try_starts_from_the_file_as_it_was(conversation, scripted, folder, sandbox_ready):
+    """"In Spanish, not French" translated the French one; the same change again wasn't found."""
+    from primnox2.app import _carry_attachments
+    _, _ = attach(conversation, scripted, _word("Good morning", "note.docx"))
+    first = second_turn(conversation, "translate it to French")
+    assert run(conversation, first, _change("note.docx", "Good morning", "Bonjour"))["status"] == "success"
+    for says in ("Buenos días", "Bonjour"):                             # the last gives the very bytes of the first try
+        again = turns.retry_turn(first, "again")["turn_id"]
+        _carry_attachments(first, again)
+        out = run(conversation, again, _change("note.docx", "Good morning", says))
+        assert out["status"] == "success", out
+        assert _says(versions.chat_files(conversation)["note.docx"]) == says
+        assert _says(versions.chat_files(conversation, before_turn=again)["note.docx"]) == "Good morning"
+        first = again
+
+
+def test_two_files_of_one_name_in_a_message_can_both_be_opened(conversation, scripted, folder, sandbox_ready):
+    scripted("ok")
+    ids = []
+    for total in ("100", "250"):
+        (folder / total).mkdir()
+        made = _word(f"Total {total}", f"{total}/invoice.docx")
+        ids.append(assets.ingest_bytes(Path(made).read_bytes(), "invoice.docx")["id"])
+    wait_until(lambda: all(assets.get(i)["status"] == "ready" for i in ids), what="files read")
+    turn = run_turn(conversation, "Add both totals", asset_ids=tuple(ids))
+    wait_for_turn(turn)
+    out = run(conversation, turn, "import docx\nfor n in ('invoice.docx', 'invoice (2).docx'):\n    print(docx.Document(n).paragraphs[0].text)")
+    assert "Total 100" in out["output"] and "Total 250" in out["output"], out
+    said = "\n".join(m["content"] for m in context.build(conversation, "and?", turn_id=turn).messages)
+    assert "--- invoice (2).docx (asset" in said
+
+
+def test_a_run_that_was_stopped_while_saving_does_not_spoil_the_file(conversation, scripted, folder, sandbox_ready):
+    _, turn = attach(conversation, scripted, _word("The plan", "plan.docx"))
+    run(conversation, turn, "data = open('plan.docx', 'rb').read()\nopen('plan.docx', 'wb').write(data[:500])\nraise SystemExit(3)")
+    assert _says(versions.chat_files(conversation)["plan.docx"]) == "The plan"
+    assert run(conversation, turn, _change("plan.docx", "plan", "report"))["status"] == "success"           # in the same answer too
+    assert _says(versions.chat_files(conversation)["plan.docx"]) == "The report"
+
+
+@pytest.mark.parametrize("name, spelled", [("U\u0308bersicht.docx", "'\u00dcbersicht.docx'"), ("Anna's plan.docx", "'Anna\\'s plan.docx'"),
+                                           ("\u00dcbersicht2.docx", "'\\u00dcbersicht2.docx'"), ("Plan3.DOCX", "'plan3.docx'"),
+                                           ("plan4.docx", "os.path.join('original', 'plan4.docx')"), ("plan5.docx", "'./original/plan5.docx'")])
+def test_a_file_is_brought_however_the_code_spells_it(conversation, scripted, folder, sandbox_ready, name, spelled):
+    _, turn = attach(conversation, scripted, _word(f"It is here: {name}", name))
+    out = run(conversation, turn, f"import docx, os\nprint(docx.Document({spelled}).paragraphs[0].text)")
+    assert "It is here" in out["output"], out
+
+
+def test_a_persons_main_py_is_theirs(conversation, scripted, folder, sandbox_ready):
+    (folder / "main.py").write_text("print('mine')\n")
+    (folder / "copy.py").write_text("raise SystemExit('not the one Python means')\n")
+    attach(conversation, scripted, "copy.py")
+    _, turn = attach(conversation, scripted, "main.py")
+    out = run(conversation, turn, "import copy, os\nprint(os.listdir('.'))\nsaid = open('main.py').read()\nopen('main.py', 'w').write(said.replace('mine', 'yours'))")
+    assert out["status"] == "success", out
+    assert "yours" in Path(versions.chat_files(conversation)["main.py"]["path"]).read_text()
+
+
+OTHER_WORDS = ["can u change the date in this pdf", "chnage the date to 5 may", "4000 -> 5000", "black out the names", "anonymise this",
+               "Ändere das Datum in diesem PDF auf den 5. Mai", "übersetze das PDF ins Englische", "change la date du document au 5 mai",
+               "cambia la fecha a 5 de mayo", "verander de datum in deze pdf", "is pdf me date change kar do",
+               "Please change the date in this document and create a new PDF", "replace the address, and save it as a new file",
+               "Can you change the budget and give me the new pdf", "I'd like the title to read Garden 2027"]
+NOT_THE_FILE = ["update me on what this says", "put this in simple words", "cut the crap and tell me what this is about",
+                "move the meeting to 5pm", "make it short: what is it about?", "correct me if I'm wrong but the rent is 900?",
+                "edit: I meant page 3. what does it say?", "was steht in diesem PDF?", "change the date and turn it into a deck"]
+
+
+def test_a_change_is_seen_in_everyday_words_and_other_languages(conversation, scripted, folder):
+    _, turn = attach(conversation, scripted, pdf())
+    for said in OTHER_WORDS:
+        assert [s.name for s in loader.chosen(said, conversation, turn)] == ["changing-documents"], said
+    for said in NOT_THE_FILE:
+        assert "changing-documents" not in [s.name for s in loader.chosen(said, conversation, turn)], said

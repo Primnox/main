@@ -5,7 +5,7 @@ to THAT DIRECTORY ONLY — see `_grant()` below and `appcontainer.provision()`.
 The isolation is an ACL the OS enforces, not a naming convention:
 
     sandbox/exec_<id>/
-        main.py | main.js | main.cmd
+        primnox_main.py | primnox_main.js | primnox_main.cmd
         output/
         temp/
         logs/
@@ -23,7 +23,8 @@ from pathlib import Path
 
 from .. import paths
 
-SCRIPT_NAMES = {"python": "main.py", "node": "main.js", "shell": "main.cmd"}
+# Not main.py: a person's own file of that name couldn't be read or changed, our script stood in its place.
+SCRIPT_NAMES = {"python": "primnox_main.py", "node": "primnox_main.js", "shell": "primnox_main.cmd"}
 
 # Subdirectories every execution gets, so generated code has somewhere
 # conventional to put things and the snapshot diff stays readable.

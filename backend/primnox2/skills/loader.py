@@ -482,15 +482,40 @@ CHANGING = "changing-documents"
 _KIND = r"(?:pdf|docx?|word|deck|slides?|presentation|pptx?|powerpoint|spreadsheet|excel|xlsx|csv|markdown|summary|report|document|file|quiz|poster|letter|web ?page|website|page|app|video|podcast|notes|flash ?cards|email|plan)s?"
 # An order to change something, at the start of a clause: "please fix the typos", "read this and replace the logo".
 _ORDER = re.compile(
-    r"\A(?:(?:please|pls|plz|just|also|now|then|and|ok|okay|hey|hi|so|kindly|can you|could you|would you|will you|"
+    r"\A(?:(?:please|pls|plz|just|also|now|then|and|ok|okay|hey|hi|so|kindly|(?:can|could|would|will) (?:you|u|ya)|"
     r"i (?:want|need|would like) (?:you )?to|i'd like (?:you )?to|you (?:must|should|have to)|help me(?: to)?)\s+)*"
-    r"(?:change|edit|update|replace|fix|correct|remove|delete|add(?! up)|insert|swap|rename|rewrite|reword|rephrase|shorten|"
+    r"(?:change|chnage|chagne|cahnge|chage|edit|update|udpate|replace|repalce|fix|correct|remove|delete|add(?! up)|insert|swap|rename|rewrite|reword|rephrase|shorten|"
+    r"black out|blank out|cross out|strike out|censor|anonymi[sz]e|"
     r"adjust|modify|amend|move|put(?! together)|fill|sign|improve|polish|proofread|redact|bold|highlight|capitali[sz]e|"
     r"(?:make|set|turn|cut|take) (?:the|it|its|this|that|all|every|each|them|my|page|line|out|off)\b)", re.IGNORECASE)
+# The same order in German, French, Spanish, Italian, Portuguese, Dutch and Hindi in Latin letters. Without it "Ändere das Datum in
+# diesem PDF" got the instructions for making a new one, by the word "pdf" (2026-12-30).
+_ORDER_ELSEWHERE = re.compile(
+    r"\b(?:(?:ver)?ändere?|ersetzen?|korrigieren?|berichtigen?|übersetzen?|lösche|entfernen?|aktualisieren?|streiche|schwärzen?|tausche|"
+    r"füge .{1,60}\b(?:hinzu|ein)|remplacez?|corrige[rz]?|traduis(?:ez)?|supprimez?|ajoutez?|modifiez?|changez|"
+    r"cambi[ae]|reemplaz[ae]|sustituy[ae]|corrij[ae]|traduc[ei]|traduzc?a|elimin[ae]|borr[ae]|añad[ae]|actualiz[ae]|modific[ae]|"
+    r"sostituisci|correggi|aggiungi|aggiorna|substitu[ai]|alter[ae]|troque|adicione|atualiz[ae]|"
+    r"verander|wijzig|vervang|verbeter|vertaal|verwijder|badal(?:o| do| dijiye)?|"
+    r"(?:change|replace|edit|update|fix|correct|remove|delete|add|translate) (?:kar|karo|kardo|krdo|kijiye|karke))\b|"
+    r"\Achange [lmc][aeo]s? ", re.IGNORECASE)
+# "4000 -> 5000", and nothing else.
+_ARROW = re.compile(r"[^\s\-=]\s*(?:->|=>|→)\s*[^\s>]")
+# Orders that aren't about the file: to the reader, the calendar, the answer.
+_NOT_THE_FILE = re.compile(
+    r"\b(?:update|correct|fill|remind) me\b|\bcut the (?:crap|chatter|chase)\b|\bmove on\b|\bsign (?:in|up)\b|\Aedit:|"
+    r"\bmove (?:the|my|our) (?:meeting|appointment|call|event|lesson|deadline|reminder)\b|\bturn the (?:volume|music|sound|light)|"
+    r"\bin (?:simple|simpler|plain|easy|easier|other|your own) (?:words?|terms|language|english)\b|\bmake (?:it|this) (?:short|brief|simple|quick)\b.{0,3}[:,]|"
+    r"\bfor a tweet\b|\byou (?:know|remember) about\b|\bthe main points\b", re.IGNORECASE)
+# "Change the date and give me the new PDF" is a change: the new one is this one, changed.
+_CHANGED_ONE = re.compile(
+    r"\b(?:create|make|give|save|send|export|generate|get|download)\b(?: (?:me|us|it|this|that|as|to|the|a|an))* (?:new|updated|corrected|changed|edited|fixed|revised) "
+    r"(?:pdf|docx?|word|document|file|version|copy)(?: (?:file|document|version))?\b", re.IGNORECASE)
+_ENGLISH = re.compile(r"\b(?:the|what|this|that|is|of|and|to|it|my|for|does|me)\b", re.IGNORECASE)
 # "Translate this for me" wants to read it; one who names the file or its layout wants the file.
 _TRANSLATE = re.compile(r"\btranslate\b.*\b(?:pdf|docx?|document|file|word|letter|layout|pictures?)\b", re.IGNORECASE | re.DOTALL)
 _WISH = re.compile(r"\b(?:should|must|needs? to|has to|have to) (?:be|say|read|become)\b|"
-                   r"\b(?:want|need|like|get|have)\b.{0,60}\b(?:changed|replaced|updated|corrected|removed|fixed|added|translated)\b", re.IGNORECASE)
+                   r"\b(?:want|need|like|get|have|with)\b.{0,60}\b(?:changed|replaced|updated|corrected|removed|fixed|added|translated)\b|"
+                   r"\bi(?:'d| would) like .{1,40} to (?:read|say|be)\b", re.IGNORECASE)
 _CLAUSES = re.compile(r"[.;:!?,\n]+|\band\b|\bthen\b|\bbut\b", re.IGNORECASE)
 # Something new out of it, or something elsewhere.
 _NEW = re.compile(
@@ -506,9 +531,12 @@ _THE_FILE = re.compile(r"\b(?:pdf|docx?|word|document|file|page \d+|paragraph|he
 
 
 def _is_a_change(text: str, pdf: bool) -> bool:
-    if _NEW.search(text) or (pdf and _LOOK.search(text)):
+    if _NOT_THE_FILE.search(text):
         return False
-    return bool(_WISH.search(text) or _TRANSLATE.search(text)) or any(_ORDER.match(part.strip()) for part in _CLAUSES.split(text) if part)
+    orders = any(_ORDER.match(part.strip()) for part in _CLAUSES.split(text) if part)
+    if _NEW.search(_CHANGED_ONE.sub(" ", text) if orders else text) or (pdf and _LOOK.search(text)):
+        return False
+    return orders or bool(_WISH.search(text) or _TRANSLATE.search(text) or _ORDER_ELSEWHERE.search(text) or _ARROW.search(text))
 
 
 def _to_change(text: str, conversation_id: str | None, turn_id: str | None) -> bool:

@@ -1199,9 +1199,14 @@ async def steer_turn(turn_id: str, request: Request) -> dict:
 
 
 def _carry_attachments(old_turn_id: str, new_turn_id: str) -> None:
-    """The new try is about the same files; without them it answers blind."""
-    for asset in assets.for_turn(old_turn_id):
-        assets.attach(new_turn_id, asset["id"])
+    """The new try is about the same files; without them it answers blind. Not about what the old answer made of them."""
+    from .assets import versions
+    for asset in db.connect().execute(
+            "SELECT a.id, a.source, a.created_at AS made, t.created_at AS came,"
+            "       EXISTS (SELECT 1 FROM asset_versions v WHERE v.asset_id = a.id AND v.created_by_turn_id = t.id) AS ours"
+            "  FROM assets a JOIN turn_assets ta ON ta.asset_id = a.id JOIN turns t ON t.id = ta.turn_id WHERE t.id = ?", (old_turn_id,)).fetchall():
+        if versions.brought(asset):
+            assets.attach(new_turn_id, asset["id"])
 
 
 @app.post("/turns/{turn_id}/branch")

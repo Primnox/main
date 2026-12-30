@@ -41,13 +41,13 @@ def test_a_python_file_can_import_its_neighbour(sandbox_ready):
 
 
 def test_names_that_would_leave_the_folder_or_replace_the_script_are_left_out(tmp_path):
-    (tmp_path / "main.js").write_text("// the script", encoding="utf-8")
+    (tmp_path / "primnox_main.js").write_text("// the script", encoding="utf-8")
     written = workspace.write_siblings(tmp_path, {
         "lib/util.js": "ok", "../escape.js": "no", "C:/Windows/evil.js": "no", "/abs.js": "fine, made relative",
-        "main.js": "would replace the script",
+        "primnox_main.js": "would replace the script",
     })
     assert sorted(written) == ["abs.js", "lib/util.js"]
-    assert (tmp_path / "main.js").read_text(encoding="utf-8") == "// the script"
+    assert (tmp_path / "primnox_main.js").read_text(encoding="utf-8") == "// the script"
     assert not (tmp_path.parent / "escape.js").exists()
 
 

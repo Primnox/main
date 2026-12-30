@@ -455,7 +455,7 @@ class TestSnapshots:
 
     def test_plumbing_never_appears_as_a_result(self, tmp_path):
         before = snapshots.snapshot(tmp_path)
-        for name in ("main.py", "__ac_wrapper.py", "__ac_stdout.txt", "package.json"):
+        for name in ("primnox_main.py", "__ac_wrapper.py", "__ac_stdout.txt", "package.json"):
             (tmp_path / name).write_text("plumbing")
         assert snapshots.is_empty(snapshots.diff(before, snapshots.snapshot(tmp_path)))
 

@@ -23,11 +23,12 @@ _HASH_LIMIT_BYTES = 8 * 1024 * 1024
 # Never diff the machinery. The script we wrote in is not a result, and the
 # wrapper and capture files are plumbing the user never asked for.
 from .appcontainer import PLUMBING as _AC_PLUMBING
+from .workspace import SCRIPT_NAMES
 
 # `primnox_docs.py` and `primnox_change.py` are copied in for the script to import. They are ours, not the
 # user's — surfacing it as a produced file would attach a library to every
 # document as though the model had written one.
-_IGNORED = {"main.py", "main.js", "main.cmd", "primnox_docs.py", "primnox_change.py"} | set(_AC_PLUMBING)
+_IGNORED = {*SCRIPT_NAMES.values(), "primnox_docs.py", "primnox_change.py"} | set(_AC_PLUMBING)
 
 # Scratch the sandbox points TEMP, TMP and MPLCONFIGDIR at (appcontainer.py),
 # and Python's bytecode cache. Measured 2026-11-22: every chart run listed
