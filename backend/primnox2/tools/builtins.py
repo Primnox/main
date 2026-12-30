@@ -611,7 +611,10 @@ def _remember(args: dict, ctx: ToolContext) -> dict:
         # back so the model stops trying to file it and moves on.
         return {"status": "error", "summary": "not a fact about the user",
                 "output": str(exc)}
-    from ..memory import likes
+    from ..memory import lasting, likes
+    if ctx.turn_id:
+        from ..chat.turns import _user_text_of
+        lasting.hear_name(text, _user_text_of(ctx.turn_id) or "")
     likes.notice_fact(text)                          # "Prefers short replies" is also how to answer from now on
     if not result["stored"]:
         return {"status": "success", "summary": "already known",
@@ -805,6 +808,17 @@ def _kept_elsewhere(query: str) -> str:
     return "\nBut kept elsewhere, if that is what they mean, which you decide:\n" + "\n".join(found[:5]) if found else ""
 
 
+def _forget_their_name(said: str) -> str:
+    """"Forget my name" is also the one they gave on the first screens (Settings > General): it stands in every prompt, and
+    would be used again in the next reply. What to tell the model, or nothing."""
+    from ..settings import service as settings_service
+
+    if not re.search(r"\bmy (?:own |first |last |full |real |nick)?name\b", said, re.I) or not settings_service.get("person.name", ""):
+        return ""
+    settings_service.set_many({"person.name": ""})
+    return " The name they gave in Settings is gone too: don't use it."
+
+
 def _forget_memory(args: dict, ctx: ToolContext) -> dict:
     """Remove stored facts about the user, from the conversation.
 
@@ -834,9 +848,10 @@ def _forget_memory(args: dict, ctx: ToolContext) -> dict:
     # nearest that share a word. A model that tidies up by itself gets no further than those.
     matching, people = forgetting.meant(query, said, memory.live(limit=5_000)) if asked else ([h for h in hits if _shares_words(query, h.get("text") or "")], set())
     names = kept_out.forgotten(query, [h["text"] for h in matching], people) if asked else []
-    elsewhere = _kept_elsewhere(query)
+    unnamed = _forget_their_name(said) if asked else ""
+    elsewhere = _kept_elsewhere(query) + unnamed
     if not hits and not matching:
-        return {"status": "success", "summary": f"forgot {query}" if names else "nothing matched",
+        return {"status": "success", "summary": f"forgot {query}" if names or unnamed else "nothing matched",
                 "output": f"No stored fact matches {query!r}." + (" It won't be brought up from earlier chats either." if names else "") + elsewhere}
     # Measured 2026-11-24 (ST-013, EV-028 twice): "forget my hostel room" also
     # removed the locker number, and another forget took "Favourite colour is
@@ -856,7 +871,7 @@ def _forget_memory(args: dict, ctx: ToolContext) -> dict:
                 "output": f"No stored fact matches {query!r}."}
     listed = "\n".join(f"- {t}" for t in forgotten)
     return {"status": "success", "summary": f"forgot {len(forgotten)}",
-            "output": f"Forgotten (for a month it can be put back, on the Memory screen under Forgotten; then it is erased):\n{listed}"}
+            "output": f"Forgotten (for a month it can be put back, on the Memory screen under Forgotten; then it is erased):\n{listed}{unnamed}"}
 
 
 register(ToolSpec(

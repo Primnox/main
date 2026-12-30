@@ -22,6 +22,8 @@ export const SETTINGS_INDEX: SettingEntry[] = [
   { tab: 'Account', label: 'Remote control', words: 'use this pc from primnox web browser phone away remotely connect' },
   { tab: 'Account', label: 'Your PCs', words: 'remote control use my pc computer desktop laptop code connect' },
   // General
+  { tab: 'General', label: 'Your name', words: 'call me nickname greeting who am i' },
+  { tab: 'General', label: 'First steps', words: 'introduction intro welcome onboarding setup set up wizard tour start again customise personalise' },
   { tab: 'General', label: 'Service', words: 'backend engine running status port' },
   { tab: 'General', label: 'Answering with', words: 'current model provider' },
   { tab: 'General', label: 'Code sandbox', words: 'python node shell docker sandbox' },

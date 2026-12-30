@@ -86,10 +86,13 @@ install folders, `C:\` paths or `bubblewrap`. Anything else failing is real.
   click change it, and one chat never settles anything. Nothing from incognito or with memory off. "Forget X" and "don't save this"
   hold for old chats too, and "never mention X" by code, not by asking the model (`memory/kept_out.py`). A lasting fact ends only
   on the person's own quoted words, after a second look, with an Undo (`lately._checked`, `_change`); that somebody died is
-  never read out of "gone" or "left". No model's reading of a chat counts on its word alone: `memory/grounded.py` holds it against
+  never read out of "gone" or "left". What lasts is noticed without being asked
+  (`memory/lasting.py`), on their own quoted words and a second look. No model's reading of a chat counts on its word alone: `memory/grounded.py` holds it against
   the person's own words (a small local model needs that most), and `tests/test_memory_reads.py` replays 79 good answers that have
   to come through unchanged. Somebody who sounds as if they don't want to go on gets no style notes at all
   (`cognition/moment.py` `low`).
+- **The web's memory** (`frontend/src/web/memory/`) goes by the same prompts, lists and patterns, written by `scripts/web_memory.py`: run it
+  after a change to `memory/lasting.py`, `grounded.py`, `never_save.py` or `lately.py`. Facts leave the browser only sealed, and to the model.
 - **Nobody takes another's place** (`cognition/side_by_side.py`): a second daughter, friend or allergy retires none that is known,
   whoever judges it, and a word with two meanings (Ruby, Swift) is a tool only where one uses a tool.
 - **What is off stays off, what is local stays local**: a chat with memory off is never found or read, also as a copy, moved, or left

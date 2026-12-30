@@ -5,8 +5,8 @@
 > Written before Primnox Web was built, and kept for its decisions: code cites it as "ARCHITECTURE_WEB §8" or "D10". The
 > trust model (§2), the two sign-ins (§8), the backup repository's layout (§9.2) and the decisions (§1) hold, but for D2:
 > the passphrase became optional. The event log (§4, §7) was replaced on 2026-12-13 by sealed records, and the interface by
-> the desktop's own: [WEB_CHAT_ARCHITECTURE.md](WEB_CHAT_ARCHITECTURE.md) has what runs. Memory, a canvas and the
-> knowledge graph (§11, §12) were never built.
+> the desktop's own: [WEB_CHAT_ARCHITECTURE.md](WEB_CHAT_ARCHITECTURE.md) has what runs. A simple memory came on
+> 2026-12-30 (`frontend/src/web/memory/`, not as §11 has it); a canvas and the knowledge graph (§12) were never built.
 
 This document defines the architecture of **Primnox Web**: a browser build of
 the Primnox V2 conversation runtime that runs on a static host, keeps
@@ -64,7 +64,7 @@ major revision of this document.
 | D6 | **Two desktop guarantees are given up on web and documented as such:** fully-local/offline inference, and OS-level sandbox isolation. | See §13, §15. Web runs no code at all (D10); inference is always a network call. |
 | D7 | **The Privacy Mirror / PII scrubber is removed.** | Plaintext context reaches the chosen provider, as with any BYO-key web client. The honest security statement is §2.2. |
 | D8 | **Host:** static SPA at `cyanexani.github.io/primnox-chat`, reusing the `frontend/` Tactical Telemetry UI. | Vite `base: '/primnox-chat/'`. No SSR. Deployed from a personal repo, not the org. |
-| D9 | **Build order:** Foundation → Memory → Assets/Canvas → Knowledge Graph → Tools → Ambient. | Each phase ships independently and leaves a working app. (Foundation, files and tools were built; the rest was not.) |
+| D9 | **Build order:** Foundation → Memory → Assets/Canvas → Knowledge Graph → Tools → Ambient. | Each phase ships independently and leaves a working app. (Foundation, files and tools were built, and a simple memory on 2026-12-30: `frontend/src/web/memory/`; the rest was not.) |
 | D10 | **Web is for chatting; coding stays in the desktop app** (2026-12-13). Nothing the model writes is executed in the browser. | No Pyodide / QuickJS host, no Code sessions on web (§13). Keeps the tab light on low-end PCs, where a WASM runtime and its downloads would make the whole app lag. Web points people who want to code to the desktop app. |
 
 ---

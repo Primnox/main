@@ -1,0 +1,223 @@
+[
+ {
+  "text": "suggest a quick dinner, i'm vegetarian and my wife hates mushrooms",
+  "fact": "Is vegetarian.",
+  "quote": "i'm vegetarian",
+  "about": [
+   "suggest a quick dinner, i'm vegetarian and my wife hates mushrooms"
+  ],
+  "holds": true
+ },
+ {
+  "text": "suggest a quick dinner, i'm vegetarian and my wife hates mushrooms",
+  "fact": "Wife hates mushrooms.",
+  "quote": "my wife hates mushrooms",
+  "about": [
+   "suggest a quick dinner, i'm vegetarian and my wife hates mushrooms"
+  ],
+  "holds": true
+ },
+ {
+  "text": "hey, i'm Meera. can you explain inflation",
+  "fact": "Name is Meera.",
+  "quote": "i'm Meera",
+  "about": [
+   "hey, i'm Meera."
+  ],
+  "holds": true
+ },
+ {
+  "text": "call me Dev from now on",
+  "fact": "Prefers to be called Dev.",
+  "quote": "call me Dev",
+  "about": [
+   "call me Dev from now on"
+  ],
+  "holds": true
+ },
+ {
+  "text": "our baby Zoya was born on 3 august",
+  "fact": "Has a baby named Zoya, born on 3 August",
+  "quote": "our baby Zoya was born on 3 august",
+  "about": [
+   "our baby Zoya was born on 3 august"
+  ],
+  "holds": true
+ },
+ {
+  "text": "i work at zoho as a designer, how do i ask for a raise?",
+  "fact": "Works at Zoho as a designer.",
+  "quote": "i work at zoho as a designer",
+  "about": [
+   "i work at zoho as a designer, how do i ask for a raise?"
+  ],
+  "holds": true
+ },
+ {
+  "text": "i live in lisbon",
+  "fact": "Lives in Porto.",
+  "quote": "i live in lisbon",
+  "about": [
+   "i live in lisbon"
+  ],
+  "holds": false
+ },
+ {
+  "text": "i have a dog",
+  "fact": "Has a dog named Biscuit.",
+  "quote": "i have a dog",
+  "about": [
+   "i have a dog"
+  ],
+  "holds": false
+ },
+ {
+  "text": "if i was a doctor i'd have a boat",
+  "fact": "Is a doctor.",
+  "quote": "if i was a doctor",
+  "about": [],
+  "holds": false
+ },
+ {
+  "text": "i have two jobs lol just kidding",
+  "fact": "Has two jobs.",
+  "quote": "i have two jobs lol just kidding",
+  "about": [
+   "i have two jobs lol just kidding"
+  ],
+  "holds": false
+ },
+ {
+  "text": "i am so tired today",
+  "fact": "Is tired today.",
+  "quote": "i am so tired today",
+  "about": [],
+  "holds": false
+ },
+ {
+  "text": "my neighbour's dog barks all night and i have work",
+  "fact": "Has a dog.",
+  "quote": "my neighbour's dog barks all night",
+  "about": [
+   "my neighbour's dog barks all night and i have work"
+  ],
+  "holds": false
+ },
+ {
+  "text": "write a story about a man called Fig, i love cats",
+  "fact": "Name is Fig.",
+  "quote": "a man called Fig",
+  "about": [
+   "write a story about a man called Fig, i love cats"
+  ],
+  "holds": false
+ },
+ {
+  "text": "i love cats",
+  "fact": "Loves cats.",
+  "quote": "i love cats",
+  "about": [
+   "i love cats"
+  ],
+  "holds": true
+ },
+ {
+  "text": "let's play a game: i'm a wizard called Orin",
+  "fact": "Is a wizard called Orin.",
+  "quote": "i'm a wizard called Orin",
+  "about": [],
+  "holds": false
+ },
+ {
+  "text": "can we play cricket on wet grass? my son Leo wants to",
+  "fact": "Has a son named Leo.",
+  "quote": "my son Leo wants to",
+  "about": [
+   "can we play cricket on wet grass?",
+   "my son Leo wants to"
+  ],
+  "holds": true
+ },
+ {
+  "text": "translate to french: my name is Paul and I am a baker",
+  "fact": "Is a baker.",
+  "quote": "I am a baker",
+  "about": [],
+  "holds": false
+ },
+ {
+  "text": "pretend you're a recruiter. i'd say: i have worked at Google for ten years",
+  "fact": "Has worked at Google.",
+  "quote": "i have worked at Google",
+  "about": [],
+  "holds": false
+ },
+ {
+  "text": "i'm thinking of moving to Berlin",
+  "fact": "Wants to move to Berlin.",
+  "quote": "i'm thinking of moving to Berlin",
+  "about": [],
+  "holds": false
+ },
+ {
+  "text": "main hyderabad mein rehta hoon, biryani kahan milegi",
+  "fact": "Lives in Hyderabad.",
+  "quote": "main hyderabad mein rehta hoon",
+  "about": [
+   "main hyderabad mein rehta hoon, biryani kahan milegi"
+  ],
+  "holds": true
+ },
+ {
+  "text": "what's the capital of peru",
+  "fact": "Lives in Peru.",
+  "quote": "peru",
+  "about": [],
+  "holds": false
+ },
+ {
+  "text": "i have been here 12 years",
+  "fact": "Has been there for 12 years.",
+  "quote": "i have been here 12 years",
+  "about": [
+   "i have been here 12 years"
+  ],
+  "holds": true
+ },
+ {
+  "text": "i have been here a while",
+  "fact": "Has been there for 12 years.",
+  "quote": "i have been here a while",
+  "about": [
+   "i have been here a while"
+  ],
+  "holds": false
+ },
+ {
+  "text": "my sister Tara is a chemist in Leipzig, i need a letter for her",
+  "fact": "Has a sister named Tara who is a chemist.",
+  "quote": "my sister Tara is a chemist",
+  "about": [
+   "my sister Tara is a chemist in Leipzig, i need a letter for her"
+  ],
+  "holds": true
+ },
+ {
+  "text": "i got engaged to Sam last month",
+  "fact": "Is engaged to Sam.",
+  "quote": "i got engaged to Sam",
+  "about": [
+   "i got engaged to Sam last month"
+  ],
+  "holds": true
+ },
+ {
+  "text": "i love Sam",
+  "fact": "Is engaged to Sam.",
+  "quote": "i love Sam",
+  "about": [
+   "i love Sam"
+  ],
+  "holds": false
+ }
+]

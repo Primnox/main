@@ -64,6 +64,8 @@ marks `<html>` for a moment and the motion is left out. Nothing grows from a poi
 | Greeting | `.pnx-hello` | 620 ms, out, words 90 ms apart | The greeting's words rise in one after another, once per opening of the app | `ChatHome.tsx` |
 | Hidden words | `.pnx-hid` | 460 ms, inout, bars 110 ms apart; off 320 ms, out | An ink bar slides over each part of your message the model never saw, as the backend tells it. Pointing at it or pressing it sinks it to a thin line under the words. Already on in a chat opened again | `HiddenWords.tsx` |
 | Chat to tile | `foldInto` in `lib/morph.ts` | 560 ms, out | A chat you leave with New chat goes back to being its tile. Nothing for a shortcut, for one scrolled away, or for one not on the desk | `App.tsx` |
+| Your first Home | `finish` in `app/setup/Setup.tsx` | 760 ms, travel | The small Home beside the first questions grows until it is the real one, which is under it by then. Nothing under reduced motion or on a phone | `AccountGate.tsx` |
+| First questions | `useSlide` in `app/setup/SmallHome.tsx` | 460 ms, inout | The ways to start slide to their new places as they are chosen | `Setup.tsx` |
 | Changed digit | `.pnx-roll` | 320 ms, out | Only the digits that changed roll up ("48 min" to "47 min") | `desk/Rolling.tsx` |
 | Study links | Griffel in `StudyStage.tsx` | 250 ms after a 400 ms delay | Links on a lesson board fade in after a shape moves | Study |
 

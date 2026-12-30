@@ -4,9 +4,22 @@ lead: What Primnox keeps about you, what it never keeps, and how to change it.
 ---
 Primnox remembers lasting facts across chats: your name, how you like answers, the projects you keep coming back to. It uses them without being asked, and you can see all of them under **Memory**, in the menu behind your name at the foot of the sidebar.
 
+## By itself
+
+Say something of yourself in passing, "suggest a dinner, I'm vegetarian and my wife hates mushrooms", and Primnox keeps it. When a chat has been quiet for a minute and a half, or you go on in another one, it reads once more what you wrote and keeps what will still be true in a year: your name, where you live, your work, your people and pets, what you like and can't stand.
+
+- **Only your own words count.** Each fact has to rest on a sentence you wrote about yourself, and is looked at twice. A file, a story, a joke, a plan or somebody else's life leaves nothing behind.
+- **You see it.** The reply it came from says **Remembered**: Is vegetarian, with **Forget** beside it.
+- **"Call me Alex"** also changes how Home greets you.
+- **Health, religion and politics** are left out unless you turn them on under **Memory**.
+
+The model of that chat does the reading, one or two short requests, and a chat in which you say nothing of yourself isn't read. Turn it off with **Remember what I mention, without being asked** at the foot of **Memory**; then Primnox keeps what you ask it to.
+
+Primnox on the web has a [simpler memory of its own](web.html#what-it-remembers). The two don't share what they know yet.
+
 ## Remember and forget
 
-Say it in a chat:
+Or say it in a chat:
 
 ```text
 Remember that our release day is Thursday.

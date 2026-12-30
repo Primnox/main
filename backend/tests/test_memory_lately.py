@@ -20,6 +20,7 @@ def fresh(tmp_path):
     db.configure(tmp_path / "l.db")
     db.init()
     mentions.forget()
+    tunables.set_many({"memory.notice": 0})             # asked for alone: what lasts has its own (test_memory_lasting.py)
     yield
     db.configure(was)
 

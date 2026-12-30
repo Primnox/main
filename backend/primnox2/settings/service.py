@@ -56,8 +56,13 @@ ENV_KEYS = {
     # How the cards in a reply are dressed; context/cards.py tells the model.
     "chat.cards": "PRIMNOX2_CHAT_CARDS",
     "look.style": "PRIMNOX2_LOOK_STYLE",
+    # What Primnox calls the person: on Home, and in a chat (context/service.py).
+    "person.name": "PRIMNOX2_PERSON_NAME",
+    # The first screens have been gone through or skipped (frontend app/setup).
+    "setup.done": "PRIMNOX2_SETUP_DONE",
 }
 INSTRUCTIONS_MAX = 4000
+NAME_MAX = 40
 # Under Windows' 32,767 characters for one environment variable.
 COMMANDS_MAX = 20_000
 
@@ -108,6 +113,7 @@ ALLOWED = {
     "chat.effort": {"auto", "low", "medium", "high"},
     "chat.cards": {"calm", "loud", "surprise", "off"},
     "look.style": {"flat", "poured", "liquid"},
+    "setup.done": {"yes", "no"},
 }
 
 SECRET_KEYS = {"provider.api_key"}
@@ -160,6 +166,11 @@ def set_many(values: dict) -> dict:
         if key == "chat.instructions" and len(text) > INSTRUCTIONS_MAX:
             rejected[key] = f"keep instructions under {INSTRUCTIONS_MAX:,} characters"
             continue
+        if key == "person.name":
+            text = " ".join(text.split())               # one line: it stands in the prompt
+            if len(text) > NAME_MAX:
+                rejected[key] = f"keep the name under {NAME_MAX} letters"
+                continue
         if key == "chat.commands" and (problem := _commands_problem(text)):
             rejected[key] = problem
             continue

@@ -2,9 +2,10 @@
  * Primnox used to start with OmniRoute chosen, a program most people didn't have, so a new person's first message failed
  * or was repeated back at them. Now the first screen asks, and anything found on this PC is one press away. */
 import { useCallback, useEffect, useState } from 'react';
-import { Body1, Button, Link, MessageBar, MessageBarBody, Title1, makeStyles, tokens } from '@fluentui/react-components';
+import { Body1, Button, Link, MessageBar, MessageBarBody, Title1, makeStyles, mergeClasses, tokens } from '@fluentui/react-components';
 import { GooSpinner } from '@primnox/ui';
 import { api, friendlyError, type ModelProfiles, type SubscriptionCli } from '../../lib/crs';
+import { IS_WEB } from '../../lib/platform';
 import { COLOURS, INK } from '../desk/colours';
 import { Motif, type MotifName } from '../desk/Motif';
 import { ProfileDialog } from '../settings/ProfileDialog';
@@ -48,6 +49,13 @@ const useStyles = makeStyles({
   },
   again: { color: INK, ':hover': { color: INK, backgroundColor: 'rgba(12,12,20,.1)' }, ':hover:active': { color: INK, backgroundColor: 'rgba(12,12,20,.16)' } },
   foot: { color: tokens.colorNeutralForeground3 },
+  pageList: { margin: 0, width: '100%', gap: tokens.spacingVerticalM },
+  tilesList: { gridTemplateColumns: 'minmax(0, 1fr)', gap: tokens.spacingVerticalS },
+  row: { minHeight: 0, padding: '14px 16px', gap: '4px', borderRadius: '16px', '@media (max-width: 860px)': { minHeight: 0 } },
+  nameList: { fontSize: '20px', letterSpacing: '-0.035em' },
+  wordsList: { maxWidth: 'calc(100% - 78px)', fontSize: tokens.fontSizeBase200, lineHeight: tokens.lineHeightBase200 },
+  pictureList: { width: '116px', right: '-22px', bottom: '-22px', '@media (max-width: 860px)': { width: '116px' } },
+  actsList: { flexDirection: 'row', alignItems: 'center', marginTop: tokens.spacingVerticalXS },
 });
 
 type OllamaModel = string | { name: string };
@@ -62,11 +70,11 @@ const PLAN: Record<SubscriptionCli['state'], { words: string; label: string; act
   problem: { words: 'Codex is here, and something is wrong with it.', label: 'Try it', action: 'use' },
 };
 
-export function ChooseModel({ onDone }: { onDone: () => void }) {
+export function ChooseModel({ onDone, list = false }: { onDone: () => void; /** Among the first screens (setup/Setup.tsx): one under the other, without a heading of its own. */ list?: boolean }) {
   const s = useStyles();
   const [models, setModels] = useState<ModelProfiles | null>(null);
   const [plan, setPlan] = useState<SubscriptionCli | null>(null);
-  const [looking, setLooking] = useState(true);
+  const [looking, setLooking] = useState(!IS_WEB);
   const [busy, setBusy] = useState<'ollama' | 'plan' | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
@@ -81,7 +89,7 @@ export function ChooseModel({ onDone }: { onDone: () => void }) {
     if (m.status === 'rejected') setError(friendlyError(m.reason));
     setLooking(false);
   }, []);
-  useEffect(() => void look(), [look]);
+  useEffect(() => void (!IS_WEB && look()), [look]);
 
   const act = async (what: 'ollama' | 'plan', run: () => Promise<unknown>, done: boolean) => {
     setBusy(what);
@@ -103,11 +111,11 @@ export function ChooseModel({ onDone }: { onDone: () => void }) {
   const Look = <Button appearance="subtle" className={s.again} disabled={looking || busy !== null} onClick={() => void look()}>Look again</Button>;
 
   return (
-    <div className={s.page}>
-      <div className={s.head}>
+    <div className={mergeClasses(s.page, list && s.pageList)}>
+      {!list && <div className={s.head}>
         <Title1 as="h1" className={s.title}>What should answer you?</Title1>
         <Body1 className={s.lead}>Primnox works with the model you choose. You can add more and switch at any time.</Body1>
-      </div>
+      </div>}
 
       {(error ?? ai.error) && (
         <MessageBar intent={!error && onAnotherPc(ai.error) ? 'info' : 'error'} layout="multiline">
@@ -115,8 +123,9 @@ export function ChooseModel({ onDone }: { onDone: () => void }) {
         </MessageBar>
       )}
 
-      <div className={s.tiles}>
-        <Choice colour={TEAL} picture="home" name="A model on this PC" words={
+      <div className={mergeClasses(s.tiles, list && s.tilesList)}>
+        {/* A browser reaches neither a program on the PC nor a plan signed in to there. */}
+        {!IS_WEB && <Choice list={list} colour={TEAL} picture="home" name="A model on this PC" words={
           here.length ? 'Free, and nothing you write leaves this computer. Ollama is here and ready.'
             : models?.ollama?.running ? 'Free, and nothing you write leaves this computer. Ollama is running, with no model in it yet.'
               : 'Free, and nothing you write leaves this computer. It needs the Ollama program and some memory.'}>
@@ -132,9 +141,9 @@ export function ChooseModel({ onDone }: { onDone: () => void }) {
               {Look}
             </>
           )}
-        </Choice>
+        </Choice>}
 
-        <Choice colour={LAVENDER} picture="chat" name="Your ChatGPT plan" words={step ? step.words : 'Use the plan you already pay for, through OpenAI’s Codex program.'}>
+        {!IS_WEB && <Choice list={list} colour={LAVENDER} picture="chat" name="Your ChatGPT plan" words={step ? step.words : 'Use the plan you already pay for, through OpenAI’s Codex program.'}>
           {looking && !plan ? <GooSpinner size="tiny" /> : step && (
             <>
               <Button className={s.act} disabled={busy !== null} onClick={() => void act('plan', () => api.subscriptionCliAction('codex', step.action), step.action === 'use')}>
@@ -143,11 +152,11 @@ export function ChooseModel({ onDone }: { onDone: () => void }) {
               {step.action !== 'use' && Look}
             </>
           )}
-        </Choice>
+        </Choice>}
 
         {/* Not there at all when Primnox's server didn't answer: a tile that can do nothing is worse than none. */}
         {ai.credits && (ai.credits.has || ai.credits.can_ask || ai.credits.request) && (
-          <Choice colour={BONE} picture="idea" name="AI credits from Primnox" words={
+          <Choice list={list} colour={BONE} picture="idea" name="AI credits from Primnox" words={
             ai.credits.has ? 'You have them: Primnox pays for your replies.'
               : ai.credits.request?.state === 'pending' ? 'You’ve asked. The answer shows up in Settings › Account.'
                 : 'Primnox pays for your replies. Ask, and somebody on the team answers.'}>
@@ -163,28 +172,28 @@ export function ChooseModel({ onDone }: { onDone: () => void }) {
           </Choice>
         )}
 
-        <Choice colour={AMBER} picture="work" name="A service, with your key" words="OpenRouter, OpenAI, Anthropic, Groq and most others. The key stays in this PC’s own keychain.">
+        <Choice list={list} colour={AMBER} picture="work" name="A service, with your key" words={`OpenRouter, OpenAI, Anthropic, Groq and most others. ${IS_WEB ? 'The key is encrypted before it leaves this browser.' : 'The key stays in this PC’s own keychain.'}`}>
           <Button className={s.act} disabled={busy !== null} onClick={() => setAdding(true)}>Add a key</Button>
         </Choice>
       </div>
 
-      <Body1 className={s.foot}>
+      {!list && <Body1 className={s.foot}>
         <Link as="button" inline onClick={onDone}>Later</Link>. You can look around, and nothing answers until you choose one in Settings › Models.
-      </Body1>
+      </Body1>}
 
       <ProfileDialog open={adding} editing={null} onClose={() => setAdding(false)} onSaved={(next) => (next.active ? onDone() : setModels(next))} />
     </div>
   );
 }
 
-function Choice({ colour, picture, name, words, children }: { colour: string; picture: MotifName; name: string; words: string; children: React.ReactNode }) {
+function Choice({ colour, picture, name, words, list, children }: { list?: boolean; colour: string; picture: MotifName; name: string; words: string; children: React.ReactNode }) {
   const s = useStyles();
   return (
-    <section className={s.tile} style={{ backgroundColor: colour }} aria-label={name}>
-      <h2 className={s.name}>{name}</h2>
-      <p className={s.words}>{words}</p>
-      <Motif name={picture} className={s.picture} />
-      <div className={s.acts}>{children}</div>
+    <section className={mergeClasses(s.tile, list && s.row)} style={{ backgroundColor: colour }} aria-label={name}>
+      <h2 className={mergeClasses(s.name, list && s.nameList)}>{name}</h2>
+      <p className={mergeClasses(s.words, list && s.wordsList)}>{words}</p>
+      <Motif name={picture} className={mergeClasses(s.picture, list && s.pictureList)} />
+      <div className={mergeClasses(s.acts, list && s.actsList)}>{children}</div>
     </section>
   );
 }

@@ -38,7 +38,7 @@ import {
   PnxSearch16,
 } from '@primnox/ui';
 import { api, type CodeEffort, type CodeEngineId, type CodeMode, type CodeProject } from '../../lib/crs';
-import { firstName } from '../ChatHome';
+import { firstName, useCalled } from '../called';
 import { codeError } from './errors';
 import { homeShort } from './paths';
 import { ago } from '../../lib/ago';
@@ -219,7 +219,8 @@ export function StartScreen({
   const [folderOpen, setFolderOpen] = useState(false);
   const [search, setSearch] = useState('');
   const composer = useRef<import('./CodeComposer').ComposerHandle | null>(null);
-  const name = firstName(accountName);
+  const called = useCalled();
+  const name = called || firstName(accountName);
 
   // The folder's branches, read again for each folder chosen; an answer for
   // a folder already left is dropped.

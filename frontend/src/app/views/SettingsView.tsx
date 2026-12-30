@@ -27,6 +27,7 @@ import { CommandsSection } from '../settings/CommandsSection';
 import { CardsSection } from '../settings/CardsSection';
 import { ColourDrops } from '../settings/ColourDrops';
 import { StyleSection } from '../settings/StyleSection';
+import { FirstStepsSection } from '../settings/FirstStepsSection';
 import { InstructionsSection } from '../settings/InstructionsSection';
 import { PagesSection } from '../settings/PagesSection';
 import { WellbeingSection } from '../settings/WellbeingSection';
@@ -539,6 +540,7 @@ export function SettingsView({
                 {IS_WEB ? 'How Primnox answers you, and when it speaks up.' : 'Your instructions, and the Primnox service running on this device.'}
               </Caption1>
               <br />
+              <FirstStepsSection />
               <InstructionsSection />
               <CommandsSection />
               <PagesSection />

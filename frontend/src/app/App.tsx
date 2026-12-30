@@ -655,7 +655,7 @@ function Shell() {
           setRailOverlay(false);
         })
       }
-      onMemory={IS_WEB ? undefined : () => {
+      onMemory={() => {
         setSettingsOpen(false);
         navigate('memory');
       }}

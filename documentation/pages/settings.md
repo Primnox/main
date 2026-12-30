@@ -21,6 +21,8 @@ Open Settings with <kbd>Ctrl</kbd> <kbd>,</kbd> or from your name at the foot of
 
 | Setting | What it does |
 |---|---|
+| **Your name** | What Primnox calls you, on Home and in a chat. Not told to a Code session, nor to somebody else at your keyboard. |
+| **First steps** | The screens you began with, again: your name, what you use Primnox for, how it looks and what it does by itself. |
 | **Service** | Whether the engine is running. |
 | **Answering with** | The model that answers now. |
 | **Code sandbox** | What runs code safely on this computer: AppContainer, bubblewrap or nothing. |

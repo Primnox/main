@@ -182,7 +182,9 @@ week's events, so "meera says 9 is better" moves the dinner), Lessons
 
 ## Settings
 
-Account, General, Appearance (theme and accent colour; Lavender is the
+Account, General (Your name: what you call them; First steps › Go through them again:
+the first screens, where they choose what Home begins with, the look and what
+Primnox does by itself; instructions for every chat; notifications), Appearance (theme and accent colour; Lavender is the
 default; Style: what the whole app is made of, Flat, Poured or Liquid; Cards:
 the colours of the cards in a reply, Calm, Loud, Surprise me or No cards), Models (choose the provider and model, add a key or a local
 model), Integrations (connect GitHub, Google for Gmail, Drive and Calendar,
@@ -214,8 +216,10 @@ objects, glass, shaders, skies, pixel art, ASCII, hand-drawn, handwriting, line 
 scrolling, machines that explain, technical drawings, map posters from your own route. Drawn and ready: 66 hand-drawn pictures, six
 pixel scenes (shop, house, camp, sea, room, city; any hour, rain or snow), fifteen 3D things, from a mug to a lighthouse, five places in
 thin lines (library, house, office, city, warehouse) and five machines that run (coffee machine, engine, lock, fridge, water tank). "Critique my design" and "unslop this page" work too.
-Primnox remembers lasting facts about you when you ask it to, and you can
-see and delete them in Memory. By itself it learns two more things, both shown there with a way to change them:
+Primnox remembers lasting facts about you by itself: when a chat goes quiet it reads once more what you wrote and keeps
+what will still be true in a year (name, people, pets, work, likes), says so under the reply with Forget beside it, and
+lists it in Memory. Ask it to remember something and it does so at once. "Remember what I mention, without being asked" at
+the foot of Memory turns the first off. It learns two more things, both shown there with a way to change them:
 - **How you like your answers** (short or detailed, simple or expert, casual or polite, bullet points, emoji, jokes, asking
   first): from what you ask for again and again and how you write. "From now on keep it short" sets it at once. Once sure, it
   stays; only your words or a click change it.

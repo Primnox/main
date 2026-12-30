@@ -154,6 +154,12 @@ REGISTRY: dict[str, Tunable] = {t.key: t for t in [
        "said about their life, for the next chats to know. They are on the Memory screen, fade by themselves, and go "
        "when the chat is deleted. Costs one short request for a chat that is about something in their life, none for "
        "the rest. Off (0), nothing new is written down and nothing of it is used."),
+    _t("memory.notice", 1, int, 0, 1,
+       "Remember lasting facts said in passing, without being asked: \"suggest a dinner, I'm vegetarian\".",
+       "On (1), a chat in which the person says something of themselves is read once more when it has gone quiet, and "
+       "what will still be true in a year is kept. Only on their own quoted words, looked at twice, and said under "
+       "the reply with Forget beside it. Costs one or two short requests for such a chat, none for the rest. Off (0), "
+       "memory keeps what they ask for and what the answering model thinks of itself."),
     _t("memory.likes", 1, int, 0, 1,
        "Learn how the person likes to be answered: short or detailed, casual or polite, with or without lists.",
        "On (1), Primnox picks it up from what they ask for again and again (\"shorter\") and from how they "

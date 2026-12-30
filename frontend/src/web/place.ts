@@ -13,7 +13,7 @@ import { useEffect, useRef } from 'react';
 export type Place = { view: string; chat: string | null; settings: string | null; /** A pinned artifact, open on its own. */ artifact?: string | null };
 
 /** The screens the web has (App.tsx LIBRARY_TABS). */
-const VIEWS = new Set(['library', 'admin']);
+const VIEWS = new Set(['library', 'memory', 'admin']);
 
 export function placeToHash(p: Place): string {
   if (p.settings) return `#/settings/${encodeURIComponent(p.settings)}`;

@@ -2,6 +2,7 @@ import { useContext, useEffect, useRef, useState } from 'react';
 import { Body1, makeStyles, mergeClasses, tokens } from '@fluentui/react-components';
 import { PnxEyeOff24 } from '@primnox/ui';
 import { IS_WEB } from '../lib/platform';
+import { firstName, useCalled } from './called';
 import { Desk, DeskContext } from './desk/Desk';
 import { HomeDrop } from './HomeDrop';
 import { useElementWidth } from './useWidth';
@@ -19,17 +20,6 @@ export function greeting(now = new Date()): string {
 
 /* Its words rise in one after another as the app opens; after that they are simply there. */
 let greeted = false;
-
-/** First name only — "Good evening, Ada Lovelace." reads like a form letter.
- *  An account with no name gives its email's first part ("ada.l92"), which is an
- *  address, not a name: the word it opens with, capitalised, or nothing at all. */
-export function firstName(full?: string): string | null {
-  const name = full?.trim().split(/\s+/)[0];
-  if (!name) return null;
-  if (!/^[a-z0-9._+-]+$/.test(name)) return name;
-  const word = /^[a-z]+/.exec(name)?.[0] ?? '';
-  return word.length < 3 ? null : word[0].toUpperCase() + word.slice(1);
-}
 
 /* Below this the page is a phone-width column: the greeting wrapped to
    three lines, and the two-up cards left each title a word per line with the
@@ -209,7 +199,8 @@ export function ChatHome({
   composer: React.ReactNode;
 }) {
   const styles = useStyles();
-  const name = firstName(accountName);
+  const called = useCalled();
+  const name = called || firstName(accountName);
   const rootRef = useRef<HTMLDivElement>(null);
   const narrow = useElementWidth(rootRef) < NARROW_MAX;
 

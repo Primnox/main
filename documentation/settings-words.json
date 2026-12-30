@@ -5,6 +5,8 @@
   "Account/Signed-in devices": "Every phone, browser and computer signed in to your account. Sign out any of them, or every one but this.",
   "Account/Remote control": "Lets Primnox Web use this PC, in any browser signed in to the same account. Everything still runs here.",
   "Account/Your PCs": "On Primnox Web: your PCs that are online, and a button to use one from this browser.",
+  "General/Your name": "What Primnox calls you, on Home and in a chat. Not told to a Code session, nor to somebody else at your keyboard.",
+  "General/First steps": "The screens you began with, again: your name, what you use Primnox for, how it looks and what it does by itself.",
   "General/Service": "Whether the engine is running.",
   "General/Answering with": "The model that answers now.",
   "General/Code sandbox": "What runs code safely on this computer: AppContainer, bubblewrap or nothing.",
