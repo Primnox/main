@@ -7,6 +7,7 @@ type ExportTurn = {
   userText: string; assistantText: string;
   questions?: ReadonlyArray<{ question: string; answered?: string | null; answeredText?: string | null; options?: ReadonlyArray<{ id: string; label: string }> }>;
   notes?: ReadonlyArray<{ text: string }>;
+  assets?: ReadonlyArray<{ name: string; sent?: boolean }>;
 };
 
 /* What was asked on a card and answered, and what the person added while it worked: said too, so it belongs in there. */
@@ -21,7 +22,10 @@ function saidMeanwhile(t: ExportTurn): string[] {
 export function chatAsMarkdown(title: string, turns: ReadonlyArray<ExportTurn>): string {
   const parts = [`# ${title.trim() || 'Chat'}`];
   for (const t of turns) {
+    // A message can be only files: without them the reply answers nothing.
+    const files = (t.assets ?? []).filter((a) => a.sent !== false).map((a) => a.name).join(', ');
     if (t.userText.trim()) parts.push(`## You\n\n${t.userText.trim()}`);
+    else if (files) parts.push(`## You\n\n(Sent without words: ${files})`);
     parts.push(...saidMeanwhile(t));
     if (t.assistantText.trim()) parts.push(`## Primnox\n\n${cardsInWords(t.assistantText).trim()}`);
   }

@@ -16,6 +16,7 @@ inventing a button.
 **Chat**: conversations. Type / for commands (Explain, Summarize, Improve,
 Find, Remember). Attach files with the paperclip or by dropping them in; each
 shows as a small picture that opens, and stays under the message once sent.
+A file can be sent on its own, with nothing typed.
 While a long answer is read, the question stays on one line at the top (Code too).
 Incognito chats are not saved and nothing is remembered from them. They can
 read a page, a PDF or a mail, but not save a file, run code or show a picture

@@ -28,7 +28,7 @@ from fastapi.responses import HTMLResponse, JSONResponse
 from . import paths
 from .assets import preview
 from .assets import service as assets
-from .chat import turns
+from .chat import turns, wordless
 # At startup, not on first use: "since Primnox started" counts from its import.
 from .chat import usage as usage_stats
 from .cognition import session as session_context
@@ -1067,8 +1067,9 @@ async def create_turn(conversation_id: str, request: Request) -> dict:
     if key and key in _accepted_messages:
         return _accepted_messages[key]
     text = _text_field(body)
-    if not text:
-        raise HTTPException(status_code=400, detail="Type a message first.")
+    asset_ids = [a for a in (body.get("asset_ids") or []) if isinstance(a, str)]
+    if not text and not asset_ids:                      # a file by itself is a message (chat/wordless.py)
+        raise HTTPException(status_code=400, detail="Type a message or attach a file first.")
     if not _conversation_exists(conversation_id):
         # Chiefly an incognito conversation the runtime has forgotten. Without
         # this the insert dies on a foreign key and the user gets a 500 for
@@ -1080,7 +1081,6 @@ async def create_turn(conversation_id: str, request: Request) -> dict:
         )
 
     incognito = turns.is_incognito(conversation_id)
-    asset_ids = [a for a in (body.get("asset_ids") or []) if isinstance(a, str)]
     # Checked BEFORE the turn is written. A file removed since it was attached
     # (deleted in the Library, or cleared by a chat switch) failed the link on
     # a foreign key after the turn already existed — a 500, and a turn nothing
@@ -1114,10 +1114,11 @@ async def create_turn(conversation_id: str, request: Request) -> dict:
     # provider (`routing.head_candidate_for()`), never a 400.
     raw_profile = body.get("model_profile")
     model_profile = (raw_profile.strip() or None) if isinstance(raw_profile, str) else None
-    hears.person(conversation_id, turn["turn_id"], text)
+    if text:
+        hears.person(conversation_id, turn["turn_id"], text)
     scheduler.enqueue(turn["turn_id"], "chat.reply",
-                      {"conversation_id": conversation_id, "text": text, "person": True,
-                       "model_profile": model_profile})
+                      {"conversation_id": conversation_id, "text": wordless.for_model(text, [a["original_name"] for a in sent]),
+                       "person": True, "model_profile": model_profile})
     if key:
         _accepted_messages[key] = turn
         while len(_accepted_messages) > ACCEPTED_MESSAGES_KEPT:
@@ -1197,6 +1198,12 @@ async def steer_turn(turn_id: str, request: Request) -> dict:
     return {"ok": True, "note_id": note["id"]}
 
 
+def _sent_with(turn_id: str) -> list[dict]:
+    """For the screen, which had the new try without its files until the chat was opened again: a message that is
+    only a picture stood there as nothing at all."""
+    return [_file_row(a) for a in assets.for_turn(turn_id)]
+
+
 def _carry_attachments(old_turn_id: str, new_turn_id: str) -> None:
     """The new try is about the same files; without them it answers blind."""
     for asset in assets.for_turn(old_turn_id):
@@ -1244,12 +1251,13 @@ async def retry_turn_focused(turn_id: str) -> dict:
     A new turn, like a retry, with a note in the prompt for this one turn: answer
     only what the user just asked. The reply it replaces stays in the history."""
     try:
-        turn = turns.retry_turn(turn_id)
+        turn = turns.retry_turn(turn_id, sent=_sent_with(turn_id))
     except KeyError as exc:
         raise HTTPException(status_code=404, detail="That reply no longer exists, so it can't be asked again.")
     _carry_attachments(turn_id, turn["turn_id"])
     scheduler.enqueue(turn["turn_id"], "chat.reply",
-                      {"conversation_id": turn["conversation_id"], "text": turn["text"], "focus": True,
+                      {"conversation_id": turn["conversation_id"], "focus": True,
+                       "text": wordless.for_model(turn["text"], wordless.names(turn_id)),
                        "person": True,
                        "model_profile": turns.model_profile_of_turn(turn_id)})
     return turn
@@ -1268,7 +1276,7 @@ async def retry_turn(turn_id: str, request: Request = None) -> dict:
     # and a reply taken from a local model for a reason was written again in the cloud.
     model_profile = (raw_profile.strip() or None) if isinstance(raw_profile, str) else turns.model_profile_of_turn(turn_id)
     try:
-        turn = turns.retry_turn(turn_id, edited or None)
+        turn = turns.retry_turn(turn_id, edited or None, sent=_sent_with(turn_id))
     except KeyError as exc:
         raise HTTPException(status_code=404, detail="That reply no longer exists, so it can't be retried.")
     _carry_attachments(turn_id, turn["turn_id"])
@@ -1282,7 +1290,8 @@ async def retry_turn(turn_id: str, request: Request = None) -> dict:
     # table instead meant retrying an incognito turn found no row, raised, and
     # left a turn queued that nothing would ever pick up.
     scheduler.enqueue(turn["turn_id"], "chat.reply",
-                      {"conversation_id": turn["conversation_id"], "text": turn["text"], "person": True,
+                      {"conversation_id": turn["conversation_id"], "person": True,
+                       "text": wordless.for_model(turn["text"], wordless.names(turn_id)),
                        "model_profile": model_profile,
                        # "shorter", "longer" or "simpler"; anything else is no change.
                        "adjust": body.get("adjust") if isinstance(body, dict) else None})

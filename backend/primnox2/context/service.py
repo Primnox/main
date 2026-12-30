@@ -23,7 +23,7 @@ import time
 from dataclasses import dataclass, field
 
 from ..assets import service as assets
-from ..chat import ephemeral, guest, told
+from ..chat import ephemeral, guest, told, wordless
 from ..cognition import moment
 from ..memory import lately, likes, mentions
 from ..models import gateway
@@ -272,6 +272,9 @@ def _history_rows(conversation_id: str, history_limit: int) -> list[dict]:
         " LIMIT ?",
         (conversation_id, *gone, history_limit * 2),
     ).fetchall()]
+    for r in rows:
+        if r["role"] == "user":
+            r["text"] = wordless.read_back(r["text"], r["turn_id"])
     return _with_workspace_breadcrumbs(rows)
 
 

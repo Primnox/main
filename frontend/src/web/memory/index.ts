@@ -140,7 +140,7 @@ export class WebMemory {
   private asSaid = (turns: readonly TurnRow[]): Said[] => {
     const again = new Set(turns.map((t) => t.retry_of).filter(Boolean));
     return turns.filter((t) => !again.has(t.turn_id)).flatMap((t) => [
-      { role: 'user' as const, text: t.user_message.text, at: t.user_message.created_at, turnId: t.turn_id },
+      ...(t.user_message.text ? [{ role: 'user' as const, text: t.user_message.text, at: t.user_message.created_at, turnId: t.turn_id }] : []),
       ...(t.assistant_message?.text ? [{ role: 'assistant' as const, text: t.assistant_message.text, at: t.assistant_message.created_at, turnId: t.turn_id }] : []),
     ]);
   };

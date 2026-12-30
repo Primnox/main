@@ -1451,13 +1451,14 @@ export class WebBackend {
 
   private async createTurn(cid: string, rawText: string, retryOf: string | null, profileName?: unknown, assetIds: unknown[] = [], note = '') {
     const text = rawText.trim();
-    if (!text) throw new HttpError(400, 'Type a message first.');
     if (new TextEncoder().encode(text).length > MAX_MESSAGE_BYTES)
       throw new HttpError(400, 'That message is too long to keep. Save it as a text file and attach that instead.');
     const c = this.conversation(cid);
     const assets = assetIds
       .map((id) => this.store.files.find((f) => f.id === id))
       .filter((f): f is FileMeta => !!f);
+    // A file by itself is a message (desktop: chat/wordless.py). Asked again, also when the file has gone since.
+    if (!text && !assets.length && !retryOf) throw new HttpError(400, 'Type a message or attach a file first.');
     if (assets.length && c.incognito) throw new HttpError(400, 'Incognito chats keep nothing, so files can\u2019t be attached here.');
     const list = await this.store.turnsOf(cid);
     await this.settleLeftBehind(list);
@@ -1483,7 +1484,7 @@ export class WebBackend {
     }
     // A "New Chat" takes its name from its first message, as on desktop.
     const titled = c.title === DEFAULT_TITLE && list.length === 1;
-    if (titled) c.title = titleFrom(text);
+    if (titled) c.title = titleFrom(text || (assets[0]?.name ?? '').replace(/(.)\.[^.]*$/, '$1'));
     c.turn_count = list.length;
     c.updated_at = now;
     // Saved behind the reply, not before it: the model is asked right away.
@@ -1597,11 +1598,11 @@ export class WebBackend {
       if (t === turn) break;
       if (retried.has(t.turn_id)) continue;
       asked.push(t);
-      clean.push({ role: 'user', content: t.user_message.text + saidMeanwhile(t) });
+      clean.push({ role: 'user', content: messageOf(t) + saidMeanwhile(t) });
       if (t.assistant_message?.text) clean.push({ role: 'assistant', content: t.assistant_message.text });
     }
     asked.push(turn);
-    clean.push({ role: 'user', content: turn.user_message.text });
+    clean.push({ role: 'user', content: messageOf(turn) });
     await this.attachFiles(asked, clean);
 
     const howTo = await skillPrompt(turn.user_message.text);
@@ -1861,6 +1862,16 @@ export class WebBackend {
 
 const SYSTEM_PROMPT =
   'You are Primnox, a helpful assistant. Answer clearly and directly. Use Markdown when it helps.';
+
+/** What the model is given as the message: the person's words, or that there were none (desktop: chat/wordless.py).
+ *  Providers refuse a message with nothing in it. */
+function messageOf(t: TurnRow): string {
+  if (t.user_message.text.trim()) return t.user_message.text;
+  const files = (t.assets ?? []).filter((a) => a.sent !== false).map((a) => `"${a.name.replace(/"/g, "'").replace(/\s+/g, ' ').trim().slice(0, 120)}"`);
+  if (!files.length) return '(I sent a file here with no words. It is no longer available.)';
+  const more = files.length > 5 ? ` and ${files.length - 5} more` : '';
+  return `(I sent ${files.length === 1 ? 'this file' : 'these files'} with no words: ${files.slice(0, 5).join(', ')}${more}.)`;
+}
 
 function titleFrom(text: string): string {
   const one = text.replace(/\s+/g, ' ').trim();

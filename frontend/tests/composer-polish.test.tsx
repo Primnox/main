@@ -116,6 +116,54 @@ describe('dropping and pasting files', () => {
   });
 });
 
+describe('a message that is only a file', () => {
+  const here = { id: 'c-files' }; // its own chat: c1 keeps what was typed above
+  const drop = (name = 'photo.png') => {
+    vi.spyOn(api, 'upload').mockResolvedValue({ id: 'a1', original_name: name, kind: 'image' } as never);
+    fireEvent.drop(composerBox(), { dataTransfer: { types: ['Files'], files: [new File(['x'], name)] } });
+  };
+  const sendButton = () => screen.getByRole('button', { name: 'Send message' }) as HTMLButtonElement;
+
+  it('goes with nothing typed, by the button', async () => {
+    const { onSend } = renderChat(chatState([turn('t1')], here));
+    expect(sendButton().disabled).toBe(true);
+    drop();
+    await waitFor(() => expect(sendButton().disabled).toBe(false));
+    fireEvent.click(sendButton());
+    await waitFor(() => expect(onSend).toHaveBeenCalledWith('', ['a1']));
+    await waitFor(() => expect(sendButton().disabled).toBe(true));
+  });
+
+  it('goes with Enter, also when that is pressed before the file is up', async () => {
+    const { onSend } = renderChat(chatState([turn('t1')], here));
+    drop();
+    fireEvent.keyDown(screen.getByLabelText('Message'), { key: 'Enter' });
+    await waitFor(() => expect(onSend).toHaveBeenCalledWith('', ['a1']));
+    expect(onSend).toHaveBeenCalledTimes(1);
+  });
+
+  const alone = (over: Partial<Turn> = {}) => turn('t1', { userText: '', assets: [{ id: 'a1', name: 'photo.png', kind: 'image', sent: true }], ...over } as Partial<Turn>);
+
+  it('stands in the chat as the file, with no empty bubble', () => {
+    renderChat(chatState([alone(), turn('t2')]));
+    const mine = document.querySelector('[data-turn="t1"]')!;
+    expect(mine.querySelector('.pnx-you, .pnx-cover')).toBeNull();
+    expect(mine.querySelector('[data-jump="prompt"]')!.getAttribute('aria-label')).toBe('Files you sent');
+    expect(screen.getByRole('button', { name: 'Open photo.png' })).toBeTruthy();
+  });
+
+  it('says so when its file has been deleted since', () => {
+    renderChat(chatState([alone({ assets: [] }), turn('t2')]));
+    expect(screen.getByText('A file that has since been deleted.')).toBeTruthy();
+  });
+
+  it('comes back into the box when the reply before it is stopped', async () => {
+    renderChat(chatState([turn('t0', { status: 'streaming', assistantText: 'part' }), alone({ status: 'queued', assistantText: '' })], here));
+    fireEvent.click(screen.getAllByRole('button', { name: 'Stop' })[0]);
+    await waitFor(() => expect(composerBox().textContent).toContain('photo.png'));
+  });
+});
+
 describe('regenerate', () => {
   it('is offered on the newest finished reply only, and asks again', async () => {
     const { onRetry } = renderChat(chatState([turn('t1'), turn('t2')]));

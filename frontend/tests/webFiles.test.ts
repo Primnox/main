@@ -113,6 +113,29 @@ describe('Primnox Web attachments', () => {
     expect(del).toEqual({ deleted: false });
   });
 
+  it('takes a picture with no words, names the chat after it, and never sends the model an empty message', async () => {
+    const { b, r, cid } = await setup();
+    const img = (await upload(b, new File([new Uint8Array([137, 80, 78, 71])], 'cat on roof.png', { type: 'image/png' }), cid)).json as any;
+    const { status, json: turn } = await call(b, 'POST', `/conversations/${cid}/turns`, { text: '', asset_ids: [img.id] });
+    expect(status).toBe(200);
+    const h = await settle(b, cid);
+    expect(h.turns[0]).toMatchObject({ status: 'completed', user_message: { text: '' }, assets: [{ id: img.id }] });
+    const asked = '(I sent this file with no words: "cat on roof.png".)';
+    expect(r.seen[0]!.messages.at(-1)).toMatchObject({ role: 'user', content: asked, attachments: [{ type: 'image' }] });
+    expect(((await call(b, 'GET', '/conversations')).json as any).conversations[0].title).toBe('cat on roof');
+
+    // In the history of the next message, and asked again: the same.
+    await call(b, 'POST', `/conversations/${cid}/turns`, { text: 'and now?' });
+    await settle(b, cid);
+    expect(r.seen[1]!.messages.filter((m) => m.role === 'user').map((m) => m.content)).toEqual([asked, 'and now?']);
+    expect((await call(b, 'POST', `/turns/${(turn as any).turn_id}/retry`, {})).status).toBe(200);
+    await settle(b, cid);
+
+    const empty = await call(b, 'POST', `/conversations/${cid}/turns`, { text: '  ' });
+    expect(empty.status).toBe(400);
+    expect(JSON.stringify(empty.json)).toContain('Type a message or attach a file first.');
+  });
+
   it('removes an unsent file for good', async () => {
     const { b, blobs, cid } = await setup();
     const row = (await upload(b, new File(['x'], 'x.txt', { type: 'text/plain' }), cid)).json as any;

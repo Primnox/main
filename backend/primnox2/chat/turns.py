@@ -17,7 +17,7 @@ from ..ids import CONV, MSG, TURN, new_id
 from ..kernel.events import bus
 from ..knowledge import live
 from ..storage import db
-from . import ephemeral, told, words
+from . import ephemeral, told, wordless, words
 
 TERMINAL = ("completed", "failed", "cancelled")
 
@@ -779,7 +779,7 @@ def conversation_of(turn_id: str) -> str | None:
     return row["conversation_id"] if row else None
 
 
-def retry_turn(turn_id: str, text: str | None = None) -> dict:
+def retry_turn(turn_id: str, text: str | None = None, *, sent: list[dict] | None = None) -> dict:
     """CRS §5.2.3 — a retry creates a NEW turn referencing the failed one.
 
     It does not reopen the old turn. A terminal turn is a permanent record of
@@ -787,7 +787,7 @@ def retry_turn(turn_id: str, text: str | None = None) -> dict:
     the user is retrying.
 
     `text` is the user's edit of the message; without it the same words are
-    asked again.
+    asked again. `sent` are the files it goes with, for the screen.
     """
     broke_off = not text and status_of(turn_id) in ("failed", "cancelled")
     if ephemeral.has_turn(turn_id):
@@ -805,7 +805,7 @@ def retry_turn(turn_id: str, text: str | None = None) -> dict:
     ).fetchone()
     if row is None:
         raise KeyError(f"unknown turn {turn_id}")
-    turn = create_turn(row["conversation_id"], text or row["text"], retry_of=turn_id)
+    turn = create_turn(row["conversation_id"], text or row["text"], retry_of=turn_id, sent=sent)
     if broke_off:
         told.go_along(turn_id, turn["turn_id"])
     return turn
@@ -836,7 +836,7 @@ def unanswered(conversation_id: str, turn_id: "str | None") -> "list[str]":
         if status != "failed":
             break
         if code in _NOT_ITS_FAULT:
-            out.append(text)
+            out.append(wordless.read_back(text, tid))
     return out[::-1]
 
 
@@ -922,7 +922,7 @@ def create_turn(conversation_id: str, text: str, *,
     # and nesting db.tx() would deadlock. It is a no-op after the first message
     # (the title is no longer the default), so calling it on every turn is
     # cheap and needs no "is this the first turn" bookkeeping.
-    maybe_autotitle(conversation_id, text)
+    maybe_autotitle(conversation_id, text or wordless.titled([f["name"] for f in sent or []]))
 
     # Writing in a conversation brings it back from the archive. Archived in
     # another window while this one still had it open, the message went in

@@ -156,7 +156,7 @@ export function useChat() {
   const sendMessage = useCallback(
     async (text: string, assetIds: string[] = []) => {
       const id = stateRef.current.id;
-      if (!id || !text.trim()) return;
+      if (!id || (!text.trim() && !assetIds.length)) return;
       await api.send(id, text.trim(), assetIds);
       refreshList().catch(() => undefined);
     },

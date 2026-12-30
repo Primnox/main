@@ -25,7 +25,7 @@ import threading
 import time
 from typing import Callable
 
-from ..chat import ephemeral, told
+from ..chat import ephemeral, told, wordless
 from ..storage import db
 from . import days
 
@@ -99,7 +99,7 @@ def _turn_rows(conversation_id: str, through: int | None = None) -> list[dict]:
         if r["turn_id"] in gone:
             continue
         t = turns.setdefault(r["seq"], {"seq": r["seq"], "user": "", "assistant": "", "at": r["created_at"] or 0})
-        t[r["role"]] = r["text"] or ""
+        t[r["role"]] = wordless.read_back(r["text"], r["turn_id"]) if r["role"] == "user" else r["text"] or ""
     return list(turns.values())
 
 

@@ -41,7 +41,7 @@ Notes are yours: the model never reads them, and exporting a chat leaves them ou
 
 Use the paperclip, paste, or drop files on the window: up to 20 in one message, 500 MB each. Primnox reads PDF, Word, Excel, PowerPoint (with speaker notes), text, code and pictures, all of a long one, a part at a time. What it can't read it says so about, rather than guessing.
 
-Each file shows as a small picture of what is in it, with its name and size: the first words, the first page, the first slide or the picture itself. Click it to open it, or press **×** to take it off. After you send, the files stay under your message.
+Each file shows as a small picture of what is in it, with its name and size: the first words, the first page, the first slide or the picture itself. Click it to open it, or press **×** to take it off. After you send, the files stay under your message. You don't have to type anything: a picture or a file can be sent on its own.
 
 While you read a long reply, what you asked stays on one line at the top. Click that line to go back to it.
 
