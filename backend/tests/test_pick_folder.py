@@ -88,7 +88,9 @@ def test_a_cancel_is_a_cancel_and_is_asked_once(monkeypatch):
 
 @pytest.mark.computer
 @pytest.mark.skipif(sys.platform != "win32", reason="Windows' own window")
-def test_the_real_window_opens_and_can_be_cancelled():
+@pytest.mark.parametrize("time_", range(3))
+def test_the_real_window_opens_and_can_be_cancelled(time_):
+    """More than once: it crashed now and then, after the answer."""
     import win32con
     import win32gui
     got: list = []
@@ -103,3 +105,15 @@ def test_the_real_window_opens_and_can_be_cancelled():
     win32gui.PostMessage(window, win32con.WM_COMMAND, win32con.IDCANCEL, 0)
     asking.join(10)
     assert got == [None]
+    time.sleep(1)
+
+
+def test_what_goes_wrong_in_its_thread_is_said_where_it_was_asked(monkeypatch):
+    def refused(owner):
+        raise pick.CouldNotAsk("no")
+    monkeypatch.setattr(pick, "_show", refused)
+    if sys.platform != "win32":
+        import ctypes
+        monkeypatch.setattr(ctypes, "WinDLL", lambda name: type("Ole", (), {"CoInitializeEx": staticmethod(lambda *a: 0)}), raising=False)
+    with pytest.raises(pick.CouldNotAsk, match="no"):
+        pick._ask(None)

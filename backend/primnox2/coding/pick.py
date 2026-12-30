@@ -6,8 +6,10 @@ taken for Cancel. Nobody who had installed Primnox could open a folder in Code. 
 """
 from __future__ import annotations
 
+import queue
 import subprocess
 import sys
+import threading
 import time
 
 from ..child_env import child_env
@@ -64,7 +66,51 @@ def _still_there(window: int) -> bool:
     return bool(user.IsWindow(window))
 
 
+# How long the thread of a window stays after it has closed.
+_SETTLES_S = 20
+
+
 def _ask(owner: "int | None") -> "str | None":
+    """In a thread that outlives the window. Windows still looks through folders behind it when it has closed, and calls back to the
+    thread that opened it: that one was gone, and the whole engine crashed with it (on a real Windows, 2026-12-30)."""
+    answer: "queue.SimpleQueue" = queue.SimpleQueue()
+    threading.Thread(target=_ask_and_stay, args=(owner, answer), name="folder window", daemon=True).start()
+    got = answer.get()
+    if isinstance(got, BaseException):
+        raise got
+    return got
+
+
+def _ask_and_stay(owner: "int | None", answer: "queue.SimpleQueue") -> None:
+    try:
+        import ctypes
+        ole = ctypes.WinDLL("ole32")
+        # Its own apartment for this thread, closed again below: the window needs a single-threaded one.
+        started = ole.CoInitializeEx(None, 0x2 | 0x4) & 0xFFFFFFFF
+        got = _show(owner)
+    except BaseException as exc:  # noqa: BLE001 - raised again where it was asked
+        answer.put(exc)
+        return
+    answer.put(got)
+    _listen(_SETTLES_S)
+    if not started & 0x80000000:
+        ole.CoUninitialize()
+
+
+def _listen(seconds: float) -> None:
+    """Answers what Windows sends to this thread."""
+    import ctypes
+    from ctypes import wintypes
+    user, message = ctypes.WinDLL("user32"), wintypes.MSG()
+    until = time.monotonic() + seconds
+    while time.monotonic() < until:
+        while user.PeekMessageW(ctypes.byref(message), None, 0, 0, 1):
+            user.TranslateMessage(ctypes.byref(message))
+            user.DispatchMessageW(ctypes.byref(message))
+        time.sleep(0.05)
+
+
+def _show(owner: "int | None") -> "str | None":
     import ctypes
     from ctypes import HRESULT, POINTER, WINFUNCTYPE, byref, c_uint32, c_void_p, c_wchar_p
 
@@ -91,8 +137,6 @@ def _ask(owner: "int | None") -> "str | None":
     ole.CoCreateInstance.argtypes = [c_void_p, c_void_p, c_uint32, c_void_p, c_void_p]
     ole.CoCreateInstance.restype = HRESULT
 
-    # Its own apartment for this thread, closed again below: the window needs a single-threaded one.
-    started = ole.CoInitializeEx(None, 0x2 | 0x4) & 0xFFFFFFFF
     dialog, item, path = c_void_p(), c_void_p(), c_void_p()
     try:
         try:
@@ -117,8 +161,6 @@ def _ask(owner: "int | None") -> "str | None":
         for thing in (item, dialog):
             if thing:
                 call(thing, _RELEASE)
-        if not started & 0x80000000:
-            ole.CoUninitialize()
 
 
 # ── Linux and macOS, from the source ─────────────────────────────────────────

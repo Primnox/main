@@ -20,6 +20,8 @@
   a salary under a black bar came out beside it, letters the font didn't have stood nowhere, a letterhead vanished from the other pages, and
   words ran under form fields or off the page. In both, 400 was changed inside 1,400. What can't be changed is said. A form somebody filled in
   is read with its answers, and the rest of a long scan is read after you have your answer.
+- **Choosing a folder in Code can't take Primnox down.** Now and then the app stopped right after the window for it closed
+  (`coding/pick.py`).
 - **Each chat works on its own version of a file.** Two chats that changed one CV had the later one in both. Retry and an edited message
   went on with the file the old answer had made, two files of one name couldn't both be opened, and taking a file off a message could delete
   it from your Library. A change is also understood in everyday words ("4000 -> 5000") and in German, French, Spanish, Italian, Portuguese,
