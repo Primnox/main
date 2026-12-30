@@ -23,6 +23,8 @@ import re
 from fastapi import APIRouter, Body, HTTPException
 from fastapi.responses import HTMLResponse
 
+from .. import paths
+from ..sync import choice as sync_choice
 from . import checkin, escrow, former_backup, identity, reply_stats, state
 
 router = APIRouter()
@@ -74,6 +76,8 @@ def account_view() -> dict:
         "pending": pending,
         # Once, for whoever had a backup to GitHub: that it has ended, and where the last copy is.
         "former_backup": former_backup.view(data),
+        # Whether they were asked already if their chats and memory are to be on the web too (sync/).
+        "sync_asked": acct is None or sync_choice.of(paths.root(), acct.get("user_id")) is not None,
         # Beta only, and both are the person's own choice. The warning travels
         # with the state so the words the UI shows and the ones the escrow
         # module acts on cannot drift apart.

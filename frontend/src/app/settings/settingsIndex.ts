@@ -19,6 +19,7 @@ export const SETTINGS_INDEX: SettingEntry[] = [
   { tab: 'Account', label: 'AI credits', words: 'beta credit free ask request primnox pays money tokens' },
   { tab: 'Account', label: 'Beta', words: 'beta tester check in replies ai credits how they went' },
   { tab: 'Account', label: 'Signed-in devices', words: 'devices sessions sign out log out logged in phone browser computer everywhere else security' },
+  { tab: 'Account', label: 'Chats on the web too', words: 'sync synchronise synchronize same chats memory facts primnox web browser phone cloud upload both places devices passphrase' },
   { tab: 'Account', label: 'Remote control', words: 'use this pc from primnox web browser phone away remotely connect' },
   { tab: 'Account', label: 'Your PCs', words: 'remote control use my pc computer desktop laptop code connect' },
   // General
@@ -87,7 +88,7 @@ export const SETTINGS_INDEX: SettingEntry[] = [
 const DESKTOP_ONLY = new Set([
   'Beta', 'Service', 'Answering with', 'Code sandbox', 'Python libraries', 'Memory search models', 'Database', 'Compare', 'Routing',
   'Privacy Mirror', 'Detection model', 'Encrypted database', 'What leaves this device', 'Check for updates automatically', 'Stronger model for hard questions',
-  'Remote control', 'Calendar reminders',
+  'Remote control', 'Chats on the web too', 'Calendar reminders',
 ]);
 /* And what only the web build has: a PC lists the browsers' way in under its own name. */
 const WEB_ONLY = new Set(['Your PCs']);

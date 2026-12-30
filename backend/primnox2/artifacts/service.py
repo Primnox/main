@@ -449,6 +449,8 @@ def set_data(artifact_id: str, data) -> dict:
     tmp = path.with_suffix(".tmp")
     tmp.write_text(raw, encoding="utf-8")
     tmp.replace(path)
+    from ..sync import state as sync_state
+    sync_state.touched(f"set_{artifact_id}")        # a file, which the database's own log of changes doesn't see
     return {"id": artifact_id, "bytes": len(raw), "keys": len(data)}
 
 

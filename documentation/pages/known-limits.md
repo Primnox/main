@@ -37,11 +37,18 @@ Letting Primnox work a window is experimental. It does best with ordinary apps a
 ## The workspace
 
 - Charts don't travel: they are left out of a saved Excel file, and left behind when you open one.
-- Two people can't edit one file together, and there are no share links. Primnox has no server that could read your files.
+- Two people can't edit one file together, and there are no share links.
 
 ## Linux and macOS
 
 Chat, the workspace and the parts of Code that don't need a terminal work from source. Missing: desktop control, your-files tools, the built-in terminal, and, on macOS, the sandbox, so code won't run there.
+
+## The same chats on the web
+
+- Files don't go along, only their names.
+- A very long message, more than about 500 KB with everything a reply did, stays on the PC.
+- Settings, models and keys are set in each place.
+- A chat that a model on your PC answered in stays there for good, also if a hosted one goes on with it.
 
 ## Remote control
 

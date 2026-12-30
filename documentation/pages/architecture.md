@@ -59,6 +59,7 @@ Everything that happens is an event with a number, kept in the database and then
 | `agenda`, `todos` | The calendar, its reminders and what Primnox does by itself; the to-do list |
 | `study` | Lessons and the code that draws them |
 | `storage`, `account` | The database, encryption, signing in |
+| `sync` | The same chats and memory on the PC and in Primnox Web |
 
 ## The small models inside
 

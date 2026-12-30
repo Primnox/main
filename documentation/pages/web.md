@@ -14,12 +14,29 @@ Primnox Web is in testing. It is the desktop app's own screens, with an engine t
 | Primnox Code and the terminal | Yes | Through your PC |
 | Desktop control, files on your computer | Yes | No |
 | Local models | Yes | Through your PC |
-| Memory | Yes | Yes, a simpler one of its own |
+| Memory | Yes | Yes, what the PC knows too, once you [say yes](#the-same-chats-as-on-your-pc) |
 | Swapping out personal details before sending | Yes | No |
 
 That last line matters: on the web, what you type goes to the model as you typed it.
 
 With [remote control](remote-control.html) the browser can instead become the Primnox on your PC, with everything the desktop has.
+
+## The same chats as on your PC
+
+The desktop app asks once whether you want your chats in Primnox Web too. Say yes, and chats, projects, artifacts and memory are the same in both. Go on with a chat in either; the other has it within moments, or when it is next open. What you delete in one place is deleted in the other.
+
+You can change your mind in the desktop app, in **Settings › Account › Chats on the web too**. Switched off, nothing more goes or comes, and what is on the web already stays there until you delete it.
+
+**What stays on the PC:**
+
+- Incognito chats, and Code sessions.
+- Any chat that a [model on your PC](local-models.html) has answered in, and what Primnox learned in it.
+- Files. The web shows their names; to use one there, attach it again. It's the same the other way round.
+- What is going on lately, likes in an answer, and settings.
+
+**When both change.** The later change stands. If you wrote in the same chat in both places, both messages are kept, one after the other. If a chat was deleted in one place while you wrote in it in the other, it comes back with your words. If a great many chats are deleted on the web at once, the PC asks before it deletes them too.
+
+If you set your own passphrase on the web, the PC asks for it once.
 
 ## How your chats are kept
 
@@ -42,7 +59,7 @@ Say something of yourself in any chat, "suggest a dinner, I'm vegetarian", and t
 - **Only your own words count**, and each fact is looked at twice, as [on the desktop](memory.html#by-itself). The model of that chat does the reading, one or two short requests.
 - **The model gets it as it stands** with each message, since the web doesn't swap out names first. Incognito chats neither use it nor add to it.
 
-It isn't the memory of your PC: each learns by itself, and what you like in an answer, what is going on lately and who is tied to whom are on the desktop only.
+If your chats are [the same on your PC](#the-same-chats-as-on-your-pc), so is what is remembered: a fact learned in one place is known in the other. What you like in an answer, what is going on lately and who is tied to whom are on the desktop only.
 
 ## Use it like an app
 

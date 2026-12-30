@@ -33,6 +33,13 @@
   protection and "are you human?" checks are left alone (`coding/watching.py`, `models/hearing.py`).
 - **OpenRouter lists Primnox by name.** Your activity there said "App: Unknown" for the desktop app. Requests say "Primnox" and
   `primnox.tech` now, on the web too, and only to OpenRouter (`models/suppliers.py`, `web/client/src/model/providers/`).
+- **The same chats on your PC and on the web.** They were two stores that knew nothing of each other: a chat from the PC wasn't on the
+  phone, and what one had learned the other asked again. Now chats, projects, artifacts and memory are the same in both, within a second
+  or so while both are open: go on with a chat where you left it, and what you delete in one place is deleted in the other. Primnox
+  asks first, once, and says who could open the copy on its server: Primnox could, unless you set your own passphrase there. Incognito
+  chats, chats that a model on your PC answered in, Code sessions and files' contents stay on the PC. Changed in both places, the later
+  one stands; words that the other side never saw are never deleted; and if most of your chats vanish on the web at once, the PC asks
+  before it follows. **Settings › Account › Chats on the web too** has the switch and says how far it is (`backend/primnox2/sync/`).
 - **The web remembers too.** Every chat there began from nothing: memory was second in the plan and passed over. Now what you say of
   yourself in one chat is known in the next, under the desktop's own checks, and shown under the reply with **Forget**. The Memory
   screen is there, and "remember that…", "forget where I work" and "don't save this" work. It is encrypted and synced like the

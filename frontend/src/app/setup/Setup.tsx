@@ -14,6 +14,7 @@ import { isComposing } from '../../lib/keys';
 import { prefersReducedMotion } from '../../lib/motionPrefs';
 import { IS_WEB } from '../../lib/platform';
 import { ChooseModel } from '../account/ChooseModel';
+import { OnTheWebAnswer, WhatGoes } from '../account/OnTheWeb';
 import { useAccount } from '../account/context';
 import { APP_STYLES, pickStyle, StyleContext, useAppStyle, type AppStyle } from '../appStyle';
 import { firstName, keepCalled, NAME_MAX, showCalled, useCalled } from '../called';
@@ -27,7 +28,7 @@ import { readNotifyWhenReady, setNotifyWhenReady } from '../notifyPref';
 import { keepAt, readAt, setupDone, setupIsUp } from './state';
 import { SmallHome } from './SmallHome';
 
-type Step = 'you' | 'look' | 'itself' | 'model';
+type Step = 'you' | 'look' | 'itself' | 'web' | 'model';
 const GROW_MS = 760;
 /** The real Home is looked for this long before the small one gives way to whatever is there. */
 const HOME_WITHIN_MS = 3000;
@@ -205,7 +206,7 @@ export function Setup({ first, onLeave, onDone }: {
     void answering().catch(() => 'Model').then((m) => {
       if (!live) return;
       setModel(m);
-      const all: Step[] = ['you', 'look', 'itself', ...(m === null ? ['model' as const] : [])];
+      const all: Step[] = ['you', 'look', 'itself', ...(account.sync_asked === false ? ['web' as const] : []), ...(m === null ? ['model' as const] : [])];
       setSteps(all);
       const at = readAt() as Step | null;
       if (first && at && all.includes(at)) setStep(at);
@@ -301,6 +302,8 @@ export function Setup({ first, onLeave, onDone }: {
             {step === 'you' && frame('Hello. What should Primnox call you?', first ? 'This is your Home. It changes as you answer.' : 'Your Home changes as you answer.', <You own={own} agreed={agreed} onTyping={setTyping} onNext={on} />, Continue)}
             {step === 'look' && frame('Choose how it looks', 'Text size, spacing and fonts are in Settings › Appearance.', <Look />, Continue)}
             {step === 'itself' && frame('What it does by itself', 'Nobody has to ask for these. Switch off what you don’t want.', <Itself of={itself} />, Continue)}
+            {step === 'web' && frame('Do you want your chats in Primnox Web too?', 'Primnox Web is Primnox in any browser, signed in as you.', <WhatGoes />,
+              account.sync_asked === false ? <OnTheWebAnswer wide onDone={on} /> : Continue)}
             {step === 'model' && frame('What should answer you?', 'Primnox works with the model you choose. You can add more at any time.',
               model ? (
                 <div className={s.answers} role="status">

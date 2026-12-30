@@ -60,7 +60,7 @@ export class WebMemory {
 
   /** May this chat use memory, and add to it? */
   private open(c: ConversationRow | undefined): c is ConversationRow {
-    return !!c && !c.incognito && !c.memory_off && !this.paused();
+    return !!c && !c.incognito && !c.memory_off && !this.s.folders.get(c.folder_id ?? '')?.memory_off && !this.paused();
   }
   /** "Hi, this is his sister": then nothing is told of the owner, nor learned, for the rest of that chat. */
   private guest = (list: readonly TurnRow[]) => list.some((t) => THIS_IS.test(t.user_message.text.slice(0, 1500)));
@@ -154,7 +154,9 @@ export class WebMemory {
     const fresh = list.filter((t) => t.seq > after && (t.status === 'completed' || t.status === 'failed' || t.status === 'cancelled'));
     const last = Math.max(after, ...fresh.map((t) => t.seq));
     if (last === after) return;
-    const said = this.asSaid(fresh);
+    // What was said on their PC, that PC's memory has read, or left alone for a reason. Read here too, the same fact would be
+    // kept twice in other words.
+    const said = this.asSaid(fresh.filter((t) => t.origin !== 'pc'));
     // Nothing of theirs in it: seen again in no time, so nothing is written down of it either.
     if (!aboutThemselves(theirs(said)).length) return;
     let found: Awaited<ReturnType<typeof look>>;

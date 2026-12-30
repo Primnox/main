@@ -1,0 +1,103 @@
+{
+ "about": "Vaults and records sealed by the web (web) and by the PC (pc). Each side has to open the other’s: tests/webPcSync.test.ts, backend/tests/test_sync_seal.py. Test keys, of nobody.",
+ "passphrase": "Ünïcode passphrase 9",
+ "words": "velvet anger elevator first icon mandate upper wine brass hill cement credit choice language aware voyage hole execute wish spike arctic recipe gain car",
+ "short": {
+  "title": "Köln trip 🚆",
+  "created_at": 1
+ },
+ "long": {
+  "turn_id": "turn_1",
+  "user_message": {
+   "text": "Tell me about trains. Tell me about trains. Tell me about trains. Tell me about trains. Tell me about trains. Tell me about trains. Tell me about trains. Tell me about trains. Tell me about trains. Tell me about trains. Tell me about trains. Tell me about trains. Tell me about trains. Tell me about trains. Tell me about trains. Tell me about trains. Tell me about trains. Tell me about trains. Tell me about trains. Tell me about trains. Tell me about trains. Tell me about trains. Tell me about trains. Tell me about trains. Tell me about trains. Tell me about trains. Tell me about trains. Tell me about trains. Tell me about trains. Tell me about trains. Tell me about trains. Tell me about trains. Tell me about trains. Tell me about trains. Tell me about trains. Tell me about trains. Tell me about trains. Tell me about trains. Tell me about trains. Tell me about trains. Tell me about trains. Tell me about trains. Tell me about trains. Tell me about trains. Tell me about trains. Tell me about trains. Tell me about trains. Tell me about trains. Tell me about trains. Tell me about trains. Tell me about trains. Tell me about trains. Tell me about trains. Tell me about trains. Tell me about trains. Tell me about trains. Tell me about trains. Tell me about trains. Tell me about trains. Tell me about trains. Tell me about trains. Tell me about trains. Tell me about trains. Tell me about trains. Tell me about trains. Tell me about trains. Tell me about trains. Tell me about trains. Tell me about trains. Tell me about trains. Tell me about trains. Tell me about trains. Tell me about trains. Tell me about trains. Tell me about trains. Tell me about trains. Tell me about trains. Tell me about trains. Tell me about trains. Tell me about trains. "
+  }
+ },
+ "web": {
+  "standard": {
+   "kdf": {
+    "alg": "argon2id",
+    "m": 1024,
+    "t": 1,
+    "p": 1,
+    "saltB64": "sMexCyxe89JeInW0C+Wwbg=="
+   },
+   "wrapped_dek": {
+    "v": 1,
+    "alg": "A256GCM",
+    "iv": "f3ujxAX6WyFzHzGh",
+    "ct": "qaNd8lrxene6EvbTTfKEzZvCj4Zf8HTD119ty+K5APJjx9Hf9DFvvFpG83sb5+11"
+   },
+   "wrapped_dek_recovery": null,
+   "recovery_salt_b64": null,
+   "keys_ct": {
+    "v": 1,
+    "alg": "A256GCM",
+    "iv": "2G1SczO5gFs6aLaX",
+    "ct": "u/8H10ZFbm0K7CfAaCUNvRv0VgT/HdZtLkXd9/D0CTOzdb0ASGPaWToki+/2dHwqXgDD"
+   },
+   "key_version": 1
+  },
+  "own": {
+   "kdf": {
+    "alg": "argon2id",
+    "m": 2048,
+    "t": 2,
+    "p": 1,
+    "saltB64": "TKW784GpyquxuDqAI9rblg=="
+   },
+   "wrapped_dek": {
+    "v": 1,
+    "alg": "A256GCM",
+    "iv": "DcpbgyEVBc5i/52c",
+    "ct": "f843QPNZJrb9JIfnMgFPVgU2XXuAbK5sE6bSgJLKXMEFM3koz8Clt9/x+R3Zu/Mt"
+   },
+   "wrapped_dek_recovery": {
+    "v": 1,
+    "alg": "A256GCM",
+    "iv": "Vn4AQWAcYOrT48Fs",
+    "ct": "4E82AowZCCyZ8oL+YDP0yHuh6B7ieDcYaD/ijMwsY9aKGagXjXxeHodGIBP2XToX"
+   },
+   "recovery_salt_b64": "mdadpzLgcpY4lgSOyUlNMA==",
+   "keys_ct": {
+    "v": 1,
+    "alg": "A256GCM",
+    "iv": "P5BFSrJCgCdhTwHg",
+    "ct": "eWSGOjwYlCMXNlsMu89pxNHefDPPSfp+tswXo3+j/1qoi5niXQvp/Gt9bxC3kj42KFS3"
+   },
+   "key_version": 1
+  },
+  "short": "1.1YyIJYdyyvd+4c4N.meF/uLtNdamsqW9B8PIzFhYG1aLr71Pc0HK5PD4h47fyAA/tiaHnmLLpDWemFNLCssEIF8tTz2Ugiw==",
+  "long": "2.tThRWlPqP/WJpoUU.BDwYxiwrnKDBDiYoRFmaRbQ6E5RYkAQTeC2oU6R8QZ5UM1GfLznResLeMPnRDQBhCz96uhBJ0ZsyYkfSMgPCcX4TK2zRLE1A3w679MJqPhEUgp7/zBx0Npg2SsdznxKw",
+  "live": "1.9iQvAJ/ECf70EYQw.wHyrQII4Axj79ZzScuKZfGMBYUrCt5M=",
+  "own_short": "1.Ity+sE7V5DIX8oS4.7pcjvuHwLCrQCV/7k+5iUmwRjhq/lYExjxAf67jeijU+LqDD1DhxVTLz2jzRq0gdpszmyMBlc6EIow=="
+ },
+ "pc": {
+  "standard": {
+   "kdf": {
+    "alg": "argon2id",
+    "m": 1024,
+    "t": 1,
+    "p": 1,
+    "saltB64": "22CPqvSotSvpBSVbIlyL/w=="
+   },
+   "wrapped_dek": {
+    "v": 1,
+    "alg": "A256GCM",
+    "iv": "g84CaKl7cjuy2ge8",
+    "ct": "A8Y5Eqni3YMG2wvtOZlAAC2O0ULzbYaeV9hpmG6rRmm3vcN58UV24hhLFS468ueb"
+   },
+   "wrapped_dek_recovery": null,
+   "recovery_salt_b64": null,
+   "keys_ct": {
+    "v": 1,
+    "alg": "A256GCM",
+    "iv": "yPDjkByi+1BE1DXJ",
+    "ct": "xLLR3q9gq2SgsoUBkzbGBxEIFrt3Hh+RUSowPC7i3zgUwSALAdSpAQAUwAsGOumkAF8M"
+   },
+   "key_version": 1
+  },
+  "short": "1.K1K3H7NQ1kYIGont.TF0TZN6Ia3B+AjvKbDYaFBTYBsuv2f1BZMfBLPnoRSHEHRtWYgjy4arDOPTJVlOxp7V0a3GWT9CdrQ==",
+  "long": "2.5dXiTiO7f0rjuvhn.fNh4mw/x2fLx3SiNx1LXbHPvpPQOMthyEuQxD2vbk/T2RyS5fdzW2PFISmU9JaEHK4oLckYXPYPhe3NR5nhIshFlnhXJIYddL7Q6WUcZqzqc5eP415XcyecBRfRvr5Tl",
+  "live": "1.kuOQqv2Rc5j0Byu3.3gINyWRcE11M8yioJa2p9iM1c6O6TlM="
+ }
+}

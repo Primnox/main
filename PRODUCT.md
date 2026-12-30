@@ -19,8 +19,11 @@ English, and the product must work for them as well as for English.
 Single-user, single-machine. There is one Primnox account (email and password,
 or GitHub), shared with Primnox Web. A person signs in once, and after that
 the app opens straight into their chats, offline included. Conversations,
-memory and the knowledge graph stay on the machine, and there is no copy
-anywhere else.
+memory and the knowledge graph stay on the machine. Asked once, they can say
+yes to the same chats, projects, artifacts and facts in Primnox Web; then an
+encrypted copy of those is on Primnox's server, which Primnox could open unless
+they set their own passphrase. Incognito chats, chats that a model on the PC
+answered in, Code sessions and files never go.
 
 ## Product Purpose
 
@@ -125,7 +128,8 @@ Confirmed capabilities on `main`:
   out rather than failing the turn.
 - **Integrations.** GitHub, Google, Notion, Slack and the web, all read-only.
 - **Elsewhere.** A terminal client, Primnox Web in the browser (sealed before it
-  leaves the page), and remote control of one's own PC from there.
+  leaves the page) with the same chats and memory as the PC if they want that,
+  and remote control of one's own PC from there.
 - **Around the app.** Usage panel (cost only as the provider reported it, never
   estimated), Mission control, a benchmark tab, Ctrl+K search and in-app
   updates.

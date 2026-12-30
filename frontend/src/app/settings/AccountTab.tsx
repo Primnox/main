@@ -28,6 +28,7 @@ import { IS_REMOTE, IS_WEB } from '../../lib/platform';
 import { BetaCreditSection } from '../../web/BetaCreditSection';
 import { YourPcsSection } from '../../web/remote/YourPcsSection';
 import { RemoteControlSection } from './RemoteControlSection';
+import { WebSyncSection } from './WebSyncSection';
 import { DevicesSection } from './DevicesSection';
 
 const useStyles = makeStyles({
@@ -143,7 +144,7 @@ export function AccountTab() {
           ? 'Your Primnox account. Your chats are kept in it, encrypted, so they follow you to any browser. Your own passphrase is in Privacy & Security.'
           : IS_REMOTE
             ? 'The Primnox account this PC is signed in to.'
-            : 'Your Primnox account, its devices, and what the beta sends.'}
+            : 'Your Primnox account, its devices, what is on the web too, and what the beta sends.'}
       </Caption1>
       <br />
 
@@ -189,6 +190,9 @@ export function AccountTab() {
       {/* Not in a browser using this PC: the account stays at the PC (remote/policy.py). */}
       {!IS_REMOTE && <BetaCreditSection />}
 
+      {/* What of this PC is on the web too is said and changed at the PC (remote/policy.py). */}
+      {!IS_WEB && !IS_REMOTE && <WebSyncSection />}
+
       {/* Remote control: on the web, this account's PCs; on a PC, its switch. */}
       {IS_WEB ? <YourPcsSection /> : <RemoteControlSection />}
 
@@ -196,7 +200,7 @@ export function AccountTab() {
           at the PC. */}
       {!IS_WEB && !IS_REMOTE && (
         <>
-      <Section boxed title="Beta" lead="Primnox is in beta. These three are the only things it sends about you, and each is yours to switch off.">
+      <Section boxed title="Beta" lead="Primnox is in beta. These three are the only things it sends about how you use it, and each is yours to switch off.">
         <div className={styles.betaRow}>
           <Switch
             checked={account.beta.checkin}

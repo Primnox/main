@@ -30,6 +30,8 @@ READS = {"GET", "HEAD"}
 _RULES: list[tuple[set[str] | None, re.Pattern, str]] = [
     (None, re.compile(r"^/remote(/|$)"),
      "Remote control can only be changed on the PC itself."),
+    (None, re.compile(r"^/sync(/|$)"),
+     "What of this PC is on Primnox Web can only be changed on the PC itself."),
     (None, re.compile(r"^/account/(signin|signup|signout|oauth|beta|former-backup)(/|$)"),
      "Your Primnox account can only be changed on the PC itself."),
     (None, re.compile(r"^/web/beta(-credit)?(/|$)"),

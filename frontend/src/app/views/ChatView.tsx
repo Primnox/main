@@ -226,7 +226,7 @@ const stepShown = (c: { name: string; status: string }) =>
   !COMPUTER_TOOLS.has(c.name) && !(SHOWN_ELSEWHERE.has(c.name) && c.status !== 'error');
 
 /** Attached by you, not made by the reply. On the web every file in a message is. */
-const wasSent = (a: { sent?: boolean }) => IS_WEB || !!a.sent;
+const wasSent = (a: { sent?: boolean }) => (IS_WEB ? a.sent !== false : !!a.sent);
 
 const useStyles = makeStyles({
   frame: { position: 'relative', flex: 1, display: 'flex', minHeight: 0, minWidth: 0 },

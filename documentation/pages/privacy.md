@@ -49,6 +49,14 @@ What you ask Primnox to forget isn't used from that moment on, and 30 days later
 
 What a tool reads for a reply (a mail, a web page, a file) is held in memory until the reply is finished. Only a long one is kept as a file, for the rest of that chat, and it is deleted with the chat.
 
+## Your chats on the web
+
+Primnox asks once whether you want [the same chats and memory in Primnox Web](web.html#the-same-chats-as-on-your-pc). Until you say yes, they are on this computer only.
+
+With a yes, your PC encrypts each chat, project, artifact and fact before it leaves, and an encrypted copy is kept on Primnox's server. As it comes, **Primnox could open it**, as with most chat apps. With your own passphrase, set in Primnox Web, only you can.
+
+Incognito chats, chats that a model on this computer answered in, what was learned in those, Code sessions and the contents of files never go. If you go on with a chat in Primnox Web, the Privacy Mirror isn't there to swap names first.
+
 ## Encrypt the database
 
 **Settings › Privacy & Security › Encrypted database** encrypts everything Primnox keeps, with a key made from 12 words. It is off until you turn it on. Write the words on paper: they are the only way in, and Primnox can't recover them.
@@ -57,13 +65,13 @@ It stays encrypted on the disk while the app is open as well. The key is held in
 
 ## Keep a copy yourself
 
-Primnox copies your data nowhere, so it is as safe as this computer's disk. For a copy of your chats, press **Export your chats** in **Settings › Privacy & Security**. For everything, close Primnox and copy [the data folder](files.html).
+Primnox makes no backup. With [your chats on the web too](web.html#the-same-chats-as-on-your-pc), most of them are there as well, but what you delete here is deleted there. For a copy of your chats, press **Export your chats** in **Settings › Privacy & Security**. For everything, close Primnox and copy [the data folder](files.html).
 
 If the database is encrypted, that copy opens only on this computer, whose keychain holds the key. To take it to another one, turn encryption off and start Primnox once, then close it, copy the folder, and turn encryption on again.
 
 ### A copy on GitHub from an earlier version
 
-Before 2.0.0-alpha.8 Primnox could keep an encrypted copy in a private repository in your own GitHub account. That has ended: nothing is uploaded any more, and Primnox has thrown away its key to the repository. Your last copy stays there until you delete it, and your 12 words still open it. It needs Python and [Primnox's source](build-from-source.html):
+Before 2.0.0-alpha.8 Primnox could keep an encrypted copy in a private repository in your own GitHub account. That has ended: no such copy is made any more, and Primnox has thrown away its key to the repository. Your last copy stays there until you delete it, and your 12 words still open it. It needs Python and [Primnox's source](build-from-source.html):
 
 1. In your `primnox-data` repository, choose the branch that begins with `backup/` and download `desktop/primnox.db.vault`.
 2. In Primnox's `backend` folder, run `python scripts/decrypt_backup.py primnox.db.vault restored.db`, with the path to the file you downloaded, and type your 12 words.

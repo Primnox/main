@@ -14,6 +14,7 @@ Open Settings with <kbd>Ctrl</kbd> <kbd>,</kbd> or from your name at the foot of
 | **AI credits** | Whether Primnox pays for your replies, and a way to ask for that. See [Connect a model](models.html#ai-credits-from-primnox). |
 | **Beta** | The three things the beta may send, each with its own switch. |
 | **Signed-in devices** | Every phone, browser and computer signed in to your account. Sign out any of them, or every one but this. |
+| **Chats on the web too** | Whether chats, projects, artifacts and memory are [the same in Primnox Web](web.html#the-same-chats-as-on-your-pc), how far that is, and what stays on this PC. |
 | **Remote control** | Lets Primnox Web use this PC, in any browser signed in to the same account. Everything still runs here. |
 | **Your PCs** | On Primnox Web: your PCs that are online, and a button to use one from this browser. |
 

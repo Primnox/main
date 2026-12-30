@@ -293,6 +293,17 @@ def _adopt_locked(session: dict, home: Path | None) -> None:
     # left-behind escrow copies can be deleted now that they have a token.
     from . import checkin
     checkin.nudge()
+    _spawn(lambda: _sync_follows(home))
+
+
+def _sync_follows(home: Path | None) -> None:
+    """The same chats on the web (sync/worker.py) is for one person: it goes with them, and starts when they are back."""
+    from .. import paths
+    from ..sync import worker
+    try:
+        worker.apply(Path(home) if home else paths.root())
+    except Exception:                               # noqa: BLE001 - signing in or out never fails because of it
+        log.exception("syncing didn't follow the account")
 
 
 def access_token(home: Path | None = None) -> str:
@@ -388,6 +399,7 @@ def sign_out(home: Path | None = None) -> None:
             _access_expiry.pop(uid, None)
         tokens.clear(tokens.SUPABASE)
         state.update(state.clear_account, home)
+    _spawn(lambda: _sync_follows(home))
     if pair is not None or access:
         withdraw = (uid, device) if escrowed else None
         _spawn(lambda: _revoke(pair, access, withdraw, home))

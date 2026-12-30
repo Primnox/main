@@ -35,7 +35,7 @@ export function FormerBackupNote({ was }: { was: FormerBackup }) {
     <div className={styles.panel}>
       <Title2 as="h1">Backup to GitHub has ended</Title2>
       <Body1 className={styles.lead}>
-        Primnox no longer copies your data anywhere. Everything is on this computer, as before, and nothing here was lost.
+        Primnox no longer makes that copy. Everything is on this computer, as before, and nothing here was lost.
       </Body1>
       <Body1 className={styles.lead}>
         Your last copy{last && <>, from {last},</>} is still in {was.repo_full_name}, encrypted. It stays there until you

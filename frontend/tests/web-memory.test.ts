@@ -155,6 +155,64 @@ describe('without being asked', () => {
   });
 });
 
+describe('a chat that came from the person’s PC (backend sync/)', () => {
+  /** As the PC writes it. */
+  const fromPc = async (w: Awaited<ReturnType<typeof setUp>>, over: object = {}) => {
+    const cid = await w.chat();
+    const at = Date.now();
+    (await w.b.store.turnsOf(cid)).push({
+      turn_id: 'turn_pc1', conversation_id: cid, seq: 3, status: 'completed', retry_of: null, origin: 'pc', error: null,
+      user_message: { text: DINNER, partial: false, blocks: [], created_at: at },
+      assistant_message: { text: 'Pasta.', partial: false, blocks: [], created_at: at }, ...over,
+    });
+    return cid;
+  };
+
+  it('isn’t read a second time, what is said here after it is', async () => {
+    const m = model({ 'quick dinner': DINNER_FACTS, 'live in pune': [['Lives in Pune.', 'i live in pune']] });
+    const w = await setUp(m);
+    const cid = await fromPc(w);
+    await w.read(cid);
+    expect(m.reads()).toEqual([]);
+    await w.say(cid, 'what is on this weekend? i live in pune');
+    await w.read(cid);
+    expect(await w.known()).toEqual(['Lives in Pune.']);
+    expect(m.reads()[0]!.user).not.toContain('vegetarian');
+  });
+
+  it('goes on with everything that was said in it, after its last message', async () => {
+    const m = model({});
+    const w = await setUp(m);
+    const cid = await fromPc(w, {
+      said: [{ question: 'For how many?', text: 'Two', created_at: 1 }, { question: null, text: 'And quick', created_at: 2 }],
+      assets: [{ id: `asset_${'a'.repeat(32)}`, name: 'pantry.pdf', kind: 'pdf', sent: true }],
+    });
+    const seen: any[] = [];
+    const stream = m.stream.bind(m);
+    m.stream = async function* (req: any) { seen.push(req); yield* stream(req); } as never;
+    await w.say(cid, 'something else');
+    const first = seen.find((q) => q.messages.length > 1).messages[0].content;
+    expect(first).toContain('(You asked: "For how many?" I said: "Two")');
+    expect(first).toContain('(While you worked I added: "And quick")');
+    expect(first).toContain('pantry.pdf was attached here, on the person\'s PC');
+    expect((await w.b.store.turnsOf(cid)).map((t) => t.seq)).toEqual([3, 4]);
+    const gone = await w.call('GET', `/assets/asset_${'a'.repeat(32)}`);
+    expect(gone.json.detail).toMatch(/^That file is on your PC/);
+  });
+
+  it('holds to memory switched off for its project', async () => {
+    const m = model({ 'quick dinner': DINNER_FACTS });
+    const w = await setUp(m);
+    w.b.store.folders.set('folder_1', { id: 'folder_1', name: 'Private', created_at: 1, instructions: '', memory_off: true });
+    const cid = await w.chat();
+    await w.call('PATCH', `/conversations/${cid}`, { folder_id: 'folder_1' });
+    await w.say(cid, DINNER);
+    await w.read(cid);
+    expect(await w.known()).toEqual([]);
+    expect((await w.call('GET', '/folders')).json.folders[0].memory_off).toBe(1);
+  });
+});
+
 describe('where nothing is to be remembered', () => {
   it('not from incognito, with memory paused or noticing off, nor told there', async () => {
     const m = model({ 'quick dinner': DINNER_FACTS });

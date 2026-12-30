@@ -6,6 +6,7 @@ import { IS_REMOTE } from '../../lib/platform';
 import { ChooseModel } from './ChooseModel';
 import { ACCOUNT_POLL_MS, AccountContext, needsPolling } from './context';
 import { FormerBackupNote } from './FormerBackupNote';
+import { OnTheWeb } from './OnTheWeb';
 import { SignInScreen } from './SignInScreen';
 import { doneHere, isNewHere, showSetup, useSetupAsked } from '../setup/state';
 import { Setup } from '../setup/Setup';
@@ -100,6 +101,8 @@ export function AccountGate({ children }: { children: ReactNode }) {
   const everSignedOut = useRef(false);
   /* Its form stays while it is found out whether they are new: the start screen would only flash by. */
   const [fromForm, setFromForm] = useState(false);
+  /* Somebody who has just left the first screens without an answer to that isn't stopped once more. Next time. */
+  const [passedBy, setPassedBy] = useState(false);
   /* The start screen opens into the app when the engine answers. The app is there underneath from the first moment:
      nobody waits for the drawing. */
   const [opening, setOpening] = useState(false);
@@ -220,11 +223,13 @@ export function AccountGate({ children }: { children: ReactNode }) {
   }
 
   const formerBackup = IS_REMOTE ? null : account.former_backup;   // from a browser using this PC, it is the PC's to say
+  const askWeb = signedIn && setup === 'no' && !passedBy && !IS_REMOTE && account.sync_asked === false;
   const asking = signedIn && setup === 'ask';
   const settingUp = signedIn && (setup === 'up' || setup === 'leaving');
-  const gated = !GUEST && !settingUp && (!signedIn || asking || Boolean(formerBackup) || askModel);
+  const gated = !GUEST && !settingUp && (!signedIn || asking || Boolean(formerBackup) || askModel || askWeb);
   const setupOver = () => {
     if (settingUp) {
+      setPassedBy(true);
       setSetup('no');
       // Home came up under it, where nothing could take the keyboard.
       requestAnimationFrame(() => {
@@ -253,7 +258,7 @@ export function AccountGate({ children }: { children: ReactNode }) {
               />
             ) : (
               <div className={styles.card}>
-                {formerBackup && <FormerBackupNote was={formerBackup} />}
+                {formerBackup ? <FormerBackupNote was={formerBackup} /> : <OnTheWeb />}
               </div>
             )}
           </main>

@@ -174,6 +174,12 @@ export function MemoryView() {
     const handle = setTimeout(() => load(query), query ? 200 : 0);
     return () => clearTimeout(handle);
   }, [query, load]);
+  // Something was learned or forgotten on the web, and has just arrived here (useChat's `chats.synced`).
+  useEffect(() => {
+    const again = () => void load(queryRef.current);
+    window.addEventListener('pnx:memories', again);
+    return () => window.removeEventListener('pnx:memories', again);
+  }, [load]);
 
   const run = async (work: () => Promise<void>) => {
     setBusy(true);

@@ -1108,7 +1108,7 @@ export class WebBackend {
   private listFolders() {
     const inside = this.listConversations(false);
     return [...this.store.folders.values()]
-      .map((f) => ({ ...f, memory_off: 0, conversation_count: inside.filter((c) => c.folder_id === f.id).length }))
+      .map((f) => ({ ...f, memory_off: f.memory_off ? 1 : 0, conversation_count: inside.filter((c) => c.folder_id === f.id).length }))
       .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
   }
 
@@ -1173,7 +1173,8 @@ export class WebBackend {
   private defineFileRoutes() {
     const meta = (id: string) => {
       const f = this.store.files.find((x) => x.id === id);
-      if (!f) throw new HttpError(404, 'That file no longer exists. It may have been deleted.');
+      if (!f)
+        throw new HttpError(404, FROM_A_PC.test(id) ? 'That file is on your PC, and only its name is here. Open this chat in the Primnox app there to see it.' : 'That file no longer exists. It may have been deleted.');
       return f;
     };
     const row = (f: FileMeta) => ({
@@ -1334,6 +1335,10 @@ export class WebBackend {
       const notes: string[] = [];
       for (const a of list) {
         const f = this.store.files.find((x) => x.id === a.id);
+        if (!f && asked[i]!.origin === 'pc') {
+          notes.push(`[${a.name} ${a.sent === false ? 'was made here' : 'was attached here'}, on the person's PC. It can't be opened in Primnox Web: say so if you need it, and they can attach it.]`);
+          continue;
+        }
         if (!f || !this.files) {
           notes.push(`[${a.name} was attached here but is no longer stored.]`);
           continue;
@@ -1460,7 +1465,8 @@ export class WebBackend {
     const turn: TurnRow = {
       turn_id: `turn_${crypto.randomUUID()}`,
       conversation_id: cid,
-      seq: list.length + 1,
+      // Not how many there are: some of a chat from the PC may have stayed there.
+      seq: Math.max(0, ...list.map((t) => t.seq)) + 1,
       status: 'queued',
       retry_of: retryOf,
       user_message: { text, partial: false, blocks: [], created_at: now },
@@ -1591,7 +1597,7 @@ export class WebBackend {
       if (t === turn) break;
       if (retried.has(t.turn_id)) continue;
       asked.push(t);
-      clean.push({ role: 'user', content: t.user_message.text });
+      clean.push({ role: 'user', content: t.user_message.text + saidMeanwhile(t) });
       if (t.assistant_message?.text) clean.push({ role: 'assistant', content: t.assistant_message.text });
     }
     asked.push(turn);
@@ -1914,6 +1920,13 @@ export async function probeProvider(baseUrl: string, apiKey: string, apiType: 'a
     .filter(Boolean);
   return result(true, 'ok', '', ids, r.status);
 }
+
+/** How the desktop app names a file (backend ids.py). A browser's own have dashes in them. */
+const FROM_A_PC = /^asset_[0-9a-f]{32}$/;
+
+/** The answers given on question cards and the notes sent meanwhile, on their PC, as that PC tells its models (chat/told.py). */
+const saidMeanwhile = (t: TurnRow): string =>
+  (t.said ?? []).map((s) => (s.question !== null ? `\n(You asked: "${s.question}" I said: "${s.text}")` : `\n(While you worked I added: "${s.text}")`)).join('');
 
 /** What went wrong, for the person. What the provider or the browser said ("TypeError:
  *  Failed to fetch", a block of JSON) goes to the console, never on screen. */

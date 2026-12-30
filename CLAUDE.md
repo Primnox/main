@@ -12,7 +12,7 @@ macOS build but lack some pieces (desktop control, terminal, the Windows sandbox
 | `frontend/src-tauri/` | The desktop shell (Rust): windows, updater, native browser. |
 | `installer/` | Primnox Setup, the window people download: it asks, then runs the signed installer and fetches the models (Rust, plain HTML in `ui/`). `cargo test` there. |
 | `packages/ui/` | Shared components (`@primnox/ui`), imported from source. Includes the icon family in `src/icons/`. |
-| `backend/primnox2/` | The service: `app.py` routes, `kernel/scheduler.py` turns and failures, `context/` the prompt, `models/` providers and routing, the three small models read with numpy (`small_bert.py`, `small_deberta.py`: no PyTorch) and the one that hears videos (`hearing.py`: whisper.cpp, in a program of its own), `memory/`, `tools/`, `sandbox/`, `artifacts/`, `coding/` (Code sessions), `agenda/` (calendar, reminders), `todos/`, `integrations/`, `account/` (sign-in). `backend/sdl/` makes a synthetic life to test memory with. |
+| `backend/primnox2/` | The service: `app.py` routes, `kernel/scheduler.py` turns and failures, `context/` the prompt, `models/` providers and routing, the three small models read with numpy (`small_bert.py`, `small_deberta.py`: no PyTorch) and the one that hears videos (`hearing.py`: whisper.cpp, in a program of its own), `memory/`, `tools/`, `sandbox/`, `artifacts/`, `coding/` (Code sessions), `agenda/` (calendar, reminders), `todos/`, `integrations/`, `account/` (sign-in), `sync/` (the same chats and memory on Primnox Web). `backend/sdl/` makes a synthetic life to test memory with. |
 | `backend/tests/` | pytest. `frontend/tests/`, `packages/ui/tests/`: vitest. |
 | `design-system/` | The icon family: `icons/FAMILY.md` is its contract, `icons/specimen/` its drawings and generators. |
 | `documentation/` | The documentation site: `pages/*.md`, built by `build.mjs`. Tools, settings, shortcuts, commands, tuning and routes are written from the code (`reference.py`, `build.mjs`); a new tool or setting needs words in `tool_words.py` or `settings-words.json`. |
@@ -132,7 +132,13 @@ install folders, `C:\` paths or `bubblewrap`. Anything else failing is real.
   as a file goes with its chat (`assets.drop_scratch`). There is one database, `primnox.db`: a second file would be outside the
   encryption and what "forget" and "delete" reach.
 - **No backup of its own**: the one to GitHub was taken out by the owner's decision of 2026-12-30. `account/former_backup.py` tells who had it
-  where their copy is, once. Nothing of the database is uploaded, sealed or not.
+  where their copy is, once. The database itself is never uploaded, sealed or not.
+- **The same chats on the web** (`backend/primnox2/sync/`, the owner's decision of 2026-12-30): chats, projects, artifacts and facts go to the
+  person's own store on Primnox Web, record by record, sealed as a browser seals them. Only after their own yes (`sync/choice.py`), asked once
+  with who could open it said. `sync/shape.py` decides what goes: never incognito, a chat a model on this PC answered in or what was learned
+  there, a Code session, or a file's bytes. What arrives passes memory's gates like anything else (`sync/arrive.py`). The later change stands,
+  a deletion goes both ways, but not over words the other side never saw, and many chats gone at once are asked about. A new table that holds
+  something of a chat needs its trigger in `schema.sql`.
 - **Remote control** (`backend/primnox2/remote/`, `web/server/src/relay.ts`): a browser reaches a PC only on
   the same account and while the PC's switch is on; the relay carries only sealed frames; `remote/policy.py` keeps
   the account, vault, key export and the switch itself on the PC (`docs/remote-control.md`).

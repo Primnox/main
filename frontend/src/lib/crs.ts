@@ -643,6 +643,8 @@ export type Account = {
   pending: { method: 'github'; status: 'pending' | 'failed'; error: string | null; url?: string | null } | null;
   /** Shown once, until they have read it. */
   former_backup: FormerBackup | null;
+  /** False until they have said whether their chats are to be on Primnox Web too. Absent on the web, and from an older service. */
+  sync_asked?: boolean;
   /** Beta only, each the person's own choice. `checkin` writes one row saying
       this build is still in use; `stats` says how replies on AI credits went,
       without a word of them; `escrow` puts the recovery words somewhere the
@@ -742,6 +744,21 @@ const postJson = (url: string, body: unknown = {}) =>
 
 const putJson = <T>(url: string, body: unknown): Promise<T> =>
   fetch(url, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(json);
+
+/** The same chats and memory on this PC and on Primnox Web (backend sync/routes.py). */
+export type WebSync = {
+  signed_in: boolean;
+  asked: boolean;
+  on: boolean;
+  state: 'off' | 'starting' | 'ok' | 'sending' | 'needs_passphrase' | 'signed_out' | 'offline' | 'full' | 'locked' | 'many_gone';
+  /** Still to be sent. */
+  left: number;
+  /** When both sides last agreed, in seconds. */
+  last: number | null;
+  /** Chats deleted on the web that wait for a yes to go here too. */
+  going: number;
+  counts: { chats: number; facts: number; here: number; large: number };
+};
 
 /** Remote control on this PC (backend remote/routes.py): Primnox Web using it. */
 export type RemoteControl = {
@@ -2070,6 +2087,12 @@ export const api = {
      what the sign-in gate asks on every launch. */
   account: (): Promise<Account> => fetch(`${API}/account`).then(json),
 
+  webSync: (): Promise<WebSync> => fetch(`${API}/sync`).then(json),
+  setWebSync: (on: boolean): Promise<WebSync> => postJson(`${API}/sync/${on ? 'on' : 'off'}`),
+  webSyncNow: (): Promise<WebSync> => postJson(`${API}/sync/now`),
+  unlockWebSync: (words: string): Promise<WebSync> => postJson(`${API}/sync/unlock`, { words }),
+  webSyncGone: (hereToo: boolean): Promise<WebSync> => postJson(`${API}/sync/gone`, { here_too: hereToo }),
+
   remoteControl: (): Promise<RemoteControl> => fetch(`${API}/remote`).then(json),
   setRemoteControl: (on: boolean): Promise<RemoteControl> => postJson(`${API}/remote/${on ? 'enable' : 'disable'}`),
   renameRemotePc: (name: string): Promise<RemoteControl> => postJson(`${API}/remote/name`, { name }),
@@ -2574,7 +2597,7 @@ function turnFromHistory(r: any): Turn {
     // Durable, unlike the tool rows around them — so a reopened conversation
     // still offers the documents it produced.
     assets: (r.assets ?? []).map((a: any) => ({
-      id: a.id, name: a.name, kind: a.kind, ...(a.bytes ? { bytes: a.bytes } : {}), ...(a.sent ? { sent: true } : {}),
+      id: a.id, name: a.name, kind: a.kind, ...(a.bytes ? { bytes: a.bytes } : {}), ...(typeof a.sent === 'boolean' ? { sent: a.sent } : {}),
     })),
     // Durable for the same reason, and missed for years because nothing
     // rendered them: a document the model authored is a row in

@@ -32,19 +32,33 @@ parts below the interface: sign-in, encryption, the vault and the model adapters
 The passphrase is apart from the sign-in password, and optional. Without one the vault opens with a built-in passphrase:
 sealed and stored sealed, but Primnox could open it (`engine/session.ts`). The app and the documentation say so.
 
+## The person's PC
+
+Since 2026-12-30 the desktop app is one more device on the same store (`backend/primnox2/sync/`), after a yes of its person. Nothing
+of the server or of the record's shapes changed for it.
+
+| | How |
+|---|---|
+| The key | It opens the vault as a browser does, or makes the standard one for an account that has none. A passphrase of their own is asked for once; the key is in the PC's keychain until they sign out. `frontend/tests/pc-sync-seals.json` holds both sides to one format. |
+| What changed here | Triggers in `storage/schema.sql` write the id of each changed record into `sync_log`, whoever changes it. What is applied from the web runs into the same log, and is seen there to say what the account says already. |
+| What goes | `sync/shape.py` makes the web's record of it, or says that it stays: incognito, Code sessions, chats a local model answered in and what was learned there. Never a file's bytes. |
+| What comes | `sync/arrive.py`: projects, chats, turns, artifacts, facts, then deletions. The later of two changes stands. A turn both numbered the same comes after. A fact both learned becomes one, by a rule that two PCs agree on without asking each other. |
+| Deletions | Both ways. Not over words the other side hadn't seen, nor a chat that went on with a local model; and ten or more at once, a quarter of all chats, are asked about. |
+| When | The log every 2 seconds, the server every 20 while in use, every 2 minutes otherwise, and at once on a "changed" ping (`sync/live.py`). |
+| Memory | A turn from the PC says `origin: 'pc'`, and the web's memory doesn't read it; one from the web counts as read on the PC. So nothing is learned twice in other words. |
+
 ## One model
 
 Every message on beta credit goes to DeepSeek V4.1 Flash (`web/client/src/model/testerCredit.ts`). Until 2026-12-18 a
 router picked one for each message; that is gone, and saved profiles move over.
 
-## Not there: memory
+## Memory
 
-The web app remembers nothing between chats. If it ever does, this is what the design came to in December:
+Since 2026-12-30 (`frontend/src/web/memory/`), under the desktop's own prompts, lists and patterns, which `scripts/web_memory.py`
+writes over:
 
-- The model gets one tool, `remember`, and the reply that saves something is the only request there is. No second call after
-  every turn, which would double the cost of each.
+- A chat in which the person says something of themselves is read once more when it has gone quiet, by its own model: one or two
+  short requests a chat, not a second call after every turn.
 - What may never be kept (`memory/never_save.py`) is checked in the browser before anything is sealed, with the same cases.
-- Facts are found by keywords, over all of them opened in memory: 2,000 are about 200 KB. An embedding model would be a
-  download of 25 to 90 MB, and a provider's would tell one more company everything.
-- The facts put before the model stay the same for a whole chat, new ones at the end. A list that changes with every message
-  breaks the provider's cache.
+- One sealed row a fact, in the same store as the chats. All of them are opened in memory: 2,000 are about 200 KB. There is no
+  embedding model, which would be a download of 25 to 90 MB, or one more company told everything.
