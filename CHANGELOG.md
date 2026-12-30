@@ -6,7 +6,7 @@
   do: "Still up" is Good evening, "Keep on the desk" is Pin to Home, "Its chat" is Open chat, "Who does the work" is Coding agent, "Looking
   back" is Code usage, "Throw it away" is Discard, "Today is the big one" is Today is the busiest day, and a card look called "Surprise me"
   is Varied. In Settings, Setup, Primnox Web, Code, Study and the Tuning tab too. Nothing works differently.
-- **Plain words on the website.** "Everything you're working on, on one desk" is now A personal AI on your own computer, "Tell it once" is
+- **Plain words on the website.** "Everything you're working on, on one desk" is now Primnox for Windows, "Tell it once" is
   Memory, "It asks first" is Permissions, "Put it on your desk" is Download Primnox, and the older release notes name what changed. The
   picture a shared link shows says the same, and so do Project P's messages and the docs' headings.
 - **Ask for a look, and Primnox knows how to make it.** "A page for my tea shop that looks drawn by hand", "show the mug in 3D", "a
