@@ -54,6 +54,10 @@ In the [browser beside the session](code.html), Primnox asks before it clicks, t
 
 A rule on a site covers both: `"deny": ["WebFetch(domain:example.com)"]`.
 
+### When something is taken apart
+
+[REA](reverse-engineering.html) reads files in the session's folder and the page in the session's browser without a question. A file elsewhere on your computer that you didn't name, and one that can hold keys, asks once in a session. Starting a program, watching one and reaching a phone ask every time, in Auto too.
+
 ## Rules for a project
 
 Write rules in `.primnox/settings.json` in the project, or in your own `code_settings.json` for every project. Primnox reads `.claude/settings.json` as well, so rules you already have work.

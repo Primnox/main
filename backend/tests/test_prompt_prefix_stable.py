@@ -106,4 +106,4 @@ def test_a_code_session_can_make_an_artifact_and_call_every_tool_however_it_bega
         assert f'<tool name="{name}">' in said["output"], name
     # An ordinary chat has our own way of calling in its prompt, for those.
     assert "create_workspace" not in {t["function"]["name"] for t in runtime.schemas_in(prompt)}
-    assert all(registry.get(n) for n in offered)
+    assert all(registry.get(n) for n in offered if n != registry.USE_TOOL)          # that one calls the others

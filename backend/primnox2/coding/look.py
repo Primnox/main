@@ -28,6 +28,7 @@ log = logging.getLogger("primnox2.coding.look")
 WIDE, PHONE = (1360, 900), (390, 844)
 SLICE = 1500                # what a model is shown without it being scaled down (context/images.py MAX_SIDE)
 WIDE_SLICES, PHONE_SLICES = 2, 3
+STOPS, STOP_S = 4, 1.1          # of a page that plays as it is scrolled, and how long each scene gets to settle
 LOAD_S, SETTLE_S, ALL_S = 12.0, 0.9, 40.0
 KEEP_S = 24 * 3600
 
@@ -103,6 +104,19 @@ _SCROLL = """(async () => { const h = () => document.documentElement.scrollHeigh
 for (let y = 0; y < Math.min(h(), 9000); y += 500) { to(y); await new Promise(r => setTimeout(r, 90)); }
 to(0); await new Promise(r => setTimeout(r, 500)); return h(); })()"""
 
+# A page whose picture depends on how far it is scrolled: a scene that fills the screen and stays there while the page moves under
+# it, or a part of its own that scrolls while the page itself doesn't. One tall picture shows such a page wrongly. 2026-12-30: an
+# ice block in three.js behind a page of 6,000 px. Everything under the first screen was black in the pictures, and the model that
+# had built the second scene and the particles never saw them. How far there is to scroll, or 0 for an ordinary page.
+_PLAYS = r"""(() => { const W = innerWidth, H = innerHeight, doc = document.scrollingElement || document.documentElement, all = [...document.body.querySelectorAll('*')].slice(0, 6000);
+const fills = (e, w, h) => { const r = e.getBoundingClientRect(); return r.width >= W * w && r.height >= H * h; };
+const paints = e => { const s = getComputedStyle(e); if (s.visibility === 'hidden' || +s.opacity < .1) return false; const c = s.backgroundColor.match(/[\d.]+/g) || [];
+  return /^(CANVAS|VIDEO|IMG|IFRAME|svg)$/.test(e.tagName) || s.backgroundImage !== 'none' || c.length === 3 || +c[3] > .02 || [...e.querySelectorAll('canvas,video,img')].some(x => fills(x, .6, .5)); };
+window.__pnxScroller = doc; const far = doc.scrollHeight - H;
+if (far > H * .3) return all.some(e => { const s = getComputedStyle(e); return fills(e, .8, .6) && (s.position === 'fixed' || s.position === 'sticky' && e.parentElement.getBoundingClientRect().height > e.getBoundingClientRect().height * 1.5) && paints(e); }) ? far : 0;
+const own = all.filter(e => /(auto|scroll)/.test(getComputedStyle(e).overflowY) && fills(e, .5, .6) && e.scrollHeight - e.clientHeight > H * .3).sort((a, b) => b.clientWidth * b.clientHeight - a.clientWidth * a.clientHeight)[0];
+if (!own) return 0; window.__pnxScroller = own; return own.scrollHeight - own.clientHeight; })()"""
+
 # What a ruler finds. Each line names the element, so that it can be found in the source.
 _MEASURE = r"""(() => {
 const W = innerWidth, phone = W < 600, out = [], all = [...document.body.querySelectorAll('*')].slice(0, 6000);
@@ -170,6 +184,20 @@ def _shot(page: _Page, y: int, width: int, height: int) -> bytes:
     return base64.b64decode(r["data"])
 
 
+def _stops(page: _Page, far: int, height: int) -> "list[tuple[int, bytes]]":
+    """The screen at up to STOPS places from top to end, each as it looks once it has settled there."""
+    n = max(2, min(STOPS, -(-(far + height) // height)))
+    shots = []
+    for i in range(n):
+        y = round(far * i / (n - 1))
+        page.run(f"__pnxScroller.scrollTo({{top: {y}, behavior: 'instant'}})")
+        time.sleep(STOP_S)
+        r = page.ask("Page.captureScreenshot", 20.0, format="jpeg", quality=78)
+        shots.append((y, base64.b64decode(r["data"])))
+    page.run("__pnxScroller.scrollTo({top: 0, behavior: 'instant'})")
+    return shots
+
+
 def _beside(slices: "list[bytes]") -> bytes:
     """A tall phone page as columns, read left to right: in one strip it would be scaled past reading."""
     if len(slices) == 1:
@@ -235,7 +263,7 @@ def remove(profile: Path) -> None:
 
 def look(url: str) -> "dict | None":
     """{"pictures": [(what it shows, path)], "wide": [...], "phone": [...], "errors": [...]}, or None when
-    there is no browser here or it wouldn't. Never raises: the page's words are still an answer."""
+    there is no browser here or it wouldn't. "plays": how far there is to scroll on a page that changes with it. Never raises: the page's words are still an answer."""
     exe = browser()
     if exe is None:
         return None
@@ -266,13 +294,20 @@ def look(url: str) -> "dict | None":
                 found[kind] = [str(x) for x in page.run(_MEASURE) or []]
                 if kind == "wide":
                     found["errors"] = _wrong(page.events)
-                shots = [_shot(page, y, width, min(SLICE, max(tall, height) - y))
-                         for y in range(0, min(max(tall, height), SLICE * slices), SLICE) if max(tall, height) - y > 40]
+                far = int(page.run(_PLAYS) or 0)
+                if far:
+                    stops = _stops(page, far, height)
+                    shots, froms = [s for _, s in stops], [f"scrolled {round(100 * y / far)}% of the way" for y, _ in stops]
+                    found["plays"] = far
+                else:
+                    shots = [_shot(page, y, width, min(SLICE, max(tall, height) - y))
+                             for y in range(0, min(max(tall, height), SLICE * slices), SLICE) if max(tall, height) - y > 40]
+                    froms = [f"from {n * SLICE} px down" for n in range(len(shots))]
                 for n, data in enumerate(shots if kind == "wide" else [_beside(shots)]):
                     at = _folder() / f"{stamp}-{kind}-{n + 1}.jpg"
                     at.write_bytes(data)
-                    says = (f"desktop, {width} px wide, from {n * SLICE} px down" if kind == "wide" else
-                            f"phone, {width} px wide" + (", in columns from left to right" if len(shots) > 1 else ""))
+                    says = (f"desktop, {width} px wide, {froms[n]}" if kind == "wide" else
+                            f"phone, {width} px wide" + (f", {', '.join(froms)}, side by side" if far else ", in columns from left to right" if len(shots) > 1 else ""))
                     found["pictures"].append((says, str(at)))
                 found[f"{kind}_height"] = tall
     except Exception as exc:                                    # noqa: BLE001 - the words are still an answer

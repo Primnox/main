@@ -1964,6 +1964,7 @@ def _read_skill(args: dict, ctx: ToolContext) -> dict:
                 "summary": f'no skill called {args["name"]!r}',
                 "output": f"Available skills: {known}."}
 
+    brought = ""
     # A skill is a directory, not one file. `frontend-slides` instructs the
     # model to include the whole of viewport-base.css in every deck and to read
     # a template's design.md before using it — so without this the skill's own
@@ -1983,6 +1984,13 @@ def _read_skill(args: dict, ctx: ToolContext) -> dict:
                 "summary": f"{skill.name}/{wanted} ({len(content)} chars)",
                 "output": content}
 
+    if skill.code:
+        from ..coding import rea, sessions as code_sessions
+        if code_sessions.folder_for(ctx.conversation_id) is None:
+            return {"status": "success", "summary": f"{skill.name} is for Code sessions", "output": skills.IN_CODE_ONLY.format(skill=skill)}
+        if skill.name == rea.SKILL:
+            brought = rea.arrive(ctx)
+
     assets = skill.assets()
     listing = ""
     if assets:
@@ -1993,7 +2001,7 @@ def _read_skill(args: dict, ctx: ToolContext) -> dict:
         if len(assets) > len(shown):
             listing += f"\n… and {len(assets) - len(shown)} more"
     return {"status": "success", "summary": f"loaded {skill.name}",
-            "output": skill.body + listing}
+            "output": skill.body + listing + brought}
 
 
 register(ToolSpec(

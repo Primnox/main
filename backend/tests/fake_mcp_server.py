@@ -28,6 +28,19 @@ TOOLS = [
     {"name": "slow", "description": "Never answers", "inputSchema": {"type": "object", "properties": {}}},
     {"name": "die", "description": "Exits", "inputSchema": {"type": "object", "properties": {}}},
 ]
+if mode == "many":           # as a server with hundreds of tools: the ones wanted come last
+    TOOLS = [{"name": f"look_{i}", "description": "Looks at something. " * 12, "inputSchema": {"type": "object", "properties": {}}} for i in range(240)] + [
+        {"name": "wipe", "description": "Clears what it kept", "inputSchema": {"type": "object", "properties": {"only": {"type": "string"}}}}, *TOOLS,
+        {"name": "page", "description": "One page of it", "inputSchema": {"type": "object", "required": ["view"], "properties": {
+            "view": {"type": "object", "properties": {"kind": {"enum": ["scripts", "network"]}}, "required": ["kind"]}}}}]
+if mode == "rea":            # some of REA's own names (test_rea.py), and one nobody knows
+    def _takes(*names, needs=()):
+        return {"type": "object", "required": list(needs), "properties": {n: {"type": "string"} for n in names}, "additionalProperties": False}
+    TOOLS = [{"name": f"inspect_{i}", "description": "Looks at something. " * 12, "inputSchema": _takes("path")} for i in range(100)] + [
+        {"name": "inspect_file_strings", "description": "Words in a file", "inputSchema": _takes("path", "output_directory", "target")},
+        {"name": "capture_process_scenario", "description": "Runs a program", "inputSchema": _takes("program")},
+        {"name": "brand_new", "description": "Nobody knows", "inputSchema": _takes("x")},
+        {"name": "inspect_web_page", "description": "A page", "inputSchema": _takes("cdp_endpoint", "target_id", needs=("cdp_endpoint", "target_id"))}]
 print("this server logs to stdout by mistake", flush=True)
 for line in sys.stdin:
     msg = json.loads(line)
@@ -52,6 +65,8 @@ for line in sys.stdin:
         if name == "echo":
             send({"jsonrpc": "2.0", "id": rid, "result": {"content": [
                 {"type": "text", "text": f"echo: {args.get('text')}"}, {"type": "image", "mimeType": "image/png", "data": ""}]}})
+        elif name in ("wipe", "page") or mode == "rea":
+            send({"jsonrpc": "2.0", "id": rid, "result": {"content": [{"type": "text", "text": f"{name} ran with {json.dumps(args)}"}]}})
         elif name == "fail":
             send({"jsonrpc": "2.0", "id": rid, "result": {"isError": True, "content": [{"type": "text", "text": "it broke"}]}})
         elif name == "env":

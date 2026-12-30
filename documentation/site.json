@@ -3,7 +3,7 @@
     { "title": "Getting started", "groups": [
       { "title": "Start", "pages": ["index", "install", "quickstart"] },
       { "title": "Your data", "pages": ["privacy", "files"] },
-      { "title": "Help", "pages": ["troubleshooting", "known-limits", "yet-to-be-done"] }
+      { "title": "Help", "pages": ["troubleshooting", "known-limits", "yet-to-be-done", "credits"] }
     ] },
     { "title": "Using Primnox", "groups": [
       { "title": "Chat", "pages": ["chat", "memory", "files-and-library", "integrations"] },
@@ -12,7 +12,7 @@
       { "title": "Other ways in", "pages": ["web", "remote-control"] }
     ] },
     { "title": "Code", "groups": [
-      { "title": "Primnox Code", "pages": ["code", "code-workflows", "code-permissions", "goals", "code-rewind"] },
+      { "title": "Primnox Code", "pages": ["code", "code-workflows", "code-permissions", "goals", "code-rewind", "reverse-engineering"] },
       { "title": "Make it yours", "pages": ["code-instructions", "code-customise", "hooks", "agents", "mcp", "plugins"] },
       { "title": "From a prompt", "pages": ["cli"] }
     ] },

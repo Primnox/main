@@ -129,6 +129,8 @@ install folders, `C:\` paths or `bubblewrap`. Anything else failing is real.
   Claude Code (`coding/claude_code.py`) runs headless on the person's own API key only: with a Claude plan Anthropic must approve it
   first (`PLAN_APPROVED`). The key reaches it through a file that is gone before its first command, never through its environment.
   In the terminal (`coding/pty.py`) it is started as published, with no flag of ours.
+- **REA** (`coding/rea.py`, `rea.json`): morluto's, unmodified, at one version by its SHA-256 (`scripts/rea_files.py` moves it). Only the tools `rea.json` lists
+  under `reads` work without a question, inside the session's folders and in its own browser; one that isn't listed there always asks.
 - **Incognito** chats write nothing: no artifacts, uploads, memories or drafts, and `assets.ingest_bytes` refuses their files
   before the first byte. What a tool brought back is held in memory for its turn (`tools/results.py`), in every chat; a long one kept
   as a file goes with its chat (`assets.drop_scratch`). There is one database, `primnox.db`: a second file would be outside the

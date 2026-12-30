@@ -204,6 +204,7 @@ class Live:
         self.base = "here"                          # whose page is open, or on its way
         self.homes: "set[str]" = set()              # addresses on this computer somebody opened
         self.world: "int | None" = None
+        self.address = ""                           # where it is spoken to: REA looks at the page from there too (rea.py)
         self.lines: "tuple[str, list[str]] | None" = None      # what the model read last, and of which page
 
     # ── Starting and ending ──
@@ -216,7 +217,8 @@ class Live:
         try:
             (self.profile / "owner").write_text(str(os.getpid()), encoding="utf-8")
             self.proc = look.start(exe, self.profile, f"--window-size={SIZE[0]},{SIZE[1]}")
-            self.ws = connect(look._socket_address(self.profile, self.proc), max_size=None, open_timeout=10).__enter__()
+            self.address = look._socket_address(self.profile, self.proc)
+            self.ws = connect(self.address, max_size=None, open_timeout=10).__enter__()
             threading.Thread(target=self._listen, name="code-browser-events", daemon=True).start()
             pages = [t for t in self.ask("Target.getTargets", page=False)["targetInfos"] if t["type"] == "page"]
             self.target = pages[0]["targetId"] if pages else self.ask("Target.createTarget", page=False, url="about:blank")["targetId"]

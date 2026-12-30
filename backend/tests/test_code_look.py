@@ -64,6 +64,42 @@ def test_a_page_with_nothing_wrong_is_not_nagged_about(eyes, ctx, tmp_path):
     assert [Image.open(p).size[0] for _, p in r["pictures"]] == [1360, 390]
 
 
+SCENE = """<!doctype html><meta name="viewport" content="width=device-width"><title>Scene</title><style>body{margin:0;height:%dvh}
+canvas{position:%s;top:0;left:0;width:100vw;height:100vh;display:block}</style><canvas></canvas><script>
+const c = document.querySelector('canvas'), g = c.getContext('2d'); (function draw() { const p = scrollY / (document.documentElement.scrollHeight - innerHeight);
+g.fillStyle = p < .1 ? '#f00' : p < .5 ? '#0f0' : p < .9 ? '#00f' : '#fff'; g.fillRect(0, 0, c.width, c.height); requestAnimationFrame(draw); })()</script>"""
+INNER = """<!doctype html><meta name="viewport" content="width=device-width"><title>Inner</title><style>body{margin:0;height:100vh;overflow:hidden} main{height:100vh;overflow-y:auto}
+section{height:100vh}</style><main><section style="background:#f00"></section><section style="background:#0f0"></section><section style="background:#00f"></section></main>"""
+
+
+def _middles(path: str, columns: int = 1) -> "list[str]":
+    from PIL import Image
+    im = Image.open(path).convert("RGB")
+    names = {(1, 0, 0): "red", (0, 1, 0): "green", (0, 0, 1): "blue", (1, 1, 1): "white", (0, 0, 0): "black"}
+    return [names[tuple(int(v > 127) for v in im.getpixel((round(im.width * (i + .5) / columns), im.height // 2)))] for i in range(columns)]
+
+
+@needs_a_browser
+@pytest.mark.parametrize("page,desktop", [(SCENE % (500, "fixed"), ["red", "green", "blue", "white"]), (SCENE % (500, "sticky"), ["red", "green", "blue", "white"]),
+                                          (INNER, ["red", "green", "blue"])], ids=["fixed", "sticky", "a part that scrolls"])
+def test_a_page_that_changes_as_it_is_scrolled_is_seen_at_each_stop(eyes, ctx, tmp_path, page, desktop):
+    """2026-12-30: of an ice block in three.js only the first screen was in the pictures, with black under it."""
+    (tmp_path / "index.html").write_text(page)
+    r = code_tools._browser({"url": "index.html"}, ctx)
+    wide, phone = [p for says, p in r["pictures"] if says.startswith("desktop")], [p for says, p in r["pictures"] if says.startswith("phone")]
+    assert [_middles(p)[0] for p in wide] == desktop
+    assert [_middles(p, len(desktop)) for p in phone] == [desktop]
+    assert "scrolled 0% of the way" in r["output"] and "scrolled 100% of the way" in r["output"] and "changes as it is scrolled" in r["output"]
+
+
+@needs_a_browser
+def test_a_header_that_stays_or_a_see_through_layer_is_an_ordinary_page(eyes, ctx, tmp_path):
+    (tmp_path / "index.html").write_text(FINE + """<header style="position:fixed;top:0;left:0;right:0;height:60px;background:#eee">Shop</header>
+<div style="position:fixed;inset:0;pointer-events:none"></div><p style="height:2400px">Long</p>""")
+    r = code_tools._browser({"url": "index.html"}, ctx)
+    assert [says for says, _ in r["pictures"]][:2] == ["desktop, 1360 px wide, from 0 px down", "desktop, 1360 px wide, from 1500 px down"]
+
+
 @needs_a_browser
 def test_the_browser_and_its_profile_are_gone_afterwards(eyes, ctx, tmp_path, monkeypatch):
     import tempfile

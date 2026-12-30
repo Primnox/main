@@ -19,7 +19,7 @@ A skill you made works together with the ones below: yours says how you like an 
 
 Every skill has a switch and, on its tile, something to try. One that is off is never read.
 
-## The 30 that come with Primnox
+## The 31 that come with Primnox
 
 | Skill | What it's for | Read when you say things like |
 |---|---|---|
@@ -45,6 +45,7 @@ Every skill has a switch and, on its tile, something to try. One that is off is 
 | `music` | Music, beats and songs made as code, saved as an audio file | “make music”, “make some music”, “make me music” |
 | `pptx` | Making, reading or editing a PowerPoint deck (.pptx) | “pitch deck”, “slide deck”, “powerpoint” |
 | `primnox-help` | Questions about Primnox itself: what it can do, where things are, how to set them up | “primnox”, “this app”, “what can you do” |
+| `reverse-engineer-anything` | How a finished program, app, website, package, firmware or game file works inside, with REA by morluto: decompile it, search it, compare two versions, or watch what it does. For something whose source isn't here. | “reverse engineer”, “reverse-engineer”, “reverse engineering” |
 | `running-commands` | Running code or a command, and what the sandbox cannot reach | “run the tests”, “pytest”, “git status” |
 | `spreadsheets` | Making an Excel file people can use and change | “excel file”, “excel sheet”, “excel template” |
 | `standout-looks` | 3D, glass, shader, pixel, ASCII, hand-drawn or isometric looks | “make it unforgettable”, “unforgettable page”, “unforgettable site” |

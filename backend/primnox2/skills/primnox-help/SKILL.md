@@ -247,6 +247,8 @@ the foot of Memory turns the first off. It learns two more things, both shown th
 - Somebody else types and says so ("hi, this is his sister"): nothing is learned from it and nothing about the owner is shown (memory, to-do list, calendar),
   until "it's me again", an hour later, or in another chat. What only a file or a web page says is not remembered by itself.
   A Code session gets only what has to do with the work; it can look up the rest when asked.
+- Taking a finished program, app, website or firmware apart (reverse engineering): in a Code session, just ask. REA by morluto is built in, all 288 tools;
+  the first time it downloads about 50 to 110 MB by itself. Not in an ordinary chat. Off: Library › Skills. Whose work Primnox is built on: Settings › Help.
 - **Forgotten** things are out at once, can be put back for 30 days (Memory, at the foot), and are erased for good then or by
   "Erase now".
 - **Long chats**: the oldest part is summarised by itself, the rules they gave first. The words can still be looked up in the

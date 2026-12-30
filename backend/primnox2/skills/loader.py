@@ -84,6 +84,8 @@ class Skill:
     made: str = ""
     # Not in the list every turn carries: its triggers alone bring it in.
     quiet: bool = False
+    # Its tools are a Code session's: a chat is told where to go instead.
+    code: bool = False
     # Its parts, and the names of those already added to `body` for this turn.
     cards: list[Card] = field(default_factory=list)
     dealt: list[str] = field(default_factory=list)
@@ -174,6 +176,7 @@ def _parse(text: str, fallback_name: str, root: Path | None = None) -> Skill | N
         example=fields.get("example", ""),
         made="" if source else fields.get("made", ""),
         quiet=fields.get("quiet", "").lower() in ("yes", "true"),
+        code=not source and fields.get("code", "").lower() in ("yes", "true"),
         spare=_names(fields.get("spare")),
     )
 
@@ -557,9 +560,34 @@ def _to_change(text: str, conversation_id: str | None, turn_id: str | None) -> b
     return bool(here) and _is_a_change(text, all(n.lower().endswith(".pdf") for n in here))
 
 
+IN_CODE_ONLY = ("{skill.description} Primnox does this in a Code session, and this is an ordinary chat, where those tools aren't. If that is what "
+                "the user wants, say so: open Code, choose the folder the file is in (for a website, any folder), and ask there.")
+
+
 def chosen(text: str, conversation_id: str | None, turn_id: str | None) -> list[Skill]:
+    found = _chosen(text, conversation_id, turn_id)
+    if any(s.code for s in found):
+        from ..coding import sessions
+        if sessions.folder_for(conversation_id) is None:
+            return [replace(s, body=IN_CODE_ONLY.format(skill=s)) if s.code else s for s in found]
+    return found
+
+
+def _apart(text: str, conversation_id: str | None) -> "Skill | None":
+    """The skill for taking something apart, when a Code session's message is about that. It goes before the ones for making: "how is the glass
+    in this site made, with REA" got the skills for glass looks and good pages, and the model looked for REA among the
+    computer's programs (2026-12-30)."""
+    from ..coding import rea, sessions
+    if not rea.about(text) or sessions.folder_for(conversation_id) is None:
+        return None
+    return active_skills().get(rea.SKILL)
+
+
+def _chosen(text: str, conversation_id: str | None, turn_id: str | None) -> list[Skill]:
     """The skills for a message in its chat: by its words (`select`), by the file it is about, or those of the turn before."""
     picked, change = select(text), get(CHANGING)
+    if (apart := _apart(text, conversation_id)) is not None:
+        return [apart] + [s for s in picked if s.made]
     if change is not None and _to_change(text or "", conversation_id, turn_id):
         # Another skill's way of making a file is a contradiction here; the person's own skill and what a CV needs aren't.
         return [change] + [s for s in picked if s.name != CHANGING and (s.made or s.quiet)]

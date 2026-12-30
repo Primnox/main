@@ -255,11 +255,20 @@ def _with_thinking(messages: list[dict], base_url: str) -> list[dict]:
             for m in messages]
 
 
-def _as_calls(messages: list[dict]) -> list[dict]:
+def _as_calls(messages: list[dict], offered: "list | None" = None) -> list[dict]:
     """The steps of a Code request in the service's own form: `tool_calls`, and a `tool` message for each
     answer. As text, in our form, the model saw one way of calling in its history and used another
     itself, and mixed them: 62 of 2,259 calls came with the end of a JSON object in the command
-    ('pytest -q", "description": "Run the tests"}'), 2026-12-22."""
+    ('pytest -q", "description": "Run the tests"}'), 2026-12-22. One of a tool that isn't `offered` stands as it was
+    made, through use_tool: a service may refuse a history with a function the request doesn't have."""
+    from ..tools.registry import USE_TOOL
+    names = {t["function"]["name"] for t in offered or () if isinstance(t, dict) and t.get("function")}
+
+    def made_as(call: dict) -> tuple[str, dict]:
+        if USE_TOOL in names and call["name"] not in names:
+            return USE_TOOL, {"tool": call["name"], "arguments": call["arguments"]}
+        return call["name"], call["arguments"]
+
     out: list[dict] = []
     made = 0
     for i, m in enumerate(messages):
@@ -269,8 +278,8 @@ def _as_calls(messages: list[dict]) -> list[dict]:
             made += len(answers)
             out.append({**m, "content": _CALL_BLOCK.sub("\n", m.get("content") or "").strip(),
                         "tool_calls": [{"id": at, "type": "function", "function": {
-                            "name": c["name"], "arguments": json.dumps(c["arguments"], ensure_ascii=False)}}
-                            for at, c in zip(ids, m["calls"])]})
+                            "name": name, "arguments": json.dumps(given, ensure_ascii=False)}}
+                            for at, (name, given) in zip(ids, map(made_as, m["calls"]))]})
             out += [{"role": "tool", "tool_call_id": at, "content": text} for at, text in zip(ids, answers)]
         elif m.get("results") and i and messages[i - 1].get("calls") and len(messages[i - 1]["calls"]) == len(m["results"]):
             # A tool's answer is words only, so what it saw comes after it.
@@ -1192,7 +1201,7 @@ class OpenAICompatProvider:
             _offer_forced.get() or (not self.is_local and _native_tools_on())) else None
         whole, messages = messages, _without_catalogue(messages, offered)
         if offered and messages is not whole and _is_code_session() and not needs_cache_markers(model or self.model):
-            messages = _with_images(_with_thinking(_as_calls(_without_catalogue(steps, offered)), self.base_url), sees, "openai")
+            messages = _with_images(_with_thinking(_as_calls(_without_catalogue(steps, offered), offered), self.base_url), sees, "openai")
             messages[0] = {**messages[0], "content": _without_our_grammar(messages[0]["content"])}
         if on_openrouter and needs_cache_markers(model or self.model):
             whole, messages = _mark_for_cache(whole), _mark_for_cache(messages)

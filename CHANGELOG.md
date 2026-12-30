@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- **REA is part of Primnox.** [REA](https://github.com/morluto/rea) by morluto (MIT) takes finished programs, apps, websites and firmware apart. All 288 of its
+  tools, its guide and its nine reference files are in Code sessions now, with nothing to install: Primnox fetches REA 7.2.0 the first time it is needed (51 MB),
+  a Node.js where the computer has no recent one, and Frida when a tool of Frida's is first used, each checked against a SHA-256 written here (`coding/rea.py`,
+  `scripts/rea_files.py`). It looks at the page open in the browser beside the session. 219 tools read, and ask only about a file outside the session's
+  folder or one that can hold keys; the other 69 start a program, watch one or reach a phone, and ask every time, in Auto too. REA and the other projects
+  Primnox is built on are named in Settings › Help, the documentation and the README.
+- **A server with hundreds of tools works.** Primnox took the first 100 of an MCP server's tools and dropped the rest without a word: every tool REA has for a
+  website came after number 200. It takes up to 1,000 now. When describing them would cost over 5,000 tokens in every request, they are listed by name, and
+  one is described when the model asks, before it runs. A hosted model calls them through one function, `use_tool`: it can call only what is sent with the
+  request. What a server answers goes to the model whole, no longer put aside to be read back in a second step. A server's answer may be 40,000 characters long; at 20,000, pages of 32 KB were broken off in the middle.
+- **Code sees pages that change as they are scrolled.** A page with a 3D scene or picture that fills the screen while the page moves under it was photographed
+  as one tall picture: the first screen, then black. It is scrolled now, and photographed at up to four places (`coding/look.py`).
 - **Ask about a page, and about what is drawn on it.** Of a PDF a model got the words as one long text. "What's on page 3?" was a
   guess, and a chart, a photo or a scan wasn't there at all. Now every page has its number, and a model that can see gets the pages
   with something to see on them as pictures, up to four with a message, the page you name first. It gets the pictures in Word and

@@ -1955,8 +1955,10 @@ def _sent_whole(name: str) -> bool:
     next action needs (registry.SIGHT_TOOLS)."""
     # A Code session's tools too: a file read or a test run IS what the model
     # asked for, and compacting it into a stub cost a read_result round trip
-    # per file, measured on the first real-repo session.
-    return name in READING_TOOLS or name in SIGHT_TOOLS or name in _CODE_WHOLE or name in _FILE_WHOLE or name in _KEPT_WHOLE
+    # per file, measured on the first real-repo session. An MCP server's or REA's the
+    # same: its answer is data, whose first line says nothing about the rest, and
+    # DeepSeek read every one of them back, a step each (2026-12-30).
+    return name.startswith("mcp__") or name in READING_TOOLS or name in SIGHT_TOOLS or name in _CODE_WHOLE or name in _FILE_WHOLE or name in _KEPT_WHOLE
 
 
 # The user's own files, read in place. Measured 2026-11-24 (RG-045, ST-018):

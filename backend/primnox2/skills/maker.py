@@ -180,7 +180,7 @@ def switch(name: str, on: bool) -> None:
 def view(skill: loader.Skill) -> dict:
     kind = "yours" if skill.made else "added" if skill.source else "primnox"
     return {"name": skill.name, "title": skill.title or skill.name.replace("-", " ").capitalize(),
-            "description": skill.description, "example": skill.example, "kind": kind, "everyday": skill.quiet,
+            "description": skill.description, "example": skill.example, "kind": kind, "everyday": skill.quiet and not skill.code,
             "on": skill.name not in loader.switched_off()}
 
 

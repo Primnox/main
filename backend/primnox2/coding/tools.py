@@ -1162,7 +1162,9 @@ def _looked(address: str) -> "tuple[str, list]":
     lines = []
     if found["pictures"]:
         lines.append("Pictures of it follow: " + "; ".join(says for says, _ in found["pictures"]) + "."
-                     + (f" The page goes on to {found['wide_height']} px." if found.get("wide_height", 0) > look.SLICE * look.WIDE_SLICES else ""))
+                     + (f" What fills the screen changes as it is scrolled, over {found['plays']} px; between these, scroll and look with code_page."
+                        if found.get("plays") else
+                        f" The page goes on to {found['wide_height']} px." if found.get("wide_height", 0) > look.SLICE * look.WIDE_SLICES else ""))
     lines += [f"- {x}" for x in found["errors"]]
     for kind, where in (("wide", "On a desktop"), ("phone", "On a phone")):
         lines += [f"- {where}: {x}" for x in found[kind] if kind == "wide" or x not in found["wide"]]

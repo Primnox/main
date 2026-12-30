@@ -423,7 +423,9 @@ class HttpClient(_Base):
         self._http.close()
 
 
-def result_text(result: dict, limit: int = 20_000) -> tuple[str, bool]:
+# 40,000: a server that keeps its answers to what an agent can read sends 32 KB and says how to get the next page. Cut at
+# 20,000, that page was broken off in the middle and the words about the next one were gone (REA, 2026-12-30).
+def result_text(result: dict, limit: int = 40_000) -> tuple[str, bool]:
     """(what the model reads, whether the server said it failed)."""
     parts: list[str] = []
     content = result.get("content") or []

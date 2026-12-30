@@ -120,6 +120,44 @@ def test_tools_are_advertised_only_in_their_session(session, tmp_path_factory):
     assert "mcp__fake__echo" not in runtime.system_prompt()
 
 
+@pytest.fixture
+def many(tmp_path):
+    folder = _project(tmp_path, {"fake": _fake("many")})
+    mcp.trust(folder)
+    assert [s.state for s in mcp.ensure(folder)] == ["ready"]
+    return sessions.create(str(folder), mode="auto")["id"]
+
+
+def test_a_server_with_hundreds_of_tools_gives_all_of_them_by_name(many):
+    """2026-12-30: of REA's 288 tools the first 100 were taken, and all it has for a website came after those."""
+    prompt = runtime.system_prompt(conversation_id=many)
+    listed = prompt.split("MCP servers connected")[1].split("\n\nREA is built in")[0]
+    assert "- fake: 247 tools, by name only here, each called as mcp__fake__<name>" in listed
+    assert "look_0, look_1," in listed and "look_239, wipe, echo" in listed and listed.rstrip().split("\n")[-2].endswith("page")
+    assert '<tool name="mcp__fake__' not in prompt and prompt.count("Looks at something") == 0
+
+
+def test_a_tool_given_by_name_says_what_it_takes_before_it_runs(many):
+    first = _call(many, "mcp__fake__page", {})
+    assert first["status"] == "error" and "hasn't run" in first["summary"] and '"enum": ["scripts", "network"]' in first["output"]   # what goes inside, too
+    wrong = _call(many, "mcp__fake__page", {"kind": "scripts"})
+    assert "unknown argument 'kind'" in wrong["summary"] and "One page of it" in wrong["output"]
+    assert _call(many, "mcp__fake__page", {"view": {"kind": "scripts"}})["output"] == 'page ran with {"view": {"kind": "scripts"}}'
+    # One that needs nothing isn't run because somebody asked what it is; the second time it is meant.
+    assert "Clears what it kept" in _call(many, "mcp__fake__wipe", {})["output"]
+    assert _call(many, "mcp__fake__wipe", {})["output"] == "wipe ran with {}"
+
+
+def test_a_name_that_is_nearly_right_is_put_right_without_listing_hundreds(many):
+    said = _call(many, "mcp__fake__pages", {})
+    assert "'mcp__fake__page'" in said["summary"] and "look_7" not in said["summary"]
+
+
+def test_a_page_of_32_kb_arrives_whole():
+    page = "x" * 32_700 + "next_offset 40"
+    assert mcp_client.result_text({"content": [{"type": "text", "text": page}]})[0] == page
+
+
 def test_a_call_returns_text_and_marks_other_content(session):
     conv, _ = session
     r = _call(conv, "mcp__fake__echo", {"text": "hi"})

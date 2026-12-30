@@ -1,0 +1,27 @@
+---
+title: Built on the work of others
+nav: Credits
+lead: The projects Primnox carries or runs, and the people who made them.
+---
+## Programs
+
+| Project | By | Licence | What Primnox does with it |
+|---|---|---|---|
+| [REA](https://github.com/morluto/rea) | morluto | MIT | [Takes programs, apps and websites apart](reverse-engineering.html). All of it, unmodified, with its guide |
+| [Frida](https://frida.re) | Ole André Vadla Ravnås and contributors | LGPL 2.0 with the wxWindows exception | Lets REA watch a program while it runs. Unmodified, fetched when it is first used |
+| [Node.js](https://nodejs.org) | The Node.js contributors | MIT | Runs REA, where your computer has no recent one |
+| [whisper.cpp](https://github.com/ggml-org/whisper.cpp) | Georgi Gerganov and contributors | MIT | Writes down what is said in a video, on your computer |
+
+REA brings parts of other projects with it. Its folder on your computer has the list, in `THIRD_PARTY_NOTICES.md` and `licenses`.
+
+## Skills
+
+| Skill | Built on | By | Licence |
+|---|---|---|---|
+| `reverse-engineer-anything` | [rea](https://github.com/morluto/rea) | morluto | MIT |
+| `frontend-slides` | [frontend-slides](https://github.com/zarazhangrui/frontend-slides) | Zara Zhang | MIT |
+| `ui-feel` | [skills](https://github.com/emilkowalski/skills) | Emil Kowalski | MIT |
+| `apple-style` | [apple-design-skill](https://github.com/dickwu/apple-design-skill) | Peilin Wu | MIT |
+| `standout-looks` | Many, one for most looks | [Named one by one](https://github.com/primnox/main/blob/main/backend/primnox2/skills/standout-looks/NOTICE.md) | MIT, Apache 2.0 and others |
+
+Each skill's folder has the licence it came with.
