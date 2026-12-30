@@ -41,6 +41,14 @@ export function vaultError(e: unknown): string {
   return 'That didn’t work. Try again.';
 }
 
+/** What went wrong deleting everything. The server and web/client/src/vault/remote.ts say it in sentences of their own. */
+export function startOverError(e: unknown): string {
+  const m = e instanceof Error ? e.message : '';
+  if (/^[A-Z].* .*\.$/.test(m)) return m;
+  if (/not authenticated|expired|\b401\b/i.test(m)) return 'Your sign-in expired. Reload the page and sign in again.';
+  return 'That didn’t finish, so some of it is still there. Check your connection and try again.';
+}
+
 /** A hard frame of black between two cards. */
 const CUT_MS = 260;
 /** "Welcome back." fades up over about a second, then is held long enough to read. */
@@ -152,7 +160,7 @@ function Typed(props: {
   label: string;
   value: string;
   onChange: (v: string) => void;
-  type: 'email' | 'password';
+  type: 'email' | 'password' | 'text';
   placeholder: string;
   autoComplete: string;
   bad: boolean;
@@ -289,9 +297,81 @@ function Reset({ client, onDone, onExpired, invite = false }: { client: Session;
   );
 }
 
+/** What has to be typed before everything is deleted. */
+const START_OVER = 'start over';
+
+/** The passphrase and the 24 words are both lost. Before December 2026 such an account could never be used again: nobody can open
+ *  what is in it, and there was no way to put something else in its place. */
+function StartOver({ client, onBack, onStarted }: { client: Session; onBack: () => void; onStarted: () => void }) {
+  const [typed, setTyped] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [sub, setSub] = useState<{ kind: 'err' | 'note'; text: string } | null>(null);
+  const sure = typed.trim().toLowerCase().replace(/\s+/g, ' ') === START_OVER;
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!sure || busy) return;
+    setBusy(true);
+    setSub(null);
+    onStarted();
+    try {
+      await client.startOver();
+      // The account is one without a vault now, and WebGate sets it up like any new one.
+    } catch (err) {
+      setBusy(false);
+      setSub({ kind: 'err', text: startOverError(err) });
+      happened('error', 1800);
+    }
+  };
+
+  return (
+    <form onSubmit={submit} noValidate>
+      <Card
+        title={
+          <>
+            Start <em>over</em>.
+          </>
+        }
+        plain="Start over."
+        lead={
+          <>
+            Without either, nobody can open this account, not even Primnox. You can empty it and begin again. <b>This deletes every
+            chat, project, artifact, file and memory in Primnox Web, and your model keys.</b> It can’t be undone. Primnox on a PC keeps
+            what it has.
+          </>
+        }
+        sub={sub}
+        next={
+          <button type="submit" className="go" disabled={busy || !sure}>
+            {busy ? 'Deleting' : 'Delete everything'}
+          </button>
+        }
+        actions={
+          <button type="button" disabled={busy} onClick={onBack}>
+            Go back
+          </button>
+        }
+      >
+        <Typed
+          id="cine-start-over"
+          label={`Type “${START_OVER}” to confirm`}
+          type="text"
+          value={typed}
+          onChange={setTyped}
+          placeholder={`type “${START_OVER}”`}
+          autoComplete="off"
+          bad={false}
+          busy={busy}
+        />
+      </Card>
+    </form>
+  );
+}
+
 /** Only for someone who turned on their own passphrase. */
-function Unlock({ client }: { client: Session }) {
+function Unlock({ client, onStartedOver }: { client: Session; onStartedOver: () => void }) {
   const [words, setWords] = useState(false);
+  const [lost, setLost] = useState(false);
   const [value, setValue] = useState('');
   const [busy, setBusy] = useState(false);
   const [bad, setBad] = useState(false);
@@ -315,6 +395,7 @@ function Unlock({ client }: { client: Session }) {
     }
   };
 
+  if (lost) return <StartOver client={client} onBack={() => setLost(false)} onStarted={onStartedOver} />;
   return (
     <form onSubmit={submit} noValidate>
       <Card
@@ -345,6 +426,11 @@ function Unlock({ client }: { client: Session }) {
             >
               {words ? 'Use your passphrase' : 'Use your recovery words'}
             </button>
+            {words && (
+              <button type="button" disabled={busy} onClick={() => setLost(true)}>
+                I’ve lost both
+              </button>
+            )}
             <button type="button" disabled={busy} onClick={() => void client.signOut()}>
               Sign out
             </button>
@@ -537,7 +623,7 @@ export function WebGate({
         />
       </form>
     );
-  else if (vault.vault === 'locked' && askPassphrase) scene = <Unlock client={client} />;
+  else if (vault.vault === 'locked' && askPassphrase) scene = <Unlock client={client} onStartedOver={() => setIsNew(true)} />;
   else if (form === 'done' || askPassphrase) {
     if (!welcomedAt.current) welcomedAt.current = performance.now();
     scene = (

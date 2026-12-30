@@ -410,6 +410,8 @@ export function registerRoutes(app: FastifyInstance, deps: RouteDeps): void {
         'sync_state',
         'records',
         'record_heads',
+        // The passphrase itself, where a beta server kept it (POST /beta/escrow): it opens nothing any more, and may be used elsewhere.
+        'beta_passphrase_escrow',
         'vault',
       ];
       const left: string[] = [];

@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SessionStore } from '../../web/client/src/auth/session';
 import { MockAuthClient } from '../../web/client/src/auth/supabase';
 import { Session, memoryVaultApi, type VaultApi } from '../src/web/engine/session';
-import { WebGate, readRecovery, vaultError, type Recovery } from '../src/web/Gate';
+import { WebGate, readRecovery, startOverError, vaultError, type Recovery } from '../src/web/Gate';
 import { AccountRoutes, signInError } from '../src/web/account';
 
 let vault: VaultApi = memoryVaultApi();
@@ -16,9 +16,9 @@ const servers = () => {
   return () => undefined;
 };
 
-function makeClient() {
+function makeClient(more: Partial<ConstructorParameters<typeof Session>[2]> = {}) {
   const auth = new SessionStore(new MockAuthClient());
-  const client = new Session(auth, vault, { renderApiBase: '', betaEscrow: false });
+  const client = new Session(auth, vault, { renderApiBase: '', betaEscrow: false, ...more });
   return { client, auth };
 }
 
@@ -127,6 +127,87 @@ describe('Primnox Web sign-in and vault', () => {
     await user.click(screen.getByRole('button', { name: 'Unlock' }));
     expect(await screen.findByText('The app', {}, { timeout: 10_000 })).toBeTruthy();
     expect(onUnlocked).toHaveBeenCalledTimes(1);
+  }, 30_000);
+});
+
+describe('starting over, with the passphrase and the words both lost', () => {
+  async function locked(more?: Parameters<typeof makeClient>[0]) {
+    restore = servers();
+    const first = makeClient();
+    await first.client.init();
+    await first.auth.signInWithPassword('someone@example.test', 'pw');
+    await first.client.refreshVault();
+    await first.client.createVault('a passphrase nobody knows any more');
+    const second = makeClient(more);
+    await second.client.init();
+    await second.auth.signInWithPassword('someone@example.test', 'pw');
+    return { first: first.client, client: second.client };
+  }
+  const toTheCard = async (user: ReturnType<typeof userEvent.setup>) => {
+    await user.click(await screen.findByRole('button', { name: 'Use your recovery words' }));
+    await user.click(screen.getByRole('button', { name: 'I’ve lost both' }));
+  };
+
+  it('deletes only once it is typed, then opens an empty account without a passphrase', async () => {
+    const order: string[] = [];
+    const { first, client } = await locked({ emptyFiles: async () => void order.push('files'), forgetHere: async (uid) => void order.push(`here ${uid}`) });
+    const all = vi.spyOn(vault, 'deleteAll');
+    const onUnlocked = show(client);
+    const user = userEvent.setup();
+    await toTheCard(user);
+    expect(screen.getByRole('heading', { name: 'Start over.' })).toBeTruthy();
+    expect(document.body.textContent).toMatch(/deletes every chat, project, artifact, file and memory in Primnox Web.*can’t be undone/);
+    const go = screen.getByRole('button', { name: 'Delete everything' }) as HTMLButtonElement;
+    expect(go.disabled).toBe(true);
+    const field = screen.getByLabelText(/Type “start over”/);
+    await user.type(field, 'start{Enter}');
+    expect(all).not.toHaveBeenCalled();
+    await user.type(field, ' Over');
+    await user.click(go);
+    expect(await screen.findByText('The app', {}, { timeout: 10_000 })).toBeTruthy();
+    expect(onUnlocked).toHaveBeenCalledTimes(1);
+    expect(all).toHaveBeenCalledTimes(1);
+    expect(order).toEqual(['files', `here ${client.userId}`]);
+    expect(client.mode).toBe('standard');
+    // The browser where it is still open finds out; this one, and any that signs in now, is on the new vault.
+    expect(await first.startedOver()).toBe(true);
+    expect(await client.startedOver()).toBe(false);
+  }, 30_000);
+
+  it('says what went wrong, keeps the account, and can be asked again', async () => {
+    let broken = true;
+    const { client } = await locked({ emptyFiles: async () => { if (broken) throw new Error('storage list 500'); } });
+    const all = vi.spyOn(vault, 'deleteAll');
+    show(client);
+    const user = userEvent.setup();
+    await toTheCard(user);
+    await user.type(screen.getByLabelText(/Type “start over”/), 'start over');
+    await user.click(screen.getByRole('button', { name: 'Delete everything' }));
+    expect(await screen.findByText(/That didn’t finish, so some of it is still there/)).toBeTruthy();
+    expect(all).not.toHaveBeenCalled();
+    expect(client.getSnapshot().vault).toBe('locked');
+    broken = false;
+    await user.click(screen.getByRole('button', { name: 'Delete everything' }));
+    expect(await screen.findByText('The app', {}, { timeout: 10_000 })).toBeTruthy();
+  }, 30_000);
+
+  it('can be left again, and the server’s own sentence is said as it is', async () => {
+    const { client } = await locked();
+    show(client);
+    const user = userEvent.setup();
+    await toTheCard(user);
+    await user.click(screen.getByRole('button', { name: 'Go back' }));
+    expect(screen.getByRole('button', { name: 'I’ve lost both' })).toBeTruthy();
+    const said = 'Some of your data couldn’t be deleted, so your vault is still here. Try again in a minute.';
+    expect(startOverError(new Error(said))).toBe(said);
+    expect(startOverError(new TypeError('Failed to fetch'))).toMatch(/Check your connection/);
+  }, 30_000);
+
+  it('a passphrase that was only changed is no start over', async () => {
+    const { first, client } = await locked();
+    await client.refreshVault();
+    await client.unlock('a passphrase nobody knows any more');
+    expect(await first.startedOver()).toBe(false);
   }, 30_000);
 });
 

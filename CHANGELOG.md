@@ -16,6 +16,12 @@
   sentence says what to install.
 - **Code sees pages that change as they are scrolled.** A page with a 3D scene or picture that fills the screen while the page moves under it was photographed
   as one tall picture: the first screen, then black. It is scrolled now, and photographed at up to four places (`coding/look.py`).
+- **Start over in Primnox Web when the passphrase and the recovery words are both lost.** Such an account could never be used again: nobody can
+  open what is in it, and there was no way to put anything else in its place. Now the screen that asks for the passphrase has "I've lost both". It says
+  what is deleted, asks for "start over" to be typed, and opens the same account, empty (`web/Gate.tsx`, `Session.startOver`). Files kept at Supabase
+  go too, which the server can't reach. Another browser that still had the old copy would have gone on from its old place in a count that had begun
+  again, and never seen the new chats; a PC that was running would have sent chats that nothing could open until Primnox was opened the next time.
+  Both notice now, and the PC puts its own chats into the new account (`engine/engine.ts` `startedOver`, `sync/worker.py` `_started_over`).
 - **Ask about a page, and about what is drawn on it.** Of a PDF a model got the words as one long text. "What's on page 3?" was a
   guess, and a chart, a photo or a scan wasn't there at all. Now every page has its number, and a model that can see gets the pages
   with something to see on them as pictures, up to four with a message, the page you name first. It gets the pictures in Word and

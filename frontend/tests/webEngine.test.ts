@@ -38,7 +38,10 @@ function router(reply: string, gapMs = 0) {
 type World = { dek: CryptoKey; api: MemoryRecordsApi; hub: MemoryLiveHub };
 const world = async (): Promise<World> => ({ dek: await newKey(), api: new MemoryRecordsApi(), hub: new MemoryLiveHub() });
 
-async function device(w: World, opts: { cache?: Cache; api?: RecordsApi; reply?: string; gapMs?: number; batchMs?: number } = {}) {
+async function device(
+  w: World,
+  opts: { cache?: Cache; api?: RecordsApi; reply?: string; gapMs?: number; batchMs?: number; startedOver?: () => Promise<boolean>; onStartedOver?: () => void } = {},
+) {
   let keys = { profiles: [MODEL], active: MODEL.name as string | null };
   const engine = new Engine({
     dek: w.dek,
@@ -48,6 +51,8 @@ async function device(w: World, opts: { cache?: Cache; api?: RecordsApi; reply?:
     kv: memoryKV(),
     keys: { load: () => keys, save: async (profiles, active) => void (keys = { profiles, active }) },
     batchMs: opts.batchMs ?? 5,
+    startedOver: opts.startedOver,
+    onStartedOver: opts.onStartedOver,
   });
   const backend = new WebBackend({ store: engine, router: router(opts.reply ?? 'Hello there friend', opts.gapMs), flushMs: 5 });
   const seen: { kind: string; payload: any; conversation_id: string | null }[] = [];
@@ -359,5 +364,89 @@ describe('what is remembered', () => {
     const kept = JSON.stringify([...w.api.rows.values()]);
     expect(kept).toContain('set_mem_');
     expect(kept).not.toMatch(/Miso|cat named/);
+  });
+});
+
+describe('the account was started over in another browser', () => {
+  /** What the server does on DELETE /vault: nothing is left, and the count begins again. */
+  const startOver = async (w: World) => {
+    w.api.rows.clear();
+    w.api.head = 0;
+    w.dek = await newKey();
+  };
+  const titles = async (d: Awaited<ReturnType<typeof device>>) => ((await d.call('GET', '/conversations')).conversations as { id: string }[]).map((c) => c.id);
+
+  it('a browser that still has the old copy lets go of it and sees the new chats', async () => {
+    const w = await world();
+    const cache = memoryCache();
+    const before = await device(w, { cache });
+    for (const text of ['one', 'two', 'three']) await chat(before, text);
+    await settle(before.engine);
+    await before.engine.sync();
+    await before.engine.persist();
+    before.engine.close();
+    expect(cache.state.cursor).toBeGreaterThan(3);
+
+    await startOver(w);
+    const elsewhere = await device(w);
+    const fresh = await chat(elsewhere, 'new');
+    await settle(elsewhere.engine);
+    expect(w.api.head).toBeLessThan(cache.state.cursor);
+
+    // With the old place in the count kept, it asked for what came after it, and never saw this chat.
+    const again = await device(w, { cache });
+    await settle(again.engine);
+    expect(await titles(again)).toEqual([fresh]);
+    expect([...w.api.rows.values()].every((r) => r.id !== before.engine.conversations.keys().next().value)).toBe(true);
+  });
+
+  it.each([['gone back', false], ['already past the old place', true]])('one that is open is told when the count has %s, and sends nothing more', async (_, past) => {
+    const w = await world();
+    let over = 0;
+    const cache = memoryCache();
+    const open = await device(w, { cache, startedOver: async () => true, onStartedOver: () => over++ });
+    await chat(open, 'one');
+    await settle(open.engine);
+    const head = w.api.head;
+    await startOver(w);
+    if (past) w.api.head = head;
+    const elsewhere = await device(w);
+    await chat(elsewhere, 'new');
+    await settle(elsewhere.engine);
+    if (!past) w.api.head = Math.min(w.api.head, head - 1);
+    await open.engine.sync();
+    expect(over).toBe(1);
+    expect((await cache.load()).rows).toEqual([]);
+    const puts = w.api.puts;
+    await open.engine.flush();
+    expect(w.api.puts).toBe(puts);
+  });
+
+  it('one damaged record costs nothing else, and is asked about once', async () => {
+    const w = await world();
+    const cache = memoryCache();
+    let asked = 0;
+    const d = await device(w, { cache, startedOver: async () => (asked++, false) });
+    const kept = await chat(d, 'one');
+    await settle(d.engine);
+    for (const id of ['conv_damaged1', 'conv_damaged2']) {
+      await w.api.put([{ id, kind: 'conv', conversation_id: id, seq: 0, ts: 1, deleted: false, body: `2.${'A'.repeat(16)}.QUJD` }]);
+      await d.engine.sync();
+    }
+    expect(asked).toBe(1);
+    await d.engine.persist();
+    d.engine.close();
+    const again = await device(w, { cache });
+    expect(await titles(again)).toEqual([kept]);
+  });
+
+  it('a server put back from an older copy is read again from its start, and nothing here is lost', async () => {
+    const w = await world();
+    const d = await device(w, { startedOver: async () => false });
+    const kept = await chat(d, 'one');
+    await settle(d.engine);
+    w.api.head -= 1;
+    await d.engine.sync();
+    expect(await titles(d)).toEqual([kept]);
   });
 });

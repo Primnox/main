@@ -83,7 +83,7 @@ export async function deleteVault(deps: VaultRemoteDeps): Promise<void> {
     const body = (await res?.json().catch(() => null)) as { error?: string } | null | undefined;
     // The server's own code words ("internal") are not a sentence for a person.
     const said = body?.error?.includes(' ') ? body.error : null;
-    throw new Error(said ?? 'Nothing was deleted: the server didn’t answer. Check your connection and try again.');
+    throw new Error(said ?? 'That didn’t finish: Primnox’s server didn’t answer. Check your connection and try again.');
   }
   // After the server, for putVault's reason: a device that forgot a vault the server
   // still has offers to make a new one over it.

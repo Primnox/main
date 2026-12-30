@@ -242,7 +242,8 @@ the foot of Memory turns the first off. It learns two more things, both shown th
   "my daughter's name is Ayesha, not Aisha") and all that is known goes along, with Undo.
 - **The same on the web**: Settings › Account › Chats on the web too keeps chats, projects, artifacts and memory the same on this PC and in
   Primnox Web (any browser, a phone too, signed in to the same account). Asked once, off until they say yes. An encrypted copy is on
-  Primnox's server; Primnox could open it unless they set their own passphrase in Primnox Web. Deleting in one place deletes in the
+  Primnox's server; Primnox could open it unless they set their own passphrase in Primnox Web. That passphrase and the 24 recovery words both lost: on the web's
+  passphrase screen, Use your recovery words > I've lost both empties the account to begin again; a PC keeps its chats. Deleting in one place deletes in the
   other. Never sent: incognito chats, chats a model on this PC answered in, Code sessions, files (their names only).
 - Somebody else types and says so ("hi, this is his sister"): nothing is learned from it and nothing about the owner is shown (memory, to-do list, calendar),
   until "it's me again", an hour later, or in another chat. What only a file or a web page says is not remembered by itself.

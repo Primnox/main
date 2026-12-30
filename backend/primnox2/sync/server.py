@@ -87,7 +87,8 @@ class Server:
     # ── the records ──────────────────────────────────────────────────────────
     def since(self, after: int) -> "tuple[list[dict], int]":
         """Everything that changed after `after`, oldest first, and where that ends. All of it before any is used: a reply can
-        come before its chat, and a chat before its project."""
+        come before its chat, and a chat before its project. It can end before `after`: the count begins again with a store that was
+        started over."""
         out: "list[dict]" = []
         while True:
             page = self._read(self._ask("GET", "/sync", params={"after": after}))
@@ -97,7 +98,7 @@ class Server:
             out += rows
             last = rows[-1]["seq"] if rows else after
             if not page.get("more") or last <= after:
-                return out, max(last, int(page.get("head") or 0))
+                return out, max(rows[-1]["seq"] if rows else 0, int(page.get("head") or 0))
             after = last
 
     def put(self, batch: "list[dict]") -> int:

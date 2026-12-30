@@ -139,6 +139,28 @@ describe('Primnox Web attachments', () => {
     expect(JSON.stringify(inc.json)).toContain('Incognito');
   });
 
+  it('empties the person’s own folder there, a list at a time, and says when it couldn’t', async () => {
+    const there = Array.from({ length: 1003 }, (_, i) => `asset_${i}`);
+    let refuse = false;
+    const seen: string[] = [];
+    const fake = (async (url: string, init: RequestInit) => {
+      const body = JSON.parse(String(init.body)) as { prefix?: string; limit?: number; prefixes?: string[] };
+      seen.push(`${init.method} ${url}`);
+      if (init.method === 'POST') return Response.json(body.prefix === 'u1' ? there.slice(0, body.limit).map((name) => ({ name })) : []);
+      if (refuse) return new Response('', { status: 500 });
+      for (const p of body.prefixes!) there.splice(there.indexOf(p.replace(/^u1\//, '')), 1);
+      return Response.json([]);
+    }) as unknown as typeof fetch;
+    const s = supabaseBlobs({ url: 'https://x.supabase.co/', anonKey: 'anon', userId: () => 'u1', accessToken: async () => 't', fetchImpl: fake });
+    refuse = true;
+    await expect(s.empty()).rejects.toThrow('storage delete 500');
+    expect(there).toHaveLength(1003);
+    refuse = false;
+    await s.empty();
+    expect(there).toEqual([]);
+    expect(new Set(seen)).toEqual(new Set(['POST https://x.supabase.co/storage/v1/object/list/attachments', 'DELETE https://x.supabase.co/storage/v1/object/attachments']));
+  });
+
   it('talks to Supabase Storage inside the person’s own folder', async () => {
     const calls: { url: string; method: string; auth: string | null }[] = [];
     const fake = (async (url: string, init?: RequestInit) => {

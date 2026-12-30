@@ -12,7 +12,6 @@ lead: What's being built next, in order. None of it is in a download yet.
 
 - **What a task really cost.** Primnox records whether a turn worked (tests passed, you corrected it, it was retried), so Usage can show the cost of each finished task, and retries and tool descriptions apart.
 - **Long chats that keep the thread.** When older messages are summarised, the goal, the decisions, the files changed and what's left are kept as a list beside the summary.
-- **Starting over in Primnox Web.** Somebody who has lost both the passphrase and the recovery words can't use that account again.
 - **Primnox says when it fails.** A weekly look at stopped and failed replies on your own computer, with the reason for each.
 - **Tools that say what they touch.** Each tool names its effects (reads files, writes files, uses the network, sends something), and permission rules can match on them.
 

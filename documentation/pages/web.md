@@ -45,8 +45,10 @@ Your browser encrypts them before they leave it, and the server stores them encr
 To shut everybody else out, turn on **your own passphrase** in **Settings › Privacy & Security**. From then on your chats and keys open only with it, or with the 24 recovery words you get, and neither is sent to the server.
 
 :::warning
-With your own passphrase, write the words down. Forget both and nobody can open your chats, Primnox included, and there is no way yet to start over with the same account.
+With your own passphrase, write the words down. Forget both and nobody can open your chats, Primnox included.
 :::
+
+**If you have lost both**, you can keep the account and begin again with an empty one. On the screen that asks for your passphrase, choose **Use your recovery words**, then **I've lost both**, and type "start over". It deletes every chat, project, artifact, file and memory in Primnox Web, and your saved model keys, and can't be undone. Primnox on your PC keeps what it has. If you turned on [the same chats on the web](#the-same-chats-as-on-your-pc) there, it puts its chats back into the new account by itself.
 
 Each account has room for about 50 MB of chats, which is a great many: a long conversation is a few hundred KB. If yours fills up, Primnox says so, keeps new messages in that browser, and saves them once you delete chats you don't need. Attached files have a limit of their own. A file you sent stays with its chat; once that chat is deleted you can delete the file in the Library.
 

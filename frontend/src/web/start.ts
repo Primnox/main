@@ -66,9 +66,21 @@ export async function bootWeb(render: (node: ReactNode) => void, app: ReactNode)
   // Before supabase-js reads (and clears) the link's #: was this a reset link, and did it work?
   const recovery = readRecovery(window.location);
   const auth = new SessionStore(mock ? new MockAuthClient() : new SupabaseAuthClient());
-  const session = new Session(auth, mock ? memoryVaultApi() : httpVaultApi(config.renderApiBase, auth), {
+  const inSupabase = supabaseBlobs({
+    url: config.supabaseUrl,
+    anonKey: config.supabaseAnonKey,
+    userId: () => session.userId,
+    accessToken: auth.accessToken,
+  });
+  const session: Session = new Session(auth, mock ? memoryVaultApi() : httpVaultApi(config.renderApiBase, auth), {
     renderApiBase: mock ? '' : config.renderApiBase,
     betaEscrow: config.betaEscrow,
+    // Also where files are in R2 now: those from before the move are still in Supabase.
+    emptyFiles: mock ? undefined : () => inSupabase.empty(),
+    forgetHere: async (uid) => {
+      if (!mock && hasIdb()) await idbCache(uid).clear();
+      await accountKV(browserKV(), uid).del('drafts');
+    },
   });
   const mockServer = mock ? { api: new MemoryRecordsApi(), hub: new MemoryLiveHub(), blobs: memoryBlobs() } : null;
 
@@ -110,6 +122,7 @@ export async function bootWeb(render: (node: ReactNode) => void, app: ReactNode)
       return;
     }
     await session.claimBetaCredit();
+    let leaving = false;
     const engine = new Engine({
       dek: session.key,
       api: mockServer?.api ?? new HttpRecordsApi(config.renderApiBase, auth.accessToken),
@@ -118,20 +131,18 @@ export async function bootWeb(render: (node: ReactNode) => void, app: ReactNode)
       kv: accountKV(browserKV(), uid),
       onSaving: (ok, full) => window.dispatchEvent(new CustomEvent('primnox:saving', { detail: ok ? 'ok' : full ? 'full' : 'waiting' })),
       keys: { load: () => session.loadKeys(), save: (p, a) => session.saveKeys(p, a) },
+      startedOver: () => session.startedOver(),
+      onStartedOver: () => {
+        leaving = true;
+        window.location.reload();
+      },
     });
     // Signed out in another tab (or the session was ended): close this one too, so
     // chats don't stay on screen. What was typed is kept in this browser, sealed.
-    let leaving = false;
     auth.subscribe(() => {
       if (leaving || auth.getSnapshot().session) return;
       leaving = true;
       void engine.persist().finally(() => window.location.reload());
-    });
-    const inSupabase = supabaseBlobs({
-      url: config.supabaseUrl,
-      anonKey: config.supabaseAnonKey,
-      userId: () => session.userId,
-      accessToken: auth.accessToken,
     });
     const backend = new WebBackend({
       store: engine,

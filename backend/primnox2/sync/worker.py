@@ -201,17 +201,32 @@ class Worker:
             state.passed_over(self.user_id, False)
             after = 0
         rows, reached = self.api.since(after)
+        if reached < after and self._started_over():
+            self._another_key()
         if not self._ask_about(rows):
             return
         got = arrive.take(self.user_id, self.key, rows)
-        if got.unread and not got.opened and after == 0:
+        if got.unread and not got.opened and (after == 0 or self._started_over()):
             # Not one of them opens: this isn't the key any more, whatever the vault said.
-            keys.forget(self.user_id)
-            self.key = None
-            raise server.Refused("server")
+            self._another_key()
         state.reached(self.user_id, reached)
         if got:
             _tell(got)
+
+    def _started_over(self) -> bool:
+        """Has the web's store been emptied since this began, and another vault made for it? It was only looked at as Primnox
+        opened: until the next time a PC went on from a place in a count that had begun again, and sent what no browser could open."""
+        row = self.api.vault()
+        return row is None or seal.fits(row, self.key) is False
+
+    def _another_key(self) -> None:
+        """The next round looks at the vault again, and with another key everything here is sent (`state.begin`)."""
+        keys.forget(self.user_id)
+        self.key = None
+        if self._live:                          # what it says and hears is sealed with that key too
+            self._live.stop()
+            self._live = None
+        raise server.Refused("server")
 
     def _ask_about(self, rows: "list[dict]") -> bool:
         """May these be taken? Not while so many of the chats here would go with them that the person has to say so."""
