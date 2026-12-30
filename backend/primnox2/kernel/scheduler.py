@@ -410,7 +410,7 @@ class Scheduler:
         window = context.budget_for_model(payload.get("model_profile"))
         # Not what would fill a small model's window: a skill can be 10,000 tokens, which 32k holds and 16k doesn't.
         from ..coding import sessions as code_sessions
-        chosen_skills = skills.fitted(skills.select(payload["text"]) or skills.carried(conversation_id, payload["text"]),
+        chosen_skills = skills.fitted(skills.chosen(payload["text"], conversation_id, turn_id),
                                       int(window * SKILL_SHARE), context.estimate_tokens,
                                       code=code_sessions.effort_for(conversation_id) is not None)
         for skill in chosen_skills:

@@ -945,7 +945,7 @@ def _render_assets(attached: list[dict], allowance: int) -> tuple[str, int, list
 # How much of a file the person changed by hand goes with every message. The rest is read
 # with read_asset when it is needed.
 EDITED_TOKENS = 1500
-_OFFICE = (".docx", ".docm", ".xlsx", ".xlsm", ".pptx", ".pptm", ".csv", ".tsv")
+_OFFICE = (".docx", ".docm", ".xlsx", ".xlsm", ".pptx", ".pptm", ".csv", ".tsv", ".pdf")
 
 
 def _files_block(conversation_id: str, shown: set[str]) -> str:
@@ -954,14 +954,23 @@ def _files_block(conversation_id: str, shown: set[str]) -> str:
     Asked to change a deck it had made, the model wrote the whole deck again from the code in
     its history, and whatever the person had corrected by hand was gone.
     """
-    from ..assets import versions
+    from ..assets import pictures, versions
 
     files = {n: a for n, a in versions.chat_files(conversation_id).items() if n.lower().endswith(_OFFICE)}
     if not files:
         return ""
-    lines = ["Documents in this chat: " + ", ".join(files) + ". In run_python or run_node, each is in the "
+    shows = {n: pictures.of_asset(a) for n, a in files.items()}
+    named = ", ".join(n + (f" ({shows[n]} picture{'s' if shows[n] != 1 else ''})" if shows[n] else "") for n in files)
+    lines = ["Documents in this chat: " + named + ". In run_python or run_node, each is in the "
              "folder the code starts in: open it by that name, change what was asked and save it under the same name. "
              "Don't write a document again from the beginning when only part of it changes."]
+    # What a model has of a file is its words. Made again from them, a PDF has lost its pictures (four of four, 2026-12-30).
+    if any(a["given"] and n.lower().endswith((".pdf", ".docx")) for n, a in files.items()):
+        lines[0] += (" A PDF or Word file the user gave is changed with `from primnox_change import Change; c = Change(name); "
+                     "c.replace(old, new); print(c.save())`, which leaves all else as it is; c.show() lists its lines.")
+    if any(shows.values()):
+        lines[0] += (" You see only a document's words, not its pictures: a new document made out of one needs them too, "
+                     "and `primnox_change.pictures_from(name)` gives those of a PDF or Word file as files.")
     for name, a in files.items():
         if a["edited"] and a["id"] not in shown:
             says = a.get("extracted_text")

@@ -14,11 +14,22 @@ Word, Excel, PowerPoint and CSV files can be changed in the viewer. Saving makes
 
 | Kind | What you can do |
 |---|---|
-| PDF, Word, PowerPoint | Read, ask about; Word and PowerPoint can be edited |
+| PDF, Word, PowerPoint | Read, ask about; Word and PowerPoint can be edited, and Primnox can [change a PDF or Word file](#change-a-pdf-or-word-file) for you |
 | Excel, CSV | Read, ask about, edit, or open as a [sheet](sheets.html) |
 | Pictures | View; Primnox reads the text in them, where Tesseract is installed |
 | Text and code | Read, ask about |
 | Sound and video | Play |
+
+## Change a PDF or Word file
+
+Attach it and say what should be different: "change the budget to 5,000 euros", "translate this PDF into French", "put this logo in place of the old one". Primnox changes the file you gave it. Pictures, fonts, tables and layout stay as they are, and you get a new version with the old one kept. Afterwards it counts the pictures, so that a change that lost one can be done again from your original.
+
+- **A scanned PDF** can't be changed this way: its words are part of a picture. Primnox can make a new document with the same words.
+- **In a PDF, longer words need room.** If they don't fit where the old ones stood, Primnox doesn't squeeze them in. Shorten them, or change the Word file the PDF was made from.
+- **A PDF's design** (colours, layout) can't be changed in place. Ask for a new version, and the pictures go into it.
+- **A signed PDF** loses its signature when it is changed, and Primnox says so.
+
+It needs the Python libraries (**Settings › General › Python libraries**), like any PDF or Word file Primnox makes.
 
 ## Ask across your documents
 

@@ -80,6 +80,10 @@ def _execute_code(runtime: str, code: str, ctx: ToolContext, tier: str,
 
     if result["ok"]:
         summary = "ran successfully"
+        changed = [n for n in changes.get("modified") or [] if n in (result.get("brought") or {})]
+        if changed:
+            summary += (f", and {', '.join(changed[:5])} is changed. The user opens the new version by clicking its name on "
+                        "this run's card in the chat; say so. Their earlier one is kept")
         if created:
             # Said where, because the paths alone mislead: `~` does not expand
             # in the sandbox, so "~/Desktop/PrimnoxTest/alpha.txt" is a folder
@@ -132,7 +136,8 @@ def _execute_code(runtime: str, code: str, ctx: ToolContext, tier: str,
 
     if result["ok"]:
         # A deck, sheet or document is looked over before the model says it is done.
-        output += review.of_files(result.get("workspace"), created + (changes.get("modified") or []))
+        output += review.of_files(result.get("workspace"), created + (changes.get("modified") or []),
+                                  result.get("brought"), ctx.turn_id, ctx.conversation_id)
 
     return {
         "status": "success" if result["ok"] else "error",
@@ -338,8 +343,11 @@ def _asset_named(name: str, ctx: ToolContext) -> dict | None:
 def _read_asset(args: dict, ctx: ToolContext) -> dict:
     asset = assets.get(args["asset_id"]) or _asset_named(str(args["asset_id"]).strip(), ctx)
     if asset is not None:
-        # Changed since (by the person, or by a later turn): the newest is the file now.
-        asset = assets.get(asset_versions.head(asset["id"])) or asset
+        # Changed since (by the person, or by a later turn): the newest is the file now. As this chat has it: the same file
+        # attached in another one was read in the French that had been made of it there (2026-12-30).
+        here = asset_versions.chat_files(ctx.conversation_id).get(asset["original_name"])
+        head = asset_versions.head(asset["id"])
+        asset = here if here and asset_versions.head(here["id"]) == head else assets.get(head) or asset
     if asset is None:
         return {"status": "error", "summary": "no such asset",
                 "output": "Pass the asset id (asset_…) or the exact file name shown in this chat."}

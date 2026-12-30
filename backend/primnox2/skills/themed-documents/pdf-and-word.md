@@ -19,7 +19,9 @@ file was actually written.
 is the smaller one. `table` takes a list of rows, each row a list, the first being the
 header: long cells wrap, number columns line up on the right, and the header comes back
 on the next page. `callout(text)` is the one thing to take away. `picture(path, caption)`
-places an image the script made. Pages are numbered for you.
+places an image: one the script made, one from the chat, or one out of a file the user gave.
+`from primnox_change import pictures_from; files = pictures_from('plan.pdf')` takes those out.
+Pages are numbered for you.
 
 ## Word
 

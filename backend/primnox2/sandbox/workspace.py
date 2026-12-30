@@ -88,6 +88,9 @@ def resolve(execution_id: str, workspace_id: str | None) -> tuple[Path, bool]:
 # not for the file it comes from.
 HELPER_NAME = "primnox_docs.py"
 _HELPER_SOURCE = Path(__file__).with_name("doc_themes.py")
+# Changes a Word file or a PDF where it stands (doc_changes.py). Only for a script that names it.
+CHANGE_NAME = "primnox_change.py"
+_CHANGE_SOURCE = Path(__file__).with_name("doc_changes.py")
 # pptxgenjs and its dependencies, for the pptx skill. Vendored because the
 # sandbox has no network to `npm install` them.
 _NODE_MODULES = Path(__file__).with_name("node_vendor") / "node_modules"
@@ -111,6 +114,8 @@ def install_helpers(directory: Path, runtime: str, code: str = "") -> None:
     try:
         if runtime == "python":
             write_own(directory, HELPER_NAME, _HELPER_SOURCE.read_bytes())
+            if CHANGE_NAME[:-3] in code:
+                write_own(directory, CHANGE_NAME, _CHANGE_SOURCE.read_bytes())
         if runtime == "node" and ("pptxgenjs" in code or SKILL_DIR_NAME in code):
             if not (directory / "node_modules" / "pptxgenjs").exists():
                 shutil.copytree(_NODE_MODULES, directory / "node_modules", dirs_exist_ok=True)

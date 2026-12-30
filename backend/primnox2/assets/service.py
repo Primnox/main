@@ -28,7 +28,7 @@ from ..ids import ASSET, new_id
 from ..kernel import scheduler
 from ..kernel.events import bus
 from ..storage import db
-from . import ocr
+from . import ocr, pictures
 
 log = logging.getLogger("primnox2.assets")
 
@@ -394,6 +394,8 @@ def _run_ingest(sched, job: dict) -> None:
 def _ingest(row, asset_id: str, conversation_id: str | None, scope: dict) -> dict:
 
     text, meta = _extract_text(Path(row["path"]), row["kind"])
+    if (shown := pictures.count(row["path"], row["original_name"])) is not None:
+        meta["pictures"] = shown        # its words are all a model gets of a document: so that it knows there is more
     chunks = _chunk(text or "")
 
     with db.tx() as c:

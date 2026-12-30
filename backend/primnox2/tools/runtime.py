@@ -683,7 +683,7 @@ def _system_prompt(*, incognito: bool = False,
         # month?" read as no desktop work, so the model tried the sandbox four
         # times and told the user their files were out of reach.
         if _advertised("list_folder"):
-            prompt += ("\nrun_python and run_shell cannot see the user's own files. For anything in "
+            prompt += ("\nrun_python and run_shell cannot see the user's own files, only those attached to this chat. For anything in "
                        "Documents, Desktop, Downloads, Pictures, Music or Videos, use list_folder"
                        + (", read_file to read one, search_files to find which file holds something"
                           if _advertised("read_file") else "")
@@ -746,7 +746,7 @@ def _system_prompt(*, incognito: bool = False,
             # that File Explorer was showing, the model ran four run_python
             # probes, found nothing — the sandbox has its own directory — and
             # told the user it could not reach the folder.
-            "run_python and run_shell cannot see the user's own files either: "
+            "run_python and run_shell cannot see the user's own files either, only those attached to this chat: "
             "a folder or file on this computer (Documents, Desktop, Downloads, "
             "any C:\\Users\\… path) is read with read_file and search_files, listed "
             "with list_folder, and changed with change_files — one plan for the "

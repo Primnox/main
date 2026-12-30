@@ -220,25 +220,35 @@ def save_edited(asset_id: str, data: bytes) -> dict:
     return {"asset_id": made["id"], "version": done["version"], "name": asset["original_name"]}
 
 
-def chat_files(conversation_id: str | None) -> dict[str, dict]:
-    """The files in a chat by name, each in its newest version. `edited` is the person's own change."""
+def chat_files(conversation_id: str | None, before_turn: str | None = None) -> dict[str, dict]:
+    """The files in a chat by name, each in its newest version. `edited` is the person's own change, and `given` says that
+    the file is theirs: they brought it, whoever changed it since. `before_turn`: as they were when that turn began.
+
+    Newest since it came into this chat. The same bytes are one asset, so a file attached a second time, here or in
+    another chat, has what was made of it the first time as its newer versions. A person who attaches the original again
+    means the original: until 2026-12-30 code opened the changed one, while the prompt showed the words of the original.
+    """
     if not conversation_id:
         return {}
     rows = db.connect().execute(
-        "SELECT a.id, a.original_name FROM assets a JOIN turn_assets ta ON ta.asset_id = a.id"
-        " JOIN turns t ON t.id = ta.turn_id WHERE t.conversation_id = ?"
-        " ORDER BY a.created_at", (conversation_id,)).fetchall()
+        "SELECT a.id, a.original_name, a.source, a.created_at AS made, t.created_at AS came"
+        "  FROM assets a JOIN turn_assets ta ON ta.asset_id = a.id JOIN turns t ON t.id = ta.turn_id"
+        " WHERE t.conversation_id = ? AND (? IS NULL OR t.id <> ? OR a.created_at <= t.created_at)"
+        " ORDER BY t.created_at, a.created_at", (conversation_id, before_turn, before_turn)).fetchall()
     from . import service as assets
 
     out: dict[str, dict] = {}
     for r in rows:
-        newest = head(r["id"])
-        asset = assets.get(newest)
+        history = versions(r["id"])
+        since = [v for v in history if v["created_at"] >= r["came"] and (before_turn is None or v["created_by_turn_id"] != before_turn)]
+        asset = assets.get(since[-1]["asset_id"] if since else r["id"])
         if asset is None:
             continue
-        last = (versions(newest) or [{}])[-1]
-        said = last.get("summary") or ""
-        out[r["original_name"]] = {**asset, "edited": said == EDITED or said.startswith(REVERTED)}
+        said = (since[-1]["summary"] or "") if since else ""
+        first = assets.get(history[0]["asset_id"]) if history else None
+        # There before the turn it came with: attached by the person, also when Primnox had made it in another chat.
+        given = r["source"] != "tool_output" or r["made"] < r["came"] or (first is not None and first["source"] != "tool_output")
+        out[r["original_name"]] = {**asset, "edited": said == EDITED or said.startswith(REVERTED), "given": given}
     return out
 
 

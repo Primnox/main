@@ -590,11 +590,49 @@ def of_change(kind: str, before: str, after: str) -> str:
         return ""
 
 
-def of_files(folder: str | None, names: list[str]) -> str:
-    """The same for the files a script wrote in `folder`."""
+def _pictures_lost(folder: str, names: list[str], brought: dict[str, str], turn_id: str | None,
+                   conversation_id: str | None) -> list[str]:
+    """Documents that came out with fewer pictures than the person's had. The model can't see that: it has their words.
+    One wrote "everything else unchanged" of a PDF that had lost both of its pictures (2026-12-30)."""
+    from ..assets import pictures, service as assets, versions
+
+    def many(n: int) -> str:
+        return f"{n or 'no'} picture{'' if n == 1 else 's'}"
+    out, kinds = [], (".docx", ".pdf", ".pptx", ".xlsx")
+    before = versions.chat_files(conversation_id, before_turn=turn_id)
+    now_given = {a["original_name"] for a in assets.for_turn(turn_id)} if turn_id else set()
+    theirs = [a for n, a in before.items() if a["given"] and n in now_given]
+    for name in [n for n in names if n.lower().endswith(kinds)][:6]:
+        now = pictures.count(Path(folder) / name)
+        if now is None:
+            continue
+        name = Path(name).name
+        was = before.get(name) if name in brought else None
+        if was is not None:
+            if (had := pictures.of_asset(was)) > now:
+                out.append(f"{name} has {many(now)} now, and it had {had} before you changed it. Do the change again from original/{name}, "
+                           "which your next run finds as it was: with Change from primnox_change for a PDF or Word file, "
+                           f"saved with c.save('{name}').")
+        elif not now:
+            for a in theirs:
+                if (had := pictures.of_asset(a)) and a["original_name"].lower().endswith(kinds):
+                    out.append(f"{name} has no pictures, and the user's {a['original_name']} has {had}. If it was made out of that one, they "
+                               f"are missing: change {a['original_name']} itself with Change from primnox_change, or, for a new document, "
+                               f"put in those that belong there, from primnox_change.pictures_from('{a['original_name']}').")
+                    break
+    return out
+
+
+def of_files(folder: str | None, names: list[str], brought: dict[str, str] | None = None,
+             turn_id: str | None = None, conversation_id: str | None = None) -> str:
+    """The same for the files a script wrote in `folder`. `brought`: those it was given, and the asset each came from."""
     if not folder:
         return ""
     out: list[str] = []
+    try:
+        out += _pictures_lost(folder, names, brought or {}, turn_id, conversation_id)
+    except Exception:                                             # noqa: BLE001
+        log.exception("could not compare the pictures")
     files = [n for n in names if Path(n).suffix.lower() in REVIEWED]
     for name in files[:3]:
         path = Path(folder) / name

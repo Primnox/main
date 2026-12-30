@@ -16,6 +16,7 @@ job. The job says what to do; the session records what happened.
 from __future__ import annotations
 
 import json
+import re
 import shutil
 import time
 from pathlib import Path
@@ -219,7 +220,7 @@ def execute(
         exit_code=result.exit_code, changes=changes, backend=result.backend,
         duration_ms=result.duration_ms, error=result.error,
         code=None if status == "completed" else _reason_for(result),
-        destroyed=destroyed, carried=carried, left_behind=left_behind,
+        destroyed=destroyed, carried=carried, left_behind=left_behind, brought=brought,
     )
 
 
@@ -267,12 +268,19 @@ def _from_earlier_runs(session: "ExecutionSession", directory: Path) -> tuple[li
     return workspace.carry_over(directory, earlier, int(session.manifest.disk_mb) * 1024 * 1024 // 2)
 
 
+ORIGINAL = "original"        # the folder a file is in as it was before this turn (_bring_files)
+# A script that looks round for the file instead of naming it. Asked to change plan.pdf, a model first listed the folder,
+# found nothing, told the person "the sandbox search found no copy of it" and built the PDF again from its text (2026-12-30).
+_LOOKS_ROUND = re.compile(r"\b(?:listdir|scandir|os\.walk|glob|iterdir|rglob|readdir(?:Sync)?)\b")
+
+
 def _bring_files(session: "ExecutionSession", directory: Path, code: str, carried: list[str] = ()) -> dict[str, str]:
     """Put the chat's files that the code names where it can open them, newest version of each.
 
     An execution starts in an empty folder, so "change the second slide" could only be done by
     making the deck again. Copied, never linked: the stored file can't be changed from in there.
-    Returns each name and the asset it came from.
+    Returns each name and the asset it came from. As `original/<name>` a script gets the file as it was before this
+    turn: what an earlier run of the turn spoiled is what its next run finds (_from_earlier_runs).
     """
     from ..assets import versions  # local: avoids an import cycle
 
@@ -283,10 +291,26 @@ def _bring_files(session: "ExecutionSession", directory: Path, code: str, carrie
         return out
     # Changed again, a carried file is a new version of the one in the chat, not a second one.
     out.update({Path(rel).name: files[Path(rel).name]["id"] for rel in carried if Path(rel).name in files})
-    for name, asset in files.items():
+    looks_round = session.ephemeral and _LOOKS_ROUND.search(code) is not None
+    room = MAX_ARTIFACT_BYTES           # for files that only might be meant, the newest first
+    for name, asset in reversed(files.items()):
         # The stored name may be anything an upload was called; only a plain one is used.
-        if name not in code or Path(name).name != name or (directory / name).exists():
+        if Path(name).name != name:
             continue
+        if f"{ORIGINAL}/{name}" in code:
+            try:
+                first = versions.chat_files(session.conversation_id, before_turn=session.turn_id).get(name) or asset
+                (directory / ORIGINAL).mkdir(exist_ok=True)
+                shutil.copyfile(first["path"], directory / ORIGINAL / name)
+                out[name] = asset["id"]
+            except OSError:
+                pass
+        if (directory / name).exists():
+            continue
+        if name not in code:
+            if not looks_round or (asset.get("bytes") or 0) > room:
+                continue
+            room -= asset.get("bytes") or 0
         try:
             if (asset.get("bytes") or 0) <= MAX_ARTIFACT_BYTES:
                 shutil.copyfile(asset["path"], directory / name)

@@ -19,13 +19,14 @@ A skill you made works together with the ones below: yours says how you like an 
 
 Every skill has a switch and, on its tile, something to try. One that is off is never read.
 
-## The 29 that come with Primnox
+## The 30 that come with Primnox
 
 | Skill | What it's for | Read when you say things like |
 |---|---|---|
 | `apple-style` | Pages and apps in the style of iPhone, iPad and Mac apps | “apple style”, “apple-style”, “apple design” |
 | `backend-building` | Building a server, API or database that holds up in real use | “backend”, “back end”, “back-end” |
 | `captions-and-posts` | Captions, posts and bios that sound like you | “caption”, “instagram post”, “insta post” |
+| `changing-documents` | Changing a PDF or Word file the user already has | “edit this pdf”, “edit my pdf”, “edit the pdf” |
 | `computer-use` | Clicking, typing and reading in another application's window | “type into”, “click the”, “press the button” |
 | `cv-and-cover-letters` | A CV or cover letter that sounds like a person and gets read | “cv”, “my cv”, “resume” |
 | `data-analysis` | Computing numbers from a CSV, table or spreadsheet | “csv”, “spreadsheet”, “excel” |

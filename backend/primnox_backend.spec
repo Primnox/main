@@ -59,6 +59,11 @@ datas.append((str(wordlist), "."))
 # package-relative rather than through _MEIPASS, so they must keep their
 # position under `primnox2/`.
 datas += collect_data_files("primnox2", include_py_files=False)
+# Python that is a file and not a module: copied into the sandbox for a model's script to import (sandbox/workspace.py), or
+# run there from the pptx skill's folder. Left out until 2026-12-30: `from primnox_docs import Report` failed in the installed
+# app, where nothing said why, and worked wherever it was tested.
+datas += collect_data_files("primnox2", include_py_files=True, includes=[
+    "sandbox/doc_themes.py", "sandbox/doc_changes.py", "skills/pptx/scripts/**/*.py"])
 
 # ── Third-party collection ─────────────────────────────────────────────────
 hiddenimports = []

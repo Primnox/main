@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- **A PDF or Word file you ask to have changed keeps its pictures.** "Change the budget in this PDF to 5,000 euros" gave you a new
+  document made from the words alone: with real models, four PDFs of four came back without their two pictures, and one reply said
+  that everything else was unchanged. Now Primnox changes the file you gave it. Only the letters that differ are set anew, in the file's
+  own font where it has them, and pictures, tables and layout aren't touched (`sandbox/doc_changes.py`). It can put another picture in
+  the place of one, translate a page where it stands, and add lines and pictures to a Word file. A scan, or words that don't fit, it says
+  no to. After each run Primnox counts the pictures, and if any are missing it tells the model to start again from your original
+  (`artifacts/review.py`). A new document made out of an old one gets its pictures too.
+- **Attach the same file again, and that is the file Primnox works on.** After a change, attaching the original once more, in the same
+  chat or a new one, gave its code the version changed before (`assets/versions.py` `chat_files`).
+- **The installed app has the helpers for designed PDFs and Word files.** They weren't in the installer, so a script that used them
+  stopped with an error there, and never in development (`primnox_backend.spec`).
 - **Ask for a look, and Primnox knows how to make it.** "A page for my tea shop that looks drawn by hand", "show the mug in 3D", "a
   pixel art ramen shop", "critique my design". One new skill, Standout looks, has a card for each of 19 looks, built on the ideas of 19
   open projects, with credit. Primnox picks the card your message names by itself, uses the look in one place, and keeps the page usable
