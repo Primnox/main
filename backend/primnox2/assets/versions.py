@@ -49,7 +49,7 @@ def lineage_of(asset_id: str, conn=None) -> str | None:
     c = conn if conn is not None else db.connect()
     row = c.execute(
         "SELECT lineage_id FROM asset_versions WHERE asset_id=?"
-        " ORDER BY version DESC LIMIT 1", (asset_id,),
+        " ORDER BY version DESC, rowid DESC LIMIT 1", (asset_id,),
     ).fetchone()
     return row["lineage_id"] if row else None
 
@@ -74,8 +74,11 @@ def supersede(previous_asset_id: str, new_asset_id: str, *,
             if c.execute("SELECT 1 FROM assets WHERE id=?", (aid,)).fetchone() is None:
                 raise KeyError(f"unknown asset {aid}")
 
-        lineage = lineage_of(previous_asset_id, c)
-        if lineage is None or _another_chats(c, lineage, previous_asset_id, turn_id):
+        # A file two chats started from stands in two lines: this chat goes on with its own.
+        lines = [r["lineage_id"] for r in c.execute(
+            "SELECT lineage_id, MAX(rowid) AS last FROM asset_versions WHERE asset_id=? GROUP BY lineage_id ORDER BY last DESC", (previous_asset_id,))]
+        lineage = next((line for line in lines if not _another_chats(c, line, previous_asset_id, turn_id)), None)
+        if lineage is None:
             lineage = new_id("lineage")
             c.execute(
                 "INSERT INTO asset_versions"
@@ -113,7 +116,7 @@ def _another_chats(c, lineage: str, asset_id: str, turn_id: str | None) -> bool:
 def version_of(asset_id: str) -> int | None:
     row = db.connect().execute(
         "SELECT version FROM asset_versions WHERE asset_id=?"
-        " ORDER BY version DESC LIMIT 1", (asset_id,),
+        " ORDER BY version DESC, rowid DESC LIMIT 1", (asset_id,),
     ).fetchone()
     return int(row["version"]) if row else None
 

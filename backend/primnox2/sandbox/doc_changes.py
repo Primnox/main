@@ -24,10 +24,12 @@ import bisect
 import copy
 import difflib
 import html
+import inspect
 import io
 import math
 import os
 import re
+import types
 import unicodedata
 import zipfile
 
@@ -224,7 +226,7 @@ class _Shared:
             for t in texts:
                 for start, end in set(_find(t, old)) - set(_places(t, old)):
                     around = re.search(r"\S*\Z", t[:start]).group() + t[start:end] + re.match(r"\S*", t[end:]).group()
-                    self._inside.setdefault(old, []).append(" ".join(around.split()))
+                    self._inside.setdefault(old, []).append(" ".join(around.split()).strip(".,;:!?()"))
         return whole
 
     def _other_texts(self) -> "list[str]":
@@ -1025,6 +1027,7 @@ class _Font:
         self.italic = bool(re.search(r"italic|oblique|cmti", low)) or bool(flags & 64)
         self.serif, self.fixed = bool(flags & 2), bool(flags & 1) or _KINDS[0][0].search(low) is not None
         self.embedded = any(k in about for k in ("/FontFile", "/FontFile2", "/FontFile3")) or self.d.get("/Subtype") == "/Type3"
+        self.about, self.inner, self.symbolic, self.drawn = about, inner, bool(flags & 4), None
         self.unit = 0.001
         if self.d.get("/Subtype") == "/Type3":
             self.unit = abs(float(self.d.get("/FontMatrix", [0.001])[0])) or 0.001
@@ -1142,9 +1145,86 @@ class _Font:
             return None
         if code not in self.seen:           # two codes for one letter, and the file has only drawn the other
             code = next((c for c in self.seen if self.codes.get(c) == ch), code)
-        if self.subset or (self.embedded and self.d.get("/Subtype") == "/Type3"):
-            return code if code in self.seen or (code in self.holds and self.width(code) > 0) else None
-        return code
+        if not (self.subset or self.embedded) or code in self.seen:
+            return code
+        # Many programs leave letters out and don't say so in the font's name: "735" was called done, and stood nowhere (2026-12-30).
+        there = self._in_file(code, ch)
+        return code if there or there is None and code in self.holds and self.width(code) > 0 else None
+
+    def _in_file(self, code: int, ch: str) -> "bool | None":
+        """Whether the font in the file has a drawing for this code. None where that can't be told."""
+        if self.drawn is None:
+            try:
+                self.drawn = _Drawings(self)
+            except Exception:           # noqa: BLE001 - another kind of font, or a broken one
+                self.drawn = False
+        return self.drawn.has(code, ch) if self.drawn else None
+
+
+class _Drawings:
+    """Which letters a TrueType font in the file really draws, out of its own tables."""
+
+    def __init__(self, font: _Font) -> None:
+        import struct
+
+        data = font.about["/FontFile2"].get_object().get_data()
+        tables = {}
+        for i in range(struct.unpack(">H", data[4:6])[0]):
+            tag, _, start, size = struct.unpack(">4sLLL", data[12 + 16 * i:28 + 16 * i])
+            tables[tag] = data[start:start + size]
+        long = struct.unpack(">h", tables[b"head"][50:52])[0]
+        loca = tables[b"loca"]
+        self.ends = struct.unpack(f">{len(loca) // (4 if long else 2)}{'L' if long else 'H'}", loca[:len(loca) // 4 * 4 if long else len(loca) // 2 * 2])
+        self.wide, self.symbolic, self.maps = font.wide, font.symbolic, {}
+        if font.wide:
+            if font.d.get("/Encoding") != "/Identity-H":
+                raise ValueError("codes that aren't its own")
+            to = font.inner.get("/CIDToGIDMap")
+            to = to.get_object() if to is not None else None
+            self.to = to.get_data() if hasattr(to, "get_data") else None
+            return
+        cmap = tables[b"cmap"]
+        for i in range(struct.unpack(">H", cmap[2:4])[0]):
+            kind = struct.unpack(">HHL", cmap[4 + 8 * i:12 + 8 * i])
+            self.maps[kind[:2]] = self._read(cmap[kind[2]:])
+        if not any(self.maps.values()):
+            raise ValueError("no letters by code")
+
+    @staticmethod
+    def _read(t: bytes) -> dict:
+        import struct
+
+        kind = struct.unpack(">H", t[:2])[0]
+        if kind == 0:
+            return dict(enumerate(t[6:262]))
+        if kind == 6:
+            first, count = struct.unpack(">HH", t[6:10])
+            return {first + i: g for i, g in enumerate(struct.unpack(f">{count}H", t[10:10 + 2 * count]))}
+        if kind != 4:
+            return {}
+        n = struct.unpack(">H", t[6:8])[0] // 2
+        row = lambda at: struct.unpack(f">{n}H", t[at:at + 2 * n])          # noqa: E731
+        ends, starts, deltas, ranges = row(14), row(16 + 2 * n), row(16 + 4 * n), row(16 + 6 * n)
+        out = {}
+        for i in range(n):
+            for c in range(starts[i], min(ends[i], 0xFFFE) + 1):
+                g = c
+                if ranges[i]:
+                    at = 16 + 6 * n + 2 * i + ranges[i] + 2 * (c - starts[i])
+                    g = struct.unpack(">H", t[at:at + 2])[0] if at + 2 <= len(t) else 0
+                    if not g:
+                        continue
+                out[c] = (g + deltas[i]) & 0xFFFF
+        return out
+
+    def has(self, code: int, ch: str) -> bool:
+        if self.wide:
+            g = code if self.to is None else int.from_bytes(self.to[2 * code:2 * code + 2], "big")
+        else:
+            own = [self.maps.get((3, 0), {}).get(c) for c in (code, 0xF000 + code)] + [self.maps.get((1, 0), {}).get(code)]
+            said = [self.maps.get(k, {}).get(ord(ch)) for k in ((3, 1), (0, 3), (0, 1))]
+            g = next((g for g in ([*own, *said] if self.symbolic else [*said, *own]) if g), 0)
+        return 0 < g < len(self.ends) - 1 and self.ends[g + 1] > self.ends[g]
 
 
 def _closest(font: _Font) -> "tuple[str, str]":
@@ -1203,17 +1283,18 @@ def _stand_in(font: _Font, text: str) -> str:
 
 class _Look:
     """How a letter is drawn, so that a new one can be drawn the same."""
-    __slots__ = ("font", "size", "gap", "scale", "mode", "paint", "states", "lin", "home")
+    __slots__ = ("font", "size", "gap", "scale", "mode", "paint", "states", "lin", "home", "pen")
 
-    def __init__(self, font, size, gap, scale, mode, paint, states, lin, home) -> None:
+    def __init__(self, font, size, gap, scale, mode, paint, states, lin, home, pen=()) -> None:
         self.font, self.size, self.gap, self.scale, self.mode = font, size, gap, scale, mode
         self.paint, self.states, self.lin, self.home = paint, states, lin, home
+        self.pen = pen if mode in (1, 2, 5, 6) else ()         # the line drawn round its letters: bold made that way was a blot
 
     def key(self):
-        return (id(self.font), self.size, self.gap, self.scale, self.mode, tuple(repr(p) for p in self.paint), self.lin)
+        return (id(self.font), self.size, self.gap, self.scale, self.mode, tuple(repr(p[:2]) for p in (*self.paint, *self.pen)), self.lin)
 
     def at(self, size: float) -> "_Look":
-        return _Look(self.font, self.size * size, self.gap, self.scale, self.mode, self.paint, self.states, self.lin, self.home)
+        return _Look(self.font, self.size * size, self.gap, self.scale, self.mode, self.paint, self.states, self.lin, self.home, self.pen)
 
     @property
     def across(self) -> float:      # from the font's own measure to the page's, along the line
@@ -1225,7 +1306,7 @@ class _Look:
 
 
 class _Letter:
-    __slots__ = ("text", "code", "u", "v", "end", "look", "op", "item", "at", "push", "turn", "twins", "level")
+    __slots__ = ("text", "code", "u", "v", "end", "look", "op", "item", "at", "push", "turn", "twins", "level", "order", "x", "y", "clip")
 
     def __init__(self, **kw) -> None:
         self.twins, self.level = [], 0          # level: 1 for a raised letter, -1 for a lowered one
@@ -1236,10 +1317,23 @@ class _Letter:
 class _Stream:
     """A page's content, or a form's drawn on it."""
 
-    def __init__(self, content, resources, put, fixed=False) -> None:
+    def __init__(self, content, resources, put, fixed=False, above=None) -> None:
         self.content, self.resources, self.put, self.fixed = content, resources, put, fixed
+        self.above, self._own = above, None         # the stream it is drawn from
         self.out: dict = {}         # op -> {(item, at)} of the letters to take out
         self.swap: dict = {}        # op -> what stands there instead: an underline that goes with its words
+
+    def own(self):
+        """Its resources as a copy of its own. Several pages often share one: with "ACME" changed on page 1, the letterhead was gone from
+        page 2 (2026-12-30)."""
+        from pypdf.generic import DictionaryObject, NameObject
+
+        if self._own is None:
+            self._own = DictionaryObject({k: self.resources.raw_get(k) for k in self.resources})
+            things = self.resources.get("/XObject")
+            things = things.get_object() if things is not None else {}
+            self._own[NameObject("/XObject")] = DictionaryObject({k: things.raw_get(k) for k in things})
+        return self._own
 
 
 class _Stroke:
@@ -1309,6 +1403,36 @@ def _links(page) -> list:
     return page._links
 
 
+def _shelf(home, kind: str, name):
+    """What a page or a form calls by this name, or None."""
+    shelf = home.resources.get(kind)
+    shelf = shelf.get_object() if shelf is not None else {}
+    return shelf[name].get_object() if name in shelf else None
+
+
+def _cut(a: tuple, b: tuple) -> tuple:
+    return max(a[0], b[0]), max(a[1], b[1]), min(a[2], b[2]), min(a[3], b[3])
+
+
+def _around(points) -> tuple:
+    xs, ys = [p[0] for p in points], [p[1] for p in points]
+    return min(xs), min(ys), max(xs), max(ys)
+
+
+def _inside(g, box: tuple) -> bool:
+    return box[0] - 1 <= g.x <= box[2] + 1 and box[1] - 1 <= g.y <= box[3] + 1
+
+
+_SQUARE = {(1.0, 0.0), (0.0, 1.0), (-1.0, 0.0), (0.0, -1.0)}
+
+
+def _along(turn: tuple, box: tuple) -> tuple:
+    """Two corners as a line that runs this way sees them: along it, and up from it."""
+    cos, sin = turn
+    x0, y0, x1, y1 = box
+    return x0 * cos + y0 * sin, -x0 * sin + y0 * cos, x1 * cos + y1 * sin, -x1 * sin + y1 * cos
+
+
 class _Page:
     """The letters, pictures and ruled lines of one page."""
 
@@ -1317,15 +1441,23 @@ class _Page:
 
         self.page, self.writer = page, writer
         self.letters: list = []
+        self.unseen: list = []          # letters under a drawn box, in a layer that is off, or cut off
         self.pictures: list = []        # (key, box)
         self.rules: list = []           # (x0, y0, x1, y1) of upright and level lines
         self.strokes: list = []         # those that may belong to words
         self.level: list = []           # (y, x0, x1) of the level lines that are really drawn
         self.others: list = []          # every page of the file, to borrow letters from
+        self.covers: list = []          # (when it was drawn, box) of what nothing shows through
         self.hidden = False
         self.streams: list = []
         self._fonts = fonts             # the file's, so that a letter drawn on page 9 is known on page 2
         self._forms: dict = {}
+        self._clock = 0
+        media, crop = ([float(x) for x in b] for b in (page.mediabox, page.cropbox))
+        media, crop = (_around((b[:2], b[2:])) for b in (media, crop))
+        self.box = _cut(media, crop)            # what is seen of it: words went past the edge of a page cut out of a wider one
+        if self.box[0] >= self.box[2] or self.box[1] >= self.box[3]:
+            self.box = media
         content = page.get_contents()
         resources = page.get("/Resources")
         self.resources = resources.get_object() if resources is not None else {}
@@ -1333,7 +1465,65 @@ class _Page:
             if not isinstance(content, ContentStream):
                 content = ContentStream(content, writer)
             self.streams.append(_Stream(content, self.resources, None))
-            self._walk(self.streams[0], _ONE, 0, [])
+            self._walk(self.streams[0], _ONE, 0, [], ((self.box[0] - 1, self.box[1] - 1, self.box[2] + 1, self.box[3] + 1), True))
+            self._cover()
+        self.fields = []
+        for one in page.get("/Annots") or ():
+            one = one.get_object()
+            if one.get("/Subtype") == "/Widget" and "/Rect" in one and not int(one.get("/F", 0)) & 2:
+                a, b, c, d = (float(x) for x in one["/Rect"])
+                self.fields.append((min(a, c), min(b, d), max(a, c), max(b, d)))
+
+    def _cover(self) -> None:
+        """Takes out what a box drawn later hides. A salary under a black bar came out as "4000 euros" beside it, once the line was
+        changed, and the words under a white correction stood through it (2026-12-30)."""
+        used = []
+        level = sorted(self.letters, key=lambda g: g.y)
+        ys = [g.y for g in level]
+        gone: set = set()
+        for when, (x0, y0, x1, y1) in self.covers:
+            under = [id(g) for g in level[bisect.bisect_left(ys, y0):bisect.bisect_right(ys, y1)] if g.order < when and x0 <= g.x <= x1]
+            if under:
+                gone.update(under)
+                used.append((x0, y0, x1, y1))
+        self.covers = used
+        if gone:
+            self.unseen += [g for g in self.letters if id(g) in gone]
+            self.letters = [g for g in self.letters if id(g) not in gone]
+
+    def _off(self, layer) -> bool:
+        """Whether a layer is switched off, so that nothing in it is seen."""
+        if not hasattr(self.writer, "_pnx_off"):
+            about = self.writer.root_object.get("/OCProperties")
+            about = about.get_object() if about is not None else {}
+            now = about["/D"].get_object() if "/D" in about else {}
+            ids = lambda rows: {getattr(x, "idnum", None) for x in (rows.get_object() if rows is not None else ())}          # noqa: E731
+            self.writer._pnx_off = ids(about.get("/OCGs")) - ids(now.get("/ON")) if now.get("/BaseState") == "/OFF" else ids(now.get("/OFF"))
+        if layer is None or not self.writer._pnx_off:
+            return False
+        if getattr(layer, "idnum", None) in self.writer._pnx_off:
+            return True
+        inner = layer.get_object()
+        if inner.get("/Type") != "/OCMD" or "/OCGs" not in inner:
+            return False
+        many = inner.raw_get("/OCGs")
+        many = many if isinstance(many.get_object(), list) is False else many.get_object()
+        many = many if isinstance(many, list) else [many]
+        return bool(many) and all(getattr(x, "idnum", None) in self.writer._pnx_off for x in many)
+
+    @staticmethod
+    def _solid(paint: list, states: list) -> bool:
+        """Whether nothing shows through what is filled now: a marker pen's yellow is multiplied with what is under it."""
+        if paint and paint[-1][0] and isinstance(paint[-1][0][-1], str) and paint[-1][1] in (b"sc", b"scn"):
+            return False
+        solid = True
+        for args, _, home in states:
+            state = _shelf(home, "/ExtGState", args[0]) or {}
+            if "/ca" in state:
+                solid = float(state["/ca"]) > 0.98
+            if state.get("/BM", "/Normal") not in ("/Normal", "/Compatible") or state.get("/SMask", "/None") != "/None":
+                return False
+        return solid
 
     def _font(self, resources, name) -> "_Font | None":
         fonts = resources.get("/Font")
@@ -1349,22 +1539,24 @@ class _Page:
                 self._fonts[key] = None
         return self._fonts[key]
 
-    def _walk(self, stream: _Stream, base, depth: int, path: list) -> None:
+    def _walk(self, stream: _Stream, base, depth: int, path: list, clip: tuple, paint=(), states=(), pens=(), off=False) -> None:
         ctm, tm, line = base, _ONE, _ONE
         font, size, gap, space, scale, lead, rise, mode = None, 1.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0
-        paint: list = []
-        states: list = []
+        paint, states, pens = list(paint), list(states), list(pens)      # a form starts with the colours it is drawn in
         stack: list = []
+        layers: list = []               # for each open mark, whether it is a layer that is off
+        corners: list = []              # the path drawn now: the corners of each piece, and whether it has curves
+        curved = cuts = False
         pen = (0.0, 0.0)
         rules, strokes = len(self.rules), len(self.strokes)         # how many there were when this path began
         ops = stream.content.operations
         for i, (args, op) in enumerate(ops):
             try:
                 if op == b"q":
-                    stack.append((ctm, font, size, gap, space, scale, lead, rise, mode, paint, states))
+                    stack.append((ctm, font, size, gap, space, scale, lead, rise, mode, paint, states, pens, clip))
                 elif op == b"Q":
                     if stack:
-                        ctm, font, size, gap, space, scale, lead, rise, mode, paint, states = stack.pop()
+                        ctm, font, size, gap, space, scale, lead, rise, mode, paint, states, pens, clip = stack.pop()
                 elif op == b"cm":
                     ctm = _times([float(x) for x in args], ctm)
                 elif op in (b"g", b"rg", b"k"):
@@ -1373,8 +1565,24 @@ class _Page:
                     paint = [(list(args), op, stream)]
                 elif op in (b"sc", b"scn"):
                     paint = [p for p in paint if p[1] == b"cs"] + [(list(args), op, stream)]
+                elif op in (b"G", b"RG", b"K", b"CS"):
+                    pens = [x for x in pens if x[1] == b"w"] + [(list(args), op, stream)]
+                elif op in (b"SC", b"SCN"):
+                    pens = [x for x in pens if x[1] in (b"w", b"CS")] + [(list(args), op, stream)]
+                elif op == b"w":
+                    pens = [([float(args[0]) * math.hypot(ctm[0], ctm[1])], op, stream)] + [x for x in pens if x[1] != b"w"]
                 elif op == b"gs":
                     states = [*states, (list(args), op, stream)][-4:]
+                elif op in (b"BMC", b"BDC"):
+                    mark = None
+                    if op == b"BDC" and args[0] == "/OC" and isinstance(args[1], str):
+                        kept = stream.resources.get("/Properties")
+                        kept = kept.get_object() if kept is not None else {}
+                        mark = kept.raw_get(args[1]) if args[1] in kept else None
+                    layers.append(self._off(mark))
+                elif op == b"EMC":
+                    if layers:
+                        layers.pop()
                 elif op == b"BT":
                     tm = line = _ONE
                 elif op == b"Tf":
@@ -1408,7 +1616,7 @@ class _Page:
                     if font is None:
                         continue
                     lin = _times(tm, ctm)[:4]
-                    look = _Look(font, size, gap, scale, mode, paint, states, tuple(round(x, 5) for x in lin), stream)
+                    look = _Look(font, size, gap, scale, mode, paint, states, tuple(round(x, 5) for x in lin), stream, tuple(pens))
                     for j, item in enumerate(items):
                         if isinstance(item, (int, float)):
                             tm = _times((1, 0, 0, 1, -float(item) / 1000 * size * scale, 0), tm)
@@ -1420,24 +1628,37 @@ class _Page:
                             step = font.width(code) * size + extra
                             at = _times(_times((1, 0, 0, 1, 0, rise), tm), ctm)
                             tm = _times((1, 0, 0, 1, step * scale, 0), tm)
-                            if mode in (3, 7):
+                            unseen = mode in (3, 7)
+                            if unseen:
                                 self.hidden = True          # the words a scanner put behind its picture
-                                continue
-                            font.seen.add(code)
-                            self._letter(font.text(code), code, at, (step - extra) * scale, look, i, j, k, extra / size * 1000 if size else 0)
+                            else:
+                                font.seen.add(code)
+                            self._letter(font.text(code), code, at, (step - extra) * scale, look, i, j, k, extra / size * 1000 if size else 0,
+                                         clip[0], unseen or off or any(layers))
                 elif op == b"Do":
-                    self._draw(stream, args[0], ctm, depth, path)
+                    self._draw(stream, args[0], ctm, depth, path, clip, paint, states, pens, off or any(layers))
                 elif op == b"re":
                     x, y, w, h = (float(v) for v in args)
                     a, b, c, d = (_times((1, 0, 0, 1, px, py), ctm)[4:] for px, py in ((x, y), (x + w, y), (x + w, y + h), (x, y + h)))
                     self.rules += [(*a, *b), (*b, *c), (*c, *d), (*d, *a)]
+                    corners.append([a, b, c, d])
                     if abs(a[1] - b[1]) < 0.01 and abs(a[1] - d[1]) < 3 and abs(a[0] - b[0]) > 1:
                         self.strokes.append(_Stroke(stream, i, None, ctm, (min(a[0], b[0]), min(a[1], d[1]), max(a[0], b[0]), max(a[1], d[1]))))
                 elif op == b"m":
                     pen = _times((1, 0, 0, 1, float(args[0]), float(args[1])), ctm)[4:]
+                    corners.append([pen])
+                elif op in (b"c", b"v", b"y"):
+                    pen = _times((1, 0, 0, 1, float(args[-2]), float(args[-1])), ctm)[4:]
+                    curved = True
+                    if corners:
+                        corners[-1].append(pen)
+                elif op in (b"W", b"W*"):
+                    cuts = True
                 elif op == b"l":
                     to = _times((1, 0, 0, 1, float(args[0]), float(args[1])), ctm)[4:]
                     self.rules.append((*pen, *to))
+                    if corners:
+                        corners[-1].append(to)
                     if abs(pen[1] - to[1]) < 0.01 and to[0] - pen[0] > 1 and ops[i - 1][1] == b"m" and i + 1 < len(ops) and ops[i + 1][1] in (b"S", b"s", b"m", b"h"):
                         self.strokes.append(_Stroke(stream, i, i - 1, ctm, (*pen, *to)))
                     pen = to
@@ -1446,21 +1667,40 @@ class _Page:
                         del self.rules[rules:], self.strokes[strokes:]
                     lines = self.rules[rules:] if op in _PAINTS[:6] else [(x.x0, x.line, x.x1, x.line) for x in self.strokes[strokes:]]
                     self.level += [(a[1], min(a[0], a[2]), max(a[0], a[2])) for a in lines if abs(a[1] - a[3]) < 0.5]
+                    self._clock += 1
+                    boxes = [_around(c) for c in corners]
+                    # A box is one when it has two lefts and two bottoms, whichever way it was drawn.
+                    even = not curved and all(len({round(v, 1) for v in side}) <= 2 for c in corners for side in zip(*c)) and all(len(c) >= 4 for c in corners)
+                    if op not in (b"S", b"s", b"n") and boxes and even and clip[1] and not off and not any(layers) and self._solid(paint, states):
+                        self.covers += [(self._clock, _cut(b, clip[0])) for b in boxes]
+                    if op != b"n" and curved and len(corners) == 1:         # a button with round corners has sides too
+                        x0, y0, x1, y1 = boxes[0]
+                        self.rules += [(x0, y0, x0, y1), (x1, y0, x1, y1)]
+                    if cuts and boxes:
+                        clip = (_cut(clip[0], _around([q for b in boxes for q in (b[:2], b[2:])])), clip[1] and even and len(boxes) == 1)
+                    corners, curved, cuts = [], False, False
                     rules, strokes = len(self.rules), len(self.strokes)
             except (TypeError, ValueError, IndexError, KeyError, AttributeError):
                 continue            # one broken instruction isn't the end of the page
 
-    def _letter(self, text, code, at, advance, look, op, item, k, push) -> None:
+    def _letter(self, text, code, at, advance, look, op, item, k, push, clip, unseen) -> None:
         a, b = look.lin[0], look.lin[1]
         length = math.hypot(a, b)
         if not length or not look.size:
             return
         cos, sin = a / length, b / length
         u, v = at[4] * cos + at[5] * sin, -at[4] * sin + at[5] * cos
-        self.letters.append(_Letter(text=text, code=code, u=u, v=v, end=u + advance * length, look=look, op=op, item=item, at=k, push=push,
-                                    turn=(round(cos, 3), round(sin, 3))))
+        # Its middle: 0.3 of its height above the line, half its width along it.
+        x = at[4] + 0.5 * advance * a - 0.3 * look.tall * sin
+        y = at[5] + 0.5 * advance * b + 0.3 * look.tall * cos
+        self._clock += 1
+        g = _Letter(text=text, code=code, u=u, v=v, end=u + advance * length, look=look, op=op, item=item, at=k, push=push,
+                    turn=(round(cos, 3), round(sin, 3)), order=self._clock, x=x, y=y, clip=clip)
+        # A cell of a table shows only what fits in it, and the words that go on under the next one came out mixed with its number.
+        unseen = unseen or not (clip[0] - 0.5 <= x <= clip[2] + 0.5 and clip[1] - 0.5 <= y <= clip[3] + 0.5)
+        (self.unseen if unseen else self.letters).append(g)
 
-    def _draw(self, stream: _Stream, name, ctm, depth: int, path: list) -> None:
+    def _draw(self, stream: _Stream, name, ctm, depth: int, path: list, clip: tuple, paint: list, states: list, pens: list, off: bool) -> None:
         from pypdf.generic import ContentStream, NameObject
 
         things = stream.resources.get("/XObject")
@@ -1468,10 +1708,16 @@ class _Page:
         if name not in things:
             return
         thing = things[name].get_object()
+        off = off or self._off(thing.raw_get("/OC") if "/OC" in thing else None)
         if thing.get("/Subtype") == "/Image":
-            corners = [_times((1, 0, 0, 1, x, y), ctm)[4:] for x, y in ((0, 0), (1, 0), (1, 1), (0, 1))]
-            xs, ys = [c[0] for c in corners], [c[1] for c in corners]
-            self.pictures.append(((*path, str(name)), (min(xs), min(ys), max(xs), max(ys)), things, NameObject(name)))
+            box = _around([_times((1, 0, 0, 1, x, y), ctm)[4:] for x, y in ((0, 0), (1, 0), (1, 1), (0, 1))])
+            if off:
+                return
+            self.pictures.append(((*path, str(name)), box, things, NameObject(name), ctm[:4]))
+            self._clock += 1
+            if clip[1] and not any(k in thing for k in ("/SMask", "/Mask", "/ImageMask", "/SMaskInData")) and (abs(ctm[1]) + abs(ctm[2]) < 0.01
+                                                                                              or abs(ctm[0]) + abs(ctm[3]) < 0.01) and self._solid([], states):
+                self.covers.append((self._clock, _cut(box, clip[0])))
         elif thing.get("/Subtype") == "/Form" and depth < 4:
             matrix = tuple(float(x) for x in thing.get("/Matrix", _ONE))
             again = self._forms.get(id(thing))
@@ -1479,10 +1725,14 @@ class _Page:
                 again.fixed = True          # drawn more than once: a change in it would show in both places
             resources = thing.get("/Resources")
             inner = _Stream(ContentStream(thing, self.writer), resources.get_object() if resources is not None else stream.resources,
-                            (thing, things, NameObject(name)), fixed=again is not None)
+                            (thing, things, NameObject(name)), fixed=again is not None, above=stream)
             self._forms[id(thing)] = inner
             self.streams.append(inner)
-            self._walk(inner, _times(matrix, ctm), depth + 1, [*path, str(name)])
+            within = _times(matrix, ctm)
+            if "/BBox" in thing:
+                x0, y0, x1, y1 = (float(x) for x in thing["/BBox"])
+                clip = (_cut(clip[0], _around([_times((1, 0, 0, 1, x, y), within)[4:] for x in (x0, x1) for y in (y0, y1)])), clip[1])
+            self._walk(inner, within, depth + 1, [*path, str(name)], clip, paint, states, pens, off)
 
 
 def _raw(item) -> bytes:
@@ -1619,7 +1869,8 @@ def _rows(page: _Page) -> list:
         letters = sorted((g for g in page.letters if g.turn == turn), key=lambda g: (-g.v, g.u))
         bands: list = []
         runs: list = []
-        borders = sorted((x0, min(y0, y1), max(y0, y1)) for x0, y0, x1, y1 in page.rules if abs(x0 - x1) < 0.5) if turn == (1.0, 0.0) else []
+        rules = (_along(turn, r) for r in page.rules) if turn in _SQUARE else ()
+        borders = sorted((x0, min(y0, y1), max(y0, y1)) for x0, y0, x1, y1 in rules if abs(x0 - x1) < 0.5)
         for g in letters:
             if bands and abs(bands[-1][0] - g.v) <= 0.3 * min(g.look.tall, bands[-1][1]):
                 bands[-1][2].append(g)
@@ -1630,14 +1881,21 @@ def _rows(page: _Page) -> list:
             row: list = []
             for g in band:
                 # Bold made by drawing twice, a hair apart: one letter, not two.
-                same = next((o for o in row[-3:] if o.text == g.text and g.text != " " and abs(o.u - g.u) < 0.12 * g.look.tall), None)
+                same = next((o for o in row[-3:] if o.text == g.text and abs(o.u - g.u) < 0.12 * g.look.tall), None)
                 if same is not None:
-                    same.twins.append(g)
+                    if g.order > same.order:            # the one on top is the word, the other its shadow
+                        row[row.index(same)] = g
+                        g.twins, same.twins = [same, *same.twins], []
+                    else:
+                        same.twins.append(g)
                     continue
                 end = max(o.end for o in row[-3:]) if row else g.u
                 tall = max(g.look.tall, row[-1].look.tall) if row else 0.0
                 # A first letter three lines high is no part of the line it stands on.
                 big = row and max(g.look.tall, row[-1].look.tall) > 2.2 * min(g.look.tall, row[-1].look.tall)
+                # Two cells of a table, each cut off at its own edge: "furniture and" stood right against "1,200.00".
+                if row and row[-1].clip != g.clip and not (_inside(g, row[-1].clip) and _inside(row[-1], g.clip)):
+                    big = True
                 if row and (big or g.u - end > 1.25 * tall or g.u - end > 0.5 * tall and _between(borders, end, g.u, g.v, tall)):
                     runs.append(row)
                     row = []
@@ -1705,6 +1963,12 @@ def _with_raised(runs: list) -> list:
     return [run for run in runs if any(g.text != " " for g in run)]
 
 
+def _labelled(row: _Row) -> bool:
+    """Whether it begins like "Customer: …", and not in the middle of a sentence that has a colon further on."""
+    label = re.match(r"(?:\w\s)?([^\W\d_])(?:(?![.!?]\s)[^:]){0,31}:(?:\s|$)", row.text)
+    return label is not None and not label[1].islower()
+
+
 def _paragraphs(page: _Page) -> list:
     rows = sorted(_rows(page), key=lambda r: (r.turn, -round(r.v, 1), r.left))
     steps = sorted(a.v - b.v for a, b in zip(rows, rows[1:]) if a.turn == b.turn and 0.7 * a.size < a.v - b.v and abs(a.size - b.size) < 0.1 * a.size)
@@ -1728,7 +1992,7 @@ def _paragraphs(page: _Page) -> list:
                      and (0.7 * last.size < last.v - r.v < 2.0 * last.size or last.v - r.v < 2.7 * last.size and abs(last.v - r.v - usual) < 0.1 * last.size)
                      and abs(r.size - last.size) < 0.1 * last.size
                      and not _LEADER.search(last.text) and not _LEADER.search(r.text) and r.rtl == last.rtl and not re.match(r"[•●○▪■◦‣] ", r.text)
-                     and not _numbered(r) and id(r) not in headed and not _ruled_off(level, last, r)
+                     and not _numbered(r) and id(r) not in headed and not (r.turn == (1.0, 0.0) and _ruled_off(level, last, r))
                      and (abs(r.edge - last.edge) < 0.6 * last.size if len(run) > 1 else -3.2 * last.size < r.edge - last.edge < 3.2 * last.size
                           or abs((r.left + r.right) - (last.left + last.right)) < last.size
                           # A deep first line, when both reach the same right edge.
@@ -1753,7 +2017,8 @@ def _paragraphs(page: _Page) -> list:
             # In a list of short lines the longest always looks full: an address, or program code.
             sole = len(run) > 3 and sum(1 for x in run if x.right > right - 3 * last.size) < 2 and not r.text[0].islower()
             code = last.cells[0][0].look.font.fixed and re.search(r"[;{}]$|\s=\s|\w\(", last.text)
-            if not full or sole or code:
+            # "Invoice number: …" over "Customer: …": two things, not one that goes on, and they were set as one line.
+            if not full or sole or code or _labelled(r) and _labelled(part[0]):
                 break
             part.append(r)
         # The rest starts again: entry [2] of a list had been taken with [1], and its own second line was left alone.
@@ -1769,7 +2034,7 @@ def _paragraphs(page: _Page) -> list:
 def _alignment(p: _Paragraph, rows: list, page: _Page) -> str:
     """Whether a changed line starts, ends or centres where it did: a column of numbers lines up on the right."""
     first = p.rows[0]
-    if first.rtl and len(p.rows) == 1 and abs((first.left + first.right) / 2 - float(page.page.mediabox.left + page.page.mediabox.right) / 2) > 2:
+    if first.rtl and len(p.rows) == 1 and abs((first.left + first.right) / 2 - (page.box[0] + page.box[2]) / 2) > 2:
         return "right"
     if len(p.rows) > 1:
         middles = [r.left + r.right for r in p.rows]
@@ -1782,8 +2047,7 @@ def _alignment(p: _Paragraph, rows: list, page: _Page) -> str:
     if any(lefts):
         return "left"
     if first.turn == (1.0, 0.0):
-        box = page.page.mediabox
-        if abs((first.left + first.right) / 2 - float(box.left + box.right) / 2) < 2:
+        if abs((first.left + first.right) / 2 - (page.box[0] + page.box[2]) / 2) < 2:
             return "centre"
     return "left"
 
@@ -1793,10 +2057,20 @@ class PdfChange(_Shared):
         from pypdf import PdfReader, PdfWriter
 
         self.filename = filename
-        reader = PdfReader(filename)
-        if reader.is_encrypted and not reader.decrypt(""):
-            raise ValueError(f"{filename} has a password. Ask for a copy without one.")
-        self.writer = PdfWriter(clone_from=reader)
+        if not os.path.isfile(filename):
+            raise ValueError(f"There is no file {filename!r} here.")
+        try:
+            reader = PdfReader(filename)
+            if reader.is_encrypted and not reader.decrypt(""):
+                raise ValueError(f"{filename} has a password. Ask for a copy without one.")
+            self.writer = PdfWriter(clone_from=reader)
+            if not self.writer.pages:
+                raise KeyError("no pages")
+        except ValueError:
+            raise
+        except Exception as exc:        # noqa: BLE001 - said in words
+            raise ValueError(f"{filename} can't be opened: it is damaged, or no PDF. Ask for it again.") from exc
+        self._olds: list = []
         fonts: dict = {}
         self.pages = [_Page(p, self.writer, fonts) for p in self.writer.pages]
         for page in self.pages:
@@ -1808,12 +2082,15 @@ class PdfChange(_Shared):
                 self.lines.append([len(self.lines) + 1, p.shown, p, n])
             page.pictures.sort(key=lambda x: (-x[1][3], x[1][0]))
             self.pictures += [(n, *x) for x in page.pictures]
+        self.fields = self._filled_in()
         ends = sum(len(re.findall(r"[a-z]-\n[a-z]", t)) for _, t, *_ in self.lines)
         self._begin()
         self._cuts_words = ends >= 3    # a file that divides words at a line's end; else that hyphen is the word's own
 
     def show(self, find: str = "", start: int = 1, most: int = 150) -> str:
         text = str(self._no_text() or super().show(find, start, most))
+        if not find or any(find.lower() in value.lower() for value in self.fields.values()):
+            text += "".join(f"\n[form field {name!r}]  {value}" for name, value in self.fields.items() if value)
         if find or not self.pictures:
             return text
         return text + "\n" + "\n".join(f"[picture {i}]  page {n}, {b[2] - b[0]:.0f} x {b[3] - b[1]:.0f} points, {float(b[1]):.0f} from the bottom"
@@ -1821,6 +2098,18 @@ class PdfChange(_Shared):
 
     def _row(self, line) -> str:
         return f"{line[0]}  {line[1].replace('-' + chr(10), '-').replace(chr(10), ' ')}   (page {line[3]})"
+
+    def _filled_in(self) -> dict:
+        """What is typed into the fields of a form. It isn't on the page, and was neither shown nor found."""
+        if "/AcroForm" not in self.writer.root_object:
+            return {}
+        try:
+            return {name: str(f.get("/V") or "") for name, f in (self.writer.get_fields() or {}).items() if f.get("/FT") == "/Tx"}
+        except Exception:               # noqa: BLE001 - a broken form: the page is still read
+            return {}
+
+    def _other_texts(self) -> "list[str]":
+        return list(self.fields.values())
 
     def _no_text(self) -> "ValueError | None":
         if self.lines:
@@ -1832,20 +2121,29 @@ class PdfChange(_Shared):
         return ValueError(f"There is no text in {self.filename}.")
 
     def replace(self, old: str, new: str) -> "PdfChange":
-        """`old` becomes `new` on every page."""
-        if (bad := self._no_text()):
+        """`old` becomes `new` on every page, and in the fields of a form."""
+        if (bad := self._no_text()) and not any(self.fields.values()):
             raise bad
-        done = 0
+        try:
+            whole = self._spelled(old)
+        except ValueError as note:
+            if self.fields:
+                raise ValueError(f"{note}\nIt also has form fields: fill those with pypdf's update_page_form_field_values.") from None
+            raise
         for line in self.lines:
-            line[1], n = _swap(line[1], old, new)
+            line[1], n = _swap(line[1], old, new, whole)
             if n:
                 self._changed(line, n)
-            done += n
-        if not done:
-            note = _not_there(self.filename, old, [(n, t) for n, t, *_ in self.lines])
-            if self.writer.get_fields():
-                note = ValueError(f"{note}\nIt also has form fields: fill those with pypdf's update_page_form_field_values.")
-            raise note
+        typed = {}
+        for name, value in self.fields.items():
+            text, n = _swap(value, old, new, whole)
+            if n:
+                typed[name] = self.fields[name] = text
+                self._changed(times=n)
+        for page in self.writer.pages if typed else ():
+            if "/Annots" in page:
+                self.writer.update_page_form_field_values(page, typed, auto_regenerate=False)
+        self._olds.append((old, whole))
         return self
 
     def write(self, line: "int | str", text: str) -> "PdfChange":
@@ -1871,30 +2169,58 @@ class PdfChange(_Shared):
         raise ValueError("A PDF has no room that opens up by itself. Put a picture or a few words in an empty place with "
                          "place('logo.png', page=1, at='top right', width_cm=4), or make a new document.")
 
-    def place(self, what: str, page: int = 1, at: str = "top right", width_cm: float = 4) -> "PdfChange":
-        """A picture, or a few words, in a corner of a page: 'top left', 'top', 'top right', 'middle', 'bottom left', 'bottom', 'bottom right'."""
+    _SPOTS = ("top left", "top", "top right", "middle", "bottom left", "bottom", "bottom right")
+
+    def place(self, what: str, page: int = 1, at: str = "top right", width_cm: float = 4, over: bool = False) -> "PdfChange":
+        """A picture, or a few words, in a corner of a page: 'top left', 'top', 'top right', 'middle', 'bottom left', 'bottom', 'bottom right'.
+        `over=True` puts it over what is there, as a stamp."""
         self._count_page(page)
-        box = self.writer.pages[page - 1].mediabox
-        left, bottom, right, top = (float(x) for x in (box.left, box.bottom, box.right, box.top))
-        wide = width_cm * 28.35
+        mine = self.pages[page - 1]
+        x0, y0, x1, y1 = mine.box
+        # As it is looked at: a page stored on its side is turned first, and "top right" is the top right that is seen.
+        turned = int(self.writer.pages[page - 1].get("/Rotate", 0) or 0) % 360
+        wide, tall = (y1 - y0, x1 - x0) if turned in (90, 270) else (x1 - x0, y1 - y0)
+        to = {90: (0, 1, -1, 0, x1, y0), 180: (-1, 0, 0, -1, x1, y1), 270: (0, -1, 1, 0, x0, y1)}.get(turned, (1, 0, 0, 1, x0, y0))
+        picture = os.path.isfile(what)
+        if picture:
+            from reportlab.lib.utils import ImageReader
+
+            image = ImageReader(_ready(what))
+            w, h = image.getSize()
+            broad = min(width_cm * 28.35, wide - 72)
+            high = broad * h / w
+        else:
+            from reportlab.pdfbase.pdfmetrics import stringWidth
+
+            font = _stand_in(_PLAIN, what)
+            broad, high = stringWidth(what, font, 11), 11
+        a, b, c, d, e, f = to
+        back = lambda box: _around([((x - e) * a + (y - f) * b, (x - e) * c + (y - f) * d) for x, y in (box[:2], box[2:])])          # noqa: E731
+        there = [back(box) for box in ((g.x - 0.3 * g.look.tall, g.y - 0.4 * g.look.tall, g.x + 0.3 * g.look.tall, g.y + 0.4 * g.look.tall)
+                                       for g in mine.letters if g.text.strip())]
+        there += [back(box) for box in (*(x[1] for x in mine.pictures), *mine.fields) if (box[2] - box[0]) * (box[3] - box[1]) < 0.8 * wide * tall]
+        there += [box for n, box in getattr(self, "_put", []) if n == page]
+
+        def spot(at: str) -> tuple:
+            x = 36 if "left" in at else wide - 36 - broad if "right" in at else (wide - broad) / 2
+            y = tall - 36 - high if "top" in at else 36 if "bottom" in at else (tall - high) / 2
+            return x, y, x + broad, y + high
+        free = lambda box: not any(q[0] < box[2] and q[2] > box[0] and q[1] < box[3] and q[3] > box[1] for q in there)          # noqa: E731
+        box = spot(at)
+        if not over and not free(box):
+            others = [name for name in self._SPOTS if free(spot(name))]
+            raise ValueError(f"There are words or a picture at the {at} of page {page} already. "
+                             + (f"Free at this size: {', '.join(others)}. " if others else "Nothing is free at this size. ")
+                             + "Take one of these, make it smaller with width_cm, or put it over them, as a stamp, with over=True.")
+        self._put = [*getattr(self, "_put", []), (page, box)]
 
         def draw(canvas) -> None:
-            picture = os.path.isfile(what)
+            canvas.transform(*to)
             if picture:
-                from reportlab.lib.utils import ImageReader
-
-                w, h = ImageReader(what).getSize()
-                high = wide * h / w
+                canvas.drawImage(image, box[0], box[1], broad, high, mask="auto")
             else:
-                size, high = 11, 11
-                canvas.setFont(_stand_in(_PLAIN, what), size)
-            broad = wide if picture else canvas.stringWidth(what, canvas._fontname, 11)
-            x = left + 36 if "left" in at else right - 36 - broad if "right" in at else (left + right - broad) / 2
-            y = top - 36 - high if "top" in at else bottom + 36 if "bottom" in at else (top + bottom - high) / 2
-            if picture:
-                canvas.drawImage(what, x, y, broad, high, mask="auto")
-            else:
-                canvas.drawString(x, y, what)
+                canvas.setFont(font, 11)
+                canvas.drawString(box[0], box[1], what)
         self._drawn.append((page, draw))
         self._changed()
         return self
@@ -1908,12 +2234,21 @@ class PdfChange(_Shared):
         from PIL import Image
         from pypdf import PdfWriter
 
-        page, key, box, things, name = self.pictures[self._count(number, len(self.pictures))]
-        with Image.open(path) as im:
+        page, key, box, things, name, lin = self.pictures[self._count(number, len(self.pictures))]
+        with Image.open(_ready(path)) as im:
             im = im.convert("RGBA")
             flat = Image.new("RGB", im.size, "white")
             flat.paste(im, mask=im.getchannel("A"))
-        shape = max(0.01, (box[2] - box[0]) / max(0.01, box[3] - box[1]))
+        # The old one may be stored on its side or upside down, and turned as it is drawn. So is the new one, then.
+        turned = math.radians(int(self.writer.pages[page - 1].get("/Rotate", 0) or 0))
+        look = lambda x, y: (round(x * math.cos(turned) + y * math.sin(turned), 3), round(y * math.cos(turned) - x * math.sin(turned), 3))          # noqa: E731
+        side = lambda x, y: (int(math.copysign(1, x)), 0) if abs(x) >= abs(y) else (0, int(math.copysign(1, y)))          # noqa: E731
+        T = Image.Transpose
+        way = {((-1, 0), (0, 1)): T.FLIP_LEFT_RIGHT, ((1, 0), (0, -1)): T.FLIP_TOP_BOTTOM, ((-1, 0), (0, -1)): T.ROTATE_180, ((0, 1), (-1, 0)): T.ROTATE_270,
+               ((0, -1), (1, 0)): T.ROTATE_90, ((0, 1), (1, 0)): T.TRANSVERSE, ((0, -1), (-1, 0)): T.TRANSPOSE}.get((side(*look(*lin[:2])), side(*look(*lin[2:]))))
+        if way is not None:
+            flat = flat.transpose(way)
+        shape = max(0.01, math.hypot(*lin[:2]) / max(0.01, math.hypot(*lin[2:])))
         w, h = max(flat.width, round(flat.height * shape)), max(flat.height, round(flat.width / shape))
         sheet = Image.new("RGB", (w, h), "white")
         sheet.paste(flat, ((w - flat.width) // 2, (h - flat.height) // 2))
@@ -1958,17 +2293,32 @@ class PdfChange(_Shared):
                 self._redraw(page, mine, fonts)
         for n in sorted({n for n, _ in self._drawn}):
             self._overlay(n, [draw for m, draw in self._drawn if m == n])
-        self.writer.compress_identical_objects()            # what was taken out isn't left lying in the file
+        # What was taken out isn't left lying in the file. Only that: two layers of one name are alike, and were made one.
+        clean = self.writer.compress_identical_objects
+        clean(**({"remove_duplicates": False} if "remove_duplicates" in inspect.signature(clean).parameters else {"remove_identicals": False}))
         signed = self.writer.root_object.get("/AcroForm")
         signed = signed is not None and int(signed.get_object().get("/SigFlags", 0) or 0) & 1
         with open(target, "wb") as f:
             self.writer.write(f)
-        done, touched = self.changes, self._touched
+        done, touched, inside, still = self.changes, self._touched, self._inside, self._still()
         self.__init__(target)               # what is changed after this is changed in what was just saved
-        after, self.changes, self._touched, self.saved = len(self.pictures), done, touched, True
-        said = self._said(target, had, after, ". It was signed, and a changed file's signature no longer holds: say so" if signed else "")
+        after, self.changes, self._touched, self._inside, self.saved = len(self.pictures), done, touched, inside, True
+        said = self._said(target, had, after, (". It was signed, and a changed file's signature no longer holds: say so" if signed else "") + still)
         self._begin()
         return said
+
+    def _still(self) -> str:
+        """Old words that are in the file and not seen: under a black bar, in a layer that is off, behind a scan."""
+        left: dict = {}
+        for n, page in enumerate(self.pages, 1):
+            if self._olds and page.unseen:
+                texts = [r.text for r in _rows(types.SimpleNamespace(letters=page.unseen, rules=[]))]
+                for old, whole in self._olds:
+                    if any(_places(t, old, whole) for t in texts):
+                        left.setdefault(old, []).append(str(n))
+        return "".join(f"\nStill in the file, out of sight (under a drawn box, in a layer that is switched off, or behind a scan): {old!r} on page "
+                       f"{', '.join(pages[:8])}. It can't be changed here, and can be copied out of the file: tell the person."
+                       for old, pages in left.items())
 
     def _overlay(self, number: int, draws: list) -> None:
         from pypdf import PdfReader
@@ -2019,10 +2369,10 @@ class PdfChange(_Shared):
 
         def add(kind: str, thing) -> NameObject:
             """`thing` among the page's own resources, whatever drawing it came from."""
-            shelf = page.resources.get(kind)
+            shelf = page.streams[0].own().get(kind)
             if shelf is None:
                 shelf = DictionaryObject()
-                page.resources[NameObject(kind)] = shelf
+                page.streams[0].own()[NameObject(kind)] = shelf
             shelf = shelf.get_object()
             key = (kind, id(shelf), getattr(thing, "idnum", None) or id(thing))
             if key not in fonts:
@@ -2030,25 +2380,32 @@ class PdfChange(_Shared):
                 shelf[fonts[key]] = thing
             return fonts[key]
 
+        f = lambda x: FloatObject(round(x, 5))          # noqa: E731
+
         def painted(look: _Look) -> list:
             out = []
-            for args, op, home in (*look.states, *look.paint):
-                shelf = home.resources.get({b"cs": "/ColorSpace", b"gs": "/ExtGState"}.get(op, "/None"))
-                if args and isinstance(args[-1], NameObject) and op in (b"sc", b"scn"):
-                    out.append(([FloatObject(0)], b"g"))        # a pattern: plain black can always be read
+            for args, op, home in (*look.states, *look.paint, *look.pen):
+                if args and isinstance(args[-1], NameObject) and op in (b"sc", b"scn", b"SC", b"SCN"):
+                    pattern = _shelf(home, "/Pattern", args[-1])
+                    if pattern is not None and home is page.streams[0]:         # a gradient lies on the page, wherever the words are
+                        out.append(([*args[:-1], add("/Pattern", home.resources["/Pattern"].get_object().raw_get(args[-1]))], op))
+                    else:                                                       # in a drawing it lies in that: one colour of it, then
+                        out.append(([FloatObject(round(x, 3)) for x in _rgb([(args, op.lower(), home)])], b"rg" if op.islower() else b"RG"))
                     continue
+                kind = {b"cs": "/ColorSpace", b"CS": "/ColorSpace", b"gs": "/ExtGState"}.get(op, "/None")
+                shelf = home.resources.get(kind)
                 if shelf is not None and args and args[0] in shelf.get_object():
                     raw = shelf.get_object().raw_get(args[0])
                     if op == b"gs" and "/SMask" in raw.get_object() and raw.get_object()["/SMask"] != "/None":
                         continue
-                    out.append(([add("/ColorSpace" if op == b"cs" else "/ExtGState", raw)], op))
+                    out.append(([add(kind, raw)], op))
                 elif op != b"gs":
-                    out.append((args, op))
+                    out.append(([f(x) if type(x) is float else x for x in args], op))
             return out
 
         drawn: list = []
         for run in new_ops:
-            look, f = run["look"], lambda x: FloatObject(round(x, 5))
+            look = run["look"]
             items = ArrayObject()
             for item in run["items"]:
                 items.append(ByteStringObject(item) if isinstance(item, bytes) else f(item))
@@ -2057,14 +2414,23 @@ class PdfChange(_Shared):
                       ([NumberObject(look.mode if look.mode < 3 else 0)], b"Tr"), ([f(x) for x in run["at"]], b"Tm"), ([items], b"TJ"), ([], b"ET"), ([], b"Q")]
 
         first = page.streams[0]
-        for stream in page.streams[1:]:
-            if stream.out or stream.swap:
+        for stream in reversed(page.streams[1:]):           # one drawn in another is done before that one
+            if stream.out or stream.swap or stream._own is not None:
                 thing, things, name = stream.put
-                things[name] = packed(stream.content, {k: v for k, v in thing.items() if k not in ("/Filter", "/DecodeParms", "/Length")})
+                about = {k: thing.raw_get(k) for k in thing if k not in ("/Filter", "/DecodeParms", "/Length")}
+                if stream._own is not None:
+                    about[NameObject("/Resources")] = stream._own
+                stream.above.own()[NameObject("/XObject")][name] = packed(stream.content, about)
+        if first._own is not None:
+            page.page[NameObject("/Resources")] = page.resources = first._own
         ops = first.content.operations
-        open_ = sum(1 for _, op in ops if op == b"q") - sum(1 for _, op in ops if op == b"Q")
+        depth = low = 0
+        for _, op in ops:
+            depth += (op == b"q") - (op == b"Q")
+            low = min(low, depth)
         whole = ContentStream(None, self.writer)
-        whole.operations = [([], b"q"), *ops, *[([], b"Q")] * (1 + max(0, open_)), *drawn]
+        # One Q too many took back the q around it, and the new words stood somewhere else.
+        whole.operations = [*[([], b"q")] * (1 - low), *ops, *[([], b"Q")] * (1 - low + depth), *drawn]
         # Not replace_contents(): it empties the old stream, and another page may be drawn from the same one.
         page.page[NameObject("/Contents")] = packed(whole)
         if apart:
@@ -2105,6 +2471,9 @@ class PdfChange(_Shared):
         def draw(c) -> None:
             look, (a, b, *_, x, y) = run["look"], run["at"]
             c.setFillColorRGB(*_rgb(look.paint))
+            clear = [float(state["/ca"]) for args, _, home in look.states if "/ca" in (state := _shelf(home, "/ExtGState", args[0]) or {})]
+            if clear and clear[-1] < 1:
+                c.setFillAlpha(clear[-1])
             c.translate(x, y)
             c.rotate(math.degrees(math.atan2(b, a)))
             c.setFont(run["other"], run["size"])
@@ -2112,10 +2481,46 @@ class PdfChange(_Shared):
         return draw
 
 
+def _worked(function, values: list) -> "list[float] | None":
+    """What a colour's or a gradient's function gives for these values."""
+    if isinstance(function, list):
+        parts = [_worked(f.get_object(), values) for f in function]
+        return [x for part in parts for x in part] if all(parts) else None
+    kind, t = function.get("/FunctionType"), values[0] if values else 1.0
+    if kind == 2:
+        zero, one = ([float(x) for x in function.get(k, [d])] for k, d in (("/C0", 0), ("/C1", 1)))
+        return [a + t ** float(function.get("/N", 1)) * (b - a) for a, b in zip(zero, one)]
+    if kind == 3:
+        inner = function["/Functions"]
+        n = bisect.bisect_right([float(x) for x in function.get("/Bounds", [])], t)
+        return _worked(inner[min(n, len(inner) - 1)].get_object(), [0.5])
+    if kind == 0 and len(values) == 1 and int(function.get("/BitsPerSample", 8)) == 8:
+        reach = [float(x) for x in function["/Range"]]
+        many, data, at = len(reach) // 2, function.get_data(), round(t * (int(function["/Size"][0]) - 1))
+        return [reach[2 * i] + data[at * many + i] / 255 * (reach[2 * i + 1] - reach[2 * i]) for i in range(many)]
+    return None
+
+
 def _rgb(paint: list) -> "tuple[float, float, float]":
-    for args, op, _ in reversed(paint):
+    """The colour these instructions give, for words that are written with another font."""
+    space = None
+    for args, op, home in paint:
+        if op == b"cs" and args:
+            space = _shelf(home, "/ColorSpace", args[0])
+    for args, op, home in reversed(paint):
+        if op not in (b"g", b"rg", b"k", b"sc", b"scn"):
+            continue
         v = [float(x) for x in args if isinstance(x, (int, float))]
-        if op in (b"g", b"rg", b"k", b"sc", b"scn") and len(v) in (1, 3, 4):
+        try:
+            if op in (b"sc", b"scn") and args and isinstance(args[-1], str):
+                shade = _shelf(home, "/Pattern", args[-1])["/Shading"].get_object()
+                v = _worked(shade["/Function"].get_object(), [0.5]) or [0.0]
+            elif op in (b"sc", b"scn") and isinstance(space, list) and space[0] in ("/Separation", "/DeviceN"):
+                # Here 1 is all of the ink, and black words came out white.
+                v = _worked(space[3].get_object(), v) or [1 - max(v)]
+        except (TypeError, ValueError, IndexError, KeyError, AttributeError):
+            v = [0.0]
+        if len(v) in (1, 3, 4):
             v = [min(1.0, max(0.0, x)) for x in v]
             return (v[0],) * 3 if len(v) == 1 else tuple(v) if len(v) == 3 else tuple((1 - x) * (1 - v[3]) for x in v[:3])
     return 0.0, 0.0, 0.0
@@ -2281,7 +2686,7 @@ class _Setter:
             if fonts:
                 font = min(fonts, key=lambda f: f.bold != look.font.bold)
                 if _ALONE.match(ch) or font.bold == look.font.bold:
-                    return _Look(font, look.size, look.gap, look.scale, look.mode, look.paint, look.states, look.lin, look.home)
+                    return _Look(font, look.size, look.gap, look.scale, look.mode, look.paint, look.states, look.lin, look.home, look.pen)
         return look
 
     def _blank(self, word: dict, size: float) -> float:
@@ -2308,13 +2713,16 @@ class _Setter:
         for r in _rows_of(page):
             if id(r) not in mine and r.turn == p.rows[0].turn and r.text != "" and not any(r.all[0] is q.all[0] for q in p.rows):
                 boxes.append((r.left, r.v - 0.25 * r.size, r.right, r.v + 0.75 * r.size))
-        flat = p.rows[0].turn == (1.0, 0.0)
+        turn = p.rows[0].turn
+        flat = turn in _SQUARE              # also a page stored on its side
+        upright = lambda box: _around(((c := _along(turn, box))[:2], c[2:]))          # noqa: E731
         if flat:
-            boxes += [box for _, box, *_ in page.pictures if not (box[0] < p.left and box[2] > p.rows[0].right and box[3] > top and box[1] < low)]
+            # Pictures, the fields of a form, and black bars.
+            boxes += [box for box in map(upright, (*(x[1] for x in page.pictures), *page.fields, *page.covers))
+                      if not (box[0] < p.left and box[2] > p.rows[0].right and box[3] > top and box[1] < low)]
         old = max(r.right for r in p.rows)
-        box = page.page.mediabox
-        edges = [float(x) for x in (box.left, box.right)] if flat else [min(g.u for g in page.letters), max(g.end for g in page.letters)]
-        margin = max(18.0, min(g.u for g in page.letters if g.turn == p.rows[0].turn) - edges[0]) if flat else 0.0
+        edges = upright(page.box)[::2] if flat else [min(g.u for g in page.letters), max(g.end for g in page.letters)]
+        margin = max(18.0, min(g.u for g in page.letters if g.turn == turn) - edges[0]) if flat else 0.0
         # A line that isn't straight on the right stopped before the word that didn't fit, a little short of the edge.
         right = (p.right + (0 if p.straight else 0.5 * p.size)) if p.right else edges[1] - margin
         left = edges[0] + margin
@@ -2325,7 +2733,7 @@ class _Setter:
                 elif x1 <= p.left + 1:
                     left = max(left, x1 + 0.5 * p.size)
         if flat:
-            for x0, y0, x1, y1 in page.rules:
+            for x0, y0, x1, y1 in (_along(turn, r) for r in page.rules):
                 if abs(x0 - x1) < 0.5 and min(y0, y1) < top - 0.5 * p.size and max(y0, y1) > low + 0.5 * p.size:
                     if x0 >= old - 1:
                         right = min(right, x0 - 0.25 * p.size)
@@ -2353,7 +2761,7 @@ class _Setter:
         if len(self.rows_hit) == 1:
             row = p.rows[start]
             words = self._measured([c for c in self.cells if c[3] == start])
-            lines = self._fill(words, [right - self._edge(start)], 1.0)
+            lines = self._fill(words, [self._until(start, right, boxes) - self._edge(start)], 1.0)
             wide = self._wide(words, 1.0)
             last = start == len(p.rows) - 1
             if lines is not None and words and (last or abs(wide - (row.right - row.left)) < 0.05 * (right - p.left) or p.align == "centre"):
@@ -2363,7 +2771,7 @@ class _Setter:
             words = self._measured([c for c in self.cells if c[3] >= begin])
             have = len(p.rows) - begin
             most = have + self._free(boxes, right)
-            lines = self._fill(words, [right - self._edge(begin + n) for n in range(most)], size)
+            lines = self._fill(words, [self._until(begin + n, right, boxes) - self._edge(begin + n) for n in range(most)], size)
             if lines is not None:
                 return [g for r in p.rows[begin:] for g in r.all], self._place(lines, begin, size, right)
         raise self._too_long()
@@ -2435,6 +2843,14 @@ class _Setter:
                 if isinstance(mark, _LinkBox):
                     mark.point("".join(g.text for i, g in enumerate(over) if not i or g is not over[i - 1]), now)
                 mark.put([(a - less, b + more, v - row.v) for v, (a, b) in places.items()])
+
+    def _until(self, n: int, right: float, boxes: list) -> float:
+        """How far right this row may go: a short second line can have something beside it that the first is longer than."""
+        if n >= len(self.p.rows):
+            return right
+        row = self.p.rows[n]
+        beside = [x0 - 0.5 * row.size for x0, y0, _, y1 in boxes if x0 >= row.right - 1 and y0 < row.v + 0.6 * row.size and y1 > row.v + 0.1 * row.size]
+        return max(row.right, min([right, *beside]))
 
     def _edge(self, row: int) -> float:
         return self.p.left if row == 0 else self.p.rest

@@ -5,13 +5,18 @@ from __future__ import annotations
 import io
 import re
 import zipfile
+from pathlib import Path
 
 import docx
+import pypdf
 import pytest
 from docx.oxml import parse_xml
 from docx.oxml.ns import nsdecls
 from docx.shared import Cm
 from PIL import Image
+from pypdf import PdfWriter
+from pypdf.generic import ArrayObject, DictionaryObject, NameObject as N, NumberObject, StreamObject, TextStringObject
+from reportlab.pdfgen import canvas
 
 from primnox2.sandbox import doc_changes
 
@@ -293,3 +298,238 @@ def test_a_german_word_has_other_names_for_its_headings_and_long_ones_dont_wait(
     c.add("Einleitung", "Dieser Text ist neu.").replace("end", "the end")
     c.save()
     assert [(p.text, p.style.name) for p in docx.Document("a.docx").paragraphs][1] == ("Dieser Text ist neu.", "Normal")
+
+
+# ── PDF ──────────────────────────────────────────────────────────────────────
+def sheet(name: str, draw, **kw) -> str:
+    c = canvas.Canvas(name, **kw)
+    c.setFont("Helvetica", 12)
+    draw(c)
+    c.save()
+    return name
+
+
+def raw(name: str, content: bytes, more=None, pages: int = 1, fonts: str = "Helvetica") -> str:
+    """A PDF from its own instructions, for what reportlab doesn't write."""
+    w = PdfWriter()
+    font = w._add_object(DictionaryObject({N("/Type"): N("/Font"), N("/Subtype"): N("/Type1"), N("/BaseFont"): N("/" + fonts), N("/Encoding"): N("/WinAnsiEncoding")}))
+    shared = w._add_object(DictionaryObject({N("/Font"): DictionaryObject({N("/F1"): font})}))
+    for _ in range(pages):
+        page = w.add_blank_page(595, 842)
+        s = StreamObject()
+        s.set_data(content)
+        page[N("/Contents")], page[N("/Resources")] = w._add_object(s), shared
+    if more:
+        more(w, shared.get_object())
+    w.write(name)
+    return name
+
+
+def words(name: str, page: int = 0) -> str:
+    return pypdf.PdfReader(name).pages[page].extract_text()
+
+
+def lines(name: str) -> list[str]:
+    return [" ".join(line[1].split()) for line in doc_changes.Change(name).lines]
+
+
+def content(name: str, page: int = 0) -> bytes:
+    return pypdf.PdfReader(name).pages[page].get_contents().get_data()
+
+
+def test_what_is_under_a_box_is_left_there_and_said():
+    """A salary under a black bar came out beside it once the line was changed."""
+    def draw(c):
+        c.drawString(72, 700, "Salary 4000 euros")
+        c.rect(110, 695, 100, 18, stroke=0, fill=1)
+        c.setFillColorRGB(1, 1, 1)
+        c.drawString(72, 600, "")
+        c.setFillColorRGB(0, 0, 0)
+        c.drawString(72, 640, "Paid in euros")
+        c.setFillColorRGB(1, 1, 0)
+        c.setFillAlpha(0.4)
+        c.rect(70, 636, 90, 16, stroke=0, fill=1)                      # a marker pen: seen through
+    c = doc_changes.Change(sheet("a.pdf", draw))
+    assert lines("a.pdf") == ["Salary", "Paid in euros"]
+    said = c.replace("Salary", "Pay").replace("euros", "dollars").save("b.pdf")
+    assert lines("b.pdf") == ["Pay", "Paid in dollars"] and "Still in the file, out of sight" in said and "'euros' on page 1" in said
+
+
+def _layers(w, res) -> None:
+    group = lambda: w._add_object(DictionaryObject({N("/Type"): N("/OCG"), N("/Name"): TextStringObject("Notes")}))          # noqa: E731
+    a, b = group(), group()
+    res[N("/Properties")] = DictionaryObject({N("/On"): a, N("/Off"): b})
+    w.root_object[N("/OCProperties")] = DictionaryObject({N("/OCGs"): ArrayObject([a, b]), N("/D"): DictionaryObject({N("/OFF"): ArrayObject([b])})})
+
+
+def test_a_layer_that_is_off_stays_off():
+    """Two layers of one name are alike in the file, and were made one: what was switched off showed."""
+    raw("a.pdf", b"/OC /On BDC BT /F1 12 Tf 72 700 Td (Price 400 euros) Tj ET EMC /OC /Off BDC BT /F1 12 Tf 72 600 Td (Bought for 250) Tj ET EMC", _layers)
+    assert lines("a.pdf") == ["Price 400 euros"]
+    doc_changes.Change("a.pdf").replace("400", "500").save("b.pdf")
+    assert lines("b.pdf") == ["Price 500 euros"] and "Bought for 250" in words("b.pdf")
+    off = pypdf.PdfReader("b.pdf").trailer["/Root"]["/OCProperties"]
+    assert len({x.idnum for x in off["/OCGs"]}) == 2 and off["/D"]["/OFF"][0].idnum == off["/OCGs"][1].idnum
+
+
+def test_cells_that_cut_their_words_off_arent_mixed():
+    cell = "q {} 690 100 20 re W n BT /F1 11 Tf {} 696 Td ({}) Tj ET Q "
+    raw("a.pdf", (cell.format(60, 62, "Garden furniture and other things for outdoors") + cell.format(160, 165, "1,200.00")).encode())
+    assert lines("a.pdf") == ["Garden furniture and", "1,200.00"]
+
+
+def test_a_letterhead_two_pages_share_changes_on_the_page_that_was_meant():
+    def form(w, res) -> None:
+        s = StreamObject()
+        s.update({N("/Type"): N("/XObject"), N("/Subtype"): N("/Form"), N("/BBox"): ArrayObject([NumberObject(x) for x in (0, 0, 595, 842)]),
+                  N("/Resources"): DictionaryObject({N("/Font"): res.raw_get("/Font")})})
+        s.set_data(b"BT /F1 14 Tf 72 780 Td (Acme Ltd, 12 High Street) Tj ET")
+        res[N("/XObject")] = DictionaryObject({N("/Head"): w._add_object(s)})
+    raw("a.pdf", b"/Head Do BT /F1 12 Tf 72 700 Td (A page) Tj ET", form, pages=3)
+    c = doc_changes.Change("a.pdf")
+    c.write(1, "Beta Ltd, 12 High Street").save("b.pdf")
+    assert [words("b.pdf", n).replace("\n", " ") for n in range(3)] == ["A page Beta Ltd, 12 High Street", *["Acme Ltd, 12 High Street A page"] * 2]
+    c = doc_changes.Change("a.pdf")
+    c.replace("Acme", "Beta")
+    assert "3 changes" in c.save("c.pdf") and all("Beta Ltd" in words("c.pdf", n) and "Acme" not in words("c.pdf", n) for n in range(3))
+
+
+def test_letters_a_font_left_out_arent_used():
+    """"735" was called done and stood nowhere: the font had been cut down to the letters used, and its name didn't say so."""
+    from reportlab.pdfbase import pdfmetrics
+    from reportlab.pdfbase.ttfonts import TTFont
+    path = next((p for p in ("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", "C:/Windows/Fonts/verdana.ttf", "/Library/Fonts/Arial.ttf") if Path(p).is_file()), None)
+    if path is None:
+        pytest.skip("no font of this kind here")
+    pdfmetrics.registerFont(TTFont("Edge", path))
+    sheet("a.pdf", lambda c: (c.setFont("Edge", 12), c.drawString(72, 700, "Total due 400 euros")))
+    w = PdfWriter(clone_from="a.pdf")
+    for font in w.pages[0]["/Resources"]["/Font"].values():
+        font = font.get_object()
+        if "+" in font["/BaseFont"]:
+            font[N("/BaseFont")] = font["/FontDescriptor"][N("/FontName")] = N("/" + font["/BaseFont"].split("+")[1])
+            font.pop("/ToUnicode")
+            font[N("/Encoding")] = N("/WinAnsiEncoding")
+    w.write("b.pdf")
+    font = doc_changes.Change("b.pdf").pages[0].letters[0].look.font
+    assert font.embedded and not font.subset and font.code("4") is not None and font.code("é") is None
+    assert font.code("7") is not None                                  # not used so far, but there: this library keeps the plain letters
+
+
+@pytest.mark.parametrize("text, old, new, says", [("Meeting on 1 May. Payment by 21 May. Ask the Mayor.", "1 May", "2 May", "Meeting on 2 May. Payment by 21 May. Ask the Mayor."),
+                                                  ("Rent 400 and 1,400 euros", "400", "500", "Rent 500 and 1,400 euros")])
+def test_a_number_in_a_pdf_is_changed_where_it_is_one(text, old, new, says):
+    sheet("a.pdf", lambda c: c.drawString(72, 700, text))
+    said = doc_changes.Change("a.pdf").replace(old, new).save()
+    assert lines("a.pdf") == [says] and "Left as they are" in said
+
+
+def test_new_words_have_the_colour_of_the_old_ones():
+    def colours(w, res) -> None:
+        ink = DictionaryObject({N("/FunctionType"): NumberObject(2), N("/Domain"): ArrayObject([NumberObject(0), NumberObject(1)]), N("/N"): NumberObject(1),
+                                N("/C0"): ArrayObject([NumberObject(0)] * 4), N("/C1"): ArrayObject([NumberObject(x) for x in (0, 0, 0, 1)])})
+        shade = DictionaryObject({N("/ShadingType"): NumberObject(2), N("/ColorSpace"): N("/DeviceRGB"), N("/Coords"): ArrayObject([NumberObject(x) for x in (72, 0, 300, 0)]),
+                                  N("/Function"): DictionaryObject({N("/FunctionType"): NumberObject(2), N("/Domain"): ArrayObject([NumberObject(0), NumberObject(1)]),
+                                                                    N("/N"): NumberObject(1), N("/C0"): ArrayObject([NumberObject(x) for x in (1, 1, 0)]),
+                                                                    N("/C1"): ArrayObject([NumberObject(x) for x in (1, 0, 0)])})})
+        res[N("/ColorSpace")] = DictionaryObject({N("/Ink"): ArrayObject([N("/Separation"), N("/Black"), N("/DeviceCMYK"), ink])})
+        res[N("/Pattern")] = DictionaryObject({N("/P0"): DictionaryObject({N("/PatternType"): NumberObject(2), N("/Shading"): shade})})
+    raw("a.pdf", b"/Ink cs 1 sc BT /F1 12 Tf 72 700 Td (Due 400 euros) Tj ET /Pattern cs /P0 scn BT /F1 12 Tf 72 650 Td (Summer party) Tj ET "
+                 b"1 0 0 rg 1 0 0 RG 0.6 w BT /F1 12 Tf 2 Tr 72 600 Td (Very bold) Tj ET", colours)
+    c = doc_changes.Change("a.pdf")
+    ink, party, bold = (line[2].rows[0].all[0].look for line in c.lines)
+    assert doc_changes._rgb(ink.paint) == (0, 0, 0) and doc_changes._rgb(party.paint) == (1, 0.5, 0)
+    c.replace("400", "500").replace("Summer", "Winter").replace("Very", "Really").save("b.pdf")
+    new = content("b.pdf")
+    assert re.search(rb"/Pattern cs\s+/\S+ scn", new[new.index(b"Q", len(content("a.pdf")) - 20):]) and new.count(b"0.6 w") >= 2, new
+
+
+def test_the_shadow_of_a_title_doesnt_become_the_title():
+    def draw(c):
+        c.setFillColorRGB(0.5, 0.5, 0.5)
+        c.drawString(71, 699.5, "Summer 2025")
+        c.setFillColorRGB(1, 0, 0)
+        c.drawString(72, 700, "Summer 2025")
+    c = doc_changes.Change(sheet("a.pdf", draw))
+    assert [line[1] for line in c.lines] == ["Summer 2025"] and doc_changes._rgb(c.lines[0][2].rows[0].all[0].look.paint) == (1, 0, 0)
+    c.replace("2025", "2026").save()
+    assert lines("a.pdf") == ["Summer 2026"] and "2025" not in words("a.pdf")
+
+
+def test_words_stay_out_of_fields_buttons_and_the_unseen_edge():
+    def draw(c):
+        c.drawString(72, 700, "Name:")
+        c.acroForm.textfield(name="name", value="John Smith", x=110, y=695, width=150, height=18, fontSize=12)
+        c.roundRect(72, 590, 130, 30, 8, stroke=1, fill=0)
+        c.drawString(82, 600, "Book now")
+        c.drawString(72, 500, "Customer: Anna")
+        c.drawString(72, 486, "Invoice: 2025-118")
+    sheet("a.pdf", draw)
+    c = doc_changes.Change("a.pdf")
+    assert "[form field 'name']  John Smith" in c.show()
+    assert [line[1] for line in c.lines] == ["Name:", "Book now", "Customer: Anna", "Invoice: 2025-118"]
+    for old, new in (("Name:", "Full name of the applicant:"), ("Book now", "Reserve your place in town today")):
+        c = doc_changes.Change("a.pdf")
+        with pytest.raises(ValueError, match="too long for the room"):
+            c.write(old, new).save("b.pdf")
+    assert "1 change" in doc_changes.Change("a.pdf").replace("John Smith", "Ann Lee").save("c.pdf")
+    assert pypdf.PdfReader("c.pdf").get_fields()["name"]["/V"] == "Ann Lee"
+
+    def crop(w, _) -> None:
+        w.pages[0][N("/MediaBox")] = ArrayObject([NumberObject(x) for x in (0, 0, 1190, 842)])
+        w.pages[0][N("/CropBox")] = ArrayObject([NumberObject(x) for x in (0, 0, 595, 842)])
+    raw("d.pdf", b"BT /F1 14 Tf 60 700 Td (The meeting is on Monday in the old town hall of Reading) Tj ET", crop)
+    c = doc_changes.Change("d.pdf")
+    c.replace("of Reading", "of Reading, second floor, and lasts until the evening bell").save()
+    assert max(g.end for g in doc_changes.Change("d.pdf").pages[0].letters) < 595
+
+
+@pytest.mark.parametrize("rotate, move", [(0, "1 0 0 1 0 0"), (90, "0 1 -1 0 595 0"), (270, "0 -1 1 0 0 842"), (180, "-1 0 0 -1 595 842")])
+def test_a_page_stored_on_its_side_gets_pictures_the_right_way_up(rotate, move):
+    """What was put "top right" stood at the bottom, on its side, and a new picture was squeezed."""
+    half = Image.new("RGB", (200, 100), "red")
+    half.paste("blue", (0, 0, 100, 50))                                # blue: top left
+    half.save("new.png")
+
+    def picture(w, res) -> None:
+        w.pages[0][N("/Rotate")] = NumberObject(rotate)
+        buf = io.BytesIO()
+        Image.new("RGB", (200, 100), "gray").save(buf, "PDF")
+        old = next(iter(PdfWriter(clone_from=io.BytesIO(buf.getvalue())).pages[0]["/Resources"]["/XObject"].values())).get_object().clone(w)
+        res[N("/XObject")] = DictionaryObject({N("/Im0"): old.indirect_reference or w._add_object(old)})
+    raw("a.pdf", f"q {move} cm BT /F1 12 Tf 60 500 Td (Order list) Tj ET q 200 0 0 100 60 300 cm /Im0 Do Q Q".encode(), picture)
+    c = doc_changes.Change("a.pdf")
+    c.picture(1, "new.png").place("new.png", at="top right", width_cm=4).save("b.pdf")
+    page = doc_changes.Change("b.pdf")
+    assert len(page.pictures) == 2
+    for _, _, box, things, name, lin in page.pictures:
+        turned = lin[0] * doc_changes.math.cos(doc_changes.math.radians(rotate)) + lin[1] * doc_changes.math.sin(doc_changes.math.radians(rotate))
+        assert turned > 50, (rotate, lin)                              # its bottom edge runs to the right, as it is seen
+    seen = [box for _, _, box, *_ in page.pictures]
+    corner = {0: (559, 806), 90: (36, 806), 270: (559, 36), 180: (36, 36)}[rotate]
+    assert any(min(abs(b[0] - corner[0]), abs(b[2] - corner[0])) < 1 and min(abs(b[1] - corner[1]), abs(b[3] - corner[1])) < 1 for b in seen), seen
+    made = pypdf.PdfReader("b.pdf").pages[0].images
+    assert all(im.image.convert("RGB").getpixel((5, 5))[2] > 200 for im in made)          # not flipped, not turned
+
+
+def test_a_picture_isnt_put_over_words():
+    sheet("a.pdf", lambda c: c.drawString(420, 780, "12 High Street, Reading"))
+    Image.new("RGB", (200, 100), "red").save("logo.png")
+    c = doc_changes.Change("a.pdf")
+    with pytest.raises(ValueError, match="already. Free at this size: top left"):
+        c.place("logo.png", at="top right")
+    c.place("logo.png", at="top left").place("PAID", at="top right", over=True)
+    assert "2 changes" in c.save("b.pdf") and "PAID" in words("b.pdf")
+
+
+def test_one_instruction_too_many_doesnt_move_the_new_words(folder):
+    raw("a.pdf", b"0.5 0 0 0.5 0 0 cm q Q Q BT /F1 24 Tf 144 1400 Td (Due 400 euros) Tj ET")
+    was = doc_changes.Change("a.pdf").pages[0].letters[0]
+    doc_changes.Change("a.pdf").replace("400", "500").save()
+    now = doc_changes.Change("a.pdf").pages[0].letters[0]
+    assert (round(now.u), round(now.v), round(now.look.tall)) == (round(was.u), round(was.v), round(was.look.tall))
+    (folder / "bad.pdf").write_bytes(b"%PDF-1.4 nothing")
+    (folder / "empty.pdf").write_bytes(b"")
+    for name, why in (("bad.pdf", "damaged"), ("empty.pdf", "damaged"), ("nowhere.pdf", "There is no file")):
+        with pytest.raises(ValueError, match=why):
+            doc_changes.Change(name)
