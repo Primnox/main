@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Caption1, Tooltip, makeStyles, mergeClasses, tokens } from '@fluentui/react-components';
 import { onDeviceFor, PnxShield, PnxShieldFilled, PnxShieldProhibited } from '@primnox/ui';
-import { api } from '../lib/crs';
+import { api, mirrorIsOn } from '../lib/crs';
 import { onModelChange } from '../lib/modelLabel';
 
 const useStyles = makeStyles({
@@ -55,13 +55,11 @@ export function PrivacyBadge({ compact = false }: { compact?: boolean } = {}) {
             setState({ kind: 'local', profile: name });
             return;
           }
-          // An absent value is on — the gateway's own default, and Settings →
-          // Privacy reads it the same way. Requiring a stored 'on' told every
-          // fresh install "Not protected" while each turn was being scrubbed.
-          const mirror = s.stored?.['privacy.mirror_enabled'] ?? 'on';
+          // Nothing stored means what the backend says it starts out as, as in Settings › Privacy.
+          const mirror = mirrorIsOn(s);
           // Without its model (the person's choice) the Mirror knows no names: “Protected” would say too much.
           const partly = s.status?.privacy_model === 'declined';
-          setState({ kind: mirror === 'off' ? 'off' : partly ? 'partly' : 'on', profile: name });
+          setState({ kind: !mirror ? 'off' : partly ? 'partly' : 'on', profile: name });
         })
         .catch(() => {
           // Unknown is not "off". Saying nothing is honest; claiming protection

@@ -8,7 +8,7 @@ The image rides beside the message as `images` (a list of {"mime", "data"}),
 never in its text, so everything that measures, scrubs or stores text is
 unchanged. models/gateway.py turns it into each provider's own image part for a
 model that can see (`Capabilities.vision`), drops it for one that can't (the OCR
-text is still there), and drops it before a cloud request whenever the Privacy
+text is still there), and refuses the message before a cloud request when the Privacy
 Mirror is on: text can be scrubbed of personal details, a picture can't. (A Code
 session goes without the Mirror, so there the picture is sent.)
 """

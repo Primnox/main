@@ -134,9 +134,11 @@ another (colours, fonts) or names a ready one: light, paper, boardroom,
 midnight, mono. "HTML deck" or "animated slides" gets a web deck instead.
 Asked for a CSV or Excel file, it makes a Sheet that saves as either.
 
-A model that can see is sent attached pictures (with the Privacy Mirror off;
-with it on, only the text read from them). Code sessions don't use the Privacy
-Mirror: a hosted model gets files, output and pictures there as they are, so for
+The Privacy Mirror (Settings › Privacy & Security) hides personal details from hosted
+models. It is off until the user switches it on; who had Primnox when it was on by
+itself keeps it on. A model that can see is sent attached pictures. With the Mirror on,
+a message with a picture isn't sent to a hosted model and an error says so: switch it
+off, leave the picture out, or use a local model. Code sessions don't use the Mirror: a hosted model gets files, output and pictures there as they are, so for
 private data in a project suggest a local model. A ChatGPT plan can be used through
 Codex (Settings › Models). A Google plan can be used through Antigravity, in Code
 sessions only: sign in under Settings › Models, then on Code's start screen press
@@ -152,8 +154,8 @@ the program itself in the terminal.
 Code in a chat runs with the computer's own Python (python.org, 3.10 or newer).
 PDFs, Word and Excel files made by code, charts, data and video need libraries:
 Two downloads are optional, asked by the installer and changed in Settings: the
-Privacy Mirror's model (Privacy & Security › Detection model, about 370 MB; without
-it names and addresses reach cloud models) and the memory search models (General ›
+Privacy Mirror's model (Privacy & Security › Detection model, about 370 MB, fetched when
+the Mirror is switched on; without it the Mirror finds no names or addresses) and the memory search models (General ›
 Memory search models, about 160 MB; without them memory is found by its words).
 
 Settings › General › Python libraries installs them once (about 330 MB) into

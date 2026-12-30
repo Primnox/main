@@ -127,7 +127,7 @@ def snapshot() -> dict:
 
     try:
         from . import service as settings_service
-        scrubbing = settings_service.get("privacy.mirror_enabled", "on") == "on"
+        scrubbing = settings_service.mirror_on()
     except Exception:                                         # noqa: BLE001
         scrubbing = True
 

@@ -46,7 +46,7 @@ class Hosted:
 
 
 @pytest.fixture
-def chat(monkeypatch):
+def chat(monkeypatch, mirror_on):
     names, hosted = Names(), Hosted()
     monkeypatch.setattr(mirror, "_pipeline", names)
     monkeypatch.setattr(gateway, "active_provider", lambda: (hosted, "m"))
@@ -235,4 +235,4 @@ def _rules_now() -> str:
 def test_the_rules_have_a_new_name_when_they_change():
     """How details are found changed. If that can change WHAT is found, give mirror.RULES a new name, so that what was
     kept is read again. Either way put the number this test shows below. Comment lines don't count."""
-    assert (mirror.RULES, _rules_now()) == ("2026-12-23g", "6cfe6099d49d")
+    assert (mirror.RULES, _rules_now()) == ("2026-12-23g", "cb355bf2244d")

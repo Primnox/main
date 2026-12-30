@@ -41,7 +41,7 @@ def test_sent_by_the_name_the_service_reads_or_not_at_all(monkeypatch, provider,
         assert sent[0]["messages"][1] == {"role": "assistant", "content": "reading", "reasoning": "call it quokka_seven"}
 
 
-def test_never_past_the_privacy_mirror():
+def test_never_past_the_privacy_mirror(mirror_on):
     assert "quokka_seven" not in json.dumps(gateway._scrub_outbound([dict(m) for m in STEP])[1])
 
 

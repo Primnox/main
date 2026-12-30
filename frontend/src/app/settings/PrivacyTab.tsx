@@ -20,7 +20,7 @@ import {
 } from '@fluentui/react-components';
 import { Dialog } from '../Dialog';
 import { GooSpinner, PnxLock, PnxLockOpen } from '@primnox/ui';
-import { api, friendlyError, turnsFromHistory, type VaultStatus } from '../../lib/crs';
+import { api, friendlyError, mirrorIsOn, turnsFromHistory, type VaultStatus } from '../../lib/crs';
 import { allChatsAsMarkdown, type ExportedChat } from '../../lib/exportChat';
 import { saveArtifact } from '../artifactMeta';
 import { inTauri, restartApp } from '../../lib/updates';
@@ -114,8 +114,7 @@ export function PrivacyTab() {
     api
       .describeSettings()
       .then((d) => {
-        // An absent value fails toward privacy on the backend, so it reads as on.
-        setMirrorOn((d.stored?.['privacy.mirror_enabled'] ?? 'on') !== 'off');
+        setMirrorOn(mirrorIsOn(d));
       })
       .catch(() => setMirrorError('Could not read the current privacy setting.'));
     loadVault();
@@ -226,7 +225,8 @@ export function PrivacyTab() {
             <Caption1 className={s.sub}>
               Replace names, emails, phone numbers, addresses, cards, keys and more with placeholders before a turn leaves this
               device, and swap them back before you see the reply. It is only for cloud models and gateways: a model on this
-              computer reads your words as they are, because they never leave. Under a reply you can see what was hidden,
+              computer reads your words as they are, because they never leave. It can’t cover what is in a picture, so while it is on
+              a message with a picture isn’t sent to a cloud model. Under a reply you can see what was hidden,
               while it's on screen; the list of what stood for what is never saved. Code sessions don't use it: a cloud
               model gets your files and what commands print there as they are.
             </Caption1>
@@ -238,7 +238,8 @@ export function PrivacyTab() {
             aria-label="Privacy Mirror"
           />
         </div>
-        <PartRow part="mirror" />
+        {/* Its model is fetched as soon as it is switched on, and is no business of whoever goes without the Mirror. */}
+        {mirrorOn && <PartRow part="mirror" />}
         {mirrorError && (
           <MessageBar intent="error" layout="multiline">
             <MessageBarBody>{mirrorError}</MessageBarBody>

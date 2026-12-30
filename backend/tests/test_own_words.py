@@ -11,6 +11,8 @@ import pytest
 from primnox2.models import gateway
 from primnox2.privacy import mirror
 
+pytestmark = pytest.mark.usefixtures("mirror_on")
+
 PAGE = "<style>:root{{--accent:#345}}</style><p>Ask for {name} at the shop in {place}. Teas: Assam, Vanilla.</p>"
 
 

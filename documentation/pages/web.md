@@ -15,7 +15,7 @@ Primnox Web is in testing. It is the desktop app's own screens, with an engine t
 | Desktop control, files on your computer | Yes | No |
 | Local models | Yes | Through your PC |
 | Memory | Yes | Yes, what the PC knows too, once you [say yes](#the-same-chats-as-on-your-pc) |
-| Swapping out personal details before sending | Yes | No |
+| Swapping out personal details before sending | If you switch it on | No |
 
 That last line matters: on the web, what you type goes to the model as you typed it.
 

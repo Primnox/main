@@ -8,7 +8,7 @@ lead: What leaves your computer, when, and what never does.
 |---|---|
 | Your chats, memory, files and settings | No |
 | What you send to a **local** model | No |
-| What you send to a **hosted** model | Yes, to that service, with personal details swapped out where they were found |
+| What you send to a **hosted** model | Yes, to that service, as you write it. With the [Privacy Mirror](#the-privacy-mirror) switched on, personal details are swapped out first where they are found |
 | Web searches and pages you ask for | Yes, to the search service and that site |
 | Looking for updates, and fetching the models for the Privacy Mirror, memory search and hearing videos, once | Only what any download shows: your IP address and that it is Primnox. To Cloudflare; to GitHub or Hugging Face when it doesn't answer |
 | Signing in | Yes, your email address, to Primnox's account service |
@@ -19,7 +19,9 @@ The engine listens only on your own computer and can't be reached from your netw
 
 ## The Privacy Mirror
 
-Before a request goes to a hosted model, Primnox looks for names, email addresses, phone numbers, card numbers, keys and addresses, and puts a placeholder in place of each. When the reply comes back it puts the real ones in again, so you see an ordinary answer. You can see what was swapped under a reply. The model doesn't know what it can't see: ask for a price list for a shop in a town it wasn't shown, and it is told to leave **[price]** for you to fill in rather than guess a currency.
+It is off until you switch it on, in **Settings › Privacy & Security**, or tick it in Setup. Who had Primnox when it was still on by itself keeps it on.
+
+With it on, Primnox looks, before a request goes to a hosted model, for names, email addresses, phone numbers, card numbers, keys and addresses, and puts a placeholder in place of each. When the reply comes back it puts the real ones in again, so you see an ordinary answer. You can see what was swapped under a reply. The model doesn't know what it can't see: ask for a price list for a shop in a town it wasn't shown, and it is told to leave **[price]** for you to fill in rather than guess a currency.
 
 Birth dates and ages are hidden. A wedding, an exam or a flight isn't a birth date: a day from last year up to five years ahead passes, unless the line is about a birth, or the model couldn't count the days to it. How old somebody is, Primnox works out itself and hides it like the rest.
 
@@ -37,11 +39,9 @@ It misses some. In our own test of hard cases about one in thirty-five got throu
 
 **Code doesn't use it.** In a [Code session](code.html) a hosted model gets your request, the files it reads, attached pictures and what commands print exactly as they are. Of what Primnox remembers about you, a Code session gets only how you work (your tools, your languages, how you like your answers) and what your own message is about: name your daughter, and it knows who she is. Your health, your family, your home and what is going on lately stay out, unless you ask and it looks them up. Checking every new file made Code several times slower, and it took words in code for names. Keep real customer data and keys out of the project folder, or use a [local model](local-models.html) for that project. The same goes for a session where [Antigravity](code.html#let-antigravity-do-the-work) does the work: what it reads goes to Google, and it can look up what Primnox remembers, for that session only and never to change it.
 
-In chats it's on by default. The switch is in **Settings › Privacy & Security**.
+**The model is yours to choose.** It is about 370 MB, and Primnox downloads it when you switch the Mirror on. From then on no message goes to a hosted model until it is there: Primnox says that the message wasn't sent, and how far the download is. If you go without it, only the patterns work, so emails, phone numbers, cards and keys are still hidden, but **names and addresses go out as you wrote them**, and the badge in a chat says **Partly protected**. Change your mind under **Detection model** in the same place.
 
-**The model is yours to choose.** It is about 370 MB, and Primnox downloads it when it first opens. No message goes to a hosted model until it is there: Primnox says that the message wasn't sent, and how far the download is. If you go without it, only the patterns work, so emails, phone numbers, cards and keys are still hidden, but **names and addresses go out as you wrote them**, and the badge in a chat says **Partly protected**. Change your mind under **Detection model** in the same place.
-
-While it's on, pictures you attach stay on your computer: a placeholder can go in place of a name, but not in place of a face or a photographed letter. A hosted model gets the text Primnox read in the picture, checked like the rest. With it off, a model that can see gets the picture itself.
+**Pictures don't go with it on.** A placeholder can stand in place of a name, but not in place of a face or a photographed letter. A message with a picture isn't sent to a hosted model then, and Primnox says so: switch the Mirror off, send the message without the picture, or choose a model on your computer. With it off, a model that can see gets the picture itself.
 
 ## Forgotten means gone
 
@@ -55,7 +55,7 @@ Primnox asks once whether you want [the same chats and memory in Primnox Web](we
 
 With a yes, your PC encrypts each chat, project, artifact and fact before it leaves, and an encrypted copy is kept on Primnox's server. As it comes, **Primnox could open it**, as with most chat apps. With your own passphrase, set in Primnox Web, only you can.
 
-Incognito chats, chats that a model on this computer answered in, what was learned in those, Code sessions and the contents of files never go. If you go on with a chat in Primnox Web, the Privacy Mirror isn't there to swap names first.
+Incognito chats, chats that a model on this computer answered in, what was learned in those, Code sessions and the contents of files never go. If you go on with a chat in Primnox Web, there is no Privacy Mirror to swap names first.
 
 ## Encrypt the database
 

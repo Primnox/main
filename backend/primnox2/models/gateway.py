@@ -191,7 +191,7 @@ def about_to_be_written_to(conversation_id: str) -> None:
         from ..context import service as context
         from ..settings import service as settings_service
         with conversation(conversation_id):
-            if (settings_service.get("privacy.mirror_enabled", "on") == "on" and not _is_code_session()
+            if (settings_service.mirror_on() and not _is_code_session()
                     and not context.provider_for(turns.model_profile_of(conversation_id))[0].is_local):
                 mirror.start_model_loading()
     except Exception:                                       # noqa: BLE001 - then it loads with the message, as before
@@ -2184,6 +2184,8 @@ def stream_completion(messages: list[dict], usage: dict | None = None,
         # the scrubbed payload too; pseudonymized text is never the wrong thing
         # to send somewhere that was already allowed to see the real thing.
         if not cand.is_local and not scrubbed_for_cloud:
+            if not _is_code_session():
+                _refuse_pictures(messages, getattr(cand.provider, "base_url", ""), cand.model)
             sess, outbound = (None, messages) if _is_code_session() else _scrub_watched(messages)
             scrubbed_for_cloud = True
             log.debug("outbound payload %s for the cloud leg of this chain",
@@ -2508,6 +2510,24 @@ def _with_placeholder_note(messages: list[dict]) -> list[dict]:
     return [{"role": "system", "content": PLACEHOLDER_NOTE}] + out
 
 
+class MirrorHidesPictures(RuntimeError):
+    """Pictures with the Privacy Mirror on: nothing was sent."""
+
+
+def _refuse_pictures(messages: list[dict], base_url: str, model: str) -> None:
+    """A picture the person attached, for a hosted model that could look at it, with the Privacy Mirror on: said, not left out.
+
+    It was dropped without a word, and the answer was a guess from whatever text could be read in it (the owner's decision,
+    2026-12-30). Not for a model that reads words only: switching the Mirror off would change nothing there. What a tool saw
+    is `pictured`: it has its words, and the model is told that the pictures weren't sent."""
+    from ..settings import service as settings_service
+    if (any(m.get("images") and not m.get("pictured") for m in messages) and settings_service.mirror_on()
+            and _can_see(base_url, model)):
+        raise MirrorHidesPictures("Your message wasn't sent. The Privacy Mirror is on, and it can't hide personal details in a picture. "
+                                  "Switch it off in Settings \u203a Privacy & Security and try again, send the message without the "
+                                  "picture, or choose a model on this computer.")
+
+
 class MirrorNotReady(RuntimeError):
     """The Privacy Mirror's model is still on its way, so nothing was sent."""
 
@@ -2542,11 +2562,11 @@ def _scrub_outbound(messages: list[dict]) -> tuple["ScrubSession | None", list[d
     through the scrubber untouched by this change.
     """
     from ..settings import service as settings_service
-    if settings_service.get("privacy.mirror_enabled", "on") != "on":
+    if not settings_service.mirror_on():
         return None, messages
     # Pictures stay on this PC while the Mirror is on: it scrubs personal details
-    # out of text, and a picture can't be scrubbed. The OCR text in the message
-    # goes, scrubbed like the rest (context/images.py).
+    # out of text, and a picture can't be scrubbed. One the person attached never
+    # gets this far where the model could have seen it (_refuse_pictures).
     messages = _with_thinking(_without_images(_said_unseen(messages)), "")
 
     try:
@@ -2579,7 +2599,7 @@ def _scrub_outbound(messages: list[dict]) -> tuple["ScrubSession | None", list[d
         if sess.to_original:
             scrubbed = _with_placeholder_note(scrubbed)
         return sess, scrubbed
-    except MirrorNotReady:
+    except (MirrorNotReady, MirrorHidesPictures):
         raise
     except Exception as exc:
         import logging

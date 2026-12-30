@@ -162,16 +162,17 @@ pub fn models_folder() -> PathBuf {
         .join("models")
 }
 
-/// What was ticked, where the app looks for it. A part turned down is not
-/// downloaded by the app either.
+/// What was ticked, where the app looks for it. Memory search turned down is not
+/// downloaded by the app either. The Privacy Mirror starts out unticked, so not
+/// ticking it is no answer: nothing is written, the Mirror is off, and the app
+/// gets its model if it is switched on one day.
 fn write_choices(models: &Path, wishes: &Wishes) -> std::io::Result<()> {
-    let word = |wanted| if wanted { "yes" } else { "no" };
+    let mut said = serde_json::json!({"memory": if wishes.memory { "yes" } else { "no" }});
+    if wishes.mirror {
+        said["mirror"] = "yes".into();
+    }
     std::fs::create_dir_all(models)?;
-    std::fs::write(
-        models.join("choices.json"),
-        serde_json::json!({"mirror": word(wishes.mirror), "memory": word(wishes.memory)})
-            .to_string(),
-    )
+    std::fs::write(models.join("choices.json"), said.to_string())
 }
 
 /// A sentence for the person.

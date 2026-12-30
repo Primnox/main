@@ -576,7 +576,7 @@ _mirror_fetch_started = False
 
 
 def _spawn_mirror_fetch_once() -> None:
-    """Get the Privacy Mirror's model while the person signs in, once per process. No message goes to a hosted model
+    """Get the Privacy Mirror's model while the person signs in, once per process, if the Mirror is on. No message goes to a hosted model
     before it is here (privacy/mirror.py fetch_ahead). The test suite has turned the model down (tests/conftest.py)."""
     global _mirror_fetch_started
     if _mirror_fetch_started:
@@ -2230,6 +2230,9 @@ async def write_settings(request: Request) -> dict:
     if not isinstance(body.get("settings") or {}, dict):
         raise HTTPException(status_code=400, detail="Settings must be sent as name: value pairs.")
     result = settings_service.set_many(body.get("settings") or {})
+    if result["stored"].get("privacy.mirror_enabled") == "on":
+        from .privacy import mirror
+        mirror.switched_on()
     if body.get("api_key") is not None:
         settings_service.set_api_key(body["api_key"])
         result["api_key_present"] = settings_service.has_api_key()

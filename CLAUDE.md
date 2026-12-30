@@ -71,9 +71,11 @@ install folders, `C:\` paths or `bubblewrap`. Anything else failing is real.
   `allow-same-origin`) with a CSP that blocks all network (`packages/ui/src/components/ArtifactFrame.tsx`).
   Libraries, saved data, downloads and Escape go through the shims there, not by loosening it.
 - **Local never falls back to cloud.** `models/routing.py` keeps a local session's
-  fallbacks on-device; `gateway.is_local_url` judges the parsed host. Off-device requests
-  pass the Privacy Mirror, but for a Code session's own (`gateway._is_code_session`, the owner's decision of
-  2026-12-22): chats, and memory's reading of any conversation, always do. Without the Mirror's model nothing goes out,
+  fallbacks on-device; `gateway.is_local_url` judges the parsed host. The Privacy
+  Mirror is off until somebody asks for it (`settings.service.mirror_on`, the owner's decision of 2026-12-30); who had it on by itself
+  keeps it (`storage/db.py` `_m019`). With it on, off-device requests pass it, but for a Code session's own (`gateway._is_code_session`,
+  the owner's decision of 2026-12-22): chats, and memory's reading of any conversation, always do; a picture the person attached is refused
+  with a sentence (`gateway._refuse_pictures`), never dropped unsaid; and without the Mirror's model nothing goes out,
   unless the person chose to go without it (`models/parts.py`).
 - **Keys stay with their host.** The redirect handler in `models/gateway.py` drops key
   headers on a cross-host redirect; profile import never moves a saved profile to another host.

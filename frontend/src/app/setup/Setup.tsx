@@ -9,7 +9,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { Body1, Button, Caption1, Field, Input, Link, Switch, Tooltip, makeStyles, mergeClasses, tokens, typographyStyles } from '@fluentui/react-components';
 import { BACKDROPS, FluentTitleBar, getPalette, PALETTES, PnxBook20, PnxCalendar20, PnxCheck, PnxCode20, PnxDesktop, PnxLightbulb20, PnxMoon, PnxSlides20, PnxSun, pressedAt, primnoxTheme, useBackdrop, usePalette, useThemeMode, type ThemeMode } from '@primnox/ui';
-import { API, api, errorText, type ModelProfiles, type PartState } from '../../lib/crs';
+import { API, api, errorText, mirrorIsOn, type ModelProfiles, type PartState } from '../../lib/crs';
 import { isComposing } from '../../lib/keys';
 import { prefersReducedMotion } from '../../lib/motionPrefs';
 import { IS_WEB } from '../../lib/platform';
@@ -440,17 +440,17 @@ function Look() {
   );
 }
 
-/** What Primnox does without being asked, as it is set now. On until it is known otherwise: that is how each one starts. */
+/** What Primnox does without being asked, as it is set now. Until that is known, as each one starts: on, but for hiding names. */
 function useItself() {
   const [memory, setMemory] = useState(true);
-  const [mirror, setMirror] = useState(true);
+  const [mirror, setMirror] = useState(false);
   const [tell, setTell] = useState(readNotifyWhenReady);
   const [names, setNames] = useState<PartState['status'] | null>(null);
   const [wrong, setWrong] = useState<string | null>(null);
   useEffect(() => {
     api.tunables().then((d) => setMemory(Number(d.tunables.find((t) => t.key === 'memory.paused')?.value ?? 0) !== 1), () => undefined);
     if (IS_WEB) return; // nothing is swapped out there before it is sent
-    api.settings().then((r) => setMirror((r.stored?.['privacy.mirror_enabled'] ?? 'on') !== 'off'), () => undefined);
+    api.settings().then((r) => setMirror(mirrorIsOn(r)), () => undefined);
     api.parts().then((all) => setNames(all.mirror.status), () => undefined);
   }, []);
   const change = (show: (v: boolean) => void, keep: (v: boolean) => Promise<unknown>) => (v: boolean) => {
@@ -480,7 +480,7 @@ function Itself({ of }: { of: ReturnType<typeof useItself> }) {
       name: 'Hides names from cloud models',
       line: of.names === 'declined'
         ? 'You left out the part that finds names and addresses, so only emails, cards and keys are hidden. Settings › Privacy & Security adds it.'
-        : 'Names, addresses, cards and keys are covered before a message leaves this PC, and put back in the answer.',
+        : 'Names, addresses, cards and keys are covered before a message leaves this PC, and put back in the answer. Pictures can’t be sent while it is on.',
       on: of.mirror, set: of.setMirror,
     }]),
     { name: 'Tells you when it’s done', line: 'A notification when an answer is ready and you are doing something else.', on: of.tell, set: of.setTell },

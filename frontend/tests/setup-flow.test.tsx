@@ -139,10 +139,11 @@ describe('what the answers do', () => {
     await userEvent.click(memory);
     expect(tunables).toHaveBeenCalledWith({ 'memory.paused': 1 });
     const names = screen.getByRole('switch', { name: 'Hides names from cloud models' });
+    expect(names).not.toBeChecked();   // off until somebody asks for it
     vi.mocked(api.writeSettings).mockResolvedValueOnce({ stored: {}, rejected: { 'privacy.mirror_enabled': 'no' } });
     await userEvent.click(names);
     expect(await screen.findByRole('alert')).toHaveTextContent('That wasn\u2019t saved.');
-    expect(names).toBeChecked();
+    expect(names).not.toBeChecked();
   });
 
   it('says so when the part that finds names was left out', async () => {

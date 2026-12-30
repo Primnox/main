@@ -2744,7 +2744,7 @@ def _classify(exc: Exception) -> tuple[str, str, bool]:
         return "provider_unreachable", str(exc), True
     if isinstance(exc, gateway.PlanNotAllowed):
         return "model_unavailable", str(exc), False
-    if isinstance(exc, gateway.MirrorNotReady):
+    if isinstance(exc, (gateway.MirrorNotReady, gateway.MirrorHidesPictures)):
         return "privacy_not_ready", str(exc), True
     text = str(exc).lower()
     code = lambda c: re.search(rf"(?<!\d){c}(?!\d)", text) is not None

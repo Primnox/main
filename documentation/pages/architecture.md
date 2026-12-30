@@ -19,7 +19,7 @@ The window starts the engine and shows the interface. The interface asks the eng
 :::steps
 1. **Your message is written down.** The answer to the request is a turn's id, before any model is asked. If the app closes now, the message isn't lost.
 2. **The context is gathered.** Your message comes first, then as much of the rest as fits: the rules, the tools, the skills this needs, memory, what your documents say about it, and the conversation, newest first.
-3. **Personal details are swapped out,** if the model isn't on this computer.
+3. **Personal details are swapped out,** if the Privacy Mirror is on and the model isn't on this computer.
 4. **The model writes.** Words are stored, then sent to the screen.
 5. **If it asks for a tool,** the request is checked, you are asked if need be, the tool runs, and the result goes back to the model. This repeats until it has an answer.
 6. **The reply is checked.** If it says something was saved and nothing was, the model is told to do it or to say that it didn't.

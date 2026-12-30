@@ -36,7 +36,7 @@ If you close Primnox half way, to get a model for one, it goes on where you were
 
 ## The small models
 
-Setup asks whether you want them and downloads them. What it didn't get, Primnox downloads itself: the **Privacy Mirror's model**, about 370 MB, when it first opens. Until it is there, messages to a cloud model aren't sent, and Primnox says so. The two **memory search models**, about 160 MB, come in the background. If a download gets very slow or breaks off, Primnox carries on from there over a new connection. You can go without either: **Settings › Privacy & Security › Detection model** and **Settings › General › Memory search models**.
+Setup asks whether you want them and downloads them. What it didn't get, Primnox downloads itself. The **Privacy Mirror's model**, about 370 MB, comes only if you tick the Mirror or switch it on later. Until it is there, messages to a cloud model aren't sent, and Primnox says so. The two **memory search models**, about 160 MB, come in the background. If a download gets very slow or breaks off, Primnox carries on from there over a new connection. You can go without either: **Settings › Privacy & Security › Detection model** and **Settings › General › Memory search models**.
 
 ## Keep it up to date
 

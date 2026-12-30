@@ -26,8 +26,8 @@
       window.liquid.choose(id, wanted);
     };
     say('mirror',
-      'Hides names and addresses before a message goes to a cloud model.',
-      'Names and addresses go to cloud models as you write them. Emails, cards and keys are still hidden.', true);
+      'Hides names, cards and keys from cloud models. Pictures can\u2019t be sent to them while it is on.',
+      'Messages go to cloud models as you write them. You can add this later.', false);
     say('memory',
       'Finds what you told Primnox by its meaning.',
       'Memory is searched only by the same words. You can add this later.', false);

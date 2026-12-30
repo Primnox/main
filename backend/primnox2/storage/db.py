@@ -71,7 +71,7 @@ MAX_INT = 2**63 - 1
 # reply. A pure table addition, so no migration function.
 # v18 adds `artifacts` and `artifact_versions` (artifacts/service.py) — pure table
 # additions again.
-SCHEMA_VERSION = 18
+SCHEMA_VERSION = 19
 
 _local = threading.local()
 _db_path: Path | None = None
@@ -708,6 +708,17 @@ def _m017_workspace_node_kind(conn: sqlite3.Connection) -> None:
         conn.execute("PRAGMA foreign_keys = ON")
 
 
+def _m019_keep_the_mirror_on(conn: sqlite3.Connection) -> None:
+    """v18 -> v19: the Privacy Mirror is off until somebody asks for it (settings/service.py mirror_on).
+
+    It was on by itself before, and whoever never touched the switch has nothing stored. With only the default turned round,
+    their names and addresses would have gone out as written from one update to the next, with nobody told."""
+    if not _has_table(conn, "settings"):
+        return  # a new database: nobody was promised anything
+    conn.execute("INSERT OR IGNORE INTO settings (key, value, updated_at) VALUES ('privacy.mirror_enabled', '\"on\"', ?)",
+                 (int(time.time() * 1000),))
+
+
 _MIGRATIONS = [
     (2, "split_thinking_and_namespace_jobs", _m002_split_thinking_and_namespace_jobs),
     (4, "record_the_code_that_ran", _m004_record_the_code_that_ran),
@@ -718,6 +729,7 @@ _MIGRATIONS = [
     (12, "memory_topic_and_kind", _m012_memory_topic_and_kind),
     (15, "study_evidence_and_state", _m015_study_evidence_and_state),
     (17, "workspace_node_kind", _m017_workspace_node_kind),
+    (19, "keep_the_mirror_on", _m019_keep_the_mirror_on),
 ]
 
 

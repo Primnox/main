@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **The Privacy Mirror is off until you switch it on.** It can't hide anything in a picture, so with it on no hosted model could look at a
+  photo or a chart, and nobody was told: the picture was left out and the answer guessed. Now a message with a picture isn't sent while
+  the Mirror is on, and Primnox says what to do (`gateway._refuse_pictures`). Setup no longer ticks it, and its model, 370 MB, is fetched when you
+  switch it on. If you had Primnox before, yours stays on until you switch it off.
 - **A PDF or Word file you ask to have changed keeps its pictures.** "Change the budget in this PDF to 5,000 euros" gave you a new
   document made from the words alone: with real models, four PDFs of four came back without their two pictures, and one reply said
   that everything else was unchanged. Now Primnox changes the file you gave it. Only the letters that differ are set anew, in the file's
