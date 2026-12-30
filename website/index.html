@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Primnox, an AI app for Windows</title>
-<meta name="description" content="Primnox is an AI app for Windows. It chats, writes code, and makes slides, spreadsheets and documents. Your chats and files are kept on your computer. Still in testing.">
+<title>Primnox for Windows</title>
+<meta name="description" content="Primnox for Windows 10 and 11. Free. Still in testing.">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta property="og:title" content="Primnox for Windows">
-<meta property="og:description" content="An AI app that chats, writes code, and makes slides, spreadsheets and documents. Still in testing.">
+<meta property="og:description" content="Free. Still in testing.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Primnox">
 <meta property="og:url" content="https://primnox.tech/">
@@ -47,7 +47,7 @@
  {"@type":"Organization","@id":"https://primnox.tech/#maker","name":"Primnox","url":"https://primnox.tech/",
   "logo":"https://primnox.tech/assets/img/icon-512.png","sameAs":["https://github.com/Primnox"]},
  {"@type":"SoftwareApplication","name":"Primnox","url":"https://primnox.tech/","publisher":{"@id":"https://primnox.tech/#maker"},
-  "description":"An AI app for Windows. It chats, writes code, and makes slides, spreadsheets and documents.",
+  "description":"An AI app for Windows 10 and 11.",
   "applicationCategory":"ProductivityApplication","operatingSystem":"Windows 10, Windows 11","softwareVersion":"<!-- version -->",
   "downloadUrl":"https://primnox.tech/download/","releaseNotes":"https://primnox.tech/whats-new/",
   "offers":{"@type":"Offer","price":"0","priceCurrency":"USD","description":"Primnox for desktop is free."},
@@ -77,7 +77,6 @@
   <section class="desk" aria-labelledby="title">
     <div class="tile hello" data-c="peri">
       <h1 id="title">Primnox for Windows</h1>
-      <p>An AI app that chats, writes code, and makes slides, spreadsheets and documents.</p>
       <div class="hello-foot">
       <div class="hello-go">
         <a class="button ink" href="/download/">Try the test build</a>
@@ -121,17 +120,17 @@
     <ul class="made">
       <li class="tile rise" data-c="bone">
         <h3>“Put the trip costs in a sheet”</h3>
-        <p>Change a number and the total follows. It saves as Excel too.</p>
+        <p>Totals update when you change a number. Exports to Excel.</p>
         <img src="/assets/img/sheet.webp" width="616" height="900" loading="lazy" alt="A spreadsheet named Coorg budget, with costs in rupees, a total and a chart.">
       </li>
       <li class="tile rise" data-c="amber">
         <h3>“Write the invitation”</h3>
-        <p>Click any line to change it, or ask for a different tone.</p>
+        <p>Click a line to edit it.</p>
         <img src="/assets/img/invitation.webp" width="616" height="900" loading="lazy" alt="A document headed Come and eat bread, inviting people to a bakery opening.">
       </li>
       <li class="tile rise" data-c="clay">
         <h3>“Plan the opening on a whiteboard”</h3>
-        <p>Drag the notes around. Primnox can see where you put them.</p>
+        <p>Drag notes to move them.</p>
         <img src="/assets/img/board.webp" width="616" height="900" loading="lazy" alt="A whiteboard with sticky notes under Now, Next and Later.">
       </li>
     </ul>
@@ -141,21 +140,21 @@
     <h2 id="privacy-h">Privacy</h2>
     <div class="mirror rise" data-view="typed">
       <div class="mirror-top">
-        <p>Your chats and files are kept on your computer. If you use a model in the cloud, Primnox looks for personal details in your message first and swaps them for placeholders. The answer comes back with the real ones in it.</p>
+        <p>Chats and files are stored on your computer. With a cloud model, the names, emails and addresses Primnox finds are replaced with placeholders before your message is sent, and put back in the answer.</p>
         <div class="switch" role="group" aria-label="Show the message as">
           <button type="button" data-view="typed" aria-pressed="true">What you type</button>
-          <button type="button" data-view="sent" aria-pressed="false">What leaves</button>
+          <button type="button" data-view="sent" aria-pressed="false">What is sent</button>
         </div>
       </div>
       <p class="message" aria-live="polite">Write to <span class="pii" data-real="Meera" data-tag="NAME 1">Meera</span> at <span class="pii" data-real="meera@example.com" data-tag="EMAIL 1">meera@example.com</span> about the flat on <span class="pii" data-real="Church Street" data-tag="STREET 1">Church Street</span>.</p>
-      <p class="honest">It isn’t perfect. In our own test of hard cases, about one detail in five still got through. For anything that must never leave, use a model on your own computer. Then nothing is sent at all. <a href="/privacy/">What leaves, and when</a></p>
+      <p class="honest">Some details are missed: about one in five in our own test of hard cases. With a model on your own computer, nothing is sent. <a href="/privacy/">Privacy details</a></p>
     </div>
   </section>
 
   <section class="pair" aria-label="Memory and permission">
     <div class="tile memory rise" data-c="peri">
       <h2>Memory</h2>
-      <p>Primnox remembers what you tell it in later chats, and notices when something changes. The old fact stays in its history.</p>
+      <p>Facts from your chats are saved and used in later chats. When one changes, the old one stays in its history.</p>
       <dl>
         <div class="was"><dt>June</dt><dd>The flour comes from Devaiah Mills</dd></div>
         <div><dt>Now</dt><dd>The flour comes from Anand Stores</dd></div>
@@ -174,12 +173,12 @@
     <div class="cols">
       <div>
         <h3>On your own computer</h3>
-        <p>Nothing you type leaves, and it keeps working with no internet.</p>
+        <p>Works without internet. Nothing you type is sent.</p>
         <ul><li>Ollama</li><li>LM Studio</li><li>llama.cpp</li></ul>
       </div>
       <div>
         <h3>In the cloud, with your key</h3>
-        <p>Your key stays on your computer, and you pay the service, not us.</p>
+        <p>Your key is stored on your computer. You pay the provider.</p>
         <ul><li>OpenRouter</li><li>OpenAI</li><li>Anthropic</li><li>Any compatible service</li></ul>
       </div>
     </div>

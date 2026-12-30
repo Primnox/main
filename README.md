@@ -1,6 +1,6 @@
 # Primnox
 
-> An AI app for your own computer. It chats, remembers, makes documents, writes code in your folders and works your apps, and your data stays with you.
+> A desktop AI app for Windows.
 
 **Version:** 2.0.0-alpha.7, with newer work on `main` ([what changed](CHANGELOG.md)) · **Windows** (most of it runs from source on Linux and macOS too) · [Download](https://github.com/Primnox/public/releases)
 
