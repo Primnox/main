@@ -89,7 +89,7 @@ export const SETTINGS_INDEX: SettingEntry[] = [
 const DESKTOP_ONLY = new Set([
   'Beta', 'Service', 'Current model', 'Code sandbox', 'Python libraries', 'Memory search models', 'Database', 'Compare', 'Routing',
   'Privacy Mirror', 'Detection model', 'Encrypted database', 'What leaves this device', 'Check for updates automatically', 'Stronger model for hard questions',
-  'Remote control', 'Chats on the web too', 'Calendar reminders',
+  'Remote control', 'Chats on the web too', 'Calendar reminders', 'Your AI subscriptions',
 ]);
 /* And what only the web build has: a PC lists the browsers' way in under its own name. */
 const WEB_ONLY = new Set(['Your PCs']);

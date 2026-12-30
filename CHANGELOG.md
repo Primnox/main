@@ -109,6 +109,7 @@
 - **You can delete your account.** Settings › Account on Primnox Web, or the screen that asks for a passphrase you no longer have,
   beside "I've lost both", which keeps the account and empties it. Chats, files, saved keys, AI credits and sign-ins go from the server;
   what is on your PC, and a copy an older version put in your own GitHub, stays (`web/server/src/erase.ts`, `web/deleteAccount.ts`).
+- **Searching Settings on the web** no longer offers "Your AI subscriptions", which only the desktop app has.
 - **Primnox Web keeps no copy on GitHub.** The server could still write an encrypted one to somebody's own repository, though no
   screen offered it and nobody had one. That code, its settings (`GITHUB_APP_*`) and its two empty tables are gone
   (`web/supabase/migrations/0017_no_github_backup.sql`): what you keep on the web is on Primnox's server only.

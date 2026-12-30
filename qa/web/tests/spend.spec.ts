@@ -1,4 +1,4 @@
-/* The daily limit on a person's own key, and replies lost on the way. */
+/* A person's own key: no limit on it, and replies lost on the way. */
 import { App, Person, expect, test } from '../rig/fixtures';
 
 const OWN = { name: 'My key', base_url: 'https://openrouter.ai/api/v1', api_type: 'openai', model: 'deepseek/deepseek-v4.1-flash' };
@@ -15,37 +15,18 @@ async function ownKey(app: App, who: Person) {
   );
 }
 
-test('SPEND-1 stops at the daily limit, says so, and goes on when allowed @phone', async ({ app, person }) => {
+/* There was one, $0.25 a day, until 2026-12-28: the owner took it out, with its setting and the counting. */
+test('SPEND-1 a person’s own key has no daily limit, in a chat or in Settings @phone', async ({ app, person }) => {
   await ownKey(app, person);
   await app.ask('first [[cost:0.2]]');
   await app.ask('second [[cost:0.2]]');
-  await app.send('third [[cost:0.01]]');
-  await expect(app.page.getByText('Stopped at your daily limit.')).toBeVisible();
-  expect((await person.state()).completions).toHaveLength(2);
-  await app.page.screenshot({ path: `out/spend/${test.info().project.name}-stopped.png` });
-  await app.page.getByRole('button', { name: 'Allow $0.25 more today' }).click();
+  await app.ask('third [[cost:0.01]]');
   await expect(app.page.getByText('Reply to: third')).toBeVisible();
-  expect(app.errors.filter((e) => e.startsWith('pageerror'))).toEqual([]);
-});
-
-test('SPEND-2 the limit is in Settings, and kept', async ({ app, person }) => {
-  await ownKey(app, person);
-  await app.ask('first [[cost:0.12]]');
+  expect((await person.state()).completions).toHaveLength(3);
+  await expect(app.page.getByText(/daily limit/i)).toHaveCount(0);
   await app.settings('Models');
-  const box = app.page.getByRole('textbox', { name: 'Daily limit in dollars' });
-  await expect(box).toHaveValue('0.25');
-  await expect(app.page.getByText('$0.12', { exact: true })).toBeVisible();
-  await expect(app.page.getByText('Stronger model for hard questions')).toHaveCount(0);
-  await box.scrollIntoViewIfNeeded();
-  await app.page.screenshot({ path: 'out/spend/settings.png' });
-  await box.fill('0.1');
-  await box.press('Enter');
-  await expect(app.page.getByText('of $0.10')).toBeVisible();
-  await app.saved();
-  await app.page.reload();
-  await app.newChat();
-  await app.send('more');
-  await expect(app.page.getByText('Stopped at your daily limit.')).toBeVisible();
+  await expect(app.page.getByText(/daily limit/i)).toHaveCount(0);
+  expect(app.errors.filter((e) => e.startsWith('pageerror'))).toEqual([]);
 });
 
 test('SPEND-3 a reply lost on the way is asked for again, from someone else', async ({ app, person }) => {

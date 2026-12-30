@@ -114,7 +114,7 @@ test('UI-002 nothing on the web offers what only the desktop has', async ({ app 
   await p.keyboard.press('Escape');
   await app.composer.fill('/');
   await expect(p.getByRole('option', { name: /Explain/ })).toBeVisible();
-  await expect(p.getByRole('option', { name: /Remember/ })).toHaveCount(0);
+  await expect(p.getByRole('option', { name: /Remember/ })).toBeVisible(); // the web has a memory of its own since 2026-12-30
   await app.composer.fill('');
   await app.settings();
   for (const t of ['Tools', 'Advanced']) await expect(p.getByRole('tab', { name: t, exact: true })).toHaveCount(0);

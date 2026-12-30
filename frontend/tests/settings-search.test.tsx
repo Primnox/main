@@ -33,6 +33,7 @@ describe('the settings index', () => {
     for (const e of SETTINGS_INDEX) expect(SETTINGS_TABS).toContain(e.tab);
   });
   it('the web offers nothing that needs a PC’s own Python', () => {
+    expect(searchSettings('subscriptions', WEB_SETTINGS)).toEqual([]);   // Codex, Antigravity and Claude Code run on a PC
     expect(searchSettings('python', WEB_SETTINGS)).toEqual([]);     // the rest: qa/web UI-004, in the app itself
   });
   it('no two entries are the same setting', () => {

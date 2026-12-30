@@ -36,6 +36,9 @@
    marks on documents that disagree. Its reminders and tasks are on `main` in another form since 2026-12-25.
 6. **The Web server's first event log.** Nothing calls `/conversations/:id/turns`, `/turns/:id/*` and `/replay`
    any more. Take them out of `web/server/src/routes.ts`, with `events.ts` and `watchdog.ts`, at the next deploy.
+6a. **A page just opened beside a chat can lose a click.** Two clicks right after it appears count as one, about one time in four
+   (`qa/web` EX-027, 3 of 12 and 4 of 12, 2026-12-30, with and without that day's branches). Not known yet: whether the first click
+   goes nowhere while the panel comes in, or the page starts again and forgets it.
 7. **Outcomes per turn.** Tests passed, the person corrected it, retried: recorded, so cost per verified outcome can be
    measured.
 8. **Task state in compaction.** Goal, decisions, files changed, errors, open work kept beside the summary.

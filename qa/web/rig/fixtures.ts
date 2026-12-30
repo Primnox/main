@@ -127,7 +127,9 @@ export class App {
     await this.chatRow(title).click();
   }
   async menu(title: string) {
-    if (!(await this.chatRow(title).isVisible())) await this.chatsShown();
+    // A row that was just renamed is away for a moment. Taken for a folded sidebar, Ctrl+B folded the one that was open.
+    const there = await this.chatRow(title).waitFor({ timeout: 2000 }).then(() => true, () => false);
+    if (!there) await this.chatsShown();
     const row = this.page.getByRole('row', { name: title }).first();
     await row.hover();
     await row.getByRole('button', { name: /^Options for/ }).click();

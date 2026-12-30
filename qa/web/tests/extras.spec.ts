@@ -164,7 +164,7 @@ test('EX-010 searching for words said in a chat lands on them', async ({ app }) 
   await app.newChat();
   await app.ask('something else');
   await p.keyboard.press('Control+k');
-  await p.getByRole('searchbox', { name: /^Search chats/ }).fill('purple heron');
+  await p.getByRole('combobox', { name: /^Search chats/ }).fill('purple heron');
   await p.getByRole('option', { name: /long answer/ }).click();
   await expect(p.getByRole('textbox', { name: 'Find in this conversation' })).toHaveValue('purple heron');
   await expect(p.getByText('The purple heron nests here.')).toBeInViewport();
@@ -359,7 +359,7 @@ test('EX-017 a long chat: opens at its end, its first message is there, search f
   expect(await at()).toBeLessThan(was + 400);
   await app.openChat('other chat');
   await p.keyboard.press('Control+k');
-  await p.getByRole('searchbox', { name: /^Search chats/ }).fill('okapi');
+  await p.getByRole('combobox', { name: /^Search chats/ }).fill('okapi');
   await p.getByRole('option', { name: /q0/ }).click();
   await expect(p.getByText('The rare okapi lives here.')).toBeInViewport();
 });
