@@ -22,8 +22,8 @@ describe('the sheets', () => {
     expect(await screen.findByRole('checkbox', { name: /^ship/ })).toBeChecked();
     expect(screen.getByRole('checkbox', { name: /^Stop/ })).not.toBeChecked();
     expect(screen.getByRole('checkbox', { name: /^old/ })).toBeDisabled();
-    fireEvent.click(screen.getByRole('button', { name: 'Bring 1' }));
-    expect(await screen.findByText(/Brought over 1/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Import 1' }));
+    expect(await screen.findByText(/Imported 1/)).toBeInTheDocument();
     expect(bring).toHaveBeenCalledWith(['ship']);
   });
 
@@ -73,7 +73,7 @@ describe('a batch', () => {
     render(<FluentProvider theme={webLightTheme}><BatchBoard sessionId="c1" tick={0} onOpenSession={vi.fn()} /></FluentProvider>);
     fireEvent.click(await screen.findByRole('button', { name: 'Stop the batch' }));
     expect(drop).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole('button', { name: /Throw away what/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Discard what/ }));
     expect(drop).toHaveBeenCalledWith('b1');
   });
 });

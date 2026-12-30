@@ -10,40 +10,40 @@ There are 89. Change them in **Settings › Advanced › Tuning**, or with an en
 
 | Key | Default | Range | What it is, and what moving it costs |
 |---|---|---|---|
-| `context.history_turns` | 2000 | 10 to 100000 | **Hard cap on turns fetched for history.** A safety valve only — truncation should come from the token budget. Set it low and a long conversation silently loses the earlier turns you refer back to. |
+| `context.history_turns` | 2000 | 10 to 100000 | **Hard cap on turns fetched for history.** The token budget normally decides what is left out; this is only an upper limit. Set it low and a long conversation loses the earlier turns you refer back to. |
 | `context.compact_at` | 0.8 | 0.0 to 1.0 | **Summarise a conversation's older turns once a request fills this share of the window (0 off).** After the reply, on a background thread, one call to the active model; from then on the summary is sent in place of the turns that no longer fit. Off, those turns are simply left out. Never for an incognito chat. |
-| `context.chars_per_token` | 3.5 | 2.0 to 8.0 | **Characters per token, for budget estimation.** Too high and prompts are rejected by the provider; too low and the window is under-used. Conservative beats accurate. |
+| `context.chars_per_token` | 3.5 | 2.0 to 8.0 | **Characters per token, for budget estimation.** Too high and prompts are rejected by the provider; too low and the window is under-used. |
 | `context.output_reserve` | 0.25 | 0.05 to 0.6 | **Share of the window held back for the reply.** Too small and long answers are cut off mid-sentence. |
 | `context.asset_share` | 0.2 | 0.0 to 0.9 | **Max share of the remaining budget spent on raw asset text.** Raw text is the fallback for documents the graph has not indexed. Raising it re-creates the problem the graph exists to solve. |
 | `context.graph_share` | 0.35 | 0.0 to 0.9 | **Share of the remaining budget for knowledge-graph retrieval.** This is the primary retrieval path. Zero disables it and returns the system to answering from history alone. |
 | `context.graph_tokens_min` | 400 | 0 to 20000 | **Floor for the graph block.** Below ~200 a hit arrives without its citations. |
-| `context.graph_tokens_max` | 4000 | 0 to 100000 | **Ceiling for the graph block.** Guards a 200k model from spending it all on graph. |
+| `context.graph_tokens_max` | 4000 | 0 to 100000 | **Ceiling for the graph block.** Keeps the graph from filling the window of a model with a very large one. |
 | `context.memory_tokens` | 1500 | 0 to 20000 | **Budget for permanent memory.** At 300 a store of ~20 facts already overflowed and older facts were clipped from the prompt while the Memory tab still listed them. Safety facts, such as an allergy, go first so a clip never drops them, but the budget should still hold everything an ordinary user keeps. |
 | `context.live_tokens` | 400 | 0 to 20000 | **Budget for the conversation's own graph.** Too low and 'the option we picked earlier' stops resolving. |
-| `context.session_tokens` | 250 | 0 to 20000 | **Budget for session context (goal, open questions, working facts).** Small by construction — a handful of short lines, not a document. |
+| `context.session_tokens` | 250 | 0 to 20000 | **Budget for session context (goal, open questions, working facts).** Usually a few short lines. |
 | `context.documents_tokens` | 600 | 0 to 20000 | **Budget for documents attached earlier in this conversation.** Too low and 'what did the PDF say' stops resolving for anything but the current turn. |
 
 ## knowledge
 
 | Key | Default | Range | What it is, and what moving it costs |
 |---|---|---|---|
-| `knowledge.query_tokens` | 2000 | 100 to 50000 | **Default token budget for a graph query.** Bounds the answer. The corpus side is unbounded, which is the point. |
-| `knowledge.walk_depth` | 2 | 1 to 6 | **Hops from a seed node.** Each hop multiplies results and latency; 3+ is a hairball on a large graph. |
+| `knowledge.query_tokens` | 2000 | 100 to 50000 | **Default token budget for a graph query.** Limits the size of the answer, not how much is searched. |
+| `knowledge.walk_depth` | 2 | 1 to 6 | **Hops from a seed node.** Each hop multiplies results and latency; 3 or more returns too much to use on a large graph. |
 | `knowledge.walk_limit` | 60 | 5 to 5000 | **Max nodes returned by one walk.** Directly bounds query cost. |
 | `knowledge.seed_limit` | 12 | 1 to 500 | **Candidate seed nodes per query.** More seeds, broader and slower answers. |
-| `knowledge.view_node_limit` | 400 | 0 to 200000 | **Nodes before the viewer switches to a community overview.** 0 means always render everything, which is a hairball above a few thousand. |
+| `knowledge.view_node_limit` | 400 | 0 to 200000 | **Nodes before the viewer switches to a community overview.** 0 always draws every node, which is unreadable above a few thousand. |
 
 ## live
 
 | Key | Default | Range | What it is, and what moving it costs |
 |---|---|---|---|
-| `live.max_nodes` | 400 | 20 to 20000 | **Working-set cap for a conversation's own graph.** Unbounded turns a long chat into a slow memory leak. Decisions are never evicted regardless. |
+| `live.max_nodes` | 400 | 20 to 20000 | **Working-set cap for a conversation's own graph.** Without a limit, a long chat uses more and more memory. Decisions are always kept. |
 
 ## calendar
 
 | Key | Default | Range | What it is, and what moving it costs |
 |---|---|---|---|
-| `calendar.reminders` | 1 | 0 to 1 | **Say so before something in your calendar starts.** On (1) by default: a reminder pops up on this computer while Primnox is open, ten minutes before unless the event says otherwise, and one missed while it was closed shows when it opens. Off (0): the calendar is silent, and a reply that adds an event says so. |
+| `calendar.reminders` | 1 | 0 to 1 | **Remind you before something in your calendar starts.** On (1) by default: a reminder pops up on this computer while Primnox is open, ten minutes before unless the event says otherwise, and one missed while it was closed shows when it opens. Off (0): the calendar is silent, and a reply that adds an event says so. |
 
 ## chats
 
@@ -57,12 +57,12 @@ There are 89. Change them in **Settings › Advanced › Tuning**, or with an en
 |---|---|---|---|
 | `memory.sensitive` | 0 | 0 to 1 | **Let memory keep sensitive topics: health, religion, politics, orientation.** Off (0) by default: Primnox does not save these on its own, and says so when it declines. On (1) it may. Things typed into the Memory screen are always kept, and card, bank and ID numbers are never kept either way. |
 | `memory.paused` | 0 | 0 to 1 | **Pause memory: it is kept, but not used and not added to.** While on (1), no memory reaches a prompt, nothing new is saved or learned from chats, and "remember this" is declined with a reason. Everything already remembered stays. Turn it off (0) and memory carries on from where it was. |
-| `memory.lately` | 1 | 0 to 1 | **Remember for some weeks what is going on in the person's life: an exam on Thursday, a break-up, a trip.** On (1), once a chat has gone quiet its own model writes down at most three short lines of what the person said about their life, for the next chats to know. They are on the Memory screen, fade by themselves, and go when the chat is deleted. Costs one short request for a chat that is about something in their life, none for the rest. Off (0), nothing new is written down and nothing of it is used. |
+| `memory.lately` | 1 | 0 to 1 | **Remember for some weeks what is going on in the person's life: an exam on Thursday, a break-up, a trip.** On (1), once a chat has gone quiet its own model writes down at most three short lines of what the person said about their life, for the next chats to know. They are on the Memory screen, are removed after some weeks, and go when the chat is deleted. Costs one short request for a chat that is about something in their life, none for the rest. Off (0), nothing new is written down and nothing of it is used. |
 | `memory.notice` | 1 | 0 to 1 | **Remember lasting facts said in passing, without being asked: "suggest a dinner, I'm vegetarian".** On (1), a chat in which the person says something of themselves is read once more when it has gone quiet, and what will still be true in a year is kept. Only on their own quoted words, looked at twice, and said under the reply with Forget beside it. Costs one or two short requests for such a chat, none for the rest. Off (0), memory keeps what they ask for and what the answering model thinks of itself. |
-| `memory.likes` | 1 | 0 to 1 | **Learn how the person likes to be answered: short or detailed, casual or polite, with or without lists.** On (1), Primnox picks it up from what they ask for again and again ("shorter") and from how they write, follows it in every chat, and stops changing it once it is sure. Off (0), everybody is answered the same way and nothing new is learned; what was learned is kept, not used. |
+| `memory.likes` | 1 | 0 to 1 | **Learn how the person likes to be answered: short or detailed, casual or polite, with or without lists.** On (1), Primnox picks it up from what they ask for again and again ("shorter") and from how they write, follows it in every chat, and stops changing it once it is sure. Off (0), replies use the default style and nothing new is learned; what was learned is kept, not used. |
 | `memory.duplicate_threshold` | 0.85 | 0.0 to 1.0 | **Word-overlap score above which two memories are one.** Too low merges distinct facts ('Postgres' vs 'Postgres 16'); too high fills the store with restatements of one sentence. |
 | `memory.max_chars` | 240 | 40 to 2000 | **Longest a single memory may be.** Memory is injected into every prompt whole, on the assumption that it is small. One pasted paragraph spends the entire budget and silently clips every other fact out of the prompt. |
-| `memory.embeddings` | 1 | 0 to 1 | **Blend meaning-based matching into memory search. 1 is on.** On, 'what pets do I have' finds 'My dog is called Biscuit'. The first search after startup answers by words alone while the encoder loads in the background (well under a second once it is downloaded), and so does any search that would first have to embed a store of more than a few dozen memories: that is done on a thread. Every search after it pays one query encoding and a comparison with each memory, under 10 ms at a few hundred. Off, nothing changes. |
+| `memory.embeddings` | 1 | 0 to 1 | **Blend meaning-based matching into memory search. 1 is on.** On, 'what pets do I have' finds 'I have a dog'. The first search after startup answers by words alone while the encoder loads in the background (well under a second once it is downloaded), and so does any search that would first have to embed a store of more than a few dozen memories: that is done on a thread. Every search after it pays one query encoding and a comparison with each memory, under 10 ms at a few hundred. Off, nothing changes. |
 | `memory.search_encoder` | 1 | 0 to 1 | **Rank memory search with its own encoder (gte-small, about 130 MB) rather than the shared one. 1 is on. Needs memory.embeddings.** The shared encoder scores a question about a category low against its members ('what creative hobbies do I do' / 'I knit'), so such questions came back empty; on the dev questions this took search from 35/45 to 42/45. Loads in the background on the first search; until then, and if it fails, search ranks as before. Each memory is encoded once per run of the app. It adds about 190 MB of memory while Primnox runs. |
 | `memory.search_min_similarity` | 0.8 | 0.0 to 1.0 | **Similarity to a question that a memory needs to count as a meaning-based match, on the search encoder's own scale (it runs 0.7-0.9, not 0.2-0.6).** Lower returns something for more questions about things never said; higher drops real answers. 0.80 kept 92% of dev answers and left a third of the never-said questions empty, as the shared encoder's 0.30 floor did. |
 | `memory.embeddings_min_similarity` | 0.3 | 0.0 to 1.0 | **Cosine similarity a memory needs to count as a meaning-based match.** Too low and every question returns something, including questions about things never said; too high and the synonym gap this exists to close reopens. |
@@ -102,13 +102,13 @@ There are 89. Change them in **Settings › Advanced › Tuning**, or with an en
 
 | Key | Default | Range | What it is, and what moving it costs |
 |---|---|---|---|
-| `facts.min_mentions` | 2 | 1 to 50 | **Conversations that must mention something before it is a subject.** At 1 every passing remark becomes a node and the canvas turns to confetti. Above 3 a thing discussed twice — which is most of them — never appears at all. |
+| `facts.min_mentions` | 2 | 1 to 50 | **Conversations that must mention something before it is a subject.** At 1 everything mentioned once gets a node and the canvas is too crowded to read. Above 3 a thing discussed twice, which is most of them, never appears at all. |
 
 ## models
 
 | Key | Default | Range | What it is, and what moving it costs |
 |---|---|---|---|
-| `models.temperature` | 0.0 | 0.0 to 2.0 | **Sampling temperature sent to OpenAI-compatible providers.** Nothing was sent before, so the provider's own default applied — about 0.8 on Ollama. A tool call is structured output: there is one correct token sequence, and temperature is an instruction to wander off it. Measured on qwen2.5:0.5b, 5 runs per cell across three desktop requests: the provider default picked the right tool 8 times in 15, 0.0 managed 10, and 0.2 and 0.5 both managed 8. The effect is real but modest, and it is not the whole story — one of the three requests failed at every temperature tried, which is a prompting problem rather than a sampling one. Raise it if replies feel flat. |
+| `models.temperature` | 0.0 | 0.0 to 2.0 | **Sampling temperature sent to OpenAI-compatible providers.** Nothing was sent before, so the provider's own default applied — about 0.8 on Ollama. A tool call is structured output: there is one correct token sequence, and a higher temperature makes the model leave it more often. Measured on qwen2.5:0.5b, 5 runs per cell across three desktop requests: the provider default picked the right tool 8 times in 15, 0.0 managed 10, and 0.2 and 0.5 both managed 8. The effect is real but modest, and it is not the whole story — one of the three requests failed at every temperature tried, which is a prompting problem rather than a sampling one. Raise it if replies feel flat. |
 | `models.auto_effort` | 1 | 0 to 1 | **Whether a hosted model thinks less about a plainly small request and more about a plainly big one, when the effort is on auto.** The rules are in models/auto_effort.py: a rename or a typo gets low, a plan, a refactor or a long brief gets medium, and so does the rest of a Code request whose check has failed. Everything else is left to the model. 0 leaves everything to it. |
 | `models.speed` | 1 | 0 to 2 | **How a Code session picks among the companies that run a model on OpenRouter: 0 leaves it to OpenRouter, 1 the quickest at about the usual price, 2 the quickest at any price.** One model ran at 108 to 356 tokens a second from one conversation to the next when it was left to OpenRouter, and 160 to 370 at 1. At 2 it was 455 to 750, for about ten times the money, so watch today's limit. |
 | `models.ollama_context` | 32768 | 2048 to 262144 | **Context window, in tokens, Ollama loads a model with.** Ollama's default is 4,096, and the desktop system prompt alone is 4,318 — so a local model lost its tool instructions on every Computer Use turn and answered in prose. Larger costs memory while the model is loaded; a model's own maximum still caps it. |
@@ -117,10 +117,10 @@ There are 89. Change them in **Settings › Advanced › Tuning**, or with an en
 | `models.ollama_keep_alive_minutes` | 30 | 0 to 1440 | **Minutes Ollama keeps the model loaded after the last request.** Ollama's own default is 5, so a reply after a short break first waited for the model to load again (seconds on a GPU, far longer on a CPU). Longer keeps the model's memory (VRAM or RAM) in use while idle; 0 unloads it after every reply. |
 | `models.ollama_think` | 0 | 0 to 2 | **Thinking for a local model: 0 the model's own default, 1 off, 2 on.** Gemma 4 thinks by default under Ollama, and every reply waits for it. Measured on Gemma 4 E2B, 756 held-out questions at equal 4,096-token budgets: thinking off 78.6% at 7.7 s a question, on 78.8% at 12.6 s. Off is the same accuracy, 1.6x faster. A model that cannot think ignores 1 and 2. |
 | `models.discovery_timeout_s` | 10.0 | 0.5 to 120.0 | **Seconds to wait while asking a provider what models it offers.** A cloud endpoint behind a CDN can take several seconds on a cold handshake, and a timeout is indistinguishable from the provider offering nothing. A local daemon that is not running refuses at once and never waits, so raising this costs local setups nothing. |
-| `models.failover_attempts` | 3 | 1 to 10 | **How many providers one turn may try before it gives up.** A latency budget, not a reliability dial: every extra attempt can cost a full connect timeout before the user sees a token. 1 disables failover entirely and restores single-provider behaviour. |
-| `models.breaker_threshold` | 2 | 1 to 10 | **Consecutive failures before a provider is skipped without being called.** 1 trips on a single flake and can bench a working provider for the whole cooldown; high values pay that provider's timeout on every turn while it is down. Rejected credentials and exhausted quota ignore this and trip at 1 — neither is a flake. |
-| `models.breaker_cooldown_s` | 30.0 | 1.0 to 3600.0 | **First cooldown after a provider trips. Doubles on each further trip.** Short cooldowns notice a recovery quickly but keep paying the failure's timeout to find out. The doubling is what stops a genuinely dead endpoint from being probed every 30 seconds all day. |
-| `models.breaker_cooldown_max_s` | 900.0 | 5.0 to 86400.0 | **Ceiling on the doubled cooldown.** Raise it and a provider that recovers may sit benched long after it is healthy; lower it and a dead one is retried more often. Restarting Primnox clears every breaker regardless. |
+| `models.failover_attempts` | 3 | 1 to 10 | **How many providers one turn may try before it gives up.** Every extra attempt can cost a full connect timeout before the reply starts. 1 disables failover entirely and restores single-provider behaviour. |
+| `models.breaker_threshold` | 2 | 1 to 10 | **Consecutive failures before a provider is skipped without being called.** 1 trips on a single error and can pause a working provider for the whole cooldown; high values pay that provider's timeout on every turn while it is down. Rejected credentials and exhausted quota ignore this and always trip at 1. |
+| `models.breaker_cooldown_s` | 30.0 | 1.0 to 3600.0 | **First cooldown after a provider trips. Doubles on each further trip.** Short cooldowns notice a recovery quickly but keep paying the failure's timeout to find out. The doubling keeps a provider that stays down from being tried every 30 seconds all day. |
+| `models.breaker_cooldown_max_s` | 900.0 | 5.0 to 86400.0 | **Ceiling on the doubled cooldown.** Raise it and a provider that recovers may stay paused long after it works again; lower it and one that is down is retried more often. Restarting Primnox clears every breaker regardless. |
 
 ## tools
 
@@ -149,15 +149,15 @@ There are 89. Change them in **Settings › Advanced › Tuning**, or with an en
 
 | Key | Default | Range | What it is, and what moving it costs |
 |---|---|---|---|
-| `drawing.max_words_per_beat` | 40 | 10 to 120 | **Longest caption one lesson step may have.** Long captions turn a drawing into a wall of text the learner reads instead of watching; short ones force the model to drop the reason a step happens. |
-| `drawing.words_per_minute` | 160 | 80 to 320 | **Reading speed used to time each step when there is no voice.** Too fast and steps change before the caption is read; too slow and a lesson drags. A local voice's own timing replaces this when installed. |
+| `drawing.max_words_per_beat` | 40 | 10 to 120 | **Longest caption one lesson step may have.** With long captions the learner reads instead of watching the drawing; short ones force the model to drop the reason a step happens. |
+| `drawing.words_per_minute` | 160 | 80 to 320 | **Reading speed used to time each step when there is no voice.** Too fast and steps change before the caption is read; too slow and a lesson takes longer than it needs to. A local voice's own timing replaces this when installed. |
 | `drawing.repair_rounds` | 1 | 0 to 3 | **Times a step that fails the checks is sent back to the model.** Each round is another model call the learner waits for. After the last round the step keeps its plain, computed caption instead. |
 | `drawing.max_objects` | 40 | 5 to 200 | **Most engine operations or items one lesson may draw.** More makes long lessons the canvas has to shrink to fit; fewer cuts examples short. Sorting and trees get slow to follow past about 30. |
 | `drawing.max_beats` | 14 | 2 to 40 | **Most steps a single lesson is split into.** Every beat is a model call for its caption, so this bounds how long a lesson takes to prepare on a local model. |
 | `drawing.max_array_shown` | 40 | 8 to 400 | **Array items drawn before the middle is shown as an ellipsis.** Past this, cells get too small to read; the first and last items stay visible either way. |
 | `drawing.call_timeout_s` | 180.0 | 10.0 to 1800.0 | **Seconds one lesson-planning model call may take.** Gemma 4 on a 16 GB card partly runs on the CPU; a short timeout gives up on calls that would have finished, a long one holds a stuck lesson. |
 | `drawing.source_pages` | 3 | 1 to 8 | **Pages of a course's material a lesson started in it is given to quote.** Every planning call carries them, so more pages make each step slower to write on a local model; fewer leave a lesson little to cite. |
-| `drawing.ask_max_words` | 90 | 20 to 300 | **Longest answer to a question asked about the drawing.** Answers attach to a node on the board; long ones bury it and drift off the object asked about, short ones drop the reason. |
+| `drawing.ask_max_words` | 90 | 20 to 300 | **Longest answer to a question asked about the drawing.** Answers attach to a node on the board; long ones cover it and leave the object asked about, short ones drop the reason. |
 
 ## drift
 

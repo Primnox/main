@@ -8,7 +8,7 @@ lead: What to ask for, and what makes the result better.
 How does a request get from the button to the database? Name the files.
 ```
 
-For a broad question Primnox can send up to three helpers to look around at once. They can only read, and what they read doesn't fill your session.
+For a broad question Primnox can run up to three helpers at once. They can only read, and what they read doesn't fill your session.
 
 `/init` writes a `PRIMNOX.md` with how the project is built, run and tested, so the next session starts knowing it.
 

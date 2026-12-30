@@ -191,7 +191,7 @@ describe('on the desk itself', () => {
     expect(names()).toEqual([a, b, c, d, e]);
     fireEvent.contextMenu(tile(4));
     const menu = await screen.findByRole('menu');
-    expect(within(menu).getByText('Trade places with')).toBeInTheDocument();
+    expect(within(menu).getByText('Swap with')).toBeInTheDocument();
     fireEvent.click(within(menu).getByRole('menuitem', { name: `Chat ${a}` }));
     expect(names()).toEqual([e, b, c, d, a]);
   });

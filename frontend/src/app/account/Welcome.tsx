@@ -14,10 +14,10 @@ const [TEAL, LAVENDER, , AMBER, CLAY] = COLOURS;
 type Ask = { said: string; made: string; picture: MotifName; colour: string };
 /** Things the app does on every PC and on the web, each ending in something you keep. */
 export const ASKS: readonly Ask[] = [
-  { said: 'Make slides from my notes', made: 'A PowerPoint you can open and change', picture: 'slides', colour: AMBER },
-  { said: 'Plan four days in Hampi', made: 'Days, places and costs, on one page', picture: 'travel', colour: TEAL },
-  { said: 'Teach me how the moon moves the sea', made: 'A lesson that draws as it explains', picture: 'study', colour: LAVENDER },
-  { said: 'Build a game about catching mangoes', made: 'One you can play a minute later', picture: 'games', colour: CLAY },
+  { said: 'Make slides from my notes', made: 'A PowerPoint file you can edit', picture: 'slides', colour: AMBER },
+  { said: 'Plan a four-day trip', made: 'Days, places and costs on one page', picture: 'travel', colour: TEAL },
+  { said: 'Explain how tides work', made: 'A lesson with step-by-step drawings', picture: 'study', colour: LAVENDER },
+  { said: 'Build a small game', made: 'You can play it beside the chat', picture: 'games', colour: CLAY },
 ];
 const EACH_MS = 5200;
 const POUR_MS = 1100;

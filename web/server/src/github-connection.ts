@@ -23,7 +23,7 @@ const DATA_REPO = 'primnox-data';
     was sent to the page too: "GitHub App is not configured on the server", or a whole Octokit message. */
 export class Refused extends Error {}
 
-/** The encrypted copy goes to a private repository or nowhere, as from the desktop app (account/backup.py). In a public
+/** The encrypted copy goes to a private repository or nowhere. In a public
     one anybody can fetch vault/, and an account without a passphrase of its own opens with the app's built-in one:
     its chats and its model keys. `private` missing counts as public. */
 function mustBePrivate(repo: { full_name: string; private?: boolean }, then: string): void {

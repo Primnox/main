@@ -72,8 +72,8 @@ it('is the list, as it was, where things are flat', async () => {
 it('shows one at a time, picked with a press or an arrow, and the list on asking', async () => {
   await open('poured');
   expect(balls()).toEqual(['You, 1 thing', 'The bakery, 2 things', 'Meera, 1 thing']);
-  // The one most is known about is open at first. What it is to you is said as you would say it.
-  expect(screen.getByText('Your business · 2 things I know')).toBeInTheDocument();
+  // The one most is known about is open at first. What it is to you comes first.
+  expect(screen.getByText('Your business · 2 things remembered')).toBeInTheDocument();
   expect(screen.queryByText('You drink filter coffee')).toBeNull();
   fireEvent.keyDown(screen.getByRole('tab', { name: 'The bakery, 2 things' }), { key: 'ArrowLeft' });
   expect(screen.getByRole('tab', { name: 'You, 1 thing' })).toHaveFocus();
@@ -93,7 +93,7 @@ it('is dark words on the colour, whatever the app is in', async () => {
 it('is one drop, and what is about you, where nobody else is known', async () => {
   await open('liquid', [row('m1', 'The user drinks filter coffee'), row('m2', 'Closed on Sundays')]);
   expect(balls()).toEqual(['You, 2 things']);
-  expect(screen.getByText('2 things I know about you')).toBeInTheDocument();
+  expect(screen.getByText('2 things remembered about you')).toBeInTheDocument();
 });
 
 it('stays where it was when the last about somebody is forgotten, with a way back and the keyboard on it', async () => {
@@ -103,7 +103,7 @@ it('stays where it was when the last about somebody is forgotten, with a way bac
   const forget = screen.getByRole('button', { name: 'Forget: Meera helps on Tuesday' });
   forget.focus();
   fireEvent.click(forget);
-  expect(await screen.findByText(/Nothing is kept here now/)).toBeInTheDocument();
+  expect(await screen.findByText(/Nothing here now/)).toBeInTheDocument();
   await waitFor(() => expect(balls()).toEqual(['You, 1 thing', 'The bakery, 1 thing']));
   await waitFor(() => expect(screen.getByRole('button', { name: 'Undo' })).toHaveFocus());
 });

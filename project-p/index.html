@@ -447,9 +447,9 @@ form.addEventListener('submit', async (e) => {
   e.preventDefault();
   const g = norm(input.value);
   if (asking) return;
-  if (!g) { say('Go on, guess.'); return; }
+  if (!g) { say('Type a guess first.'); return; }
   asking = true;
-  const slow = setTimeout(() => say('One moment, the ink is settling.'), 1200);
+  const slow = setTimeout(() => say('Checking your guess\u2026'), 1200);
   let res;
   try { res = await check(g); } catch { res = { code: -2, line: 'The meter can\u2019t be reached. Check your connection, then try again.' }; }
   finally { clearTimeout(slow); asking = false; }

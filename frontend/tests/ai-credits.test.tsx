@@ -33,7 +33,7 @@ describe('AI credits in Settings', () => {
     renderWithAccount(<BetaCreditSection />, makeAccount());
     await userEvent.type(await screen.findByLabelText(/What would you use them for/), 'My thesis');
     await userEvent.click(screen.getByRole('button', { name: 'Ask for AI credits' }));
-    expect(await screen.findByText(/You asked on .*The answer shows up here/)).toBeVisible();
+    expect(await screen.findByText(/You asked on .*The answer will appear here/)).toBeVisible();
     expect(asked).toEqual({ note: 'My thesis' });
     expect(screen.queryByRole('button', { name: /Ask for/ })).toBeNull();
   });
@@ -41,7 +41,7 @@ describe('AI credits in Settings', () => {
   it('on a break say until when, offer to ask for more, and never an amount', async () => {
     serve({ 'GET /web/beta-credit': () => reply(credits({ has: true, in_use: true, can_ask: true, paused_until: Date.now() + 3_600_000 })) });
     renderWithAccount(<BetaCreditSection />, makeAccount());
-    expect(await screen.findByText(/taking a break/)).toHaveTextContent(/start again: (\w+ )?\d/);   // with the day, when an hour from now is tomorrow
+    expect(await screen.findByText(/are paused/)).toHaveTextContent(/use them again (\w+ )?\d/);   // with the day, when an hour from now is tomorrow
     expect(screen.getByRole('button', { name: 'Ask for more' })).toBeEnabled();
     expect(document.body.textContent).not.toContain('$');
   });

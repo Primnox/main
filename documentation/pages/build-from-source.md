@@ -48,7 +48,7 @@ No model to hand? `python run_echo.py` starts the engine with a stand-in that re
 | `documentation/` | These pages |
 | `docs/` | Specifications and records of decisions |
 
-## House rules
+## Conventions
 
 - What people read is a sentence that says what happened and what to do next.
 - Comments say **why**, with the measurement or the bug behind a choice.

@@ -194,7 +194,7 @@ how to draw a lesson, what the sandbox can't reach. Only the ones your message c
 
 ## Make your own
 
-Open **Library › Skills** and say what Primnox should be good at, like "write my captions the way I talk". The model you
+Open **Library › Skills** and describe what the skill should do, like "write my captions the way I talk". The model you
 have chosen writes the skill. Read it, change any of it, or ask for a change in your own words, then **Save**. Nothing is
 kept before that.
 
@@ -210,7 +210,7 @@ Every skill has a switch and, on its tile, something to try. One that is off is 
 |---|---|---|
 """ + "\n".join(rows) + """
 
-## Looks people remember
+## Visual styles
 
 `standout-looks` is one skill with a card for each look. Ask for a page, an app or a poster and name the look in your own words:
 "a page for my tea shop that looks drawn by hand". Primnox adds the card for it to its design rules, uses the look in one place, and

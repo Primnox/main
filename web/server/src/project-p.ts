@@ -120,7 +120,7 @@ export function registerProjectP(app: FastifyInstance, opts: ProjectPOptions): v
     const g = norm(raw);
     if (g.split(/[^a-z0-9]+/).filter(Boolean).length > MAX_WORDS) return reply.code(400).send({ code: -2, line: 'That’s a lot of words. Try one.' });
     if (answer && g.split(/[^a-z0-9]+/).includes(answer)) return { code: 100, line: 'That is it.', word: answer };
-    if (!opts.scorer || !answer) return reply.code(503).send({ code: -2, line: 'The meter is resting. Try again in a minute.' });
+    if (!opts.scorer || !answer) return reply.code(503).send({ code: -2, line: 'Guesses can’t be checked right now. Try again in a minute.' });
     const [code, line] = opts.scorer.guess(g);
     return { code, line };
   });
@@ -155,7 +155,7 @@ export async function projectPFromEnv(env = process.env): Promise<ProjectPOption
       : readFileSync(env.P_SCORER_PATH || '/etc/secrets/project-p.wasm');
     scorer = await loadScorer(bytes);
   } catch {
-    scorer = null; // the route still answers the word, and says the meter is resting for the rest
+    scorer = null; // the route still answers the word, and says that the rest can’t be checked right now
   }
   const origins = (env.P_ORIGINS || 'https://guess-project-p.onrender.com').split(',').map((s) => s.trim()).filter(Boolean);
   return { answer, scorer, origins };

@@ -32,7 +32,7 @@ export function httpDevicesApi(base: string, accessToken: () => Promise<string>,
   const call = async <T>(method: string, path: string): Promise<T> => {
     const res = await f(`${base}${path}`, { method, signal: inTime(), headers: { authorization: `Bearer ${await accessToken()}` } });
     const json = (await res.json().catch(() => ({}))) as { error?: string };
-    if (!res.ok) throw new DevicesError(res.status, said(json, 'Primnox’s server didn’t take that. Try again.'));
+    if (!res.ok) throw new DevicesError(res.status, said(json, 'Primnox’s server refused that. Try again.'));
     return json as T;
   };
   return {

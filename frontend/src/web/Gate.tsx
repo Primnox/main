@@ -264,20 +264,20 @@ function Reset({ client, onDone, onExpired, invite = false }: { client: Session;
         title={
           invite ? (
             <>
-              Choose a <em>secret</em>.
+              Choose a <em>password</em>.
             </>
           ) : (
             <>
-              Choose a new <em>secret</em>.
+              Choose a new <em>password</em>.
             </>
           )
         }
-        plain={invite ? 'Choose a secret.' : 'Choose a new secret.'}
+        plain={invite ? 'Choose a password.' : 'Choose a new password.'}
         sub={sub ?? (invite ? { kind: 'note', text: 'You were invited to Primnox. Pick a password for signing in next time.' } : null)}
         lead="You’ll sign in with it from now on."
         next={
           <button type="submit" className="go" disabled={busy}>
-            {busy ? 'One moment' : 'Continue'}
+            {busy ? 'Saving…' : 'Continue'}
           </button>
         }
       >
@@ -406,15 +406,15 @@ function Unlock({ client, onStartedOver, onDelete }: { client: Session; onStarte
         title={
           words ? (
             <>
-              Your <em>words</em>.
+              Enter your <em>recovery words</em>.
             </>
           ) : (
             <>
-              One more <em>key</em>.
+              Enter your <em>passphrase</em>.
             </>
           )
         }
-        plain={words ? 'Your words.' : 'One more key.'}
+        plain={words ? 'Enter your recovery words.' : 'Enter your passphrase.'}
         sub={sub}
         actions={
           <>
@@ -448,7 +448,7 @@ function Unlock({ client, onStartedOver, onDelete }: { client: Session; onStarte
         lead={words ? 'The recovery words you wrote down when you turned on your passphrase.' : 'Your chats are locked with a passphrase only you know.'}
         next={
           <button type="submit" className="go" disabled={busy || !value.trim()}>
-            {busy ? 'One moment' : 'Unlock'}
+            {busy ? 'Unlocking…' : 'Unlock'}
           </button>
         }
       >
@@ -634,10 +634,10 @@ export function WebGate({
         <Card
           title={
             <>
-              Not <em>yet</em>.
+              Couldn’t <em>open</em> your chats.
             </>
           }
-          plain="Not yet."
+          plain="Couldn’t open your chats."
           lead={loadError}
           alert
           next={<button type="submit" className="go">Try again</button>}

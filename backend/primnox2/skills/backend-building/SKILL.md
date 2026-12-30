@@ -1,6 +1,6 @@
 ---
 name: backend-building
-description: building a server, API or database that holds up in real use
+description: building a server, API or database
 title: Servers and APIs
 example: Design an API for booking a badminton court
 triggers: backend, back end, back-end, full stack, full-stack, rest api, build an api, make an api, create an api, design an api, api endpoint, api route, graphql api, fastapi, flask app, flask api, django app, django api, express server, express api, node server, web server in, database schema, db schema, sql schema, data model, database migration, webhook, auth system, authentication system, login system, crud, microservice, job queue, background worker

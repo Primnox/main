@@ -60,7 +60,7 @@ const modelName = (m: string) => m;
    probes fine but keeps failing mid-conversation is exactly what a single
    indicator would hide. */
 function statusOf(benched: boolean, tested: ConnectionTest | undefined, p: ModelProfileRow): { tone: Tone; label: string } {
-  if (benched) return { tone: 'warn', label: 'benched by routing' };
+  if (benched) return { tone: 'warn', label: 'paused after failures' };
   if (tested) {
     return tested.ok
       ? { tone: 'ok', label: `reachable · ${Math.round(tested.latency_ms)} ms` }

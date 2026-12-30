@@ -1,7 +1,7 @@
 [package]
 name = "primnox2"
 version = "2.0.0-alpha.8"
-description = "Primnox — a personal AI operating environment for your desktop"
+description = "Primnox, an AI desktop app"
 authors = ["Primnox"]
 license = "BUSL-1.1"
 repository = "https://github.com/primnox/main"

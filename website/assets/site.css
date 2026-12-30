@@ -91,6 +91,8 @@ main { padding: 0 var(--edge); }
 /* The drawing takes the height the words leave, so however they wrap it never lies over them. */
 .hello-foot { flex: 1 1 96px; min-height: 96px; display: flex; align-items: flex-end; justify-content: space-between; margin: 0 -10px -10px 0; }
 .art { display: block; height: 100%; width: auto; max-height: 240px; max-width: 60%; overflow: visible; }
+/* With few words above it the drawing grew past the tile's edge, so it keeps to what the button leaves beside it. */
+.hello .art { flex: 0 1 auto; min-width: 0; max-height: 180px; margin-left: 20px; }
 .draws { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1.6s 0.5s var(--out) forwards; }
 .opening .draws { animation: none; }
 @keyframes draw { to { stroke-dashoffset: 0; } }

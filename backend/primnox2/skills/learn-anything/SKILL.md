@@ -1,7 +1,7 @@
 ---
 name: learn-anything
-title: Learn anything
-description: explaining so it sticks, and making a plan to learn it
+title: Learn a topic
+description: explaining a topic, and making a plan to learn it
 example: Teach me how interest works, like I have never done maths
 triggers: teach me, explain like, eli5, help me understand, i don't understand, i dont get, learn how to, study plan, learning plan, exam in, revise, quiz me, test me on, flashcards
 quiet: yes

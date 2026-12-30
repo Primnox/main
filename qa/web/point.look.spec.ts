@@ -27,9 +27,9 @@ for (const [tag, width, height, theme, phone] of [['desk-dark', 1280, 800, 'dark
     const panel = p.getByRole('complementary', { name: /^Artifact panel/ });
     const page = panel.frameLocator('iframe');
     await app.ask('Make a trip page');
-    await step('choose', async () => { await panel.getByRole('button', { name: 'Point and change' }).click(); await page.getByRole('heading', { name: 'Coastal weekend' }).click(); await expect(panel.getByLabel('Its words')).toHaveValue('Coastal weekend'); });
+    await step('choose', async () => { await panel.getByRole('button', { name: 'Point and change' }).click(); await page.getByRole('heading', { name: 'Coastal weekend' }).click(); await expect(panel.getByLabel('Text', { exact: true })).toHaveValue('Coastal weekend'); });
     await step('changed', async () => {
-      await panel.getByLabel('Its words').fill('A slow weekend by the sea');
+      await panel.getByLabel('Text', { exact: true }).fill('A slow weekend by the sea');
       await page.getByRole('button', { name: 'Plan my trip' }).click();
       await panel.getByLabel('Fill colour').fill('#4f46e5');
       await panel.getByRole('button', { name: 'Larger', exact: true }).click();

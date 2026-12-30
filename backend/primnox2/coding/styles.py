@@ -43,7 +43,7 @@ BUILTIN: dict[str, tuple[str, str]] = {
         "when the user asks for an explanation, and for errors, failing tests, security warnings and anything to "
         "confirm before it is destroyed."),
     "explanatory": ("Adds short notes on why the code is the way it is", _INSIGHT),
-    "learning": ("Explains, and leaves small, interesting pieces for you to write",
+    "learning": ("Explains, and leaves small parts of the code for you to write",
         _INSIGHT + "\n\nAlso let the user write some of the code. Do the routine parts yourself. At a piece of 2 to 10 "
         "lines with a real decision in it (error handling, a data structure, a rule of the business), put a "
         "TODO(human) comment there instead, then say under the heading \"Your turn\" what is already in place, exactly "
@@ -143,7 +143,7 @@ def choose(folder: Path | str, name: str) -> str:
 def summary(folder: Path | str) -> dict:
     now = current(folder)
     return {"current": now["name"] if now else "default",
-            "styles": [{"name": "default", "description": "Primnox as it comes", "source": "built in"},
+            "styles": [{"name": "default", "description": "The usual way Primnox answers", "source": "built in"},
                        *({k: s[k] for k in ("name", "description", "source")} for s in available(folder))]}
 
 

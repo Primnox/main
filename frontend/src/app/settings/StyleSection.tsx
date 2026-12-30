@@ -13,10 +13,10 @@ import { Section } from './shared';
 const LABEL: Record<AppStyle, string> = { flat: 'Flat', poured: 'Poured', liquid: 'Liquid' };
 const SAYS: Record<AppStyle, string> = {
   flat: 'Solid tiles and line drawings.',
-  poured: 'The drop does the work, and pours answers out.',
-  liquid: 'Glossy, with light moving in it.',
+  poured: 'Answers pour out of an animated drop.',
+  liquid: 'Glossy and animated.',
 };
-const DINNER = JSON.stringify({ title: 'Dinner at Ritz', big: '₹1,800', drawing: 'food', palette: 'teal' });
+const DINNER = JSON.stringify({ title: 'Dinner', big: '₹1,800', drawing: 'food', palette: 'teal' });
 
 const useStyles = makeStyles({
   three: { gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', '@media (max-width: 700px)': { gridTemplateColumns: 'minmax(0, 1fr)' } },
@@ -51,7 +51,7 @@ export function StyleSection() {
   };
 
   return (
-    <Section title="Style" lead="What Primnox is made of, everywhere: your tiles on Home, the cards it designs for you, and what you see while it thinks.">
+    <Section title="Style" lead="How Home tiles, cards and the thinking animation look.">
       {unread && <CouldntLoad what="your style" error={unread} retry={load} />}
       <div className={mergeClasses(s.looks, own.three)} role="radiogroup" aria-label="Style">
         {APP_STYLES.map((w) => (

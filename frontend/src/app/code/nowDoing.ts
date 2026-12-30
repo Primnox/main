@@ -57,7 +57,7 @@ export function toolPhrase(t: ToolItem): string | null {
     case 'code_list':
       return a.path && a.path !== '.' ? `Looking in ${name}` : 'Looking through the project';
     case 'code_map':
-      return 'Getting to know the project';
+      return 'Mapping the project';
     case 'code_search':
       return 'Searching the project';
     case 'code_edit':
@@ -69,17 +69,17 @@ export function toolPhrase(t: ToolItem): string | null {
     case 'code_check':
       return 'Checking the project';
     case 'code_batch':
-      return 'Starting the parts';
+      return 'Splitting the work into parts';
     case 'code_agent': {
       const tasks = Array.isArray(a.tasks) ? a.tasks : a.tasks ? [a.tasks] : [];
-      return tasks.length > 1 ? `Sending ${tasks.length} helpers to look around` : 'Sending a helper to look around';
+      return tasks.length > 1 ? `Running ${tasks.length} helpers` : 'Running a helper';
     }
     case 'code_add_folder':
       return a.folder ? `Asking to add ${file(a.folder)}` : 'Asking for another folder';
     case 'code_output':
-      return 'Checking on what is running';
+      return 'Checking a background command';
     case 'code_stop':
-      return 'Stopping what is running';
+      return 'Stopping a background command';
     case 'code_run':
       return gerund(clip(commandFor(t)));
     case 'code_browser':
@@ -87,7 +87,7 @@ export function toolPhrase(t: ToolItem): string | null {
     case 'code_page':
       return pageDoing(a);
     case 'artifact_create':
-      return a.title ? `Making “${clip(String(a.title), 40)}”` : 'Making it';
+      return a.title ? `Making “${clip(String(a.title), 40)}”` : 'Making an artifact';
     default:
       return null;
   }

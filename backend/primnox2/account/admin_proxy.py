@@ -208,7 +208,7 @@ def ask_for_credit(payload: dict = Body(default={})) -> dict:
 _CREDIT_REFUSED = {
     403: "This account has no AI credits. Ask for them first.",
     409: "Your AI credits are set up on another PC, or were on this one before. Use them here instead, and any other PC stops.",
-    429: "Your AI credits can't be set up here just now. Try again when their break is over, or tomorrow.",
+    429: "Your AI credits can't be set up here just now. If they are paused, wait until they are back. Otherwise try again tomorrow.",
 }
 
 
@@ -260,8 +260,8 @@ def credit_break() -> str:
         _keep_here(moved=True)
         return ("Your AI credits are being used on another PC now. To use them here instead, choose them again under your "
                 "message, or in Settings › Account. You can also pick another model.")
-    when = f" They start again {_when(until)}." if until else ""
-    return f"Your AI credits are taking a break.{when} Until then, pick another model, or ask for more in Settings › Account."
+    when = f" You can use them again {_when(until)}." if until else ""
+    return f"Your AI credits are paused.{when} Until then, pick another model, or ask for more in Settings › Account."
 
 
 def _when(ms: float) -> str:

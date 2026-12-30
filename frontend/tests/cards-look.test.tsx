@@ -54,7 +54,7 @@ describe('the look of cards', () => {
   it('keeps the last of three quick presses, whatever becomes of the first', async () => {
     const answers: ((r: Response) => void)[] = [];
     const sent = await open({}, () => new Promise<Response>((done) => { answers.push(done); }));
-    for (const l of [/^Loud/, /^Surprise/, /^No cards/]) await press(l);
+    for (const l of [/^Loud/, /^Varied/, /^No cards/]) await press(l);
     expect([sent, picked()]).toEqual([[{ 'chat.cards': 'loud' }], ['No cards']]);
     await act(async () => { answers[0](new Response(JSON.stringify({ detail: 'The disk is full.' }), { status: 500 })); await new Promise((r) => setTimeout(r, 0)); });
     expect([sent.at(-1), sent.length, picked()]).toEqual([{ 'chat.cards': 'off' }, 2, ['No cards']]);
@@ -66,17 +66,17 @@ describe('the look of cards', () => {
   });
   it('shows each as a card, and as words for none', async () => {
     await open({ 'chat.cards': 'surprise' });
-    expect(picked()).toEqual(['Surprise me']);
-    expect([/^Calm/, /^Loud/, /^Surprise/].map((r) => [card(r)!.dataset.font, !!card(r)!.querySelector('.pnx-card-pattern')])).toEqual([[undefined, false], ['festive', true], ['storybook', true]]);
+    expect(picked()).toEqual(['Varied']);
+    expect([/^Calm/, /^Loud/, /^Varied/].map((r) => [card(r)!.dataset.font, !!card(r)!.querySelector('.pnx-card-pattern')])).toEqual([[undefined, false], ['festive', true], ['storybook', true]]);
     expect(card(/^No cards/)).toBeNull();
     // Nothing in a preview can be pressed or read out twice.
     expect(document.querySelectorAll('button button')).toHaveLength(0);
     expect(looks().getAllByRole('radio')).toHaveLength(4);
   });
-  it('makes up another when Surprise me is pressed again, and asks for nothing', async () => {
+  it('makes up another when Varied is pressed again, and asks for nothing', async () => {
     const sent = await open({ 'chat.cards': 'surprise' });
-    const seen = [card(/^Surprise/)!.style.backgroundColor];
-    for (let i = 0; i < 4; i++) { await press(/^Surprise/); seen.push(card(/^Surprise/)!.style.backgroundColor); }
+    const seen = [card(/^Varied/)!.style.backgroundColor];
+    for (let i = 0; i < 4; i++) { await press(/^Varied/); seen.push(card(/^Varied/)!.style.backgroundColor); }
     expect(new Set(seen).size).toBe(4);
     expect(seen[4]).toBe(seen[0]);
     expect(sent).toEqual([]);

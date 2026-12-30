@@ -74,7 +74,7 @@ it('asks once more before it deletes, and the next one comes into its place', as
 it('goes to the chat an artifact came from, and stays on the same one when the row changes', async () => {
   await open();
   fireEvent.click(screen.getByRole('option', { name: /^Price list/ }));
-  fireEvent.click(screen.getByRole('button', { name: 'Its chat' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Open chat' }));
   expect(onChat).toHaveBeenCalledWith(made);
   fireEvent.change(screen.getByRole('searchbox', { name: 'Search files' }), { target: { value: 'i' } });
   await waitFor(() => expect(screen.getAllByRole('option')).toHaveLength(4));

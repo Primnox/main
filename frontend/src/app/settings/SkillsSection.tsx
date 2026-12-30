@@ -220,14 +220,14 @@ export function SkillsSection({ findOnly = false, onAdded }: { /** On the Skills
                     <Caption1 className={mergeClasses(s.mono, s.sub)}>{k.source}</Caption1>
                   </div>
                   <Button size="small" appearance="secondary" onClick={() => void open(k.url)}>
-                    Look at it
+                    Preview
                   </Button>
                 </div>
               ))}
             </div>
           ) : (
             <Caption1 className={s.sub}>
-              {found.errors.length ? 'The collections couldn’t be reached. ' : 'Nothing fits that. '}
+              {found.errors.length ? 'The collections couldn’t be reached. ' : 'No skills match. '}
             </Caption1>
           )}
           {found.skipped > 0 && (

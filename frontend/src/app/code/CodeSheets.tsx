@@ -69,7 +69,7 @@ function DirsSheet({ sessionId, args, onClose }: { sessionId: string; args?: str
           {(data?.folders ?? []).map((f) => (
             <li key={f.folder}>
               <span className="pnx-line-main"><b>{f.folder.split(/[\\/]/).filter(Boolean).pop()}</b><small>{f.exists ? f.folder : `${f.folder} is gone`}</small></span>
-              <Button appearance="subtle" icon={<PnxDelete16 />} aria-label={`Take out ${f.folder}`} onClick={() => void run(api.removeCodeDir(sessionId, f.folder))} />
+              <Button appearance="subtle" icon={<PnxDelete16 />} aria-label={`Remove ${f.folder}`} onClick={() => void run(api.removeCodeDir(sessionId, f.folder))} />
             </li>
           ))}
           {data?.folders.length === 0 && <li className="pnx-line-none">Only the project’s own folder so far.</li>}
@@ -98,7 +98,7 @@ function DirsSheet({ sessionId, args, onClose }: { sessionId: string; args?: str
 function StyleSheet({ sessionId, args, onClose }: { sessionId: string; args?: string; onClose: () => void }) {
   const { data, error, run } = useAsked<CodeStyles>(() => (args ? api.setCodeStyle(sessionId, args) : api.codeStyles(sessionId)), () => api.codeStyles(sessionId));
   return (
-    <Sheet title="How it answers" hue={PERI} drawn={1} error={error} onClose={onClose} about="A style changes how Primnox talks in this project, from its next reply. What it may do stays the same.">
+    <Sheet title="Output style" hue={PERI} drawn={1} error={error} onClose={onClose} about="A style changes how Primnox talks in this project, from its next reply. What it may do stays the same.">
       {!data ? (error ? null : waiting) : (
         <RadioGroup className="pnx-picks" value={data.current} onChange={(_, d) => void run(api.setCodeStyle(sessionId, d.value))} aria-label="Output style">
           {data.styles.map((s) => (
@@ -119,7 +119,7 @@ function AllowSheet({ sessionId, onClose }: { sessionId: string; onClose: () => 
   const [picked, setPicked] = useState<string[] | null>(null);
   const on = picked ?? (data ? [...data.own, ...data.suggestions.filter((s) => s.safe).map((s) => s.rule)] : []);
   const flip = (rule: string) => setPicked(on.includes(rule) ? on.filter((r) => r !== rule) : [...on, rule]);
-  const rows = data ? [...data.own.map((rule) => ({ rule, label: ruleWords(rule), note: 'Always allowed now' })), ...data.suggestions.map((s) => ({ rule: s.rule, label: s.label, note: `You said yes ${s.times} times${s.safe ? '. It only looks' : ''}` }))] : [];
+  const rows = data ? [...data.own.map((rule) => ({ rule, label: ruleWords(rule), note: 'Always allowed now' })), ...data.suggestions.map((s) => ({ rule: s.rule, label: s.label, note: `Approved ${s.times} times${s.safe ? '. Read-only' : ''}` }))] : [];
   return (
     <Sheet
       title="Fewer questions"
@@ -127,7 +127,7 @@ function AllowSheet({ sessionId, onClose }: { sessionId: string; onClose: () => 
       drawn={3}
       error={error}
       onClose={onClose}
-      about="Commands you approve again and again in this project. The ones you tick stop asking here. Chained to another command, they still ask."
+      about="Commands you approve often in this project. The ones you tick stop asking here. Chained to another command, they still ask."
       actions={
         <>
           <Button appearance="subtle" onClick={onClose}>Cancel</Button>
@@ -136,7 +136,7 @@ function AllowSheet({ sessionId, onClose }: { sessionId: string; onClose: () => 
       }
     >
       {!data ? (error ? null : waiting) : rows.length === 0 ? (
-        <p className="pnx-line-none">Nothing to save you yet. Once you have approved a command twice, it shows here.</p>
+        <p className="pnx-line-none">Nothing here yet. Commands you approve twice appear here.</p>
       ) : (
         <ul className="pnx-lines">
           {rows.map((r) => (
@@ -149,12 +149,12 @@ function AllowSheet({ sessionId, onClose }: { sessionId: string; onClose: () => 
 }
 
 /* ── /doctor ──────────────────────────────────────────────────────────── */
-const STATE_WORDS = { bad: 'Not working', warn: 'Could be better', ok: 'Fine' } as const;
+const STATE_WORDS = { bad: 'Not working', warn: 'Suggestion', ok: 'Fine' } as const;
 
 function DoctorSheet({ sessionId, onClose, onFix }: { sessionId: string; onClose: () => void; onFix: (command: string) => void }) {
   const { data, error, run } = useAsked<CodeDoctor>(() => api.codeDoctor(sessionId));
   const [looking, setLooking] = useState(false);
-  const said = !data ? 'Looking…' : data.bad ? `${data.bad} ${data.bad === 1 ? 'thing is' : 'things are'} broken` : data.warn ? 'It works. A few things could be better' : 'Everything is fine';
+  const said = !data ? 'Looking…' : data.bad ? `${data.bad} ${data.bad === 1 ? 'thing is' : 'things are'} broken` : data.warn ? 'Working, with suggestions' : 'Everything works';
   return (
     <Sheet
       title={said}
@@ -196,8 +196,8 @@ function InsightsSheet({ onClose, onFix }: { onClose: () => void; onFix: (comman
   const most = Math.max(1, ...(data?.by_day.map((d) => d.requests) ?? [1]));
   const stats = data ? ([[data.requests, 'requests'], [data.sessions, 'sessions'], [data.files_changed, 'files changed'], [data.questions, 'questions asked']] as const) : [];
   return (
-    <Sheet title="Looking back" hue={PERI} drawn={5} error={error} onClose={onClose} about="How you used Code, counted on this PC. Nothing is sent anywhere.">
-      <div className="pnx-days" role="radiogroup" aria-label="How far back">
+    <Sheet title="Code usage" hue={PERI} drawn={5} error={error} onClose={onClose} about="Counted on this PC. Nothing is sent anywhere.">
+      <div className="pnx-days" role="radiogroup" aria-label="Period">
         {DAYS.map((d) => <button key={d} type="button" role="radio" aria-checked={days === d} onClick={() => { setDays(d); void run(api.codeInsights(d)); }}>{d} days</button>)}
       </div>
       {!data ? (error ? null : waiting) : data.requests === 0 ? <p className="pnx-line-none">Nothing in the last {data.days} days.</p> : (
@@ -210,7 +210,7 @@ function InsightsSheet({ onClose, onFix }: { onClose: () => void; onFix: (comman
           </div>
           {data.ideas.length > 0 && (
             <section>
-              <h3>What would help</h3>
+              <h3>Suggestions</h3>
               <ul className="pnx-lines">
                 {data.ideas.map((i) => <li key={i.text}><span className="pnx-line-main">{i.text}</span><Button onClick={() => onFix(i.command)}>/{i.command}</Button></li>)}
               </ul>
@@ -218,13 +218,13 @@ function InsightsSheet({ onClose, onFix }: { onClose: () => void; onFix: (comman
           )}
           {data.wrong.length > 0 && (
             <section>
-              <h3>What went wrong</h3>
+              <h3>Errors</h3>
               <ul className="pnx-lines">{data.wrong.map((w) => <li key={w.what}><span className="pnx-line-main">{w.what}</span><b>{w.times}×</b></li>)}</ul>
             </section>
           )}
           <section className="pnx-two">
             <div><h3>Projects</h3><ul className="pnx-lines">{data.projects.slice(0, 5).map((p) => <li key={p.folder}><span className="pnx-line-main" title={p.folder}>{p.folder.split(/[\\/]/).filter(Boolean).pop()}</span><b>{p.requests}</b></li>)}</ul></div>
-            <div><h3>What it did</h3><ul className="pnx-lines">{data.tools.slice(0, 5).map((t) => <li key={t.name}><span className="pnx-line-main">{t.name}</span><b>{short.format(t.calls)}</b></li>)}</ul></div>
+            <div><h3>Tools used</h3><ul className="pnx-lines">{data.tools.slice(0, 5).map((t) => <li key={t.name}><span className="pnx-line-main">{t.name}</span><b>{short.format(t.calls)}</b></li>)}</ul></div>
           </section>
         </>
       )}
@@ -251,7 +251,7 @@ function ImportSheet({ onClose }: { onClose: () => void }) {
     setBusy(true);
     try {
       const r = await api.codeImport([...on]);
-      setDone(`Brought over ${r.done.length}.${r.skipped.length ? ` Left out ${r.skipped.map((s) => `${s.name} (${s.why})`).join(', ')}` : ''}`);
+      setDone(`Imported ${r.done.length}.${r.skipped.length ? ` Skipped ${r.skipped.map((s) => `${s.name} (${s.why})`).join(', ')}` : ''}`);
       setPicked(new Set());
       await run(api.codeImportScan());
     } catch (e) {
@@ -262,7 +262,7 @@ function ImportSheet({ onClose }: { onClose: () => void }) {
   };
   return (
     <Sheet
-      title="Bring your setup"
+      title="Import your setup"
       hue={CLAY}
       drawn={0}
       error={error}
@@ -271,7 +271,7 @@ function ImportSheet({ onClose }: { onClose: () => void }) {
       actions={
         <>
           <Button appearance="subtle" onClick={onClose}>{done ? 'Done' : 'Cancel'}</Button>
-          <Button appearance="primary" disabled={!on.size || busy} onClick={() => void bring()}>{busy ? 'Copying…' : `Bring ${on.size || ''}`.trim()}</Button>
+          <Button appearance="primary" disabled={!on.size || busy} onClick={() => void bring()}>{busy ? 'Copying…' : `Import ${on.size || ''}`.trim()}</Button>
         </>
       }
     >
@@ -312,7 +312,7 @@ export function CodeSheet({ name, args, sessionId, onClose, onFix }: { name: She
 
 /* ── A batch at work ──────────────────────────────────────────────────── */
 const FINAL = new Set(['completed', 'cancelled', 'failed', 'merged', 'removed']);
-const PART_WORDS: Record<string, string> = { completed: 'Ready', merged: 'Merged', removed: 'Thrown away', failed: 'Failed', cancelled: 'Stopped', queued: 'Waiting its turn' };
+const PART_WORDS: Record<string, string> = { completed: 'Ready', merged: 'Merged', removed: 'Discarded', failed: 'Failed', cancelled: 'Stopped', queued: 'Queued' };
 const POLL_MS = 3000;
 
 /** This session's batches: a tile for each part, filled in when it is merged. `tick` changes when a reply ends. */
@@ -374,7 +374,7 @@ export function BatchBoard({ sessionId, tick, onOpenSession, onGrow }: { session
                     {u.state === 'open' && final && (
                       <div className="pnx-batch-do">
                         {u.status === 'completed' && u.files > 0 && <Button size="small" disabled={busy} onClick={() => void act(api.mergeCodeBatch(b.id, u.conversation_id))}>Merge</Button>}
-                        <Button size="small" appearance="subtle" disabled={busy} onClick={() => void act(api.discardCodeBatch(b.id, u.conversation_id))}>Throw away</Button>
+                        <Button size="small" appearance="subtle" disabled={busy} onClick={() => void act(api.discardCodeBatch(b.id, u.conversation_id))}>Discard</Button>
                       </div>
                     )}
                   </li>
@@ -384,7 +384,7 @@ export function BatchBoard({ sessionId, tick, onOpenSession, onGrow }: { session
             {(open.length > 0 || merged < b.units.length) && (
               <footer>
                 {ready.length > 1 && <Button appearance="primary" disabled={busy} onClick={() => void act(api.mergeCodeBatch(b.id))}>{busy ? 'Merging…' : `Merge all ${ready.length}`}</Button>}
-                <Button appearance="subtle" disabled={busy} onClick={() => (sure === b.id || !open.length ? void act(api.discardCodeBatch(b.id)) : setSure(b.id))}>{sure === b.id ? 'Throw away what isn’t merged?' : open.length ? 'Stop the batch' : 'Clear'}</Button>
+                <Button appearance="subtle" disabled={busy} onClick={() => (sure === b.id || !open.length ? void act(api.discardCodeBatch(b.id)) : setSure(b.id))}>{sure === b.id ? 'Discard what isn’t merged?' : open.length ? 'Stop the batch' : 'Clear'}</Button>
               </footer>
             )}
           </section>

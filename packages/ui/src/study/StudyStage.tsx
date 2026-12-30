@@ -725,8 +725,8 @@ export function StudyStage({
                   {answered === 'skipped'
                     ? `The answer: ${predict.choices[correct]?.text}.`
                     : answered === correct
-                      ? 'Right. Watch it happen next.'
-                      : `Not quite. The answer is ${predict.choices[correct]?.text}. Watch why next.`}
+                      ? 'Right. The next step shows it.'
+                      : `Not quite. The answer is ${predict.choices[correct]?.text}. The next step shows why.`}
                 </span>
                 {answered !== correct && (
                   <Button

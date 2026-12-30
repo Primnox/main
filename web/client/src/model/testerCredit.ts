@@ -32,7 +32,7 @@ const MESSAGES: Record<string, string> = {
   not_a_tester: 'This account is not on the beta tester list.',
   already_issued: 'You already have a beta key. Look for it in your saved models, or get a new one.',
   too_many_replacements: 'You have replaced your beta key too often this month. Ask the Primnox team for help.',
-  limit_reached: 'Your AI credits are taking a break, so a new key wouldn’t help yet.',
+  limit_reached: 'Your AI credits are paused, so a new key wouldn’t help yet.',
   openrouter_failed: 'Your AI credits couldn’t be set up: OpenRouter turned down the request. The Primnox team can see why; try again later.',
 };
 
@@ -125,17 +125,17 @@ export function whenFree(t: number, now: number, locale?: string): string {
 export function limitMessage(u: TesterUsage, now: number, locale?: string): string | null {
   // An admin's pause. Not known here, it was said as a refused API key, to somebody who has none (2026-12-29).
   if (u.pausedUntil !== null && u.pausedWindow === 'manual') {
-    return 'Your AI credits are taking a break. They start again when the Primnox team turns them back on.';
+    return 'Your AI credits are paused until the Primnox team turns them back on.';
   }
   if (u.pausedUntil !== null && u.pausedWindow === 'five_hour') {
-    return `Your AI credits are taking a break. They start again at ${whenFree(u.pausedUntil, now, locale)}.`;
+    return `Your AI credits are paused. You can use them again at ${whenFree(u.pausedUntil, now, locale)}.`;
   }
   if (u.pausedUntil !== null && u.pausedWindow === 'week') {
-    return `Your AI credits are taking a break. They start again ${whenFree(u.pausedUntil, now, locale)}.`;
+    return `Your AI credits are paused. You can use them again ${whenFree(u.pausedUntil, now, locale)}.`;
   }
   if ((u.pausedUntil !== null && u.pausedWindow === 'month') || (u.month.usedUsd !== null && u.month.usedUsd >= u.month.limitUsd - 0.001)) {
     const on = new Date(u.month.resetsAt).toLocaleDateString(locale, { month: 'long', day: 'numeric', timeZone: 'UTC' });
-    return `Your AI credits are taking a break. They start again on ${on}.`;
+    return `Your AI credits are paused. You can use them again on ${on}.`;
   }
   return null;
 }

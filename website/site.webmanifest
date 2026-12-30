@@ -1,7 +1,7 @@
 {
   "name": "Primnox",
   "short_name": "Primnox",
-  "description": "A personal AI that lives on your own computer.",
+  "description": "An AI app for Windows.",
   "start_url": "/",
   "display": "browser",
   "background_color": "#000000",

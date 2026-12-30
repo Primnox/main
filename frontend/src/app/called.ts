@@ -1,4 +1,4 @@
-/* What Primnox calls you: on Home, in Code, and in a chat (backend context/service.py `_called`). Asked for on the first
+/* What Primnox calls you: on Home and in a chat (backend context/service.py `_called`). Asked for on the first
  * screens (setup/Setup.tsx) and kept in Settings › General. Until somebody says, it is the first name of their account.
  * With the other settings, since the model is told of it, and here, so Home opens with it. */
 import { useSyncExternalStore } from 'react';

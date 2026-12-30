@@ -145,7 +145,7 @@ describe('the in-page web backend', () => {
     const h = await settle(b, cid);
     expect(h.turns[0].status).toBe('failed');
     expect(h.turns[0].error).toMatchObject({ code: 'usage_limit', retryable: false });
-    expect(h.turns[0].error.message).toMatch(/^Your AI credits are taking a break\. They start again at /);
+    expect(h.turns[0].error.message).toMatch(/^Your AI credits are paused\. You can use them again at /);
     expect(h.turns[0].error.message).not.toContain('$');
     // Settings › Account says the same, with no figures either.
     expect((await call(b, 'GET', '/web/beta-credit')).json).toEqual({ has: true, paused_until: usage.pausedUntil, request: null, can_ask: false, in_use: true });
@@ -192,7 +192,7 @@ describe('the in-page web backend', () => {
   it('says that an admin paused them, and asks for no new key', async () => {
     const spent = { usedUsd: 0, limitUsd: 1 };
     const { turn, claimCredit } = await onDeadKey(async () => null, { fiveHour: spent, week: spent, month: { ...spent, resetsAt: 0 }, pausedUntil: Date.UTC(3000, 0, 1), pausedWindow: 'manual' });
-    expect(turn.error).toMatchObject({ code: 'usage_limit', message: 'Your AI credits are taking a break. They start again when the Primnox team turns them back on.' });
+    expect(turn.error).toMatchObject({ code: 'usage_limit', message: 'Your AI credits are paused until the Primnox team turns them back on.' });
     expect(claimCredit).not.toHaveBeenCalled();
   });
 

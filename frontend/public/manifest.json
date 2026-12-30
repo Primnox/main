@@ -1,7 +1,7 @@
 {
   "name": "Primnox",
   "short_name": "Primnox",
-  "description": "Think. Create. Explore.",
+  "description": "Chat, files and lessons with the AI model you choose.",
   "id": "/",
   "start_url": "/",
   "scope": "/",

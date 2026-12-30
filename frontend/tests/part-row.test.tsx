@@ -24,7 +24,7 @@ describe('an optional download', () => {
     vi.spyOn(api, 'parts').mockResolvedValueOnce(both(at('declined'))).mockResolvedValue(both(at('ready')));
     const choose = vi.spyOn(api, 'choosePart').mockResolvedValue(both(at('loading')));
     render(<PartRow part="mirror" />);
-    fireEvent.click(await screen.findByRole('button', { name: 'Get it' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Download' }));
     await waitFor(() => expect(choose).toHaveBeenCalledWith('mirror', true));
     await screen.findByText('Ready');
   });
@@ -33,7 +33,7 @@ describe('an optional download', () => {
     const choose = vi.spyOn(api, 'choosePart').mockResolvedValue(both(at('declined')));
     render(<PartRow part="mirror" />);
     await screen.findByRole('button', { name: 'Try again' });
-    fireEvent.click(screen.getByRole('button', { name: 'Go without it' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Continue without it' }));
     await waitFor(() => expect(choose).toHaveBeenCalledWith('mirror', false));
   });
 });

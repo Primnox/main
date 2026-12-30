@@ -14,7 +14,7 @@ While a reply is being written:
 
 A message you were writing is still there after a restart.
 
-## Your desk
+## Home
 
 Home shows five tiles: your newest chats, files, Code sessions and notes, and what is next in your calendar. They arrange themselves, newest largest, until you say otherwise.
 
@@ -23,7 +23,7 @@ Home shows five tiles: your newest chats, files, Code sessions and notes, and wh
 | Move a tile | Drag it onto another. They trade places, and the one you moved is pinned there. <kbd>Esc</kbd> puts it back. |
 | Keep a tile where it is | Point at it and press the pin. Press it again to let it go. |
 | Move one without dragging | Right-click it (or press the menu key, or hold a finger on it) and choose what it trades places with. |
-| Bring back an older chat | In the sidebar, open the chat's menu and choose **Keep on the desk**. |
+| Bring back an older chat | In the sidebar, open the chat's menu and choose **Pin to Home**. |
 
 Only what you pin stays put; newer things go on filling the other places. The next event can be pinned too: its place then shows whichever event is next. Your places are kept on this device.
 
@@ -66,7 +66,7 @@ When an answer is better seen than read (a time, an amount, next steps, a few ch
 
 - **Calm** has soft colours, like the rest of Primnox. This is how it starts.
 - **Loud** has bright colours, big fonts and patterns such as sun rays and confetti.
-- **Surprise me** makes up colours, a font and a pattern for each card, so no two look alike.
+- **Varied** picks different colours, a font and a pattern for each card.
 - **No cards** leaves just words.
 
 Cards already in your chats keep their colours. With any of the first three you can still ask for something else in a chat: "show that as a receipt", "make it dark green and gold", "louder".

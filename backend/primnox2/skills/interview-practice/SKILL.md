@@ -1,7 +1,7 @@
 ---
 name: interview-practice
 title: Interview practice
-description: a practice interview that asks like a real one
+description: a practice interview, one question at a time
 example: Interview me for a junior web developer job
 triggers: interview me, mock interview, practice interview, interview practice, interview question, prepare for an interview, my interview, tell me about yourself, hr round
 quiet: yes

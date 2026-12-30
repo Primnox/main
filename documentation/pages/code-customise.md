@@ -56,7 +56,7 @@ It gets the session as JSON (`cwd`, `model`, `workspace`, `cost`, `effort`) and 
 
 Only your own settings are read for this, never a project's: a project's command would run by itself for anyone who opened it.
 
-## How it answers
+## Output style
 
 `/output-style` changes how Primnox talks in this project: **proactive**, **concise**, **explanatory** or **learning**, which leaves small pieces for you to write. It changes no permission.
 

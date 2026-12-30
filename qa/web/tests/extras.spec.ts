@@ -482,7 +482,7 @@ test('EX-025 with the sidebar folded, a chat can still be renamed and deleted', 
   await p.mouse.move(900, 500);
   await p.waitForTimeout(1200);
   await p.getByRole('button', { name: 'Delete', exact: true }).click();
-  await expect(p.getByRole('heading', { name: /^(Good |Still up|Happy New Year)/ })).toBeVisible();
+  await expect(p.getByRole('heading', { name: /^(Good |Happy New Year)/ })).toBeVisible();
 });
 
 test('EX-026 the end of a chat stays in view as the message box grows', async ({ app }) => {
@@ -694,8 +694,8 @@ test('EX-034 point at part of a page and change it by hand, then compare with ho
   await page.getByRole('button', { name: 'Go' }).click();
   await expect(panel.getByText('Button: \u201cGo\u201d')).toBeVisible();
   await page.getByRole('heading', { name: 'Coast' }).click();
-  await expect(panel.getByLabel('Its words')).toHaveValue('Coast');
-  await panel.getByLabel('Its words').fill('The coast');
+  await expect(panel.getByLabel('Text', { exact: true })).toHaveValue('Coast');
+  await panel.getByLabel('Text', { exact: true }).fill('The coast');
   await expect(page.getByRole('heading', { name: 'The coast' })).toBeVisible();
   // The bar grew, so the page under it moved: Chrome ignores clicks in a frame that has just moved.
   await app.page.waitForTimeout(700);
@@ -876,7 +876,7 @@ test('EX-039 Word, Excel and PowerPoint files are changed by hand, saved as a ve
   const cell = (at: string) => viewer.locator(`[data-at="${at}"]`);
   if (phone) {
     await cell('1-1').click();
-    await viewer.getByRole('textbox', { name: 'What is in this cell' }).fill('2000');
+    await viewer.getByRole('textbox', { name: 'Cell contents' }).fill('2000');
     await page.keyboard.press('Enter');
   } else {
     await cell('1-1').click();
@@ -886,10 +886,10 @@ test('EX-039 Word, Excel and PowerPoint files are changed by hand, saved as a ve
   }
   await expect(cell('5-3')).toHaveText('4342');
   await cell('7-0').click();
-  await viewer.getByRole('textbox', { name: 'What is in this cell' }).fill('=SUM(D2:D4');
+  await viewer.getByRole('textbox', { name: 'Cell contents' }).fill('=SUM(D2:D4');
   await page.keyboard.press('Enter');
   await expect(viewer.getByText(/isn’t finished/)).toBeVisible();
-  await viewer.getByRole('textbox', { name: 'What is in this cell' }).fill('=SUM(D2:D4)');
+  await viewer.getByRole('textbox', { name: 'Cell contents' }).fill('=SUM(D2:D4)');
   await page.keyboard.press('Enter');
   await expect(cell('7-0')).toHaveText('4342');
   await snap('excel');

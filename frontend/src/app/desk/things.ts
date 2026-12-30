@@ -29,10 +29,10 @@ export type Thing = {
 export const SLOTS = 5;
 
 export const STARTERS: Thing[] = [
-  { key: 'start-plan', kind: 'start', id: 'plan', title: 'Plan something', line: 'A trip, a week, a budget', at: 0, starts: { text: 'Plan ', hint: 'Plan a weekend by the sea…' } },
+  { key: 'start-plan', kind: 'start', id: 'plan', title: 'Plan something', line: 'A trip, a week, a budget', at: 0, starts: { text: 'Plan ', hint: 'Plan a weekend trip…' } },
   { key: 'start-make', kind: 'start', id: 'make', title: 'Make a file', line: 'Slides, a sheet, a document', at: 0, starts: { text: 'Make a presentation about ', hint: 'Make a presentation about…' } },
   { key: 'start-code', kind: 'start', id: 'code', title: 'Work on code', line: 'Open a folder and say what to change', at: 0, starts: { view: 'code' } },
-  { key: 'start-learn', kind: 'start', id: 'learn', title: 'Learn a topic', line: 'Drawn while it is explained', at: 0, starts: { view: 'study' } },
+  { key: 'start-learn', kind: 'start', id: 'learn', title: 'Learn a topic', line: 'Lessons with drawings', at: 0, starts: { view: 'study' } },
   { key: 'start-day', kind: 'start', id: 'day', title: 'See your week', line: 'Events and reminders', at: 0, starts: { view: 'calendar' } },
 ];
 

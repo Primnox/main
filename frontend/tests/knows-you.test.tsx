@@ -8,7 +8,7 @@ import { KnowsYou } from '../src/app/views/KnowsYou';
 afterEach(() => vi.restoreAllMocks());
 
 const like = (trait: string, side: string | null, over: Partial<Like> = {}): Like => ({
-  trait, side, settled: false, why: side ? 'You asked for it again and again.' : '', words: side ? 'Short answers' : '',
+  trait, side, settled: false, why: side ? 'You asked for it several times.' : '', words: side ? 'Short answers' : '',
   choices: [{ side: 'short', words: 'Short answers' }, { side: 'long', words: 'Detailed answers' }], changed: null, ...over,
 });
 const line: LatelyLine = { id: 'ltl_1', text: 'Interview at Zoho on Friday.', when: '2026-12-25', tender: false, said: Date.UTC(2026, 11, 22), until: Date.UTC(2026, 11, 28), conversation_id: 'c1' };
@@ -24,7 +24,7 @@ describe('how they like their answers', () => {
   it('shows what was learned and why, and lets them choose otherwise', async () => {
     const choose = vi.spyOn(api, 'chooseLike').mockResolvedValue({});
     show([like('length', 'short'), like('tone', null)]);
-    expect(await screen.findByText('You asked for it again and again. Still learning.')).toBeTruthy();
+    expect(await screen.findByText('You asked for it several times. Still learning.')).toBeTruthy();
     expect(screen.queryByText('Tone')).toBeNull();
     fireEvent.click(screen.getByRole('combobox', { name: 'Length' }));
     fireEvent.click(await screen.findByRole('option', { name: 'Detailed answers' }));
@@ -37,10 +37,10 @@ describe('how they like their answers', () => {
   it('lets them choose before anything was learned, and forget what was', async () => {
     const again = vi.spyOn(api, 'learnLikeAgain').mockResolvedValue({});
     show([like('length', 'short', { settled: true }), like('tone', null)]);
-    fireEvent.click(await screen.findByRole('button', { name: 'Choose for yourself' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Choose them yourself' }));
     expect(screen.getByText('Tone')).toBeTruthy();
     expect(screen.queryByText(/Still learning/)).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Forget this, and learn it again' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Forget this and learn it again' }));
     await waitFor(() => expect(again).toHaveBeenCalledWith('length'));
   });
 
@@ -59,7 +59,7 @@ describe('what is going on lately', () => {
     show([like('length', null)], [line]);
     const card = (await screen.findByText('Lately')).closest('.fui-Card') as HTMLElement;
     expect(within(card).getByText('Interview at Zoho on Friday.')).toBeTruthy();
-    expect(within(card).getByText(/gone after/)).toBeTruthy();
+    expect(within(card).getByText(/· expires /)).toBeTruthy();
     fireEvent.click(within(card).getByRole('button', { name: 'Forget this' }));
     await waitFor(() => expect(forget).toHaveBeenCalledWith('ltl_1'));
   });

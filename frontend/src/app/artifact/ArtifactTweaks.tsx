@@ -43,8 +43,8 @@ const useStyles = makeStyles({
   value: { color: tokens.colorNeutralForeground3, fontVariantNumeric: 'tabular-nums', minWidth: '40px' },
 });
 
-const CORNERS = [['0', 'Square'], ['1', 'As made'], ['1.8', 'Round'], ['3', 'Rounder']] as const;
-const FONTS: [TweakFont, string][] = [['own', 'As made'], ['sans', 'Clean'], ['serif', 'Serif'], ['mono', 'Mono']];
+const CORNERS = [['0', 'Square'], ['1', 'Original'], ['1.8', 'Round'], ['3', 'Rounder']] as const;
+const FONTS: [TweakFont, string][] = [['own', 'Original'], ['sans', 'Clean'], ['serif', 'Serif'], ['mono', 'Mono']];
 
 /** The look of a page, changed by hand: seen at once, kept only when saved. */
 export function ArtifactTweaks({

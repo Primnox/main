@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
 /* The light in the room, by the clock: pitch black at night, a little rose at dawn, cool in the
- * morning, plain at midday, amber towards evening. For the "Follows the day" background
+ * morning, plain at midday, amber towards evening. For the "Time of day" background
  * (lib/backdrop.tsx), which is a choice and never the default.
  *
  * It is the ground that takes the light, by a few points; text and accents are never touched. */

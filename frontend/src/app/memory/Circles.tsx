@@ -118,9 +118,9 @@ export function Circles({ rows, total, deeds, paused }: { rows: Row[]; /** How m
   const more = here - limit;
   let left = limit;
   const says = () => {
-    if (!kind) return 'Nothing is kept here now. Press a circle to see the rest.';
-    if (!kind.count) return 'Nothing is kept about only you yet. What you tell me about yourself goes here.';
-    const n = `${things(kind.count)} I know`;
+    if (!kind) return 'Nothing here now. Choose another circle.';
+    if (!kind.count) return 'No memories about you yet.';
+    const n = `${things(kind.count)} remembered`;
     if (kind.key === YOU) return `${n} about you`;
     // The organiser writes it as the person would: "my sister".
     const tie = kind.link?.replace(/^my\s+/i, 'your ');

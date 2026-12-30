@@ -131,7 +131,7 @@ Confirmed capabilities on `main`:
   leaves the page) with the same chats and memory as the PC if they want that,
   and remote control of one's own PC from there.
 - **Around the app.** Usage panel (cost only as the provider reported it, never
-  estimated), Mission control, a benchmark tab, Ctrl+K search and in-app
+  estimated), a status screen, a benchmark tab, Ctrl+K search and in-app
   updates.
 
 Constraints that future work must respect:

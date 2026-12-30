@@ -408,7 +408,7 @@ export function SheetViewer({ sheets, onRefused }: { sheets: Sheet[]; /** Runs a
           {edit ? (
             <input
               className={s.formula}
-              aria-label="What is in this cell"
+              aria-label="Cell contents"
               placeholder={at ? 'Type here, or = for a formula' : ''}
               disabled={!at}
               value={draft?.text ?? typedIn(picked)}

@@ -10,7 +10,7 @@ export function PagesSection() {
   return (
     <Section
       title="Fix broken pages"
-      lead="If a page Primnox just made breaks as it opens, or its Start button starts nothing, it asks your model for one fix. You get five seconds to say no."
+      lead="If a page Primnox just made breaks as it opens, or its Start button starts nothing, it asks your model for one fix. You have five seconds to cancel."
       control={
         <Switch
           checked={on}

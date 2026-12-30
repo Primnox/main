@@ -64,8 +64,8 @@ REGISTRY: dict[str, Tunable] = {t.key: t for t in [
     # Was 100: a critical Crucible finding (turns cited by number were lost).
     _t("context.history_turns", 2000, int, 10, 100_000,
        "Hard cap on turns fetched for history.",
-       "A safety valve only — truncation should come from the token budget. "
-       "Set it low and a long conversation silently loses the earlier turns "
+       "The token budget normally decides what is left out; this is only an upper "
+       "limit. Set it low and a long conversation loses the earlier turns "
        "you refer back to."),
     _t("context.compact_at", 0.8, float, 0.0, 1.0,
        "Summarise a conversation's older turns once a request fills this share of the window (0 off).",
@@ -75,7 +75,7 @@ REGISTRY: dict[str, Tunable] = {t.key: t for t in [
     _t("context.chars_per_token", 3.5, float, 2.0, 8.0,
        "Characters per token, for budget estimation.",
        "Too high and prompts are rejected by the provider; too low and the "
-       "window is under-used. Conservative beats accurate."),
+       "window is under-used."),
     _t("context.output_reserve", 0.25, float, 0.05, 0.6,
        "Share of the window held back for the reply.",
        "Too small and long answers are cut off mid-sentence."),
@@ -90,7 +90,7 @@ REGISTRY: dict[str, Tunable] = {t.key: t for t in [
     _t("context.graph_tokens_min", 400, int, 0, 20_000,
        "Floor for the graph block.", "Below ~200 a hit arrives without its citations."),
     _t("context.graph_tokens_max", 4000, int, 0, 100_000,
-       "Ceiling for the graph block.", "Guards a 200k model from spending it all on graph."),
+       "Ceiling for the graph block.", "Keeps the graph from filling the window of a model with a very large one."),
     _t("context.memory_tokens", 1500, int, 0, 20_000,
        "Budget for permanent memory.",
        "At 300 a store of ~20 facts already overflowed and older facts were "
@@ -102,7 +102,7 @@ REGISTRY: dict[str, Tunable] = {t.key: t for t in [
        "Too low and 'the option we picked earlier' stops resolving."),
     _t("context.session_tokens", 250, int, 0, 20_000,
        "Budget for session context (goal, open questions, working facts).",
-       "Small by construction — a handful of short lines, not a document."),
+       "Usually a few short lines."),
     _t("context.documents_tokens", 600, int, 0, 20_000,
        "Budget for documents attached earlier in this conversation.",
        "Too low and 'what did the PDF say' stops resolving for anything but the current turn."),
@@ -110,27 +110,27 @@ REGISTRY: dict[str, Tunable] = {t.key: t for t in [
     # ── Knowledge ────────────────────────────────────────────────────────
     _t("knowledge.query_tokens", 2000, int, 100, 50_000,
        "Default token budget for a graph query.",
-       "Bounds the answer. The corpus side is unbounded, which is the point."),
+       "Limits the size of the answer, not how much is searched."),
     _t("knowledge.walk_depth", 2, int, 1, 6,
        "Hops from a seed node.",
-       "Each hop multiplies results and latency; 3+ is a hairball on a large graph."),
+       "Each hop multiplies results and latency; 3 or more returns too much to use on a large graph."),
     _t("knowledge.walk_limit", 60, int, 5, 5_000,
        "Max nodes returned by one walk.", "Directly bounds query cost."),
     _t("knowledge.seed_limit", 12, int, 1, 500,
        "Candidate seed nodes per query.", "More seeds, broader and slower answers."),
     _t("knowledge.view_node_limit", 400, int, 0, 200_000,
        "Nodes before the viewer switches to a community overview.",
-       "0 means always render everything, which is a hairball above a few thousand."),
+       "0 always draws every node, which is unreadable above a few thousand."),
 
     # ── Conversation graph ───────────────────────────────────────────────
     _t("live.max_nodes", 400, int, 20, 20_000,
        "Working-set cap for a conversation's own graph.",
-       "Unbounded turns a long chat into a slow memory leak. Decisions are "
-       "never evicted regardless."),
+       "Without a limit, a long chat uses more and more memory. Decisions are "
+       "always kept."),
 
     # ── Memory ───────────────────────────────────────────────────────────
     _t("calendar.reminders", 1, int, 0, 1,
-       "Say so before something in your calendar starts.",
+       "Remind you before something in your calendar starts.",
        "On (1) by default: a reminder pops up on this computer while Primnox is open, ten minutes before unless "
        "the event says otherwise, and one missed while it was closed shows when it opens. Off (0): the calendar "
        "is silent, and a reply that adds an event says so."),
@@ -151,7 +151,7 @@ REGISTRY: dict[str, Tunable] = {t.key: t for t in [
     _t("memory.lately", 1, int, 0, 1,
        "Remember for some weeks what is going on in the person's life: an exam on Thursday, a break-up, a trip.",
        "On (1), once a chat has gone quiet its own model writes down at most three short lines of what the person "
-       "said about their life, for the next chats to know. They are on the Memory screen, fade by themselves, and go "
+       "said about their life, for the next chats to know. They are on the Memory screen, are removed after some weeks, and go "
        "when the chat is deleted. Costs one short request for a chat that is about something in their life, none for "
        "the rest. Off (0), nothing new is written down and nothing of it is used."),
     _t("memory.notice", 1, int, 0, 1,
@@ -163,8 +163,8 @@ REGISTRY: dict[str, Tunable] = {t.key: t for t in [
     _t("memory.likes", 1, int, 0, 1,
        "Learn how the person likes to be answered: short or detailed, casual or polite, with or without lists.",
        "On (1), Primnox picks it up from what they ask for again and again (\"shorter\") and from how they "
-       "write, follows it in every chat, and stops changing it once it is sure. Off (0), everybody is answered "
-       "the same way and nothing new is learned; what was learned is kept, not used."),
+       "write, follows it in every chat, and stops changing it once it is sure. Off (0), replies use the "
+       "default style and nothing new is learned; what was learned is kept, not used."),
     _t("memory.duplicate_threshold", 0.85, float, 0.0, 1.0,
        "Word-overlap score above which two memories are one.",
        "Too low merges distinct facts ('Postgres' vs 'Postgres 16'); too high "
@@ -176,7 +176,7 @@ REGISTRY: dict[str, Tunable] = {t.key: t for t in [
        "clips every other fact out of the prompt."),
     _t("memory.embeddings", 1, int, 0, 1,
        "Blend meaning-based matching into memory search. 1 is on.",
-       "On, 'what pets do I have' finds 'My dog is called Biscuit'. The first "
+       "On, 'what pets do I have' finds 'I have a dog'. The first "
        "search after startup answers by words alone while the encoder loads "
        "in the background (well under a second once it is downloaded), and so does any search "
        "that would first have to embed a store of more than a few dozen "
@@ -331,8 +331,8 @@ REGISTRY: dict[str, Tunable] = {t.key: t for t in [
     # ── Facts graph ──────────────────────────────────────────────────────
     _t("facts.min_mentions", 2, int, 1, 50,
        "Conversations that must mention something before it is a subject.",
-       "At 1 every passing remark becomes a node and the canvas turns to "
-       "confetti. Above 3 a thing discussed twice — which is most of them — "
+       "At 1 everything mentioned once gets a node and the canvas is too crowded "
+       "to read. Above 3 a thing discussed twice, which is most of them, "
        "never appears at all."),
 
     # ── Tools ────────────────────────────────────────────────────────────
@@ -340,7 +340,7 @@ REGISTRY: dict[str, Tunable] = {t.key: t for t in [
        "Sampling temperature sent to OpenAI-compatible providers.",
        "Nothing was sent before, so the provider's own default applied — about "
        "0.8 on Ollama. A tool call is structured output: there is one correct "
-       "token sequence, and temperature is an instruction to wander off it. "
+       "token sequence, and a higher temperature makes the model leave it more often. "
        "Measured on qwen2.5:0.5b, 5 runs per cell across three desktop "
        "requests: the provider default picked the right tool 8 times in 15, "
        "0.0 managed 10, and 0.2 and 0.5 both managed 8. The effect is real but "
@@ -455,36 +455,36 @@ REGISTRY: dict[str, Tunable] = {t.key: t for t in [
     # ── Routing & resilience ─────────────────────
     _t("models.failover_attempts", 3, int, 1, 10,
        "How many providers one turn may try before it gives up.",
-       "A latency budget, not a reliability dial: every extra attempt can cost "
-       "a full connect timeout before the user sees a token. 1 disables "
+       "Every extra attempt can cost a full connect timeout before the reply "
+       "starts. 1 disables "
        "failover entirely and restores single-provider behaviour."),
     _t("models.breaker_threshold", 2, int, 1, 10,
        "Consecutive failures before a provider is skipped without being called.",
-       "1 trips on a single flake and can bench a working provider for the "
+       "1 trips on a single error and can pause a working provider for the "
        "whole cooldown; high values pay that provider's timeout on every turn "
        "while it is down. Rejected credentials and exhausted quota ignore this "
-       "and trip at 1 — neither is a flake."),
+       "and always trip at 1."),
     _t("models.breaker_cooldown_s", 30.0, float, 1.0, 3600.0,
        "First cooldown after a provider trips. Doubles on each further trip.",
        "Short cooldowns notice a recovery quickly but keep paying the failure's "
-       "timeout to find out. The doubling is what stops a genuinely dead "
-       "endpoint from being probed every 30 seconds all day."),
+       "timeout to find out. The doubling keeps a provider that stays down "
+       "from being tried every 30 seconds all day."),
     _t("models.breaker_cooldown_max_s", 900.0, float, 5.0, 86_400.0,
        "Ceiling on the doubled cooldown.",
-       "Raise it and a provider that recovers may sit benched long after it is "
-       "healthy; lower it and a dead one is retried more often. Restarting "
+       "Raise it and a provider that recovers may stay paused long after it "
+       "works again; lower it and one that is down is retried more often. Restarting "
        "Primnox clears every breaker regardless."),
 
     # ── Study lessons: drawing pipeline (study/) ─────────────────────────
     _t("drawing.max_words_per_beat", 40, int, 10, 120,
        "Longest caption one lesson step may have.",
-       "Long captions turn a drawing into a wall of text the learner reads "
-       "instead of watching; short ones force the model to drop the reason a "
+       "With long captions the learner reads instead of watching the drawing; "
+       "short ones force the model to drop the reason a "
        "step happens."),
     _t("drawing.words_per_minute", 160, int, 80, 320,
        "Reading speed used to time each step when there is no voice.",
        "Too fast and steps change before the caption is read; too slow and a "
-       "lesson drags. A local voice's own timing replaces this when installed."),
+       "lesson takes longer than it needs to. A local voice's own timing replaces this when installed."),
     _t("drawing.repair_rounds", 1, int, 0, 3,
        "Times a step that fails the checks is sent back to the model.",
        "Each round is another model call the learner waits for. After the last "
@@ -541,7 +541,7 @@ REGISTRY: dict[str, Tunable] = {t.key: t for t in [
        "Older results are soft-deleted when a new one is written. Nothing leaves the PC."),
     _t("drawing.ask_max_words", 90, int, 20, 300,
        "Longest answer to a question asked about the drawing.",
-       "Answers attach to a node on the board; long ones bury it and drift off "
+       "Answers attach to a node on the board; long ones cover it and leave "
        "the object asked about, short ones drop the reason."),
 ]}
 

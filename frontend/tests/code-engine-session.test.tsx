@@ -47,7 +47,7 @@ it.each([['primnox', true], ['antigravity', false]] as const)('offers the check 
   fireEvent.keyDown(screen.getByRole('menuitem', { name: 'Copy path' }), { key: 'Escape' });
   fireEvent.click(screen.getByRole('button', { name: 'More' }));
   await screen.findByRole('menuitem', { name: 'New session in this folder' });
-  expect(!!screen.queryByRole('menuitem', { name: /How hard it thinks/ })).toBe(there);
+  expect(!!screen.queryByRole('menuitem', { name: /Thinking effort/ })).toBe(there);
 });
 
 it.each([[true, true], [false, false]])('offers to open Claude Code only where it is installed: %s', async (claude, there) => {

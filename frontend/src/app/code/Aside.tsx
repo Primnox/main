@@ -46,7 +46,7 @@ export function useGoal(id: string, running: boolean) {
 export function GoalBar({ goal, checking, onGo, onClear }: { goal: CodeGoal; checking: boolean; onGo: () => void; onClear: () => void }) {
   const s = useStyles();
   const met = goal.state === 'met';
-  const under = met ? 'Met' : goal.state === 'paused' ? goal.missing || 'Paused' : checking ? 'Checking whether it’s met…' : goal.rounds ? `Round ${goal.rounds + 1}. ${goal.missing}` : 'Working until this is true';
+  const under = met ? 'Met' : goal.state === 'paused' ? goal.missing || 'Paused' : checking ? 'Checking whether it’s met…' : goal.rounds ? `Round ${goal.rounds + 1}. ${goal.missing}` : 'Working on it';
   return (
     <div className={mergeClasses(s.goal, met && s.met, 'pnx-reply-in')} role="status" aria-label="Goal">
       {met ? <PnxCheckCircleFilled className={s.green} /> : checking ? <GooSpinner size="extra-tiny" /> : <PnxTaskList />}
@@ -54,8 +54,8 @@ export function GoalBar({ goal, checking, onGo, onClear }: { goal: CodeGoal; che
         <span className={s.line} title={goal.condition}>{goal.condition}</span>
         <Caption1 className={mergeClasses(s.line, s.muted)} title={under}>{under}</Caption1>
       </span>
-      {goal.state === 'paused' && <Button size="small" icon={<PnxPlay />} onClick={onGo}>Go on</Button>}
-      <Tooltip content={met ? 'Put away' : 'Clear the goal'} relationship="label"><Button size="small" appearance="subtle" icon={<PnxDismiss />} onClick={onClear} /></Tooltip>
+      {goal.state === 'paused' && <Button size="small" icon={<PnxPlay />} onClick={onGo}>Resume</Button>}
+      <Tooltip content={met ? 'Dismiss' : 'Clear the goal'} relationship="label"><Button size="small" appearance="subtle" icon={<PnxDismiss />} onClick={onClear} /></Tooltip>
     </div>
   );
 }
@@ -101,7 +101,7 @@ export function AsideDialog({ sessionId, first, onClose }: { sessionId: string; 
     <Dialog open onOpenChange={(_, d) => !d.open && onClose()}>
       <DialogSurface className="pnx-window" style={{ maxWidth: 600 }}>
         <DialogBody>
-          <DeskTitle small hue={0} drawn={0}>{first.recap ? 'Where this session is' : 'On the side'}</DeskTitle>
+          <DeskTitle small hue={0} drawn={0}>{first.recap ? 'Session recap' : 'Side question'}</DeskTitle>
           <DialogContent>
             {!first.recap && <Caption1 className={s.muted}>Primnox reads the session to answer. Nothing here is added to it.</Caption1>}
             <div className={s.answer} aria-live="polite">
@@ -118,7 +118,7 @@ export function AsideDialog({ sessionId, first, onClose }: { sessionId: string; 
             {!first.recap && (
               <form className={s.write} onSubmit={(e) => { e.preventDefault(); send(); }}>
                 <Textarea
-                  className={s.box} autoFocus resize="none" rows={2} aria-label="Question on the side" placeholder="Ask about this session" value={text} onChange={(_, d) => setText(d.value)}
+                  className={s.box} autoFocus resize="none" rows={2} aria-label="Side question" placeholder="Ask about this session" value={text} onChange={(_, d) => setText(d.value)}
                   onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send(); } }}
                 />
                 <Button type="submit" appearance="primary" icon={<PnxSend />} aria-label="Ask" disabled={!text.trim() || asking !== null} />

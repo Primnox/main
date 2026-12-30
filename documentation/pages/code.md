@@ -31,7 +31,7 @@ While it works, a second line says what is happening right now, and for how long
 
 Files you attach show as small pictures of what is in them, in the box and under your request after you send it. Click one to open it.
 
-### Nothing falls off the list
+### The task list
 
 For longer work Primnox keeps a task list, and a step leaves it in two ways only: **done**, or **dropped, with the reason**. It can't finish with steps open and say "Done": it is asked, once, what becomes of each. What has to wait stays under the reply as **Still to do**, and **Carry on** goes on with it. It is still there in your next request, and after a restart.
 

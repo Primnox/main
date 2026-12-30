@@ -8,13 +8,13 @@ import { HomeDrop } from './HomeDrop';
 import { useElementWidth } from './useWidth';
 
 
-/** By the clock and the calendar, which are facts; never by a guess at how you are. */
+/** By the clock and the calendar, which are facts; never by a guess at how you are. After midnight it is still the
+ *  evening: "Still up" was a remark about the person, and went on 2026-12-30. */
 export function greeting(now = new Date()): string {
   const h = now.getHours();
   if (now.getMonth() === 0 && now.getDate() === 1) return 'Happy New Year';
-  if (h < 5) return 'Still up';
-  if (h < 12) return 'Good morning';
-  if (h < 17) return 'Good afternoon';
+  if (h >= 5 && h < 12) return 'Good morning';
+  if (h >= 12 && h < 17) return 'Good afternoon';
   return 'Good evening';
 }
 

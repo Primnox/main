@@ -60,7 +60,7 @@ const lookedFor = (pattern: unknown): string | null => {
 /* The page beside the session (code_page). The call names a thing by its number ("5"); what came back names it
    in words ("Click “Save”"), so a step still running is told from the call and a finished one from its answer. */
 const PAGE_NOW: Record<string, string> = {
-  click: 'Clicking on the page', type: 'Typing on the page', press: 'Pressing a key on the page', choose: 'Choosing on the page', answer: 'Answering the page',
+  click: 'Clicking on the page', type: 'Typing on the page', press: 'Pressing a key on the page', choose: 'Choosing on the page', answer: 'Answering a dialog on the page',
   scroll: 'Scrolling the page', back: 'Going back', forward: 'Going forward', reload: 'Reloading the page', wait: 'Waiting for the page', look: 'Looking at the page',
   read: 'Reading the page', watch: 'Watching the video',
 };
@@ -89,7 +89,7 @@ export function stepSaid(t: ToolItem): string {
     case 'code_list':
       return a.pattern ? `Looked for ${clip(String(a.pattern), 32)} files` : a.path && a.path !== '.' ? `Looked in ${file(a.path)}` : 'Looked through the project';
     case 'code_map':
-      return 'Got to know the project';
+      return 'Mapped the project';
     case 'code_search': {
       const what = lookedFor(a.pattern);
       return what ? `Looked for ${what}` : 'Searched the project';
@@ -108,18 +108,18 @@ export function stepSaid(t: ToolItem): string {
       return `Added the folder ${file(a.folder)}`;
     case 'code_agent': {
       const n = Array.isArray(a.tasks) ? a.tasks.length : 1;
-      return n > 1 ? `Sent ${n} helpers to look around` : 'Sent a helper to look around';
+      return n > 1 ? `Ran ${n} helpers` : 'Ran a helper';
     }
     case 'code_output':
-      return 'Checked on what is running';
+      return 'Checked a background command';
     case 'code_stop':
-      return 'Stopped what was running';
+      return 'Stopped a background command';
     case 'code_browser':
       return 'Looked at the page';
     case 'code_page':
       return (t.status === 'success' && pageDone(t.summary)) || 'Used the page';
     case 'code_schedule':
-      return 'Set it to run again later';
+      return 'Scheduled a repeat run';
     case 'artifact_create':
       return `Made “${clip(String(a.title ?? 'something'))}”`;
     case 'artifact_update':
@@ -127,7 +127,7 @@ export function stepSaid(t: ToolItem): string {
     case 'web_search':
       return a.query ? `Searched the web for “${clip(String(a.query))}”` : 'Searched the web';
     case 'agent_step':          // a step of another agent's that has no card of its own (coding/antigravity.py)
-      return clip(String(a.title ?? 'Took a step'));
+      return clip(String(a.title ?? 'Ran a step'));
     default:
       return past(toolInfo(t.name).label);
   }
@@ -137,7 +137,7 @@ export function stepSaid(t: ToolItem): string {
  *  what went wrong is left out: a test that fails on the way is how a bug is found, and it read as bad news. */
 export function workSaid(items: Item[], live = false): string {
   const tools = items.filter((it): it is ToolItem => it.k === 'tool' && it.name !== 'code_plan');
-  if (!tools.length) return items.some((it) => it.k === 'thinking') ? 'Thought about it' : '';
+  if (!tools.length) return items.some((it) => it.k === 'thinking') ? 'Thought' : '';
   // A command that ran and found something wrong did run.
   const good = tools.filter((t) => t.status === 'success' || (t.name === 'code_run' && cameBackWrong(t)));
   const read = new Set<string>();
@@ -170,13 +170,13 @@ export function workSaid(items: Item[], live = false): string {
   if (runs.length) parts.push(runs.length <= 1 ? runs[0]! : `ran ${ran.length} commands`);
   const others = [...new Set(used ? other.filter((o) => o !== 'looked at the page') : other)];
   if (used) parts.push('used the page');
-  parts.push(...(others.length > 2 ? [`did ${others.length} other things`] : others));
+  parts.push(...(others.length > 2 ? [`took ${others.length} other steps`] : others));
   const said = listed(parts);
   const whole = said.charAt(0).toUpperCase() + said.slice(1);
-  if (live) return whole || 'Looking into it';
+  if (live) return whole || 'Working';
   const bad = tools.filter((t) => t.status === 'error' && !good.includes(t)).length;
   const lastRun = tools.filter((t) => t.name === 'code_run').pop();
   const wrong = lastRun && cameBackWrong(lastRun) ? 'the last command ended with a problem' : bad ? `${bad === 1 ? 'one step' : `${bad} steps`} didn’t work` : '';
-  if (!whole) return wrong.charAt(0).toUpperCase() + wrong.slice(1) || 'Looked into it';
+  if (!whole) return wrong.charAt(0).toUpperCase() + wrong.slice(1) || 'No step finished';
   return whole + (wrong ? ` · ${wrong}` : '');
 }

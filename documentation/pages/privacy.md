@@ -43,7 +43,7 @@ It misses some. In our own test of hard cases about one in thirty-five got throu
 
 **Pictures don't go with it on.** A placeholder can stand in place of a name, but not in place of a face or a photographed letter. A message with a picture isn't sent to a hosted model then, and Primnox says so: switch the Mirror off, send the message without the picture, or choose a model on your computer. With it off, a model that can see gets the picture itself, and [pages of your documents](files-and-library.html#pages-charts-and-pictures-in-a-file) as pictures. With it on, a document's words still go, with names and numbers replaced, and its pages don't.
 
-## Forgotten means gone
+## When you forget something
 
 What you ask Primnox to forget isn't used from that moment on, and 30 days later its words are erased from the database. **Memory**, **Forgotten** does it at once. What stays is a mark nobody can read, so that the same thing isn't brought up from an old chat; the chat itself is yours to delete.
 

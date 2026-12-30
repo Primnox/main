@@ -36,7 +36,7 @@ describe('Skills on the Tools page', () => {
     fireEvent.change(screen.getByRole('searchbox', { name: 'Find a skill' }), { target: { value: 'status' } });
     fireEvent.click(screen.getByRole('button', { name: 'Find' }));
     expect(await screen.findByText(/2 more were written for another assistant/)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Look at it' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Preview' }));
     expect(await screen.findByText('Keep it short.')).toBeInTheDocument();
     expect(install).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Add skill' }));

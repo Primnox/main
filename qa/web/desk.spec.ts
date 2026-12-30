@@ -99,7 +99,7 @@ test('in Code, no panel covers a button at the size the app opens, and Send keep
   };
   // Kept out of sight, and still opened from More.
   await p.getByRole('button', { name: 'More', exact: true }).last().click();
-  await p.getByRole('menuitem', { name: /How hard it thinks/ }).click();
+  await p.getByRole('menuitem', { name: /Thinking effort/ }).click();
   await expect(p.getByRole('menuitemradio', { name: /^High/ })).toBeVisible();
   await p.keyboard.press('Escape');
   for (const [w, h] of [[1280, 800], [1100, 720], [1440, 900]] as const) {

@@ -29,7 +29,7 @@ In a [Code session](code-permissions.html) the session's mode and the project's 
 | `code_batch` | Splits one large change into parts done at the same time. You see the parts first | `goal`, `parts` | every time |
 | `code_check` | Runs the check you set for the project | nothing | no |
 | `code_plan` | Shows and updates the task list | `steps` | no |
-| `code_agent` | Sends up to three helpers to look around at once | `tasks` | no |
+| `code_agent` | Runs up to three read-only helpers at once | `tasks` | no |
 | `code_browser` | Opens a page in the browser beside the session. One on your computer it also looks at, at desktop and phone size | `url` | on some sites |
 | `code_page` | Clicks, types and reads on that page while you watch, and watches and hears a video on it. On other people's sites it asks before it clicks or types | `do`, `on`?, `text`?, `enter`? | on some sites |
 | `code_schedule` | Runs a prompt again later, or when files change | `prompt`, `every`?, `watch`?, `until`?, `times`? | when set to |

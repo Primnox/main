@@ -200,7 +200,7 @@ def schedule(conversation_id: str, turn_id: str, reply: str) -> None:
         try:
             after_reply(conversation_id, turn_id, reply)
         except Exception:                                           # noqa: BLE001
-            pause(conversation_id, "Something went wrong while checking the goal. Press Go on to try again.")
+            pause(conversation_id, "Something went wrong while checking the goal. Press Resume to try again.")
         finally:
             db.close_connection()
     threading.Thread(target=work, name="code-goal", daemon=True).start()

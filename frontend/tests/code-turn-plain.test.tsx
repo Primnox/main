@@ -47,7 +47,7 @@ describe('a request in Code', () => {
 
   it('says what you said no to', () => {
     show([{ k: 'permission', id: 'j2', action: 'code_run', detail: 'Run this command in the project folder: Delete the old folders', code: 'rm -r old', options: [], resolved: 'deny' }, { k: 'text', text: 'All right.' }]);
-    expect(screen.getByText(/You said no · Delete the old folders/)).toBeVisible();
+    expect(screen.getByText(/Not allowed · Delete the old folders/)).toBeVisible();
   });
 
   it('opens every request for who asked to see each step', () => {

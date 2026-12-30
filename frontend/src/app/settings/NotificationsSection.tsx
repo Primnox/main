@@ -13,7 +13,7 @@ export function NotificationsSection() {
     <>
       <Section
         title="Notifications"
-        lead="Say so when a reply is ready, fails or needs your approval while Primnox is in the background. Only the chat's title is shown, never the reply."
+        lead="Get a notification when a reply is ready, fails or needs your approval while Primnox is in the background. Only the chat's title is shown, never the reply."
         control={
           <Switch
             checked={on}

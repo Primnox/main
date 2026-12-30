@@ -231,8 +231,8 @@ const REPEATS: [Repeat | 'never', string][] = [
   ['fortnightly', 'Every two weeks'], ['monthly', 'Every month'], ['yearly', 'Every year'],
 ];
 const NONE = -1;
-const REMINDERS: [number, string][] = [[0, 'When it starts'], [5, '5 minutes before'], [10, '10 minutes before'], [30, '30 minutes before'], [60, '1 hour before'], [1440, 'The day before'], [NONE, 'Don’t']];
-const REMINDERS_ALL_DAY: [number, string][] = [[0, 'That morning'], [1440, 'The morning before'], [10080, 'A week before'], [NONE, 'Don’t']];
+const REMINDERS: [number, string][] = [[0, 'When it starts'], [5, '5 minutes before'], [10, '10 minutes before'], [30, '30 minutes before'], [60, '1 hour before'], [1440, 'The day before'], [NONE, 'No reminder']];
+const REMINDERS_ALL_DAY: [number, string][] = [[0, 'That morning'], [1440, 'The morning before'], [10080, 'A week before'], [NONE, 'No reminder']];
 
 /** The choices, with the one an event has among them: a model may have picked 45 minutes. */
 export function reminderChoices(allDay: boolean, has: number): [number, string][] {
@@ -888,12 +888,12 @@ function EventDialog({
                   </Dropdown>
                 </Field>
                 {repeat !== 'never' && (
-                  <Field label="Until" hint="Leave it empty to go on.">
+                  <Field label="Until" hint="Leave empty to repeat forever.">
                     <Input type="date" min={startDate} value={until} onChange={(_, d) => { hand('repeat'); setUntil(d.value); }} />
                   </Field>
                 )}
               </div>
-              <Field label="Let Primnox do something then" hint={ask.trim() ? 'It runs in a chat while Primnox is open, and uses your model each time.' : undefined}>
+              <Field label="Have Primnox do something then" hint={ask.trim() ? 'It runs in a chat while Primnox is open, and uses your model each time.' : undefined}>
                 <Textarea value={ask} onChange={(_, d) => { hand('ask'); setAsk(d.value); }} resize="vertical" rows={2} placeholder="What is in the news this morning? Five lines." />
               </Field>
               <Field label="Location">
@@ -911,10 +911,10 @@ function EventDialog({
               {which && (
                 <MessageBar intent="warning" role="alert" layout="multiline">
                   <MessageBarBody>
-                    {which === 'save' ? 'This one comes again. Change just this one, or all of them?' : 'This one comes again. Delete just this one, or all of them?'}
+                    {which === 'save' ? 'This event repeats. Change only this one, or all of them?' : 'This event repeats. Delete only this one, or all of them?'}
                   </MessageBarBody>
                   <MessageBarActions>
-                    <Button size="small" disabled={busy} onClick={() => void (which === 'save' ? save(false) : remove(false))}>Just this one</Button>
+                    <Button size="small" disabled={busy} onClick={() => void (which === 'save' ? save(false) : remove(false))}>Only this one</Button>
                     <Button size="small" disabled={busy} onClick={() => void (which === 'save' ? save(true) : remove(true))}>All of them</Button>
                   </MessageBarActions>
                 </MessageBar>

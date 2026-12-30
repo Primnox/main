@@ -83,7 +83,7 @@ describe('a note in the margin', () => {
     vi.mocked(api.marginNotes).mockResolvedValue({ notes: [note('n1', 'ask Bob', { of: 999 })] });
     render(<Chat />);
     expect(await screen.findByRole('button', { name: 'ask Bob' })).toBeInTheDocument();
-    expect(screen.getByText(/aren’t shown the way they were/)).toBeInTheDocument();
+    expect(screen.getByText(/text this note is about has changed/)).toBeInTheDocument();
   });
   it('is a pencil to open where there is no room beside the words', async () => {
     width = 800;

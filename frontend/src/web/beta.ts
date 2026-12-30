@@ -59,7 +59,7 @@ export function httpCredits(base: string, accessToken: () => Promise<string>): C
       ...(body ? { body: JSON.stringify(body) } : {}),
     });
     const j = (await r.json().catch(() => ({}))) as { error?: string };
-    if (!r.ok) throw new CreditsError(r.status, said(j, 'Primnox’s server didn’t take that. Try again.'));
+    if (!r.ok) throw new CreditsError(r.status, said(j, 'Primnox’s server refused that. Try again.'));
     return j as T;
   };
   return {

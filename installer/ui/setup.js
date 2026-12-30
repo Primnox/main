@@ -35,7 +35,7 @@
 
   const STEP = {
     download: 'Downloading Primnox',
-    install: 'Putting it in place',
+    install: 'Installing Primnox',
     memory: 'Adding memory search',
     mirror: 'Adding the Privacy Mirror',
   };
@@ -192,7 +192,7 @@
     else me.close();
   };
   $('change').onclick = async () => {
-    const said = await open({ directory: true, title: 'Where should Primnox go?' });
+    const said = await open({ directory: true, title: 'Choose a folder for Primnox' });
     if (said) await useFolder(said);
   };
   $('open').onclick = async () => {

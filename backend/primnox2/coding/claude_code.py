@@ -63,8 +63,8 @@ NO_KEY = ("Claude Code needs a Claude API key to work here. Add Claude with a ke
           "With a Claude plan instead, open the … menu and press Open Claude Code.")
 
 # Its own names for its models and for how hard it thinks (code.claude.com/docs/en/cli-reference).
-MODELS = (("default", "Its own choice"), ("opus", "Opus"), ("sonnet", "Sonnet"), ("haiku", "Haiku"))
-EFFORTS = (("default", "Its own choice"), ("low", "Low"), ("medium", "Medium"), ("high", "High"), ("xhigh", "Extra high"), ("max", "Max"))
+MODELS = (("default", "Default"), ("opus", "Opus"), ("sonnet", "Sonnet"), ("haiku", "Haiku"))
+EFFORTS = (("default", "Default"), ("low", "Low"), ("medium", "Medium"), ("high", "High"), ("xhigh", "Extra high"), ("max", "Max"))
 
 _CHANGES = ("Edit", "Write", "NotebookEdit", "MultiEdit")
 _RUNS = ("Bash", "PowerShell")

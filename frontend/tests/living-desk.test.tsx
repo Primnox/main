@@ -18,7 +18,7 @@ afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); resetReplyMarks()
 
 it('greets by the clock and the calendar', () => {
   const at = (h: number) => greeting(new Date(2026, 11, 22, h));
-  expect([at(3), at(8), at(13), at(20)]).toEqual(['Still up', 'Good morning', 'Good afternoon', 'Good evening']);
+  expect([at(3), at(8), at(13), at(20)]).toEqual(['Good evening', 'Good morning', 'Good afternoon', 'Good evening']);
   expect(greeting(new Date(2027, 0, 1, 9))).toBe('Happy New Year');
 });
 
@@ -60,7 +60,7 @@ describe('the desk', () => {
     const onHint = lay();
     const plan = await screen.findByRole('button', { name: /Plan something/ });
     fireEvent.focus(plan);
-    expect(onHint).toHaveBeenLastCalledWith('Plan a weekend by the sea…');
+    expect(onHint).toHaveBeenLastCalledWith('Plan a weekend trip…');
     fireEvent.blur(plan);
     expect(onHint).toHaveBeenLastCalledWith(null);
   });

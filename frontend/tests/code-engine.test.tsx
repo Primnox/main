@@ -21,20 +21,20 @@ describe('who works in a Code session', () => {
     const list = vi.spyOn(api, 'codeEngines').mockResolvedValue({ engines: [engine('not_installed')] });
     inApp(<WhoWorks value="primnox" onChange={() => undefined} />);
     await waitFor(() => expect(list).toHaveBeenCalled());
-    expect(screen.queryByRole('button', { name: /Who works/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Coding agent/ })).toBeNull();
   });
 
   it('gives the session to Antigravity, and not before it is signed in', async () => {
     const chose = vi.fn();
     vi.spyOn(api, 'codeEngines').mockResolvedValue({ engines: [engine('ready')] });
     inApp(<WhoWorks value="primnox" onChange={chose} />);
-    fireEvent.click(await screen.findByRole('button', { name: 'Who works: Primnox' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Coding agent: Primnox' }));
     fireEvent.click(await screen.findByRole('menuitemradio', { name: /Antigravity/ }));
     expect(chose).toHaveBeenCalledWith('antigravity');
     cleanup();
     vi.spyOn(api, 'codeEngines').mockResolvedValue({ engines: [engine('needs_sign_in')] });
     inApp(<WhoWorks value="primnox" onChange={chose} onManage={() => undefined} />);
-    fireEvent.click(await screen.findByRole('button', { name: 'Who works: Primnox' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Coding agent: Primnox' }));
     expect((await screen.findByRole('menuitemradio', { name: /Not signed in/ })).getAttribute('aria-disabled')).toBe('true');
     expect(screen.getByRole('menuitem', { name: /Set it up in Settings/ })).toBeTruthy();
   });
@@ -44,21 +44,21 @@ describe('who works in a Code session', () => {
     const chose = vi.fn();
     vi.spyOn(api, 'codeEngines').mockResolvedValue({ engines: [claude('ready')] });
     inApp(<WhoWorks value="primnox" onChange={chose} />);
-    fireEvent.click(await screen.findByRole('button', { name: 'Who works: Primnox' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Coding agent: Primnox' }));
     fireEvent.click(await screen.findByRole('menuitemradio', { name: /Claude Code.*your own Claude API key/ }));
     expect(chose).toHaveBeenCalledWith('claude');
     cleanup();
     vi.spyOn(api, 'codeEngines').mockResolvedValue({ engines: [claude('needs_key')] });
     inApp(<WhoWorks value="primnox" onChange={chose} />);
-    fireEvent.click(await screen.findByRole('button', { name: 'Who works: Primnox' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Coding agent: Primnox' }));
     expect((await screen.findByRole('menuitemradio', { name: /Needs your Claude API key/ })).getAttribute('aria-disabled')).toBe('true');
   });
 
   it('names the agent in its own menus', async () => {
     vi.spyOn(api, 'codeSessionEngine').mockResolvedValue({ engine: 'claude', options: [
-      { id: 'model', name: 'Model', value: 'default', choices: [{ value: 'default', name: 'Its own choice' }, { value: 'opus', name: 'Opus' }] }] });
+      { id: 'model', name: 'Model', value: 'default', choices: [{ value: 'default', name: 'Default' }, { value: 'opus', name: 'Opus' }] }] });
     inApp(<EngineOptions sessionId="c1" engine="claude" settled={0} onError={() => undefined} />);
-    expect((await screen.findByRole('button', { name: 'Model: Its own choice' })).textContent).toContain('Claude Code');
+    expect((await screen.findByRole('button', { name: 'Model: Default' })).textContent).toContain('Claude Code');
   });
 
   it("asks it for its models when the menu opens, and keeps the person's choice", async () => {

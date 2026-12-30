@@ -537,7 +537,7 @@ export function SettingsView({
             <>
               <Title2>General</Title2>
               <Caption1 className={s.lead}>
-                {IS_WEB ? 'How Primnox answers you, and when it speaks up.' : 'Your instructions, and the Primnox service running on this device.'}
+                {IS_WEB ? 'Your instructions, commands and notifications.' : 'Your instructions, and the Primnox service running on this device.'}
               </Caption1>
               <br />
               <FirstStepsSection />
@@ -547,7 +547,7 @@ export function SettingsView({
               <NotificationsSection />
               <WellbeingSection />
               {/* The service, its model and its database are this computer's: on the
-                  web the address was a made-up one and "Answering with" was blank. */}
+                  web the address was a made-up one and "Current model" was blank. */}
               {!IS_WEB && (
               <>
               <div className={s.row}>
@@ -570,7 +570,7 @@ export function SettingsView({
               {health?.model && (
                 <div className={s.row}>
                   <div className={s.rowText}>
-                    <Text weight="semibold">Answering with</Text>
+                    <Text weight="semibold">Current model</Text>
                     <Caption1 className={s.sub}>{health.model.base_url}</Caption1>
                   </div>
                   <Text className={s.mono}>
@@ -638,7 +638,7 @@ export function SettingsView({
                   had made Colour read as a second page inside Appearance. */}
               <Section
                 title="Colour"
-                lead="The colour of everything that moves: loaders, the drop, the aurora and lessons. Works in light and dark."
+                lead="The accent colour, in the light and dark themes."
               >
               {dressed ? <ColourDrops onOwn={pickOwn} /> : (
               <div className={mergeClasses(styles.paletteCards, styles.colourCards)}>
@@ -676,15 +676,15 @@ export function SettingsView({
               </div>
               )}
               {palette === 'own' && wasMoved(own) && (
-                <Caption1 className={s.sub} role="status">Made a little {hexIsDark(own) ? 'lighter' : 'softer'} than you picked, so text in it can be read.</Caption1>
+                <Caption1 className={s.sub} role="status">Made slightly {hexIsDark(own) ? 'lighter' : 'softer'} than you picked, so text in it can be read.</Caption1>
               )}
               </Section>
               <Section
                 title="Background"
                 lead={
                   effectiveMode === 'light'
-                    ? 'What the dark theme is made of. Switch to Dark to see it; light mode keeps its own white.'
-                    : 'What everything sits on in the dark theme. Tinted takes a little of the colour above. Follows the day is black at night, cool in the morning and warm by evening.'
+                    ? 'The background of the dark theme. Switch to Dark to see it.'
+                    : 'The background of the dark theme. Tinted adds a little of the accent colour. Time of day is black at night, cool in the morning and warm in the evening.'
                 }
               >
                 <div className={styles.paletteCards} role="radiogroup" aria-label="Background">
@@ -718,7 +718,7 @@ export function SettingsView({
               </Section>
               <Section
                 title="Density"
-                lead="How much room there is between things. Text stays the same size."
+                lead="The space between items. Text stays the same size."
               >
                 <div className={styles.paletteCards} role="radiogroup" aria-label="Density">
                   {DENSITIES.map((d) => (
@@ -741,7 +741,7 @@ export function SettingsView({
                   ))}
                 </div>
               </Section>
-              <Section title="Text size" lead="How big the words in a chat are. Buttons and menus stay as they are.">
+              <Section title="Text size" lead="The size of text in chats. Buttons and menus stay the same.">
                 <div className={mergeClasses(styles.paletteCards, styles.textCards)} role="radiogroup" aria-label="Text size">
                   {TEXT_SIZES.map((size) => (
                     <button
@@ -773,7 +773,7 @@ export function SettingsView({
                 />}
               >
                 {easyReading && (
-                  <Field label="Typeface" hint="Fetched once, only if you pick it">
+                  <Field label="Typeface" hint="Downloaded once, when you choose it">
                     <Select
                       value={easyFont}
                       onChange={(_, d) => {
@@ -918,7 +918,6 @@ export function SettingsView({
                 <Drop />
               </div>
               <Title1>Primnox</Title1>
-              <Text className={s.sub}>Think. Create. Explore.</Text>
               <Caption1 className={s.sub}>
                 {IS_WEB ? (
                   'Primnox Web, in beta'

@@ -37,14 +37,14 @@ export const NOT_FOR_ENGINES: ReadonlySet<string> = new Set(['agents', 'btw', 'c
 export const ENGINE_NAMES: Record<CodeEngineId, string> = { primnox: 'Primnox', antigravity: 'Antigravity', claude: 'Claude Code' };
 
 const READY_HINT: Record<CodeEngine['id'], string> = {
-  antigravity: 'As itself, on your own Google plan',
-  claude: 'As itself, on your own Claude API key',
+  antigravity: 'On your own Google plan',
+  claude: 'On your own Claude API key',
 };
 const STATE_HINT: Record<Exclude<CodeEngine['state'], 'ready'>, string> = {
   needs_sign_in: 'Not signed in',
   needs_key: 'Needs your Claude API key',
   not_installed: 'Not installed',
-  problem: 'Something is wrong with it',
+  problem: 'Not working',
 };
 
 /** The start screen's choice. Not there for somebody with neither agent: Settings › Models has them. */
@@ -64,7 +64,7 @@ export function WhoWorks({ value, onChange, onManage, disabled }: { value: CodeE
   return (
     <Menu checkedValues={{ engine: [value] }} onCheckedValueChange={(_, d) => d.checkedItems[0] && onChange(d.checkedItems[0] as CodeEngineId)}>
       <MenuTrigger disableButtonEnhancement>
-        <Button appearance="subtle" size="small" icon={<PnxSparkle16 />} className={s.chip} disabled={disabled} aria-label={`Who works: ${ENGINE_NAMES[value]}`}>
+        <Button appearance="subtle" size="small" icon={<PnxSparkle16 />} className={s.chip} disabled={disabled} aria-label={`Coding agent: ${ENGINE_NAMES[value]}`}>
           <span className={s.text}>{ENGINE_NAMES[value]}</span>
           <PnxChevronDown12 />
         </Button>
@@ -72,7 +72,7 @@ export function WhoWorks({ value, onChange, onManage, disabled }: { value: CodeE
       <MenuPopover>
         <MenuList>
           <MenuGroup>
-            <MenuGroupHeader>Who does the work</MenuGroupHeader>
+            <MenuGroupHeader>Coding agent</MenuGroupHeader>
             <MenuItemRadio name="engine" value="primnox">
               Primnox
               <Caption1 className={s.hint}>With the model you choose</Caption1>
@@ -112,7 +112,7 @@ function EngineMenus({ engine, options, asking, failed, ask, choose, disabled }:
   const name = ENGINE_NAMES[engine];
   const model = options.find((o) => o.id === 'model') ?? { id: 'model', name: 'Model', value: null, choices: [] };
   const thinking = options.find((o) => o.id === 'thought_level');
-  const nameOf = (o: EngineOption) => o.choices.find((c) => c.value === o.value)?.name ?? o.value ?? 'its own choice';
+  const nameOf = (o: EngineOption) => o.choices.find((c) => c.value === o.value)?.name ?? o.value ?? 'default';
   const menu = (o: EngineOption, label: string, icon?: JSX.Element) => (
     <Menu
       key={o.id}
@@ -121,9 +121,9 @@ function EngineMenus({ engine, options, asking, failed, ask, choose, disabled }:
       onCheckedValueChange={(_, d) => d.checkedItems[0] && d.checkedItems[0] !== o.value && choose(o.id, d.checkedItems[0])}
     >
       <MenuTrigger disableButtonEnhancement>
-        <Tooltip content={o.id === 'model' ? `The model ${name} uses` : `How hard ${name} thinks`} relationship="description">
+        <Tooltip content={o.id === 'model' ? `The model ${name} uses` : `${name}’s thinking effort`} relationship="description">
           <Button appearance="subtle" size="small" className={s.chip} icon={icon} disabled={disabled} aria-label={`${label}: ${nameOf(o)}`}>
-            <span className={s.text}>{o.id === 'model' && (!o.value || o.value === 'default') ? `${name}’s choice` : o.value === 'default' ? 'Thinking' : nameOf(o)}</span>
+            <span className={s.text}>{o.id === 'model' && (!o.value || o.value === 'default') ? `${name}’s default` : o.value === 'default' ? 'Thinking' : nameOf(o)}</span>
             <PnxChevronDown12 />
           </Button>
         </Tooltip>
@@ -176,7 +176,7 @@ function useOffered(read: (ask: boolean) => Promise<{ options?: EngineOption[] }
       setOptions(got);
       const none = !got.some((o) => o.choices.length);
       if (!ask && atOnce && none) return await load(true);
-      if (ask && none) setFailed('It didn’t say which models it has.');
+      if (ask && none) setFailed('It didn’t list any models.');
     } catch (e) {
       if (mine === turn.current && ask) setFailed(codeError(e));
     }

@@ -38,7 +38,7 @@ export function commandsWith(mine: MyCommand[]): SlashCommand[] {
       icon: <PnxTextLines fontSize={18} />,
       template: c.text,
     })),
-    { id: NEW_COMMAND, label: 'New command', description: 'Save words you write often', icon: <PnxAdd fontSize={18} /> },
+    { id: NEW_COMMAND, label: 'New command', description: 'Save text you use often', icon: <PnxAdd fontSize={18} /> },
   ];
 }
 

@@ -103,7 +103,7 @@ export function RoutingSection({ refreshKey }: { refreshKey: number }) {
       {failed && <Caption1 className={s.sub}>The backend didn't answer. Routing state lives in memory, so it's empty until something is sent.</Caption1>}
       {!data && !failed && <GooSpinner size="tiny" />}
       {chainError && <Caption1 className={s.bad}>{chainError}</Caption1>}
-      {data && chain.length === 0 && !chainError && <Caption1 className={s.sub}>Nothing configured to route to yet.</Caption1>}
+      {data && chain.length === 0 && !chainError && <Caption1 className={s.sub}>No providers set up yet.</Caption1>}
 
       <ol className={styles.list}>
         {chain.map((step, i) => {
@@ -154,7 +154,7 @@ export function RoutingSection({ refreshKey }: { refreshKey: number }) {
         </>
       )}
 
-      <GuideInline slug="routing-and-failover" label="Why did it pick that one?" />
+      <GuideInline slug="routing-and-failover" label="How a provider is chosen" />
       <GuideInline slug="what-leaves-your-device" label="What leaves this device" />
     </Section>
   );

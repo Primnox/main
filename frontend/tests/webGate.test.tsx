@@ -304,7 +304,7 @@ describe('Forgot your password?', () => {
     const client = showWith(mock, { active: true, expired: false });
     await client.init();
     const user = userEvent.setup();
-    expect(await screen.findByRole('heading', { name: 'Choose a new secret.' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Choose a new password.' })).toBeTruthy();
     const box = await screen.findByLabelText('New password');
     await user.type(box, 'short');
     await user.click(screen.getByRole('button', { name: 'Continue' }));

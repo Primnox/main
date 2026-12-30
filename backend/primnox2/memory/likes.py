@@ -48,14 +48,14 @@ TRAITS: "dict[str, dict[str, tuple[str, str]]]" = {
     "length": {"short": ("Short: the answer first, then stop. A few lines at most unless they ask for more.", "Short answers"),
                "long": ("Thorough: the reasons, the steps and an example, not only the answer.", "Detailed answers")},
     "words": {"simple": ("Everyday words. No jargon, or say in a few words what it means.", "Simple words"),
-              "expert": ("They know the subject: skip the basics and use the proper terms.", "Straight to the expert part")},
+              "expert": ("They know the subject: skip the basics and use the proper terms.", "Expert level")},
     "tone": {"casual": ("Relaxed and casual, the way a friend texts, without overdoing it.", "A casual tone"),
              "formal": ("Polite, in full sentences, no slang.", "A polite, formal tone")},
     "lists": {"no": ("Running text: no bullet points, headings or cards unless they ask for them.", "No bullet points"),
-              "yes": ("Lists and headings where they help: they like to scan.", "Lists they can scan")},
+              "yes": ("Lists and headings where they help: they like to scan.", "Lists and headings")},
     "emoji": {"no": ("No emoji.", "No emoji"), "yes": ("An emoji now and then is welcome.", "An emoji now and then")},
-    "asking": {"do": ("Don't ask before starting: make the sensible choice, do it, and say in a word what you chose.", "Gets on with it, asks little"),
-               "ask": ("Check with them before anything that could go two ways.", "Asks before it decides")},
+    "asking": {"do": ("Don't ask before starting: make the sensible choice, do it, and say in a word what you chose.", "Asks few questions"),
+               "ask": ("Check with them before anything that could go two ways.", "Asks before deciding")},
     "jokes": {"yes": ("A dry joke now and then is welcome.", "A joke now and then"), "no": ("No jokes.", "No jokes")},
 }
 
@@ -369,7 +369,7 @@ def prompt() -> str:
         return ""
 
 
-_WHY = {BY_HAND: "You chose this.", SAID: "You said so.", ASKED: "You asked for it again and again.", HABIT: "It is how you write yourself."}
+_WHY = {BY_HAND: "You chose this.", SAID: "You told Primnox.", ASKED: "You asked for it several times.", HABIT: "From how you write."}
 
 
 def view() -> "list[dict]":

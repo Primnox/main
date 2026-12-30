@@ -1,7 +1,7 @@
 ---
 title: Primnox overview
 nav: Overview
-lead: Primnox is an AI app for your own computer. It chats, remembers, makes documents, writes code in your folders and works your apps, and your data stays with you.
+lead: Where you can use Primnox, what it does, and which page to read next.
 ---
 Everything you say to Primnox, and everything it remembers, is in one database on your machine. It can use a model running on your own computer, with nothing sent anywhere, or a hosted one. If you like, names and other personal details are swapped out first.
 

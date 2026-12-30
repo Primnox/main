@@ -520,8 +520,8 @@ export function StudyHome({
           </section>
         ) : (
           <section aria-label="Start">
-            <EmptyState scene="lessons" title="Pick a topic. Watch it get drawn." action={<Button className="pnx-jelly" onClick={onNew}>Start a lesson</Button>}>
-              Type a topic and the model plans a lesson; Primnox computes every step of the drawing.
+            <EmptyState scene="lessons" title="Start your first lesson" action={<Button className="pnx-jelly" onClick={onNew}>Start a lesson</Button>}>
+              Type a topic. The model plans a lesson, and Primnox draws each step.
             </EmptyState>
           </section>
         )}

@@ -130,16 +130,16 @@ export function MissionControl({ refreshKey, onMeasured }: { refreshKey: number;
 
   return (
     <Section
-      title="Mission control"
-      lead="Measured numbers only: what is configured, what ran today, and where the next message will go."
+      title="Status"
+      lead="What is configured, what ran today, and which provider answers next."
       actions={
         <>
           <Badge appearance="tint" color={healthy && !failing ? 'success' : 'warning'}>
             {!healthy
-              ? `${tele?.open_circuits} benched`
+              ? `${tele?.open_circuits} paused`
               : failing
                 ? `${tele?.turns.failed} failed today`
-                : 'All clear'}
+                : 'Working'}
           </Badge>
           <Tooltip content="Refresh" relationship="label">
             <Button appearance="subtle" size="small" icon={<PnxRefresh />} onClick={load} />
@@ -168,9 +168,9 @@ export function MissionControl({ refreshKey, onMeasured }: { refreshKey: number;
 
       <div className={styles.grid}>
         <Card className={styles.panel}>
-          <Caption1 className={s.sub}>Route map — the order the next turn will try</Caption1>
+          <Caption1 className={s.sub}>Providers, in the order the next turn tries them</Caption1>
           {!health && <GooSpinner size="tiny" />}
-          {health && chain.length === 0 && <Caption1 className={s.sub}>Nothing configured to route to yet.</Caption1>}
+          {health && chain.length === 0 && <Caption1 className={s.sub}>No providers set up yet.</Caption1>}
           {chain.map((step, i) => {
             const skipped = !step.eligible;
             return (
@@ -201,7 +201,7 @@ export function MissionControl({ refreshKey, onMeasured }: { refreshKey: number;
               ['Turns today', String(tele?.turns.today ?? 0)],
               ['Failed', String(tele?.turns.failed ?? 0)],
               ['Stopped', String(tele?.turns.cancelled ?? 0)],
-              ['Benched', String(tele?.open_circuits ?? 0)],
+              ['Paused', String(tele?.open_circuits ?? 0)],
             ].map(([k, v]) => (
               <div key={k} className={styles.dlRow}>
                 <Caption1 as="span" className={s.sub}>
@@ -229,7 +229,7 @@ export function MissionControl({ refreshKey, onMeasured }: { refreshKey: number;
       {/* "Installed" and "loaded" are different states; only loaded costs VRAM. */}
       {(tele?.loaded_models.length ?? 0) > 0 && (
         <div className={styles.resident}>
-          <Caption1 className={s.sub}>Resident in memory:</Caption1>
+          <Caption1 className={s.sub}>Loaded in memory:</Caption1>
           {tele!.loaded_models.map((m) => (
             <Badge key={m.name} appearance="outline">
               {m.name} · {m.vram_gb} GB

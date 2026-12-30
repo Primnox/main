@@ -99,7 +99,7 @@ def _make(args: dict, ctx: ToolContext) -> dict:
     except ValueError as exc:
         return {"status": "error", "summary": str(exc), "output": str(exc)}
     return {"status": "success", "summary": f"kept the skill {done['title']}",
-            "output": f"Kept the skill “{done['title']}”. It is in Library › Skills, and comes in by itself from the next message."}
+            "output": f"Kept the skill “{done['title']}”. It is in Library › Skills, and Primnox can use it from the next message."}
 
 
 def _remove(args: dict, ctx: ToolContext) -> dict:

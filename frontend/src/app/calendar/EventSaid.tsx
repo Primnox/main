@@ -44,8 +44,8 @@ export function EventSaid({ text, onText, title, when, chips, location, ask, sma
         <TileSkin colour={colour} seed={4} />
         {empty ? (
           <>
-            <span className={s.title}>Say what it is, and when</span>
-            <span className={s.when}>As you would to a person. The day, the time and how often are worked out from it.</span>
+            <span className={s.title}>Describe the event</span>
+            <span className={s.when}>The date, time and repeat are filled in from your text.</span>
           </>
         ) : (
           <>

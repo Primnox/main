@@ -24,7 +24,7 @@ export type Asked = { state: 'pending' | 'approved' | 'declined'; at: string; an
 
 /** Whether this person may ask now, and why not. Pure, so its cases can be tried without a database. */
 export function mayAsk(now: number, has: boolean, paused: boolean, last: Asked | null): { ok: true; kind: 'first' | 'more' } | { ok: false; why: string } {
-  if (last?.state === 'pending') return { ok: false, why: 'You’ve asked already. The answer shows up here.' };
+  if (last?.state === 'pending') return { ok: false, why: 'You’ve asked already. The answer will appear here.' };
   if (has && !paused) return { ok: false, why: 'You have AI credits, and they’re working.' };
   if (last?.state === 'declined' && last.answered_at && now - Date.parse(last.answered_at) < ASK_AGAIN_MS)
     return { ok: false, why: 'The last answer was no. You can ask again a week after it.' };

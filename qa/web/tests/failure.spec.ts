@@ -197,7 +197,7 @@ test('NET-014 signed out elsewhere mid-chat: it asks to sign in again, and nothi
   await expect(app.asks.filter({ hasText: 'typed after the session died' })).toHaveCount(1);
 });
 
-test('NET-015 beta credit used up: says which limit and when it frees up', sev('S2'), async ({ app }) => {
+test('NET-015 beta credit used up: says so, and when it can be used again', sev('S2'), async ({ app }) => {
   await app.who.set({
     usage: {
       five_hour: { used_usd: 0.15, limit_usd: 0.15 }, week: { used_usd: 0.2, limit_usd: 0.4 }, month: { used_usd: 0.2, limit_usd: 1, resets_at: Date.now() + 1e9 },
@@ -206,6 +206,6 @@ test('NET-015 beta credit used up: says which limit and when it frees up', sev('
   });
   await app.who.fault('model', { status: 401 });
   await app.send('am I out of credit');
-  await expect(app.error).toContainText(/5-hour.*frees up at/);
+  await expect(app.error).toContainText(/AI credits are paused\. You can use them again at \d/);
 });
 

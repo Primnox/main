@@ -37,7 +37,7 @@ export function asHex(css: string): string {
 
 const NAMES: Record<string, string> = {
   a: 'Link', button: 'Button', p: 'Text', span: 'Text', h1: 'Heading', h2: 'Heading', h3: 'Heading', h4: 'Heading', img: 'Picture', svg: 'Picture', input: 'Field', textarea: 'Field', select: 'List', li: 'List item', ul: 'List', ol: 'List',
-  table: 'Table', tr: 'Table row', td: 'Table cell', th: 'Table cell', nav: 'Menu', header: 'Top of the page', footer: 'Foot of the page', body: 'The whole page', label: 'Label', canvas: 'Drawing',
+  table: 'Table', tr: 'Table row', td: 'Table cell', th: 'Table cell', nav: 'Menu', header: 'Page header', footer: 'Page footer', body: 'The whole page', label: 'Label', canvas: 'Drawing',
 };
 /** What was chosen, as a person would call it. */
 export const nameOf = (t: PickedElement) => {
@@ -112,7 +112,7 @@ export function ArtifactPoint({ target, can, changes, busy, onChange, onUp, onUn
         <div className={s.row} role="toolbar" aria-label="Change it yourself">
           {hasWords && (
             <>
-              <Input size="small" className={s.words} value={words} aria-label="Its words" onChange={(_, d) => { setWords(d.value); onChange({ text: d.value }); }} />
+              <Input size="small" className={s.words} value={words} aria-label="Text" onChange={(_, d) => { setWords(d.value); onChange({ text: d.value }); }} />
               <span className={s.gap} />
             </>
           )}

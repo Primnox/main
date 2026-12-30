@@ -1,4 +1,4 @@
-/* "Keeping in mind" for a lesson: what the tutor is working from, each item
+/* "Lesson notes": what the tutor is working from, each item
  * with where it came from, and the learner's changes (edit, remove, put back). */
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, within } from '@testing-library/react';
@@ -26,7 +26,7 @@ const state = (over: Partial<LessonState> = {}): LessonState => ({
 const wrap = (ui: React.ReactElement) => render(<PrimnoxFluentProvider>{ui}</PrimnoxFluentProvider>);
 const handlers = () => ({ onEdit: vi.fn(), onRemove: vi.fn(), onRestore: vi.fn() });
 
-describe('Keeping in mind', () => {
+describe('Lesson notes', () => {
   it('groups what the lesson is working from and says where each item came from', () => {
     wrap(<StudyKeeping state={state()} {...handlers()} />);
     for (const heading of ['Goal', 'Focus', 'Level', 'Questions', 'Facts on the drawing']) {
@@ -94,7 +94,7 @@ describe('Keeping in mind', () => {
 
   it('says so when there is nothing yet', () => {
     wrap(<StudyKeeping state={state({ items: [], removed: [] })} {...handlers()} />);
-    expect(screen.getByText('Nothing yet. It fills in as you go.')).toBeInTheDocument();
+    expect(screen.getByText('Nothing yet.')).toBeInTheDocument();
   });
 
   it('names origins in words the learner reads', () => {

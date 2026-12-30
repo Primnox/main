@@ -174,7 +174,7 @@ Primnox's own folder, leaving the user's Python alone.
 Five tiles of the newest chats, files, Code sessions, notes and the next event.
 Dragging a tile onto another trades their places and pins the moved one; the pin
 in a tile's corner, or its right-click menu, does it without dragging. An older
-chat comes back with "Keep on the desk" in its menu in the sidebar. Places are
+chat comes back with "Pin to Home" in its menu in the sidebar. Places are
 kept on this device; unpinned tiles go on arranging themselves, newest largest.
 
 ## Library
@@ -184,7 +184,7 @@ is one line, "Dinner with Meera Friday 8pm", with every box behind Change the
 details; events can repeat; a reminder pops up 10 minutes before, on this PC, while Primnox is
 open: change it in the event, or switch all off in General; Primnox can also
 do something by itself at a time, once or every day: say "every morning at 8,
-tell me the news" in a chat, or fill "Let Primnox do something then" in an
+tell me the news" in a chat, or fill "Have Primnox do something then" in an
 event; it runs while Primnox is open; Google, Outlook and Apple calendars show
 too, read-only: press "Show that calendar here" and paste the calendar's private
 link), To do (one list across chats: things stay until done or not needed; say
@@ -199,7 +199,7 @@ Account, General (Your name: what you call them; First steps › Go through them
 the first screens, where they choose what Home begins with, the look and what
 Primnox does by itself; instructions for every chat; notifications), Appearance (theme and accent colour; Lavender is the
 default; Style: what the whole app is made of, Flat, Poured or Liquid; Cards:
-the colours of the cards in a reply, Calm, Loud, Surprise me or No cards), Models (choose the provider and model, add a key or a local
+the colours of the cards in a reply, Calm, Loud, Varied or No cards), Models (choose the provider and model, add a key or a local
 model), Integrations (connect GitHub, Google for Gmail, Drive and Calendar,
 Notion, Slack, web search; read-only), Tools (Skills at the top: Primnox's
 own, the ones you added with Remove, and Find to add one from a known
@@ -221,7 +221,7 @@ Its tools are listed in every turn (files in your personal folders, the
 project in Code, a sandbox for Python, JavaScript and shell, web search and
 links when connected, memory, calendar, connected apps, workspaces, slide
 decks). Its skills are listed too, and it reads one when a task needs it.
-Skills have their own page, Library > Skills: say what Primnox should be good at and
+Skills have their own page, Library > Skills: describe what the skill should do and
 it writes the skill for you to read, change and save; turn any skill on or off; try one.
 Asking in a chat works too: it shows the skill and asks before keeping it.
 Standout looks: name a look with what you want made and Primnox brings the rules and the drawing kit for it, which also works in a page you download: 3D

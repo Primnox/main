@@ -79,6 +79,13 @@
   chat or a new one, gave its code the version changed before (`assets/versions.py` `chat_files`).
 - **The installed app has the helpers for designed PDFs and Word files.** They weren't in the installer, so a script that used them
   stopped with an error there, and never in development (`primnox_backend.spec`).
+- **Plain words throughout the app.** Slogans, riddles and jokes are gone, and buttons, headings and empty screens say what they are or
+  do: "Still up" is Good evening, "Keep on the desk" is Pin to Home, "Its chat" is Open chat, "Who does the work" is Coding agent, "Looking
+  back" is Code usage, "Throw it away" is Discard, "Today is the big one" is Today is the busiest day, and a card look called "Surprise me"
+  is Varied. In Settings, Setup, Primnox Web, Code, Study and the Tuning tab too. Nothing works differently.
+- **Plain words on the website.** "Everything you're working on, on one desk" is now Primnox for Windows, "Tell it once" is
+  Memory, "It asks first" is Permissions, "Put it on your desk" is Download Primnox, and the older release notes name what changed. The
+  picture a shared link shows says the same, and so do Project P's messages and the docs' headings.
 
 ## 2.0.0-alpha.8 — 2026-12-30
 

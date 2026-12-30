@@ -24,7 +24,7 @@ export const BACKDROPS: readonly { name: Backdrop; label: string }[] = [
   { name: 'black', label: 'Pitch black' },
   { name: 'charcoal', label: 'Charcoal' },
   { name: 'tinted', label: 'Tinted' },
-  { name: 'day', label: 'Follows the day' },
+  { name: 'day', label: 'Time of day' },
 ];
 
 export const DEFAULT_BACKDROP: Backdrop = 'black';

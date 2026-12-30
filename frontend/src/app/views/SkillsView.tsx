@@ -15,7 +15,7 @@ import { Page, PageHeader } from '../PageChrome';
 import { SkillsSection } from '../settings/SkillsSection';
 import { isComposing } from '../../lib/keys';
 
-const IDEAS = ['Write my captions the way I talk', 'Mark my answers like a strict teacher', 'Turn my rambling into a to-do list', 'Reply to customers politely in Kannada'];
+const IDEAS = ['Write captions in my style', 'Mark my practice answers', 'Turn my notes into a to-do list', 'Reply to customers in Kannada'];
 const TEAL = COLOURS[0];
 const PERI = COLOURS[1];
 
@@ -40,7 +40,7 @@ function Words({ value, onChange }: { value: string[]; onChange: (next: string[]
       <input
         value={next}
         placeholder="Add words…"
-        aria-label="Add words that bring it in"
+        aria-label="Add trigger words"
         onChange={(e) => setNext(e.target.value)}
         onBlur={add}
         onKeyDown={(e) => {
@@ -189,7 +189,7 @@ export function SkillsView({ onTry }: { /** Puts a message in a new chat's box, 
   return (
     <Page>
       <div ref={top} />
-      <PageHeader title="Skills" description="What Primnox knows how to do well. A skill comes in by itself when a message needs it." />
+      <PageHeader title="Skills" description="Instructions Primnox follows for a kind of task. It uses one when a message needs it." />
       {unread && <CouldntLoad what="your skills" error={unread} retry={() => void load()} className="pnx-unread" />}
       {error && (
         <MessageBar intent="error" layout="multiline" style={{ marginBottom: 12 }}>
@@ -206,11 +206,11 @@ export function SkillsView({ onTry }: { /** Puts a message in a new chat's box, 
             <input className="pnx-draft-about" value={open.draft.description} maxLength={160} aria-label="What it does" onChange={(e) => set({ description: e.target.value })} />
           </div>
           <div className="pnx-draft-part">
-            <span className="pnx-draft-label">Comes in when you say</span>
+            <span className="pnx-draft-label">Used when you say</span>
             <Words value={open.draft.triggers} onChange={(triggers) => set({ triggers })} />
           </div>
           <div className="pnx-draft-part">
-            <span className="pnx-draft-label" id="skill-body">What Primnox will follow</span>
+            <span className="pnx-draft-label" id="skill-body">Instructions</span>
             <Textarea aria-labelledby="skill-body" value={open.draft.body} resize="vertical" rows={14} onChange={(_, d) => set({ body: d.value })} />
           </div>
           <form
@@ -220,7 +220,7 @@ export function SkillsView({ onTry }: { /** Puts a message in a new chat's box, 
               void design(change, open.draft);
             }}
           >
-            <Input value={change} disabled={busy !== null} placeholder="Ask for a change, like “make it funnier”" aria-label="Ask for a change" onChange={(_, d) => setChange(d.value)} />
+            <Input value={change} disabled={busy !== null} placeholder="Ask for a change, like “make it shorter”" aria-label="Ask for a change" onChange={(_, d) => setChange(d.value)} />
             <Button type="submit" disabled={!change.trim() || busy !== null} icon={busy === 'design' ? <GooSpinner size="tiny" /> : undefined}>
               {busy === 'design' ? 'Changing…' : 'Change it'}
             </Button>
@@ -237,7 +237,7 @@ export function SkillsView({ onTry }: { /** Puts a message in a new chat's box, 
                 setOpen(null);
               }}
             >
-              {open.name ? 'Cancel' : 'Throw it away'}
+              {open.name ? 'Cancel' : 'Discard'}
             </Button>
             {!open.name && <Caption1 className="pnx-draft-note">Nothing is kept until you save it.</Caption1>}
           </div>
@@ -254,14 +254,14 @@ export function SkillsView({ onTry }: { /** Puts a message in a new chat's box, 
         >
           <TileSkin colour={PERI} seed={6} />
           <DeskArt key={busy ? 'busy' : 'still'} seed="new-skill" drawn={1} />
-          <label className="pnx-skill-q" htmlFor="skill-ask">What should Primnox get good at?</label>
+          <label className="pnx-skill-q" htmlFor="skill-ask">What should the new skill do?</label>
           <textarea
             id="skill-ask"
             value={ask}
             readOnly={busy !== null}
             rows={2}
             maxLength={4000}
-            placeholder="Say it how you’d tell a friend…"
+            placeholder="Describe it in your own words…"
             onChange={(e) => setAsk(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
@@ -283,7 +283,7 @@ export function SkillsView({ onTry }: { /** Puts a message in a new chat's box, 
                     <button key={t} type="button" onClick={() => setAsk(t)}>{t}</button>
                   ))}
                 </div>
-                <Button type="submit" size="large" disabled={!ask.trim()} icon={<PnxArrowUp />} iconPosition="after">Design it</Button>
+                <Button type="submit" size="large" disabled={!ask.trim()} icon={<PnxArrowUp />} iconPosition="after">Create skill</Button>
               </>
             )}
           </div>
@@ -296,7 +296,7 @@ export function SkillsView({ onTry }: { /** Puts a message in a new chat's box, 
         <>
           {tiles('Yours', of('yours'))}
           {tiles('Everyday', of('everyday'))}
-          {tiles('Making things', of('primnox'))}
+          {tiles('Files and design', of('primnox'))}
           {tiles('Added', of('added'))}
           <SkillsSection findOnly onAdded={() => void load()} />
         </>
@@ -315,8 +315,8 @@ export function SkillsView({ onTry }: { /** Puts a message in a new chat's box, 
                     <span>“{look.example}”</span>
                   </div>
                 )}
-                <span className="pnx-draft-label">Comes in when you say</span>
-                <p className="pnx-look-words">{look.triggers.slice(0, 8).join(', ') || 'Nothing yet. Primnox picks it when it fits.'}{look.triggers.length > 8 ? `, and ${look.triggers.length - 8} more` : ''}</p>
+                <span className="pnx-draft-label">Used when you say</span>
+                <p className="pnx-look-words">{look.triggers.slice(0, 8).join(', ') || 'No words set. Primnox uses it when it fits.'}{look.triggers.length > 8 ? `, and ${look.triggers.length - 8} more` : ''}</p>
                 <details>
                   <summary>Read the whole skill</summary>
                   <div className="pnx-look-body"><MarkdownMessage text={look.body} /></div>

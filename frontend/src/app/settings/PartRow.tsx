@@ -24,15 +24,15 @@ export function partLine(part: Part, state: PartState): string {
   const size = mb(state.bytes);
   if (part === 'memory') {
     return {
-      ready: 'Memory is searched by meaning, not only by the same words.',
-      loading: 'Getting them. Until then memory is searched by its words.',
-      failed: 'They could not be downloaded. Memory is searched by its words, and Primnox tries again by itself.',
-      declined: `Memory is searched by its words only. With them (${size}) “what pets do I have” finds “my dog is called Biscuit”.`,
+      ready: 'Memory is searched by meaning, not only by exact words.',
+      loading: 'Downloading. Until then, memory is searched by exact words.',
+      failed: 'They could not be downloaded, so memory is searched by exact words. Primnox will try again.',
+      declined: `Memory is searched by exact words only. Get the models (${size}) to search by meaning.`,
       not_started: `They load when they are needed. The first time they are downloaded, ${size}.`,
     }[state.status];
   }
   return {
-    ready: 'It finds names and addresses, beside the emails, cards and keys that are found by their form.',
+    ready: 'It finds names and addresses. Emails, cards and keys are found without it.',
     loading: state.came
       ? `Downloaded ${mb(state.came)} of ${size}. Messages to cloud models wait until it is ready.`
       : 'Messages to cloud models wait until it is ready.',
@@ -69,7 +69,7 @@ export function PartRow({ part }: { part: Part }) {
       setState((await api.choosePart(part, wanted))[part]);
       load();
     } catch (e) {
-      setError(friendlyError(e, 'Could not change that. Nothing is different.'));
+      setError(friendlyError(e, 'Could not change that. The setting is unchanged.'));
     } finally {
       setBusy(false);
     }
@@ -86,11 +86,11 @@ export function PartRow({ part }: { part: Part }) {
         </div>
         {badge && <Badge appearance="tint" color={badge.color}>{badge.label}</Badge>}
         {status && status !== 'declined' && (
-          <Button size="small" appearance="subtle" disabled={busy} onClick={() => void choose(false)}>Go without it</Button>
+          <Button size="small" appearance="subtle" disabled={busy} onClick={() => void choose(false)}>Continue without it</Button>
         )}
         {(status === 'declined' || status === 'failed' || status === 'not_started') && (
           <Button size="small" appearance="primary" disabled={busy} onClick={() => void choose(true)}>
-            {status === 'failed' ? 'Try again' : 'Get it'}
+            {status === 'failed' ? 'Try again' : 'Download'}
           </Button>
         )}
       </div>

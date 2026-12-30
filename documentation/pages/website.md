@@ -9,7 +9,7 @@ The public site is plain files: no framework and no build server. It lives in `w
 
 | Address | What it is | Where it comes from |
 |---|---|---|
-| `/` | The desk: pick a request and the app's own footage answers | `website/index.html`, `assets/site.js` |
+| `/` | The front page: pick a request and the app's own footage answers | `website/index.html`, `assets/site.js` |
 | `/pricing/`, `/download/`, `/whats-new/`, `/privacy/` | One tile at the head, plain words below | `website/<page>/index.html` |
 | Project P | The guessing game | `project-p/index.html`, on its own host |
 

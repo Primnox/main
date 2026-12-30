@@ -17,7 +17,7 @@ You don't have to name the list. "I need to buy boxes, tell the landlord, and re
 
 Your list is under **Library › To do**, and on Home while anything is left. What Primnox puts on it shows in the chat too, to tick right there.
 
-Say when, and it has a time: "Book the van tomorrow 5pm", "Pay the rent 1 January". What was understood is shown before it is added, and **Keep the words as they are** leaves it in the name instead. What is due comes first in the list, and when it comes Primnox says so on top of whatever is open: press **Done** there, or **Again in 10 minutes**. One due on a day is said at nine that morning. It stands on its day in the calendar too, outlined, with **Done** beside it. A chat can give one a time, or another.
+Say when, and it has a time: "Book the van tomorrow 5pm", "Pay the rent 1 January". What was understood is shown before it is added, and **Ignore the time** leaves it in the name instead. What is due comes first in the list, and when it comes Primnox says so on top of whatever is open: press **Done** there, or **Again in 10 minutes**. One due on a day is said at nine that morning. It stands on its day in the calendar too, outlined, with **Done** beside it. A chat can give one a time, or another.
 
 Nothing falls off it. A thing leaves in two ways only: **done**, or **not needed**. Every chat knows what is still open, so when you say "booked the van, and they bring their own boxes", in any chat, Primnox ticks the van, takes the boxes off and says why. **Put back** undoes either. What was done or dropped stays at the bottom for two weeks.
 
@@ -94,7 +94,7 @@ On Friday at noon, check whether the festival tickets are out.
 
 Primnox shows you what it will do and when, and schedules it once you say yes. At that time it does it in the same chat, and a card says **Ready**, with **Read it**. If it needs your approval for something on the way, the card says so.
 
-It is an event in the calendar, in teal: open it to change the words or the time, skip a day, or delete it. You can also start there, with **Let Primnox do something then** in any event.
+It is an event in the calendar, in teal: open it to change the words or the time, skip a day, or delete it. You can also start there, with **Have Primnox do something then** in any event.
 
 :::note
 It runs while Primnox is open on this computer. One that passes while it is closed is done once when you next open it, up to twelve hours later. Each run uses your model, as a message you send does.
