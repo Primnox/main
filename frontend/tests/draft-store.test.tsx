@@ -83,6 +83,14 @@ describe('drafts kept across restarts', () => {
     expect(puts.at(-1)).toEqual({ id: 'c1', text: '' });
   });
 
+  it('what was typed just before closing is saved when the app says that it closes', async () => {
+    const h = renderHook(() => useComposer('c1'));
+    await settle();
+    act(() => h.result.current.setDraft('one last thought'));
+    window.dispatchEvent(new Event('primnox:closing'));             // src-tauri/src/closing.rs SAY_IT
+    expect(puts).toEqual([{ id: 'c1', text: 'one last thought' }]);
+  });
+
   it('an incognito chat neither reads nor writes', async () => {
     const h = renderHook(() => useComposer('c1', true));
     await settle();

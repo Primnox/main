@@ -21,6 +21,7 @@
 pub mod backend;
 pub mod browser;
 mod carry;
+pub mod closing;
 pub mod links;
 pub mod presence;
 pub mod updater;
@@ -37,6 +38,9 @@ pub fn run() {
         // flight in the first window. Instead the existing window is brought
         // forward.
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+            if closing::opened() {
+                return;
+            }
             if let Some(window) = app.get_webview_window("main") {
                 let _ = window.unminimize();
                 let _ = window.show();
@@ -106,11 +110,13 @@ pub fn run() {
                         window_state::track(w, panel.is_some());
                     }
                 }
-                WindowEvent::CloseRequested { .. } => {
+                WindowEvent::CloseRequested { api, .. } => {
                     if let Some(w) = &webview {
                         window_state::remember(w, panel);
                     }
-                    backend::stop();
+                    // Kept until the engine has stopped, out of sight: with its last window the app would end first.
+                    api.prevent_close();
+                    closing::begin(window.app_handle(), false);
                 }
                 _ => {}
             }

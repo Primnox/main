@@ -8,6 +8,9 @@
   PowerPoint files too, and can look at any page, slide or earlier picture again later (`read_asset` with `page`). So a scan can be read
   on Linux and macOS as well. PDFium draws the pages, in a program of its own, so that a broken file can't take Primnox down
   (`assets/page_drawer.py`). With the Privacy Mirror on, a hosted model still gets the words only.
+- **Primnox closes at once.** The window stood there, frozen, for as long as it took to stop what runs behind it, up to several seconds.
+  Now the window goes when you press ×, and the rest stops out of sight (`src-tauri/src/closing.rs`). Open Primnox again in that moment,
+  and it starts again. What you typed in the last half second before closing is kept, too. "Restart now" works the same way.
 - **The Privacy Mirror is off until you switch it on.** It can't hide anything in a picture, so with it on no hosted model could look at a
   photo or a chart, and nobody was told: the picture was left out and the answer guessed. Now a message with a picture isn't sent while
   the Mirror is on, and Primnox says what to do (`gateway._refuse_pictures`). Setup no longer ticks it, and its model, 370 MB, is fetched when you
