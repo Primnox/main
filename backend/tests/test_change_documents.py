@@ -209,6 +209,31 @@ def test_what_underlines_a_link_goes_with_it(folder):
     assert under == sorted([(60, 500)] + [(round(begin), round(row.right))] * 2) and [round(box[0]), round(box[2])] == [round(begin), round(row.right)]
 
 
+def test_a_link_whose_words_are_its_address_goes_to_the_new_one(folder):
+    from docx.opc.constants import RELATIONSHIP_TYPE
+
+    def draw(c):
+        for y, words, to in ((700, "www.example.org", "http://www.example.org/"), (680, "our shop", "https://shop.example.org/"), (660, "hello@example.org", "mailto:hello@example.org")):
+            c.drawString(60, y, words)
+            c.linkURL(to, (60, y - 3, 60 + c.stringWidth(words), y + 10))
+    page(draw)
+    d = docx.Document()
+    for words, to in (("www.example.org", "http://www.example.org/"), ("our shop", "https://shop.example.org/"), ("hello@example.org", "mailto:hello@example.org")):
+        p = d.add_paragraph("See ")
+        link = p._p.makeelement(f"{doc_changes._W}hyperlink", {f"{doc_changes._R}id": d.part.relate_to(to, RELATIONSHIP_TYPE.HYPERLINK, is_external=True)})
+        link.append(p.add_run(words)._r)
+        p._p.append(link)
+    d.save("other.docx")
+    want = ["http://www.example.net/plan", "https://shop.example.org/", "mailto:post@example.net"]
+    for name in ("other.pdf", "other.docx"):
+        c = doc_changes.Change(name)
+        c.replace("www.example.org", "www.example.net/plan").replace("our shop", "the shop").replace("hello@example.org", "post@example.net")
+        c.save()
+    assert [str(a.get_object()["/A"]["/URI"]) for a in pypdf.PdfReader("other.pdf").pages[0]["/Annots"]] == want
+    d = docx.Document("other.docx")
+    assert [d.part.rels[a.get(f"{doc_changes._R}id")].target_ref for a in d.element.body.iter(f"{doc_changes._W}hyperlink")] == want
+
+
 def test_a_dotted_line_keeps_its_number_where_it_was(folder):
     def draw(c):
         for y, words, number in ((700, "Budget", "3"), (684, "Plants and soil", "12"), (668, "The fence", "14")):
@@ -268,14 +293,38 @@ def test_scripts_whose_letters_join_are_refused_and_nothing_is_spoiled(folder):
         c.drawString(60, 660, "\u0645\u064a\u0632\u0627\u0646\u064a\u0629 2026")
     was = Path(page(draw)).read_bytes()
     c = doc_changes.Change("other.pdf")
-    for change in (lambda: c.replace("open", "\u0916\u0941\u0932\u093e"), lambda: doc_changes.Change("other.pdf").write(2, "2027")):
+    for change in (lambda: c.replace("open", "\u0916\u0941\u0932\u093e"), lambda: doc_changes.Change("other.pdf").replace("2026", "2027")):
         with pytest.raises(ValueError, match="letters join"):
             change().save()
     assert Path("other.pdf").read_bytes() == was
     c = doc_changes.Change("other.pdf")
-    c.replace("2026 is", "2027 is")         # the line in our letters can still be changed
+    c.replace("2026 is", "2027 is").write(2, "Budget 2026")         # our letters can still be changed, and take the place of others
     c.save()
-    assert "The budget for 2027 is open." in rows_of()
+    assert {"The budget for 2027 is open.", "Budget 2026"} <= set(rows_of())
+
+
+def test_a_translated_page_runs_from_the_left(folder):
+    font = a_font(*WIDE)
+
+    def draw(c):
+        c.setFont(font, 12)
+        c.drawRightString(500, 720, "\u0627\u0644\u0645\u0642\u062f\u0645\u0629")
+        for n, count in enumerate((9, 9, 4)):
+            c.drawRightString(500, 700 - 15 * n, " ".join(["\u0627\u0644\u0645\u064a\u0632\u0627\u0646\u064a\u0629"] * count))
+    c = doc_changes.Change(page(draw))
+    assert len(c.lines) == 2
+    left = min(r.left for r in rows_of().values())
+    c.write(1, "Introduction").write(2, "The budget pays for seeds, soil and the new fence along the river, which was damaged by the storm in January.")
+    c.save()
+    assert all(abs(r.left - left) < 1 and r.right < 501 for r in rows_of().values()) and "Introduction" in rows_of()
+
+
+def test_the_fonts_for_a_script_have_its_letters():
+    a_font(*CHINESE)
+    from reportlab.pdfbase import pdfmetrics
+
+    face = pdfmetrics.getFont(doc_themes._pdf_font("\u7aef\u5230\u7aef")).face
+    assert ord("\u7aef") in face.charToGlyph
 
 
 def test_chinese_lines_end_anywhere_but_before_a_comma(folder):

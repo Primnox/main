@@ -100,6 +100,23 @@ def _not_there(name: str, old: str, texts: "list[tuple[int, str]]") -> ValueErro
                          if close else "Look at print(c.show()) for what it says."))
 
 
+_ADDRESS = re.compile(r"(?:https?://)?[\w-]+(?:\.[\w-]+)+(?:[/?#:]\S*)?|[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
+
+
+def _leads_to(target: str, was: str, now: str) -> str:
+    """Where a link goes once its words have changed. Where they were its address, that is the new one: a leaflet said
+    www.yukon.ca, and a click still opened the old site (2026-12-30). Any other link goes where it went."""
+    bare = lambda x: re.sub(r"^(?:https?://|mailto:)", "", x.strip()).rstrip("/").lower()          # noqa: E731
+    now = now.strip()
+    if bare(target) != bare(was) or bare(now) == bare(was) or not _ADDRESS.fullmatch(now):
+        return target
+    if "@" in now.split("/")[0]:
+        return "mailto:" + now
+    if re.match(r"https?://", now):
+        return now
+    return (re.match(r"https?://|", target).group() or "https://") + now
+
+
 class _Shared:
     """What both kinds do the same way. `lines` is [[number, text, the thing itself], ...]."""
 
@@ -248,9 +265,23 @@ class WordChange(_Shared):
         # The older copy of a text box says the same, and some programs show that one.
         for twin in self._fallbacks(p, old):
             self._write_into(twin, old, new)
+        links = [(a, self._said_in(a)) for a in p.iter(f"{_W}hyperlink") if a.get(f"{_R}id")]
         self._write_into(p, old, new)
+        for link, was in links:
+            self._point(link, was)
         line[1] = new
         self._changed(line, times)
+
+    @staticmethod
+    def _said_in(link) -> str:
+        return "".join(t.text or "" for t in link.iter(f"{_W}t"))
+
+    def _point(self, link, was: str) -> None:
+        above = {id(a) for a in link.iterancestors()}
+        part = next(part for part, root in self._parts() if id(root) in above)
+        old = part.rels[link.get(f"{_R}id")]
+        if old.is_external and (new := _leads_to(old.target_ref, was, self._said_in(link))) != old.target_ref:
+            link.set(f"{_R}id", part.relate_to(new, old.reltype, is_external=True))
 
     def _fallbacks(self, p, old: str) -> list:
         choice = next((a for a in p.iterancestors() if a.tag == f"{_MC}Choice"), None)
@@ -777,6 +808,14 @@ class _Stroke:
 class _LinkBox:
     """Where a click on the page follows a link."""
 
+    def point(self, was: str, now: str) -> None:
+        from pypdf.generic import DictionaryObject, NameObject, TextStringObject
+
+        does = self.link.get("/A")
+        does = does.get_object() if does is not None else {}
+        if does.get("/S") == "/URI" and (new := _leads_to(str(does["/URI"]), was, now)) != str(does["/URI"]):
+            self.link[NameObject("/A")] = DictionaryObject({**{k: does.raw_get(k) for k in does}, NameObject("/URI"): TextStringObject(new)})
+
     def __init__(self, link, box: list) -> None:
         self.link, self.moved = link, False
         self.x0, self.y0, self.x1, self.y1 = box
@@ -1075,6 +1114,8 @@ class _Paragraph:
         steps = [a.v - b.v for a, b in zip(rows, rows[1:])]
         self.step = sum(steps) / len(steps) if steps else 1.25 * self.size
         self.rtl = any(r.rtl for r in rows)
+        if self.rtl:
+            self.left = self.rest = min(r.left for r in rows)       # its last line ends short on the left
         dots = list(_LEADER.finditer(self.was)) if len(rows) == 1 else []
         self.dots = dots[0].span() if len(dots) == 1 else None
         self.shown = self.was               # a hundred dots tell nobody anything: five stand for them
@@ -1263,6 +1304,8 @@ def _paragraphs(page: _Page) -> list:
 def _alignment(p: _Paragraph, rows: list, page: _Page) -> str:
     """Whether a changed line starts, ends or centres where it did: a column of numbers lines up on the right."""
     first = p.rows[0]
+    if first.rtl and len(p.rows) == 1 and abs((first.left + first.right) / 2 - float(page.page.mediabox.left + page.page.mediabox.right) / 2) > 2:
+        return "right"
     if len(p.rows) > 1:
         middles = [r.left + r.right for r in p.rows]
         lefts = [r.left for r in p.rows[1:]]
@@ -1624,12 +1667,17 @@ class _Setter:
         self.cuts_words = cuts_words
         self.rows_hit: set = set()
         self.beside = set().union(*(r.beside for r in p.rows))
-        self.marked: list = []              # (the letter kept or copied, its left, its right, how far up): for what underlines it
+        self.marked: list = []              # (the letter kept or copied, its left, its right, how far up, what it says): for what underlines it
         # Letters that join are stored as finished shapes, often under the wrong names, so even words only moved came out
-        # broken: 53 lines of an Arabic and a Hindi paper, 2026-12-30.
-        if new.strip() and (m := _JOINED.search(p.was) or _JOINED.search(new)):
+        # broken: 53 lines of an Arabic and a Hindi paper, 2026-12-30. Other words in their place are fine: a translation.
+        if (m := _JOINED.search(new)):
             raise ValueError(f"Line {number} has {m.group()!r}, which belongs to a script whose letters join, stack or run from the right, and that can't be set "
                              "inside a PDF. Make a new Word document with Doc and put the pictures in with pictures_from().")
+        if p.rtl and p.align == "right" and not _RTL.search(new):
+            # Read from the left now, so it begins where the lines of its column end.
+            row = p.rows[0]
+            p.left = min(r.left for r in _rows_of(p.page) if r.rtl and abs(r.right - row.right) < 2 * p.size)
+            p.align = "left"
         self.tail = None
         dots = re.search(r"(?:[.\u2026\u00b7_] {0,3}){4,}", new) if p.dots else None
         if dots:
@@ -1722,7 +1770,7 @@ class _Setter:
             text, look = "".join(ch for _, ch, *_ in word), looks[0]
             other = _stand_in(look.font, text)
             wide = stringWidth(text, other, 1) * look.tall
-            return {"wide": wide, "last": word[-1], "marks": [(word[0][4], 0.0, wide)],
+            return {"wide": wide, "last": word[-1], "marks": [(word[0][4], 0.0, wide, text)],
                     "pieces": [{"look": look, "other": other, "text": text, "x": 0.0, "v": 0.0}]}
         x, last, marks = 0.0, None, []
         used: set = set()
@@ -1748,7 +1796,7 @@ class _Setter:
             else:
                 pieces.append({"look": look, "other": "", "items": [raw], "x": x, "v": v})
             pieces[-1]["end"] = x + wide + gap
-            marks.append((near, x, x + wide))
+            marks.append((near, x, x + wide, g.text if g is not None else ch))
             last = (g, x)
             x += wide + gap
         return {"wide": x, "last": word[-1], "marks": marks, "pieces": pieces}
@@ -1843,7 +1891,7 @@ class _Setter:
             wide = self._wide(words, 1.0)
             last = start == len(p.rows) - 1
             if lines is not None and words and (last or abs(wide - (row.right - row.left)) < 0.05 * (right - p.left) or p.align == "centre"):
-                return row.all, self._place([words], start, 1.0, right)
+                return row.all, self._place([words], start, 1.0, right, alone=True)
         for size in _SIZES:
             begin = start if size == 1.0 else 0
             words = self._measured([c for c in self.cells if c[3] >= begin])
@@ -1910,11 +1958,16 @@ class _Setter:
                 mine = {id(g) for g in over}
                 more, less = mark.x1 - max(g.end for g in over), min(g.u for g in over) - mark.x0
                 places: dict = {}
-                for near, x0, x1, v in self.marked:
+                now, end = "", None
+                for near, x0, x1, v, ch in self.marked:
                     if id(near) in mine:
                         a, b = places.get(v, (x0, x1))
                         places[v] = (min(a, x0), max(b, x1))
+                        now += (" " if end is not None and not 0 <= x0 - end + size < 1.15 * size else "") + ch
+                        end = x1
                 mark.moved = True
+                if isinstance(mark, _LinkBox):
+                    mark.point("".join(g.text for i, g in enumerate(over) if not i or g is not over[i - 1]), now)
                 mark.put([(a - less, b + more, v - row.v) for v, (a, b) in places.items()])
 
     def _edge(self, row: int) -> float:
@@ -1948,7 +2001,7 @@ class _Setter:
             n += 1
         return n
 
-    def _place(self, lines: list, begin: int, size: float, right: float) -> list:
+    def _place(self, lines: list, begin: int, size: float, right: float, alone: bool = False) -> list:
         p, out = self.p, []
         for n, words in enumerate(lines):
             i = begin + n
@@ -1960,7 +2013,7 @@ class _Setter:
                 u = p.rows[0].right - wide
             elif p.align == "centre":
                 u = (p.rows[0].left + p.rows[0].right) / 2 - wide / 2
-            elif p.straight and n < len(lines) - 1 or p.straight and i < len(p.rows) - 1 and len(lines) == 1:
+            elif p.straight and n < len(lines) - 1 or p.straight and i < len(p.rows) - 1 and alone:
                 spare = (p.right - u - wide) / max(1, len(words) - 1)
                 if 0 < spare < 1.2 * p.size:
                     blanks = [b + spare for b in blanks]
@@ -1971,7 +2024,7 @@ class _Setter:
         cos, sin = self.p.rows[0].turn
         out = []
         for w, blank in zip(words, blanks):
-            self.marked += [(near, u + x0 * size, u + x1 * size, v) for near, x0, x1 in w["marks"]]
+            self.marked += [(near, u + x0 * size, u + x1 * size, v, ch) for near, x0, x1, ch in w["marks"]]
             for piece in w["pieces"]:
                 look, pu, pv = piece["look"], u + piece["x"] * size, v + piece["v"] * size
                 at = (*(x * size for x in look.lin), pu * cos - pv * sin, pu * sin + pv * cos)

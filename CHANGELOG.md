@@ -12,7 +12,10 @@
   Tried on 22 PDFs from the web as well (tax forms, papers, a press release, a constitution, in eight languages), which showed what our
   own samples hadn't: a link's underline and its place to click now go with the words, the dots of a list of contents and of a form still
   end at their number, raised figures (10⁴) stay with theirs, Chinese and Japanese lines may end after any letter, and new words borrow
-  letters from the file's other fonts, so none comes out blank. Arabic, Hebrew, Hindi and Thai in a PDF are refused, not garbled.
+  letters from the file's other fonts, so none comes out blank. A link whose words are its address goes to the new one, in Word too. New
+  words in Arabic, Hebrew, Hindi or Thai are refused in a PDF, not garbled; a translation from them can take their place.
+- **Chinese and Japanese in a PDF are letters on Linux too.** Primnox took the first font there was, also one without them, and
+  drew empty boxes (`sandbox/doc_themes.py` `_pdf_font`).
 - **Attach the same file again, and that is the file Primnox works on.** After a change, attaching the original once more, in the same
   chat or a new one, gave its code the version changed before (`assets/versions.py` `chat_files`).
 - **The installed app has the helpers for designed PDFs and Word files.** They weren't in the installer, so a script that used them
