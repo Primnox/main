@@ -215,6 +215,9 @@ def install(source: str, *, subdir: str | None = None) -> dict:
     """Fetch a plugin and add it, turned off. `subdir` picks one plugin out of
     a repository that holds several. Installing again over the same name
     updates it; it stays on only if what it runs did not change."""
+    # A link to one folder of a repository, as the address bar has it. Collections keep a plugin in each.
+    if m := re.match(r"^(https://github\.com/[\w.-]+/[\w.-]+)/tree/([\w.-]+)/([\w./-]+?)/?$", source.strip()):
+        source, subdir = f"{m[1]}#{m[2]}", subdir or m[3]
     with tempfile.TemporaryDirectory(prefix="primnox-plugin-") as tmp:
         fetched = Path(tmp) / "src"
         _fetch(source, fetched)
@@ -225,6 +228,10 @@ def install(source: str, *, subdir: str | None = None) -> dict:
                 raise PluginError("That folder is outside the plugin.")
         meta = manifest(root)
         if meta is None:
+            inside = [] if subdir else sorted(p.parent.parent.relative_to(fetched).as_posix() for rel in MANIFESTS for p in fetched.glob(f"*/*/{rel}"))
+            if inside:
+                raise PluginError(f"That holds {len(inside)} plugins. Give the link to the folder of the one you want, like "
+                                  f"{source.split('#')[0].removesuffix('.git')}/tree/main/{inside[0]}.")
             raise PluginError("That isn't a plugin: it has no .claude-plugin/plugin.json.")
         name = _slug(str(meta.get("name") or root.name))
         if not _NAME.match(name):

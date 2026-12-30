@@ -1990,6 +1990,9 @@ def _read_skill(args: dict, ctx: ToolContext) -> dict:
             return {"status": "success", "summary": f"{skill.name} is for Code sessions", "output": skills.IN_CODE_ONLY.format(skill=skill)}
         if skill.name == rea.SKILL:
             brought = rea.arrive(ctx)
+    if skill.source:
+        from ..coding import sessions as code_sessions
+        skill = skills.here(skill, code_sessions.folder_for(ctx.conversation_id) is not None)
 
     assets = skill.assets()
     listing = ""

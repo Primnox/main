@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **Skills written for other assistants work in Primnox.** Of the 214 skills in the six best-known collections, 197 can be added now; it was 122. A skill was
+  turned away for naming sub-agents, though Code sessions have them, for tool names like "Bash" and "Read", and for bringing scripts. Now Primnox tells the
+  model what each of those is called here, for a chat or a Code session (`skills/elsewhere.py`), and keeps the scripts. You see their text before you add the
+  skill. They run only in a Code session, and each run asks, in Auto too (`coding/command_risk.py`). What still can't work is named with the reason.
+- **More places to find skills.** Superpowers and the collections of Matt Pocock, Addy Osmani and Trail of Bits are searched besides Anthropic's. A link to any
+  public GitHub repository lists the skills in it, in Library › Skills and in a chat, but only a link you gave yourself. When GitHub won't list a
+  repository (sixty times an hour for one address), it is downloaded whole; every collection but one was silently empty then.
+- **A plugin can be added by the link to its folder** (`github.com/…/tree/main/plugins/name`), and a repository that holds several says how.
 - **REA is part of Primnox.** [REA](https://github.com/morluto/rea) by morluto (MIT) takes finished programs, apps, websites and firmware apart. All 288 of its
   tools, its guide and its nine reference files are in Code sessions now, with nothing to install: Primnox fetches REA 7.2.0 the first time it is needed (51 MB),
   a Node.js where the computer has no recent one, and Frida when a tool of Frida's is first used, each checked against a SHA-256 written here (`coding/rea.py`,

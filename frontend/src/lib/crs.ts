@@ -865,7 +865,9 @@ export type Skill = { name: string; title: string; description: string; example:
 export type SkillDetail = Skill & { triggers: string[]; body: string; source: string };
 /** What the model wrote, or what you made of it. Not kept until saveSkill. */
 export type SkillDraft = { title: string; description: string; triggers: string[]; example: string; body: string };
-export type FoundSkill = { name: string; description: string; url: string; source: string; files: number; chars: number };
+export type FoundSkill = { name: string; description: string; url: string; source: string; files: number; scripts?: number; chars: number };
+/** `refused`: close ones that can't work here, and what is in the way. `link`: the repository, when the search was a link to one. */
+export type FoundSkills = { results: FoundSkill[]; skipped: number; refused?: { name: string; source: string; why: string[] }[]; errors: string[]; link?: string };
 
 export type CodeGitStatus =
   | { repo: false; reason: string }
@@ -1876,9 +1878,9 @@ export const api = {
   designSkill: (ask: string, current?: SkillDraft): Promise<SkillDraft> => postJson(`${API}/skills/design`, { ask, current }),
   saveSkill: (draft: SkillDraft, name?: string): Promise<SkillDraft & { name: string }> => postJson(`${API}/skills/mine`, { ...draft, name }),
   switchSkill: (name: string, on: boolean): Promise<{ ok: boolean }> => postJson(`${API}/skills/${encodeURIComponent(name)}/switch`, { on }),
-  searchSkills: (q: string): Promise<{ results: FoundSkill[]; skipped: number; errors: string[] }> =>
+  searchSkills: (q: string): Promise<FoundSkills> =>
     fetch(`${API}/skills/search?q=${encodeURIComponent(q)}`).then(json),
-  previewSkill: (url: string): Promise<{ name: string; description: string; body: string; source: string; url: string; files: string[] }> =>
+  previewSkill: (url: string): Promise<{ name: string; description: string; body: string; source: string; url: string; files: string[]; scripts?: { name: string; text: string }[] }> =>
     postJson(`${API}/skills/preview`, { url }),
   installSkill: (url: string): Promise<{ name: string; files: number; source: string }> => postJson(`${API}/skills/install`, { url }),
   removeSkill: (name: string): Promise<{ ok: boolean }> => fetch(`${API}/skills/${encodeURIComponent(name)}`, { method: 'DELETE' }).then(json),

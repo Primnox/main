@@ -1,6 +1,6 @@
 /* Skills, on the Tools page: what Primnox has, what you added, and finding
- * more in known collections. Adding always shows the whole text first: once
- * added, Primnox follows it. Only text is saved; no scripts. */
+ * more in known collections, or behind a GitHub link. Adding always shows the whole
+ * text first, its scripts' too: once added, Primnox follows it. */
 import { useEffect, useState } from 'react';
 import {
   Badge,
@@ -20,7 +20,7 @@ import {
 } from '@fluentui/react-components';
 import { Dialog } from '../Dialog';
 import { GooSpinner } from '@primnox/ui';
-import { api, errorText, type DownloadedSkill, type FoundSkill } from '../../lib/crs';
+import { api, errorText, type DownloadedSkill, type FoundSkills } from '../../lib/crs';
 import { CouldntLoad } from '../CouldntLoad';
 import { useSettingsStyles } from './shared';
 import { failed } from '../../lib/notice';
@@ -73,7 +73,7 @@ const useStyles = makeStyles({
   },
 });
 
-type Preview = { name: string; description: string; body: string; source: string; url: string; files: string[] };
+type Preview = { name: string; description: string; body: string; source: string; url: string; files: string[]; scripts?: { name: string; text: string }[] };
 
 export function SkillsSection({ findOnly = false, onAdded }: { /** On the Skills page, which lists them itself: just the finding. */ findOnly?: boolean; onAdded?: () => void } = {}) {
   const s = useSettingsStyles();
@@ -82,7 +82,7 @@ export function SkillsSection({ findOnly = false, onAdded }: { /** On the Skills
   const [mine, setMine] = useState<DownloadedSkill[]>([]);
   const [collections, setCollections] = useState<string[]>([]);
   const [query, setQuery] = useState('');
-  const [found, setFound] = useState<{ results: FoundSkill[]; skipped: number; errors: string[] } | null>(null);
+  const [found, setFound] = useState<FoundSkills | null>(null);
   const [searching, setSearching] = useState(false);
   const [preview, setPreview] = useState<Preview | null>(null);
   const [busy, setBusy] = useState(false);
@@ -149,6 +149,9 @@ export function SkillsSection({ findOnly = false, onAdded }: { /** On the Skills
     await load();
   };
 
+  const scripts = preview?.scripts ?? [];
+  const others = (preview?.files.length ?? 0) - scripts.length;
+
   return (
     <section className={st.wrap} aria-label="Skills">
       <Text weight="semibold" className={st.head}>
@@ -156,8 +159,8 @@ export function SkillsSection({ findOnly = false, onAdded }: { /** On the Skills
       </Text>
       <Caption1 className={s.lead}>
         {findOnly ? 'Skills other people wrote.' : 'Instructions Primnox reads when a task needs them. Make your own in Library › Skills.'} When none fits, it can look in{' '}
-        {collections.length ? collections.join(', ') : 'known collections'} and asks before adding one. Only text is
-        saved; nothing is run.
+        {collections.length ? collections.join(', ') : 'known collections'} and asks before adding one. You can also
+        paste a link to a skill on GitHub. Adding runs nothing.
       </Caption1>
       {!findOnly && unread && <CouldntLoad what="your skills" error={unread} retry={() => void load()} />}
       {findOnly || (unread && own === null) ? null : own === null ? (
@@ -196,7 +199,7 @@ export function SkillsSection({ findOnly = false, onAdded }: { /** On the Skills
 
       <div className={st.find}>
         <SearchBox
-          placeholder="Find a skill, e.g. status updates"
+          placeholder="What for, or a GitHub link"
           aria-label="Find a skill"
           value={query}
           onChange={(_, d) => setQuery(d.value)}
@@ -227,12 +230,19 @@ export function SkillsSection({ findOnly = false, onAdded }: { /** On the Skills
             </div>
           ) : (
             <Caption1 className={s.sub}>
-              {found.errors.length ? 'The collections couldn’t be reached. ' : 'Nothing fits that. '}
+              {found.errors.length
+                ? found.link
+                  ? `${found.link} couldn’t be opened. Check the link, and that the repository is public.`
+                  : 'The collections couldn’t be reached. Check your connection and try again.'
+                : found.link
+                  ? `No skill to add in ${found.link}.`
+                  : 'Nothing fits that.'}
             </Caption1>
           )}
           {found.skipped > 0 && (
             <Caption1 className={s.sub}>
-              {found.skipped} more {found.skipped === 1 ? 'was' : 'were'} written for another assistant’s tools and wouldn’t work here.
+              Can’t work here: {(found.refused ?? []).map((r) => `${r.name} (needs ${r.why.join(' and ')})`).join(', ')}
+              {found.skipped > (found.refused ?? []).length ? ' and others' : ''}.
             </Caption1>
           )}
         </>
@@ -246,10 +256,13 @@ export function SkillsSection({ findOnly = false, onAdded }: { /** On the Skills
               <Body1 className={s.sub}>
                 From {preview?.source} on GitHub. Primnox will follow these instructions when a task needs them. Read them
                 first: a skill can tell it to do anything.
-                {preview?.files.length ? ` ${preview.files.length} supporting text files come with it.` : ''}
+                {others ? ` ${others} more ${others === 1 ? 'file comes' : 'files come'} with it.` : ''}
+                {scripts.length
+                  ? ` It brings ${scripts.length} ${scripts.length === 1 ? 'script' : 'scripts'}, shown below. In a Code session Primnox asks each time before it runs one.`
+                  : ''}
               </Body1>
               <pre className={st.text} aria-label={`The text of ${preview?.name}`}>
-                {preview?.body}
+                {[preview?.body, ...scripts.map((k) => `──── ${k.name} ────\n${k.text}`)].join('\n\n')}
               </pre>
             </DialogContent>
             <DialogActions>

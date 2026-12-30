@@ -288,6 +288,9 @@ def _more_than_a_look(command: str, folder: Path, also: tuple[Path, ...], otherw
     return None
 
 
+_ADDED_SKILL = re.compile(r"([^\s\\/'\"]{1,80})[\\/]{1,2}skills[\\/]{1,2}[a-z0-9][a-z0-9-]{0,63}[\\/](?!.{0,300}\.\.)", re.I)
+
+
 def _primnoxs_own(command: str, folder: Path) -> bool:
     """The folder with every chat, the account and the keys' vault (dirs.py keeps a model out of it too)."""
     named = re.sub(re.escape(str(folder)), " ", command, flags=re.I)
@@ -487,6 +490,9 @@ def _judge(text: str, folder: Path, also: "tuple[Path, ...]", downloaded: Callab
         # A name on the network is another computer, and Windows signs in to it with your account.
         if _UNC.search(bare):
             return "it reaches another computer on your network"
+        # The folder of skills somebody added holds other people's scripts, and nothing of the person's.
+        if (skill := _ADDED_SKILL.search(text)) and paths.root().name.lower() == skill[1].lower() and not _primnoxs_own(_ADDED_SKILL.sub(" ", text), folder):
+            return "it runs something that came with a skill you added"
         if _primnoxs_own(text, folder):
             return "it reads Primnox's own data: your chats, account and keys"
         if _PRIVATE.search(plain) or _HUNTS.search(plain):

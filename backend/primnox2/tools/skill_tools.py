@@ -1,7 +1,7 @@
 """find_skill, install_skill, remove_skill: skills/finder.py, as tools.
 
 Finding is free to do. Adding always asks, and the card shows the skill's whole
-text and where it comes from, because once added the model follows it.
+text, that of its scripts and where it comes from, because once added the model follows it.
 """
 from __future__ import annotations
 
@@ -13,16 +13,22 @@ def _find(args: dict, ctx: ToolContext) -> dict:
     query = (args.get("query") or "").strip()
     if not query:
         return {"status": "error", "summary": "say what the skill is for", "output": "Pass query: what the skill should help with."}
+    where = finder.link(query)
+    if where and f"{where[0]}/{where[1]}".lower() not in finder.given(ctx.conversation_id):
+        msg = ("The user didn't give that link, so it isn't followed: a skill is instructions, and only they can say whose to trust. "
+               "Look in the known collections with words, or ask them for a link.")
+        return {"status": "error", "summary": "not a link from the user", "output": msg}
     found = finder.search(query)
     if not found["results"]:
-        msg = "No skill in the known collections fits that"
-        if found["skipped"]:
-            msg += f" ({found['skipped']} close ones were written for another assistant's tools and would not work here)"
+        msg = f"No skill to add in {found['link']}" if where else "No skill in the known collections fits that"
+        if found["refused"]:
+            msg += " (" + "; ".join(f"{r['name']} needs {' and '.join(r['why'])}" for r in found["refused"][:4]) + ")"
         if found["errors"]:
             msg += ". The collections could not be reached: " + "; ".join(found["errors"])[:300]
-        msg += ". Do the task without one."
+        msg += ". It may have none, or Primnox has them already." if where else ". Do the task without one."
         return {"status": "success", "summary": "no fitting skill found", "output": msg}
-    lines = [f"- {e['name']} ({e['source']}): {e['description'][:240]}\n  url: {e['url']}" for e in found["results"]]
+    lines = [f"- {e['name']} ({e['source']}{', with scripts, which run only in a Code session' if e['scripts'] else ''}): {e['description'][:240]}\n  url: {e['url']}"
+             for e in found["results"]]
     out = ("Skills that may fit. None is added yet. Tell the user which one you'd use and why, "
            "then call install_skill with its url; they will see its full text and decide.\n\n"
            + "\n".join(lines))
@@ -31,25 +37,30 @@ def _find(args: dict, ctx: ToolContext) -> dict:
 
 def _describe(args: dict) -> str:
     try:
-        p = finder.preview(args.get("url", ""))
+        p = finder.preview(args.get("url", ""), None)       # whose link it is was asked before this (_precheck)
     except ValueError as exc:
         return f"Primnox wanted to add a skill, but it can't: {exc}"
-    extra = f" and {len(p['files'])} supporting text files" if p["files"] else ""
+    others = len(p["files"]) - len(p["scripts"])
+    extra = f" and {others} more {'file' if others == 1 else 'files'}" if others else ""
+    names = [s["name"] for s in p["scripts"]]
+    runs = (f"It brings {len(names)} {'script' if len(names) == 1 else 'scripts'} ({', '.join(names[:4])}{' and others' if len(names) > 4 else ''}), "
+            "shown below too. Adding runs none of them. In a Code session, Primnox asks each time before it runs one. "
+            if names else "It has no scripts. ")
     return (f"Add the skill “{p['name']}” from {p['source']} on GitHub?\n\n{p['description'][:400]}\n\n"
-            f"Primnox will follow these instructions when a task needs them. It saves the text below{extra}; "
-            "no scripts are downloaded or run. You can remove it in Settings › Tools.")
+            f"Primnox will follow these instructions when a task needs them. It saves the text below{extra}. "
+            f"{runs}You can remove it in Library › Skills.")
 
 
 def _preview(args: dict, ctx: ToolContext) -> str:
     try:
-        return finder.preview(args.get("url", ""))["body"]
+        return finder.whole(finder.preview(args.get("url", ""), None))
     except ValueError as exc:
         return str(exc)
 
 
 def _precheck(args: dict, ctx: ToolContext) -> str | None:
     try:
-        finder.preview(args.get("url", ""))
+        finder.preview(args.get("url", ""), finder.given(ctx.conversation_id))
     except ValueError as exc:
         return str(exc)
     except Exception as exc:                                      # noqa: BLE001
@@ -59,7 +70,7 @@ def _precheck(args: dict, ctx: ToolContext) -> str | None:
 
 def _install(args: dict, ctx: ToolContext) -> dict:
     try:
-        done = finder.install(args.get("url", ""))
+        done = finder.install(args.get("url", ""), finder.given(ctx.conversation_id))
     except ValueError as exc:
         return {"status": "error", "summary": str(exc), "output": str(exc)}
     out = (f"Added the skill {done['name']} from {done['source']}"
@@ -115,10 +126,10 @@ register(ToolSpec(
     name="find_skill",
     description=("Look for a skill Primnox doesn't have yet, in known public collections, when a task "
                  "would clearly go better with specialised instructions (a file format, a workflow). "
-                 "Only skills that work with Primnox's tools are returned. Adds nothing: install_skill "
+                 "A link to a GitHub repository the user gave lists the skills in it. Adds nothing: install_skill "
                  "does that, after the user agrees."),
     parameters={"query": {"type": "string", "required": True,
-                          "description": "What the skill should help with, in a few words."}},
+                          "description": "What the skill should help with, in a few words. Or the user's GitHub link."}},
     danger=LOW,
     handler=_find,
 ))
@@ -126,7 +137,7 @@ register(ToolSpec(
 _install_spec = ToolSpec(
     name="install_skill",
     description=("Add a skill that find_skill returned, by its url. The user sees its full text and "
-                 "decides; only text is saved, never scripts."),
+                 "decides. Its scripts are kept with it, and run only in a Code session, asking each time."),
     parameters={"url": {"type": "string", "required": True, "description": "The url find_skill gave."}},
     danger=MEDIUM,
     always_ask=True,

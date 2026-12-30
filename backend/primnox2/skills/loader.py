@@ -31,6 +31,8 @@ import re
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 
+from . import elsewhere
+
 SKILLS_DIR = Path(__file__).parent
 
 
@@ -39,6 +41,8 @@ SKILLS_DIR = Path(__file__).parent
 # touching this, but never so broadly that "read a file from the skill" becomes
 # a way to read the rest of the machine.
 READABLE_SUFFIXES = {".md", ".css", ".json", ".txt", ".js", ".html", ".svg"}
+# What a skill somebody added brings besides (skills/finder.py keeps text only): its scripts, and what they are set up with.
+ADDED_SUFFIXES = READABLE_SUFFIXES | elsewhere.CODE_SUFFIXES | {".yaml", ".yml", ".toml", ".xml", ".xsd", ".csv", ".dot"}
 
 
 def _max_asset_chars() -> int:
@@ -104,7 +108,7 @@ class Skill:
         return sorted(
             str(p.relative_to(self.root)).replace("\\", "/")
             for p in self.root.rglob("*")
-            if p.is_file() and p.suffix.lower() in READABLE_SUFFIXES
+            if p.is_file() and p.suffix.lower() in (ADDED_SUFFIXES if self.source else READABLE_SUFFIXES)
             and p.name != "SKILL.md"
         )
 
@@ -117,7 +121,7 @@ class Skill:
             target.relative_to(self.root.resolve())
         except ValueError:
             return None
-        return target if target.is_file() and target.suffix.lower() in READABLE_SUFFIXES else None
+        return target if target.is_file() and target.suffix.lower() in (ADDED_SUFFIXES if self.source else READABLE_SUFFIXES) else None
 
     def read_asset(self, relative: str) -> str | None:
         """Read one supporting file, or None if it is not one.
@@ -208,6 +212,15 @@ def _read_off() -> set[str]:
         return {str(n) for n in names} if isinstance(names, list) else set()
     except Exception:
         return set()   # none turned off, or storage not configured yet
+
+
+def here(skill: Skill, code: bool) -> Skill:
+    """`skill` as it is read in a Code session (`code`) or a chat. Only one somebody added differs: it names another
+    assistant's tools, and its scripts have a place on the disk (skills/elsewhere.py)."""
+    if not skill.source or skill.root is None:
+        return skill
+    folder = skill.root.resolve() if code else None
+    return replace(skill, body=elsewhere.note(skill.body, skill.assets(), code=code, folder=folder) + elsewhere.placed(skill.body, folder))
 
 
 def active_skills() -> dict[str, Skill]:
@@ -566,10 +579,10 @@ IN_CODE_ONLY = ("{skill.description} Primnox does this in a Code session, and th
 
 def chosen(text: str, conversation_id: str | None, turn_id: str | None) -> list[Skill]:
     found = _chosen(text, conversation_id, turn_id)
-    if any(s.code for s in found):
+    if any(s.code or s.source for s in found):
         from ..coding import sessions
-        if sessions.folder_for(conversation_id) is None:
-            return [replace(s, body=IN_CODE_ONLY.format(skill=s)) if s.code else s for s in found]
+        code = sessions.folder_for(conversation_id) is not None
+        return [replace(s, body=IN_CODE_ONLY.format(skill=s)) if s.code and not code else here(s, code) for s in found]
     return found
 
 

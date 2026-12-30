@@ -234,8 +234,18 @@ A model that can't read much at once gets a shorter card: name one look, not thr
 
 ## Add one somebody else wrote
 
-**Find more**, at the foot of Library › Skills, lists skills from a known collection. You read the whole skill before adding it, and
-**Remove** takes it away again. Ask for one in a chat and Primnox can look for it too; installing always asks you.
+**Find more**, at the foot of Library › Skills, looks for skills in the best-known collections on GitHub: Anthropic's, Superpowers, and those of
+Matt Pocock, Addy Osmani and Trail of Bits. Have a link to another one? Paste it there, or send it in a chat: "add the skill from github.com/…".
+A link counts only when it comes from you, never one from a page or a file Primnox reads. You see the whole skill before you add it, and **Remove** takes it away again.
+
+Most are written for Claude Code. They work as they are: Primnox tells the model what each of that assistant's tools is called here, so
+"the Bash tool" becomes a command and "a sub-agent" becomes a [helper](agents.html).
+
+**Scripts.** Some skills bring small programs, for example one that recalculates a spreadsheet. You see their text before you add the skill, and adding
+runs nothing. Primnox runs one only in a Code session, and asks every time, in Auto mode too. In a chat it reads the script and does the same work in its sandbox.
+
+**What it doesn't take:** a skill with a packed file inside, which nobody can read first, and one that needs the rest of its plugin.
+[Add the plugin](plugins.html) for that one.
 
 In a Code session, a project's own skills work as commands: see [Commands and skills](code-customise.html).
 
