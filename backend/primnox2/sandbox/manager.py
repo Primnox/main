@@ -308,7 +308,8 @@ def _bring_files(session: "ExecutionSession", directory: Path, code: str, carrie
         if (directory / name).exists():
             continue
         if name not in code:
-            if not looks_round or (asset.get("bytes") or 0) > room:
+            # Theirs only. What Primnox made in an earlier answer is there for a script that names it, not for any that looks.
+            if not looks_round or not asset["given"] or (asset.get("bytes") or 0) > room:
                 continue
             room -= asset.get("bytes") or 0
         try:

@@ -216,7 +216,7 @@ def test_windows_stops_in_time_and_a_broken_file_is_no_error(tmp_path):
     start = time.monotonic()
     all_of_them = ocr.read_pages(path, list(range(40)), 90)
     took = time.monotonic() - start
-    print(f"\n40 scanned pages in {took:.1f} s")
+    assert took < 45, f"40 pages took {took:.0f} s, and SCAN_SECONDS is meant to be enough for most scans"
     assert len(all_of_them) == 40 and all("rupees" in t for t in all_of_them.values())
     assert 0 < len(ocr.read_pages(path, list(range(40)), 1)) < 40
     (tmp_path / "b.pdf").write_bytes(b"%PDF-1.7 not one")
