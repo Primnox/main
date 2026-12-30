@@ -510,7 +510,6 @@ _NOT_THE_FILE = re.compile(
 _CHANGED_ONE = re.compile(
     r"\b(?:create|make|give|save|send|export|generate|get|download)\b(?: (?:me|us|it|this|that|as|to|the|a|an))* (?:new|updated|corrected|changed|edited|fixed|revised) "
     r"(?:pdf|docx?|word|document|file|version|copy)(?: (?:file|document|version))?\b", re.IGNORECASE)
-_ENGLISH = re.compile(r"\b(?:the|what|this|that|is|of|and|to|it|my|for|does|me)\b", re.IGNORECASE)
 # "Translate this for me" wants to read it; one who names the file or its layout wants the file.
 _TRANSLATE = re.compile(r"\btranslate\b.*\b(?:pdf|docx?|document|file|word|letter|layout|pictures?)\b", re.IGNORECASE | re.DOTALL)
 _WISH = re.compile(r"\b(?:should|must|needs? to|has to|have to) (?:be|say|read|become)\b|"

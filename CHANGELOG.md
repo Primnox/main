@@ -14,6 +14,16 @@
   end at their number, raised figures (10⁴) stay with theirs, Chinese and Japanese lines may end after any letter, and new words borrow
   letters from the file's other fonts, so none comes out blank. A link whose words are its address goes to the new one, in Word too. New
   words in Arabic, Hebrew, Hindi or Thai are refused in a PDF, not garbled; a translation from them can take their place.
+- **Files as people have them.** A search for edge cases found dozens that were changed or read wrongly, most of them with "done". In Word:
+  page numbers were doubled in a translation ("Seite 11"), dates and form fields said the old thing again when the file was opened, page
+  breaks were lost, footnotes and watermarks left out, a phone's photo lay on its side, templates and files with macros didn't open. In a PDF:
+  a salary under a black bar came out beside it, letters the font didn't have stood nowhere, a letterhead vanished from the other pages, and
+  words ran under form fields or off the page. In both, 400 was changed inside 1,400. What can't be changed is said. A form somebody filled in
+  is read with its answers, and the rest of a long scan is read after you have your answer.
+- **Each chat works on its own version of a file.** Two chats that changed one CV had the later one in both. Retry and an edited message
+  went on with the file the old answer had made, two files of one name couldn't both be opened, and taking a file off a message could delete
+  it from your Library. A change is also understood in everyday words ("4000 -> 5000") and in German, French, Spanish, Italian, Portuguese,
+  Dutch and Hindi (`skills/loader.py`).
 - **Scanned PDFs are read, on Windows.** The model was told "needs OCR", while the words in a photo were read. Now the pages are
   drawn and read by Windows itself, on the PC (`assets/ocr.py` `read_pages`), in a chat, in a course and in your folders. The text says
   which pages were read from pictures, and which weren't, since a figure can be misread. Scans that are in the Library already are read at

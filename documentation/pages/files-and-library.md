@@ -29,7 +29,7 @@ The pages of a scan are pictures. On Windows, Primnox reads the words on them wh
 - A page that was put in upside down or sideways is turned the right way.
 - It reads the languages set up in Windows (**Settings › Time & language › Language & region**), of the 25 that Windows can read: English, German, French, Spanish, Russian, Chinese, Japanese, Korean and others, but not Hindi or Arabic. Handwriting mostly doesn't work.
 - Only pages that are a picture are read this way. A chart or a photo on a page of ordinary text isn't.
-- Reading stops after a minute and a half. If a long scan isn't finished by then, Primnox says which pages are missing.
+- After a minute and a half you can ask about the pages read so far. Primnox says which are missing and reads the rest of a long scan afterwards, on its own.
 - Scans that were in your Library already are read the next time Primnox starts.
 - A PDF locked with a password can't be opened. Attach a copy without one.
 - On Linux and macOS a scan can't be read, unless the scanner saved the words in the file. Primnox tells you so.
@@ -42,6 +42,9 @@ Attach it and say what should be different: "change the budget to 5,000 euros", 
 - **In a PDF, longer words need room.** If they don't fit where the old ones stood, Primnox doesn't squeeze them in. Shorten them, or change the Word file the PDF was made from.
 - **New words in Arabic, Hebrew, Hindi, Thai and similar scripts** can't be written into a PDF, because their letters join, stack or run from the right. Primnox makes a new Word document instead. Translating such a PDF into English works, and so does changing a Word file in these scripts.
 - **A PDF's design** (colours, layout) can't be changed in place. Ask for a new version, and the pictures go into it.
+- **A word or number is changed where it stands by itself.** 400 becomes 500, and 1,400 stays. If you want that changed too, name it.
+- **Words you can't see are left alone.** What lies under a black bar, or in a layer that is switched off, is still in the PDF and can be copied out of it. If that is what you wanted changed, Primnox says so.
+- **Comments, charts and SmartArt in a Word file** can't be changed. Primnox names them if the old words are still in there.
 - **A signed PDF** loses its signature when it is changed, and Primnox says so.
 
 It needs the Python libraries (**Settings › General › Python libraries**), like any PDF or Word file Primnox makes.
