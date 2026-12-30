@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from conftest import run_turn, wait_for_turn
+from conftest import run_turn, wait_for_turn, wait_until
 from primnox2.chat import turns
 from primnox2.models import gateway
 from primnox2.privacy import kept, mirror
@@ -123,7 +123,8 @@ def test_nor_is_what_other_rules_found_believed(chat, monkeypatch):
     monkeypatch.setattr(mirror, "RULES", "later")
     say(cid, "And again.")
     assert "I am Asha and I like rice." in names.read
-    assert reads(cid)["I am Asha and I like rice."][0] == "later"
+    # What was found is kept after the reply is done, which a slow Windows machine shows.
+    wait_until(lambda: reads(cid)["I am Asha and I like rice."][0] == "later", what="the new reading to be kept")
 
 
 def test_a_local_models_reply_or_one_made_with_the_mirror_off_is_not_taken_for_known(chat, monkeypatch):
