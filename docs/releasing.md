@@ -84,6 +84,11 @@ stays named `downloads` and the account's workers.dev name stays `primnox`.
 
 After a change to the Worker: `npx wrangler deploy` in `web/downloads/`.
 
+The Worker also gives out `google96b3c80a3c3f2ae6.html`, which tells Google Search Console that the address is ours. Chrome
+warns about a download Google has seen too rarely, and only there can a review be asked for, under **Security issues**.
+[Google's page](https://transparencyreport.google.com/safe-browsing/search?url=downloads.primnox.workers.dev) says whether
+the address is flagged: "not commonly downloaded" on 2026-12-30.
+
 To upload, a PC needs [rclone](https://rclone.org) once (Cloudflare's own tools stop at
 about 300 MB, and the installer is larger):
 

@@ -9,6 +9,11 @@
  */
 const PUBLIC = /^(?:latest\.json$|releases\/|models\/)/;
 
+// How Google Search Console knows that this address is ours. Chrome warned about Primnox Setup because Google had
+// seen it too rarely (2026-12-30), and only an address's owner can ask for a review. It looks again from time to
+// time, so this stays. No secret: anybody may read it.
+const GOOGLE = 'google96b3c80a3c3f2ae6.html';
+
 // latest.json changes with each release. Everything else has its version in its path.
 const cacheFor = (key) => (key === 'latest.json' ? 'public, max-age=60, must-revalidate' : 'public, max-age=86400');
 
@@ -46,6 +51,9 @@ export default {
       key = decodeURIComponent(new URL(request.url).pathname.slice(1));
     } catch {
       return say(400, 'That address is not written correctly.');
+    }
+    if (key === GOOGLE) {
+      return say(200, head ? '' : `google-site-verification: ${GOOGLE}`, { 'content-type': 'text/html; charset=utf-8' });
     }
     if (!PUBLIC.test(key) || key.endsWith('/')) return say(404, 'There is no such file.');
 
