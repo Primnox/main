@@ -90,7 +90,7 @@ the subject. **The example is somebody else's page**: every word, name and colou
 ## What the kit draws
 
 `ink` and `sketch` lines by hand, with 66 ready pictures from a loaf to a bicycle · `write` handwriting · `sky` · `material` silk, water, smoke, marble, embers · `shader` · `field` grass, wheat,
-flowers · `story` scrolling, a ready picture for each line · `figure` isometric lines, with 5 ready places · `ascii` · `pattern` · `poster` routes · `object` 3D, with 15 ready things from a mug to a lighthouse · `pixels`, with 6 ready scenes · `glass` · `machine` ·
+flowers · `story` scrolling, a ready picture for each line · `figure` isometric lines, with 5 ready places · `ascii` · `pattern` · `poster` routes · `object` 3D, with 15 ready things from a mug to a lighthouse · `pixels`, with 6 ready scenes · `glass` · `machine` cut open, 5 that run ·
 `drawing` dimensions · `mix` paint. Read the card of the one you take: it has the arguments.
 
 ## In a Code session

@@ -18,7 +18,28 @@ or a thing a sentence explains.
 
 ## In an artifact
 
-`Looks.machine('#box', { w, h, accent, label })` gives the parts of a drawing: `box(x, y, w, h, { fill, r, cut })`, `plate`, `disc(x, y, r)`, `line`, `part(pathData)`, `floor(y)`, `pipe([[x, y], …], width)`, `flow(points, { colour, speed })`, `tank(x, y, w, h, full)`,
+**These machines are ready** and run on their real numbers, each with labels, one control and its readings under it. Name one, and take the nearest as it is:
+
+- `coffee`: Water tank, Heater, Hot water rises, Ground coffee, Jug, Hot plate
+- `engine`: Air and fuel in, Smoke out, Spark, Piston, Rod, Crank
+- `lock`: Springs, Upper pins, Lower pins, The line, Key, From the front
+- `fridge`: Cold coil takes heat up, Valve: the pressure drops, Warm coil gives it off, Pump, Food
+- `tank`: Supply, Valve, Float, Tap
+
+Another language or other words: `names: […]` in that order. Write a heading, the drawing, and one or two sentences on what to try and what it shows.
+
+```html
+<style>
+  body { margin: 0; background: #f1ede2; color: #24302b; font: 16px/1.5 system-ui, sans-serif; } main { max-width: 860px; margin: auto; padding: 24px; } h1 { margin: 0 0 12px; font-size: 26px; } figure { margin: 0; }
+</style>
+<main><h1>Why only one key fits</h1><figure id="lock"></figure><p>Push the key in. Every pin has to stop exactly at the red line, or the lock stays shut.</p></main>
+<script src="https://primnox.tech/kit/looks.js"></script>
+<script>Looks.machine('#lock', { of: 'lock' });</script>
+```
+
+## Another machine
+
+Is built from parts. `Looks.machine('#box', { w, h, accent, label })` gives them: `box(x, y, w, h, { fill, r, cut })`, `plate`, `disc(x, y, r)`, `line`, `part(pathData)`, `floor(y)`, `pipe([[x, y], …], width)`, `flow(points, { colour, speed })`, `tank(x, y, w, h, full)`,
 `gear(x, y, r, teeth)`, `spring(x, y1, y2)`, `label(words, [x, y], [toX, toY])` and `group()`. `fill` is `paper`, `shade`, `accent` or a colour; `cut` hatches what the saw went through. What moves gives back what moves it: `flow.rate(speed)`, `tank.level(0 to 1)`, `gear.turn(degrees)`, `spring.to(y)`, `group.move(x, y, degrees)`.
 `Looks.run('#box', step, draw)` calls `step(seconds)` and then `draw()` for as long as it is seen. Later things lie on top. **Four to eight labels, in a column at the side, none crossing.** One control changes one number, and the numbers under it are the ones the model really has.
 

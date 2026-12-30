@@ -68,6 +68,7 @@ Some things are drawn and ready, so they come out well with any model:
 - **By hand:** 66 pictures, from a loaf of bread to a bicycle. In a scroll story each line gets one, which draws itself as you scroll.
 - **Pixel art:** a shop with your sign, a house, a camp, the sea, a room or a city, by day, in the evening or at night, with rain or snow.
 - **Thin lines, seen from above:** a library, a house, an office, a city or a warehouse. Point at a part and it lifts and says what it is.
+- **Cut open and running:** a coffee machine, an engine, a door lock, a fridge or a water tank, with a control to move and real numbers.
 - **3D:** a mug, teapot, vase, bowl, bottle, candle, lamp, chair, table, camera, speaker, house, lighthouse, ring or mushroom to turn round.
 
 A model that can't read much at once gets a shorter card: name one look, not three.

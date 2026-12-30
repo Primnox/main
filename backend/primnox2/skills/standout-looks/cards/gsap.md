@@ -35,6 +35,8 @@ draws itself and fills with colour while you scroll. One picture for each line, 
 </script>
 ```
 
+## Another way: one picture whose parts move
+
 **Only when one single thing changes before your eyes**, like a seed that opens, and you draw well: `Looks.story('#box', steps)`, one large SVG with a class on each part that moves. A step is `[selector, move, from, to]`, times from 0 to 1. Moves: `draw` (a line draws itself), `grow`, `shrink`, `rise`, `drop`, `left`, `right`,
 `turn`, `show`, `hide`, or keyframes. A fifth entry is the point it grows from, in the picture's own units. The `.say` lines are never in the steps.
 

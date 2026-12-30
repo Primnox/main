@@ -40,7 +40,7 @@ describe('the nineteen looks on the web', () => {
     expect(CARDS).toHaveLength(19);
     // The same words decide whether something is to be made (skills/loader.py).
     const theirs = [.../_MAKING = re\.compile\(([\s\S]*?), re\.IGNORECASE\)/.exec(loader)![1]!.matchAll(/r"([^"]*)"/g)].map((m) => m[1]).join('');
-    expect(MAKING.source).toBe(theirs.replace('\\A', '^'));
+    expect(MAKING.source).toBe(theirs.replaceAll('\\A', '^'));
   });
   it.each([
     ['make a page for my tea shop that looks drawn by hand', 'looseleaf: paper and pen'],

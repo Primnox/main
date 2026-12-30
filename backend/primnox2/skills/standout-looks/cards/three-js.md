@@ -20,7 +20,20 @@ headline, or data (a flat chart reads better).
 `Looks.object('#box', { of: 'mug', colour, second })` shows a thing people turn by hand or arrow keys, lit and on a table, on the colour of the page behind it. Ready: `mug teapot vase bowl bottle candle lamp chair table camera
 speaker house lighthouse ring mushroom`, in two colours of yours. Use those as they are; build only what is not there.
 
-**Another thing** is `Looks.object('#box', { label, parts: […] })`, out of simple solids: about 2 across in all, y up, 0 in the middle. Every part has `colour`, `shine` (0 to 1), and may have `at: [x, y, z]`, `turn: [degrees round x, y, z]`, `join: .1` (melts into the parts before it), `cut: true` (is taken away from them), `dip: [glaze, up to which height]`.
+```html
+<style>
+  body { margin: 0; background: #e6ded0; color: #2a2622; font: 17px/1.5 system-ui, sans-serif; } main { max-width: 960px; margin: auto; padding: 24px; } h1 { margin: 0; font-size: 28px; } p { margin: 4px 0 0; }
+</style>
+<main><div id="mug"></div><h1>The office mug</h1><p>Stoneware, 330 ml. Turn it round.</p></main>
+<script src="https://primnox.tech/kit/looks.js"></script>
+<script>
+  Looks.object('#mug', { of: 'mug', colour: '#e2dac9', second: '#b9553a', label: 'A stoneware mug' });
+</script>
+```
+
+## Another thing
+
+Is `Looks.object('#box', { label, parts: […] })`, out of simple solids: about 2 across in all, y up, 0 in the middle. Every part has `colour`, `shine` (0 to 1), and may have `at: [x, y, z]`, `turn: [degrees round x, y, z]`, `join: .1` (melts into the parts before it), `cut: true` (is taken away from them), `dip: [glaze, up to which height]`.
 
 | `is` | needs | |
 |---|---|---|
@@ -35,20 +48,11 @@ speaker house lighthouse ring mushroom`, in two colours of yours. Use those as t
 
 Six to twelve parts. Look at the real thing and get its proportions right: that is the likeness, not the detail.
 
-```html
-<style>
-  body { margin: 0; background: #e6ded0; color: #2a2622; font: 17px/1.5 system-ui, sans-serif; } main { max-width: 960px; margin: auto; padding: 24px; } h1 { margin: 0; font-size: 28px; } p { margin: 4px 0 0; }
-</style>
-<main><div id="mug"></div><h1>The office mug</h1><p>Stoneware, 330 ml. Turn it round.</p></main>
-<script src="https://primnox.tech/kit/looks.js"></script>
-<script>
-  Looks.object('#mug', { of: 'mug', colour: '#e2dac9', second: '#b9553a', label: 'A stoneware mug' });
-  // The same from parts, for a thing that is not ready:
-  // Looks.object('#mug', { label: 'A stoneware mug', parts: [
-  //   { is: 'cup', r: .62, h: 1.4, wall: .08, colour: '#e2dac9', shine: .4, dip: ['#b9553a', -.3] },
-  //   { is: 'ring', R: .33, r: .075, at: [.68, .02, 0], join: .1 },          // the ear melts into the cup
-  //   { is: 'can', r: .54, h: 1.3, at: [0, .06, 0], cut: true } ] });         // and is cleared out of the inside
-</script>
+```js
+Looks.object('#mug', { label: 'A stoneware mug', parts: [
+  { is: 'cup', r: .62, h: 1.4, wall: .08, colour: '#e2dac9', shine: .4, dip: ['#b9553a', -.3] },
+  { is: 'ring', R: .33, r: .075, at: [.68, .02, 0], join: .1 },          // the ear melts into the cup
+  { is: 'can', r: .54, h: 1.3, at: [0, .06, 0], cut: true } ] });         // and is cleared out of the inside
 ```
 
 ## In a Code session

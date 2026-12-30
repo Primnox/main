@@ -32,7 +32,9 @@ After PixelCore by Shikhar, github.com/xikhar/pixelcore (MIT).
 </script>
 ```
 
-**Something else** is a drawing of yours, `Looks.pixels('#box', { w, h, colours, steps, fps }, (p, f, steps) => { … })`: step `f` of a loop, from back to front, twenty lines at most. A colour is its place in
+## Another scene
+
+Is a drawing of yours, `Looks.pixels('#box', { w, h, colours, steps, fps }, (p, f, steps) => { … })`: step `f` of a loop, from back to front, twenty lines at most. A colour is its place in
 `colours`. `p` has `box(x, y, w, h, colour)`, `art(rows, x, y, { a: colour })` (a picture in letters, `.` is empty), `text(words, x, y, colour)` (letters 3 by 5; `p.wide(words)` is how wide), `disc(x, y, r, colour)`, `line`,
 `sky([top, …, bottom], from, to)`, `stars(n, colour, to, f)` and `glow(x, y, rx, ry, inner, outer)`. What moves is back where it began at the last step: use `turn`. With `of` as well, it is drawn over the scene.
 

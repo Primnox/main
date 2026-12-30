@@ -294,9 +294,13 @@ def _says(lowered: str, trigger: str) -> bool:
 # A card's words are also words people ask about: "why are clouds white", "what is an 8-bit
 # integer", "explain what a fragment shader does". Those want an answer, not a design kit, so
 # a card counts only in a message that wants something made, judged or changed. A message that
-# opens with "a" or "an" ("an exploded view of a lock") is such a wish too.
+# opens with "a" or "an" ("an exploded view of a lock") is such a wish too, and so is a short order that begins
+# with the look ("pixel art flower shop at night"), unless it asks something.
 _MAKING = re.compile(
-    r"\A\s*(?:an?|some)\s|\b(?:make|making|build|building|create|creating|design|designing|draw|drawing|generate|write|add|give|turn|"
+    r"\A\s*(?:an?|some)\s|"
+    r"\A\s*(?!(?:what|why|how|who|when|where|which|is|are|was|do|does|did|can|could|explain|tell|define|history|meaning|"
+    r"difference|compare|best|learn|about)\b)(?:[\w-]+\s+){0,3}(?:art|sketch|cutaway|scene|figure|diagram|model)\b(?![^?]*\?)|"
+    r"\b(?:make|making|build|building|create|creating|design|designing|draw|drawing|generate|write|add|give|turn|"
     r"put|use|using|want|need|try|show|animate|recreate|code|fix|change|redo|rework|improve|polish|critique|review|"
     r"audit|unslop|de-?slop|look|looks|looking|feel|feels|style|page|site|website|app|game|poster|cover|logo|hero|"
     r"banner|background|header|intro|animation|illustration|portfolio|screen|landing|readme)\b", re.IGNORECASE)
@@ -419,6 +423,9 @@ def select(text: str, limit: int = 2) -> list[Skill]:
 # every page has come in what is left. By headings, so there is one text to keep and not three.
 
 _CODE_ONLY, _CHAT_ONLY = "in a code session", "in an artifact"
+# "## Another machine": how to build what isn't ready by name. With little room the ready ones are the better offer,
+# to a small model most of all: one line draws them.
+_OWN = "another"
 
 
 def _without(body: str, headings: list[str]) -> str:
@@ -426,11 +433,12 @@ def _without(body: str, headings: list[str]) -> str:
     return "".join(p for p in parts if not p.startswith("## ") or not p[3:].lower().startswith(tuple(headings))).strip()
 
 
-def _shorter(skill: Skill, code: bool, words: bool) -> Skill:
-    """`skill` with one card and without what this turn can't use; `words`: without its example too."""
+def _shorter(skill: Skill, code: bool, words: bool, ready: bool = False) -> Skill:
+    """`skill` with one card and without what this turn can't use. `ready`: only with what its kit has ready;
+    `words`: without its example too."""
     bare, cards = skill.bare or skill.body, [c for c in skill.cards if c.name in skill.dealt[:1]]
     # A chat can't install a library. A Code session can, so there the example is what goes.
-    away = [_CHAT_ONLY] if code else [_CODE_ONLY]
+    away = [_CHAT_ONLY, _OWN] if code else [_CODE_ONLY, _OWN] if ready or words else [_CODE_ONLY]
     texts = [_without(c.body, away) for c in cards]
     if words:
         texts = [re.sub(r"(?ms)^```.*?^```\n?", "", _without(t, [_CHAT_ONLY])).strip() for t in texts]
@@ -447,7 +455,7 @@ def fitted(skills: list[Skill], room: int, cost, *, code: bool = False) -> list[
         return skills
     kept: dict[str, Skill] = {}
     for skill in sorted(skills, key=lambda s: (s is not skills[0], not s.cards)):
-        sizes = [_shorter(skill, code, False), _shorter(skill, code, True)] if skill.cards else [skill]
+        sizes = [_shorter(skill, code, False), _shorter(skill, code, False, ready=True), _shorter(skill, code, True)] if skill.cards else [skill]
         for one in sizes:
             if cost(one.body) <= room:
                 kept[skill.name] = one

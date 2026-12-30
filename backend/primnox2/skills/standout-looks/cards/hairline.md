@@ -40,7 +40,9 @@ photographs' work: food, faces, places.
 </script>
 ```
 
-**Another subject**, or numbers as heights: `Looks.figure('#box', { blocks, rest, label })`. A block is `{ at: [x, y, z], size: [wide, deep, high], name, say }`: x runs to the lower right, y to the lower left, z up;
+## Another subject
+
+Or numbers as heights: `Looks.figure('#box', { blocks, rest, label })`. A block is `{ at: [x, y, z], size: [wide, deep, high], name, say }`: x runs to the lower right, y to the lower left, z up;
 `at` is its lowest, farthest corner. Blocks may touch and never overlap; those with one name are one thing. 8 to 30 of them: a floor, walls, then what stands on it, and a name only for what carries a fact.
 
 ```html

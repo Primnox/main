@@ -328,6 +328,10 @@ def test_every_look_has_its_card_and_its_row():
     ("a scarf shop page with flowing silk behind the title", "glsl-studies"),
     ("a poster of our route for the wedding", "maptoposter"),
     ("a birthday card for my niece like a sketch in crayon", "looseleaf"),
+    # Short orders, with nothing that says "make".
+    ("pixel art flower shop at night", "pixelcore"),
+    ("isometric line art of a small library", "hairline"),
+    ("ascii art of my cat", "ascii"),
 ])
 def test_a_look_brings_its_own_card(request_text, card):
     """Picked here, not by the model: asking for the card costs a round trip, ~8 s on a local 7B."""
@@ -343,6 +347,7 @@ def test_a_look_brings_its_own_card(request_text, card):
     "why are clouds white", "why are there volumetric clouds over cities", "what is an 8-bit integer", "explain what a fragment shader does", "how does refraction work",
     "add a hairline under the header", "the photo looks pixelated, fix it", "fix the menu that jumps when I scroll", "rotate it 90 degrees",
     "add a cross-section of the sales data", "make the report clearer", "what is three.js", "who invented pixel art", "how do clouds form", "is gsap free", "which pigments did Vermeer have",
+    "pixel art or ascii art, which is older?", "history of pixel art", "explain ascii art to me",
 ])
 def test_a_question_about_a_look_is_not_a_wish_for_one(question):
     """Those words are also things people ask about, and a design kit of 25,000 characters answers none of it."""
@@ -419,6 +424,8 @@ def test_every_look_fits_a_small_window(window, code):
         recipe = "```html" in look.body
         assert not (recipe and code), card.name
         assert recipe or code or window == 8_192 or "```html" not in card.body, card.name
+        # What is ready by name takes one line, so there is room for that one even in the smallest.
+        assert recipe or code or "## Another" not in card.body, card.name
         assert ("## The kit" in look.body) is (recipe and "Looks." in card.body), card.name
 
 
@@ -494,6 +501,8 @@ def test_the_cards_offer_only_what_the_kit_can_draw():
     assert offered("pixelcore", "Ready: `", "`.") == scenes and len(scenes) == 6
     places = set(re.findall(r"^    (\w+): \(\) =>", kit[kit.index("const PLACES = {"):kit.index("function figure(")], re.M))
     assert places == set(re.findall(r"^- `(\w+)`: ", cards["hairline"], re.M)) and len(places) == 5
+    machines = set(re.findall(r"^    (\w+): \{ h: ", kit, re.M))
+    assert machines == set(re.findall(r"^- `(\w+)`: ", cards["anatomy"], re.M)) and len(machines) == 5
 
 
 def test_the_kit_reaches_nothing_and_ends_no_script_tag():

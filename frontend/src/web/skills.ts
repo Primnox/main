@@ -33,7 +33,7 @@ export const says = (text: string, trigger: string) => new RegExp(`(?<![a-z0-9])
 
 /** What asks for something made, judged or changed (skills/loader.py `_MAKING`): "why are clouds white?" wants an answer. */
 export const MAKING =
-  /^\s*(?:an?|some)\s|\b(?:make|making|build|building|create|creating|design|designing|draw|drawing|generate|write|add|give|turn|put|use|using|want|need|try|show|animate|recreate|code|fix|change|redo|rework|improve|polish|critique|review|audit|unslop|de-?slop|look|looks|looking|feel|feels|style|page|site|website|app|game|poster|cover|logo|hero|banner|background|header|intro|animation|illustration|portfolio|screen|landing|readme)\b/i;
+  /^\s*(?:an?|some)\s|^\s*(?!(?:what|why|how|who|when|where|which|is|are|was|do|does|did|can|could|explain|tell|define|history|meaning|difference|compare|best|learn|about)\b)(?:[\w-]+\s+){0,3}(?:art|sketch|cutaway|scene|figure|diagram|model)\b(?![^?]*\?)|\b(?:make|making|build|building|create|creating|design|designing|draw|drawing|generate|write|add|give|turn|put|use|using|want|need|try|show|animate|recreate|code|fix|change|redo|rework|improve|polish|critique|review|audit|unslop|de-?slop|look|looks|looking|feel|feels|style|page|site|website|app|game|poster|cover|logo|hero|banner|background|header|intro|animation|illustration|portfolio|screen|landing|readme)\b/i;
 
 const withCompanions = (best: Skill, matched: Skill[] = []): Skill[] => [
   best,
