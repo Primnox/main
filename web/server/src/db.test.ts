@@ -7,7 +7,7 @@ import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const url = process.env.PRIMNOX_TEST_PG;
 vi.mock('./config.js', () => ({ config: { databaseUrl: process.env.PRIMNOX_TEST_PG ?? 'postgres://nobody@127.0.0.1:1/none' } }));
-const { pool, tx } = await import('./db.js');
+const { connectionFor, pool, tx } = await import('./db.js');
 const said = vi.spyOn(console, 'error').mockImplementation(() => undefined);
 beforeEach(() => void said.mockClear());
 afterAll(() => pool.end());
@@ -23,6 +23,23 @@ describe('a connection that breaks', () => {
     const c = new EventEmitter();
     pool.emit('connect', c as never);
     expect(() => c.emit('error', new Error('terminating connection'))).not.toThrow();
+  });
+});
+
+describe('the connection to the database', () => {
+  const hosted = 'postgres://u:p%3Fw@db.example.supabase.co:5432/postgres';
+
+  it('is encrypted when the database is elsewhere, and plain on this machine', () => {
+    expect(connectionFor(hosted)).toEqual({ connectionString: hosted, ssl: { rejectUnauthorized: false } });
+    expect(connectionFor('postgres://u:p@localhost:5432/x').ssl).toBeUndefined();
+  });
+
+  it('checks who answers once DATABASE_CA is set, whatever the address says about it', () => {
+    const checked = { connectionString: hosted, ssl: { ca: 'PEM', rejectUnauthorized: true } };
+    expect(connectionFor(hosted, 'PEM')).toEqual(checked);
+    // Each of these would have node-postgres throw the certificate away.
+    expect(connectionFor(`${hosted}?sslmode=require`, 'PEM')).toEqual(checked);
+    expect(connectionFor(`${hosted}?uselibpqcompat=true&sslmode=no-verify&application_name=web`, 'PEM')).toEqual({ ...checked, connectionString: `${hosted}?application_name=web` });
   });
 });
 

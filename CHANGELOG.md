@@ -98,6 +98,16 @@
 - **A small local model keeps its room when a skill comes in.** The instructions of a turn's skills had a limit each and none together:
   a page with a look came to 17,500 tokens with the tools, on a model that reads 16,000. Together they keep to less than half now, and
   what your message named goes first (`skills/loader.py` `fitted`).
+- **You can delete your account.** Settings › Account on Primnox Web, or the screen that asks for a passphrase you no longer have,
+  beside "I've lost both", which keeps the account and empties it. Chats, files, saved keys, AI credits and sign-ins go from the server;
+  what is on your PC and in your own GitHub stays (`web/server/src/erase.ts`, `web/deleteAccount.ts`).
+- **The web's backup goes only to a private repository.** The server took a public one, and an account
+  without a passphrase of its own is sealed with one that everybody can read in this code. No account had a backup
+  (`web/server/src/github-connection.ts`).
+- **"Delete everything" also takes the passphrase the beta could keep for you.** It stayed behind, readable. Nobody had one there.
+- **Primnox's server is stricter with browsers.** It says which sites may ask it (`CLIENT_ORIGIN` takes several addresses now), can't be
+  put in a frame, insists on an encrypted connection, and with `DATABASE_CA` checks that it is its own database it talks to. A failed
+  GitHub connection says what to do, where it showed the error as it came (`web/server/src/headers.ts`, `db.ts`).
 - **The browser beside a Code session is one that Primnox uses, and you too.** It was two: Primnox got a page's words, fetched without
   a browser, and you a view of your own that it couldn't see. Now it opens the page, clicks, types, picks from lists and reads what
   came of it, on the app it built as on YouTube, and you watch it live and can take over at any time. On other people's sites it

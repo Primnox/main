@@ -23,6 +23,7 @@ import { indexedDbKV, memoryKV, type KV } from './store';
 import { Files, memoryBlobs, r2Blobs, supabaseBlobs } from './files';
 import { httpAdminApi, memoryAdminApi } from './admin';
 import { httpDevicesApi, memoryDevicesApi } from './devices';
+import { eraseAccount, forgetThem, httpAccountDeletion, memoryAccountDeletion, sayDeleted, wasDeleted } from './deleteAccount';
 import { httpCredits, httpNotice, memoryCredits, memoryNotice, sendTurnStat } from './beta';
 import { IS_REMOTE } from '../lib/platform';
 import { configureRemote, relay, setUsing } from './remote/hub';
@@ -97,6 +98,44 @@ export async function bootWeb(render: (node: ReactNode) => void, app: ReactNode)
   });
   await session.init();
 
+  // Sealed here, stored in the person's own folder: Supabase Storage, or Cloudflare R2 when the build asks for it.
+  const blobs = mockServer?.blobs ?? (config.files === 'r2' ? r2Blobs({ api: config.renderApiBase, accessToken: auth.accessToken, old: inSupabase }) : inSupabase);
+
+  /** Going away by itself: signed out or deleted, so the page isn't closed under it. */
+  let leaving = false;
+  let opened: Engine | null = null;
+  // Also for somebody who can't open the vault any more: it needs their sign-in, never the key.
+  const deleteAccount = async (typed: string) => {
+    const uid = session.userId;
+    const email = () => auth.getSnapshot().session?.email ?? null;
+    leaving = true;
+    try {
+      await eraseAccount(typed, mock ? memoryAccountDeletion(email) : httpAccountDeletion(config.renderApiBase, auth.accessToken), blobs);
+    } catch (e) {
+      leaving = false;
+      throw e;
+    }
+    // It is gone. Nothing from here on may say otherwise, so what fails is passed over.
+    if (opened) await opened.erase().catch(() => undefined);
+    else if (uid && !mock && hasIdb()) {
+      await idbCache(uid).clear().catch(() => undefined);
+      await accountKV(browserKV(), uid).del('drafts').catch(() => undefined);
+    }
+    await session.signOut().catch(() => undefined);
+    try {
+      forgetThem(localStorage);
+      sayDeleted();
+    } catch {
+      /* no storage in some private windows, so nothing in it either */
+    }
+    startAgain();
+  };
+  // Whoever signs in next starts at the start, not in the settings this one left open.
+  const startAgain = () => {
+    window.history.replaceState(null, '', '/');
+    window.location.reload();
+  };
+
   const onUnlocked = async () => {
     const uid = session.userId ?? 'anon';
     // Remote control (web/remote/): the relay is where this account's PCs are
@@ -122,7 +161,6 @@ export async function bootWeb(render: (node: ReactNode) => void, app: ReactNode)
       return;
     }
     await session.claimBetaCredit();
-    let leaving = false;
     const engine = new Engine({
       dek: session.key,
       api: mockServer?.api ?? new HttpRecordsApi(config.renderApiBase, auth.accessToken),
@@ -131,12 +169,14 @@ export async function bootWeb(render: (node: ReactNode) => void, app: ReactNode)
       kv: accountKV(browserKV(), uid),
       onSaving: (ok, full) => window.dispatchEvent(new CustomEvent('primnox:saving', { detail: ok ? 'ok' : full ? 'full' : 'waiting' })),
       keys: { load: () => session.loadKeys(), save: (p, a) => session.saveKeys(p, a) },
-      startedOver: () => session.startedOver(),
+      // Not while this browser deletes the account: the page would start again before the answer, and keep what is cleared after it.
+      startedOver: async () => !leaving && (await session.startedOver()),
       onStartedOver: () => {
         leaving = true;
         window.location.reload();
       },
     });
+    opened = engine;
     // Signed out in another tab (or the session was ended): close this one too, so
     // chats don't stay on screen. What was typed is kept in this browser, sealed.
     auth.subscribe(() => {
@@ -150,13 +190,9 @@ export async function bootWeb(render: (node: ReactNode) => void, app: ReactNode)
         leaving = true;
         await engine.forget();
         await session.signOut();
-      } },
+      }, erase: deleteAccount },
       encryption: { mode: () => session.mode, setPassphrase: (p) => session.setPassphrase(p) },
-      // Whoever signs in next starts at the start, not in the settings this one left open.
-      onSignedOut: () => {
-        window.history.replaceState(null, '', '/');
-        window.location.reload();
-      },
+      onSignedOut: startAgain,
       testerUsage: () => fetchTesterUsage({ base: mock ? '' : config.renderApiBase, accessToken: auth.accessToken }),
       admin: mock
         ? memoryAdminApi(() => auth.getSnapshot().session?.email ?? null)
@@ -171,8 +207,7 @@ export async function bootWeb(render: (node: ReactNode) => void, app: ReactNode)
         engine.reloadKeys();
         return why;
       },
-      // Sealed here, stored in the person's own folder: Supabase Storage, or Cloudflare R2 when the build asks for it.
-      files: new Files(mockServer?.blobs ?? (config.files === 'r2' ? r2Blobs({ api: config.renderApiBase, accessToken: auth.accessToken, old: inSupabase }) : inSupabase), () => session.key),
+      files: new Files(blobs, () => session.key),
     });
     current = backend;
     await backend.handle('GET', new URL('https://backend.primnox.invalid/health'), undefined);
@@ -180,5 +215,5 @@ export async function bootWeb(render: (node: ReactNode) => void, app: ReactNode)
       `[primnox web] opened ${engine.conversations.size} chats from ${engine.stats.rows} cached rows in ${engine.stats.openMs} ms`,
     );
   };
-  render(createElement(WebGate, { client: session, onUnlocked, recovery, children: app }));
+  render(createElement(WebGate, { client: session, onUnlocked, recovery, onDelete: deleteAccount, said: wasDeleted(), children: app }));
 }

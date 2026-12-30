@@ -22,6 +22,7 @@ import { EventBus, FakeSocket } from './bus';
 import { toModelProfile } from './profiles';
 import { CreditsError, type CreditsApi } from './beta';
 import { unanswered } from './said';
+import { DeleteError } from './deleteAccount';
 import { TESTER_PROFILE_NAME, limitMessage, type TesterUsage } from '../../../web/client/src/model/testerCredit';
 import {
   ARTIFACT_PROMPT,
@@ -140,7 +141,7 @@ export type BackendOptions = {
   /** Signed in: the encrypted, synced account (engine/engine.ts). */
   store?: ChatStore;
   /** Who is signed in, and how to sign out. */
-  account?: { email(): string | null; signOut(): Promise<void> };
+  account?: { email(): string | null; signOut(): Promise<void>; erase?(email: string): Promise<void> };
   /** The optional personal passphrase (engine/session.ts). */
   encryption?: { mode(): 'standard' | 'passphrase'; setPassphrase(p: string): Promise<{ mnemonic: string }> };
   /** Injected in tests; the real one streams from the person's provider. */
@@ -508,6 +509,18 @@ export class WebBackend {
       await this.account?.signOut();
       this.onSignedOut?.();
       return { state: 'signed_out', user: null, pending: null };
+    });
+    // Settings › Account › Delete account (deleteAccount.ts). It starts the page again itself.
+    this.on('POST', '/web/account/delete', async ({ body }) => {
+      if (!this.account?.erase) throw new HttpError(404, 'Sign in to Primnox to delete your account.');
+      try {
+        await this.account.erase(String(body?.email ?? ''));
+      } catch (e) {
+        if (e instanceof DeleteError) throw new HttpError(e.status, e.message);
+        const { status, words } = unanswered(e);
+        throw new HttpError(status, words);
+      }
+      return { ok: true };
     });
     this.on('GET', '/account', () => ({
       state: 'signed_in',

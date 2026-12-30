@@ -172,7 +172,7 @@ describe('Primnox Web attachments', () => {
       if (init.method === 'POST') return Response.json(body.prefix === 'u1' ? there.slice(0, body.limit).map((name) => ({ name })) : []);
       if (refuse) return new Response('', { status: 500 });
       for (const p of body.prefixes!) there.splice(there.indexOf(p.replace(/^u1\//, '')), 1);
-      return Response.json([]);
+      return Response.json(body.prefixes!.map((name) => ({ name }))); // Supabase names what went
     }) as unknown as typeof fetch;
     const s = supabaseBlobs({ url: 'https://x.supabase.co/', anonKey: 'anon', userId: () => 'u1', accessToken: async () => 't', fetchImpl: fake });
     refuse = true;

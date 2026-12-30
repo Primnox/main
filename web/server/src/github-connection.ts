@@ -19,6 +19,19 @@ import { OctokitGitHubClient, type GitHubClient } from './github.js';
 
 const DATA_REPO = 'primnox-data';
 
+/** A refusal in words the person may read as they are. Any other error here is GitHub's or the server's own, and
+    was sent to the page too: "GitHub App is not configured on the server", or a whole Octokit message. */
+export class Refused extends Error {}
+
+/** The encrypted copy goes to a private repository or nowhere, as from the desktop app (account/backup.py). In a public
+    one anybody can fetch vault/, and an account without a passphrase of its own opens with the app's built-in one:
+    its chats and its model keys. `private` missing counts as public. */
+function mustBePrivate(repo: { full_name: string; private?: boolean }, then: string): void {
+  if (repo.private !== true) {
+    throw new Refused(`${repo.full_name} is public. Primnox only backs up to a private repository: make it private on GitHub, ${then}`);
+  }
+}
+
 export interface ConnectionRow {
   installation_id: string;
   repo_id: string | null;
@@ -56,6 +69,8 @@ export async function resolveInstallation(installationId: string, repoId: number
   const { data } = await kit.apps.listReposAccessibleToInstallation({ per_page: 2 });
   const repo = data.repositories.find((r) => r.id === repoId);
   if (!repo) throw new Error('the installation grants access to no repository');
+  // Asked at every sync, not only at connect: making a repository public is one click on GitHub.
+  mustBePrivate(repo, 'and the backup carries on by itself.');
   return { token, repoFullName: repo.full_name, repoId: repo.id };
 }
 
@@ -79,6 +94,10 @@ async function exchangeUserCode(code: string): Promise<string> {
     error?: string;
     error_description?: string;
   };
+  // GitHub answers 200 to a code that was used already or is more than ten minutes old.
+  if (body.error === 'bad_verification_code') {
+    throw new Refused('GitHub’s sign-in took too long or was already used. Connect GitHub again from Settings.');
+  }
   if (!res.ok || !body.access_token) {
     throw new Error(body.error_description ?? body.error ?? `code exchange failed (${res.status})`);
   }
@@ -103,10 +122,10 @@ export function pickInstallation(
 ): string {
   const ours = theirs.filter((i) => String(i.app_id) === appId);
   if (asked) {
-    if (!ours.some((i) => String(i.id) === asked)) throw new Error(NOT_YOUR_INSTALLATION);
+    if (!ours.some((i) => String(i.id) === asked)) throw new Refused(NOT_YOUR_INSTALLATION);
     return asked;
   }
-  if (!ours[0]) throw new Error('Primnox is authorized but not installed — accept the install prompt');
+  if (!ours[0]) throw new Refused('Primnox isn’t installed on your GitHub account yet. Connect GitHub again and accept the install.');
   return String(ours[0].id);
 }
 
@@ -128,23 +147,22 @@ export async function bootstrapUserRepo(
   const theirs = await asUser.paginate(asUser.apps.listInstallationsForAuthenticatedUser, { per_page: 100 });
   const installId = pickInstallation(theirs, String(config.githubAppId), installationId);
 
-  let repoId: number;
-  let repoFullName: string;
+  let repo: { id: number; full_name: string; private?: boolean };
   try {
-    const { data: existing } = await asUser.repos.get({ owner, repo: DATA_REPO });
-    repoId = existing.id;
-    repoFullName = existing.full_name;
+    repo = (await asUser.repos.get({ owner, repo: DATA_REPO })).data;
   } catch (e) {
     if ((e as { status?: number }).status !== 404) throw e;
-    const { data: created } = await asUser.repos.createForAuthenticatedUser({
-      name: DATA_REPO,
-      private: true,
-      auto_init: true,
-      description: 'Encrypted Primnox data. Payloads are AES-256-GCM ciphertext.',
-    });
-    repoId = created.id;
-    repoFullName = created.full_name;
+    repo = (
+      await asUser.repos.createForAuthenticatedUser({
+        name: DATA_REPO,
+        private: true,
+        auto_init: true,
+        description: 'Encrypted Primnox data. Payloads are AES-256-GCM ciphertext.',
+      })
+    ).data;
   }
+  mustBePrivate(repo, 'then connect again.');
+  const { id: repoId, full_name: repoFullName } = repo;
 
   // If the install is scoped to selected repos and doesn't already include this
   // one, attach it. A no-op / 4xx when the install covers all repos — ignore.

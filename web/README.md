@@ -48,5 +48,10 @@ cd qa/web     && npx playwright test      # the built app in real browsers, agai
 3. **Render, the app**: a static site from `frontend`: `npm ci && npm run build:web`, publish `dist-web`, with the values in
    `client/.env.example`. Under **Headers**, add path `/assets/*`, name `Cache-Control`, value
    `public, max-age=31536000, immutable`: those files never change under the same name, and without it a browser asks for
-   each of them again on every visit.
-4. The address people sign in at goes into the server's `CLIENT_ORIGIN` and into Supabase's redirect addresses.
+   each of them again on every visit. For path `/*` add these four, so no other site can put the app in a frame and have
+   somebody click in it unseen, and no browser opens it without encryption: `X-Frame-Options` `DENY`,
+   `Strict-Transport-Security` `max-age=31536000`, `X-Content-Type-Options` `nosniff`, `Referrer-Policy` `no-referrer`.
+   The server sends its own (`server/src/headers.ts`).
+4. The address people sign in at goes into the server's `CLIENT_ORIGIN` and into Supabase's redirect addresses. With more than
+   one, `CLIENT_ORIGIN` takes them all, separated by commas; one that is left out can't reach the server.
+5. Optional: Supabase's certificate in `DATABASE_CA`, so the server checks that it is the database it talks to.

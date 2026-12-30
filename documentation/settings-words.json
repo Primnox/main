@@ -4,6 +4,7 @@
   "Account/Beta": "The three things the beta may send, each with its own switch.",
   "Account/Signed-in devices": "Every phone, browser and computer signed in to your account. Sign out any of them, or every one but this.",
   "Account/Chats on the web too": "Whether chats, projects, artifacts and memory are [the same in Primnox Web](web.html#the-same-chats-as-on-your-pc), how far that is, and what stays on this PC.",
+  "Account/Delete account": "Deletes your account and all that Primnox's server keeps of it, on Primnox Web. See [Primnox on the web](web.html#delete-your-account).",
   "Account/Remote control": "Lets Primnox Web use this PC, in any browser signed in to the same account. Everything still runs here.",
   "Account/Your PCs": "On Primnox Web: your PCs that are online, and a button to use one from this browser.",
   "General/Your name": "What Primnox calls you, on Home and in a chat. Not told to a Code session, nor to somebody else at your keyboard.",

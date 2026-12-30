@@ -27,8 +27,8 @@ export type Verify = (token: string) => Promise<{ userId: string; sessionId?: st
 export interface RelayOptions {
   /** The address the relay answers at. */
   path?: string;
-  /** Browser origins allowed to open a "web" socket; '*' allows any. */
-  clientOrigin?: string;
+  /** Browser origins allowed to open a "web" socket; '*', or none named, allows any. */
+  clientOrigins?: string[];
   /** How long a new socket has to say who it is. */
   authTimeoutMs?: number;
   /** How often both ends are pinged, which also keeps proxies from closing a quiet socket. */
@@ -396,7 +396,7 @@ export function attachRelay(server: Server, verify: Verify, opts: RelayOptions =
   const log = opts.log ?? (() => {});
   const hub = new RelayHub(log, opts.stuckMs);
   const wss = new WebSocketServer({ noServer: true, maxPayload: MAX_FRAME_BYTES });
-  const allowAnyOrigin = !opts.clientOrigin || opts.clientOrigin === '*';
+  const allowAnyOrigin = !opts.clientOrigins?.length || opts.clientOrigins.includes('*');
 
   const onUpgrade = (req: IncomingMessage, socket: Duplex, head: Buffer) => {
     /* Compared as text. `new URL` throws on an address like "//" or "http://[", and here, outside any
@@ -493,7 +493,7 @@ export function attachRelay(server: Server, verify: Verify, opts: RelayOptions =
         ws.close(4002, 'bad sign-in');
         return;
       }
-      if (role === 'web' && !allowAnyOrigin && req.headers.origin !== opts.clientOrigin) {
+      if (role === 'web' && !allowAnyOrigin && !opts.clientOrigins!.includes(req.headers.origin ?? '')) {
         ws.close(4003, 'origin');
         return;
       }

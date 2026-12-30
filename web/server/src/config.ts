@@ -1,6 +1,8 @@
 /* Env parsing. Fails fast on a missing required value rather than 500-ing at
    request time. */
 
+import { parseOrigins } from './headers.js';
+
 function req(name: string): string {
   const v = process.env[name];
   if (!v) throw new Error(`missing required env: ${name}`);
@@ -15,12 +17,17 @@ function num(name: string, fallback: number): number {
   return n;
 }
 
-// A GitHub App private key pasted into an env var keeps its newlines as "\n".
+// A key or certificate pasted into an env var keeps its newlines as "\n".
 const pem = (v: string | undefined): string => (v ? v.replace(/\\n/g, '\n') : '');
+
+const origins = parseOrigins(process.env.CLIENT_ORIGIN);
 
 export const config = {
   port: num('PORT', 8787),
   databaseUrl: req('DATABASE_URL'),
+  // The certificate that signed the database's own (Supabase: Database Settings › SSL Configuration). With it, db.ts
+  // checks that it is talking to that database and to nobody in between.
+  databaseCa: pem(process.env.DATABASE_CA),
   supabaseJwksUrl: req('SUPABASE_JWKS_URL'),
   supabaseJwtIss: process.env.SUPABASE_JWT_ISS ?? '',
   originGraceSeconds: num('ORIGIN_GRACE_SECONDS', 45),
@@ -33,9 +40,11 @@ export const config = {
   // And in files, once they are in R2 (r2.ts). Supabase's bucket has its own limit, in migration 0013.
   accountFilesMb: num('ACCOUNT_FILES_MB', 1000),
   syncDebounceMs: num('SYNC_DEBOUNCE_MS', 5000),
-  clientOrigin: process.env.CLIENT_ORIGIN ?? '*',
+  // The pages that may ask, separated by commas. A list, because the app has two addresses (tester.primnox.tech and Render's
+  // own): with room for one, the live server was left on '*'.
+  clientOrigins: origins,
   // Where pages served from here (the docs, docs.ts) send people back to.
-  webUrl: process.env.WEB_URL || (process.env.CLIENT_ORIGIN && process.env.CLIENT_ORIGIN !== '*' ? process.env.CLIENT_ORIGIN : 'https://tester.primnox.tech'),
+  webUrl: process.env.WEB_URL || (origins[0] !== '*' ? origins[0]! : 'https://tester.primnox.tech'),
   // Signs the docs' tickets and cookies. Unset: a new one at each start, which only
   // means people open the docs again from Primnox Web after a deploy.
   docsSecret: process.env.DOCS_SECRET ?? '',

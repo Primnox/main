@@ -20,6 +20,7 @@ export const SETTINGS_INDEX: SettingEntry[] = [
   { tab: 'Account', label: 'Beta', words: 'beta tester check in replies ai credits how they went' },
   { tab: 'Account', label: 'Signed-in devices', words: 'devices sessions sign out log out logged in phone browser computer everywhere else security' },
   { tab: 'Account', label: 'Chats on the web too', words: 'sync synchronise synchronize same chats memory facts primnox web browser phone cloud upload both places devices passphrase' },
+  { tab: 'Account', label: 'Delete account', words: 'remove close erase my data everything gdpr start over' },
   { tab: 'Account', label: 'Remote control', words: 'use this pc from primnox web browser phone away remotely connect' },
   { tab: 'Account', label: 'Your PCs', words: 'remote control use my pc computer desktop laptop code connect' },
   // General

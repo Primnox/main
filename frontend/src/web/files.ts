@@ -44,6 +44,8 @@ export interface FileBlobs {
   put(id: string, sealed: Uint8Array): Promise<void>;
   get(id: string): Promise<Uint8Array>;
   del(id: string): Promise<void>;
+  /** Every file of this account's, listed or not: the account is being deleted. Throws when one is left. */
+  empty(): Promise<void>;
 }
 
 /** 20 MB: a phone photo, a long PDF. Larger files are the desktop app's job. */
@@ -108,6 +110,9 @@ export function memoryBlobs(): FileBlobs & { size(): number } {
     async del(id) {
       m.delete(id);
     },
+    async empty() {
+      m.clear();
+    },
     size: () => m.size,
   };
 }
@@ -168,19 +173,22 @@ export function supabaseBlobs(opts: {
       const res = await f(`${base}/storage/v1/object/${bucket}/${path(id)}`, { method: 'DELETE', headers: await headers() });
       if (!res.ok && res.status !== 404 && res.status !== 400) throw new Error(`storage delete ${res.status}`);
     },
-    /** Everything in this person's folder, for "start over". The server empties only R2 (DELETE /vault): these it can't reach. */
+    /** Everything in this person's folder, for "start over" and for a deleted account. The server empties only R2: these it can't reach.
+     *  Asked of the folder itself: a file whose upload was cut off is in no list of ours. */
     async empty() {
       const uid = opts.userId();
-      if (!uid) throw new Error('Sign in to keep files.');
-      const json = await headers({ 'content-type': 'application/json' });
+      if (!uid) throw new Error('Sign in to delete files.');
+      const ask = async (what: string, method: string, at: string, body: unknown) => {
+        const res = await f(`${base}/storage/v1/object/${at}`, { method, headers: await headers({ 'content-type': 'application/json' }), body: JSON.stringify(body) });
+        if (!res.ok) throw new Error(`storage ${what} ${res.status}`);
+        return (await res.json()) as { name: string }[];
+      };
       // A folder holds 5,000 files at most (0013_room_for_direct_writes.sql) and a list a thousand. The rest is for one that grows meanwhile.
       for (let i = 0; i < 12; i++) {
-        const res = await f(`${base}/storage/v1/object/list/${bucket}`, { method: 'POST', headers: json, body: JSON.stringify({ prefix: uid, limit: 1000, offset: 0 }) });
-        if (!res.ok) throw new Error(`storage list ${res.status}`);
-        const found = ((await res.json()) as { name: string }[]).map((x) => `${uid}/${x.name}`);
-        if (!found.length) return;
-        const gone = await f(`${base}/storage/v1/object/${bucket}`, { method: 'DELETE', headers: json, body: JSON.stringify({ prefixes: found }) });
-        if (!gone.ok) throw new Error(`storage delete ${gone.status}`);
+        const some = await ask('list', 'POST', `list/${bucket}`, { prefix: uid, limit: 1000, offset: 0 });
+        if (!some.length) return;
+        // A file it may not delete is left out of the answer, not refused.
+        if (!(await ask('delete', 'DELETE', bucket, { prefixes: some.map((o) => `${uid}/${o.name}`) })).length) throw new Error('storage kept files');
       }
       throw new Error('storage delete left some');
     },
@@ -234,6 +242,10 @@ export function r2Blobs(opts: { api: string; accessToken: () => Promise<string>;
       const res = await f(await link(id, 'delete'), { method: 'DELETE' });
       if (!res.ok && res.status !== 404) throw new Error(`storage delete ${res.status}`);
       await opts.old?.del(id);
+    },
+    // The server empties the folder in R2 itself, with the rest (web/server/src/erase.ts).
+    async empty() {
+      await opts.old?.empty();
     },
   };
 }

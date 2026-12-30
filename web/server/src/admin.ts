@@ -244,9 +244,9 @@ async function overview() {
   };
 }
 
-/** No role left, or an admin asked for a fresh one: this person's keys stop spending now. How many are off, and how many
+/** No role left, an admin asked for a fresh one, or the account goes (erase.ts): this person's keys stop spending now. How many are off, and how many
  *  OpenRouter didn't switch off: one of two can go while the other doesn't. */
-async function retireKey(email: string): Promise<{ off: number; left: number }> {
+export async function retireKey(email: string): Promise<{ off: number; left: number }> {
   const { rows } = await pool.query<{ id: string; key_hash: string }>(
     `SELECT k.id, k.key_hash FROM tester_model_keys k JOIN auth.users u ON u.id = k.user_id
       WHERE lower(u.email) = $1 AND k.disabled_at IS NULL`,

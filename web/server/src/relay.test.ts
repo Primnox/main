@@ -76,6 +76,34 @@ async function web(token = 'tokA') {
   return c;
 }
 
+describe('which pages may use the relay', () => {
+  it('only those named: another site’s is turned away before its token is looked at', async () => {
+    relay.close();
+    const looked: string[] = [];
+    relay = attachRelay(server, (t) => (looked.push(t), verify(t)), { authTimeoutMs: 300, clientOrigins: ['https://app.test', 'https://second.test'] });
+    const from = async (origin?: string) => {
+      const ws = new WebSocket(url, origin ? { origin } : {});
+      open.push(ws);
+      const closed = new Promise<number>((r) => ws.on('close', (c) => r(c)));
+      const ready = new Promise<string>((r) => ws.on('message', (m) => (JSON.parse(m.toString()) as Msg).t === 'ready' && r('ready')));
+      await new Promise((r) => ws.on('open', r));
+      say(ws, { t: 'auth', token: 'tokA', role: 'web' });
+      return Promise.race([closed, ready]);
+    };
+    expect(await from('https://evil.test')).toBe(4003);
+    expect(await from()).toBe(4003);
+    expect(looked).toEqual([]);
+    expect(await from('https://app.test')).toBe('ready');
+    expect(await from('https://second.test')).toBe('ready');
+  });
+
+  it('a PC isn’t a page, and needs none of them', async () => {
+    relay.close();
+    relay = attachRelay(server, verify, { authTimeoutMs: 300, clientOrigins: ['https://app.test'] });
+    await desk();
+  });
+});
+
 describe('relay', () => {
   it('shows a PC only to browsers on the same account', async () => {
     const mine = await web('tokA');
