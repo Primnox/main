@@ -97,6 +97,7 @@ DatabaseError = tuple(m.DatabaseError for m in _drivers)
 # be SQLITE_BUSY retries into an orderly queue, and gives §3.1's gapless
 # counter a single place to be incremented.
 write_lock = threading.RLock()
+_opening = threading.Lock()
 
 
 
@@ -172,7 +173,10 @@ def connect() -> sqlite3.Connection:
         raise RuntimeError("storage.configure() must be called before connect()")
 
     conn = open(path, _db_key)
-    conn.execute("PRAGMA journal_mode = WAL")
+    # One at a time: a new file is turned to WAL by whoever comes first, and SQLite tells the others "database is locked" at once,
+    # whatever the timeout says. Five threads at a new file failed 32 times in 750 (2026-12-30).
+    with _opening:
+        conn.execute("PRAGMA journal_mode = WAL")
     conn.execute("PRAGMA synchronous = NORMAL")
     conn.execute("PRAGMA foreign_keys = ON")
     conn.execute("PRAGMA busy_timeout = 5000")

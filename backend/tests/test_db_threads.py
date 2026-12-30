@@ -60,3 +60,26 @@ def test_a_move_while_a_thread_is_opening_is_noticed_the_next_time(tmp_path, aft
             held += [pool.submit(file).result(), pool.submit(file).result()]
         pool.submit(db.close_connection).result()
     assert held == ["old.db", "new.db"]
+
+
+def test_threads_that_open_a_new_file_at_the_same_moment_all_get_it(tmp_path, after):
+    """SQLite told some of them "database is locked", and on GitHub's Windows that took every test of a run after it along."""
+    import threading
+    gate, failed = threading.Barrier(5), []
+
+    def look():
+        gate.wait(10)
+        try:
+            db.connect().execute("SELECT count(*) FROM sqlite_master").fetchone()
+        except Exception as exc:  # noqa: BLE001
+            failed.append(str(exc))
+        finally:
+            db.close_connection()
+    for n in range(40):
+        db.configure(tmp_path / f"{n}.db")
+        together = [threading.Thread(target=look) for _ in range(5)]
+        for t in together:
+            t.start()
+        for t in together:
+            t.join()
+    assert failed == []
