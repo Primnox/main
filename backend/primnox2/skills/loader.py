@@ -90,6 +90,8 @@ class Skill:
     quiet: bool = False
     # Its tools are a Code session's: a chat is told where to go instead.
     code: bool = False
+    # What it is about, for the screen that lists them: "code", or nothing.
+    topic: str = ""
     # Its parts, and the names of those already added to `body` for this turn.
     cards: list[Card] = field(default_factory=list)
     dealt: list[str] = field(default_factory=list)
@@ -181,6 +183,7 @@ def _parse(text: str, fallback_name: str, root: Path | None = None) -> Skill | N
         made="" if source else fields.get("made", ""),
         quiet=fields.get("quiet", "").lower() in ("yes", "true"),
         code=not source and fields.get("code", "").lower() in ("yes", "true"),
+        topic="" if source else fields.get("topic", "").lower(),
         spare=_names(fields.get("spare")),
     )
 

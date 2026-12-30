@@ -861,7 +861,7 @@ export type BrowserMenu = { on: number; x: number; y: number; width: number; opt
 
 /** GET /code/sessions/{id}/git — coding/project.py::git_status. */
 export type DownloadedSkill = { name: string; description: string; source: string; installed: string; chars: number };
-export type Skill = { name: string; title: string; description: string; example: string; kind: 'yours' | 'added' | 'primnox'; everyday: boolean; on: boolean };
+export type Skill = { name: string; title: string; description: string; example: string; kind: 'yours' | 'added' | 'primnox'; everyday: boolean; topic?: string; on: boolean };
 export type SkillDetail = Skill & { triggers: string[]; body: string; source: string };
 /** What the model wrote, or what you made of it. Not kept until saveSkill. */
 export type SkillDraft = { title: string; description: string; triggers: string[]; example: string; body: string };

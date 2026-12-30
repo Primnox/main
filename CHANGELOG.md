@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Eight new skills, made from other people's best.** Finding a bug's cause, tests first, making something faster, an accessibility check, trying out a web app
+  in Primnox's browser, questioning a plan, writing an article, and building an MCP server. Each is put together from what Jesse Vincent, Matt Pocock, Addy Osmani
+  and Anthropic wrote, shortened to a page and a half and rewritten for the tools Primnox has. Their names stand in the skill, on the Credits page and in Help,
+  and their licences lie beside them. `scripts/skills_repo.py` writes the same eight as a public collection any assistant can read.
+- Library › Skills has a group **For code**.
 - **Skills written for other assistants work in Primnox.** Of the 214 skills in the six best-known collections, 197 can be added now; it was 122. A skill was
   turned away for naming sub-agents, though Code sessions have them, for tool names like "Bash" and "Read", and for bringing scripts. Now Primnox tells the
   model what each of those is called here, for a chat or a Code session (`skills/elsewhere.py`), and keeps the scripts. You see their text before you add the

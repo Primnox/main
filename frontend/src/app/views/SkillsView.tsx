@@ -297,6 +297,7 @@ export function SkillsView({ onTry }: { /** Puts a message in a new chat's box, 
           {tiles('Yours', of('yours'))}
           {tiles('Everyday', of('everyday'))}
           {tiles('Making things', of('primnox'))}
+          {tiles('For code', of('code'))}
           {tiles('Added', of('added'))}
           <SkillsSection findOnly onAdded={() => void load()} />
         </>
@@ -337,4 +338,4 @@ export function SkillsView({ onTry }: { /** Puts a message in a new chat's box, 
   );
 }
 
-const group = (s: Skill) => (s.kind === 'primnox' && s.everyday ? 'everyday' : s.kind);
+const group = (s: Skill) => (s.kind !== 'primnox' ? s.kind : s.topic === 'code' ? 'code' : s.everyday ? 'everyday' : 'primnox');

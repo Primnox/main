@@ -1,6 +1,6 @@
 /* Library › Skills: the model drafts, the person decides. */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { PrimnoxFluentProvider } from '@primnox/ui';
 import { api, type Skill } from '../src/lib/crs';
 import { SkillsView } from '../src/app/views/SkillsView';
@@ -23,6 +23,14 @@ beforeEach(() => {
   vi.spyOn(api, 'saveSkill').mockResolvedValue({ ...draft, name: 'my-captions' });
 });
 afterEach(() => vi.restoreAllMocks());
+
+it('puts the skills for code in a group of their own', async () => {
+  list = [skill('Trips', { everyday: true }), skill('PowerPoint'), skill('Tests first', { topic: 'code' })];
+  show();
+  const code = await screen.findByRole('region', { name: 'For code' });
+  expect(within(code).getByText('Tests first')).toBeTruthy();
+  expect(within(code).queryByText('Trips')).toBeNull();
+});
 
 describe('making one', () => {
   it('shows the draft, takes your changes, and keeps nothing before Save', async () => {

@@ -28,5 +28,13 @@ this computer, under `licenses` and `THIRD_PARTY_NOTICES.md`.
 - **ui-feel**: on skills by Emil Kowalski (MIT), github.com/emilkowalski/skills.
 - **apple-style**: on apple-design-skill by Peilin Wu (MIT),
   github.com/dickwu/apple-design-skill.
+- **find-the-cause**, **tests-first**, **make-it-faster**,
+  **accessibility-check**, **question-my-plan** and **write-an-article**: on
+  skills by Jesse Vincent (github.com/obra/superpowers), Matt Pocock
+  (github.com/mattpocock/skills) and Addy Osmani
+  (github.com/addyosmani/agent-skills), all MIT. Which came from whom stands at
+  the end of each.
+- **try-the-app** and **mcp-server**: on skills by Anthropic (Apache 2.0),
+  github.com/anthropics/skills.
 - **standout-looks**: on many projects, one for most looks. Each is named in the
   skill's own NOTICE file.

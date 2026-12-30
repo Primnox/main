@@ -19,10 +19,11 @@ A skill you made works together with the ones below: yours says how you like an 
 
 Every skill has a switch and, on its tile, something to try. One that is off is never read.
 
-## The 31 that come with Primnox
+## The 39 that come with Primnox
 
 | Skill | What it's for | Read when you say things like |
 |---|---|---|
+| `accessibility-check` | Checking that everybody can use a page or an app, and mending what stops them | “accessibility”, “a11y”, “wcag” |
 | `apple-style` | Pages and apps in the style of iPhone, iPad and Mac apps | “apple style”, “apple-style”, “apple design” |
 | `backend-building` | Building a server, API or database that holds up in real use | “backend”, “back end”, “back-end” |
 | `captions-and-posts` | Captions, posts and bios that sound like you | “caption”, “instagram post”, “insta post” |
@@ -33,26 +34,33 @@ Every skill has a switch and, on its tile, something to try. One that is off is 
 | `deep-research` | A thorough, sourced report on a topic | “deep research”, “research this”, “research report” |
 | `design-routes` | Composing slides by routing through a design system, not writing code | “compose slides”, “slide layout”, “presentation layout” |
 | `diagrams` | Drawing a flowchart or diagram that explains something | “flowchart”, “flow chart”, “diagram” |
+| `find-the-cause` | Finding out why something in a program goes wrong, before changing it | “debug this”, “debug my”, “debug the” |
 | `frontend-slides` | An animated HTML slide deck, or a .pptx turned into one | “html deck”, “animated slides”, “html slides” |
 | `hard-choices` | Thinking through a choice and coming out with an answer | “should i take”, “should i buy”, “should i quit” |
 | `interactive-apps` | Building a small app, page, tool or game the user keeps | “build an app”, “make an app”, “web app” |
 | `interview-practice` | A practice interview that asks like a real one | “interview me”, “mock interview”, “practice interview” |
 | `learn-anything` | Explaining so it sticks, and making a plan to learn it | “teach me”, “explain like”, “eli5” |
+| `make-it-faster` | Finding what makes a program, query or page slow, and proving the fix | “make this faster”, “make this code faster”, “make my code faster” |
 | `make-video` | An animated GIF or short clip drawn in the sandbox and attached to the reply | “animated gif”, “an animated gif”, “make a gif” |
+| `mcp-server` | Building an MCP server whose tools a model can really use | “build an mcp”, “build a mcp”, “make an mcp” |
 | `meal-planning` | What to cook, from what you have and how long you have | “what can i cook”, “what should i cook”, “what can i make with” |
 | `memory-and-recall` | Saving or finding what is known about the user, this chat, or the corpus | “remember”, “remind me”, “don't forget” |
 | `motion-graphics` | Fast-cut videos with music, cut on the beat, saved as MP4 | “motion graphics”, “motion graphic”, “make a video” |
 | `music` | Music, beats and songs made as code, saved as an audio file | “make music”, “make some music”, “make me music” |
 | `pptx` | Making, reading or editing a PowerPoint deck (.pptx) | “pitch deck”, “slide deck”, “powerpoint” |
 | `primnox-help` | Questions about Primnox itself: what it can do, where things are, how to set them up | “primnox”, “this app”, “what can you do” |
+| `question-my-plan` | Asking the questions a plan hasn't answered, before anybody starts on it | “question my plan”, “question this plan”, “poke holes” |
 | `reverse-engineer-anything` | How a finished program, app, website, package, firmware or game file works inside, with REA by morluto: decompile it, search it, compare two versions, or watch what it does. For something whose source isn't here. | “reverse engineer”, “reverse-engineer”, “reverse engineering” |
 | `running-commands` | Running code or a command, and what the sandbox cannot reach | “run the tests”, “pytest”, “git status” |
 | `spreadsheets` | Making an Excel file people can use and change | “excel file”, “excel sheet”, “excel template” |
 | `standout-looks` | 3D, glass, shader, pixel, ASCII, hand-drawn or isometric looks | “make it unforgettable”, “unforgettable page”, “unforgettable site” |
+| `tests-first` | Building something with its tests written first, and tests that catch real breaks | “test first”, “tests first”, “test-first” |
 | `themed-documents` | Making a PDF, Word document or styled chart | “pdf”, “docx”, “word document” |
 | `trip-planning` | Planning a trip or a day out that really works | “plan a trip”, “plan my trip”, “plan a weekend” |
+| `try-the-app` | Using a web app as a person would, to find what doesn't work. | “try my app”, “try the app”, “try my site” |
 | `ui-design` | Making any page, app or screen look designed, not generated | “landing page”, “homepage”, “home page” |
 | `ui-feel` | Motion, presses, drags and timing, so a screen feels good to use | “micro-interaction”, “micro interaction”, “microinteraction” |
+| `write-an-article` | Writing an article, a blog post or a newsletter somebody reads to the end | “write a blog”, “write me a blog”, “write a blog post” |
 | `writing-messages` | Writing an email, mail, message or reply for the user | “email”, “e-mail”, “mail to” |
 
 ## Looks people remember

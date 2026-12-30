@@ -23,5 +23,13 @@ REA brings parts of other projects with it. Its folder on your computer has the 
 | `ui-feel` | [skills](https://github.com/emilkowalski/skills) | Emil Kowalski | MIT |
 | `apple-style` | [apple-design-skill](https://github.com/dickwu/apple-design-skill) | Peilin Wu | MIT |
 | `standout-looks` | Many, one for most looks | [Named one by one](https://github.com/primnox/main/blob/main/backend/primnox2/skills/standout-looks/NOTICE.md) | MIT, Apache 2.0 and others |
+| `find-the-cause` | [superpowers](https://github.com/obra/superpowers), [skills](https://github.com/mattpocock/skills) | Jesse Vincent, Matt Pocock | MIT |
+| `tests-first` | [superpowers](https://github.com/obra/superpowers), [skills](https://github.com/mattpocock/skills), [agent-skills](https://github.com/addyosmani/agent-skills) | Jesse Vincent, Matt Pocock, Addy Osmani | MIT |
+| `make-it-faster` | [agent-skills](https://github.com/addyosmani/agent-skills) | Addy Osmani | MIT |
+| `accessibility-check` | [agent-skills](https://github.com/addyosmani/agent-skills) | Addy Osmani | MIT |
+| `question-my-plan` | [skills](https://github.com/mattpocock/skills), [agent-skills](https://github.com/addyosmani/agent-skills) | Matt Pocock, Addy Osmani | MIT |
+| `write-an-article` | [skills](https://github.com/mattpocock/skills) | Matt Pocock | MIT |
+| `try-the-app` | [skills](https://github.com/anthropics/skills) | Anthropic | Apache 2.0 |
+| `mcp-server` | [skills](https://github.com/anthropics/skills) | Anthropic | Apache 2.0 |
 
-Each skill's folder has the licence it came with.
+The last eight are rewritten: shorter, in plain words, and for the tools Primnox has. Each skill's folder has the licence it came with.
