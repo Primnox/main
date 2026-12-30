@@ -7,6 +7,8 @@ message and stands in the history afterwards, so a local model needn't read the 
 """
 from __future__ import annotations
 
+import re
+
 from ..storage import db
 from . import ephemeral
 
@@ -43,6 +45,17 @@ def read_back(text: "str | None", turn_id: "str | None") -> str:
     stand below it on lines of its own (told.TEXT). Their own words never begin with a new line: they are stripped."""
     text = text or ""
     return text if text.strip() and not text.startswith("\n") else for_model("", names(turn_id)) + text.rstrip()
+
+
+_NO_WORDS = re.compile(r'\(I sent (?:(?:this file|these files) with no words: ".*"(?: and \d+ more)?|a file here with no words\. It is no longer available)\.\)')
+
+
+def own_words(text: "str | None") -> str:
+    """What the person asked for in that message, without the line that stands in for no words. What a file is called is no
+    request: "scan page 3.pdf" sent by itself had the instructions for making documents read with it, and page 3 shown first."""
+    text = text or ""
+    found = _NO_WORDS.match(text)
+    return text[found.end():].strip() if found else text
 
 
 def titled(files: "list[str]") -> str:

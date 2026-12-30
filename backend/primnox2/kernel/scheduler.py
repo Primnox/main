@@ -19,7 +19,7 @@ import time
 import traceback
 from contextlib import nullcontext
 
-from ..chat import ephemeral, titles, told, turns
+from ..chat import ephemeral, titles, told, turns, wordless
 from ..coding import auto_later
 from ..ids import JOB, new_id
 from ..memory import capitals
@@ -427,7 +427,7 @@ class Scheduler:
         window = context.budget_for_model(payload.get("model_profile"))
         # Not what would fill a small model's window: a skill can be 10,000 tokens, which 32k holds and 16k doesn't.
         from ..coding import sessions as code_sessions
-        chosen_skills = skills.fitted(skills.chosen(payload["text"], conversation_id, turn_id),
+        chosen_skills = skills.fitted(skills.chosen(wordless.own_words(payload["text"]), conversation_id, turn_id),
                                       int(window * SKILL_SHARE), context.estimate_tokens,
                                       code=code_sessions.effort_for(conversation_id) is not None)
         for skill in chosen_skills:
@@ -841,7 +841,7 @@ class Scheduler:
                     _routing_log.info("turn %s said %r without looking; sent to look", turn_id, unseen)
                     continue
                 unmet = (None if claim_challenged or step >= max_steps
-                         else _unmet_request(payload["text"], reply, incognito=incognito,
+                         else _unmet_request(wordless.own_words(payload["text"]), reply, incognito=incognito,
                                              saved_memory=saved_memory, changed_agenda=changed_agenda,
                                              changed_document=changed_document, made_file=bool(sandbox_made),
                                              made_sheet=made_sheet, changed_todos=changed_todos))

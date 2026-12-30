@@ -29,6 +29,7 @@ class _Stuck:
 
 def test_a_command_that_outlives_its_kill_still_returns(monkeypatch, tmp_path):
     stuck = _Stuck()
+    monkeypatch.setattr(project, "powershell", lambda: "powershell")    # nothing is run, so it needn't be on this computer
     monkeypatch.setattr(subprocess, "Popen", lambda *a, **k: stuck)
     monkeypatch.setattr(subprocess, "run", lambda *a, **k: subprocess.CompletedProcess(a, 0))
     started = time.time()

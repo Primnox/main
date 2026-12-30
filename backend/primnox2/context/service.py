@@ -432,7 +432,7 @@ def build(
             # And the pages with charts or photos on them, or a scan's. A small window holds fewer.
             if any(a["kind"] not in ("image", "screenshot") for a in attached) and _images.may_look(*provider_for(model_profile), conversation_id):
                 room = min(_images.MAX_SCAN_PAGES, int((bundle.budget - spent) * _tune("context.asset_share") / 2) // _images.PAGE_TOKENS)
-                inside, seen_in = _images.of_documents(attached, user_text, max(0, room - len(pictures)))
+                inside, seen_in = _images.of_documents(attached, wordless.own_words(user_text), max(0, room - len(pictures)))
                 pictures += inside
                 spent += len(inside) * _images.PAGE_TOKENS
         except Exception:                                      # noqa: BLE001 - text still goes

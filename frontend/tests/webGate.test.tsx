@@ -1,6 +1,6 @@
 /* Primnox Web's way in (src/web/Gate.tsx): sign in, open or create the vault,
  * then the app. Runs on web/client's real vault crypto with an in-memory server. */
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { FluentProvider, webDarkTheme } from '@fluentui/react-components';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -127,8 +127,33 @@ describe('Primnox Web sign-in and vault', () => {
     await screen.findByLabelText('Passphrase');
     await user.click(screen.getByRole('button', { name: 'Delete account' }));
     await user.type(await screen.findByLabelText('Type someone@example.test to delete it'), 'someone@example.test');
-    await user.click(screen.getByRole('button', { name: 'Delete my account' }));
+    // jsdom has no layout, so a quarter of a second in, Fluent takes the open window for one nobody sees, and hides it.
+    await user.click(screen.getByRole('button', { name: 'Delete my account', hidden: true }));
     expect(onDelete).toHaveBeenCalledWith('someone@example.test');
+  }, 30_000);
+
+  it('a window opened as the locked screen appears keeps the focus', async () => {
+    restore = servers();
+    const first = makeClient();
+    await first.client.init();
+    await first.auth.signInWithPassword('someone@example.test', 'pw');
+    await first.client.refreshVault();
+    await first.client.createVault('a passphrase nobody remembers');
+    const { client, auth } = makeClient();
+    await client.init();
+    await auth.signInWithPassword('someone@example.test', 'pw');
+    render(
+      <FluentProvider theme={webDarkTheme}>
+        <WebGate client={client} onUnlocked={async () => undefined} onDelete={async () => undefined}>
+          <p>The app</p>
+        </WebGate>
+      </FluentProvider>,
+    );
+    await screen.findByLabelText('Passphrase');
+    fireEvent.click(screen.getByRole('button', { name: 'Delete account' }));
+    // The passphrase box takes the focus a quarter of a second after it appears.
+    await new Promise((r) => setTimeout(r, 500));
+    expect(document.activeElement?.closest('[role="dialog"]')).toBeTruthy();
   }, 30_000);
 
   it('says over the sign-in that an account is deleted', async () => {

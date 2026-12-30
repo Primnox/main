@@ -177,7 +177,8 @@ function Typed(props: {
   useEffect(() => {
     // Once the title has started to show: focus would otherwise scroll mid-fade.
     // preventScroll: focusing scrolled the whole film up and cut off the top bar.
-    const t = later(250, () => ref.current?.focus({ preventScroll: true }));
+    // Not out of a window opened meanwhile ("Delete account"): it lost the keyboard to the box behind it.
+    const t = later(250, () => document.activeElement?.closest('[role="dialog"]') || ref.current?.focus({ preventScroll: true }));
     return () => clearTimeout(t);
   }, []);
   return (
