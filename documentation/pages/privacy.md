@@ -71,7 +71,7 @@ If the database is encrypted, that copy opens only on this computer, whose keych
 
 ### A copy on GitHub from an earlier version
 
-Before 2.0.0-alpha.8 Primnox could keep an encrypted copy in a private repository in your own GitHub account. That has ended: no such copy is made any more, and Primnox has thrown away its key to the repository. Your last copy stays there until you delete it, and your 12 words still open it. It needs Python and [Primnox's source](build-from-source.html):
+Before 2.0.0-alpha.7.3 Primnox could keep an encrypted copy in a private repository in your own GitHub account. That has ended: no such copy is made any more, and Primnox has thrown away its key to the repository. Your last copy stays there until you delete it, and your 12 words still open it. It needs Python and [Primnox's source](build-from-source.html):
 
 1. In your `primnox-data` repository, choose the branch that begins with `backup/` and download `desktop/primnox.db.vault`.
 2. In Primnox's `backend` folder, run `python scripts/decrypt_backup.py primnox.db.vault restored.db`, with the path to the file you downloaded, and type your 12 words.

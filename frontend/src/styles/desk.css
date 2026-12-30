@@ -386,6 +386,19 @@ main h1:is(.fui-Title1, .fui-Title2, .fui-Title3) { font-size: 40px; line-height
 
 .pnx-look { display: flex; flex-direction: column; align-items: flex-start; }
 .pnx-look-about { margin: 0 0 6px; font-size: 17px; line-height: 1.45; }
+.pnx-look-by { margin: 0 0 8px; font-size: 13px; line-height: 1.5; opacity: .8; }
+.pnx-look-by a { color: inherit; }
+.pnx-others-about { margin: 6px 0 14px; max-width: 62ch; line-height: 1.5; opacity: .8; }
+.pnx-others { margin-top: 12px; border-radius: 16px; background: var(--pnx-desk-up); }
+.pnx-others summary { cursor: pointer; padding: 14px 18px; font-weight: 600; }
+.pnx-others summary span { margin-left: 6px; font-weight: 400; opacity: .7; }
+.pnx-others ul { list-style: none; margin: 0; padding: 0 8px 8px; }
+.pnx-others li button { display: block; width: 100%; padding: 10px; border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.pnx-others li button:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
+.pnx-others li button:focus-visible, .pnx-others summary:focus-visible { outline: 2px solid var(--colorStrokeFocus2, currentColor); outline-offset: -2px; border-radius: 8px; }
+.pnx-others li button[data-off] { opacity: .55; }
+.pnx-others li b { display: block; }
+.pnx-others li button > span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 13px; line-height: 1.45; opacity: .8; }
 .pnx-look-try { box-sizing: border-box; width: 100%; margin: 12px 0 18px; padding: 18px 20px; border-radius: 16px; background: #8E95E1; color: var(--pnx-ink); font-size: 21px; line-height: 1.25; font-weight: 700; letter-spacing: -0.03em; }
 .pnx-look-words { margin: 4px 0 16px; line-height: 1.5; }
 .pnx-look details { width: 100%; }

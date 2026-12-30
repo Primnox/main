@@ -548,3 +548,60 @@ def test_every_card_names_whose_work_it_is_built_on(name):
     assert repo and repo.group(0) in notice, name
     assert re.search(r"MIT|Apache 2\.0|CC BY 4\.0|MPL 2\.0|own licence", card.body), f"{name} names no licence"
     assert f"`{name}`" in notice
+
+
+BUILT_ON_OTHERS = {"find-the-cause": "MIT", "tests-first": "MIT", "make-it-faster": "MIT", "accessibility-check": "MIT", "question-my-plan": "MIT",
+                   "write-an-article": "MIT", "try-the-app": "Apache", "mcp-server": "Apache"}
+
+
+@pytest.mark.parametrize("name", BUILT_ON_OTHERS)
+def test_a_skill_made_from_somebody_elses_says_whose_and_carries_the_licence(name):
+    skill = loader.get(name)
+    assert BUILT_ON_OTHERS[name] in (skill.root / "LICENSE").read_text(encoding="utf-8")
+    assert "github.com/" in skill.body.splitlines()[-1] and BUILT_ON_OTHERS[name] in skill.body.splitlines()[-1]
+    credits = (loader.SKILLS_DIR.parents[2] / "documentation/pages/credits.md").read_text(encoding="utf-8")
+    assert f"`{name}`" in credits
+    assert skill.quiet and len(skill.body) < 5000       # short enough to come along with anything, and free until then
+
+
+@pytest.mark.parametrize("said, expected", [
+    ("find the bug in this function", "find-the-cause"),
+    ("my server keeps crashing and I don't know why", "find-the-cause"),
+    ("write unit tests for the parser", "tests-first"),
+    ("why is this query so slow", "make-it-faster"),
+    ("is my site accessible", "accessibility-check"),
+    ("test my app and click around", "try-the-app"),
+    ("poke holes in my plan to open a cafe", "question-my-plan"),
+    ("write a blog post about tea", "write-an-article"),
+    ("build an mcp server for notion", "mcp-server"),
+])
+def test_the_skills_made_from_others_come_when_asked(said, expected):
+    assert loader.select(said)[0].name == expected
+
+
+@pytest.mark.parametrize("said", [
+    "the fridge is slow to cool", "my laptop is slow", "the wifi is so slow", "is the beach accessible by bus", "an aria from an opera",
+    "run a regression on this data", "my flaky pastry recipe", "debugging my relationship", "tests for diabetes", "grill me a recipe",
+    "what am i missing out on by not having instagram", "summarise this essay about love", "write tests for my history class",
+    "my car keeps crashing in gta", "how do I add an MCP server to Primnox", "run the tests", "should i take the job", "make a landing page",
+])
+def test_an_everyday_sentence_does_not_bring_a_skill_for_code(said):
+    assert not {s.name for s in loader.select(said)} & set(BUILT_ON_OTHERS)
+
+
+def test_the_public_collection_is_whole_and_primnox_can_add_it_too(tmp_path):
+    """scripts/skills_repo.py writes it; what it writes has to pass Primnox's own look at somebody else's skill."""
+    import importlib.util
+
+    from primnox2.skills import finder
+    spec = importlib.util.spec_from_file_location("skills_repo", loader.SKILLS_DIR.parents[2] / "scripts/skills_repo.py")
+    repo = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(repo)
+    assert set(repo.write(tmp_path)) == set(BUILT_ON_OTHERS)
+    readme = (tmp_path / "README.md").read_text(encoding="utf-8")
+    for name in BUILT_ON_OTHERS:
+        folder = tmp_path / "skills" / name
+        fields, body = finder.parse((folder / "SKILL.md").read_text(encoding="utf-8"))
+        assert fields["name"] == name and 40 < len(fields["description"]) < 1024 and not finder.fit(body, ["LICENSE.txt"])
+        assert (folder / "LICENSE.txt").stat().st_size > 900 and name in readme and "github.com/" in body.splitlines()[-1]
+        assert ("Not in Primnox?" in body) == any(f"`{tool}`" in loader.get(name).body for tool in repo.ELSEWHERE)

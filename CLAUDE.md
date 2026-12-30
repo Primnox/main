@@ -129,6 +129,11 @@ install folders, `C:\` paths or `bubblewrap`. Anything else failing is real.
   Claude Code (`coding/claude_code.py`) runs headless on the person's own API key only: with a Claude plan Anthropic must approve it
   first (`PLAN_APPROVED`). The key reaches it through a file that is gone before its first command, never through its environment.
   In the terminal (`coding/pty.py`) it is started as published, with no flag of ours.
+- **Skills by others** (`skills/finder.py`, `skills/elsewhere.py`): from the known collections, or a repository whose link the person gave in their own words
+  (`given`), never one from a page or a file. The card shows all that is saved, the scripts' text too. Adding runs nothing; a script runs only in a Code
+  session and asks each time, in Auto too. A packed file inside is refused.
+  The 144 that come along (`skills/others/`) are as their authors wrote them, by `scripts/outside_skills.py` and never by hand (Trail of Bits' licence
+  wants every change said); they are outside text like any other: quiet, their scripts ask each time, and Primnox's own go first.
 - **REA** (`coding/rea.py`, `rea.json`): morluto's, unmodified, at one version by its SHA-256 (`scripts/rea_files.py` moves it). Only the tools `rea.json` lists
   under `reads` work without a question, inside the session's folders and in its own browser; one that isn't listed there always asks.
 - **Incognito** chats write nothing: no artifacts, uploads, memories or drafts, and `assets.ingest_bytes` refuses their files

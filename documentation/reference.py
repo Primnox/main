@@ -7,6 +7,7 @@ that come from the frontend (commands, shortcuts, settings).
 from __future__ import annotations
 
 import ast
+import json
 import os
 import re
 import sys
@@ -189,6 +190,8 @@ def skills() -> None:
         said = get("description")
         triggers = ", ".join(f"“{t.strip()}”" for t in get("triggers").split(",")[:3])
         rows.append(f"| `{get('name')}` | {cell(said[:1].upper() + said[1:])} | {cell(triggers)} |")
+    others = json.loads((BACKEND / "primnox2/skills/others/index.json").read_text(encoding="utf-8"))["collections"]
+    count = sum(len(c["skills"]) for c in others)
     body = f"""A skill is a page of instructions Primnox reads when a task needs it: how to make a deck that looks right,
 how to draw a lesson, what the sandbox can't reach. Only the ones your message calls for are read, so the rest cost nothing.
 
@@ -232,10 +235,37 @@ A model that can't read much at once gets a shorter card: name one look, not thr
 
 """ + looks() + """
 
+## Skills by other people
+
+""" + f"""{count} skills that other people wrote come with Primnox, as their authors wrote them. Most are for code: reviews, plans, refactoring, security checks,
+fuzzing, smart contracts. There is nothing to download, and they work offline.
+
+- **By themselves** when their subject comes up ("audit this Solidity contract", "there's a merge conflict"), or when Primnox looks for one that fits.
+- **By name:** "use the grill-me skill on my plan".
+- **To look through them:** Library › Skills, **By other people**. Type what you need, open one, read it, try it or switch it off.
+
+Where Primnox has a skill of its own for something, that one goes first. A script that came with one runs only in a Code session, and Primnox asks each time,
+in Auto mode too.
+
+| By | Skills |
+|---|---|
+""" + "\n".join(f"| [{c['by']}](https://github.com/{c['repo']}) | {', '.join(s['name'] for s in c['skills'])} |" for c in others) + """
+
+Their licences are on the [Credits](credits.html) page.
+
 ## Add one somebody else wrote
 
-**Find more**, at the foot of Library › Skills, lists skills from a known collection. You read the whole skill before adding it, and
-**Remove** takes it away again. Ask for one in a chat and Primnox can look for it too; installing always asks you.
+**Find more**, at the foot of Library › Skills, looks for newer or other skills in the same collections on GitHub. Have a link to another one? Paste it there, or send it in a chat: "add the skill from github.com/…".
+A link counts only when it comes from you, never one from a page or a file Primnox reads. You see the whole skill before you add it, and **Remove** takes it away again.
+
+Most are written for Claude Code. They work as they are: Primnox tells the model what each of that assistant's tools is called here, so
+"the Bash tool" becomes a command and "a sub-agent" becomes a [helper](agents.html).
+
+**Scripts.** Some skills bring small programs, for example one that recalculates a spreadsheet. You see their text before you add the skill, and adding
+runs nothing. Primnox runs one only in a Code session, and asks every time, in Auto mode too. In a chat it reads the script and does the same work in its sandbox.
+
+**What it doesn't take:** a skill with a packed file inside, which nobody can read first, and one that needs the rest of its plugin.
+[Add the plugin](plugins.html) for that one.
 
 In a Code session, a project's own skills work as commands: see [Commands and skills](code-customise.html).
 

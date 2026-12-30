@@ -6,6 +6,7 @@ description: How a finished program, app, website, package, firmware or game fil
 triggers: reverse engineer, reverse-engineer, reverse engineering, decompile, decompiler, disassemble, disassembly, use rea, rea skill, how is this site built, ghidra, frida, apktool, firmware image, malware sample, il2cpp
 quiet: yes
 code: yes
+topic: code
 ---
 **In Primnox.** REA 7.2.0 is part of Primnox: nothing has to be installed, set up, registered or updated, and `npx`, `rea setup`,
 `rea doctor` and `rea update` aren't needed. Where the text below speaks of those, skip it. A tool it names is called as

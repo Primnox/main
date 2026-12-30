@@ -23,5 +23,28 @@ REA brings parts of other projects with it. Its folder on your computer has the 
 | `ui-feel` | [skills](https://github.com/emilkowalski/skills) | Emil Kowalski | MIT |
 | `apple-style` | [apple-design-skill](https://github.com/dickwu/apple-design-skill) | Peilin Wu | MIT |
 | `standout-looks` | Many, one for most looks | [Named one by one](https://github.com/primnox/main/blob/main/backend/primnox2/skills/standout-looks/NOTICE.md) | MIT, Apache 2.0 and others |
+| `find-the-cause` | [superpowers](https://github.com/obra/superpowers), [skills](https://github.com/mattpocock/skills) | Jesse Vincent, Matt Pocock | MIT |
+| `tests-first` | [superpowers](https://github.com/obra/superpowers), [skills](https://github.com/mattpocock/skills), [agent-skills](https://github.com/addyosmani/agent-skills) | Jesse Vincent, Matt Pocock, Addy Osmani | MIT |
+| `make-it-faster` | [agent-skills](https://github.com/addyosmani/agent-skills) | Addy Osmani | MIT |
+| `accessibility-check` | [agent-skills](https://github.com/addyosmani/agent-skills) | Addy Osmani | MIT |
+| `question-my-plan` | [skills](https://github.com/mattpocock/skills), [agent-skills](https://github.com/addyosmani/agent-skills) | Matt Pocock, Addy Osmani | MIT |
+| `write-an-article` | [skills](https://github.com/mattpocock/skills) | Matt Pocock | MIT |
+| `try-the-app` | [skills](https://github.com/anthropics/skills) | Anthropic | Apache 2.0 |
+| `mcp-server` | [skills](https://github.com/anthropics/skills) | Anthropic | Apache 2.0 |
 
-Each skill's folder has the licence it came with.
+The last eight are rewritten: shorter, in plain words, and for the tools Primnox has. Each skill's folder has the licence it came with.
+
+### As their authors wrote them
+
+These come with Primnox [unchanged](skills.html), each collection with its licence. Library › Skills, **By other people**, names the author of each and links to
+where it is from.
+
+| Collection | By | Licence | Skills |
+|---|---|---|---|
+| [skills](https://github.com/anthropics/skills) | Anthropic | Apache 2.0 | 7 |
+| [superpowers](https://github.com/obra/superpowers) | Jesse Vincent | MIT | 13 |
+| [skills](https://github.com/mattpocock/skills) | Matt Pocock | MIT | 26 |
+| [agent-skills](https://github.com/addyosmani/agent-skills) | Addy Osmani | MIT | 24 |
+| [skills](https://github.com/trailofbits/skills) | Trail of Bits | CC BY-SA 4.0 | 74 |
+
+The [index](https://github.com/primnox/main/blob/main/backend/primnox2/skills/others/index.json) names every skill and the commit it is from.

@@ -2113,6 +2113,7 @@ async def list_skills() -> dict:
 
 @app.get("/skills/search")
 async def search_skills(q: str = "") -> dict:
+    """Skills in the known collections, or those in the repository `q` is a link to."""
     from .skills import finder
 
     found = await run_in_threadpool(finder.search, q, 8)
@@ -2127,7 +2128,7 @@ async def preview_skill(request: Request) -> dict:
 
     body = await json_object(request)
     try:
-        p = await run_in_threadpool(finder.preview, str(body.get("url") or ""))
+        p = await run_in_threadpool(finder.preview, str(body.get("url") or ""), None)   # the person's own click
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
     return {k: v for k, v in p.items() if k != "where"}
@@ -2139,7 +2140,7 @@ async def install_skill(request: Request) -> dict:
 
     body = await json_object(request)
     try:
-        return await run_in_threadpool(finder.install, str(body.get("url") or ""))
+        return await run_in_threadpool(finder.install, str(body.get("url") or ""), None)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
 

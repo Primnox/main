@@ -152,7 +152,7 @@ In a [Code session](code-permissions.html) the session's mode and the project's 
 | Tool | What it does | Takes | Asks |
 |---|---|---|---|
 | `read_skill` | Reads a skill's instructions | `name`, `file`? | no |
-| `find_skill` | Looks for a skill in known public collections | `query` | no |
-| `install_skill` | Adds one it found | `url` | every time |
+| `find_skill` | Looks for a skill among those by other people that came with Primnox, in public collections, or behind a GitHub link you gave | `query` | no |
+| `install_skill` | Adds one it found, after showing you all of it | `url` | every time |
 | `make_skill` | Keeps one it wrote for you | `title`, `description`, `triggers`, `example`?, `instructions` | every time |
 | `remove_skill` | Removes one you made or added | `name` | when set to |

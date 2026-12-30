@@ -1,0 +1,1210 @@
+{
+ "collections": [
+  {
+   "key": "anthropics",
+   "repo": "anthropics/skills",
+   "by": "Anthropic",
+   "licence": "Apache 2.0",
+   "commit": "719bc4d770751e89b8937629f83a2f87bcdef070",
+   "skills": [
+    {
+     "name": "algorithmic-art",
+     "folder": "skills/algorithmic-art",
+     "files": 4,
+     "sha256": "d23255bd0f00c8024d4344da1857849a9a88d8d3f8667cb046d9950dc6e4e7f6",
+     "say": [
+      "algorithmic art",
+      "p5.js"
+     ]
+    },
+    {
+     "name": "frontend-design",
+     "folder": "skills/frontend-design",
+     "files": 2,
+     "sha256": "d43ace63d22e3502ab5c53b63138dafd0431ed5fd2fa63320285c8167ab27de6"
+    },
+    {
+     "name": "internal-comms",
+     "folder": "skills/internal-comms",
+     "files": 6,
+     "sha256": "7f6f64a9647d855240a83a7bd96967339a1704c8b25f1410d699f793d1d1c5d4",
+     "say": [
+      "internal comms",
+      "internal announcement",
+      "company newsletter",
+      "3p update"
+     ]
+    },
+    {
+     "name": "mcp-builder",
+     "folder": "skills/mcp-builder",
+     "files": 11,
+     "sha256": "f8e859b421059ba94694ae55e7132475f25ddc61bb14150340cad9d67b474c34"
+    },
+    {
+     "name": "slack-gif-creator",
+     "folder": "skills/slack-gif-creator",
+     "files": 7,
+     "sha256": "1c839cfdff180be343f5ec0d625c817506c37876a1a8671c21d9e8020f9bb983",
+     "say": [
+      "gif for slack",
+      "slack gif",
+      "slack emoji"
+     ]
+    },
+    {
+     "name": "theme-factory",
+     "folder": "skills/theme-factory",
+     "files": 12,
+     "sha256": "5605036a45126ee3c8c8828269b797bf9a846bfb82bc6618bae5748d923d4401"
+    },
+    {
+     "name": "webapp-testing",
+     "folder": "skills/webapp-testing",
+     "files": 6,
+     "sha256": "3ded4688bd2037c39fe7f604a7e0ae8abac53fd95861e6b3c829baad25b29482"
+    }
+   ]
+  },
+  {
+   "key": "superpowers",
+   "repo": "obra/superpowers",
+   "by": "Jesse Vincent",
+   "licence": "MIT",
+   "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
+   "skills": [
+    {
+     "name": "brainstorming",
+     "folder": "skills/brainstorming",
+     "files": 8,
+     "sha256": "bc8a93dab280af3af75780dd7dffb515f14ca52213e38b8eb19c219dd3807805"
+    },
+    {
+     "name": "dispatching-parallel-agents",
+     "folder": "skills/dispatching-parallel-agents",
+     "files": 1,
+     "sha256": "a8bcab4cc73ed3de3d60dfdc6ef434c84f4f7e04f367bf5f0d4f756c57962cf5"
+    },
+    {
+     "name": "executing-plans",
+     "folder": "skills/executing-plans",
+     "files": 3,
+     "sha256": "2b88864f3a86f6ccc25ea639ac61db25f88fb4a9a5155d1475d2cb42e2d59ba0"
+    },
+    {
+     "name": "finishing-a-development-branch",
+     "folder": "skills/finishing-a-development-branch",
+     "files": 1,
+     "sha256": "98b70de4bc60060f04e022d4bdcb2f8cdf11e0dd292564438f2bad18c7b066e2"
+    },
+    {
+     "name": "receiving-code-review",
+     "folder": "skills/receiving-code-review",
+     "files": 1,
+     "sha256": "1d0d60ec64d5413fa57ec19fc6d334b60107e8b73fc3782138eb1884a80240e5",
+     "say": [
+      "address the review comments",
+      "respond to the review comments",
+      "answer the review comments"
+     ]
+    },
+    {
+     "name": "requesting-code-review",
+     "folder": "skills/requesting-code-review",
+     "files": 2,
+     "sha256": "20c361c277d4875a3aa939e8a4d70d89720250d1be867072ce73d327338c7c7a"
+    },
+    {
+     "name": "subagent-driven-development",
+     "folder": "skills/subagent-driven-development",
+     "files": 16,
+     "sha256": "8d98c86084d6f87713963b2e7428abfb42264da7d1bd5ca89c014f33335962d0"
+    },
+    {
+     "name": "systematic-debugging",
+     "folder": "skills/systematic-debugging",
+     "files": 6,
+     "sha256": "985b3af332be9081f8e92e961df90edbde3d5acaa46c58de60719e518323506f"
+    },
+    {
+     "name": "test-driven-development",
+     "folder": "skills/test-driven-development",
+     "files": 2,
+     "sha256": "4ca95bd3f3736de5e5069a7628d2761a5d16afd65c1b7d380e253a978ce6be04"
+    },
+    {
+     "name": "using-git-worktrees",
+     "folder": "skills/using-git-worktrees",
+     "files": 1,
+     "sha256": "3c5e6cbc5306fb875a30b082bc82c50e71e97cb653ad90867abc73aeb80f6185",
+     "say": [
+      "git worktree"
+     ]
+    },
+    {
+     "name": "verification-before-completion",
+     "folder": "skills/verification-before-completion",
+     "files": 1,
+     "sha256": "fc484bd3e36289c1c62a8c54750d035e1b479a981638f87b3015f3ceaccc5160"
+    },
+    {
+     "name": "writing-plans",
+     "folder": "skills/writing-plans",
+     "files": 1,
+     "sha256": "45727bf1d4e62ae6fb86c7c58b46429fd6a0443b5170db0a9973af5e6f1695f9"
+    },
+    {
+     "name": "writing-skills",
+     "folder": "skills/writing-skills",
+     "files": 10,
+     "sha256": "95f140a71402736774d58f717851f698d68e246b37fabcf72d6df728b5ff2764"
+    }
+   ]
+  },
+  {
+   "key": "mattpocock",
+   "repo": "mattpocock/skills",
+   "by": "Matt Pocock",
+   "licence": "MIT",
+   "commit": "558baad362af1352fb24c7998d758ba15ed8d581",
+   "skills": [
+    {
+     "name": "code-review",
+     "folder": "skills/engineering/code-review",
+     "files": 2,
+     "sha256": "c04adb70ce09dbd21463b976ec7a22510fade0cdbb9410e1c82f51de059e0f3c"
+    },
+    {
+     "name": "codebase-design",
+     "folder": "skills/engineering/codebase-design",
+     "files": 4,
+     "sha256": "0eece2d6148eede9eebea3989944ea6215b809204352ca82a3a83203b79b78b4",
+     "say": [
+      "deep module"
+     ]
+    },
+    {
+     "name": "diagnosing-bugs",
+     "folder": "skills/engineering/diagnosing-bugs",
+     "files": 3,
+     "sha256": "eb364bd413d5b65ec3360466dfc8fe36a2f6c6de6a2c84a3b39bbf60fdbc120d"
+    },
+    {
+     "name": "domain-modeling",
+     "folder": "skills/engineering/domain-modeling",
+     "files": 4,
+     "sha256": "15fc216815924ade839c313f36c9fd80a845868f077ead819ae75a833579d947",
+     "say": [
+      "domain model",
+      "ubiquitous language"
+     ]
+    },
+    {
+     "name": "grill-with-docs",
+     "folder": "skills/engineering/grill-with-docs",
+     "files": 2,
+     "sha256": "8973c3d9463fc9dd708adc36a0f97b01aab4ae7d6a0217c2aa0f0a7ef206b83c"
+    },
+    {
+     "name": "implement",
+     "folder": "skills/engineering/implement",
+     "files": 2,
+     "sha256": "1a6724df2d136d48b57f0cc0578a3f902ce30b2a372756beec8c7c415d95db96"
+    },
+    {
+     "name": "implement-spec",
+     "folder": "skills/engineering/implement-spec",
+     "files": 2,
+     "sha256": "9690423b37be51711c66dc115c05cf53fe8e49797e15dce57408d6685e39e0f5"
+    },
+    {
+     "name": "improve-codebase-architecture",
+     "folder": "skills/engineering/improve-codebase-architecture",
+     "files": 3,
+     "sha256": "3571ddf8a007d8265d9e6e65646a5a9b4cbb290a758a082eabfb6a364f20f4a0",
+     "say": [
+      "improve the architecture",
+      "improve my architecture",
+      "codebase architecture"
+     ]
+    },
+    {
+     "name": "pr",
+     "folder": "skills/engineering/pr",
+     "files": 3,
+     "sha256": "0022b89898e391536aedbd29aaef805cf352675eec4b15a453889bd1d4f1b6da",
+     "say": [
+      "pr description",
+      "pull request description",
+      "describe this pull request"
+     ]
+    },
+    {
+     "name": "prototype",
+     "folder": "skills/engineering/prototype",
+     "files": 4,
+     "sha256": "fe47e17e4865bcc35c1220edfa9df9aec267b7d066a53a50781d1cd956989836"
+    },
+    {
+     "name": "research",
+     "folder": "skills/engineering/research",
+     "files": 2,
+     "sha256": "4a52e8e17a984526a0f3f25bc138097b4ca8b5f15e35b7c318fa024c6b04e0fd"
+    },
+    {
+     "name": "retro",
+     "folder": "skills/engineering/retro",
+     "files": 2,
+     "sha256": "359cad1e77cb521e5555362c072eb5f201504dba64cb64d185fd813077921508"
+    },
+    {
+     "name": "tdd",
+     "folder": "skills/engineering/tdd",
+     "files": 4,
+     "sha256": "7479b6c6c5e0726dfabe4828dbbe711814b14742f2cc06f49417b4859290e616"
+    },
+    {
+     "name": "to-spec",
+     "folder": "skills/engineering/to-spec",
+     "files": 2,
+     "sha256": "7c0ac5892441627cbe76e8587d47cbe3adedc61f779df5c9f82d473588503330"
+    },
+    {
+     "name": "to-tickets",
+     "folder": "skills/engineering/to-tickets",
+     "files": 2,
+     "sha256": "cd67eda5f86c02f6a566589d745348999bdc42fa23fe91d4cb509b0da3590814",
+     "say": [
+      "into tickets"
+     ]
+    },
+    {
+     "name": "triage",
+     "folder": "skills/engineering/triage",
+     "files": 4,
+     "sha256": "cc3930f2f501738b67c5d3397518d537ffaf252c679bded57b090f2d31de0a22"
+    },
+    {
+     "name": "wayfinder",
+     "folder": "skills/engineering/wayfinder",
+     "files": 2,
+     "sha256": "05f4b8f73b26a8350e26aec3d2936f46e118864a743b127d53a9d5f3d96b7409"
+    },
+    {
+     "name": "wizard",
+     "folder": "skills/engineering/wizard",
+     "files": 3,
+     "sha256": "474f00beecdaaec19d85183061bcef636e6cd89d0321ee51756dbdd04c0fd379"
+    },
+    {
+     "name": "migrate-to-shoehorn",
+     "folder": "skills/misc/migrate-to-shoehorn",
+     "files": 2,
+     "sha256": "d63414eee9e6993c7200061c0c6be414c3dd1e9784b48c17268a0895b2d94f1e",
+     "say": [
+      "shoehorn"
+     ]
+    },
+    {
+     "name": "grill-me",
+     "folder": "skills/productivity/grill-me",
+     "files": 2,
+     "sha256": "eb2880386e9259f4ca51167f518c81cea969850d8f45bd8f79f579dcbbad902e"
+    },
+    {
+     "name": "grilling",
+     "folder": "skills/productivity/grilling",
+     "files": 2,
+     "sha256": "43b3777ad7387576f40fdc696bf3f0b8728a8e5cfb3c2e81c446b104060510ee"
+    },
+    {
+     "name": "handoff",
+     "folder": "skills/productivity/handoff",
+     "files": 2,
+     "sha256": "f256e1f439223a9387d3d24b83660be412304cf15038708e8b390a77777d5c3a"
+    },
+    {
+     "name": "teach",
+     "folder": "skills/productivity/teach",
+     "files": 5,
+     "sha256": "531768e850de04199255b3aa925d1878193fd6be75de9a81eb5ffdf421c736f9"
+    },
+    {
+     "name": "to-questionnaire",
+     "folder": "skills/productivity/to-questionnaire",
+     "files": 2,
+     "sha256": "4d9f78683ed92ad0dfdbd1ac5275160fb6820325b2d073d4ede297895bd8992a"
+    },
+    {
+     "name": "wait-what",
+     "folder": "skills/productivity/wait-what",
+     "files": 2,
+     "sha256": "4644efd6cbbd41d190d8a73a55c48d2367ae11a5cce1cf622db7b3437d7641a3"
+    },
+    {
+     "name": "writing-for-agents",
+     "folder": "skills/productivity/writing-for-agents",
+     "files": 3,
+     "sha256": "dfc57c19e0f7a7e9c371966d765700d74ecae7694377c095095ee94f6fd216b3",
+     "say": [
+      "agents.md",
+      "claude.md"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "addyosmani",
+   "repo": "addyosmani/agent-skills",
+   "by": "Addy Osmani",
+   "licence": "MIT",
+   "commit": "abeb209c43eb9fff62ab078d48c16d8d11d6257c",
+   "skills": [
+    {
+     "name": "accessibility-engineering",
+     "folder": "skills/accessibility-engineering",
+     "files": 3,
+     "sha256": "52aa0b87ff85db587cd1619d052cb3f4967deb843cec196751ba958ddffe4ad2"
+    },
+    {
+     "name": "api-and-interface-design",
+     "folder": "skills/api-and-interface-design",
+     "files": 1,
+     "sha256": "4e41ed2191f81c5535dd303732b916d89cf7ea2a1903f1c0abd8c43baad3b081"
+    },
+    {
+     "name": "ci-cd-and-automation",
+     "folder": "skills/ci-cd-and-automation",
+     "files": 1,
+     "sha256": "587961d67ca71acbf8104d843514cff134af5ec2e66c2dbadedc24a483ad9945",
+     "say": [
+      "ci/cd",
+      "ci pipeline",
+      "github actions workflow",
+      "deployment pipeline"
+     ]
+    },
+    {
+     "name": "code-review-and-quality",
+     "folder": "skills/code-review-and-quality",
+     "files": 4,
+     "sha256": "ad07dffc97def5bbd9eb1965635399c9d7d5b7b490a9c1c6a054e580b06bfe3d"
+    },
+    {
+     "name": "code-simplification",
+     "folder": "skills/code-simplification",
+     "files": 1,
+     "sha256": "7482f288222ae5c8734b486acf32b28a9c6b0e071e96c36a395e0b8813868f71",
+     "say": [
+      "simplify this code",
+      "simplify my code",
+      "simplify this function",
+      "clean up this code",
+      "clean up my code",
+      "refactor this",
+      "refactor my"
+     ]
+    },
+    {
+     "name": "constraint-driven-development",
+     "folder": "skills/constraint-driven-development",
+     "files": 3,
+     "sha256": "d345f0578c5463a63080ce12c2c84e1351fc92a7440d2f5a32706b5a26f9e97d"
+    },
+    {
+     "name": "context-engineering",
+     "folder": "skills/context-engineering",
+     "files": 2,
+     "sha256": "9f26eeb95504d2e1e05877ca387a147355936b4fb2afad6e1c6765e2f38199a7"
+    },
+    {
+     "name": "debugging-and-error-recovery",
+     "folder": "skills/debugging-and-error-recovery",
+     "files": 2,
+     "sha256": "ec706a890400515a22c815d194816e60612f9e5e89e0da4861c6ecd018543f8d"
+    },
+    {
+     "name": "deprecation-and-migration",
+     "folder": "skills/deprecation-and-migration",
+     "files": 1,
+     "sha256": "a575ac1103408877d2394dd5666998c9b0f4874ad4bf87fb43c6ca4f97c7cc95",
+     "say": [
+      "deprecate this",
+      "deprecate the",
+      "deprecate our"
+     ]
+    },
+    {
+     "name": "documentation-and-adrs",
+     "folder": "skills/documentation-and-adrs",
+     "files": 1,
+     "sha256": "378d776d66d4df2e23241ca23946f74ac1a498efaacaec9004e1a3ec57093213",
+     "say": [
+      "architecture decision record",
+      "write an adr"
+     ]
+    },
+    {
+     "name": "doubt-driven-development",
+     "folder": "skills/doubt-driven-development",
+     "files": 2,
+     "sha256": "eac64a6a2a429e268f3e3ff3d92cd89f24f1f0adebd578f183c2371aa311b5e4"
+    },
+    {
+     "name": "frontend-ui-engineering",
+     "folder": "skills/frontend-ui-engineering",
+     "files": 2,
+     "sha256": "f2f4023dcff2421806f7e8dc8f27f56f37d745c11fd7fa9501758c15e32e2582"
+    },
+    {
+     "name": "git-workflow-and-versioning",
+     "folder": "skills/git-workflow-and-versioning",
+     "files": 2,
+     "sha256": "971284ac7d45b2f66076b8480036948afa3fbbd702af87596093053508e3a80d",
+     "say": [
+      "merge conflict",
+      "semantic versioning",
+      "branching strategy"
+     ]
+    },
+    {
+     "name": "idea-refine",
+     "folder": "skills/idea-refine",
+     "files": 5,
+     "sha256": "8d9f38d08303ad356ddcfdd4d35a744d7d3f8126cd8f6cc3449d949c09159737",
+     "say": [
+      "refine my idea",
+      "refine this idea",
+      "sharpen my idea"
+     ]
+    },
+    {
+     "name": "incremental-implementation",
+     "folder": "skills/incremental-implementation",
+     "files": 2,
+     "sha256": "7235f3a8d4326b73f81dac186dd92c1b0856f6417fe89bdd0a838d204deb8517"
+    },
+    {
+     "name": "interview-me",
+     "folder": "skills/interview-me",
+     "files": 1,
+     "sha256": "1c67bb39f88662d87eefbfb67ba5d1602d7b933657548c5fc79f93daa9a49955"
+    },
+    {
+     "name": "observability-and-instrumentation",
+     "folder": "skills/observability-and-instrumentation",
+     "files": 2,
+     "sha256": "589b7f98bc47a7b964ac6428bdae3e81347d019ed94b2442c37af3cfd131e329",
+     "say": [
+      "observability",
+      "opentelemetry",
+      "add logging",
+      "add metrics",
+      "add tracing"
+     ]
+    },
+    {
+     "name": "performance-optimization",
+     "folder": "skills/performance-optimization",
+     "files": 3,
+     "sha256": "578ea689cb65f2dccba911362147e2ac5a5334367f6b4c0f86204b5c0a521dc6"
+    },
+    {
+     "name": "planning-and-task-breakdown",
+     "folder": "skills/planning-and-task-breakdown",
+     "files": 2,
+     "sha256": "fef5aeb1b0a8164a868f935fd880acb9b4354710719dfdff3c2f626b0a19fb65",
+     "say": [
+      "break this into tasks",
+      "break it into tasks",
+      "break this down into tasks"
+     ]
+    },
+    {
+     "name": "security-and-hardening",
+     "folder": "skills/security-and-hardening",
+     "files": 3,
+     "sha256": "0bb4f679da88c207179464f859dcafa9ebc4b9dcc08d87e9821f91bf8d10e196",
+     "say": [
+      "harden my",
+      "harden this",
+      "security hardening",
+      "security holes",
+      "secure my app",
+      "secure my api",
+      "vulnerabilities in my",
+      "sql injection in",
+      "xss in"
+     ]
+    },
+    {
+     "name": "shipping-and-launch",
+     "folder": "skills/shipping-and-launch",
+     "files": 5,
+     "sha256": "d97a4178036205420920fd4d722e1acb15111ae75d43a3042a5a5320899fb63d",
+     "say": [
+      "deploy checklist",
+      "deployment checklist",
+      "production ready",
+      "production-ready"
+     ]
+    },
+    {
+     "name": "source-driven-development",
+     "folder": "skills/source-driven-development",
+     "files": 1,
+     "sha256": "922472bd3b15275f7da168f229445c8fe475d777bbd2d2475ebcacb83e9857a9"
+    },
+    {
+     "name": "spec-driven-development",
+     "folder": "skills/spec-driven-development",
+     "files": 1,
+     "sha256": "956a2b508b27c377673124ed738f8a28c9756b9f364d98a94550404b6b8ecbe0",
+     "say": [
+      "write a spec",
+      "write the spec",
+      "write a prd"
+     ]
+    },
+    {
+     "name": "test-driven-development-addyosmani",
+     "folder": "skills/test-driven-development",
+     "files": 2,
+     "sha256": "a0a909e3607b44a436b6083b7beba4fe824b8792e43653a743d0ccea1cadceed"
+    }
+   ]
+  },
+  {
+   "key": "trailofbits",
+   "repo": "trailofbits/skills",
+   "by": "Trail of Bits",
+   "licence": "CC BY-SA 4.0",
+   "commit": "c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5",
+   "skills": [
+    {
+     "name": "agentic-actions-auditor",
+     "folder": "plugins/agentic-actions-auditor/skills/agentic-actions-auditor",
+     "files": 15,
+     "sha256": "38f8865840e528967efa1db3bbd5b2c2a2416e75dc289efff3dd2bcb54e84027"
+    },
+    {
+     "name": "audit-context-building",
+     "folder": "plugins/audit-context-building/skills/audit-context-building",
+     "files": 6,
+     "sha256": "4d24d550e852b9a300e560ffa43531decd9f2ed6d572502dbbeb40ef055ead5f"
+    },
+    {
+     "name": "algorand-vulnerability-scanner",
+     "folder": "plugins/building-secure-contracts/skills/algorand-vulnerability-scanner",
+     "files": 4,
+     "sha256": "37f83e3f11c84674d618e2114c826f8118e7e5db0d62639a48e842a82946b369",
+     "say": [
+      "algorand"
+     ]
+    },
+    {
+     "name": "audit-prep-assistant",
+     "folder": "plugins/building-secure-contracts/skills/audit-prep-assistant",
+     "files": 3,
+     "sha256": "6e615ee07cccecbbe834c9fedabbd3c2407f68247896e8f75d2859db3a34dd79"
+    },
+    {
+     "name": "cairo-vulnerability-scanner",
+     "folder": "plugins/building-secure-contracts/skills/cairo-vulnerability-scanner",
+     "files": 4,
+     "sha256": "75bf2866950a94816592c9537e4a539abc4048de895ceb26ceca89834b3bc0cc",
+     "say": [
+      "starknet",
+      "cairo contract"
+     ]
+    },
+    {
+     "name": "code-maturity-assessor",
+     "folder": "plugins/building-secure-contracts/skills/code-maturity-assessor",
+     "files": 6,
+     "sha256": "ab4fd50f2319b4ceccbe5d32964594d297d470e59306fe4a37b0c9cbf8f303cc"
+    },
+    {
+     "name": "cosmos-vulnerability-scanner",
+     "folder": "plugins/building-secure-contracts/skills/cosmos-vulnerability-scanner",
+     "files": 11,
+     "sha256": "ee6dc32eb167456f6a0e5547b7f8bcedde7e0d9bd2f5e78ba3479a79bbbf29a9",
+     "say": [
+      "cosmwasm",
+      "cosmos sdk"
+     ]
+    },
+    {
+     "name": "guidelines-advisor",
+     "folder": "plugins/building-secure-contracts/skills/guidelines-advisor",
+     "files": 6,
+     "sha256": "b8ed4ad8fea15df723144c5b5399b1bdc3006c8b8973036abb9492bbe8dc4006",
+     "say": [
+      "smart contract",
+      "solidity"
+     ]
+    },
+    {
+     "name": "secure-workflow-guide",
+     "folder": "plugins/building-secure-contracts/skills/secure-workflow-guide",
+     "files": 5,
+     "sha256": "a439f0d2691eab90705a012290eae4ce7ebda1db94658575f5f325b0960870be",
+     "say": [
+      "run slither",
+      "slither scan"
+     ]
+    },
+    {
+     "name": "solana-vulnerability-scanner",
+     "folder": "plugins/building-secure-contracts/skills/solana-vulnerability-scanner",
+     "files": 4,
+     "sha256": "82239ab1c1103d86ac0c71be1e2de3483742054fbe40ef3d491357bd0c12c784",
+     "say": [
+      "solana program",
+      "solana contract",
+      "anchor program"
+     ]
+    },
+    {
+     "name": "substrate-vulnerability-scanner",
+     "folder": "plugins/building-secure-contracts/skills/substrate-vulnerability-scanner",
+     "files": 4,
+     "sha256": "082f56a33c9f64fdc50982b1e171618839f32d9215435a7f89dd3a9b0afaea92",
+     "say": [
+      "substrate pallet",
+      "polkadot pallet"
+     ]
+    },
+    {
+     "name": "token-integration-analyzer",
+     "folder": "plugins/building-secure-contracts/skills/token-integration-analyzer",
+     "files": 5,
+     "sha256": "da29bed4ae310dce52c2980efc3aa955c8f169a5c407ad5e70641d8d1329d0c3",
+     "say": [
+      "erc20",
+      "erc-20"
+     ]
+    },
+    {
+     "name": "ton-vulnerability-scanner",
+     "folder": "plugins/building-secure-contracts/skills/ton-vulnerability-scanner",
+     "files": 4,
+     "sha256": "690923cc6c53951a77fe3d7a8ce36e711adec421966f70aae868b817df2fd350",
+     "say": [
+      "ton contract",
+      "ton smart contract"
+     ]
+    },
+    {
+     "name": "burpsuite-project-parser",
+     "folder": "plugins/burpsuite-project-parser/skills/burpsuite-project-parser",
+     "files": 4,
+     "sha256": "dac854713865327b3fe16d78c46fc5a715e0154d1fe74bafc6cb2096e8aa0e47",
+     "say": [
+      "burp suite",
+      "burpsuite"
+     ]
+    },
+    {
+     "name": "constant-time-analysis",
+     "folder": "plugins/constant-time-analysis/skills/constant-time-analysis",
+     "files": 12,
+     "sha256": "94de5350ba481c80e4d63c4bd752caf4af4ce10202f9b98e96a357f3a8f2814a",
+     "say": [
+      "timing side channel",
+      "timing attack",
+      "constant-time code"
+     ]
+    },
+    {
+     "name": "cvss-scoring",
+     "folder": "plugins/cvss-scoring/skills/cvss-scoring",
+     "files": 4,
+     "sha256": "4901ced32f8ea6c13519f294e3375a6e1faba6635bbd16107c55ebeb9d031266",
+     "say": [
+      "cvss"
+     ]
+    },
+    {
+     "name": "differential-review",
+     "folder": "plugins/differential-review/skills/differential-review",
+     "files": 7,
+     "sha256": "d902028579ed290bb2b3a4263b52005bcb0fca47c567261677b7d5557da99676"
+    },
+    {
+     "name": "dimensional-analysis",
+     "folder": "plugins/dimensional-analysis/skills/dimensional-analysis",
+     "files": 12,
+     "sha256": "5a013b81901086ac2dbbcfe03e292e32a6cd3e3b10aa79b7e90f4e889805835e"
+    },
+    {
+     "name": "dwarf-expert",
+     "folder": "plugins/dwarf-expert/skills/dwarf-expert",
+     "files": 3,
+     "sha256": "13bc8d59062387aa7d6dd8329e5f535404f33c6bc84559585cbf3a7d78535306",
+     "say": [
+      "dwarf debug",
+      "dwarf info",
+      "debug_info"
+     ]
+    },
+    {
+     "name": "entry-point-analyzer",
+     "folder": "plugins/entry-point-analyzer/skills/entry-point-analyzer",
+     "files": 10,
+     "sha256": "404912a1de94b8ad0ad0c37e9aec607f7835b82e37bd0ce5c81c3b803a663a64"
+    },
+    {
+     "name": "firebase-apk-scanner",
+     "folder": "plugins/firebase-apk-scanner/skills/firebase-apk-scanner",
+     "files": 6,
+     "sha256": "02d02ea2c15095419dd02a8c13bc72a038fc29b855231d5a0aa8ade59f883d5d",
+     "say": [
+      "firebase apk"
+     ]
+    },
+    {
+     "name": "fp-check",
+     "folder": "plugins/fp-check/skills/fp-check",
+     "files": 9,
+     "sha256": "81a6c2dd8d92d145eaa76f982272bc568b59e7d0ee8ddf006fe4b7d175e26bd2"
+    },
+    {
+     "name": "gh-cli",
+     "folder": "plugins/gh-cli/skills/gh-cli",
+     "files": 3,
+     "sha256": "5070fce51ad74c6fe49a1f001ab8dab9697c6b838ea21814cb6d3e6929133042"
+    },
+    {
+     "name": "github-triage",
+     "folder": "plugins/github-triage/skills/github-triage",
+     "files": 5,
+     "sha256": "32405948ce5897aadbb4eef0696340e9ca857ae0df2dcbf364363884c405666b",
+     "say": [
+      "triage my issues",
+      "triage the issues",
+      "triage open issues",
+      "triage our issues",
+      "triage my pull requests"
+     ]
+    },
+    {
+     "name": "goal-prompt",
+     "folder": "plugins/goal-prompt/skills/goal-prompt",
+     "files": 4,
+     "sha256": "cd207180fd4a6bb1049d463e6cd6852de51b6ad3717f0f4bffe785fc1230f290"
+    },
+    {
+     "name": "migrate-orjson-to-meteorjson",
+     "folder": "plugins/migrate-orjson-to-meteorjson/skills/migrate-orjson-to-meteorjson",
+     "files": 1,
+     "sha256": "bff297bafa3b02c7b4c6b9fe7de4c27a02401562863be7585c2d09850a441402",
+     "say": [
+      "meteorjson"
+     ]
+    },
+    {
+     "name": "modern-cpp",
+     "folder": "plugins/modern-cpp/skills/modern-cpp",
+     "files": 7,
+     "sha256": "f23fb0a4835a20737a0ad445b14b6654c5663f5177e031c2ce047a0483f1b372",
+     "say": [
+      "modern c++",
+      "c++20",
+      "c++23",
+      "c++26"
+     ]
+    },
+    {
+     "name": "modern-python",
+     "folder": "plugins/modern-python/skills/modern-python",
+     "files": 14,
+     "sha256": "da37bc983f3db29c967bd74d72edc592ccc3cf077e3ab42ef351430c6d963f2f",
+     "say": [
+      "migrate to uv",
+      "set up uv",
+      "set up ruff",
+      "pyproject.toml"
+     ]
+    },
+    {
+     "name": "mutation-testing",
+     "folder": "plugins/mutation-testing/skills/mutation-testing",
+     "files": 12,
+     "sha256": "d3d7e8ffc5e87de339ad413092e8a4275cb2ee2b32308ef42791b238c4d77583",
+     "say": [
+      "mutation testing"
+     ]
+    },
+    {
+     "name": "open-sourcing",
+     "folder": "plugins/open-sourcing/skills/open-sourcing",
+     "files": 11,
+     "sha256": "fb3d489e00165a95ee15614134727e5992ec861ea6a4c835b5c447a835da4a5f",
+     "say": [
+      "open source this project",
+      "open source my",
+      "open-source my",
+      "open-source this",
+      "make my repo public",
+      "make this repo public",
+      "make this repository public"
+     ]
+    },
+    {
+     "name": "post-patch-validation",
+     "folder": "plugins/post-patch-validation/skills/post-patch-validation",
+     "files": 5,
+     "sha256": "64aacc09087b51c170209e670c472ef674b07859100d020d3ed7cf2cd7cc4279"
+    },
+    {
+     "name": "property-based-testing",
+     "folder": "plugins/property-based-testing/skills/property-based-testing",
+     "files": 9,
+     "sha256": "3bf05aa8714fe8d69656b55350805b4abb0eb3b037fec98fc0e25622cce27b3c",
+     "say": [
+      "property-based test",
+      "property based test",
+      "property-based testing",
+      "fast-check",
+      "proptest"
+     ]
+    },
+    {
+     "name": "review-walkthrough",
+     "folder": "plugins/review-walkthrough/skills/review-walkthrough",
+     "files": 5,
+     "sha256": "e2e1c55d197ed17f22c3efce58ca23a84f3908f1fc7e938f0d1c82331c3753a3"
+    },
+    {
+     "name": "semgrep-rule-creator",
+     "folder": "plugins/semgrep-rule-creator/skills/semgrep-rule-creator",
+     "files": 5,
+     "sha256": "a6d65c4516060b5baeb6c8c94da485bb1ef43a8f6c9a9c2a364fdd3ca4f3e942",
+     "say": [
+      "semgrep rule"
+     ]
+    },
+    {
+     "name": "semgrep-rule-variant-creator",
+     "folder": "plugins/semgrep-rule-variant-creator/skills/semgrep-rule-variant-creator",
+     "files": 6,
+     "sha256": "aa204fc574814d87ff32951f8b0df8c7bd095b61547a2da5ce3b4150bf28c82e"
+    },
+    {
+     "name": "sharp-edges",
+     "folder": "plugins/sharp-edges/skills/sharp-edges",
+     "files": 19,
+     "sha256": "abaa0b6a67b157b4e532ae3d72870605698c5e3ebb01d2d4300873a03519972a"
+    },
+    {
+     "name": "spec-to-code-compliance",
+     "folder": "plugins/spec-to-code-compliance/skills/spec-to-code-compliance",
+     "files": 7,
+     "sha256": "e23ce4fa13a25393a09face5f8dc7f15d34cc85356f95d2c2dce0eae2a50fd38"
+    },
+    {
+     "name": "codeql",
+     "folder": "plugins/static-analysis/skills/codeql",
+     "files": 34,
+     "sha256": "444a69d81379a518d0e3410004edb46844676f773b2c5f1bd1abdc3439ca2fa9",
+     "say": [
+      "codeql"
+     ]
+    },
+    {
+     "name": "sarif-parsing",
+     "folder": "plugins/static-analysis/skills/sarif-parsing",
+     "files": 8,
+     "sha256": "8092ebf3a644302acae28a6cff5c1b4307008abdbde7c53db3faffafc8bdc48b",
+     "say": [
+      "sarif"
+     ]
+    },
+    {
+     "name": "semgrep",
+     "folder": "plugins/static-analysis/skills/semgrep",
+     "files": 9,
+     "sha256": "a90d501c2c2e4fd4c817dfd15044bc8f7481e5c69dc9781fd4dc9d2c98a2fa4d",
+     "say": [
+      "semgrep"
+     ]
+    },
+    {
+     "name": "supply-chain-risk-auditor",
+     "folder": "plugins/supply-chain-risk-auditor/skills/supply-chain-risk-auditor",
+     "files": 13,
+     "sha256": "fdc5974ff2ef5ede0ca3b5cd4e7b6e9cbf0bcbd7b71a6d59e1789184596a0f01",
+     "say": [
+      "audit my dependencies",
+      "dependency audit",
+      "risky dependencies"
+     ]
+    },
+    {
+     "name": "address-sanitizer",
+     "folder": "plugins/testing-handbook-skills/skills/address-sanitizer",
+     "files": 3,
+     "sha256": "94cd10a67bec10e73964ef026f6727156a39affd8c6794dd93e0b9019d111b0d",
+     "say": [
+      "addresssanitizer",
+      "address sanitizer"
+     ]
+    },
+    {
+     "name": "aflpp",
+     "folder": "plugins/testing-handbook-skills/skills/aflpp",
+     "files": 3,
+     "sha256": "c6ff04f27505dd44c7049a23b8f953330bff5e5d340b5449b899b799ceae339f",
+     "say": [
+      "afl++",
+      "aflplusplus"
+     ]
+    },
+    {
+     "name": "atheris",
+     "folder": "plugins/testing-handbook-skills/skills/atheris",
+     "files": 5,
+     "sha256": "a5c6e7b159b466a4bbf8912fbd7c94c1c97b9dba35f802b2c9db8f3a645290e8",
+     "say": [
+      "atheris",
+      "fuzz my python",
+      "fuzz this python",
+      "python fuzzing"
+     ]
+    },
+    {
+     "name": "cargo-fuzz",
+     "folder": "plugins/testing-handbook-skills/skills/cargo-fuzz",
+     "files": 3,
+     "sha256": "db2c56351955044bca21ac8ec9ad2691158af05a1ab524a72978e5f1d98db182",
+     "say": [
+      "cargo fuzz",
+      "cargo-fuzz",
+      "fuzz my rust",
+      "rust fuzzing"
+     ]
+    },
+    {
+     "name": "constant-time-testing",
+     "folder": "plugins/testing-handbook-skills/skills/constant-time-testing",
+     "files": 3,
+     "sha256": "86ad9accecd8a7f3127aaec1199998f256773df6707fe931f60b033017f45196"
+    },
+    {
+     "name": "coverage-analysis",
+     "folder": "plugins/testing-handbook-skills/skills/coverage-analysis",
+     "files": 3,
+     "sha256": "16c84ad3478563909a72d529727ca8e2227df9dfa1d910a96324b2be2a9da99c"
+    },
+    {
+     "name": "fuzzing-dictionary",
+     "folder": "plugins/testing-handbook-skills/skills/fuzzing-dictionary",
+     "files": 3,
+     "sha256": "71dfe6e02805a724e0ef3eb44dfcf79876ea4ce7ad5cf81676f914f705c99a16"
+    },
+    {
+     "name": "fuzzing-obstacles",
+     "folder": "plugins/testing-handbook-skills/skills/fuzzing-obstacles",
+     "files": 3,
+     "sha256": "c781e65567961ed2570c55e22660715074ae34d3fd1fc435bf92add19a7c94df"
+    },
+    {
+     "name": "harness-writing",
+     "folder": "plugins/testing-handbook-skills/skills/harness-writing",
+     "files": 3,
+     "sha256": "ceacd011b75ac5534cb1472e068aa912eeb125ee3d3b24fb9de7b044b5cabc00",
+     "say": [
+      "fuzzing harness",
+      "fuzz harness",
+      "write a fuzzer"
+     ]
+    },
+    {
+     "name": "libafl",
+     "folder": "plugins/testing-handbook-skills/skills/libafl",
+     "files": 3,
+     "sha256": "aeceb60cd792b4c9ace6bcc1f1ea207bb0170f6888b47d4e16d37c67677be125",
+     "say": [
+      "libafl"
+     ]
+    },
+    {
+     "name": "libfuzzer",
+     "folder": "plugins/testing-handbook-skills/skills/libfuzzer",
+     "files": 3,
+     "sha256": "8a42b1ffc2663ba7ecfd1ccbe15ffb1e251c66795781208c2f889c7ab2fa14ab",
+     "say": [
+      "libfuzzer"
+     ]
+    },
+    {
+     "name": "ossfuzz",
+     "folder": "plugins/testing-handbook-skills/skills/ossfuzz",
+     "files": 3,
+     "sha256": "d1514b9b3910f65dbdb53f850fb0bc24cf97efb2b7b700e0808f0f22c3080e59",
+     "say": [
+      "oss-fuzz",
+      "oss fuzz"
+     ]
+    },
+    {
+     "name": "ruzzy",
+     "folder": "plugins/testing-handbook-skills/skills/ruzzy",
+     "files": 3,
+     "sha256": "8f1afb20a8feb842efbd02b6c6632e9bf0e93c228d524104ab5aa72b173caf2e",
+     "say": [
+      "ruzzy",
+      "fuzz my ruby",
+      "ruby fuzzing"
+     ]
+    },
+    {
+     "name": "wycheproof",
+     "folder": "plugins/testing-handbook-skills/skills/wycheproof",
+     "files": 3,
+     "sha256": "ef66801f98c7f6a8f88cd16d90cffeba5d2cc62699656a7d24d0e46b7b9c70d2",
+     "say": [
+      "wycheproof"
+     ]
+    },
+    {
+     "name": "audit-augmentation",
+     "folder": "plugins/trailmark/skills/audit-augmentation",
+     "files": 4,
+     "sha256": "f3d3f64f3934a850966f807068607836db7f1a62c45f5757f672e41a0f6b5c01"
+    },
+    {
+     "name": "crypto-protocol-diagram",
+     "folder": "plugins/trailmark/skills/crypto-protocol-diagram",
+     "files": 11,
+     "sha256": "7b2edf3f3300e8b518576c123360b5e001b8f0ef17b701fde778f782b4e1bcc2"
+    },
+    {
+     "name": "diagramming-code",
+     "folder": "plugins/trailmark/skills/diagramming-code",
+     "files": 7,
+     "sha256": "0b73efe4c99a3b11153ae4260ee8c2222cc10b32c687a16ad367d51ebf130ec7"
+    },
+    {
+     "name": "genotoxic",
+     "folder": "plugins/trailmark/skills/genotoxic",
+     "files": 6,
+     "sha256": "9938c8bf55d85228f945164f0e1425d7df0c88377deb851ca07ab5febfb9e79b"
+    },
+    {
+     "name": "graph-evolution",
+     "folder": "plugins/trailmark/skills/graph-evolution",
+     "files": 6,
+     "sha256": "0a9e5d733852f6c4c30d61066ce23da53e3beab59a6e19b551bc7a4deb7cd559"
+    },
+    {
+     "name": "mermaid-to-proverif",
+     "folder": "plugins/trailmark/skills/mermaid-to-proverif",
+     "files": 8,
+     "sha256": "81fceaae5b0746c51f25a30ea243b9f8ccc127e12e2681592cb8778b37304029",
+     "say": [
+      "proverif"
+     ]
+    },
+    {
+     "name": "slicing-code-context",
+     "folder": "plugins/trailmark/skills/slicing-code-context",
+     "files": 8,
+     "sha256": "d0df9dc6a059e75576d2378487d0b5d4e1fed6fd6c321bbd3ee68d749ded7a1a"
+    },
+    {
+     "name": "taint-trace",
+     "folder": "plugins/trailmark/skills/taint-trace",
+     "files": 49,
+     "sha256": "a9dc78d12a7858457046a12eb32de386a4945e4f94cc7d13a86c5b2679546027"
+    },
+    {
+     "name": "trailmark",
+     "folder": "plugins/trailmark/skills/trailmark",
+     "files": 5,
+     "sha256": "5689c3f978129b9d3c3ccd430bda3a68ab31ad3882f46d8c0ec919c4b4f70d67",
+     "say": [
+      "trailmark"
+     ]
+    },
+    {
+     "name": "trailmark-finding-triage",
+     "folder": "plugins/trailmark/skills/trailmark-finding-triage",
+     "files": 8,
+     "sha256": "2d9328ed48258074af80f9e7e2edd7ddeaba509ae162abe2ede16a6a87f3fb54"
+    },
+    {
+     "name": "trailmark-review-gate",
+     "folder": "plugins/trailmark/skills/trailmark-review-gate",
+     "files": 6,
+     "sha256": "4ae75c32a0b800a13cfa4faf35e8996e08e7d7f43d5516f98af3d61a20ec239d"
+    },
+    {
+     "name": "trailmark-structural",
+     "folder": "plugins/trailmark/skills/trailmark-structural",
+     "files": 3,
+     "sha256": "5d8425294b03051d1662eb1dbdc8aea6ad6d86bbe2e9a9b11432cfe85b171e37"
+    },
+    {
+     "name": "trailmark-summary",
+     "folder": "plugins/trailmark/skills/trailmark-summary",
+     "files": 3,
+     "sha256": "4f45f6563be7b8cfc5092924cd2a64f4b7282f5220e3080618b1aaaad2a8a1af"
+    },
+    {
+     "name": "trailmark-variant-neighborhood",
+     "folder": "plugins/trailmark/skills/trailmark-variant-neighborhood",
+     "files": 6,
+     "sha256": "e655261987e3dfecc5c068598062ba66ae247d0f96d3f4faed90e2e2a375f856"
+    },
+    {
+     "name": "vector-forge",
+     "folder": "plugins/trailmark/skills/vector-forge",
+     "files": 8,
+     "sha256": "117556fcd5772c80fc9af309d9dbf5e02101009af52adc4f157d9678296f7cfc"
+    },
+    {
+     "name": "variant-analysis",
+     "folder": "plugins/variant-analysis/skills/variant-analysis",
+     "files": 18,
+     "sha256": "9ea22f1057b7466233c50d6d342494f4f11c56a4dd5ae011f0a36c7d47c8d950",
+     "say": [
+      "variant analysis"
+     ]
+    },
+    {
+     "name": "vulnerability-triage-brocards",
+     "folder": "plugins/vulnerability-triage-brocards/skills/vulnerability-triage-brocards",
+     "files": 2,
+     "sha256": "15f1f3c05b89b5578781e54ca03e10a6c87064218a09589c11c809388bbc2b0b",
+     "say": [
+      "vulnerability report",
+      "bug bounty report"
+     ]
+    },
+    {
+     "name": "writing-lean-proofs",
+     "folder": "plugins/writing-lean-proofs/skills/writing-lean-proofs",
+     "files": 9,
+     "sha256": "15bba8869fbdaf4fe8ec8eb6e2ce1584f33ed7608e6a7b199598b1b326796179",
+     "say": [
+      "lean 4",
+      "lean proof",
+      "mathlib"
+     ]
+    },
+    {
+     "name": "zeroize-audit",
+     "folder": "plugins/zeroize-audit/skills/zeroize-audit",
+     "files": 50,
+     "sha256": "ec7d8165a8118e4b16cdf8b8f3678f96341e189a5f620347b1cd4d9bfb6e7dfb",
+     "say": [
+      "zeroize",
+      "zeroization"
+     ]
+    }
+   ]
+  }
+ ]
+}

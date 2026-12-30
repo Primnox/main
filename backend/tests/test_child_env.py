@@ -59,11 +59,17 @@ FINE = {
 }
 SYSTEM = re.compile(r"""\(\s*\[\s*(?:"(?:taskkill|icacls)"|sys\.executable, "-I"|(?:exe|candidate), "-c")""")
 
+# Scripts that came with other people's skills. Primnox never imports or starts one itself: a Code session runs them, after a yes each time
+# (coding/command_risk.py), as it runs any command of a project, and that one starts from a clean environment.
+OTHERS = "skills/others/"
+
 
 def test_no_place_that_starts_a_program_hands_on_the_whole_environment():
     loose = []
     for path in sorted(ROOT.rglob("*.py")):
         name = path.relative_to(ROOT).as_posix()
+        if name.startswith(OTHERS):
+            continue
         text = path.read_text(encoding="utf-8")
         for m in STARTS.finditer(text):
             call = _call(text, m.end() - 1)

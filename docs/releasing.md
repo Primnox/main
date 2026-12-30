@@ -136,6 +136,19 @@ It downloads each file, writes `rea.json` and brings the skill's text up to date
 tests do too), and change the numbers in
 `documentation/pages/reverse-engineering.md`, `credits.md` and `guides/built-on.md` if REA has more tools now.
 
+## Newer skills by other people
+
+`backend/primnox2/skills/others/` holds 144 skills as their authors wrote them. To bring in what they have now:
+
+```bash
+python scripts/outside_skills.py
+```
+
+It downloads the five collections and writes the folder and its `index.json` again. Read the whole difference before you commit it: a model will follow this text, and
+somebody may run these scripts. A new skill that isn't for here goes into `LEFT_OUT`, with the reason; the words people say for one go into `SAY`. If an
+author's licence changed, read it first. Then run `tests/test_outside_skills.py`, and write the documentation again (`documentation/reference.py`) and change the numbers in `credits.md`,
+`guides/built-on.md` and the help skill.
+
 ## Each release
 
 On a Windows PC. (There was a GitHub workflow for it until 2026-12-11.) Steps 2 and 3, and the manifest of step 4, are one
@@ -148,7 +161,7 @@ powershell -ExecutionPolicy Bypass -File scripts\release\build.ps1
 It takes the notes for testers from `scripts/release/notes/<version>.md`.
 
 Without a Windows PC, `.github/workflows/installer.yml` builds the installer on GitHub when a version gets its notes, or by hand
-under **Actions › Installer**. It is kept there for a week. It isn't signed: it can be installed and tried, and installed copies won't take it as an
+under **Actions › Installer**. It is kept there for a week, with a Primnox Setup beside it. It isn't signed: it can be installed and tried, and installed copies won't take it as an
 update until it is ([Signing it](#signing-an-installer-that-github-built)).
 
 By hand:

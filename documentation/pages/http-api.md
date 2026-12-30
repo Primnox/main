@@ -430,7 +430,7 @@ Errors come back as `{"detail": "a sentence for a person"}`. Replies stream over
 | `POST` `/skills/install` | Install skill. |
 | `POST` `/skills/mine` | Keep a skill the user made, or their changes to it (`name`). |
 | `POST` `/skills/preview` | What adding would save: the user reads this before Add. |
-| `GET` `/skills/search` | Search skills. |
+| `GET` `/skills/search` | Skills in the known collections, or those in the repository `q` is a link to. |
 | `DELETE` `/skills/{name}` | Remove skill. |
 | `GET` `/skills/{name}` | Read one skill. |
 | `POST` `/skills/{name}/switch` | Switch skill. |

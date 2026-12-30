@@ -102,8 +102,8 @@ const T: Record<string, Info> = {
   list_my_tools: { area: 'Sandbox', label: 'List saved tools', about: 'Lists the tools it has saved.' },
   delete_my_tool: { area: 'Sandbox', label: 'Delete a saved tool', about: 'Deletes a tool it saved.' },
   read_skill: { area: 'Sandbox', label: 'Read a skill', about: 'Reads a skill’s instructions.' },
-  find_skill: { area: 'Sandbox', label: 'Find a skill', about: 'Looks in known collections for a skill Primnox doesn’t have yet.' },
-  install_skill: { area: 'Sandbox', label: 'Add a skill', about: 'Adds a skill it found, after you read it and agree. Text only.' },
+  find_skill: { area: 'Sandbox', label: 'Find a skill', about: 'Looks in known collections, or behind a GitHub link you gave it, for a skill Primnox doesn’t have yet.' },
+  install_skill: { area: 'Sandbox', label: 'Add a skill', about: 'Adds a skill it found, after you read it and agree. Its scripts run only in a Code session, and ask each time.' },
   remove_skill: { area: 'Sandbox', label: 'Remove a skill', about: 'Removes a skill you made or added.' },
   make_skill: { area: 'Sandbox', label: 'Keep a new skill', about: 'Keeps a skill it wrote for you, after you read it and agree.' },
 

@@ -3,6 +3,7 @@ title: Plugins
 lead: Commands, agents, skills, hooks and servers in one folder you can install.
 ---
 `/plugins` installs one from a git address or a folder on your computer. Plugins made for Claude Code work as they are.
+From a repository that holds several, give the link to the folder of the one you want.
 
 A plugin is installed **turned off**. You see what it brings, its hooks and servers above all, because those run programs. Then you turn it on, for every Code session. If an update changes its hooks or servers, or any file they could run, it is turned off again until you have looked. Links that lead out of the plugin's folder are left behind.
 

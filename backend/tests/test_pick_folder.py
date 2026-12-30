@@ -47,7 +47,8 @@ MAY = {"settings/cli_connections.py",       # says "--bridge" to the app itself 
 
 def test_nothing_else_runs_a_script_with_the_apps_own_program():
     found = {p.relative_to(PACKAGE).as_posix() for p in PACKAGE.rglob("*.py")
-             if "node_vendor" not in p.parts and re.search(r"\[\s*sys\.executable\s*,", p.read_text(encoding="utf-8"))}
+             if "node_vendor" not in p.parts and "others" not in p.parts      # other people's skills: run in a Code session, not by the app
+             and re.search(r"\[\s*sys\.executable\s*,", p.read_text(encoding="utf-8"))}
     assert found <= MAY, f"use sandbox/interpreter.python_executable(), or Windows itself: {found - MAY}"
 
 

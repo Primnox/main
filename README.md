@@ -67,6 +67,6 @@ Tests: `python -m pytest -q` in `backend/`, `npx tsc --noEmit` and `npx vitest r
 
 ## Built on the work of others
 
-[REA](https://github.com/morluto/rea) by morluto (MIT), whole and unmodified, with [Frida](https://frida.re) and [Node.js](https://nodejs.org) to run it; [whisper.cpp](https://github.com/ggml-org/whisper.cpp) by Georgi Gerganov (MIT); and skills by Zara Zhang, Emil Kowalski, Peilin Wu and others. [All of them, with their licences](documentation/pages/credits.md).
+[REA](https://github.com/morluto/rea) by morluto (MIT), whole and unmodified, with [Frida](https://frida.re) and [Node.js](https://nodejs.org) to run it; [whisper.cpp](https://github.com/ggml-org/whisper.cpp) by Georgi Gerganov (MIT); and skills by Anthropic, Jesse Vincent, Matt Pocock, Addy Osmani, Trail of Bits (CC BY-SA 4.0), Zara Zhang, Emil Kowalski, Peilin Wu and others. [All of them, with their licences](documentation/pages/credits.md).
 
 Primnox is under the [Business Source License 1.1](LICENSE): free for any non-commercial use, and AGPL v3 from 2029-06-30.

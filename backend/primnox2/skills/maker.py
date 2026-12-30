@@ -15,7 +15,7 @@ import re
 import shutil
 import time
 
-from . import finder, loader
+from . import elsewhere, finder, loader
 
 MAX_ASK = 4_000
 MAX_BODY = 12_000
@@ -177,15 +177,25 @@ def switch(name: str, on: bool) -> None:
     loader.all_skills(refresh=True)
 
 
+# What a name made of small letters is called on the screen: "cvss-scoring" is CVSS scoring.
+_CAPITALS = {w.lower().replace("-", ""): w for w in ("PR", "TDD", "API", "CI", "CD", "UI", "ADRs", "CVSS", "SARIF", "MCP", "GIF", "CLI", "YARA", "AFL++", "C++", "TON", "APK", "FP", "DWARF", "GitHub", "OSS-Fuzz", "CodeQL", "LibAFL", "libFuzzer", "ProVerif", "Python", "Lean")}
+
+
+def _title(name: str) -> str:
+    words = [_CAPITALS.get(w, w) for w in name.replace("aflpp", "afl++").replace("-cpp", "-c++").replace("gh-", "GitHub-").split("-")]
+    return " ".join([words[0] if words[0] != words[0].lower() else words[0].capitalize(), *words[1:]])
+
+
 def view(skill: loader.Skill) -> dict:
-    kind = "yours" if skill.made else "added" if skill.source else "primnox"
-    return {"name": skill.name, "title": skill.title or skill.name.replace("-", " ").capitalize(),
-            "description": skill.description, "example": skill.example, "kind": kind, "everyday": skill.quiet and not skill.code,
-            "on": skill.name not in loader.switched_off()}
+    kind = "yours" if skill.made else "others" if skill.by else "added" if skill.source else "primnox"
+    return {"name": skill.name, "title": skill.title or _title(skill.name.removesuffix(f"-{skill.root.parent.name}") if skill.by and skill.root else skill.name),
+            "description": skill.description, "example": skill.example, "kind": kind, "everyday": skill.quiet and not skill.code and not skill.topic, "topic": skill.topic,
+            "by": skill.by, "licence": skill.licence, "on": skill.name not in loader.switched_off()}
 
 
 def detail(name: str) -> dict | None:
     skill = loader.all_skills(refresh=True).get(name)
     if not skill:
         return None
-    return {**view(skill), "triggers": skill.triggers, "body": skill.body, "source": skill.source or ""}
+    return {**view(skill), "triggers": skill.triggers, "body": skill.body, "source": skill.source or "",
+            "scripts": len(elsewhere.scripts(skill.assets())) if skill.source else 0}

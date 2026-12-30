@@ -1959,7 +1959,7 @@ def _read_skill(args: dict, ctx: ToolContext) -> dict:
     if skill is None:
         skill = _near_skill(args["name"], skills.active_skills())
     if skill is None:
-        known = ", ".join(skills.active_skills()) or "none"
+        known = ", ".join(n for n, s in skills.active_skills().items() if not s.by) or "none"
         return {"status": "error",
                 "summary": f'no skill called {args["name"]!r}',
                 "output": f"Available skills: {known}."}
@@ -1990,6 +1990,9 @@ def _read_skill(args: dict, ctx: ToolContext) -> dict:
             return {"status": "success", "summary": f"{skill.name} is for Code sessions", "output": skills.IN_CODE_ONLY.format(skill=skill)}
         if skill.name == rea.SKILL:
             brought = rea.arrive(ctx)
+    if skill.source:
+        from ..coding import sessions as code_sessions
+        skill = skills.here(skill, code_sessions.folder_for(ctx.conversation_id) is not None)
 
     assets = skill.assets()
     listing = ""

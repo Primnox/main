@@ -2,6 +2,7 @@
  * (backend/primnox2/skills), so there is one set of rules. Only those that need no
  * tools: the web's model writes a reply and has nothing to run code with. */
 import apple from '../../../backend/primnox2/skills/apple-style/SKILL.md?raw';
+import article from '../../../backend/primnox2/skills/write-an-article/SKILL.md?raw';
 import apps from '../../../backend/primnox2/skills/interactive-apps/SKILL.md?raw';
 import backend from '../../../backend/primnox2/skills/backend-building/SKILL.md?raw';
 import design from '../../../backend/primnox2/skills/ui-design/SKILL.md?raw';
@@ -26,7 +27,7 @@ const DESIGN = parse(design);
 // "Build a calculator" is the app skill's, whose steps are the desktop's tools. What it
 // needs here is the design one: how to make an artifact is already in the prompt.
 DESIGN.triggers.push(...parse(apps).triggers);
-export const SKILLS = [DESIGN, parse(feel), parse(apple), parse(backend), parse(diagrams)];
+export const SKILLS = [DESIGN, parse(feel), parse(apple), parse(backend), parse(diagrams), parse(article)];
 
 /** As whole words, plurals allowed: "explain" is not "plan" (skills/loader.py). */
 export const says = (text: string, trigger: string) => new RegExp(`(?<![a-z0-9])${trigger.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?:s|es)?(?![a-z0-9])`).test(text);

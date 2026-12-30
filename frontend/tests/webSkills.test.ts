@@ -7,7 +7,7 @@ import { MAKING, pick, SKILLS, skillPrompt } from '../src/web/skills';
 const names = (t: string) => pick(t).map((s) => s.name);
 describe('skills on the web', () => {
   it('reads every one whole', () => {
-    expect(SKILLS.map((s) => s.name)).toEqual(['ui-design', 'ui-feel', 'apple-style', 'backend-building', 'diagrams']);
+    expect(SKILLS.map((s) => s.name)).toEqual(['ui-design', 'ui-feel', 'apple-style', 'backend-building', 'diagrams', 'write-an-article']);
     for (const s of SKILLS) {
       expect(s.triggers.length).toBeGreaterThan(5);
       expect(s.body.length).toBeGreaterThan(900);
@@ -73,4 +73,9 @@ describe('the nineteen looks on the web', () => {
     expect(both('Build a calculator for tips')).toEqual(['ui-design', 'ui-feel']);
     expect(both('a page in apple style with frosted glass')).toEqual(['standout-looks', 'ui-design', 'ui-feel', 'apple-style']);
   });
+});
+
+it('has the one for articles, which needs no tools', () => {
+  expect(names('write a blog post about tea')).toEqual(['write-an-article']);
+  expect(names('summarise this essay about love')).toEqual([]);
 });

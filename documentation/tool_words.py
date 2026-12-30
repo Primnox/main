@@ -112,8 +112,8 @@ TOOLS = {
     },
     "Skills": {
         "read_skill": "Reads a skill's instructions",
-        "find_skill": "Looks for a skill in known public collections",
-        "install_skill": "Adds one it found",
+        "find_skill": "Looks for a skill among those by other people that came with Primnox, in public collections, or behind a GitHub link you gave",
+        "install_skill": "Adds one it found, after showing you all of it",
         "make_skill": "Keeps one it wrote for you",
         "remove_skill": "Removes one you made or added",
     },

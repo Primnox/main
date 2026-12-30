@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 2.0.0-alpha.7.3 — 2026-12-30
+
 - **Send a picture or a file on its own.** Chat wanted something typed with it, and Send stayed grey. Now the file is the message, on
   Primnox Web too: it stands in the chat by itself, and the chat is called after it until it has a better name. The model is told that
   there were no words, and none are made up for you (`chat/wordless.py`). What the file is called counts as no request: "scan page 3.pdf"
@@ -10,6 +12,24 @@
 - **The lines of a code block stay under each other while a reply comes in.** When several lines arrived at once, all but the last of
   them could end up in one row to the left of the block, with the rest pushed out of sight, and stayed so after the reply was done
   (`CodeBlock.tsx`).
+- **144 skills by other people come with Primnox.** Those of Anthropic, Superpowers, Matt Pocock, Addy Osmani and Trail of Bits that can work here, as
+  their authors wrote them, each collection with its licence (`skills/others/`, `scripts/outside_skills.py`). Nothing to download, and they work offline. They come in when
+  their subject comes up, by name ("use the grill-me skill"), or when Primnox looks for one: `find_skill` looks here first. Library › Skills lists them
+  under **By other people**, by author, with a search and a switch for each. Where Primnox has its own, that one goes first. Their scripts run only in a Code session and ask
+  each time, in Auto too. Left out, with the reasons in the script: Anthropic's four for Office files, as Primnox has its own, and those that are about their own collection or set up Claude Code.
+- **Eight new skills, made from other people's best.** Finding a bug's cause, tests first, making something faster, an accessibility check, trying out a web app
+  in Primnox's browser, questioning a plan, writing an article, and building an MCP server. Each is put together from what Jesse Vincent, Matt Pocock, Addy Osmani
+  and Anthropic wrote, shortened to a page and a half and rewritten for the tools Primnox has. Their names stand in the skill, on the Credits page and in Help,
+  and their licences lie beside them. `scripts/skills_repo.py` writes the same eight as a public collection any assistant can read.
+- Library › Skills has a group **For code**.
+- **Skills written for other assistants work in Primnox.** Of the 214 skills in the six best-known collections, 197 can be added now; it was 122. A skill was
+  turned away for naming sub-agents, though Code sessions have them, for tool names like "Bash" and "Read", and for bringing scripts. Now Primnox tells the
+  model what each of those is called here, for a chat or a Code session (`skills/elsewhere.py`), and keeps the scripts. You see their text before you add the
+  skill. They run only in a Code session, and each run asks, in Auto too (`coding/command_risk.py`). What still can't work is named with the reason.
+- **More places to find skills.** Superpowers and the collections of Matt Pocock, Addy Osmani and Trail of Bits are searched besides Anthropic's. A link to any
+  public GitHub repository lists the skills in it, in Library › Skills and in a chat, but only a link you gave yourself. When GitHub won't list a
+  repository (sixty times an hour for one address), it is downloaded whole; every collection but one was silently empty then.
+- **A plugin can be added by the link to its folder** (`github.com/…/tree/main/plugins/name`), and a repository that holds several says how.
 - **REA is part of Primnox.** [REA](https://github.com/morluto/rea) by morluto (MIT) takes finished programs, apps, websites and firmware apart. All 288 of its
   tools, its guide and its nine reference files are in Code sessions now, with nothing to install: Primnox fetches REA 7.2.0 the first time it is needed (51 MB),
   a Node.js where the computer has no recent one, and Frida when a tool of Frida's is first used, each checked against a SHA-256 written here (`coding/rea.py`,
@@ -87,8 +107,6 @@
 - **Plain words on the website.** "Everything you're working on, on one desk" is now Primnox for Windows, "Tell it once" is
   Memory, "It asks first" is Permissions, "Put it on your desk" is Download Primnox, and the older release notes name what changed. The
   picture a shared link shows says the same, and so do Project P's messages and the docs' headings.
-
-## 2.0.0-alpha.8 — 2026-12-30
 
 - **Ask for a look, and Primnox knows how to make it.** "A page for my tea shop that looks drawn by hand", "show the mug in 3D", "a
   pixel art ramen shop", "critique my design". One new skill, Standout looks, has a card for each of 19 looks, built on the ideas of 19
@@ -2247,7 +2265,6 @@ assistant's own filler, replayed into every later prompt as settled ground.
 - Added `LICENSE` — **Business Source License 1.1**: free for non-commercial use, converts to AGPL v3 on 2029-06-30.
 - Added `CONTRIBUTING.md` with contribution guidelines.
 - Added `CLA.md` (Contributor License Agreement).
-
 
 ## v0.1.0 (2026-06-12)
 
