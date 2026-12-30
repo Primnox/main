@@ -51,20 +51,10 @@ function Read-Turned($decoder, [string]$turn) {
   $bitmap = Wait-Op ($decoder.GetSoftwareBitmapAsync([Windows.Graphics.Imaging.BitmapPixelFormat]::Bgra8, [Windows.Graphics.Imaging.BitmapAlphaMode]::Premultiplied, $how, [Windows.Graphics.Imaging.ExifOrientationMode]::IgnoreExifOrientation, [Windows.Graphics.Imaging.ColorManagementMode]::DoNotColorManage)) ([Windows.Graphics.Imaging.SoftwareBitmap])
   $found = Wait-Op ($engine.RecognizeAsync($bitmap)) ([Windows.Media.Ocr.OcrResult])
   $bitmap.Dispose()
-  $words = 0; $letters = 0; $score = 0; $lines = @()
-  foreach ($line in $found.Lines) {
-    $left = $top = [double]::MaxValue; $right = $low = 0.0
-    foreach ($word in $line.Words) {
-      $box = $word.BoundingRect
-      $left = [Math]::Min($left, $box.X); $top = [Math]::Min($top, $box.Y)
-      $right = [Math]::Max($right, $box.X + $box.Width); $low = [Math]::Max($low, $box.Y + $box.Height)
-      $n = ($word.Text -replace '\W', '').Length
-      $words += 1; $letters += $n; $score += $n
-      if ($word.Text -match '^\p{L}{3,}[.,;:!?)]*$') { $score += 2 * $n }
-    }
-    $lines += "$([int]$left) $([int]$top) $([int]$right) $([int]$low) $($line.Text)"
-  }
-  @{ Lines = $lines; Score = $score; Single = ($letters -lt 2 * $words) -or ($words -lt 3) }
+  $words = @($found.Text -split '\s+' | Where-Object { $_ })
+  $letters = ($found.Text -replace '\W', '').Length
+  $whole = (($words -match '^\p{L}{3,}[.,;:!?)]*$') -join '').Length
+  @{ Found = $found; Score = $letters + 2 * $whole; Single = ($letters -lt 2 * $words.Count) -or ($words.Count -lt 3) }
 }
 function Read-Page($decoder) {
   $best = Read-Turned $decoder 'None'
@@ -77,7 +67,15 @@ function Read-Page($decoder) {
       if ($other.Score -gt 1.05 * $best.Score) { $best = $other }
     }
   }
-  $best.Lines
+  foreach ($line in $best.Found.Lines) {
+    $left = $top = [double]::MaxValue; $right = $low = 0.0
+    foreach ($word in $line.Words) {
+      $box = $word.BoundingRect
+      $left = [Math]::Min($left, $box.X); $top = [Math]::Min($top, $box.Y)
+      $right = [Math]::Max($right, $box.X + $box.Width); $low = [Math]::Max($low, $box.Y + $box.Height)
+    }
+    "$([int]$left) $([int]$top) $([int]$right) $([int]$low) $($line.Text)"
+  }
 }
 """
 
