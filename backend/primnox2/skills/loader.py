@@ -532,6 +532,8 @@ _THE_FILE = re.compile(r"\b(?:pdf|docx?|word|document|file|page \d+|paragraph|he
 def _is_a_change(text: str, pdf: bool) -> bool:
     if _NOT_THE_FILE.search(text):
         return False
+    # "… and save it as plan-new.docx" isn't a new plan, but this file under another name.
+    text = re.sub(rf"\S+\.{'pdf' if pdf else 'docx?'}\b", " ", text, flags=re.IGNORECASE)
     orders = any(_ORDER.match(part.strip()) for part in _CLAUSES.split(text) if part)
     if _NEW.search(_CHANGED_ONE.sub(" ", text) if orders else text) or (pdf and _LOOK.search(text)):
         return False
@@ -542,7 +544,7 @@ def _to_change(text: str, conversation_id: str | None, turn_id: str | None) -> b
     """Whether this message asks for a change in a PDF or Word file the person brought."""
     from ..assets import service as assets, versions
     try:
-        files = {n: a for n, a in versions.chat_files(conversation_id).items() if n.lower().endswith((".pdf", ".docx"))}
+        files = {n: a for n, a in versions.chat_files(conversation_id, before_turn=turn_id).items() if n.lower().endswith((".pdf", ".docx"))}
         now = {a["original_name"] for a in assets.for_turn(turn_id)} if turn_id else set()
     except Exception:                           # noqa: BLE001 - storage not there: the words alone decide
         return False

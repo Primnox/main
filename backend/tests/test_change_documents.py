@@ -750,7 +750,8 @@ OTHER_WORDS = ["can u change the date in this pdf", "chnage the date to 5 may", 
                "Ändere das Datum in diesem PDF auf den 5. Mai", "übersetze das PDF ins Englische", "change la date du document au 5 mai",
                "cambia la fecha a 5 de mayo", "verander de datum in deze pdf", "is pdf me date change kar do",
                "Please change the date in this document and create a new PDF", "replace the address, and save it as a new file",
-               "Can you change the budget and give me the new pdf", "I'd like the title to read Garden 2027"]
+               "Can you change the budget and give me the new pdf",
+               "change the budget to 5,000 and save it as plan-new.pdf", "I'd like the title to read Garden 2027"]
 NOT_THE_FILE = ["update me on what this says", "put this in simple words", "cut the crap and tell me what this is about",
                 "move the meeting to 5pm", "make it short: what is it about?", "correct me if I'm wrong but the rent is 900?",
                 "edit: I meant page 3. what does it say?", "was steht in diesem PDF?", "change the date and turn it into a deck"]
@@ -762,3 +763,20 @@ def test_a_change_is_seen_in_everyday_words_and_other_languages(conversation, sc
         assert [s.name for s in loader.chosen(said, conversation, turn)] == ["changing-documents"], said
     for said in NOT_THE_FILE:
         assert "changing-documents" not in [s.name for s in loader.chosen(said, conversation, turn)], said
+
+
+@pytest.mark.parametrize("asked, code, told_of", [
+    ("take out the second picture", "from primnox_change import Change\nc = Change('plan.docx')\nc.remove(next(n for n, _, _, p in c.lines if len(c.pictures) in p))\nprint(c.save())", False),
+    ("put the table into Excel", "import openpyxl\nw = openpyxl.Workbook()\nw.active.append(['Seeds', 300])\nw.save('table.xlsx')", False),
+    ("change the budget to 5,000 and save it as plan-new.docx",
+     "import docx\nd = docx.Document('plan.docx')\np = next(p for p in d.paragraphs if p._p.xpath('.//pic:pic'))\np._p.getparent().remove(p._p)\nd.save('plan-new.docx')", True)])
+def test_pictures_are_missed_where_they_are_meant_to_stay(conversation, scripted, folder, sandbox_ready, asked, code, told_of):
+    """In the same message, and when the file was attached a message earlier."""
+    assert not any(review._FEWER.search(x) for x in ("change the date without losing the pictures", "don't remove the pictures", "keep the logo and only change page 2"))
+    _, now = attach(conversation, scripted, word(), says=asked)
+    later = _chat()
+    attach(later, scripted, "plan.docx", says="What does it say?")
+    for chat, turn in ((conversation, now), (later, second_turn(later, asked))):
+        out = run(chat, turn, code)
+        assert out["status"] == "success", out
+        assert ("and the user's plan.docx has 2" in out["output"] or "before you changed it" in out["output"]) == told_of, out["output"]
