@@ -72,7 +72,7 @@ jobs:
         run: |
           mkdir -p ../seen; bad=0
           for t in $(ls tests/test_computer_*.py) tests/test_tool_surface.py tests/test_pick_folder.py; do
-            timeout 300 python -m pytest -q -m computer "$t" > one.txt 2>&1; code=$?
+            code=0; timeout 300 python -m pytest -q -m computer "$t" > one.txt 2>&1 || code=$?   # the shell stops at a bare failure
             [ $code -eq 5 ] && code=0          # nothing in it is marked
             [ $code -ne 0 ] && { bad=1; echo "::group::$t ($code)"; tail -80 one.txt; echo "::endgroup::"; }
             echo "$code $t: $(tail -1 one.txt)" | tee -a ../seen/desktop.txt

@@ -37,6 +37,10 @@
   that had waited since its third minute. It is left for later now, the step says so and why, and the rest gets done. Primnox asks at
   the end, if the task still needs it; often it doesn't. What may run without a yes is as it was, and a project's own `ask` rules
   still ask at once (`coding/auto_later.py`).
+- **Working in a browser window: the tabs say what to click.** The list of open tabs had their names only, and in a full window
+  nothing more. A key press that did nothing could also count as done in Edge, which writes each tab's memory use into its name, as a
+  number that changes by itself (`computer/browser_tabs.py`). Found by running the engine's and the desktop's tests on Windows on
+  GitHub, which can be done at any time now (`windows-tests.yml`).
 - **Auto mode asks where it matters.** On five lists of everything an agent runs in ordinary projects, 666 commands, it stopped 264
   times, for its own `dist` folder and `Test-Path .env` among them. Now 31. What a build makes again goes ahead; so does what can be
   brought back, as Primnox keeps a copy of the files a command throws away and Rewind returns them; tools everybody uses, by how often

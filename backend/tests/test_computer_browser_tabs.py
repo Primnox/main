@@ -31,7 +31,22 @@ def test_header_lists_tabs_and_active_title():
     text = browser_tabs.header(_target(), _tabs() + [_el("e9", "Button", "Back")])
     lines = text.splitlines()
     assert lines[0] == "Active tab: Docs"
-    assert lines[1] == "Tabs (3): 1. Tab 1 2. Tab 2 [active] 3. Tab 3"
+    assert lines[1] == "Tabs (3): 1. Tab 1 [e1] 2. Tab 2 [e2] [active] 3. Tab 3 [e3]"
+
+
+def test_the_tab_strip_says_what_to_click_also_when_its_rows_are_shortened_away():
+    assert "2. Tab 2 [e2@7] [active] 3. Tab 3 [e3@7]" in browser_tabs.header(_target(), _tabs(), generation=7)
+
+
+def test_what_a_tab_costs_is_not_part_of_its_name():
+    """Edge writes it into the name, and it changes by itself: a key press that did nothing looked confirmed."""
+    def strip(mb):
+        return [_el("e1", "TabItem", f"Inbox (3) - Memory usage - {mb} MB", "selected"),
+                _el("e2", "TabItem", "Memory usage - a talk - High memory usage - 1.2 GB")]
+    assert browser_tabs.tabs_from(strip("26.0")) == [("Inbox (3)", True), ("Memory usage - a talk", False)]
+    before, after = (browser_tabs.Observed("Inbox", 2, next(n for n, on in browser_tabs.tabs_from(strip(mb)) if on))
+                     for mb in ("26.0", "31,4"))
+    assert _verify(before, after).effect == "unconfirmed"
 
 
 def test_header_caps_at_forty_and_skips_non_browsers():
@@ -80,7 +95,7 @@ def test_read_window_starts_with_header():
     finally:
         computer_tools._session = computer_tools_session
     assert result["status"] == "success", result
-    assert result["output"].startswith("Active tab: Docs\nTabs (3): 1. Tab 1")
+    assert result["output"].startswith("Active tab: Docs\nTabs (3): 1. Tab 1 [e1]")
     assert "3 element(s) matching 'TabItem'" in result["output"]
 
 
@@ -179,15 +194,18 @@ def test_take_focus_delivers_in_the_foreground_and_restores(monkeypatch):
         foreground["hwnd"] = hwnd
         return True
 
-    fake_gui = types.SimpleNamespace(
-        GetForegroundWindow=lambda: foreground["hwnd"],
-        IsWindow=lambda h: True,
-        SetForegroundWindow=lambda h: (events.append(("restore", h)), foreground.update(hwnd=h)))
+    def give_back(previous, target):               # presence.py has asked its own win32gui since it was split off
+        events.append(("restore", previous))
+        foreground["hwnd"] = previous
+        return True
+
+    fake_gui = types.SimpleNamespace(GetForegroundWindow=lambda: foreground["hwnd"])
     fake_api = types.SimpleNamespace(
         keybd_event=lambda vk, scan, flags, extra: events.append(("key", vk, flags)))
     monkeypatch.setattr(actions, "win32gui", fake_gui)
     monkeypatch.setattr(actions, "win32api", fake_api)
     monkeypatch.setattr(actions, "bring_to_front", bring)
+    monkeypatch.setattr(actions.presence, "give_back", give_back)
 
     def no_background(*a, **k):
         raise AssertionError("take_focus must not go through the background route")

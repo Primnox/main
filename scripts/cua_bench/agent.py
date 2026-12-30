@@ -45,6 +45,7 @@ from .tasks import Check, Step, Variant
 OLLAMA = "http://127.0.0.1:11434/api/chat"
 RUN_SALT = __import__("secrets").token_hex(2)
 REF_LINE = re.compile(r"\[(?P<ref>[pe]\d+@\d+)\]\s+(?P<role>\w+)\s+'(?P<name>.*?)'(?P<rest>[^\n]*)")
+TAB = re.compile(r"\d+\. (?P<name>.*?) \[(?P<ref>e\d+@\d+)\]")
 MUTATING = {"click_element", "type_into", "click_at", "press_keys", "run_steps", "scroll_window", "undo_last",
             "replay_workflow"}
 OBSERVING = {"read_page", "read_window", "wait_for", "list_windows"}
@@ -719,7 +720,9 @@ def run_oracle(run: Run, trajectory: Trajectory) -> None:
         elif step.op == "tab":
             ensure(step.app)
             out = run.execute(trajectory, "read_window", {"window": window(step.app), "full": True}).get("output", "")
-            tabs = [e for e in _elements(out) if e["role"] == "TabItem" and e["name"].startswith(step.name)]
+            # From the strip at the top of the reading, as a model does it: the tabs' rows may be shortened away.
+            tabs = [{"ref": m["ref"]} for line in out.splitlines()[:2] if line.startswith("Tabs (")
+                    for m in TAB.finditer(line) if m["name"].startswith(step.name)]
             if not tabs:
                 raise OracleError(f"no browser tab named {step.name!r} in the window's controls")
             result = run.execute(trajectory, "click_element", {"window": window(step.app), "ref": tabs[0]["ref"]})

@@ -57,7 +57,8 @@ def old_file(tmp_path, monkeypatch):
 
 
 def _on_disk(word: str) -> list[str]:
-    places = {Path(paths.root()), Path.home() / ".primnox_extension"}
+    # Beside the database too: a test before this one can have left the data folder pointing at a folder of its own.
+    places = {Path(paths.root()), Path(db._db_path).parent, Path.home() / ".primnox_extension"}
     if os.environ.get("APPDATA"):
         places.add(Path(os.environ["APPDATA"]) / "primnox_extension")
     return sorted(str(f) for place in places if place.exists() for f in place.rglob("*")

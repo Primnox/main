@@ -158,22 +158,25 @@ def connect() -> sqlite3.Connection:
     of the pool, which is the classic way to end up with unenforced foreign
     keys in production and enforced ones in tests.
     """
+    # Read once. Read again after opening, it could be the next file's name on the last file's connection, for good: a worker
+    # then waited on a database that nothing is written to any more.
+    path = _db_path
     conn = getattr(_local, "conn", None)
     if conn is not None:
-        if getattr(_local, "path", None) == _db_path:
+        if getattr(_local, "path", None) == path:
             return conn
         # The runtime was pointed at another file since. Threads of a pool outlive the test that opened them, so on Windows a
         # request read the database of the test before, and what had just been saved wasn't there (2026-12-30).
         close_connection()
-    if _db_path is None:
+    if path is None:
         raise RuntimeError("storage.configure() must be called before connect()")
 
-    conn = open(_db_path, _db_key)
+    conn = open(path, _db_key)
     conn.execute("PRAGMA journal_mode = WAL")
     conn.execute("PRAGMA synchronous = NORMAL")
     conn.execute("PRAGMA foreign_keys = ON")
     conn.execute("PRAGMA busy_timeout = 5000")
-    _local.conn, _local.path = conn, _db_path
+    _local.conn, _local.path = conn, path
     return conn
 
 

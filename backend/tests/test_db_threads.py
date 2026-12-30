@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 
 import pytest
 
@@ -37,3 +38,25 @@ def test_one_let_go_of_is_opened_again(tmp_path, after):
     db.connect()
     db.close_connection()
     assert db.connect().execute("SELECT 1").fetchone()[0] == 1
+
+
+def test_a_move_while_a_thread_is_opening_is_noticed_the_next_time(tmp_path, after, monkeypatch):
+    """It read where the database is twice, and kept the file of before under the name of the new one."""
+    old, new = tmp_path / "old.db", tmp_path / "new.db"
+    db.configure(old)
+    real, held = db.open, []
+
+    def slow(path, *a, **k):
+        conn = real(path, *a, **k)
+        if path == old:
+            db._db_path = new                            # moved in that moment
+        return conn
+
+    def file():
+        return Path(db.connect().execute("PRAGMA database_list").fetchone()["file"]).name
+    with ThreadPoolExecutor(1) as pool:
+        with monkeypatch.context() as m:                 # gone before the clean-up: the app's own worker opens too
+            m.setattr(db, "open", slow)
+            held += [pool.submit(file).result(), pool.submit(file).result()]
+        pool.submit(db.close_connection).result()
+    assert held == ["old.db", "new.db"]

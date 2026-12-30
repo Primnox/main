@@ -26,7 +26,7 @@ FILES = {
 
 @pytest.fixture
 def fake(tmp_path, monkeypatch):
-    paths.configure(tmp_path)
+    monkeypatch.setattr(paths, "_root", tmp_path)
     monkeypatch.setattr(finder, "CATALOGS", [("acme", "skills", "main")])
     finder._index.clear()
     finder._files.clear()
