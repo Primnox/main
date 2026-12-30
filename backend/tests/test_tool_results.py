@@ -274,7 +274,8 @@ def test_what_is_wiped_is_written_over_in_the_file():
     try:
         assert not any([lies_there(db.wiping, n) for n in range(5)])
         # And that is the wiping: left alone, they lie there, unless something else is written over them in that moment.
-        assert any(lies_there(contextlib.nullcontext, n) for n in range(5))
+        assert any(lies_there(contextlib.nullcontext, n) for n in range(5)), (
+            str(paths.root()), str(db._db_path), [o[0] for o in c.execute("PRAGMA compile_options") if "DELETE" in o[0] or "VERSION" in o[0]])
     finally:
         with db.tx() as t:
             t.execute("DROP TABLE wipe_try")

@@ -112,8 +112,9 @@ def configure(path: str | Path, key: bytes | None = None) -> None:
 
     It cannot reach connections other threads have already opened; there is no
     portable way to close a sqlite3 handle owned by another thread, and doing so
-    mid-query would be worse than the staleness. So this must be called before
-    the scheduler starts, which is the one place production calls it.
+    mid-query would be worse than the staleness. Each thread lets go of its own
+    the next time it asks for one (connect()). Production calls this once, before
+    the scheduler starts.
     """
     global _db_path, _db_key
     close_connection()
@@ -159,7 +160,11 @@ def connect() -> sqlite3.Connection:
     """
     conn = getattr(_local, "conn", None)
     if conn is not None:
-        return conn
+        if getattr(_local, "path", None) == _db_path:
+            return conn
+        # The runtime was pointed at another file since. Threads of a pool outlive the test that opened them, so on Windows a
+        # request read the database of the test before, and what had just been saved wasn't there (2026-12-30).
+        close_connection()
     if _db_path is None:
         raise RuntimeError("storage.configure() must be called before connect()")
 
@@ -168,7 +173,7 @@ def connect() -> sqlite3.Connection:
     conn.execute("PRAGMA synchronous = NORMAL")
     conn.execute("PRAGMA foreign_keys = ON")
     conn.execute("PRAGMA busy_timeout = 5000")
-    _local.conn = conn
+    _local.conn, _local.path = conn, _db_path
     return conn
 
 

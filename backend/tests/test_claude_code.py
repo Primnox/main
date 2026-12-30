@@ -252,7 +252,7 @@ def test_a_command_asks_and_auto_stops_at_the_risky_ones(claude):
     c = claude.session("edits")
     go(c, "run it", "allow_once")
     [ran] = of(c, "tool.result")
-    assert (ran["status"], ran["exit_code"], ran["output_tail"]) == ("success", 3, "hi")
+    assert (ran["status"], ran["exit_code"], ran["output_tail"].strip()) == ("success", 3, "hi")      # cmd's echo keeps the space before "&&"
     sessions.set_mode(c, "auto")
     claude.does([run("echo hi"), run("rm -rf ~/stuff"), {"text": "ok"}])
     go(c, "run them", "deny")

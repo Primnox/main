@@ -29,7 +29,6 @@ import json
 import logging
 import os
 import re
-import shutil
 import socket
 import sys
 import tempfile
@@ -255,7 +254,7 @@ class Live:
             except Exception:                                   # noqa: BLE001
                 pass
         if self.profile is not None:
-            _remove(self.profile)
+            look.remove(self.profile)
         self._pool.shutdown(wait=False, cancel_futures=True)
         self._tell()
 
@@ -961,14 +960,6 @@ def _idle() -> None:
             close(session)
 
 
-def _remove(profile: Path) -> None:
-    for _ in range(4):                                          # Windows lets go of its files a moment later
-        shutil.rmtree(profile, ignore_errors=True)
-        if not profile.exists():
-            return
-        time.sleep(0.25)
-
-
 def _sweep() -> None:
     """Browsers and profiles a Primnox that ended suddenly left behind. Only its own, by the name of the folder."""
     import psutil
@@ -983,7 +974,7 @@ def _sweep() -> None:
             for p in psutil.process_iter(["cmdline"]):
                 if f"--user-data-dir={profile}" in (p.info["cmdline"] or []):
                     p.kill()
-            _remove(profile)
+            look.remove(profile)
     except (OSError, psutil.Error):
         log.debug("browser sweep", exc_info=True)
 

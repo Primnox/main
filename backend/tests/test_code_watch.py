@@ -273,7 +273,7 @@ def test_the_program_that_hears_is_one_of_its_own_and_leaves_nothing_behind(mode
     (stand_in / "model.py").write_text(
         "import types\nclass Model:\n    def __init__(self, path, **kw): assert path.endswith('model.bin')\n"
         "    def transcribe(self, sound, language): return [types.SimpleNamespace(t0=0, t1=150, text=f' Grüße {len(sound)} {sound.max():.2f} '),"
-        " types.SimpleNamespace(t0=150, t1=200, text='[BLANK_AUDIO]')]\n")
+        " types.SimpleNamespace(t0=150, t1=200, text='[BLANK_AUDIO]')]\n", encoding="utf-8")
     monkeypatch.setenv("PYTHONPATH", str(tmp_path / "lib"))
     kept = tmp_path / "temp"
     kept.mkdir()
