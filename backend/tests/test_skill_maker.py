@@ -120,7 +120,7 @@ def test_keeping_one_from_a_chat_always_asks():
 
 
 def test_every_skill_has_a_plain_name_and_an_example_that_brings_it_in():
-    for skill in loader.all_skills().values():
+    for skill in (s for s in loader.all_skills().values() if not s.by):
         assert skill.title and skill.example, skill.name
         assert skill.name in [s.name for s in loader.select(skill.example)], f"{skill.name}: {skill.example!r}"
 

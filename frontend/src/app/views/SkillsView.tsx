@@ -2,7 +2,7 @@
  * until you have read it and pressed Save (backend skills/maker.py). Below: every skill there is, as
  * tiles, each with something to try. */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Button, Caption1, DialogActions, DialogBody, DialogContent, DialogSurface, DialogTitle, Input, MessageBar, MessageBarBody, Subtitle1, Switch, Textarea } from '@fluentui/react-components';
+import { Button, Caption1, DialogActions, DialogBody, DialogContent, DialogSurface, DialogTitle, Input, MessageBar, MessageBarBody, SearchBox, Subtitle1, Switch, Textarea } from '@fluentui/react-components';
 import { GooSpinner, PnxArrowUp, PnxDismiss, PnxEdit, SkeletonRows } from '@primnox/ui';
 import { api, errorText, type Skill, type SkillDetail, type SkillDraft } from '../../lib/crs';
 import { CouldntLoad } from '../CouldntLoad';
@@ -51,6 +51,40 @@ function Words({ value, onChange }: { value: string[]; onChange: (next: string[]
         }}
       />
     </div>
+  );
+}
+
+/** The ones other people wrote, which came along: over a hundred, so lines by author and not tiles, and closed until you look for one. */
+function ByOthers({ list, onOpen }: { list: Skill[]; onOpen: (name: string) => void }) {
+  const [find, setFind] = useState('');
+  if (list.length === 0) return null;
+  const words = find.toLowerCase().split(/\s+/).filter(Boolean);
+  const fits = list.filter((s) => words.every((w) => `${s.name} ${s.title} ${s.by} ${s.description}`.toLowerCase().includes(w)));
+  return (
+    <section aria-label="By other people" className="pnx-skill-group">
+      <Subtitle1 as="h2" block>By other people</Subtitle1>
+      <p className="pnx-others-about">{list.length} skills, as their authors wrote them. They are ready: say “use the … skill”, or let Primnox find one that fits.</p>
+      <SearchBox value={find} placeholder="Find one: security, tests, plans…" aria-label="Find a skill by other people" onChange={(_, d) => setFind(d.value)} />
+      {fits.length === 0 && <p className="pnx-others-about" role="status">None of them fits that.</p>}
+      {[...new Set(fits.map((s) => s.by ?? ''))].map((by) => {
+        const theirs = fits.filter((s) => (s.by ?? '') === by);
+        return (
+          <details key={by} className="pnx-others" open={words.length > 0 || undefined}>
+            <summary>{by} <span>{theirs.length}</span></summary>
+            <ul>
+              {theirs.map((s) => (
+                <li key={s.name}>
+                  <button type="button" data-off={!s.on || undefined} onClick={() => onOpen(s.name)}>
+                    <b>{s.title}</b>
+                    <span>{s.on ? s.description : 'Off'}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </details>
+        );
+      })}
+    </section>
   );
 }
 
@@ -299,6 +333,7 @@ export function SkillsView({ onTry }: { /** Puts a message in a new chat's box, 
           {tiles('Making things', of('primnox'))}
           {tiles('For code', of('code'))}
           {tiles('Added', of('added'))}
+          <ByOthers list={of('others')} onOpen={(name) => void show(name)} />
           <SkillsSection findOnly onAdded={() => void load()} />
         </>
       )}
@@ -310,6 +345,12 @@ export function SkillsView({ onTry }: { /** Puts a message in a new chat's box, 
               <DialogTitle>{look.title}</DialogTitle>
               <DialogContent className="pnx-look">
                 <p className="pnx-look-about">{look.description}</p>
+                {look.kind === 'others' && (
+                  <p className="pnx-look-by">
+                    By {look.by}, under {look.licence}. <a href={look.source} target="_blank" rel="noreferrer">See it on GitHub</a>
+                    {look.scripts ? `. It has ${look.scripts} ${look.scripts === 1 ? 'script' : 'scripts'}: in a Code session Primnox asks each time before it runs one.` : ''}
+                  </p>
+                )}
                 <Switch checked={look.on} label={look.on ? 'On' : 'Off. Primnox won’t use it.'} onChange={(_, d) => void turnTo(look, d.checked)} />
                 {look.example && (
                   <div className="pnx-look-try">
@@ -325,7 +366,7 @@ export function SkillsView({ onTry }: { /** Puts a message in a new chat's box, 
               </DialogContent>
               <DialogActions>
                 {look.kind === 'yours' && <Button appearance="subtle" icon={<PnxEdit />} onClick={() => edit(look)}>Change</Button>}
-                {look.kind !== 'primnox' && (
+                {(look.kind === 'yours' || look.kind === 'added') && (
                   <Button appearance="subtle" onClick={() => (removing ? void remove(look.name) : setRemoving(true))}>{removing ? 'Remove for good?' : 'Remove'}</Button>
                 )}
                 {look.example && <Button appearance="primary" disabled={!look.on} onClick={() => { setLook(null); onTry(look.example); }}>Try it</Button>}

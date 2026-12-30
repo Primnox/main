@@ -136,6 +136,12 @@ def main(exe: Path) -> int:
         status, said = ask(f"{base}/skills", **mine)
         there = {s["name"] for s in json.loads(said)["all"]} if status == 200 else set()
         check(status == 200 and ours <= there, f"all {len(ours)} skills are there", sorted(ours - there) or said[:300])
+        # The ones by other people are there by index.json, so each has to have its own files too: its text, its scripts and its licence.
+        others = next((p for p in exe.parent.rglob("skills/others") if p.is_dir()), None)
+        listed = json.loads((others / "index.json").read_text(encoding="utf-8"))["collections"] if others else []
+        short = [s["name"] for c in listed for s in c["skills"] if s["name"] not in there
+                 or sum(f.is_file() for f in (others / c["key"] / s["name"]).rglob("*")) != s["files"] or not (others / c["key"] / "LICENSE").is_file()]
+        check(bool(listed) and not short, f"all {sum(len(c['skills']) for c in listed)} skills by other people are there, whole", short)
         looks = next((p for p in exe.parent.rglob("skills/standout-looks") if p.is_dir()), None)
         packed = [len(list(looks.glob("cards/*.md"))), (looks / "kit/looks.js").is_file()] if looks else None
         check(packed == [19, True], "Standout looks has its cards and its drawing kit", packed)

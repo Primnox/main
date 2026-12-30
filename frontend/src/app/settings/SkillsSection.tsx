@@ -213,6 +213,9 @@ export function SkillsSection({ findOnly = false, onAdded }: { /** On the Skills
       {added && <Caption1 className={s.ok}>Added {added}. Primnox will use it when a task needs it.</Caption1>}
       {found && (
         <>
+          {(found.here ?? []).length > 0 && (
+            <Caption1 className={s.sub}>Already in Primnox: {found.here!.map((k) => `${k.name} (by ${k.by})`).join(', ')}.</Caption1>
+          )}
           {found.results.length > 0 ? (
             <div className={st.list} aria-label="Skills found">
               {found.results.map((k) => (
@@ -236,7 +239,9 @@ export function SkillsSection({ findOnly = false, onAdded }: { /** On the Skills
                   : 'The collections couldn’t be reached. Check your connection and try again.'
                 : found.link
                   ? `No skill to add in ${found.link}.`
-                  : 'Nothing fits that.'}
+                  : (found.here ?? []).length
+                    ? 'Nothing more to add for that.'
+                    : 'Nothing fits that.'}
             </Caption1>
           )}
           {found.skipped > 0 && (

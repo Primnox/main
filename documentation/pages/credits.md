@@ -33,3 +33,18 @@ REA brings parts of other projects with it. Its folder on your computer has the 
 | `mcp-server` | [skills](https://github.com/anthropics/skills) | Anthropic | Apache 2.0 |
 
 The last eight are rewritten: shorter, in plain words, and for the tools Primnox has. Each skill's folder has the licence it came with.
+
+### As their authors wrote them
+
+These come with Primnox [unchanged](skills.html), each collection with its licence. Library › Skills, **By other people**, names the author of each and links to
+where it is from.
+
+| Collection | By | Licence | Skills |
+|---|---|---|---|
+| [skills](https://github.com/anthropics/skills) | Anthropic | Apache 2.0 | 7 |
+| [superpowers](https://github.com/obra/superpowers) | Jesse Vincent | MIT | 13 |
+| [skills](https://github.com/mattpocock/skills) | Matt Pocock | MIT | 26 |
+| [agent-skills](https://github.com/addyosmani/agent-skills) | Addy Osmani | MIT | 24 |
+| [skills](https://github.com/trailofbits/skills) | Trail of Bits | CC BY-SA 4.0 | 74 |
+
+The [index](https://github.com/primnox/main/blob/main/backend/primnox2/skills/others/index.json) names every skill and the commit it is from.

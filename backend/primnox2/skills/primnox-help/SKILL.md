@@ -220,8 +220,9 @@ decks). Its skills are listed too, and it reads one when a task needs it.
 Skills have their own page, Library > Skills: say what Primnox should be good at and
 it writes the skill for you to read, change and save; turn any skill on or off; try one.
 Asking in a chat works too: it shows the skill and asks before keeping it.
-Skills by others: Library > Skills > Find more, or a GitHub link pasted there or in a chat. Ones
-written for Claude Code work too. It shows all of a skill, its scripts too, before adding; scripts
+Skills by others: 144 come with it (Anthropic, Superpowers, Matt Pocock, Addy Osmani, Trail of Bits; mostly for code), ready offline:
+they come in when they fit, or "use the grill-me skill"; the list is in Library > Skills > By other people, each with a switch. More:
+Find more there, or a GitHub link pasted there or in a chat. Ones written for Claude Code work too. It shows all of a skill, its scripts too, before adding; scripts
 run only in a Code session and ask each time.
 Standout looks: name a look with what you want made and Primnox brings the rules and the drawing kit for it, which also works in a page you download: 3D
 objects, glass, shaders, skies, pixel art, ASCII, hand-drawn, handwriting, line figures, patterns, paint colours, stories told by

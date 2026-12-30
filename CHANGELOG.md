@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **144 skills by other people come with Primnox.** Those of Anthropic, Superpowers, Matt Pocock, Addy Osmani and Trail of Bits that can work here, as
+  their authors wrote them, each collection with its licence (`skills/others/`, `scripts/outside_skills.py`). Nothing to download, and they work offline. They come in when
+  their subject comes up, by name ("use the grill-me skill"), or when Primnox looks for one: `find_skill` looks here first. Library › Skills lists them
+  under **By other people**, by author, with a search and a switch for each. Where Primnox has its own, that one goes first. Their scripts run only in a Code session and ask
+  each time, in Auto too. Left out, with the reasons in the script: Anthropic's four for Office files, as Primnox has its own, and those that are about their own collection or set up Claude Code.
 - **Eight new skills, made from other people's best.** Finding a bug's cause, tests first, making something faster, an accessibility check, trying out a web app
   in Primnox's browser, questioning a plan, writing an article, and building an MCP server. Each is put together from what Jesse Vincent, Matt Pocock, Addy Osmani
   and Anthropic wrote, shortened to a page and a half and rewritten for the tools Primnox has. Their names stand in the skill, on the Credits page and in Help,

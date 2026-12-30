@@ -1,1 +1,3 @@
 graphify-out/graph.json merge=graphify
+# Other people's skills, as they wrote them: Windows' line ends would change what index.json says each one is.
+backend/primnox2/skills/others/** -text

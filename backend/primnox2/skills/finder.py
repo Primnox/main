@@ -183,7 +183,8 @@ def _entries(owner: str, repo: str, branch: str) -> list[dict]:
 # ── Searching ───────────────────────────────────────────────────────────────
 
 _STOP = {"a", "an", "the", "to", "for", "of", "and", "or", "with", "in", "on", "my", "me", "i",
-         "make", "help", "how", "do", "can", "you", "skill", "skills", "something", "some", "it"}
+         "make", "help", "how", "do", "can", "you", "skill", "skills", "something", "some", "it",
+         "write", "use", "using", "when", "our", "this", "that", "is", "are", "be", "want", "need", "from", "into", "what"}
 
 
 def _words(text: str) -> set[str]:
@@ -229,6 +230,20 @@ def given(conversation_id: str | None) -> set[str]:
     return {f"{m[1]}/{m[2].rstrip('.').removesuffix('.git')}".lower() for t in said for m in _LINK.finditer(t)}
 
 
+def _score(want: set[str], name: str, description: str) -> int:
+    return 3 * len(want & _words(name.replace("-", " "))) + len(want & _words(description))
+
+
+def here(query: str, limit: int = 5) -> list[dict]:
+    """Skills by other people that came with Primnox and fit `query`, best first. Nothing has to be fetched or added."""
+    from . import loader
+    want = _words(query)
+    fit = [(_score(want, s.name + " " + " ".join(s.triggers[:-4]), s.description), s) for s in loader.active_skills().values() if s.by]
+    # One word in a long description is chance: "write" stands in half of them.
+    fit = sorted((f for f in fit if f[0] and f[0] >= min(2, len(want))), key=lambda f: (-f[0], f[1].name))
+    return [{"name": s.name, "description": s.description, "by": s.by, "scripts": len(elsewhere.scripts(s.assets())), "score": n} for n, s in fit[:limit]]
+
+
 def search(query: str, limit: int = 5) -> dict:
     """Skills in the known collections that match `query`, best first. Or, when `query` is a link to a repository, what is in there."""
     from . import loader
@@ -255,8 +270,7 @@ def search(query: str, limit: int = 5) -> dict:
         for e in entries:
             if e["name"] in have or (where and where[3] and e["folder"] != where[3] and not e["folder"].startswith(where[3] + "/")):
                 continue
-            name_w, desc_w = _words(e["name"].replace("-", " ")), _words(e["description"])
-            score = 1 if where else 3 * len(want & name_w) + len(want & desc_w)
+            score = 1 if where else _score(want, e["name"], e["description"])
             if not score:
                 continue
             if e["problems"]:
@@ -264,7 +278,7 @@ def search(query: str, limit: int = 5) -> dict:
                 continue
             results.append((score, e))
     results.sort(key=lambda r: (-r[0], r[1]["name"]))
-    return {"results": [e for _, e in results[:40 if where else limit]], "skipped": len(refused), "refused": refused[:8], "errors": errors,
+    return {"here": [] if where else here(query, limit), "results": [e for _, e in results[:40 if where else limit]], "skipped": len(refused), "refused": refused[:8], "errors": errors,
             "link": f"{where[0]}/{where[1]}" if where else ""}
 
 

@@ -36,5 +36,9 @@ this computer, under `licenses` and `THIRD_PARTY_NOTICES.md`.
   the end of each.
 - **try-the-app** and **mcp-server**: on skills by Anthropic (Apache 2.0),
   github.com/anthropics/skills.
+- **144 skills by other people**, as they wrote them: Anthropic (Apache 2.0),
+  Jesse Vincent, Matt Pocock and Addy Osmani (MIT), and Trail of Bits
+  (CC BY-SA 4.0, github.com/trailofbits/skills). Library > Skills, "By other
+  people", names the author of each.
 - **standout-looks**: on many projects, one for most looks. Each is named in the
   skill's own NOTICE file.

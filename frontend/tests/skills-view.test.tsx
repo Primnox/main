@@ -100,3 +100,41 @@ describe('the ones there are', () => {
     await waitFor(() => expect(sw).toBeChecked());
   });
 });
+
+describe('the ones by other people', () => {
+  const others = [
+    skill('grill-me', { title: 'Grill me', kind: 'others', by: 'Matt Pocock', licence: 'MIT', example: 'Use the grill-me skill', description: 'Questions about a plan' }),
+    skill('semgrep', { title: 'Semgrep', kind: 'others', by: 'Trail of Bits', licence: 'CC BY-SA 4.0', description: 'A security scan' }),
+  ];
+
+  it('are lines by author, closed until you look for one', async () => {
+    list = [...list, ...others];
+    show();
+    const part = await screen.findByRole('region', { name: 'By other people' });
+    expect(part).toHaveTextContent('2 skills, as their authors wrote them');
+    expect([...part.querySelectorAll('details')].map((d) => [d.querySelector('summary')!.textContent, d.open])).toEqual([['Matt Pocock 1', false], ['Trail of Bits 1', false]]);
+    fireEvent.change(within(part).getByLabelText('Find a skill by other people'), { target: { value: 'security' } });
+    await waitFor(() => expect(part.querySelectorAll('details')).toHaveLength(1));
+    expect(part.querySelector('details')!.open).toBe(true);
+    fireEvent.change(within(part).getByLabelText('Find a skill by other people'), { target: { value: 'sourdough' } });
+    expect(await within(part).findByText('None of them fits that.')).toBeInTheDocument();
+  });
+
+  it('say who wrote one, and can be tried and switched off but not removed', async () => {
+    list = [...list, ...others];
+    vi.spyOn(api, 'skill').mockResolvedValue({ ...others[1], triggers: ['semgrep'], body: 'Scan.', source: 'https://github.com/trailofbits/skills', scripts: 3 });
+    show();
+    fireEvent.click(await screen.findByText('Semgrep'));
+    const box = await screen.findByRole('dialog');
+    expect(box).toHaveTextContent('By Trail of Bits, under CC BY-SA 4.0. See it on GitHub. It has 3 scripts: in a Code session Primnox asks each time before it runs one.');
+    expect(within(box).getByRole('switch')).toBeChecked();
+    expect(within(box).queryByRole('button', { name: 'Remove' })).toBeNull();
+    expect(within(box).getByRole('button', { name: 'Try it' })).toBeEnabled();
+  });
+
+  it('are not there on a server that has none', async () => {
+    show();
+    await screen.findByRole('region', { name: 'Everyday' });
+    expect(screen.queryByRole('region', { name: 'By other people' })).toBeNull();
+  });
+});

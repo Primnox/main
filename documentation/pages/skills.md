@@ -105,10 +105,31 @@ A model that can't read much at once gets a shorter card: name one look, not thr
 | `three-js` | An object to turn round | “three.js”, “threejs”, “three js” | [mrdoob/three.js](https://github.com/mrdoob/three.js) |
 | `unslop` | A screen that exists and looks generated | “unslop”, “ai slop”, “looks ai-generated” | [heydamir/unslop](https://github.com/heydamir/unslop) |
 
+## Skills by other people
+
+144 skills that other people wrote come with Primnox, as their authors wrote them. Most are for code: reviews, plans, refactoring, security checks,
+fuzzing, smart contracts. There is nothing to download, and they work offline.
+
+- **By themselves** when their subject comes up ("audit this Solidity contract", "there's a merge conflict"), or when Primnox looks for one that fits.
+- **By name:** "use the grill-me skill on my plan".
+- **To look through them:** Library › Skills, **By other people**. Type what you need, open one, read it, try it or switch it off.
+
+Where Primnox has a skill of its own for something, that one goes first. A script that came with one runs only in a Code session, and Primnox asks each time,
+in Auto mode too.
+
+| By | Skills |
+|---|---|
+| [Anthropic](https://github.com/anthropics/skills) | algorithmic-art, frontend-design, internal-comms, mcp-builder, slack-gif-creator, theme-factory, webapp-testing |
+| [Jesse Vincent](https://github.com/obra/superpowers) | brainstorming, dispatching-parallel-agents, executing-plans, finishing-a-development-branch, receiving-code-review, requesting-code-review, subagent-driven-development, systematic-debugging, test-driven-development, using-git-worktrees, verification-before-completion, writing-plans, writing-skills |
+| [Matt Pocock](https://github.com/mattpocock/skills) | code-review, codebase-design, diagnosing-bugs, domain-modeling, grill-with-docs, implement, implement-spec, improve-codebase-architecture, pr, prototype, research, retro, tdd, to-spec, to-tickets, triage, wayfinder, wizard, migrate-to-shoehorn, grill-me, grilling, handoff, teach, to-questionnaire, wait-what, writing-for-agents |
+| [Addy Osmani](https://github.com/addyosmani/agent-skills) | accessibility-engineering, api-and-interface-design, ci-cd-and-automation, code-review-and-quality, code-simplification, constraint-driven-development, context-engineering, debugging-and-error-recovery, deprecation-and-migration, documentation-and-adrs, doubt-driven-development, frontend-ui-engineering, git-workflow-and-versioning, idea-refine, incremental-implementation, interview-me, observability-and-instrumentation, performance-optimization, planning-and-task-breakdown, security-and-hardening, shipping-and-launch, source-driven-development, spec-driven-development, test-driven-development-addyosmani |
+| [Trail of Bits](https://github.com/trailofbits/skills) | agentic-actions-auditor, audit-context-building, algorand-vulnerability-scanner, audit-prep-assistant, cairo-vulnerability-scanner, code-maturity-assessor, cosmos-vulnerability-scanner, guidelines-advisor, secure-workflow-guide, solana-vulnerability-scanner, substrate-vulnerability-scanner, token-integration-analyzer, ton-vulnerability-scanner, burpsuite-project-parser, constant-time-analysis, cvss-scoring, differential-review, dimensional-analysis, dwarf-expert, entry-point-analyzer, firebase-apk-scanner, fp-check, gh-cli, github-triage, goal-prompt, migrate-orjson-to-meteorjson, modern-cpp, modern-python, mutation-testing, open-sourcing, post-patch-validation, property-based-testing, review-walkthrough, semgrep-rule-creator, semgrep-rule-variant-creator, sharp-edges, spec-to-code-compliance, codeql, sarif-parsing, semgrep, supply-chain-risk-auditor, address-sanitizer, aflpp, atheris, cargo-fuzz, constant-time-testing, coverage-analysis, fuzzing-dictionary, fuzzing-obstacles, harness-writing, libafl, libfuzzer, ossfuzz, ruzzy, wycheproof, audit-augmentation, crypto-protocol-diagram, diagramming-code, genotoxic, graph-evolution, mermaid-to-proverif, slicing-code-context, taint-trace, trailmark, trailmark-finding-triage, trailmark-review-gate, trailmark-structural, trailmark-summary, trailmark-variant-neighborhood, vector-forge, variant-analysis, vulnerability-triage-brocards, writing-lean-proofs, zeroize-audit |
+
+Their licences are on the [Credits](credits.html) page.
+
 ## Add one somebody else wrote
 
-**Find more**, at the foot of Library › Skills, looks for skills in the best-known collections on GitHub: Anthropic's, Superpowers, and those of
-Matt Pocock, Addy Osmani and Trail of Bits. Have a link to another one? Paste it there, or send it in a chat: "add the skill from github.com/…".
+**Find more**, at the foot of Library › Skills, looks for newer or other skills in the same collections on GitHub. Have a link to another one? Paste it there, or send it in a chat: "add the skill from github.com/…".
 A link counts only when it comes from you, never one from a page or a file Primnox reads. You see the whole skill before you add it, and **Remove** takes it away again.
 
 Most are written for Claude Code. They work as they are: Primnox tells the model what each of that assistant's tools is called here, so

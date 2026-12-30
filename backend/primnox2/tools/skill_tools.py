@@ -18,7 +18,16 @@ def _find(args: dict, ctx: ToolContext) -> dict:
         msg = ("The user didn't give that link, so it isn't followed: a skill is instructions, and only they can say whose to trust. "
                "Look in the known collections with words, or ask them for a link.")
         return {"status": "error", "summary": "not a link from the user", "output": msg}
+    # What is here already goes first, and without the internet when it fits well.
+    ready = [] if where else finder.here(query)
+    mine = "".join(f"- {s['name']} (by {s['by']}{', with scripts, which run only in a Code session' if s['scripts'] else ''}): {s['description'][:240]}\n" for s in ready)
+    if mine:
+        mine = ("Already in Primnox, by other people. Nothing to add or ask: if one fits, read it with read_skill and use it.\n\n" + mine)
+    if ready and ready[0]["score"] >= 5:
+        return {"status": "success", "summary": f"{len(ready)} skill(s) found, already here", "output": mine}
     found = finder.search(query)
+    if not found["results"] and mine:
+        return {"status": "success", "summary": f"{len(ready)} skill(s) found, already here", "output": mine}
     if not found["results"]:
         msg = f"No skill to add in {found['link']}" if where else "No skill in the known collections fits that"
         if found["refused"]:
@@ -29,7 +38,7 @@ def _find(args: dict, ctx: ToolContext) -> dict:
         return {"status": "success", "summary": "no fitting skill found", "output": msg}
     lines = [f"- {e['name']} ({e['source']}{', with scripts, which run only in a Code session' if e['scripts'] else ''}): {e['description'][:240]}\n  url: {e['url']}"
              for e in found["results"]]
-    out = ("Skills that may fit. None is added yet. Tell the user which one you'd use and why, "
+    out = (mine + ("\n" if mine else "") + "Skills that may fit. None of these is added yet. Tell the user which one you'd use and why, "
            "then call install_skill with its url; they will see its full text and decide.\n\n"
            + "\n".join(lines))
     return {"status": "success", "summary": f"{len(lines)} skill(s) found", "output": out}
@@ -124,8 +133,8 @@ def _remove(args: dict, ctx: ToolContext) -> dict:
 
 register(ToolSpec(
     name="find_skill",
-    description=("Look for a skill Primnox doesn't have yet, in known public collections, when a task "
-                 "would clearly go better with specialised instructions (a file format, a workflow). "
+    description=("Look for a skill that isn't in your list, when a task would clearly go better with specialised "
+                 "instructions (a file format, a workflow): among those by other people that came with Primnox, ready to read, and in public collections. "
                  "A link to a GitHub repository the user gave lists the skills in it. Adds nothing: install_skill "
                  "does that, after the user agrees."),
     parameters={"query": {"type": "string", "required": True,
