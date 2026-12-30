@@ -35,7 +35,8 @@ task list stay under the reply as "Still to do", with "Carry on".
   looking anywhere on the PC and downloading included. Files it deletes in the
   project come back with Rewind; it pushes a branch of its own, and to main, opens
   a pull request or deploys when their message asks for it. Keys, publishing, this
-  computer's settings, things outside the project and running downloads still ask); Plan
+  computer's settings, things outside the project and running downloads still need
+  a yes: they are left for later while the rest gets done, and asked at the end); Plan
   mode (read only, proposes a plan to approve).
 - @ mentions a file. / lists commands: /review (choose uncommitted changes, a
   base branch, a commit, or your own instructions), /test, /commit, /init

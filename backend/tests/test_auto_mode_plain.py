@@ -345,6 +345,8 @@ def test_a_deleted_folder_comes_back_with_rewind(project, monkeypatch):
     runtime.execute("code_run", {"command": "Remove-Item out -Recurse -Force"}, ToolContext(job_id="j", turn_id=again, conversation_id=c))
     assert checkpoints.preview(project, c, again)["files"] == [] and asked == []
     monkeypatch.setattr(checkpoints, "keep", lambda *a: 1 / 0)
+    left = runtime.execute("code_run", {"command": "Remove-Item out -Recurse -Force"}, ToolContext(job_id="j", turn_id=again, conversation_id=c))
+    assert left["code"] == "left_for_later" and asked == []         # asked when it is sent again (coding/auto_later.py)
     runtime.execute("code_run", {"command": "Remove-Item out -Recurse -Force"}, ToolContext(job_id="j", turn_id=again, conversation_id=c))
     assert len(asked) == 1 and "couldn't keep a copy" in asked[0]
 
@@ -363,7 +365,12 @@ def test_what_ran_and_what_was_allowed_is_read_from_the_record(project, monkeypa
         turn = turns.create_turn(c, "have a look")["turn_id"]
         ctx = ToolContext(job_id="j", turn_id=turn, conversation_id=c)
         out: list = []
-        t = threading.Thread(target=lambda: out.append(runtime.execute("code_run", {"command": command}, ctx)))
+
+        def send():
+            out.append(runtime.execute("code_run", {"command": command}, ctx))
+            if out[0].get("code") == "left_for_later":              # what the model does when it still needs it
+                out[0] = runtime.execute("code_run", {"command": command}, ctx)
+        t = threading.Thread(target=send)
         t.start()
         asked = None
         while t.is_alive():
