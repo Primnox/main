@@ -61,8 +61,9 @@ def _on_disk(word: str) -> list[str]:
     places = {Path(paths.root()), Path(db._db_path).parent, Path.home() / ".primnox_extension"}
     if os.environ.get("APPDATA"):
         places.add(Path(os.environ["APPDATA"]) / "primnox_extension")
+    # Not SQLite's -shm: it holds page numbers, no words, and on Windows a part of it can be locked while it is read.
     return sorted(str(f) for place in places if place.exists() for f in place.rglob("*")
-                  if f.is_file() and word.encode() in f.read_bytes())
+                  if f.is_file() and f.suffix != ".db-shm" and word.encode() in f.read_bytes())
 
 
 @pytest.mark.parametrize("incognito", [True, False])
