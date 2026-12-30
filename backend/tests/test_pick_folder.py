@@ -41,6 +41,7 @@ def test_a_window_that_did_not_open_is_said_and_is_not_a_cancel(client, monkeypa
 # the source.
 MAY = {"settings/cli_connections.py",       # says "--bridge" to the app itself when it is packed
        "models/hearing.py",                 # says "--hear" to it, the same way
+       "assets/page_drawer.py",             # and "--draw"
        "benchmark/service.py"}              # a developer's screen, from the source only
 
 

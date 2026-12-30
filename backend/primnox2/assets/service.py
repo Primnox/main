@@ -188,7 +188,10 @@ def why_no_text(meta: "dict | str | None", kind: str = "") -> str:
     """Why a file has no text, said to a model. "needs OCR" let it make a scan's words up, or send the person to a program."""
     meta = json.loads(meta or "{}") if not isinstance(meta, dict) else meta
     if meta.get("scan"):
-        return f"a scan: its pages are pictures, and {_SCAN[meta['scan']]}. Tell the person so, and don't guess what it says"
+        # What would help, too: on a Mac it was the end of it, while the model next in the list could have read it (2026-12-30).
+        helps = ("" if meta["scan"] == "incognito" else
+                 " A model that can see pictures can look at them: a hosted one with the Privacy Mirror off, or one on this computer.")
+        return f"a scan: its pages are pictures, and {_SCAN[meta['scan']]}. Tell the person so, and don't guess what it says.{helps}"
     if "ocr_required" in meta:
         return ("no words were read from this picture" if kind in ("image", "screenshot")
                 else "no text in it: it is empty, or has only pictures, which Primnox doesn't read in this kind of file. "
@@ -224,7 +227,7 @@ def _extract_text(path: "Path | bytes", kind: str, scan_seconds: "float | None" 
             from . import pdf_text
             got = pdf_text.read(path, scans=True, scan_seconds=scan_seconds)
             meta["page_count"] = got.total
-            text = "\n\n".join(got.pages).strip()
+            text = pdf_text.marked(got)
             if got.scanned:
                 meta["ocr"] = True
                 meta["scan_pictures"] = got.shown

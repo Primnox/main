@@ -1324,7 +1324,7 @@ class Scheduler:
             as_call, as_answer = gateway.step_record(
                 [*exchange[:-1], (exchange[-1][0], exchange[-1][1] + circling)], typed)
             messages.append({"role": "assistant", "content": reply, **gateway.own_thinking("".join(step_thinking)), **as_call})
-            seen = [p for r in (result, *extra_results) for p in r.get("pictures") or []] if in_code else []
+            seen = [p for r in (result, *extra_results) for p in r.get("pictures") or []]
             pictured = _pictures(seen)
             if pictured:
                 # Two looks are kept: with every one, each step would upload megabytes again.
@@ -2153,13 +2153,13 @@ def _final_reply(step_prose: list[str]) -> str:
 
 
 def _pictures(shown: list) -> dict:
-    """What a tool saw (coding/look.py: [what it shows, file]), ready to go beside a message."""
+    """What a tool saw ([what it shows, its file, or the picture itself]: coding/look.py, read_asset), ready to go beside a message."""
     if not shown:
         return {}
     from pathlib import Path
 
     from ..context import images
-    ready = [{**encoded, "name": says} for says, path in shown[:images.MAX_IMAGES] if (encoded := images._encode(Path(path)))]
+    ready = [{**encoded, "name": says} for says, path in shown[:images.MAX_IMAGES] if (encoded := path if isinstance(path, dict) else images._encode(Path(path)))]
     return {"images": ready, "pictured": "; ".join(p["name"] for p in ready)} if ready else {}
 
 

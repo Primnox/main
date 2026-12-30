@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Ask about a page, and about what is drawn on it.** Of a PDF a model got the words as one long text. "What's on page 3?" was a
+  guess, and a chart, a photo or a scan wasn't there at all. Now every page has its number, and a model that can see gets the pages
+  with something to see on them as pictures, up to four with a message, the page you name first. It gets the pictures in Word and
+  PowerPoint files too, and can look at any page, slide or earlier picture again later (`read_asset` with `page`). So a scan can be read
+  on Linux and macOS as well. PDFium draws the pages, in a program of its own, so that a broken file can't take Primnox down
+  (`assets/page_drawer.py`). With the Privacy Mirror on, a hosted model still gets the words only.
 - **The Privacy Mirror is off until you switch it on.** It can't hide anything in a picture, so with it on no hosted model could look at a
   photo or a chart, and nobody was told: the picture was left out and the answer guessed. Now a message with a picture isn't sent while
   the Mirror is on, and Primnox says what to do (`gateway._refuse_pictures`). Setup no longer ticks it, and its model, 370 MB, is fetched when you

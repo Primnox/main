@@ -33,6 +33,17 @@ else:
 '''
 
 
+ONE_PAGE = b"""%PDF-1.4
+1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj
+2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj
+3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 200 200]/Contents 4 0 R/Resources<<>>>>endobj
+4 0 obj<</Length 33>>stream
+0.2 0.4 0.8 rg 20 20 160 160 re f
+endstream endobj
+trailer<</Root 1 0 R>>
+"""
+
+
 def port() -> int:
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
@@ -128,6 +139,13 @@ def main(exe: Path) -> int:
         looks = next((p for p in exe.parent.rglob("skills/standout-looks") if p.is_dir()), None)
         packed = [len(list(looks.glob("cards/*.md"))), (looks / "kit/looks.js").is_file()] if looks else None
         check(packed == [19, True], "Standout looks has its cards and its drawing kit", packed)
+        # PDFium is a library that is found by looking for a file: left out, a model would get a PDF's words and nothing would say so.
+        (home / "one.pdf").write_bytes(ONE_PAGE)
+        (home / "ask.json").write_text(json.dumps({"pdf": str(home / "one.pdf"), "only": [1], "first": [], "most": 1}), encoding="utf-8")
+        subprocess.run([str(exe), "--draw", str(home / "ask.json"), str(home / "pages.json")], env=env, cwd=exe.parent, timeout=60,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        drawn = json.loads((home / "pages.json").read_text(encoding="utf-8")) if (home / "pages.json").is_file() else None
+        check(bool(drawn and drawn["shown"].get("1")), "a page of a PDF is drawn", drawn)
         if os.name == "nt":
             opened, said = folder_window(lambda: ask(f"{base}/code/pick-folder", {}, timeout=60, **mine))
             check(opened and said == (200, '{"folder":null}'), "the window for choosing a folder opens, and Cancel is a cancel", (opened, said))

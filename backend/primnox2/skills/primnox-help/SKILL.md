@@ -19,6 +19,10 @@ shows as a small picture that opens, and stays under the message once sent.
 A PDF or Word file attached can be changed: say what should be different, and the
 same file comes back with its pictures and layout, the old version kept. A scan can't be
 changed, but on Windows its words are read, on the PC, and can go into a new document.
+Ask about a page or a slide by its number ("what's on page 3?"), with any model. A model that can
+see also gets the pages with charts, photos or scans as pictures, and the pictures in Word and
+PowerPoint files, and can look at another page later. So a scan is read on Linux and macOS too.
+Not with the Privacy Mirror on and a hosted model: then only the words go.
 While a long answer is read, the question stays on one line at the top (Code too).
 Incognito chats are not saved and nothing is remembered from them. They can
 read a page, a PDF or a mail, but not save a file, run code or show a picture

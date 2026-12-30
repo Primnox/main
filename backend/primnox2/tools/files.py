@@ -493,7 +493,7 @@ def _pdf_text(path: Path, scans: bool) -> str:
         return _scans[key]
     began = time.monotonic()
     got = pdf_text.read(path, scans=scans)
-    text = "\n".join([*got.notes(), *got.pages])
+    text = "\n".join([*got.notes(), pdf_text.marked(got)])
     if not text.strip():
         text = ("[This PDF has no text: its pages are pictures, and Primnox found no words in them that it could read.]" if got.drawn
                 else "[This PDF is empty: there is nothing on its pages.]") if scans else ""

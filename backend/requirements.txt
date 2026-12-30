@@ -52,6 +52,8 @@ graphifyy
 # Document generation and reading (skills/themed-documents, PDF/PPTX/XLSX
 # assets, chart rendering for slides).
 pypdf
+# Draws a PDF's pages for a model that can see (assets/page_drawer.py): PDFium, 4 MB. Without it a model gets the words only.
+pypdfium2
 python-docx
 python-pptx
 openpyxl

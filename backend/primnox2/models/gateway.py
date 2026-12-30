@@ -1015,7 +1015,7 @@ def _said_unseen(messages: list[dict]) -> list[dict]:
     time, also where the pictures are too old to be sent, so that what was sent before stays as it was."""
     return [{**{k: v for k, v in m.items() if k not in ("images", "pictured")}, "content": f"{m.get('content') or ''}\n\n{_NOT_SHOWN}",
              **({"after": "\n\n".join(x for x in (_NOT_SHOWN, m.get("after")) if x)} if m.get("results") else {})}
-            if m.get("pictured") else m for m in messages]
+            if m.get("pictured") or any(p.get("says") for p in m.get("images") or ()) else m for m in messages]
 
 
 def _with_images(messages: list[dict], can_see: bool, style: str) -> list[dict]:
@@ -1033,12 +1033,12 @@ def _with_images(messages: list[dict], can_see: bool, style: str) -> list[dict]:
             continue
         text = m.get("content")
         parts = list(text) if isinstance(text, list) else ([{"type": "text", "text": text}] if text else [])
-        if style == "anthropic":
-            images = [{"type": "image", "source": {"type": "base64", "media_type": p["mime"], "data": p["data"]}}
-                      for p in pics]
-        else:
-            images = [{"type": "image_url", "image_url": {"url": f'data:{p["mime"]};base64,{p["data"]}'}}
-                      for p in pics]
+        images = []
+        for p in pics:
+            if p.get("says"):                               # which page it is, or which picture out of which file
+                images.append({"type": "text", "text": f'{p["says"]}:'})
+            images.append({"type": "image", "source": {"type": "base64", "media_type": p["mime"], "data": p["data"]}} if style == "anthropic"
+                          else {"type": "image_url", "image_url": {"url": f'data:{p["mime"]};base64,{p["data"]}'}})
         out.append({**{k: v for k, v in m.items() if k != "images"}, "content": images + parts})
     return out
 
@@ -2519,9 +2519,10 @@ def _refuse_pictures(messages: list[dict], base_url: str, model: str) -> None:
 
     It was dropped without a word, and the answer was a guess from whatever text could be read in it (the owner's decision,
     2026-12-30). Not for a model that reads words only: switching the Mirror off would change nothing there. What a tool saw
-    is `pictured`: it has its words, and the model is told that the pictures weren't sent."""
+    is `pictured`: it has its words, and the model is told that the pictures weren't sent. So has a document, whose pages (`says`)
+    aren't drawn with the Mirror on (context/images.py may_look)."""
     from ..settings import service as settings_service
-    if (any(m.get("images") and not m.get("pictured") for m in messages) and settings_service.mirror_on()
+    if (any(not p.get("says") for m in messages if not m.get("pictured") for p in m.get("images") or ()) and settings_service.mirror_on()
             and _can_see(base_url, model)):
         raise MirrorHidesPictures("Your message wasn't sent. The Privacy Mirror is on, and it can't hide personal details in a picture. "
                                   "Switch it off in Settings \u203a Privacy & Security and try again, send the message without the "

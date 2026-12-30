@@ -41,7 +41,7 @@ It misses some. In our own test of hard cases about one in thirty-five got throu
 
 **The model is yours to choose.** It is about 370 MB, and Primnox downloads it when you switch the Mirror on. From then on no message goes to a hosted model until it is there: Primnox says that the message wasn't sent, and how far the download is. If you go without it, only the patterns work, so emails, phone numbers, cards and keys are still hidden, but **names and addresses go out as you wrote them**, and the badge in a chat says **Partly protected**. Change your mind under **Detection model** in the same place.
 
-**Pictures don't go with it on.** A placeholder can stand in place of a name, but not in place of a face or a photographed letter. A message with a picture isn't sent to a hosted model then, and Primnox says so: switch the Mirror off, send the message without the picture, or choose a model on your computer. With it off, a model that can see gets the picture itself.
+**Pictures don't go with it on.** A placeholder can stand in place of a name, but not in place of a face or a photographed letter. A message with a picture isn't sent to a hosted model then, and Primnox says so: switch the Mirror off, send the message without the picture, or choose a model on your computer. With it off, a model that can see gets the picture itself, and [pages of your documents](files-and-library.html#pages-charts-and-pictures-in-a-file) as pictures. With it on, a document's words still go, with names and numbers replaced, and its pages don't.
 
 ## Forgotten means gone
 

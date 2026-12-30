@@ -87,6 +87,14 @@ try:
 except ImportError as exc:
     print(f"WARNING: no pywhispercpp ({exc}): this build can't listen to videos")
 
+# What draws a PDF's pages (assets/page_drawer.py), which only the program started with --draw imports: PDFium is a library
+# beside `pypdfium2_raw` that static analysis can't see.
+for pkg in ("pypdfium2", "pypdfium2_raw"):
+    pkg_datas, pkg_binaries, pkg_hidden = collect_all(pkg)
+    datas += pkg_datas
+    binaries += pkg_binaries
+    hiddenimports += pkg_hidden
+
 # SQLCipher (storage/db.py): primnox.db itself when encryption is on. Its
 # native extension is the database driver, so unlike pywinpty there is no
 # fallback: a build without it could not open an encrypted user's data.

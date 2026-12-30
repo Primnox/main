@@ -9,7 +9,7 @@ It is off until you [switch it on](privacy.html#the-privacy-mirror). Then Primno
 - Without its model, which the installer lets you leave out, it finds no names or addresses at all, only what has a fixed form.
 - On a test of 560 hard cases, **18 of 633 personal details got through**. Less common names in Indian scripts and names with an ending stuck to them ("Rohitse") are the weak ones.
 - In Hindi and Telugu written in Latin letters more names get through than in English, and greetings such as "namaste" are taken for names.
-- Pictures can't be checked this way, so while it's on a message with a picture isn't sent to a hosted model. Primnox tells you.
+- Pictures can't be checked this way, so while it's on a message with a picture isn't sent to a hosted model. Primnox tells you. Of a PDF or Word file only the words go.
 - It also takes ordinary words for personal details, most of all in code: about once in 870 characters of it, as when a colour called `amber` becomes a first name. The reply comes back right, but a model writing code in a chat works with some odd placeholders.
 - [Code sessions](code.html) don't use it: what they send to a hosted model goes as it is.
 

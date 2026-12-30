@@ -68,7 +68,7 @@ class Read(NamedTuple):
         one = len(self.unread) == 1
         return self.unread and (f"[Not read: {_named(self.unread, self.total)}, which {'is a picture' if one else 'are pictures'}, or can't be read. "
                                 f"Only text that lies over {'it' if one else 'them'} is here. Tell the person if it matters, and don't guess "
-                                "what else is there.]")
+                                "what else is there, unless you see the page itself.]")
 
 
 class _Page(NamedTuple):
@@ -119,6 +119,26 @@ def read(source: "bytes | str | Path", scans: bool = False, scan_seconds: "float
     for n, said in typed.items():
         texts[n] = "\n".join(filter(None, (texts[n].strip(), said)))
     return got
+
+
+def marked(got: Read) -> str:
+    """The text with each page under its number, as a deck's slides are. "What is on page 3?" was a guess: the pages came as one
+    text (2026-12-30). A page without a word has no number here, and a file of one page needs none."""
+    if got.total < 2:
+        return "\n\n".join(got.pages).strip()
+    return "\n\n".join(f"--- Page {n} ---\n{text.strip()}" for n, text in enumerate(got.pages, 1) if text.strip())
+
+
+def of_page(path: "str | Path", n: int) -> "tuple[str, int]":
+    """The words of one page, and how many pages there are. For a file read before pages were marked."""
+    from pypdf import PdfReader
+
+    reader = PdfReader(str(path))
+    total = len(reader.pages)
+    if not 0 < n <= total:
+        return "", total
+    page = reader.pages[n - 1]
+    return "\n".join(filter(None, (_letters_only(page.extract_text() or "").strip(), _filled_in(page)))), total
 
 
 def _with_scans(texts: list[str], total: int, bare: "dict[int, _Page]", seen: "dict[int, str]") -> Read:
