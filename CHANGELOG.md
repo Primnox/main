@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 2.0.0-alpha.7.3 — 2026-12-30
+
 - **144 skills by other people come with Primnox.** Those of Anthropic, Superpowers, Matt Pocock, Addy Osmani and Trail of Bits that can work here, as
   their authors wrote them, each collection with its licence (`skills/others/`, `scripts/outside_skills.py`). Nothing to download, and they work offline. They come in when
   their subject comes up, by name ("use the grill-me skill"), or when Primnox looks for one: `find_skill` looks here first. Library › Skills lists them
@@ -90,8 +92,6 @@
   chat or a new one, gave its code the version changed before (`assets/versions.py` `chat_files`).
 - **The installed app has the helpers for designed PDFs and Word files.** They weren't in the installer, so a script that used them
   stopped with an error there, and never in development (`primnox_backend.spec`).
-
-## 2.0.0-alpha.8 — 2026-12-30
 
 - **Ask for a look, and Primnox knows how to make it.** "A page for my tea shop that looks drawn by hand", "show the mug in 3D", "a
   pixel art ramen shop", "critique my design". One new skill, Standout looks, has a card for each of 19 looks, built on the ideas of 19
@@ -2239,7 +2239,6 @@ assistant's own filler, replayed into every later prompt as settled ground.
 - Added `LICENSE` — **Business Source License 1.1**: free for non-commercial use, converts to AGPL v3 on 2029-06-30.
 - Added `CONTRIBUTING.md` with contribution guidelines.
 - Added `CLA.md` (Contributor License Agreement).
-
 
 ## v0.1.0 (2026-06-12)
 
