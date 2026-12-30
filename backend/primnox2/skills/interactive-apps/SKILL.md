@@ -5,6 +5,7 @@ title: Build an app
 example: Build an app that splits the bill between 5 friends
 triggers: build an app, make an app, web app, small app, single-file, calculator app, build a calculator, make a calculator, dashboard, simulator, prototype, mockup, widget, a tool that, make a game, build a game, simple game, workspace, react component, html page, javascript app
 with: ui-design, ui-feel
+pairs: standout-looks
 ---
 
 Something to look at or use now is an artifact: `artifact_create` with kind `html`. It runs beside

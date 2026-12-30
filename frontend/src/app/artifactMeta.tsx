@@ -1,4 +1,4 @@
-import { PnxBoard, PnxBranch, PnxCode, PnxDocument, PnxGlobe, PnxImage, PnxMusic, PnxPalette, PnxSlides, PnxTable, PnxVideo } from '@primnox/ui';
+import { PnxBoard, PnxBranch, PnxCode, PnxDocument, PnxGlobe, PnxImage, PnxMusic, PnxPalette, PnxSlides, PnxTable, PnxVideo, withOwnKits } from '@primnox/ui';
 import type { ArtifactKind } from '../lib/crs';
 import { COLOURS } from './desk/colours';
 import { stamp } from './stamp';
@@ -117,8 +117,14 @@ const MIME: Record<string, string> = {
   html: 'text/html', markdown: 'text/markdown', svg: 'image/svg+xml', mermaid: 'text/plain', code: 'text/plain',
 };
 
-/** Save `content` in the browser — the text is already here, so no round trip. */
+/** Save `content` in the browser — the text is already here, so no round trip. A page with one of Primnox's own kits gets it written in
+ *  first: outside Primnox there is nowhere to fetch it from, and the saved page would draw nothing. */
 export function saveArtifact(title: string, kind: string, language: string | null | undefined, content: string) {
+  if (kind === 'html' && /primnox\.tech\/kit\/|\bLooks\./.test(content)) void withOwnKits(content).then((page) => saveText(title, kind, language, page));
+  else saveText(title, kind, language, content);
+}
+
+function saveText(title: string, kind: string, language: string | null | undefined, content: string) {
   const url = URL.createObjectURL(new Blob([content], { type: `${MIME[kind] ?? 'text/plain'};charset=utf-8` }));
   const a = document.createElement('a');
   a.href = url;

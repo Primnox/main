@@ -1,6 +1,6 @@
 ---
 name: motion-graphics
-description: fast-cut videos with music, cut on the beat, that play in the panel and save as MP4
+description: fast-cut videos with music, cut on the beat, saved as MP4
 title: Motion graphics
 example: Make a launch video for my app
 triggers: motion graphics, motion graphic, make a video, make me a video, create a video, generate a video, a video about, a video of, video explaining, video that shows, explainer video, launch video, promo video, trailer, reel, brag, animated explainer, animate this, animate it, animate how, animated video, an animation, animation of, animation that, animation showing, animation explaining, video with music, video with sound, mp4 with music, mp4 with sound, as an mp4, an mp4, mp4 file, video file, save it as an mp4

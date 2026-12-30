@@ -17,10 +17,10 @@ import { useEffect, useState } from 'react';
  * node_modules), so the app registers a source with setArtifactLibrarySource.
  * It loads each file lazily, which keeps ~3 MB of Babel out of the main bundle. */
 
-export type ArtifactLib = 'tailwind' | 'chart' | 'd3' | 'react' | 'react-dom' | 'babel' | 'motion';
+export type ArtifactLib = 'tailwind' | 'chart' | 'd3' | 'react' | 'react-dom' | 'babel' | 'motion' | 'looks';
 
 /** Order matters: React before ReactDOM before Babel. */
-const ORDER: ArtifactLib[] = ['tailwind', 'chart', 'd3', 'react', 'react-dom', 'babel', 'motion'];
+const ORDER: ArtifactLib[] = ['tailwind', 'chart', 'd3', 'react', 'react-dom', 'babel', 'motion', 'looks'];
 
 /** Which library a script URL is, if it is a CDN URL for one we bundle. */
 function classify(url: string): ArtifactLib | null {
@@ -28,6 +28,8 @@ function classify(url: string): ArtifactLib | null {
   const u = url.toLowerCase();
   // Primnox's own motion kit (frontend/src/app/kits/motion.js): fast-cut video on one canvas.
   if (/primnox\.tech\/kit\/motion(\.min)?\.js/.test(u)) return 'motion';
+  // Its looks kit (backend/primnox2/skills/standout-looks/kit/looks.js): skies, glass, pixel art, drawn lines.
+  if (/primnox\.tech\/kit\/looks(\.min)?\.js/.test(u)) return 'looks';
   if (/cdn\.tailwindcss\.com|@tailwindcss\/browser/.test(u)) return 'tailwind';
   if (/chart\.?js|chartjs/.test(u)) return 'chart';
   if (/(^|[/@.])d3(@|\/|\.js|\.min|\.v\d)|d3js\.org/.test(u)) return 'd3';
@@ -38,6 +40,8 @@ function classify(url: string): ArtifactLib | null {
 }
 
 const SCRIPT_SRC = /<script\b[^>]*?\bsrc\s*=\s*(?:"([^"]*)"|'([^']*)')[^>]*>\s*<\/script\s*>/gi;
+/** A call to the looks kit. A small model writes the call and forgets the tag; the page has no other way to mean it. */
+const LOOKS_CALL = /(?<![\w.$])Looks\.[a-z]\w*\s*\(/;
 const TEXT_BABEL = /<script\b[^>]*\btype\s*=\s*["']?text\/(?:babel|jsx)\b/i;
 
 /** The libraries a page asks for, in injection order. */
@@ -49,6 +53,7 @@ export function neededArtifactLibs(html: string): ArtifactLib[] {
   }
   // JSX needs the whole stack even when the page forgot a tag.
   if (TEXT_BABEL.test(html)) ['react', 'react-dom', 'babel'].forEach((l) => found.add(l as ArtifactLib));
+  if (LOOKS_CALL.test(html) && !/(?:const|let|var|class|function)\s+Looks\b/.test(html)) found.add('looks');
   if (found.has('react-dom')) found.add('react');
   if (found.has('react')) found.add('react-dom');
   return ORDER.filter((l) => found.has(l));
@@ -89,6 +94,19 @@ export async function artifactLibScripts(libs: ArtifactLib[]): Promise<string> {
     .filter(Boolean)
     .map((t) => `<script>${t.replace(/<\/script/gi, '<\\/script').replace(/\n\/\/# sourceMappingURL=.*$/m, '')}</script>`)
     .join('');
+}
+
+/** Primnox's own kits. No address on the internet serves them, so a page saved as a file has to carry them; the others load by their tag. */
+const OWN: ReadonlySet<ArtifactLib | null> = new Set<ArtifactLib | null>(['motion', 'looks']);
+
+/** The page as a file of its own: Primnox's kits written in, before the first script. Unchanged when it needs none, or none could be read. */
+export async function withOwnKits(html: string): Promise<string> {
+  const own = neededArtifactLibs(html).filter((l) => OWN.has(l));
+  const scripts = own.length ? await artifactLibScripts(own) : '';
+  if (!scripts) return html;
+  const bare = html.replace(SCRIPT_SRC, (tag, a?: string, b?: string) => (OWN.has(classify(a ?? b ?? '')) ? '' : tag));
+  const at = bare.search(/<script\b/i);
+  return at < 0 ? bare + scripts : bare.slice(0, at) + scripts + bare.slice(at);
 }
 
 /** The scripts a page needs, or null while they load. '' when it needs none,

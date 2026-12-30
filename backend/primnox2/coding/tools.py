@@ -424,6 +424,23 @@ def _edit(args: dict, ctx: ToolContext) -> dict:
     return _result("success", f"Edited {rel} (+{added} −{removed})", _AS_SENT + _broke(rel, before, after), diff=diff, path=rel)
 
 
+# A file a skill brings, by its name instead of its words: the looks kit is over 100 kB, half an hour of typing for a model on a PC, and it
+# would come out changed. Resolved here, so that the question, the diff, the hooks and Rewind see a write like any other.
+_OF_SKILL = re.compile(r"\s*skill:([\w-]+)/([\w./-]+)\s*\Z")
+
+
+def _of_skill(content: str) -> str:
+    named = _OF_SKILL.match(content)
+    if not named:
+        return content
+    from ..skills import loader as skills
+    skill = skills.get(named[1])
+    file = skill.asset_path(named[2]) if skill else None
+    if file is None:
+        raise Refused(f"There is no file {named[2]} in a skill called {named[1]}. Write the content itself instead.")
+    return file.read_text(encoding="utf-8", errors="replace")
+
+
 def _plan_write(args: dict, ctx: ToolContext) -> tuple[Path, str, str | None, str, bool]:
     _not_planning(ctx)
     root = _root(ctx)
@@ -431,7 +448,7 @@ def _plan_write(args: dict, ctx: ToolContext) -> tuple[Path, str, str | None, st
     rel = _rel(root, path)
     if path.is_dir():
         raise Refused(f"{rel} is a folder.")
-    content = (args.get("content") or "").replace("\r\n", "\n")
+    content = _of_skill(args.get("content") or "").replace("\r\n", "\n")
     if path.is_file():
         before, crlf = _text(path)
         return path, rel, before, content, crlf

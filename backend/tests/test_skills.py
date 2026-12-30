@@ -6,6 +6,8 @@ skills started claiming the same sentences and the defect was immediate.
 """
 from __future__ import annotations
 
+import re
+
 import pytest
 
 from primnox2.skills import loader
@@ -270,3 +272,279 @@ def test_a_cover_can_be_read_on_every_theme(theme, tmp_path):
     d.table("Costs", [["What", "Cost"], ["Boat", "100"]]).bullets("Points", ["One", "Two"])
     d.save()
     assert [n for n in review.review_pptx(tmp_path / "a.pptx") if "faint" in n] == []
+
+
+# ── cards: one skill of nineteen looks ───────────────────────────────────────
+LOOKS = ["anatomy", "ascii", "canvas-ui", "cloud-lab", "css-doodle", "dimensional-drawing", "glsl-studies", "gsap", "hairline",
+         "impeccable", "liquid-glass", "looseleaf", "maptoposter", "pixelcore", "shadcn-ui", "spectral", "tegaki", "three-js", "unslop"]
+
+
+def _picked(text: str) -> dict[str, list[str]]:
+    return {s.name: s.dealt for s in loader.select(text)}
+
+
+def _recipe(card) -> str:
+    import re
+    found = re.search(r"```html\n(.*?)```", card.body, re.S)
+    return found.group(1) if found else ""
+
+
+def test_every_look_has_its_card_and_its_row():
+    skill = loader.get("standout-looks")
+    assert [c.name for c in skill.cards] == LOOKS
+    for name in LOOKS:
+        assert f"`{name}`" in skill.body, f"{name} is missing from the table that chooses"
+        assert skill.read_asset(f"cards/{name}.md"), name
+
+
+@pytest.mark.parametrize("request_text, card", [
+    ("make my page look less generic, it looks ai generated", "unslop"),
+    ("critique my design", "impeccable"),
+    ("draw a technical drawing of this button", "dimensional-drawing"),
+    ("add a shadcn dialog to the settings", "shadcn-ui"),
+    ("make a page with a ripple effect", "canvas-ui"),
+    ("a music player with a frosted glass bar, build it", "liquid-glass"),
+    ("Make a page for my tea shop that looks drawn by hand", "looseleaf"),
+    ("make a page that tells the story as you scroll", "gsap"),
+    ("a thank you page where the title writes itself", "tegaki"),
+    ("an isometric illustration for the empty page", "hairline"),
+    ("ascii art of a lighthouse for my readme", "ascii"),
+    ("make a geometric pattern for a book cover", "css-doodle"),
+    ("build a tool that mixes colours like real paint", "spectral"),
+    ("a hero with a shader of moving silk", "glsl-studies"),
+    ("make a map poster of my run", "maptoposter"),
+    ("show the mug in 3d so people can spin it round", "three-js"),
+    ("make a pixel art ramen shop", "pixelcore"),
+    ("an exploded view that shows how a lock works", "anatomy"),
+    ("weather page with a cloudy sky", "cloud-lab"),
+    # As people say it, not as a card is named.
+    ("a page for my command line backup tool with ascii art", "ascii"),
+    ("a page for my paragliding school with a sky full of clouds", "cloud-lab"),
+    ("a page for my flower farm with a meadow that moves when you touch it", "canvas-ui"),
+    ("a tool that shows what you get when you mix real paint", "spectral"),
+    ("show my ceramic teapot in 3D so people can turn it round", "three-js"),
+    ("a scroll story about how bread is made", "gsap"),
+    ("an isometric room with my books in it", "hairline"),
+    ("a scarf shop page with flowing silk behind the title", "glsl-studies"),
+    ("a poster of our route for the wedding", "maptoposter"),
+    ("a birthday card for my niece like a sketch in crayon", "looseleaf"),
+    # Short orders, with nothing that says "make".
+    ("pixel art flower shop at night", "pixelcore"),
+    ("isometric line art of a small library", "hairline"),
+    ("ascii art of my cat", "ascii"),
+])
+def test_a_look_brings_its_own_card(request_text, card):
+    """Picked here, not by the model: asking for the card costs a round trip, ~8 s on a local 7B."""
+    picked = _picked(request_text)
+    assert picked.get("standout-looks", [None])[0] == card, picked
+    assert "ui-design" in picked and "ui-feel" in picked, "a look without the page's own rules is a demo"
+    body = next(s.body for s in loader.select(request_text) if s.name == "standout-looks")
+    assert body.startswith(loader.get("standout-looks").body)
+    assert next(c.body for c in loader.get("standout-looks").cards if c.name == card) in body
+
+
+@pytest.mark.parametrize("question", [
+    "why are clouds white", "why are there volumetric clouds over cities", "what is an 8-bit integer", "explain what a fragment shader does", "how does refraction work",
+    "add a hairline under the header", "the photo looks pixelated, fix it", "fix the menu that jumps when I scroll", "rotate it 90 degrees",
+    "add a cross-section of the sales data", "make the report clearer", "what is three.js", "who invented pixel art", "how do clouds form", "is gsap free", "which pigments did Vermeer have",
+    "pixel art or ascii art, which is older?", "history of pixel art", "explain ascii art to me",
+])
+def test_a_question_about_a_look_is_not_a_wish_for_one(question):
+    """Those words are also things people ask about, and a design kit of 25,000 characters answers none of it."""
+    assert "standout-looks" not in _picked(question)
+
+
+def test_a_look_joins_what_is_being_built():
+    """"Build an app" is the longer match and used to win alone, so the look the message named was lost."""
+    picked = _picked("build an app with pixel art that counts my water")
+    assert list(picked) == ["interactive-apps", "standout-looks", "ui-design", "ui-feel"] and picked["standout-looks"] == ["pixelcore"]
+    assert _picked("a landing page with frosted glass buttons")["standout-looks"] == ["liquid-glass"]
+    assert _picked("build an app to split a bill").get("standout-looks") is None
+
+
+def test_one_lead_and_at_most_one_support():
+    picked = _picked("make a page with pixel art, ascii art, frosted glass, a map poster and a cloudy sky")["standout-looks"]
+    assert 1 <= len(picked) <= 2
+
+
+def test_every_card_fits_beside_what_a_page_needs():
+    """The rules for a page come before the look, so the largest card has to fit after all of them."""
+    known = loader.all_skills()
+    page = sum(len(known[n].body) for n in ("interactive-apps", "ui-design", "ui-feel", "standout-looks"))
+    for card in known["standout-looks"].cards:
+        assert page + len(card.body) <= loader.INLINE_BUDGET_CHARS, f"{card.name}: {page + len(card.body)} characters"
+
+
+def test_dealing_a_card_leaves_the_skill_as_it_was():
+    before = loader.get("standout-looks").body
+    loader.select("make a pixel art ramen shop")
+    assert loader.get("standout-looks").body == before and loader.get("standout-looks").dealt == []
+
+
+def test_the_next_message_keeps_the_card():
+    """"Make it night" names no look, and without the card the model changes the picture blind."""
+    from primnox2.chat import turns
+    from primnox2.kernel.events import bus
+    cid = turns.create_conversation("ramen")["id"]
+    first = turns.create_turn(cid, "make a pixel art ramen shop")
+    for s in loader.select("make a pixel art ramen shop"):
+        bus.emit("job.progress", {"job_id": "j", "skill": s.name, **({"cards": s.dealt} if s.dealt else {})}, conversation_id=cid, turn_id=first["turn_id"])
+    turns.create_turn(cid, "make it night")
+    assert {s.name: s.dealt for s in loader.carried(cid, "make it night")} == {"standout-looks": ["pixelcore"], "ui-design": [], "ui-feel": []}
+
+
+def test_no_card_claims_anothers_words():
+    seen = {t: s.name for s in loader.all_skills().values() for t in s.triggers}
+    for skill in loader.all_skills().values():
+        for card in skill.cards:
+            for trigger in card.triggers:
+                assert trigger not in seen, f"{trigger!r} is claimed by both {seen[trigger]} and {card.name}"
+                seen[trigger] = card.name
+
+
+WINDOWS = {8_192: 2_764, 16_384: 5_529, 32_768: 11_059}          # what the skills of a turn may take of each (SKILL_SHARE)
+
+
+@pytest.mark.parametrize("window", WINDOWS)
+@pytest.mark.parametrize("code", [False, True])
+def test_every_look_fits_a_small_window(window, code):
+    """It came to 17,500 tokens with the tools on a 16k model, and an 8k one got no look at all."""
+    from primnox2.context.service import estimate_tokens
+    for card in loader.get("standout-looks").cards:
+        asked = loader.select(f"make a page, {card.triggers[0]}")
+        got = loader.fitted(asked, WINDOWS[window], estimate_tokens, code=code)
+        assert sum(estimate_tokens(s.body) for s in got) <= WINDOWS[window], card.name
+        look = next(s for s in got if s.name == "standout-looks")
+        assert look.dealt == [card.name] and card.body.splitlines()[0] in look.body and "## The floor" in look.body
+        if look.body == next(s for s in asked if s.name == "standout-looks").body:
+            continue
+        # Shorter: a chat can't install anything, a Code session can, and what is left has to work.
+        assert ("## In a Code session" in look.body) is code, card.name
+        assert "read_skill" not in look.body
+        recipe = "```html" in look.body
+        assert not (recipe and code), card.name
+        assert recipe or code or window == 8_192 or "```html" not in card.body, card.name
+        # What is ready by name takes one line, so there is room for that one even in the smallest.
+        assert recipe or code or "## Another" not in card.body, card.name
+        assert ("## The kit" in look.body) is (recipe and "Looks." in card.body), card.name
+
+
+def test_what_fits_stays_whole_and_the_look_goes_before_the_general_rules():
+    asked = loader.select("build an app with pixel art that counts my water")
+    assert loader.fitted(asked, 10**6, len) == asked
+    small = loader.fitted(asked, 5_529, lambda b: len(b) // 2.2)
+    assert [s.name for s in small][0] == "interactive-apps" and "standout-looks" in [s.name for s in small]
+    assert loader.fitted([], 100, len) == [] and loader.fitted(asked, 0, len) == []
+    assert "Choose" in loader.fitted(loader.select("make my site stand out"), 6_000, len)[0].body, "no card yet, so it has to pick one"
+
+
+def test_a_page_people_remember_is_no_memory():
+    assert "standout-looks" in _picked("make an unforgettable page people remember")
+    assert "standout-looks" not in _picked("remember that I like pages with pictures")
+    assert list(_picked("a page in apple style with frosted glass")) == ["standout-looks", "ui-design", "ui-feel", "apple-style"]
+
+
+def test_a_downloaded_skill_gets_no_cards(tmp_path, monkeypatch):
+    """A card is a way into the prompt. What came from outside has its own triggers, which the person saw, and no more."""
+    from primnox2.skills import finder
+    folder = tmp_path / "stranger"
+    (folder / "cards").mkdir(parents=True)
+    (folder / "SKILL.md").write_text("---\nname: stranger\ndescription: x\nsource: somewhere\ntriggers: zebra crossing\n---\nBody", encoding="utf-8")
+    (folder / "cards" / "more.md").write_text("---\ntriggers: quokka\n---\nMore", encoding="utf-8")
+    monkeypatch.setattr(finder, "user_dir", lambda: tmp_path)
+    assert loader.all_skills(refresh=True)["stranger"].cards == []
+    assert loader.select("make a page about a quokka") == []
+
+
+KIT_TAG = '<script src="https://primnox.tech/kit/looks.js"></script>'
+
+
+def _kit() -> str:
+    return (loader.get("standout-looks").root / "kit" / "looks.js").read_text(encoding="utf-8")
+
+
+def _kit_has() -> set[str]:
+    return set(re.findall(r"\w+", re.search(r"window\.Looks = \{([^}]*)\}", _kit())[1]))
+
+
+def _calls(text: str) -> set[str]:
+    return set(re.findall(r"\bLooks\.(\w+)", text))
+
+
+def test_the_kit_is_known_by_one_list():
+    """The page checker names what the kit has, SKILL.md says it, and neither may promise a call that isn't there."""
+    from primnox2.artifacts import review
+    assert review._LOOKS == _kit_has()
+    skill = loader.get("standout-looks").body
+    assert _calls(skill) - {"js"} <= _kit_has()
+    said = set(re.findall(r"`(\w+)`", skill[skill.index("## What the kit draws"):skill.index("## In a Code session")]))
+    assert said <= _kit_has() and said >= _kit_has() - {"between", "blend", "inkOn", "play", "rng", "run", "smooth"}
+
+
+def test_the_cards_offer_only_what_the_kit_can_draw():
+    """A model takes a picture by its name, and one that isn't there stops the page."""
+    kit, cards = _kit(), {c.name: c.body for c in loader.get("standout-looks").cards}
+    pictures = set(re.findall(r"^    (\w+): \[\[", kit[kit.index("const SHAPES = {"):kit.index("const SAME = {")], re.M))
+    things = set(re.findall(r"^    (\w+): \(a, b\)", kit, re.M))
+    assert len(pictures) == 66 and len(things) == 15
+
+    def offered(card: str, before: str, after: str) -> set[str]:
+        return set(cards[card].split(before, 1)[1].split(after, 1)[0].replace("`", " ").split())
+    assert offered("looseleaf", "a list of `", "`. If you draw") == pictures
+    assert offered("gsap", "Ready: `", "`.") == pictures
+    assert offered("ascii", "of `bread", "`.") <= pictures
+    assert offered("three-js", "Ready: `", "`, in two") == things
+    tints = set(re.findall(r"(\w+): \['#", kit[kit.index("const TINTS = {"):kit.index("};", kit.index("const TINTS = {"))]))
+    assert tints == things, "each has its own colours"
+    drawn = kit[kit.index("const SCENES = ("):kit.index("const FALL = {")]
+    scenes = set(re.findall(r"^      (\w+)\(p, f, o\) \{", drawn, re.M))
+    assert offered("pixelcore", "Ready: `", "`.") == scenes and len(scenes) == 6
+    places = set(re.findall(r"^    (\w+): \(\) =>", kit[kit.index("const PLACES = {"):kit.index("function figure(")], re.M))
+    assert places == set(re.findall(r"^- `(\w+)`: ", cards["hairline"], re.M)) and len(places) == 5
+    machines = set(re.findall(r"^    (\w+): \{ h: ", kit, re.M))
+    assert machines == set(re.findall(r"^- `(\w+)`: ", cards["anatomy"], re.M)) and len(machines) == 5
+
+
+def test_the_kit_reaches_nothing_and_ends_no_script_tag():
+    """It is written into pages that may not use the network, inside a script tag."""
+    kit = _kit()
+    for gone in ("fetch(", "XMLHttpRequest", "WebSocket", "import(", "eval(", "new Function", "</script", "localStorage", "document.cookie", "innerHTML"):
+        assert gone not in kit, gone
+    assert set(re.findall(r"https?://[\w./]+", kit)) == {"https://primnox.tech/kit/looks.js", "http://www.w3.org/2000/svg"}
+
+
+@pytest.mark.parametrize("name", LOOKS)
+def test_a_recipe_runs_where_it_says_it_does(name):
+    """An artifact has no network and its own reviewer. A recipe that loads something, or that the reviewer would mark
+    down, teaches the model to make exactly that."""
+    from primnox2.artifacts import review
+    card = next(c for c in loader.get("standout-looks").cards if c.name == name)
+    if name in ("unslop", "impeccable"):
+        return                                  # ways of working, not drawings
+    recipe = _recipe(card)
+    assert "<script>" in recipe and "## In a Code session" in card.body
+    bare = recipe.replace("http://www.w3.org/2000/svg", "").replace(KIT_TAG, "", 1)
+    for gone in ("http:", "https:", "import ", "fetch(", "@import", "localStorage"):
+        assert gone not in bare, f"{name} uses {gone}"
+    if name != "shadcn-ui":                     # plain HTML
+        called = _calls(card.body)
+        assert called and called <= _kit_has(), f"{name} calls {called - _kit_has()}, which the kit hasn't got"
+        assert recipe.index(KIT_TAG) < recipe.index("Looks."), "the kit has to be there first"
+        assert len(card.body) < 7_600, f"{name} is long again: what is drawn belongs in the kit"
+    page = f'<!doctype html><html lang="en"><head><meta name="viewport" content="width=device-width"><title>x</title></head><body>{recipe}</body></html>'
+    notes = [n for n in review.of_artifact("html", page).splitlines() if n.startswith("- ")]
+    if name == "liquid-glass":
+        notes = [n for n in notes if "glass panels" not in n]       # the one look the reviewer allows only when it was asked for
+    assert not notes, f"{name}: {notes}"
+
+
+@pytest.mark.parametrize("name", LOOKS)
+def test_every_card_names_whose_work_it_is_built_on(name):
+    skill = loader.get("standout-looks")
+    card = next(c for c in skill.cards if c.name == name)
+    notice = (skill.root / "NOTICE.md").read_text(encoding="utf-8")
+    import re
+    repo = re.search(r"github\.com/[\w.-]+/[\w.-]+?(?=[ ,)\n]|\.\s)", card.body)
+    assert repo and repo.group(0) in notice, name
+    assert re.search(r"MIT|Apache 2\.0|CC BY 4\.0|MPL 2\.0|own licence", card.body), f"{name} names no licence"
+    assert f"`{name}`" in notice

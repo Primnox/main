@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+- **Ask for a look, and Primnox knows how to make it.** "A page for my tea shop that looks drawn by hand", "show the mug in 3D", "a
+  pixel art ramen shop", "critique my design". One new skill, Standout looks, has a card for each of 19 looks, built on the ideas of 19
+  open projects, with credit. Primnox picks the card your message names by itself, uses the look in one place, and keeps the page usable
+  without it. The drawing is done by a kit of Primnox's own, `Looks`: skies, silk and water, glass, handwriting, lines by hand with 66
+  ready pictures, pixel art with six ready scenes for any hour and weather, objects to turn round (15 of them ready), five places in
+  thin lines whose parts lift and say what they are, and machines cut open that really run (a coffee machine, an engine, a lock, a
+  fridge, a water tank). So a small model on your PC only has to say what to draw. Left to write the drawing itself, one of them
+  answered "looks drawn by hand" with plain white cards. It works offline, also in a page you download, and a machine with no graphics
+  card gets a coarser picture, then a still one. In a Code session Primnox can install the real library, and names its licence first. A
+  question about a look ("why are clouds white?") brings none of it. Primnox Web has them too (`skills/standout-looks/`,
+  `web/looks.ts`).
+- **A page made with Primnox's motion kit plays after you download it.** The saved file asked the internet for a kit that is nowhere
+  there, and stayed empty. Both kits are written into the file now (`artifactLibs.ts` `withOwnKits`).
+- **A small local model keeps its room when a skill comes in.** The instructions of a turn's skills had a limit each and none together:
+  a page with a look came to 17,500 tokens with the tools, on a model that reads 16,000. Together they keep to less than half now, and
+  what your message named goes first (`skills/loader.py` `fitted`).
 - **The browser beside a Code session is one that Primnox uses, and you too.** It was two: Primnox got a page's words, fetched without
   a browser, and you a view of your own that it couldn't see. Now it opens the page, clicks, types, picks from lists and reads what
   came of it, on the app it built as on YouTube, and you watch it live and can take over at any time. On other people's sites it

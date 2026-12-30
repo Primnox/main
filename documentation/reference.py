@@ -170,6 +170,18 @@ def environment() -> None:
     write("environment", "Environment variables", "What you can set outside the app.", "\n".join(parts))
 
 
+def looks() -> str:
+    """The cards of the standout-looks skill, each with the words that bring it in."""
+    rows = []
+    for file in sorted((BACKEND / "primnox2/skills/standout-looks/cards").glob("*.md")):
+        _, head, body = file.read_text(encoding="utf-8").split("---", 2)
+        title = re.search(r"^# [\w/-]+: (.+)$", body, re.M)[1]
+        said = re.search(r"^triggers:\s*(.+)$", head, re.M)[1].split(",")
+        repo = re.search(r"github\.com/([\w.-]+/[\w.-]*\w)", body)[1]
+        rows.append(f"| `{file.stem}` | {cell(title[:1].upper() + title[1:])} | {cell(', '.join(f'“{t.strip()}”' for t in said[:3]))} | [{repo}](https://github.com/{repo}) |")
+    return "\n".join(["| Look | What it is | Say things like | Built on the ideas of |", "|---|---|---|---|"] + rows)
+
+
 def skills() -> None:
     rows = []
     for file in sorted((BACKEND / "primnox2/skills").glob("*/SKILL.md")):
@@ -198,6 +210,28 @@ Every skill has a switch and, on its tile, something to try. One that is off is 
 | Skill | What it's for | Read when you say things like |
 |---|---|---|
 """ + "\n".join(rows) + """
+
+## Looks people remember
+
+`standout-looks` is one skill with a card for each look. Ask for a page, an app or a poster and name the look in your own words:
+"a page for my tea shop that looks drawn by hand". Primnox adds the card for it to its design rules, uses the look in one place, and
+keeps the words readable, the page usable without it, and still for people who asked their computer for less motion.
+
+In a chat everything is drawn by the page itself, with a kit Primnox writes into it. So it works offline, and in the file you get from
+**Download as HTML**. The model only says what to draw, which a small one on your own PC can do too. In a Code session Primnox can install the real library, and
+says whose it is and under which licence before it does. Primnox Web draws them the same way as a chat.
+
+Some things are drawn and ready, so they come out well with any model:
+
+- **By hand:** 66 pictures, from a loaf of bread to a bicycle. In a scroll story each line gets one, which draws itself as you scroll.
+- **Pixel art:** a shop with your sign, a house, a camp, the sea, a room or a city, by day, in the evening or at night, with rain or snow.
+- **Thin lines, seen from above:** a library, a house, an office, a city or a warehouse. Point at a part and it lifts and says what it is.
+- **Cut open and running:** a coffee machine, an engine, a door lock, a fridge or a water tank, with a control to move and real numbers.
+- **3D:** a mug, teapot, vase, bowl, bottle, candle, lamp, chair, table, camera, speaker, house, lighthouse, ring or mushroom to turn round.
+
+A model that can't read much at once gets a shorter card: name one look, not three.
+
+""" + looks() + """
 
 ## Add one somebody else wrote
 

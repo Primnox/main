@@ -408,11 +408,13 @@ class Scheduler:
             from ..memory import lately
             lately.settle(conversation_id)          # what they told the chat they just left (memory/lately.py)
         window = context.budget_for_model(payload.get("model_profile"))
-        # Not one that would fill a small model's window: a skill can be 10,000 tokens, which 32k holds and 16k doesn't.
-        chosen_skills = [s for s in skills.select(payload["text"]) or skills.carried(conversation_id, payload["text"])
-                         if context.estimate_tokens(s.body) <= window * SKILL_SHARE]
+        # Not what would fill a small model's window: a skill can be 10,000 tokens, which 32k holds and 16k doesn't.
+        from ..coding import sessions as code_sessions
+        chosen_skills = skills.fitted(skills.select(payload["text"]) or skills.carried(conversation_id, payload["text"]),
+                                      int(window * SKILL_SHARE), context.estimate_tokens,
+                                      code=code_sessions.effort_for(conversation_id) is not None)
         for skill in chosen_skills:
-            bus.emit("job.progress", {"job_id": job["id"], "skill": skill.name},
+            bus.emit("job.progress", {"job_id": job["id"], "skill": skill.name, **({"cards": skill.dealt} if skill.dealt else {})},
                      conversation_id=conversation_id, turn_id=turn_id)
 
         # Handed to `build` rather than inserted afterwards. These two blocks
@@ -1943,7 +1945,7 @@ def _sent_whole(name: str) -> bool:
 _FILE_WHOLE = frozenset({"read_file", "search_files"})
 
 
-SKILL_SHARE = 0.45                  # of the window, that one skill's instructions may take
+SKILL_SHARE = 0.45                  # of the window, that the instructions of a turn's skills may take together
 
 
 # Tools that only read: several of them in one reply run in the same step.
