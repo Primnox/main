@@ -24,7 +24,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2, 3, 4, knowledge graph]
+        part: [1, 2, 3, 4, knowledge graph, the real REA]
     defaults:
       run:
         shell: bash
@@ -43,6 +43,9 @@ jobs:
         run: |
           if [ "$PART" = 'knowledge graph' ]; then
             ls tests/test_knowledge_graph.py > part.txt
+          elif [ "$PART" = 'the real REA' ]; then
+            export PRIMNOX2_REAL_REA=1               # fetched, started and used, as on somebody's computer (coding/rea.py)
+            ls tests/test_rea.py > part.txt
           else
             ls tests/test_*.py | grep -v -e test_code_race.py -e test_sandbox_bubblewrap.py -e test_knowledge_graph.py \
               | awk -v part="$PART" 'NR % 4 == part - 1' > part.txt

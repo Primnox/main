@@ -127,7 +127,8 @@ python scripts/rea_files.py 7.2.0 24.24.0
 ```
 
 It downloads each file, writes `rea.json` and brings the skill's text up to date. It sorts the tools too: one that REA doesn't mark as only reading goes under
-`acts` and asks every time. Read the difference in `reads` before you commit: a tool there works without a question. Then run `tests/test_rea.py`, and the numbers in
+`acts` and asks every time. Read the difference in `reads` before you commit: a tool there works without a question. Then run `tests/test_rea.py` with `PRIMNOX2_REAL_REA=1`, which fetches it and works with it (the Windows
+tests do too), and change the numbers in
 `documentation/pages/reverse-engineering.md`, `credits.md` and `guides/built-on.md` if REA has more tools now.
 
 ## Each release

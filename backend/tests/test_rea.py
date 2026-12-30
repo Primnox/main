@@ -5,9 +5,11 @@ import hashlib
 import io
 import json
 import os
+import subprocess
 import sys
 import tarfile
 import threading
+import zipfile
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
@@ -106,10 +108,21 @@ def _tgz(files: dict) -> bytes:
     return out.getvalue()
 
 
+def _zip(files: dict) -> bytes:
+    out = io.BytesIO()
+    with zipfile.ZipFile(out, "w") as z:
+        for name, text in files.items():
+            z.writestr(name, text)
+    return out.getvalue()
+
+
+NODE = "/node.zip" if os.name == "nt" else "/node.tgz"          # as nodejs.org gives it
+
+
 @pytest.fixture
 def places(monkeypatch):
     """A place on this computer that gives REA, Node and Frida, as small as they can be."""
-    given = {"/rea.tgz": _tgz({"package/scripts/rea.mjs": "// rea", "package/package.json": "{}"}), "/node.tgz": _tgz({"node-v1/bin/node": "#!/bin/sh"}),
+    given = {"/rea.tgz": _tgz({"package/scripts/rea.mjs": "// rea", "package/package.json": "{}"}), NODE: _zip({"node-v1/node.exe": "MZ"}) if os.name == "nt" else _tgz({"node-v1/bin/node": "#!/bin/sh"}),
              "/frida.tgz": _tgz({"package/build/src/frida.js": "// frida"}), "/native.tgz": _tgz({"build/frida_binding.node": "native"})}
 
     class Place(BaseHTTPRequestHandler):
@@ -125,13 +138,12 @@ def places(monkeypatch):
     threading.Thread(target=served.serve_forever, daemon=True).start()
     said = lambda path, **more: {"url": f"http://127.0.0.1:{served.server_port}{path}", "sha256": hashlib.sha256(given[path]).hexdigest(), **more}
     system = rea._system()
-    monkeypatch.setattr(rea, "LIST", {**rea.LIST, "rea": said("/rea.tgz"), "node": {"version": "1", "for": {system: said("/node.tgz")}},
+    monkeypatch.setattr(rea, "LIST", {**rea.LIST, "rea": said("/rea.tgz"), "node": {"version": "1", "for": {system: said(NODE)}},
                                       "frida": {"packages": [said("/frida.tgz", to="node_modules/frida")], "for": {system: said("/native.tgz")}}})
     yield given
     served.shutdown()
 
 
-@pytest.mark.skipif(os.name == "nt", reason="Node for Windows comes as a .zip")
 def test_it_is_fetched_whole_with_a_node_of_its_own_and_nothing_older_is_left(places, monkeypatch):
     monkeypatch.setattr(rea, "_their_node", (None,))
     (rea._home() / "7.0.0" / "rea-agents").mkdir(parents=True)
@@ -297,3 +309,21 @@ def test_a_page_is_the_one_in_the_sessions_browser(here, tmp_path, questions, mo
     # The person's own browser is not looked into without a word.
     _call(conv, "mcp__rea__inspect_web_page", {"target_id": "T", "cdp_endpoint": "http://127.0.0.1:9222"})
     assert "Let REA look into the browser at http://127.0.0.1:9222?" in questions[0]["detail"]
+
+
+# ── The real one ─────────────────────────────────────────────────────────────
+@pytest.mark.skipif(not os.environ.get("PRIMNOX2_REAL_REA"), reason="downloads about 150 MB: PRIMNOX2_REAL_REA=1")
+def test_the_real_one_is_fetched_starts_and_works(tmp_path, monkeypatch, questions):
+    """What the small one can't show: file names as long as REA's on Windows, its Node, and that the list is the server's own."""
+    monkeypatch.setattr(rea, "_their_node", (None,))
+    conv = _session(tmp_path)
+    said = _call(conv, "read_skill", {"name": rea.SKILL})["output"]
+    assert "REA's 288 tools" in said, said[-600:]
+    [server] = [s for s in mcp.ensure(tmp_path) if s.cfg["source"] == rea.SOURCE]
+    assert {t["name"] for t in server.tools} == {*rea.LIST["reads"], *rea.LIST["acts"]}
+    (tmp_path / "small.bin").write_bytes(b"\x00\x01Primnox was here\x00\xff")
+    found = _call(conv, "mcp__rea__inspect_file_strings", {"path": str(tmp_path / "small.bin")})
+    assert found["status"] == "success" and "Primnox was here" in found["output"] and not questions, found["output"][:600]
+    rea._with_frida()
+    loads = subprocess.run([rea._node(), "-e", "import('frida').then(f => console.log(typeof f.getLocalDevice))"], cwd=rea._program(), capture_output=True, text=True, timeout=60)
+    assert "function" in loads.stdout or "getLocalDevice" in loads.stdout, loads.stderr[-600:]
