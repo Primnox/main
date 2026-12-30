@@ -1,0 +1,94 @@
+# The engine's tests on Windows, where every one of them is meant to pass, and the ones that work real windows on a real
+# desktop: neither can be run on Linux (CLAUDE.md). By hand, under Actions, and when this file changes. No installer, no
+# release, no key.
+name: Windows tests
+
+on:
+  push:
+    paths:
+      - .github/workflows/windows-tests.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  engine:
+    name: engine, part ${{ matrix.part }}
+    runs-on: windows-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, knowledge graph]
+    defaults:
+      run:
+        shell: bash
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - run: python -m pip install -r requirements.txt pytest
+      # One file reads the whole engine again in nearly every test, so it has a part of its own. The two left out need Linux,
+      # or a race too long for a shared machine (documentation/pages/testing.md).
+      - name: pytest
+        run: |
+          if [ "$PART" = 'knowledge graph' ]; then
+            ls tests/test_knowledge_graph.py > part.txt
+          else
+            ls tests/test_*.py | grep -v -e test_code_race.py -e test_sandbox_bubblewrap.py -e test_knowledge_graph.py \
+              | awk -v part="$PART" 'NR % 4 == part - 1' > part.txt
+          fi
+          python -m pytest -q $(cat part.txt)
+        env:
+          PART: ${{ matrix.part }}
+
+  desktop:
+    name: working real windows
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - run: python -m pip install -r backend/requirements.txt pytest
+      # File by file, with a limit for each: one that hangs on a window must not hide what the others say.
+      - name: the tests that work windows
+        working-directory: backend
+        run: |
+          mkdir -p ../seen; bad=0
+          for t in $(ls tests/test_computer_*.py) tests/test_tool_surface.py tests/test_pick_folder.py; do
+            code=0; timeout 300 python -m pytest -q -m computer "$t" > one.txt 2>&1 || code=$?   # the shell stops at a bare failure
+            [ $code -eq 5 ] && code=0          # nothing in it is marked
+            [ $code -ne 0 ] && { bad=1; echo "::group::$t ($code)"; tail -80 one.txt; echo "::endgroup::"; }
+            echo "$code $t: $(tail -1 one.txt)" | tee -a ../seen/desktop.txt
+            cat one.txt >> ../seen/desktop-full.txt
+          done
+          exit $bad
+      # The benchmark's own solver goes through Primnox's tools without a model: what it can't do, no model can.
+      - name: the benchmark, without a model
+        if: always()
+        working-directory: scripts
+        run: timeout 1200 python -m cua_bench --agent oracle
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: desktop
+          path: |
+            seen/
+            scripts/cua_bench/results/
+          retention-days: 7

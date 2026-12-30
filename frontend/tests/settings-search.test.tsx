@@ -52,12 +52,13 @@ describe('searchSettings', () => {
     expect(labels('color')).toContain('Colour');
   });
   it('every word must match, in any order', () => {
-    expect(labels('backup github')).toEqual(['GitHub for backup']);
-    expect(labels('backup zebra')).toEqual([]);
+    expect(labels('words recovery')).toEqual(['Encrypted database']);
+    expect(labels('words zebra')).toEqual([]);
   });
   it('a label that starts with the query comes before one that only mentions it', () => {
-    const r = labels('encrypted');
-    expect(r.slice(0, 2).sort()).toEqual(['Encrypted backup', 'Encrypted database']);
+    const r = labels('database');
+    expect(r[0]).toBe('Database');
+    expect(r).toContain('Encrypted database');
   });
   it('& and "and" are the same', () => {
     expect(searchSettings('privacy and security').length).toBeGreaterThan(0);

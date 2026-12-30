@@ -79,6 +79,12 @@ describe('what Code says it is doing', () => {
     s = foldCode(s, ev('tool.call', { name: 'code_run', arguments: { command: 'x' } }, 8));
     s = foldCode(s, ev('tool.result', { name: 'code_run', status: 'error', summary: "blocked by your project's rules" }, 9));
     expect((s.turns[0].items.at(-1) as ToolItem).blocked).toBe(true);
+    // What Auto left for later didn't fail either.
+    for (const code of ['left_for_later', undefined]) {
+      s = foldCode(s, ev('tool.call', { name: 'code_run', arguments: { command: 'git push origin main' } }, 10));
+      s = foldCode(s, ev('tool.result', { name: 'code_run', status: 'error', code, summary: 'left for later: it sends something out of this computer' }, 11));
+      expect((s.turns[0].items.at(-1) as ToolItem).blocked).toBe(true);
+    }
   });
 
   it('shows elapsed time the way people say it', () => {

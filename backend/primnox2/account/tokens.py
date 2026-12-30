@@ -1,8 +1,6 @@
-"""Credentials, in the OS keyring — one slot per relationship.
+"""Credentials, in the OS keyring: the session of the Primnox account (who you are).
 
-Two slots, kept apart the way Primnox Web keeps them (ARCHITECTURE_WEB.md §8):
-  SUPABASE — the Primnox account session (who you are)
-  GITHUB   — the primnox-data GitHub App token (which repo backup may write)
+There was a second slot, for the repository a backup to GitHub wrote to. It is only ever cleared now (former_backup.py).
 
 Never in account.json, never in primnox.db, never in a response. Each slot is
 one keyring entry holding the whole pair as JSON, so a half-written pair (new
@@ -25,8 +23,6 @@ log = logging.getLogger("primnox2.account")
 SERVICE = "primnox2-account"
 GITHUB = "github"
 SUPABASE = "supabase"
-# Kept for callers written before the second slot existed.
-USER = GITHUB
 
 
 @dataclass(frozen=True)
@@ -40,7 +36,7 @@ class Tokens:
 
 _memory: dict[str, Tokens] = {}
 _persisted: dict[str, bool] = {}
-# The sign-in threads, the backup thread and request handlers all come through
+# The sign-in threads and request handlers all come through
 # here; without the lock a slot's pair and its persisted flag could end up
 # describing two different pairs.
 _lock = threading.RLock()
@@ -54,7 +50,7 @@ def _keyring():
         return None
 
 
-def save(pair: Tokens, slot: str = GITHUB) -> bool:
+def save(pair: Tokens, slot: str = SUPABASE) -> bool:
     """Store the pair. Returns whether it reached the keyring."""
     with _lock:
         _memory[slot] = pair
@@ -70,7 +66,7 @@ def save(pair: Tokens, slot: str = GITHUB) -> bool:
         return _persisted[slot]
 
 
-def replace_if_present(pair: Tokens, slot: str = GITHUB) -> bool:
+def replace_if_present(pair: Tokens, slot: str = SUPABASE) -> bool:
     """Save `pair` only while the slot still holds something.
 
     A token refresh spends seconds on the network. If Disconnect or sign-out
@@ -84,7 +80,7 @@ def replace_if_present(pair: Tokens, slot: str = GITHUB) -> bool:
         return True
 
 
-def load(slot: str = GITHUB) -> Tokens | None:
+def load(slot: str = SUPABASE) -> Tokens | None:
     with _lock:
         if slot in _memory:
             return _memory[slot]
@@ -108,14 +104,14 @@ def load(slot: str = GITHUB) -> Tokens | None:
             return None
 
 
-def persisted(slot: str = GITHUB) -> bool:
+def persisted(slot: str = SUPABASE) -> bool:
     with _lock:
         if slot in _memory:
             return _persisted.get(slot, False)
         return load(slot) is not None
 
 
-def clear(slot: str = GITHUB) -> None:
+def clear(slot: str = SUPABASE) -> None:
     with _lock:
         _memory.pop(slot, None)
         _persisted.pop(slot, None)

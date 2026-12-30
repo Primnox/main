@@ -4,7 +4,7 @@ lead: Every route the local engine answers.
 ---
 <!-- Written by documentation/reference.py from the code. Change the code, not this page. -->
 
-The backend answers on `http://127.0.0.1:4109` and nowhere else. These are its 342 routes, read from the source.
+The backend answers on `http://127.0.0.1:4109` and nowhere else. These are its 335 routes, read from the source.
 
 :::warning
 This is how the app talks to its own engine, not a public API: routes change between versions without notice. The installed app's engine answers only a request that carries the key the app made when it started, in `X-Primnox-Key`; `/health` is open to all. One you started with `python run.py` has no key, and then a request that changes something must come from an origin Primnox knows, or with none at all.
@@ -17,17 +17,10 @@ Errors come back as `{"detail": "a sentence for a person"}`. Replies stream over
 | Route | What it does |
 |---|---|
 | `GET` `/account` | Get account. |
-| `POST` `/account/backup/confirm_owner` | Backup confirm owner. |
-| `POST` `/account/backup/disable` | Backup disable. |
-| `POST` `/account/backup/enable` | Backup enable. |
-| `POST` `/account/backup/run` | Backup run. |
 | `POST` `/account/beta` | The beta switches. |
-| `POST` `/account/github/cancel` | Github connect cancel. |
-| `POST` `/account/github/connect` | Github connect start. |
-| `POST` `/account/github/disconnect` | Github disconnect. |
-| `POST` `/account/github/open` | Github connect open. |
+| `POST` `/account/former-backup/dismiss` | Former backup dismiss. |
+| `POST` `/account/former-backup/open` | Open one of two GitHub pages in the user's own browser, where they are signed in to GitHub. |
 | `GET` `/account/oauth/callback` | Where the browser lands after GitHub, via Supabase. |
-| `POST` `/account/open` | Open one of a fixed set of GitHub pages in the user's own browser — where they are already signed in to GitHub, which a webview popup is not. |
 | `POST` `/account/signin/cancel` | Signin cancel. |
 | `POST` `/account/signin/github` | Signin github. |
 | `POST` `/account/signin/password` | Signin password. |

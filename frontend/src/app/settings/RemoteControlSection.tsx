@@ -66,7 +66,7 @@ export function RemoteControlSection() {
 
   if (IS_REMOTE) {
     return (
-      <Section title="Remote control" lead="You’re using this PC from Primnox Web. Its account, backup, encryption and remote control itself can only be changed on the PC." />
+      <Section title="Remote control" lead="You’re using this PC from Primnox Web. Its account, encryption and remote control itself can only be changed on the PC." />
     );
   }
   if (!r) return null;
@@ -126,7 +126,7 @@ export function RemoteControlSection() {
         </div>
         <Caption1 className={s.sub}>
           The name Primnox Web shows for this PC. Permissions still ask before Primnox runs a command or controls a window,
-          in the browser you’re using. Your account, backup and encryption can only be changed here.
+          in the browser you’re using. Your account and encryption can only be changed here.
         </Caption1>
         {error && (
           <MessageBar intent="error" layout="multiline">

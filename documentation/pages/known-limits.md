@@ -22,7 +22,7 @@ If something must not leave your computer, use a [local model](local-models.html
 
 ## Encryption
 
-If you encrypt the database and your computer's keychain loses the key, the app has no screen for getting back in with your 12 words yet. Keep a copy of what matters.
+If you encrypt the database and your computer's keychain loses the key, the app has no screen for getting back in with your 12 words yet. Primnox makes no backup of its own either: [keep a copy](privacy.html#keep-a-copy-yourself) of what matters.
 
 ## Using your apps
 
@@ -30,7 +30,7 @@ Letting Primnox work a window is experimental. It does best with ordinary apps a
 
 ## Code
 
-- Going back to an earlier point restores files Primnox edited. What a **command** changed isn't recorded and can't be put back.
+- Going back to an earlier point restores files Primnox edited, and those a command deleted in Auto without asking you. What else a **command** changed can't be put back.
 - Schedules and goals run only while Primnox is open.
 - A session has one folder. Other folders can't be added to it.
 

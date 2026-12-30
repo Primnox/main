@@ -2,8 +2,7 @@
 to fail against the code as it stood, so a pass here is a fix, not a tautology.
 
 Grouped by where the bug lives: the beta escrow and check-in written a day
-earlier, the Supabase session, the backup engine and its GitHub calls, and
-the server's own trust boundaries.
+earlier, the Supabase session, and the server's own trust boundaries.
 """
 from __future__ import annotations
 
@@ -20,8 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from account_fakes import FakeGitHub, FakeKeyring  # noqa: E402
-from primnox2.account import (checkin, escrow, github, github_connect, identity, rest, state,  # noqa: E402
-                              supabase, tokens)
+from primnox2.account import checkin, escrow, identity, rest, state, supabase, tokens  # noqa: E402
 from primnox2.storage import vault  # noqa: E402
 
 UID = "11111111-2222-3333-4444-555555555555"
@@ -78,7 +76,6 @@ def home(tmp_path, monkeypatch):
         device_id=DEVICE,
         account={"user_id": UID, "email": "ada@example.com", "name": "Ada", "avatar_url": None,
                  "provider": "email", "signed_in_at": "2026-09-22T10:00:00Z", "credentials_saved": True},
-        last_owner_id=UID,
     ), tmp_path)
     identity._access_tokens[UID] = "sb_access"
     monkeypatch.setattr(vault, "get_stored_phrase", lambda: PHRASE)
@@ -145,20 +142,6 @@ def test_h02b_keys_left_behind_by_an_offline_sign_out_are_deleted_when_that_pers
     escrow.retry_orphans(home)
     assert any(r.method == "DELETE" for r in api.calls)
     assert UID not in state.load(home)["beta"]["escrow_orphans"]
-
-
-def test_h03_disconnecting_github_deletes_its_escrowed_token(home, monkeypatch):
-    """The token is still valid on GitHub after Disconnect (revoking it there
-    is a separate step), so a copy of it must not outlive the connection."""
-    api = FakeRest().install(monkeypatch)
-    tokens.save(tokens.Tokens(access_token="ghu", refresh_token="ghr"), tokens.GITHUB)
-    state.update(lambda d: d.update(github={"github_id": 7, "login": "octo"}), home)
-    escrow.set_enabled(True, home)
-    api.calls.clear()
-    github_connect.disconnect(home)
-    escrow.push(home)                                        # the reconcile a launch does
-    deleted = {r.url.params.get("kind") for r in api.calls if r.method == "DELETE"}
-    assert f"eq.{escrow.GITHUB_TOKEN}" in deleted
 
 
 def test_h04_an_upload_in_flight_cannot_land_after_the_person_said_no(home, monkeypatch):
@@ -327,48 +310,3 @@ def test_h33_escrow_does_not_say_encryption_is_off_when_it_is_on(home, monkeypat
     assert "encryption is off" not in (_beta(home)["escrow_error"] or "").lower()
 
 
-# ══ GitHub tokens ═════════════════════════════════════════════════════════════
-def test_h14_a_refresh_that_lands_after_disconnect_does_not_bring_the_token_back(home, monkeypatch):
-    tokens.save(tokens.Tokens(access_token="old", refresh_token="ghr", access_expires_at=1.0), tokens.GITHUB)
-    gh = FakeGitHub().install(monkeypatch)
-    arrived = threading.Event()
-
-    def slow_refresh(_request):
-        arrived.set()
-        time.sleep(0.3)
-        return 200, {"access_token": "new", "refresh_token": "ghr2", "expires_in": 28800}
-
-    gh.on("POST", "/login/oauth/access_token", slow_refresh)
-    gh.on("GET", "/user", (200, {"id": 7, "login": "octo"}))
-    worker = threading.Thread(target=lambda: _swallow(github.get_user))
-    worker.start()
-    assert arrived.wait(5)
-    github_connect.disconnect(home)
-    worker.join(5)
-    assert tokens.load(tokens.GITHUB) is None
-
-
-def _swallow(fn):
-    try:
-        fn()
-    except github.GitHubError:
-        pass
-
-
-def test_h36_the_escrowed_github_token_follows_each_rotation(home, monkeypatch):
-    """GitHub retires the refresh token on every refresh. A copy taken at
-    launch is dead after the first backup of the day — escrowing it recovered
-    nothing."""
-    api = FakeRest().install(monkeypatch)
-    tokens.save(tokens.Tokens(access_token="old", refresh_token="ghr1", access_expires_at=1.0), tokens.GITHUB)
-    state.update(lambda d: d.update(github={"github_id": 7, "login": "octo"}), home)
-    monkeypatch.setattr(escrow, "push_soon", lambda h=None: escrow.push(h or home))
-    escrow.set_enabled(True, home)
-    gh = FakeGitHub().install(monkeypatch)
-    gh.on("POST", "/login/oauth/access_token", (200, {"access_token": "new", "refresh_token": "ghr2", "expires_in": 28800}))
-    gh.on("GET", "/user", (200, {"id": 7, "login": "octo"}))
-    api.calls.clear()
-    github.get_user()                                       # rotates
-    tokens_sent = [json.loads(row["secret"])["refresh_token"] for row in api.rows()
-                   if row["kind"] == escrow.GITHUB_TOKEN]
-    assert tokens_sent and tokens_sent[-1] == "ghr2"

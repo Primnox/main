@@ -46,7 +46,7 @@ here and in `inflight.ts` (uploads and answers) share those 512 MB: raise one, l
 ## What stays on the PC
 
 `remote/policy.py`, applied by the connector before a request leaves the link and by `app.py`'s middleware for the
-remote origin: remote control itself, account and backup changes, the vault, exporting or importing model keys, and
+remote origin: remote control itself, account changes, the vault, exporting or importing model keys, and
 anything that opens a window or sign-in page on the PC. Sockets: only `/ws` and a Code session's terminal.
 Permissions (`always_ask`) still ask, in the browser.
 

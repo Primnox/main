@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { api } from '../src/lib/crs';
 import { AccountTab } from '../src/app/settings/AccountTab';
 import { SETTINGS_TABS } from '../src/app/views/SettingsView';
-import { connected, makeAccount, pendingDevice, renderWithAccount, signedOut } from './account-helpers';
+import { makeAccount, renderWithAccount, signedOut } from './account-helpers';
 
 describe('AccountTab', () => {
   it('is the first settings tab', () => {
@@ -35,84 +35,10 @@ describe('AccountTab', () => {
     expect(seen.at(-1)?.state).toBe('signed_out');
   });
 
-  it('GitHub is a separate connection: connect it here without touching the account', async () => {
-    const connect = vi.spyOn(api, 'githubConnect').mockResolvedValue(makeAccount({}, {}, { device: pendingDevice() }));
+  it('offers no backup, and no GitHub to connect for one', () => {
     renderWithAccount(<AccountTab />, makeAccount());
-    expect(screen.getByText('Not connected.')).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Connect GitHub' }));
-    expect(connect).toHaveBeenCalledOnce();
-    expect(await screen.findByText('WDJB-MJHT')).toBeInTheDocument();
-    expect(screen.getByText('Ada Lovelace')).toBeInTheDocument();
-  });
-
-  it('disconnecting GitHub asks first and keeps you signed in', async () => {
-    const disconnect = vi.spyOn(api, 'githubDisconnect').mockResolvedValue(makeAccount());
-    renderWithAccount(<AccountTab />, makeAccount({}, {}, connected));
-    expect(screen.getByText('@octo')).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Disconnect' }));
-    const dialog = screen.getByRole('dialog');
-    expect(within(dialog).getByText(/you stay signed in to Primnox/)).toBeInTheDocument();
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Disconnect' }));
-    await waitFor(() => expect(disconnect).toHaveBeenCalledOnce());
-    expect(await screen.findByText('Not connected.')).toBeInTheDocument();
-  });
-
-  it('a lapsed GitHub connection is a banner, not a lockout', async () => {
-    const connect = vi.spyOn(api, 'githubConnect').mockResolvedValue(
-      makeAccount({}, {}, { ...connected, reauth_needed: true, device: pendingDevice() }),
-    );
-    renderWithAccount(
-      <AccountTab />,
-      makeAccount({}, { state: 'error', last_error: 'GitHub has disconnected Primnox.' }, { ...connected, reauth_needed: true }),
-    );
-    expect(screen.getByText('GitHub disconnected Primnox')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Back up now' })).toBeDisabled();
-    await userEvent.click(screen.getByRole('button', { name: 'Connect again' }));
-    expect(connect).toHaveBeenCalledOnce();
-    expect(await screen.findByText('WDJB-MJHT')).toBeInTheDocument();
-  });
-
-  it('warns when this computer cannot keep the GitHub connection', () => {
-    renderWithAccount(<AccountTab />, makeAccount({}, {}, { ...connected, credentials_saved: false }));
-    expect(screen.getByText("This computer couldn't save the GitHub connection")).toBeInTheDocument();
-  });
-
-  it('a different owner must be confirmed before backup continues', async () => {
-    const confirm = vi.spyOn(api, 'backupConfirmOwner').mockResolvedValue(makeAccount({}, { state: 'off' }, connected));
-    renderWithAccount(<AccountTab />, makeAccount({}, { state: 'blocked_account_mismatch' }, connected));
-    await userEvent.click(screen.getByRole('button', { name: 'Back up for Ada Lovelace' }));
-    expect(confirm).toHaveBeenCalledOnce();
-  });
-
-  it('when backup is on: back up now, turn off, and where it lives', async () => {
-    const run = vi.spyOn(api, 'backupRun').mockResolvedValue(
-      makeAccount({}, { state: 'ready', repo_full_name: 'octo/primnox-data', last_pushed_at: '2026-09-21T13:00:00Z' }, connected),
-    );
-    const off = vi.spyOn(api, 'backupDisable').mockResolvedValue(makeAccount({}, { state: 'off' }, connected));
-    renderWithAccount(
-      <AccountTab />,
-      makeAccount({}, { state: 'ready', repo_full_name: 'octo/primnox-data', last_pushed_at: '2026-09-21T12:00:00Z' }, connected),
-    );
-    expect(screen.getByText('octo/primnox-data')).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Back up now' }));
-    expect(run).toHaveBeenCalledOnce();
-    await userEvent.click(screen.getByRole('button', { name: 'Turn off backup' }));
-    expect(off).toHaveBeenCalledOnce();
-    expect(await screen.findByRole('button', { name: 'Turn on backup' })).toBeInTheDocument();
-  });
-
-  it('a failed backup says why', () => {
-    renderWithAccount(<AccountTab />, makeAccount({}, { state: 'error', last_error: "Can't reach GitHub right now." }, connected));
-    expect(screen.getByText('Last backup failed')).toBeInTheDocument();
-    expect(screen.getByText("Can't reach GitHub right now.")).toBeInTheDocument();
-  });
-
-  it('off because encryption was turned off says so', () => {
-    renderWithAccount(
-      <AccountTab />,
-      makeAccount({}, { state: 'off', last_error: 'Encryption was turned off, so backup stopped.' }, connected),
-    );
-    expect(screen.getByText('Encryption was turned off, so backup stopped.')).toBeInTheDocument();
+    expect(screen.queryByText(/back ?up/i)).toBeNull();
+    expect(screen.queryByText(/GitHub/)).toBeNull();
   });
 
   /* ── the beta switches ──────────────────────────────────────────────── */
@@ -167,9 +93,9 @@ describe('AccountTab', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
-  it('with escrow off it says plainly that nobody can open the backup', () => {
+  it('with escrow off it says plainly that nobody can open the data', () => {
     renderWithAccount(<AccountTab />, makeAccount());
-    expect(screen.getByText(/nobody at Primnox can open your backup/)).toBeInTheDocument();
+    expect(screen.getByText(/nobody at Primnox can open your data/)).toBeInTheDocument();
   });
 
   it('escrow that was agreed to but never arrived does not claim the keys are safe', () => {

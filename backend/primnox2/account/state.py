@@ -1,20 +1,12 @@
-"""account.json — who is signed in on this machine, and where their backup goes.
+"""account.json: who is signed in on this machine.
 
-Version 2 keeps two relationships apart, the way Primnox Web does
-(ARCHITECTURE_WEB.md §8): `account` is the Primnox account (a Supabase user,
-the same one as on the web), and `github` is the primnox-data GitHub App
-connection that backup writes through. Signing in never needs GitHub; backing
-up does.
+`account` is the Primnox account (a Supabase user, the same one as on the web). A file next to primnox.db rather than a table
+inside it: the sign-in gate is decided before the database opens, and on a machine with the vault on the database may still be
+locked at that point. It holds nothing secret: tokens live in the OS keyring (tokens.py).
 
-A file next to primnox.db rather than a table inside it: the sign-in gate is
-decided before the database opens, and on a machine with the vault on the
-database may still be locked at that point. It holds nothing secret — tokens
-live in the OS keyring (tokens.py).
-
-`device_id` and `last_owner_id` outlive sign-out on purpose. The first names
-this machine's backup branch, so it must stay stable; the second is how a
-different Primnox account signing in on this machine is noticed before one
-person's data is pushed into another person's repo.
+`device_id` outlives sign-out on purpose: it is this computer's name among the person's devices. `former_backup` is where a backup
+to GitHub went, for the note that it has ended (former_backup.py). Until then the file had `github`, `backup` and `last_owner_id`
+as well; read, they become that and are gone at the next write.
 """
 from __future__ import annotations
 
@@ -37,11 +29,12 @@ VERSION = 2
 
 _lock = threading.RLock()
 
-# The device id names this machine's backup branch (backup/{device_id}), so it
-# has to be something git accepts as a ref component. Deliberately narrower
-# than git's own rules: letters, digits, dot, dash, underscore — and none of
-# the sequences git refuses ("..", a trailing ".lock", a leading dot).
+# Letters, digits, dot, dash, underscore, and nothing git refuses in a branch's name: a former backup lies in one called after it.
 _REF_SAFE = re.compile(r"^[A-Za-z0-9_-][A-Za-z0-9._-]{0,63}$")
+
+
+# It becomes a link the person opens, and this file can be edited by hand.
+_REPO = re.compile(r"^[A-Za-z0-9-]{1,39}/[A-Za-z0-9._-]{1,100}$")
 
 
 def _ref_safe(device_id: object) -> bool:
@@ -57,10 +50,8 @@ def default() -> dict:
     return {
         "version": VERSION,
         "device_id": uuid.uuid4().hex,
-        "last_owner_id": None,
         "account": None,
-        "github": None,
-        "backup": default_backup(),
+        "former_backup": None,
         "beta": default_beta(),
     }
 
@@ -95,26 +86,6 @@ def default_beta() -> dict:
     }
 
 
-def default_backup() -> dict:
-    return {
-        "enabled": False,
-        "needs_install": False,
-        "owner_mismatch": False,
-        "installation_id": None,
-        "repo_full_name": None,
-        "repo_id": None,
-        "last_pushed_at": None,
-        "last_attempt_at": None,
-        "last_snapshot_sha256": None,
-        # Which key sealed the copy in the repo. Unchanged data under a new key
-        # still has to be pushed again, or the backup opens only with old words.
-        "last_key_id": None,
-        # The installation covers every repository, not only primnox-data.
-        "all_repos": False,
-        "last_error": None,
-    }
-
-
 def _path(home: Path | None) -> Path:
     return (home or paths.root()) / FILE
 
@@ -141,7 +112,7 @@ def load(home: Path | None = None) -> dict:
             _write(path, data)
             return data
         if data.get("version") == 1:
-            data = _migrate_v1(data)
+            data = _repair(_migrate_v1(data))
             _write(path, data)
         if data.get("version") != VERSION:
             # Written by a newer Primnox. Overwriting it would throw away fields
@@ -160,27 +131,17 @@ def _repair(data: dict) -> dict:
     default rather than allowed to crash every request — a crash here keeps
     the whole app behind the sign-in gate."""
     if not _ref_safe(data.get("device_id")):
-        # A hand edit that git can't name a branch after would break backup for
-        # good, with an error ("turn it off and on") that can't fix it.
         data["device_id"] = uuid.uuid4().hex
     if not isinstance(data.get("account"), dict) or not data["account"].get("user_id"):
         data["account"] = None
-    if not isinstance(data.get("github"), dict) or not data["github"].get("login"):
-        data["github"] = None
-    if not isinstance(data.get("last_owner_id"), str):
-        data["last_owner_id"] = None
-    backup = default_backup()
-    raw = data.get("backup")
-    if isinstance(raw, dict):
-        for key, default_value in backup.items():
-            value = raw.get(key, default_value)
-            if default_value is False or key in ("enabled", "needs_install", "owner_mismatch"):
-                backup[key] = value if isinstance(value, bool) else False
-            elif key in ("installation_id", "repo_id"):
-                backup[key] = value if isinstance(value, int) and not isinstance(value, bool) else None
-            else:
-                backup[key] = value if isinstance(value, str) else None
-    data["backup"] = backup
+    was = data.pop("backup", None)
+    if not data.get("former_backup") and isinstance(was, dict) and was.get("last_pushed_at"):
+        data["former_backup"] = was                     # something is there: one that was set up and never ran left nothing
+    for key in ("github", "last_owner_id"):
+        data.pop(key, None)
+    was = data.get("former_backup")
+    data["former_backup"] = ({k: was[k] if isinstance(was.get(k), str) else None for k in ("repo_full_name", "last_pushed_at")}
+                             if isinstance(was, dict) and _REPO.match(str(was.get("repo_full_name") or "")) else None)
     beta = default_beta()
     raw_beta = data.get("beta")
     if isinstance(raw_beta, dict):
@@ -197,8 +158,8 @@ def _repair(data: dict) -> dict:
 
 
 def update(change: Callable[[dict], None], home: Path | None = None) -> dict:
-    """Read, change and write back under one lock — the sign-in thread, the
-    backup thread and request handlers all write this file."""
+    """Read, change and write back under one lock — the sign-in thread and
+    request handlers all write this file."""
     with _lock:
         data = load(home)
         change(data)
@@ -207,48 +168,22 @@ def update(change: Callable[[dict], None], home: Path | None = None) -> dict:
 
 
 def clear_account(data: dict) -> None:
-    """Sign out: the Primnox account and the GitHub connection both go — a
-    shared computer must not keep writing one person's backup after they
-    leave. device_id and last_owner_id stay (see the module docstring)."""
+    """Sign out. device_id stays (see the module docstring); where their backup went is theirs, not the next person's."""
     data["account"] = None
     # Escrow is a consent, not a setting: it ends with the session that gave
     # it. The next person to sign in has to say yes for themselves. (Deleting
     # the uploaded copies is identity.sign_out's job; it still has a token.)
     beta = data.setdefault("beta", default_beta())
     beta.update(escrow=False, escrow_pushed_at=None, escrow_error=None, escrow_withdraw_pending=False)
-    clear_github(data)
-
-
-def clear_github(data: dict) -> None:
-    """The backup's repository, errors and history belong to the GitHub
-    connection; without it none of them mean anything, and on a shared
-    computer they are the last person's details."""
-    data["github"] = None
-    data["backup"] = default_backup()
+    data["former_backup"] = None
 
 
 def _migrate_v1(old: dict) -> dict:
-    """Version 1 used the GitHub user as the account. That user is kept as the
-    GitHub connection; the Primnox account is empty until the next sign-in,
-    which then claims this machine (last_owner_id held a GitHub id, and ids
-    from two different systems must never be compared)."""
-    gh = old.get("account")
+    """Version 1 used the GitHub user as the account. The Primnox account is empty until the next sign-in; the backup it made
+    is told of then."""
     data = default()
     data["device_id"] = old.get("device_id") or data["device_id"]
-    data["backup"].update(old.get("backup") or {})
-    data["backup"]["owner_mismatch"] = False          # the owner check restarts with the new ids
-    if gh:
-        data["github"] = {
-            "github_id": gh.get("github_id"),
-            "login": gh.get("login"),
-            "name": gh.get("name"),
-            "avatar_url": gh.get("avatar_url"),
-            "connected_at": gh.get("signed_in_at"),
-            "reauth_needed": bool(gh.get("reauth_needed")),
-            "credentials_saved": gh.get("credentials_saved", True),
-        }
-    else:
-        data["backup"]["enabled"] = False
+    data["backup"] = old.get("backup")                  # _repair() reads it
     log.info("account.json migrated from version 1")
     return data
 

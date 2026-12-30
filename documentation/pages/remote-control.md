@@ -32,7 +32,7 @@ Nothing it can read. The browser and the PC agree on keys of their own when they
 A browser using your PC can't change:
 
 - remote control itself
-- your account: signing out, backup, GitHub
+- your account, such as signing out
 - the encrypted database and its twelve words
 - exporting or importing your model keys
 - installing or signing in to Codex or Antigravity

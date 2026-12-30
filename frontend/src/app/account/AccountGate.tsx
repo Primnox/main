@@ -3,9 +3,9 @@ import { MessageBar, MessageBarBody, MessageBarTitle, makeStyles, mergeClasses, 
 import { FluentTitleBar, SplashLoader } from '@primnox/ui';
 import { ApiError, api, friendlyError, type Account } from '../../lib/crs';
 import { IS_REMOTE } from '../../lib/platform';
-import { BackupSetup } from './BackupSetup';
 import { ChooseModel } from './ChooseModel';
 import { ACCOUNT_POLL_MS, AccountContext, needsPolling } from './context';
+import { FormerBackupNote } from './FormerBackupNote';
 import { SignInScreen } from './SignInScreen';
 import { UpdateButton } from '../updates/UpdateButton';
 
@@ -69,16 +69,14 @@ const saidLater = () => {
  * Three rules. "The backend isn't up yet" is not "signed out" — that shows a
  * neutral spinner, never the sign-in screen, or every cold start would flash
  * it at people who signed in months ago. The answer comes from a local file
- * (GET /account never reaches GitHub), so offline is instant. And the backup
- * offer appears only straight after a sign-in in this window, never on an
- * ordinary launch. */
+ * (GET /account never reaches the network), so offline is instant. And who
+ * had a backup on GitHub is told once that it has ended, before the app opens:
+ * they would go on counting on it. */
 export function AccountGate({ children }: { children: ReactNode }) {
   const styles = useStyles();
   const [account, setAccount] = useState<Account | null>(null);
-  const [offerBackup, setOfferBackup] = useState(false);
   const [askModel, setAskModel] = useState(false);
   const [bootError, setBootError] = useState<string | null>(null);
-  const everSignedOut = useRef(false);
   /* The start screen opens into the app when the engine answers. The app is there underneath from the first moment:
      nobody waits for the drawing. */
   const [opening, setOpening] = useState(false);
@@ -131,15 +129,6 @@ export function AccountGate({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  useEffect(() => {
-    if (!account) return;
-    if (account.state !== 'signed_in') everSignedOut.current = true;
-    else if (everSignedOut.current) {
-      everSignedOut.current = false;
-      if (account.backup.state === 'off') setOfferBackup(true);
-    }
-  }, [account]);
-
   /* Nothing can answer: the engine is on its stand-in. Asked after a sign-in and at every start, until there is a
      model or they said "Later". From a browser using this PC it is the PC's to choose. */
   const signedIn = account?.state === 'signed_in';
@@ -187,7 +176,8 @@ export function AccountGate({ children }: { children: ReactNode }) {
     );
   }
 
-  const gated = !GUEST && (account.state !== 'signed_in' || offerBackup || askModel);
+  const formerBackup = IS_REMOTE ? null : account.former_backup;   // from a browser using this PC, it is the PC's to say
+  const gated = !GUEST && (account.state !== 'signed_in' || Boolean(formerBackup) || askModel);
   return (
     <AccountContext.Provider value={{ account, setAccount: adopt }}>
       {opening && <SplashLoader leaving />}
@@ -210,7 +200,7 @@ export function AccountGate({ children }: { children: ReactNode }) {
               />
             ) : (
               <div className={styles.card}>
-                <BackupSetup variant="first-run" onClose={() => setOfferBackup(false)} />
+                {formerBackup && <FormerBackupNote was={formerBackup} />}
               </div>
             )}
           </main>

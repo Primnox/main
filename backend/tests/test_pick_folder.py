@@ -40,6 +40,7 @@ def test_a_window_that_did_not_open_is_said_and_is_not_a_cancel(client, monkeypa
 # to a ChatGPT plan and this window were both broken by it, for everybody who had installed Primnox and for nobody who ran
 # the source.
 MAY = {"settings/cli_connections.py",       # says "--bridge" to the app itself when it is packed
+       "models/hearing.py",                 # says "--hear" to it, the same way
        "benchmark/service.py"}              # a developer's screen, from the source only
 
 

@@ -77,7 +77,8 @@ def test_or_erased_at_once_one_or_all(fresh):
     one = ids()["Is learning Zebrawood carving"]
     memory.forget(one)
     memory.forget(ids()["Weighs 92 kg"])
-    assert api.delete(f"/memories/forgotten/{one}").json()["erased"] and everywhere() == []
+    got = api.delete(f"/memories/forgotten/{one}")
+    assert got.status_code == 200 and got.json()["erased"] and everywhere() == [], (got.status_code, got.text, one, everywhere())
     assert api.delete(f"/memories/forgotten/{one}").status_code == 404
     assert api.delete(f"/memories/forgotten/{ids()['Lives in Pune']}").status_code == 404 and "Lives in Pune" in ids()         # it stands
     assert api.delete("/memories/forgotten").json() == {"erased": 1} and api.get("/memories/forgotten").json()["forgotten"] == []

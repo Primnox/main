@@ -77,14 +77,14 @@ def test_both_ends_of_a_key_exchange_reach_the_same_secret():
 
 @pytest.mark.parametrize("method, path", [
     ("POST", "/remote/enable"), ("GET", "/remote"), ("POST", "/remote/disconnect"),
-    ("POST", "/account/signout"), ("POST", "/account/backup/disable"), ("GET", "/account/oauth/callback?code=1"),
+    ("POST", "/account/signout"), ("POST", "/account/former-backup/open"), ("GET", "/account/oauth/callback?code=1"),
     ("POST", "/vault/phrase"), ("POST", "/vault/disable"),
     ("GET", "/models/export"), ("POST", "/models/import"),
     ("POST", "/models/clis/claude/install"), ("POST", "/code/sessions/abc/page"), ("POST", "/integrations/google/authorize"),
     ("GET", "/conversations/../remote"), ("GET", "/code//x"), ("GET", "/x/%2e%2e/remote"),
     ("TRACE", "/health"), ("GET", "relative"),
     # The same addresses with letters written as codes, which the backend reads as the letters.
-    ("GET", "/%76ault/words"), ("GET", "/remot%65"), ("POST", "/account/%62ackup/disable"),
+    ("GET", "/%76ault/words"), ("GET", "/remot%65"), ("POST", "/account/%62eta"),
     ("GET", "/models/expor%74"), ("GET", "/%2E%2E/remote"),
 ])
 def test_what_stays_on_the_pc(method, path):

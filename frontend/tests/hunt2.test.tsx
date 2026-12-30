@@ -7,9 +7,8 @@ import { ApiError, api } from '../src/lib/crs';
 import { PrivacyTab } from '../src/app/settings/PrivacyTab';
 import { AccountTab } from '../src/app/settings/AccountTab';
 import { SignInScreen } from '../src/app/account/SignInScreen';
-import { BackupSetup } from '../src/app/account/BackupSetup';
 import { RecoveryWords } from '../src/app/account/RecoveryWords';
-import { connected, makeAccount, renderWithAccount, signedOut } from './account-helpers';
+import { makeAccount, renderWithAccount, signedOut } from './account-helpers';
 
 const WORDS = 'able baby cable dance eagle fabric gadget habit ice jacket kangaroo label';
 
@@ -62,11 +61,23 @@ describe('encryption from Settings › Privacy', () => {
     expect(screen.queryByText('Failed to fetch')).not.toBeInTheDocument();
   });
 
-  it('h22 — turning encryption off says the backup stops with it', async () => {
-    vi.spyOn(api, 'vault').mockResolvedValue({ enabled: true, locked: false });
-    privacy(makeAccount({}, { state: 'ready', repo_full_name: 'octo/primnox-data' }, connected));
-    await userEvent.click(await screen.findByRole('button', { name: 'Turn off encryption' }));
-    expect(within(screen.getByRole('dialog')).getByText(/backup/i)).toBeInTheDocument();
+  it('h31 — a failed switch-on retries with the words already written down, not new ones', async () => {
+    vi.spyOn(api, 'vault').mockResolvedValue({ enabled: false, locked: false });
+    const phrase = vi.spyOn(api, 'newVaultPhrase').mockResolvedValue({ mnemonic: WORDS });
+    const setup = vi
+      .spyOn(api, 'setupVault')
+      .mockRejectedValueOnce(new ApiError('keychain refused', 500, null))
+      .mockResolvedValue({ mnemonic: WORDS });
+    privacy();
+    await userEvent.click(await screen.findByRole('button', { name: 'Set up encryption' }));
+    await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Encrypt' }));
+    await screen.findByRole('list', { name: /Recovery phrase/ });
+    await writeDownAndConfirm();
+    await waitFor(() => expect(setup).toHaveBeenCalledOnce());
+    await userEvent.click(await screen.findByRole('button', { name: 'Confirm' }));
+    await waitFor(() => expect(setup).toHaveBeenCalledTimes(2));
+    expect(setup).toHaveBeenLastCalledWith(WORDS);
+    expect(phrase).toHaveBeenCalledOnce();              // the paper they hold is still the key
   });
 
   it('h34 — a status it cannot read is said, not spun on for ever', async () => {
@@ -83,22 +94,6 @@ describe('the recovery words', () => {
     expect(screen.queryByText(/aren.t stored anywhere this app can read back/)).not.toBeInTheDocument();
   });
 
-  it('h31 — a failed switch-on retries with the words already written down, not new ones', async () => {
-    vi.spyOn(api, 'vault').mockResolvedValue({ enabled: false, locked: false });
-    const phrase = vi.spyOn(api, 'newVaultPhrase').mockResolvedValue({ mnemonic: WORDS });
-    const setup = vi
-      .spyOn(api, 'setupVault')
-      .mockRejectedValueOnce(new ApiError('keychain refused', 500, null))
-      .mockResolvedValue({ mnemonic: WORDS });
-    vi.spyOn(api, 'backupEnable').mockResolvedValue(makeAccount({}, { state: 'ready', repo_full_name: 'octo/primnox-data' }, connected));
-    renderWithAccount(<BackupSetup variant="settings" onClose={() => {}} />, makeAccount({}, {}, connected));
-    await screen.findByText('First, your 12 words');
-    await writeDownAndConfirm();
-    await userEvent.click(await screen.findByRole('button', { name: 'Try again' }));
-    await waitFor(() => expect(setup).toHaveBeenCalledTimes(2));
-    expect(setup).toHaveBeenLastCalledWith(WORDS);
-    expect(phrase).toHaveBeenCalledOnce();              // the paper they hold is still the key
-  });
 });
 
 describe('Settings › Account', () => {
@@ -109,12 +104,11 @@ describe('Settings › Account', () => {
   });
 
   it('h25 — reads the account again when opened, instead of showing whatever it last saw', async () => {
-    const fresh = vi.spyOn(api, 'account').mockResolvedValue(
-      makeAccount({}, { state: 'error', last_error: 'GitHub is having trouble.', repo_full_name: 'octo/primnox-data' }, connected),
-    );
-    renderWithAccount(<AccountTab />, makeAccount({}, { state: 'ready', repo_full_name: 'octo/primnox-data' }, connected));
+    const beta = { ...makeAccount().beta, escrow: true, escrow_error: 'Nothing has been copied yet.' };
+    const fresh = vi.spyOn(api, 'account').mockResolvedValue(makeAccount({ beta }));
+    renderWithAccount(<AccountTab />, makeAccount());
     await waitFor(() => expect(fresh).toHaveBeenCalled());
-    expect(await screen.findByText('GitHub is having trouble.')).toBeInTheDocument();
+    expect(await screen.findByText('Nothing has been copied yet.')).toBeInTheDocument();
   });
 
   it('h01 — keys not yet deleted are not described as gone', () => {
@@ -128,7 +122,7 @@ describe('Settings › Account', () => {
         } as never,
       }),
     );
-    expect(screen.queryByText(/nobody at Primnox can open your backup/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/nobody at Primnox can open your data/)).not.toBeInTheDocument();
     expect(screen.getByText(/still on Primnox.s servers/i)).toBeInTheDocument();
   });
 
@@ -161,17 +155,3 @@ describe('the sign-in form', () => {
     await waitFor(() => expect(screen.getByLabelText(/Password/)).toHaveFocus());
   });
 });
-
-describe('backup setup, install step', () => {
-  it("h37 — \"I've installed it\" when it is still not installed says so", async () => {
-    const needs = makeAccount({}, { state: 'needs_install', last_error: null }, connected);
-    vi.spyOn(api, 'vault').mockResolvedValue({ enabled: true, locked: false });
-    const enable = vi.spyOn(api, 'backupEnable').mockResolvedValue(needs);
-    renderWithAccount(<BackupSetup variant="settings" onClose={() => {}} />, needs);
-    await userEvent.click(await screen.findByRole('button', { name: "I've installed it" }));
-    await waitFor(() => expect(enable).toHaveBeenCalledOnce());
-    // Same screen, same words, nothing new: indistinguishable from a dead button.
-    expect(await screen.findByText(/still (isn.t|not) installed|can.t see the installation|not installed yet/i)).toBeInTheDocument();
-  });
-});
-

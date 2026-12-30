@@ -48,9 +48,9 @@ from .sandbox import supervisor
 from .kernel.trace import recorder
 from .request_body import json_object
 from .storage import db, vault
-from .account import backup as account_backup
 from .account import checkin as account_checkin
 from .account import escrow as account_escrow
+from .account import former_backup
 from .account import reply_stats as account_reply_stats
 from .account import routes as account_routes
 from .study import routes as study_routes
@@ -297,8 +297,8 @@ async def _startup() -> None:
     _push_sub_id = bus.subscribe(_push_to_clients)
     recorder.start()
     scheduler.scheduler.start()
-    # After db.init(): the schedule reads its interval from the tunables table.
-    account_backup.start_scheduler(APPDATA)
+    # Off the startup path: it asks the keychain, once, for whoever had a backup to GitHub.
+    threading.Thread(target=former_backup.clear_out, args=(APPDATA,), name="primnox2-former-backup", daemon=True).start()
     # Beta only: says this build is still in use, on its own thread so a slow
     # network cannot delay the window. Does nothing when signed out or off.
     account_checkin.start(APPDATA)
@@ -405,12 +405,6 @@ async def _shutdown() -> None:
     ollama_server.shutdown()
     from .coding import site
     site.shutdown()
-    # The backup reads primnox.db through its own connection, which the
-    # scheduler's join() knows nothing about; the vault lock below deletes
-    # that file. Wait out a snapshot in progress and let no new one start.
-    if not account_backup.stop(timeout=10.0):
-        clean = False
-
     # Release every Computer Use grant before anything else unwinds. Authority
     # over the user's own applications is a live thing, not stored state: a
     # session that outlives the process that was exercising it is a window
@@ -2233,7 +2227,7 @@ async def vault_status() -> dict:
 async def vault_phrase() -> dict:
     """A phrase to show, with nothing switched on yet.
 
-    Backup setup shows the twelve words before encrypting anything, because
+    The setup shows the twelve words before encrypting anything, because
     the words are shown exactly once: if setup_vault() ran first and the
     person closed the window at that screen, their data would be keyed to
     twelve words nobody had read, and no part of this app could show them

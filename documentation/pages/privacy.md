@@ -11,7 +11,6 @@ lead: What leaves your computer, when, and what never does.
 | What you send to a **hosted** model | Yes, to that service, with personal details swapped out where they were found |
 | Web searches and pages you ask for | Yes, to the search service and that site |
 | Looking for updates, and fetching the models for the Privacy Mirror, memory search and hearing videos, once | Only what any download shows: your IP address and that it is Primnox. To Cloudflare; to GitHub or Hugging Face when it doesn't answer |
-| An encrypted backup, if you turn it on | Yes, to your own GitHub |
 | Signing in | Yes, your email address, to Primnox's account service |
 | The beta check-in | Yes: your account, the version, the operating system and the time. Nothing about what you did. Switch it off in **Settings › Account › Beta**. |
 | How replies on [AI credits](models.html#ai-credits-from-primnox) went | Yes, to Primnox, which pays for them: the model, how long it took, how many tokens, and whether it failed. Never what you wrote or the answer, and nothing from an incognito chat. Not before Primnox has told you so on that PC. Switch it off in **Settings › Account › Beta**. |
@@ -56,9 +55,21 @@ What a tool reads for a reply (a mail, a web page, a file) is held in memory unt
 
 It stays encrypted on the disk while the app is open as well. The key is held in your computer's keychain, so you don't type the words each time.
 
-## Back up
+## Keep a copy yourself
 
-Primnox can keep an encrypted copy of your chats, memory and settings in a private repository in your own GitHub account. It needs the encrypted database, so only scrambled data is ever uploaded. Files you attached and files Primnox made **aren't in it yet**.
+Primnox copies your data nowhere, so it is as safe as this computer's disk. For a copy of your chats, press **Export your chats** in **Settings › Privacy & Security**. For everything, close Primnox and copy [the data folder](files.html).
+
+If the database is encrypted, that copy opens only on this computer, whose keychain holds the key. To take it to another one, turn encryption off and start Primnox once, then close it, copy the folder, and turn encryption on again.
+
+### A copy on GitHub from an earlier version
+
+Before 2.0.0-alpha.8 Primnox could keep an encrypted copy in a private repository in your own GitHub account. That has ended: nothing is uploaded any more, and Primnox has thrown away its key to the repository. Your last copy stays there until you delete it, and your 12 words still open it. It needs Python and [Primnox's source](build-from-source.html):
+
+1. In your `primnox-data` repository, choose the branch that begins with `backup/` and download `desktop/primnox.db.vault`.
+2. In Primnox's `backend` folder, run `python scripts/decrypt_backup.py primnox.db.vault restored.db`, with the path to the file you downloaded, and type your 12 words.
+3. Close Primnox. Move every file in [the data folder](files.html) whose name begins with `primnox.db` to a folder of its own, and put `restored.db` there as `primnox.db`.
+
+To take Primnox's access away on GitHub too, remove it under **Settings › Applications › Authorized GitHub Apps** there.
 
 ## Take it with you, or delete it
 

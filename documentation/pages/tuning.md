@@ -4,7 +4,7 @@ lead: Every number in Primnox you can change, with what it costs to move it.
 ---
 <!-- Written by documentation/reference.py from the code. Change the code, not this page. -->
 
-There are 90. Change them in **Settings › Advanced › Tuning**, or with an environment variable, which wins over what is set in the app. The variable's name is the key in capitals with `PRIMNOX2_` in front: `context.compact_at` is `PRIMNOX2_CONTEXT_COMPACT_AT`.
+There are 88. Change them in **Settings › Advanced › Tuning**, or with an environment variable, which wins over what is set in the app. The variable's name is the key in capitals with `PRIMNOX2_` in front: `context.compact_at` is `PRIMNOX2_CONTEXT_COMPACT_AT`.
 
 ## context
 
@@ -173,10 +173,3 @@ There are 90. Change them in **Settings › Advanced › Tuning**, or with an en
 | Key | Default | Range | What it is, and what moving it costs |
 |---|---|---|---|
 | `chat.smart_titles` | 1 | 0 to 1 | **Name a chat in a few words written by the model, after its first reply (0 off, 1 on).** Until then, and when off or when the model fails, a chat is named from its first message. Adds one short call to the active model after one of a chat's first three replies, on a background thread; never before a reply, never over a name you chose, never for an incognito chat. |
-
-## backup
-
-| Key | Default | Range | What it is, and what moving it costs |
-|---|---|---|---|
-| `backup.interval_hours` | 24 | 1 to 720 | **How often the encrypted backup is pushed to your GitHub repo, at most.** Every push uploads the whole encrypted database — there are no deltas — so a short interval on a large database spends bandwidth all day. A push is also skipped when nothing changed since the last one. |
-| `backup.retry_minutes` | 30 | 5 to 1440 | **How long a failed backup waits before trying again.** Short retries hammer GitHub while you are offline; long ones leave a day's work unbacked-up after a brief outage. |
