@@ -40,6 +40,12 @@ export class Person {
 /** Calls to OpenRouter go to the rig's model, unbuffered (route.fulfill can't stream). */
 export async function wire(ctx: BrowserContext) {
   await ctx.addInitScript(() => {
+    // Somebody who has been through the first screens (frontend/src/app/setup): they stand over the app until then.
+    try {
+      localStorage.setItem('primnox.setupDone', '1');
+    } catch {
+      /* a page with no storage of its own */
+    }
     const real = window.fetch.bind(window);
     window.fetch = (input: RequestInfo | URL, init?: RequestInit) =>
       typeof input === 'string' && input.startsWith('https://openrouter.ai/') ? real(input.replace('https://openrouter.ai', `${location.origin}/or`), init) : real(input, init);
