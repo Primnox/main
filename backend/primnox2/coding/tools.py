@@ -233,7 +233,7 @@ def _guard(fn):
     def run(args: dict, ctx: ToolContext) -> dict:
         try:
             return fn(args, ctx)
-        except Refused as exc:
+        except (Refused, project.PathError) as exc:
             return _result("error", str(exc), str(exc))
         except OSError as exc:
             return _result("error", f"{type(exc).__name__}: {exc}", str(exc))
@@ -485,8 +485,7 @@ def _write_file(args: dict, ctx: ToolContext) -> dict:
 
 # ── Running commands ─────────────────────────────────────────────────────────
 def _shell() -> list[str]:
-    exe = shutil.which("pwsh") or shutil.which("powershell") or "powershell"
-    return [exe, "-NoProfile", "-NonInteractive", "-Command"]
+    return [project.powershell(), "-NoProfile", "-NonInteractive", "-Command"]
 
 
 _kill_tree = background.kill_tree
@@ -1162,7 +1161,9 @@ def _looked(address: str) -> "tuple[str, list]":
     lines = []
     if found["pictures"]:
         lines.append("Pictures of it follow: " + "; ".join(says for says, _ in found["pictures"]) + "."
-                     + (f" The page goes on to {found['wide_height']} px." if found.get("wide_height", 0) > look.SLICE * look.WIDE_SLICES else ""))
+                     + (f" What fills the screen changes as it is scrolled, over {found['plays']} px; between these, scroll and look with code_page."
+                        if found.get("plays") else
+                        f" The page goes on to {found['wide_height']} px." if found.get("wide_height", 0) > look.SLICE * look.WIDE_SLICES else ""))
     lines += [f"- {x}" for x in found["errors"]]
     for kind, where in (("wide", "On a desktop"), ("phone", "On a phone")):
         lines += [f"- {where}: {x}" for x in found[kind] if kind == "wide" or x not in found["wide"]]

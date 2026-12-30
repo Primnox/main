@@ -13,6 +13,8 @@ import pytest
 from primnox2.models import gateway, hub, parts
 from primnox2.privacy import mirror
 
+pytestmark = pytest.mark.usefixtures("mirror_on")
+
 NAME = "thenlper/gte-small"
 RIGHT = b"the model as it is known" * 1000
 WRONG = b"the model, changed by somebody" * 1000

@@ -34,9 +34,6 @@
   it would cost nothing, but whether models follow it as well there has to be measured first.
 4. **The rest of the November branch** `claude/cool-ramanujan-jbjy7z`: a board, "save to Desktop, Documents or Downloads" and
    marks on documents that disagree. Its reminders and tasks are on `main` in another form since 2026-12-25.
-5. **Starting over in Primnox Web.** Somebody who has lost both the passphrase and the recovery words can't use that account
-   again. The server's `DELETE /vault` and `deleteVault` in `web/client/src/vault/remote.ts` are there; the screen that used
-   them went with the old interface.
 6. **The Web server's first event log.** Nothing calls `/conversations/:id/turns`, `/turns/:id/*`, `/replay` and `/github/*`
    any more. Take them out of `web/server/src/routes.ts`, with `events.ts` and `watchdog.ts`, at the next deploy.
 7. **Outcomes per turn.** Tests passed, the person corrected it, retried: recorded, so cost per verified outcome can be

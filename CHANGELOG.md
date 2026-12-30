@@ -9,6 +9,76 @@
 - **The lines of a code block stay under each other while a reply comes in.** When several lines arrived at once, all but the last of
   them could end up in one row to the left of the block, with the rest pushed out of sight, and stayed so after the reply was done
   (`CodeBlock.tsx`).
+- **REA is part of Primnox.** [REA](https://github.com/morluto/rea) by morluto (MIT) takes finished programs, apps, websites and firmware apart. All 288 of its
+  tools, its guide and its nine reference files are in Code sessions now, with nothing to install: Primnox fetches REA 7.2.0 the first time it is needed (51 MB),
+  a Node.js where the computer has no recent one, and Frida when a tool of Frida's is first used, each checked against a SHA-256 written here (`coding/rea.py`,
+  `scripts/rea_files.py`). It looks at the page open in the browser beside the session. 219 tools read, and ask only about a file outside the session's
+  folder or one that can hold keys; the other 69 start a program, watch one or reach a phone, and ask every time, in Auto too. REA and the other projects
+  Primnox is built on are named in Settings › Help, the documentation and the README.
+- **A server with hundreds of tools works.** Primnox took the first 100 of an MCP server's tools and dropped the rest without a word: every tool REA has for a
+  website came after number 200. It takes up to 1,000 now. When describing them would cost over 5,000 tokens in every request, they are listed by name, and
+  one is described when the model asks, before it runs. A hosted model calls them through one function, `use_tool`: it can call only what is sent with the
+  request. What a server answers goes to the model whole, no longer put aside to be read back in a second step. A server's answer may be 40,000 characters long; at 20,000, pages of 32 KB were broken off in the middle.
+- **Code says so when PowerShell is missing.** On a Mac or Linux PC without it, a command ended in "[Errno 2] No such file or directory: 'powershell'". Now a
+  sentence says what to install.
+- **Code sees pages that change as they are scrolled.** A page with a 3D scene or picture that fills the screen while the page moves under it was photographed
+  as one tall picture: the first screen, then black. It is scrolled now, and photographed at up to four places (`coding/look.py`).
+- **Start over in Primnox Web when the passphrase and the recovery words are both lost.** Such an account could never be used again: nobody can
+  open what is in it, and there was no way to put anything else in its place. Now the screen that asks for the passphrase has "I've lost both". It says
+  what is deleted, asks for "start over" to be typed, and opens the same account, empty (`web/Gate.tsx`, `Session.startOver`). Files kept at Supabase
+  go too, which the server can't reach. Another browser that still had the old copy would have gone on from its old place in a count that had begun
+  again, and never seen the new chats; a PC that was running would have sent chats that nothing could open until Primnox was opened the next time.
+  Both notice now, and the PC puts its own chats into the new account (`engine/engine.ts` `startedOver`, `sync/worker.py` `_started_over`).
+- **Ask about a page, and about what is drawn on it.** Of a PDF a model got the words as one long text. "What's on page 3?" was a
+  guess, and a chart, a photo or a scan wasn't there at all. Now every page has its number, and a model that can see gets the pages
+  with something to see on them as pictures, up to four with a message, the page you name first. It gets the pictures in Word and
+  PowerPoint files too, and can look at any page, slide or earlier picture again later (`read_asset` with `page`). So a scan can be read
+  on Linux and macOS as well. PDFium draws the pages, in a program of its own, so that a broken file can't take Primnox down
+  (`assets/page_drawer.py`). With the Privacy Mirror on, a hosted model still gets the words only.
+- **Primnox closes at once.** The window stood there, frozen, for as long as it took to stop what runs behind it, up to several seconds.
+  Now the window goes when you press ×, and the rest stops out of sight (`src-tauri/src/closing.rs`). Open Primnox again in that moment,
+  and it starts again. What you typed in the last half second before closing is kept, too. "Restart now" works the same way.
+- **The Privacy Mirror is off until you switch it on.** It can't hide anything in a picture, so with it on no hosted model could look at a
+  photo or a chart, and nobody was told: the picture was left out and the answer guessed. Now a message with a picture isn't sent while
+  the Mirror is on, and Primnox says what to do (`gateway._refuse_pictures`). Setup no longer ticks it, and its model, 370 MB, is fetched when you
+  switch it on. If you had Primnox before, yours stays on until you switch it off.
+- **A PDF or Word file you ask to have changed keeps its pictures.** "Change the budget in this PDF to 5,000 euros" gave you a new
+  document made from the words alone: with real models, four PDFs of four came back without their two pictures, and one reply said
+  that everything else was unchanged. Now Primnox changes the file you gave it. Only the letters that differ are set anew, in the file's
+  own font where it has them, and pictures, tables and layout aren't touched (`sandbox/doc_changes.py`). It can put another picture in
+  the place of one, translate a page where it stands, and add lines and pictures to a Word file. A scan, or words that don't fit, it says
+  no to. After each run Primnox counts the pictures, and if any are missing it tells the model to start again from your original
+  (`artifacts/review.py`). A new document made out of an old one gets its pictures too.
+  Tried on 22 PDFs from the web as well (tax forms, papers, a press release, a constitution, in eight languages), which showed what our
+  own samples hadn't: a link's underline and its place to click now go with the words, the dots of a list of contents and of a form still
+  end at their number, raised figures (10⁴) stay with theirs, Chinese and Japanese lines may end after any letter, and new words borrow
+  letters from the file's other fonts, so none comes out blank. A link whose words are its address goes to the new one, in Word too. New
+  words in Arabic, Hebrew, Hindi or Thai are refused in a PDF, not garbled; a translation from them can take their place.
+- **Files as people have them.** A search for edge cases found dozens that were changed or read wrongly, most of them with "done". In Word:
+  page numbers were doubled in a translation ("Seite 11"), dates and form fields said the old thing again when the file was opened, page
+  breaks were lost, footnotes and watermarks left out, a phone's photo lay on its side, templates and files with macros didn't open. In a PDF:
+  a salary under a black bar came out beside it, letters the font didn't have stood nowhere, a letterhead vanished from the other pages, and
+  words ran under form fields or off the page. In both, 400 was changed inside 1,400. What can't be changed is said. A form somebody filled in
+  is read with its answers, and the rest of a long scan is read after you have your answer.
+- **Choosing a folder in Code can't take Primnox down.** Now and then the app stopped right after the window for it closed
+  (`coding/pick.py`).
+- **Each chat works on its own version of a file.** Two chats that changed one CV had the later one in both. Retry and an edited message
+  went on with the file the old answer had made, two files of one name couldn't both be opened, and taking a file off a message could delete
+  it from your Library. A change is also understood in everyday words ("4000 -> 5000") and in German, French, Spanish, Italian, Portuguese,
+  Dutch and Hindi (`skills/loader.py`).
+- **Scanned PDFs are read, on Windows.** The model was told "needs OCR", while the words in a photo were read. Now the pages are
+  drawn and read by Windows itself, on the PC (`assets/ocr.py` `read_pages`), in a chat, in a course and in your folders. The text says
+  which pages were read from pictures, and which weren't, since a figure can be misread. Scans that are in the Library already are read at
+  the next start. Where a scan can't be read, the model is told so, and not to guess: it had been told to write a new document with its
+  words, which it didn't have. A page that lies upside down or on its side is turned: Windows doesn't, and gave nonsense that
+  read like words. What stands in one row stays in one, so that a receipt keeps each price with its item; photos too. A locked PDF is
+  called locked, not damaged. The help named a program, Tesseract, that Primnox doesn't use.
+- **Chinese and Japanese in a PDF are letters on Linux too.** Primnox took the first font there was, also one without them, and
+  drew empty boxes (`sandbox/doc_themes.py` `_pdf_font`).
+- **Attach the same file again, and that is the file Primnox works on.** After a change, attaching the original once more, in the same
+  chat or a new one, gave its code the version changed before (`assets/versions.py` `chat_files`).
+- **The installed app has the helpers for designed PDFs and Word files.** They weren't in the installer, so a script that used them
+  stopped with an error there, and never in development (`primnox_backend.spec`).
 
 ## 2.0.0-alpha.8 — 2026-12-30
 

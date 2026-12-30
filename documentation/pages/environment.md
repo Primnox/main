@@ -34,7 +34,7 @@ Set these before Primnox starts. Every [tuning](tuning.html) number can be set t
 |---|---|
 | `PRIMNOX2_AUTO_APPROVE` | What runs without asking: `all`, `safe` or `off`. Tools that always ask still ask. |
 | `PRIMNOX2_ALLOW_UNSANDBOXED` | `1` lets code run where no sandbox is available. Off, it is refused. |
-| `PRIMNOX2_PRIVACY_MIRROR` | Whether personal details are swapped out before a request leaves. |
+| `PRIMNOX2_PRIVACY_MIRROR` | Whether personal details are swapped out before a request leaves: `on` or `off`, which it is by itself. |
 
 ## For finding faults
 
@@ -42,7 +42,6 @@ Set these before Primnox starts. Every [tuning](tuning.html) number can be set t
 |---|---|
 | `PRIMNOX2_TRACE` | `1` keeps a trace of every turn on disk, with what was sent to the model. |
 | `PRIMNOX_COMPUTER_BACKEND` | Which way desktop control reads windows. |
-| `PRIMNOX_OCR_PATH` | Where Tesseract is, for reading text in pictures. |
 
 ## Remote control
 

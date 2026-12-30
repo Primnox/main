@@ -63,7 +63,7 @@ except Exception as _exc:                       # pragma: no cover - platform
     COMPUTER_USE = False
     COMPUTER_USE_UNAVAILABLE = f"{type(_exc).__name__}: {_exc}"
 from .permissions import ALLOW_SITE, DENY, broker
-from .registry import FAMILIES, HIGH, LOW, ToolContext, all_specs, describe_for_prompt, get, named_only, tool_names
+from .registry import FAMILIES, HIGH, LOW, USE_TOOL, ToolContext, all_specs, describe_for_prompt, get, named_only, tool_names
 
 _TOOL_BLOCK = re.compile(r"""<tool\s+name=["']([^"']+)["']\s*>(.*?)</tool>""", re.S)
 
@@ -471,7 +471,7 @@ def system_prompt(*, incognito: bool = False,
         # catalogue is written, so their tools are in it.
         try:
             from ..mcp import manager as mcp_servers
-            mcp_note = mcp_servers.prompt_block(folder)
+            mcp_note = mcp_servers.prompt_block(folder, _begun_with(conversation_id, user_text or "") if conversation_id else user_text or "")
         except Exception:  # pragma: no cover - a server must never stop the turn
             mcp_note = ""
     token = code_tools.ACTIVE.set(folder)
@@ -684,7 +684,7 @@ def _system_prompt(*, incognito: bool = False,
         # month?" read as no desktop work, so the model tried the sandbox four
         # times and told the user their files were out of reach.
         if _advertised("list_folder"):
-            prompt += ("\nrun_python and run_shell cannot see the user's own files. For anything in "
+            prompt += ("\nrun_python and run_shell cannot see the user's own files, only those attached to this chat. For anything in "
                        "Documents, Desktop, Downloads, Pictures, Music or Videos, use list_folder"
                        + (", read_file to read one, search_files to find which file holds something"
                           if _advertised("read_file") else "")
@@ -747,7 +747,7 @@ def _system_prompt(*, incognito: bool = False,
             # that File Explorer was showing, the model ran four run_python
             # probes, found nothing — the sandbox has its own directory — and
             # told the user it could not reach the folder.
-            "run_python and run_shell cannot see the user's own files either: "
+            "run_python and run_shell cannot see the user's own files either, only those attached to this chat: "
             "a folder or file on this computer (Documents, Desktop, Downloads, "
             "any C:\\Users\\… path) is read with read_file and search_files, listed "
             "with list_folder, and changed with change_files — one plan for the "
@@ -1191,8 +1191,45 @@ def _decode_escapes(value: str) -> str:
     return "".join(out)
 
 
+# A hosted model can call only what is sent with the request as a function. A server with hundreds of tools is there by
+# name alone, and the list of functions can't grow while a session runs (it stands first, so all of it would be read and
+# paid for again), and OpenAI takes 128 at most. DeepSeek looked for REA's tools among the computer's programs instead
+# (2026-12-30). So one function calls any of them; everything after this file sees the tool itself, its question included.
+_USE_TOOL_SCHEMA = {"type": "function", "function": {
+    "name": USE_TOOL,
+    "description": "Calls a tool that you were given by name but that isn't among these functions: one of an MCP server's, or of REA's (mcp__rea__…). "
+                   "Without `arguments` it doesn't run: the answer says what the tool does and takes.",
+    "parameters": {"type": "object", "required": ["tool"], "properties": {
+        "tool": {"type": "string", "description": "Its full name, such as mcp__rea__inspect_web_page."},
+        "arguments": {"type": "object", "additionalProperties": True, "properties": {}, "description": "What the tool itself takes."}}}}}
+
+
+def _the_tool_itself(call: dict) -> dict:
+    """A call through use_tool, as a call of the tool it names."""
+    given = call.get("arguments")
+    if call.get("name") != USE_TOOL or not isinstance(given, dict) or not isinstance(given.get("tool"), str) or not given["tool"].strip():
+        return call
+    # Some models put what the tool takes beside its name, or write it as a string.
+    inner = given.get("arguments", {k: v for k, v in given.items() if k != "tool"})
+    if isinstance(inner, str):
+        try:
+            inner = json.loads(inner or "{}")
+        except json.JSONDecodeError as exc:
+            return {**call, "name": given["tool"].strip(), "arguments": {}, "malformed": f"{exc}"}
+    name = given["tool"].strip()
+    if get(name) is None:
+        ends = [n for n in tool_names() if n.startswith("mcp__") and n.endswith("__" + name)]
+        name = ends[0] if len(ends) == 1 else name
+    return {**call, "name": name, "arguments": inner if isinstance(inner, dict) else {}}
+
+
 def parse_calls(text: str) -> list[dict]:
-    """Every tool call in a reply, in the order the model wrote them.
+    """Every tool call in a reply, in the order the model wrote them; one made through use_tool is the call it stands for."""
+    return [_the_tool_itself(call) for call in _calls_in(text)]
+
+
+def _calls_in(text: str) -> list[dict]:
+    """The calls as they are written.
 
     Position decides, not form. The old single-call parser tried the canonical
     block first and only then the variants, so a reply that asked a question in
@@ -1595,7 +1632,7 @@ def schemas_in(prompt: str, named: bool = False) -> list[dict]:
             out.append({"type": "function", "function": {
                 "name": name, "description": f"{about} Call it with {{}} first: the answer says what it takes.",
                 "parameters": {"type": "object", "properties": {}, "additionalProperties": True}}})
-    return out
+    return out + [_USE_TOOL_SCHEMA] if named else out
 
 
 def without_empty_fence(text: str) -> str:
@@ -1613,8 +1650,14 @@ def _reusable(spec) -> bool:
     return sandbox_permissions.is_reusable(spec.manifest)
 
 
+_described: "set[tuple[str | None, str]]" = set()       # tools given by name alone, and the chats told what they take
+
+
 def execute(name: str, arguments: dict, ctx: ToolContext) -> dict:
     """Validate → ask → run → report. Returns a structured tool_result."""
+    if name.startswith("mcp__rea__"):
+        from ..coding import rea
+        rea.wake(ctx)
     spec = get(name)
     if spec is None:
         # Name the real tools, and the nearest miss first.
@@ -1627,8 +1670,9 @@ def execute(name: str, arguments: dict, ctx: ToolContext) -> dict:
         # is needed costs a few tokens and converts a loop into one correction.
         import difflib
         # Not those switched off or not connected: each it tries next is one more refusal.
-        real = sorted(s.name for s in all_specs() if s.is_available())
-        near = difflib.get_close_matches(name, real, n=3, cutoff=0.6)
+        here = [s for s in all_specs() if s.is_available()]
+        near = difflib.get_close_matches(name, sorted(s.name for s in here), n=3, cutoff=0.6)
+        real = sorted(s.name for s in here if not (s.on_asking and s.on_asking()))      # not a server's hundreds over again
         hint = f" Did you mean {', '.join(repr(n) for n in near)}?" if near else ""
         return _error(name, "unknown_tool",
                       f"There is no tool called {name!r}.{hint} "
@@ -1639,13 +1683,20 @@ def execute(name: str, arguments: dict, ctx: ToolContext) -> dict:
     if name in guest.OWNERS_TOOLS and guest.typing(ctx.conversation_id, ctx.turn_id):
         return _error(name, "somebody_else", guest.REFUSED)
 
+    told = spec.on_asking() if spec.on_asking else None
+    if told and not arguments and (ctx.conversation_id, name) not in _described:
+        # Asked what it takes. Not run even when it needs nothing: a tool that clears something would have done so
+        # because a model wanted to know what it is.
+        _described.add((ctx.conversation_id, name))
+        return {**_error(name, "not_run_yet", "It hasn't run. This is what it does and takes; call it again to run it."), "output": told}
+
     errors = spec.validate(arguments)
     if errors:
         # Reported back to the model as a correctable result rather than a
         # failure, so it can fix the call instead of the turn dying.
         # A tool that was only named in the prompt is described here, when it is wanted.
         # In a Code session more are only named (coding/tools.py RARE_IN_CODE), and one called with nothing asks for this.
-        how = (f"How to call it:\n{spec.to_grammar_line()}"
+        how = told or (f"How to call it:\n{spec.to_grammar_line()}"
                if not arguments or any(name in names for _, names in FAMILIES.values()) else "")
         return {**_error(name, "invalid_arguments", "; ".join(errors)), "output": how}
     problem = spec.precheck(arguments, ctx) if spec.precheck else None

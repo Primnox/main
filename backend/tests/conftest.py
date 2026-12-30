@@ -390,6 +390,16 @@ def wait_until(predicate, timeout: float = 20.0, what: str = "condition") -> Non
     raise AssertionError(f"timed out waiting for {what}")
 
 
+@pytest.fixture
+def mirror_on(monkeypatch):
+    """The Privacy Mirror as somebody has it who switched it on; it is off by itself (settings/service.py mirror_on)."""
+    from primnox2.storage import db
+    monkeypatch.setenv("PRIMNOX2_PRIVACY_MIRROR", "on")
+    yield
+    with db.tx() as c:
+        c.execute("DELETE FROM settings WHERE key = 'privacy.mirror_enabled'")
+
+
 @pytest.fixture(scope="session")
 def sandbox_ready():
     """Ensure an execution backend exists, or skip the tests that need one.

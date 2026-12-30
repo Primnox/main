@@ -191,7 +191,7 @@ def about_to_be_written_to(conversation_id: str) -> None:
         from ..context import service as context
         from ..settings import service as settings_service
         with conversation(conversation_id):
-            if (settings_service.get("privacy.mirror_enabled", "on") == "on" and not _is_code_session()
+            if (settings_service.mirror_on() and not _is_code_session()
                     and not context.provider_for(turns.model_profile_of(conversation_id))[0].is_local):
                 mirror.start_model_loading()
     except Exception:                                       # noqa: BLE001 - then it loads with the message, as before
@@ -255,11 +255,20 @@ def _with_thinking(messages: list[dict], base_url: str) -> list[dict]:
             for m in messages]
 
 
-def _as_calls(messages: list[dict]) -> list[dict]:
+def _as_calls(messages: list[dict], offered: "list | None" = None) -> list[dict]:
     """The steps of a Code request in the service's own form: `tool_calls`, and a `tool` message for each
     answer. As text, in our form, the model saw one way of calling in its history and used another
     itself, and mixed them: 62 of 2,259 calls came with the end of a JSON object in the command
-    ('pytest -q", "description": "Run the tests"}'), 2026-12-22."""
+    ('pytest -q", "description": "Run the tests"}'), 2026-12-22. One of a tool that isn't `offered` stands as it was
+    made, through use_tool: a service may refuse a history with a function the request doesn't have."""
+    from ..tools.registry import USE_TOOL
+    names = {t["function"]["name"] for t in offered or () if isinstance(t, dict) and t.get("function")}
+
+    def made_as(call: dict) -> tuple[str, dict]:
+        if USE_TOOL in names and call["name"] not in names:
+            return USE_TOOL, {"tool": call["name"], "arguments": call["arguments"]}
+        return call["name"], call["arguments"]
+
     out: list[dict] = []
     made = 0
     for i, m in enumerate(messages):
@@ -269,8 +278,8 @@ def _as_calls(messages: list[dict]) -> list[dict]:
             made += len(answers)
             out.append({**m, "content": _CALL_BLOCK.sub("\n", m.get("content") or "").strip(),
                         "tool_calls": [{"id": at, "type": "function", "function": {
-                            "name": c["name"], "arguments": json.dumps(c["arguments"], ensure_ascii=False)}}
-                            for at, c in zip(ids, m["calls"])]})
+                            "name": name, "arguments": json.dumps(given, ensure_ascii=False)}}
+                            for at, (name, given) in zip(ids, map(made_as, m["calls"]))]})
             out += [{"role": "tool", "tool_call_id": at, "content": text} for at, text in zip(ids, answers)]
         elif m.get("results") and i and messages[i - 1].get("calls") and len(messages[i - 1]["calls"]) == len(m["results"]):
             # A tool's answer is words only, so what it saw comes after it.
@@ -1015,7 +1024,7 @@ def _said_unseen(messages: list[dict]) -> list[dict]:
     time, also where the pictures are too old to be sent, so that what was sent before stays as it was."""
     return [{**{k: v for k, v in m.items() if k not in ("images", "pictured")}, "content": f"{m.get('content') or ''}\n\n{_NOT_SHOWN}",
              **({"after": "\n\n".join(x for x in (_NOT_SHOWN, m.get("after")) if x)} if m.get("results") else {})}
-            if m.get("pictured") else m for m in messages]
+            if m.get("pictured") or any(p.get("says") for p in m.get("images") or ()) else m for m in messages]
 
 
 def _with_images(messages: list[dict], can_see: bool, style: str) -> list[dict]:
@@ -1033,12 +1042,12 @@ def _with_images(messages: list[dict], can_see: bool, style: str) -> list[dict]:
             continue
         text = m.get("content")
         parts = list(text) if isinstance(text, list) else ([{"type": "text", "text": text}] if text else [])
-        if style == "anthropic":
-            images = [{"type": "image", "source": {"type": "base64", "media_type": p["mime"], "data": p["data"]}}
-                      for p in pics]
-        else:
-            images = [{"type": "image_url", "image_url": {"url": f'data:{p["mime"]};base64,{p["data"]}'}}
-                      for p in pics]
+        images = []
+        for p in pics:
+            if p.get("says"):                               # which page it is, or which picture out of which file
+                images.append({"type": "text", "text": f'{p["says"]}:'})
+            images.append({"type": "image", "source": {"type": "base64", "media_type": p["mime"], "data": p["data"]}} if style == "anthropic"
+                          else {"type": "image_url", "image_url": {"url": f'data:{p["mime"]};base64,{p["data"]}'}})
         out.append({**{k: v for k, v in m.items() if k != "images"}, "content": images + parts})
     return out
 
@@ -1192,7 +1201,7 @@ class OpenAICompatProvider:
             _offer_forced.get() or (not self.is_local and _native_tools_on())) else None
         whole, messages = messages, _without_catalogue(messages, offered)
         if offered and messages is not whole and _is_code_session() and not needs_cache_markers(model or self.model):
-            messages = _with_images(_with_thinking(_as_calls(_without_catalogue(steps, offered)), self.base_url), sees, "openai")
+            messages = _with_images(_with_thinking(_as_calls(_without_catalogue(steps, offered), offered), self.base_url), sees, "openai")
             messages[0] = {**messages[0], "content": _without_our_grammar(messages[0]["content"])}
         if on_openrouter and needs_cache_markers(model or self.model):
             whole, messages = _mark_for_cache(whole), _mark_for_cache(messages)
@@ -2184,6 +2193,8 @@ def stream_completion(messages: list[dict], usage: dict | None = None,
         # the scrubbed payload too; pseudonymized text is never the wrong thing
         # to send somewhere that was already allowed to see the real thing.
         if not cand.is_local and not scrubbed_for_cloud:
+            if not _is_code_session():
+                _refuse_pictures(messages, getattr(cand.provider, "base_url", ""), cand.model)
             sess, outbound = (None, messages) if _is_code_session() else _scrub_watched(messages)
             scrubbed_for_cloud = True
             log.debug("outbound payload %s for the cloud leg of this chain",
@@ -2508,6 +2519,25 @@ def _with_placeholder_note(messages: list[dict]) -> list[dict]:
     return [{"role": "system", "content": PLACEHOLDER_NOTE}] + out
 
 
+class MirrorHidesPictures(RuntimeError):
+    """Pictures with the Privacy Mirror on: nothing was sent."""
+
+
+def _refuse_pictures(messages: list[dict], base_url: str, model: str) -> None:
+    """A picture the person attached, for a hosted model that could look at it, with the Privacy Mirror on: said, not left out.
+
+    It was dropped without a word, and the answer was a guess from whatever text could be read in it (the owner's decision,
+    2026-12-30). Not for a model that reads words only: switching the Mirror off would change nothing there. What a tool saw
+    is `pictured`: it has its words, and the model is told that the pictures weren't sent. So has a document, whose pages (`says`)
+    aren't drawn with the Mirror on (context/images.py may_look)."""
+    from ..settings import service as settings_service
+    if (any(not p.get("says") for m in messages if not m.get("pictured") for p in m.get("images") or ()) and settings_service.mirror_on()
+            and _can_see(base_url, model)):
+        raise MirrorHidesPictures("Your message wasn't sent. The Privacy Mirror is on, and it can't hide personal details in a picture. "
+                                  "Switch it off in Settings \u203a Privacy & Security and try again, send the message without the "
+                                  "picture, or choose a model on this computer.")
+
+
 class MirrorNotReady(RuntimeError):
     """The Privacy Mirror's model is still on its way, so nothing was sent."""
 
@@ -2542,11 +2572,11 @@ def _scrub_outbound(messages: list[dict]) -> tuple["ScrubSession | None", list[d
     through the scrubber untouched by this change.
     """
     from ..settings import service as settings_service
-    if settings_service.get("privacy.mirror_enabled", "on") != "on":
+    if not settings_service.mirror_on():
         return None, messages
     # Pictures stay on this PC while the Mirror is on: it scrubs personal details
-    # out of text, and a picture can't be scrubbed. The OCR text in the message
-    # goes, scrubbed like the rest (context/images.py).
+    # out of text, and a picture can't be scrubbed. One the person attached never
+    # gets this far where the model could have seen it (_refuse_pictures).
     messages = _with_thinking(_without_images(_said_unseen(messages)), "")
 
     try:
@@ -2579,7 +2609,7 @@ def _scrub_outbound(messages: list[dict]) -> tuple["ScrubSession | None", list[d
         if sess.to_original:
             scrubbed = _with_placeholder_note(scrubbed)
         return sess, scrubbed
-    except MirrorNotReady:
+    except (MirrorNotReady, MirrorHidesPictures):
         raise
     except Exception as exc:
         import logging

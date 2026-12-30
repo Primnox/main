@@ -1229,6 +1229,10 @@ export interface SandboxLibraries {
 }
 
 /** The optional downloads (backend models/parts.py). */
+/** Whether the Privacy Mirror is on: as stored, or else as this computer starts out (off, unless it was ticked in Setup). */
+export const mirrorIsOn = (d: { stored?: Record<string, unknown>; defaults?: Record<string, unknown> }): boolean =>
+  (d.stored?.['privacy.mirror_enabled'] || d.defaults?.['privacy.mirror_enabled']) === 'on';
+
 export type Part = 'mirror' | 'memory';
 export interface PartState {
   status: 'ready' | 'loading' | 'failed' | 'declined' | 'not_started';
@@ -1958,7 +1962,7 @@ export const api = {
      "provider.active_profile", …). Read returns everything under `stored`;
      writes PATCH only the keys handed in, so a caller editing one toggle can
      never blank the rest by round-tripping a stale copy. */
-  settings: (): Promise<{ stored: Record<string, any> }> => fetch(`${API}/settings`).then(json),
+  settings: (): Promise<{ stored: Record<string, any>; defaults?: Record<string, any> }> => fetch(`${API}/settings`).then(json),
   /* The body nests under `settings` — a flat map is accepted with 200 and then
      silently ignored, which for a privacy toggle means the UI reports a change
      that never happened. Confirmed against backend/tests/test_settings.py.

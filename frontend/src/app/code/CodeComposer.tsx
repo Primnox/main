@@ -335,7 +335,7 @@ export function EffortPicker({ effort, onChange, disabled }: { effort: CodeEffor
   );
 }
 
-type Attachment = { localId: string; id: string | null; name: string; kind?: string; bytes?: number; status: 'uploading' | 'ready' | 'failed'; error?: string };
+type Attachment = { localId: string; id: string | null; name: string; kind?: string; bytes?: number; here?: boolean; status: 'uploading' | 'ready' | 'failed'; error?: string };
 
 /* The "@" or "/" being typed at the caret, if any. */
 function tokenAt(text: string, caret: number): { kind: '@' | '/'; query: string; start: number } | null {
@@ -508,8 +508,8 @@ export function CodeComposer({
       setAttachments((a) => [...a, { localId, id: null, name: file.name, bytes: file.size, status: 'uploading' }]);
       api
         .upload(file, sessionId ?? undefined)
-        .then((asset: { id: string; kind?: string }) =>
-          setAttachments((a) => a.map((x) => (x.localId === localId ? { ...x, id: asset.id, kind: asset.kind, status: 'ready' } : x))),
+        .then((asset: { id: string; kind?: string; deduplicated?: boolean }) =>
+          setAttachments((a) => a.map((x) => (x.localId === localId ? { ...x, id: asset.id, kind: asset.kind, here: asset.deduplicated, status: 'ready' } : x))),
         )
         .catch((e: unknown) => {
           // It turned red and never said why: too large, or empty.
@@ -521,7 +521,7 @@ export function CodeComposer({
   };
   const remove = (a: Attachment) => {
     setAttachments((list) => list.filter((x) => x.localId !== a.localId));
-    if (a.id) api.deleteAsset(a.id).catch(() => undefined);
+    if (a.id && !a.here && !attachments.some((x) => x !== a && x.id === a.id)) api.deleteAsset(a.id).catch(() => undefined);
   };
   const uploading = attachments.some((a) => a.status === 'uploading');
 

@@ -1098,15 +1098,17 @@ _PLACEHOLDER = re.compile(
 # TrueType font that can. Right-to-left shaping (Arabic, Hebrew) is not done by
 # reportlab, so those letters show but join and run left-to-right.
 _PDF_FONTS = (
-    # (matches, regular files, bold files) — first file that exists wins
-    (re.compile(r"[\u3040-\u30ff]"), ("YuGothR.ttc", "yugothr.ttc"), ("YuGothB.ttc",)),
-    (re.compile(r"[\u1100-\u11ff\uac00-\ud7af]"), ("malgun.ttf",), ("malgunbd.ttf",)),
-    (re.compile(r"[\u3400-\u9fff\uf900-\ufaff]"), ("msyh.ttc",), ("msyhbd.ttc",)),
+    # (matches, regular files, bold files): the first file there is that has all the letters. Linux and macOS ones come after Windows'.
+    (re.compile(r"[\u3040-\u30ff]"), ("YuGothR.ttc", "yugothr.ttc", "ipagp.ttf", "ipag.ttf", "wqy-zenhei.ttc", "Arial Unicode.ttf"), ("YuGothB.ttc",)),
+    (re.compile(r"[\u1100-\u11ff\uac00-\ud7af]"), ("malgun.ttf", "NanumGothic.ttf", "Arial Unicode.ttf"), ("malgunbd.ttf", "NanumGothicBold.ttf")),
+    (re.compile(r"[\u3400-\u9fff\uf900-\ufaff]"), ("msyh.ttc", "wqy-zenhei.ttc", "wqy-microhei.ttc", "ipagp.ttf", "Arial Unicode.ttf"), ("msyhbd.ttc",)),
     (re.compile(r"[\u0900-\u0dff]"), ("Nirmala.ttc",), ("NirmalaB.ttc", "Nirmala.ttc")),
     (re.compile(r"[^\x00-\xff\u2010-\u2122]"),
      ("segoeui.ttf", "arial.ttf", "DejaVuSans.ttf"), ("segoeuib.ttf", "arialbd.ttf", "DejaVuSans-Bold.ttf")),
 )
 _FONT_DIRS = ("C:/Windows/Fonts", "/usr/share/fonts/truetype/dejavu", "/usr/share/fonts/dejavu",
+              "/usr/share/fonts/truetype/wqy", "/usr/share/fonts/wqy-zenhei", "/usr/share/fonts/wqy-microhei",
+              "/usr/share/fonts/opentype/ipafont-gothic", "/usr/share/fonts/truetype/nanum",
               "/Library/Fonts", "/System/Library/Fonts/Supplemental")
 _registered: dict[str, str] = {}
 
@@ -1120,6 +1122,7 @@ def _pdf_font(sample: str, bold: bool = False) -> str:
         return base
     except UnicodeEncodeError:
         pass
+    first = ""
     for pattern, regular, heavy in _PDF_FONTS:
         if not pattern.search(sample):
             continue
@@ -1128,8 +1131,8 @@ def _pdf_font(sample: str, bold: bool = False) -> str:
                 path = os.path.join(folder, filename)
                 if not os.path.isfile(path):
                     continue
+                from reportlab.pdfbase import pdfmetrics
                 if path not in _registered:
-                    from reportlab.pdfbase import pdfmetrics
                     from reportlab.pdfbase.ttfonts import TTFont
                     name = "pnx-" + re.sub(r"\W", "", filename)
                     try:
@@ -1137,8 +1140,12 @@ def _pdf_font(sample: str, bold: bool = False) -> str:
                     except Exception:
                         continue
                     _registered[path] = name
-                return _registered[path]
-    return base
+                # One without these letters draws an empty box for each: DejaVu stood in for Chinese where that font was missing.
+                have = pdfmetrics.getFont(_registered[path]).face.charToGlyph
+                if all(ord(ch) in have or ch.isspace() for ch in sample):
+                    return _registered[path]
+                first = first or _registered[path]
+    return first or base
 
 
 class Report:

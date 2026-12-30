@@ -23,6 +23,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from primnox2.privacy import mirror  # noqa: E402
 
+pytestmark = pytest.mark.usefixtures("mirror_on")
+
 
 # ── ScrubSession: regex-fallback detection ───────────────────────────────────
 

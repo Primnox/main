@@ -5,6 +5,8 @@ from primnox2.context import service as context
 from primnox2.models import gateway
 from primnox2.privacy import mirror
 
+pytestmark = pytest.mark.usefixtures("mirror_on")
+
 
 class _Session:
     def __init__(self):

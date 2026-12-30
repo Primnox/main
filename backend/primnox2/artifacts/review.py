@@ -590,11 +590,76 @@ def of_change(kind: str, before: str, after: str) -> str:
         return ""
 
 
-def of_files(folder: str | None, names: list[str]) -> str:
-    """The same for the files a script wrote in `folder`."""
+# "Take out the second picture", "give me page 2 as its own PDF": then fewer pictures is what was asked for.
+_SHOWN = r"(?:pictures?|photos?|images?|logos?|charts?|figures?|pages?|slides?|sections?|chapters?)\b"
+_FEWER = re.compile(r"(?<!n't )(?<!not )(?<!never )\b(?:remove|delete|take out|drop|get rid of|strip|cut|leave out|extract|split|separate|pull out|give me)\b"
+                    r"[^.!?\n]{0,60}\b" + _SHOWN + r"|\bwithout (?:any |the |its |my |those |these )?" + _SHOWN, re.IGNORECASE)
+
+
+def _asked_for(turn_id: str | None, conversation_id: str | None) -> str:
+    """The person's message of this turn, with what they said while it was answered."""
+    if not turn_id or not conversation_id:
+        return ""
+    from ..chat import told
+    from ..storage import db
+    row = db.connect().execute(f"SELECT {told.TEXT} AS said FROM messages m WHERE m.turn_id = ? AND m.role = 'user' LIMIT 1", (turn_id,)).fetchone()
+    return (row["said"] if row else "") or ""
+
+
+def _pictures_lost(folder: str, names: list[str], brought: dict[str, str], turn_id: str | None,
+                   conversation_id: str | None) -> list[str]:
+    """Documents that came out with fewer pictures than the person's had. The model can't see that: it has their words.
+    One wrote "everything else unchanged" of a PDF that had lost both of its pictures (2026-12-30)."""
+    from ..assets import pictures, service as assets, versions
+
+    def many(n: int) -> str:
+        return f"{n or 'no'} picture{'' if n == 1 else 's'}"
+    out, kinds = [], (".docx", ".pdf", ".pptx", ".xlsx")
+    before = versions.chat_files(conversation_id, before_turn=turn_id)
+    now_given = {a["original_name"] for a in assets.for_turn(turn_id)} if turn_id else set()
+    asked = _asked_for(turn_id, conversation_id)
+    if _FEWER.search(asked):
+        return []
+    theirs = [a for n, a in before.items() if a["given"] and n in now_given]
+    if not theirs and asked:
+        # Attached a message or more ago, and to be changed now.
+        from ..skills import loader
+        if any(s.name == loader.CHANGING for s in loader.chosen(asked, conversation_id, turn_id)):
+            theirs = [a for a in before.values() if a["given"]]
+    for name in [n for n in names if n.lower().endswith(kinds)][:6]:
+        now = pictures.count(Path(folder) / name)
+        if now is None:
+            continue
+        name = Path(name).name
+        was = before.get(name) if name in brought else None
+        if was is not None:
+            if (had := pictures.of_asset(was)) > now:
+                out.append(f"{name} has {many(now)} now, and it had {had} before you changed it. Do the change again from original/{name}, "
+                           "which your next run finds as it was: with Change from primnox_change for a PDF or Word file, "
+                           f"saved with c.save('{name}').")
+        else:
+            end = Path(name).suffix.lower()
+            for a in theirs:
+                # Under a new name, one lost of three is a loss too, where it is the same kind of file. A workbook made of a table isn't one.
+                same = a["original_name"].lower().endswith(end)
+                if (had := pictures.of_asset(a)) > now and a["original_name"].lower().endswith(kinds) and (same or not now and end != ".xlsx"):
+                    out.append(f"{name} has {many(now)}, and the user's {a['original_name']} has {had}. If it was made out of that one, they "
+                               f"are missing: change {a['original_name']} itself with Change from primnox_change, or, for a new document, "
+                               f"put in those that belong there, from primnox_change.pictures_from('{a['original_name']}').")
+                    break
+    return out
+
+
+def of_files(folder: str | None, names: list[str], brought: dict[str, str] | None = None,
+             turn_id: str | None = None, conversation_id: str | None = None) -> str:
+    """The same for the files a script wrote in `folder`. `brought`: those it was given, and the asset each came from."""
     if not folder:
         return ""
     out: list[str] = []
+    try:
+        out += _pictures_lost(folder, names, brought or {}, turn_id, conversation_id)
+    except Exception:                                             # noqa: BLE001
+        log.exception("could not compare the pictures")
     files = [n for n in names if Path(n).suffix.lower() in REVIEWED]
     for name in files[:3]:
         path = Path(folder) / name

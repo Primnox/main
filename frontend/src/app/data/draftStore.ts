@@ -50,7 +50,9 @@ export function flushDrafts() {
   pending.clear();
 }
 
-if (typeof window !== 'undefined') window.addEventListener('pagehide', flushDrafts);
+// 'primnox:closing' is the desktop app's word for it (closing.rs), said while the engine still runs: at 'pagehide' it was
+// gone, and with it whatever had been typed in the last moment.
+if (typeof window !== 'undefined') for (const last of ['pagehide', 'primnox:closing']) window.addEventListener(last, flushDrafts);
 
 /** For tests: forget what was read this run. */
 export function resetDraftStore() {

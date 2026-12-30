@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Take something apart · Primnox docs</title>
+<meta name="description" content="Find out how a finished program, app, website or firmware works when you don't have its source.">
+<link rel="icon" href="assets/favicon.svg">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('primnox-docs.theme')||'dark'}catch{}</script>
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body data-page="reverse-engineering">
+<a class="skip" href="#content">Skip to the page</a>
+<header class="top">
+  <div class="bar">
+    <button class="icon menu" type="button" aria-label="Pages" aria-expanded="false" aria-controls="side"></button>
+    <a class="brand" href="index.html"><svg class="mark" viewBox="10 0 28 46" aria-hidden="true"><path d="M22 8C22 6.3 20.6 5 18.9 5.4L15.2 6.3C13.8 6.6 12.8 7.9 12.8 9.3L12.8 42.5C12.8 44.6 15.3 45.7 16.8 44.2L21.4 39.6C21.8 39.2 22 38.7 22 38.1Z" fill="currentColor"/><path d="M26 3.6C26 2.1 27.6 1.1 28.9 1.8L34.3 4.6C35.3 5.1 36 6.2 36 7.4L36 24.6C36 25.8 35.3 26.9 34.3 27.4L28.9 30.2C27.6 30.9 26 29.9 26 28.4Z" fill="#8E95E1"/></svg><span>Primnox</span><em>Docs</em></a>
+    <a class="to-site" href="https://primnox.tech/">primnox.tech</a>
+    <button class="find" type="button" aria-haspopup="dialog"><span>Search<i> the docs</i></span><kbd>Ctrl K</kbd></button>
+    <span class="version">2.0.0-alpha.8</span>
+    <button class="icon theme" type="button" aria-label="Switch between dark and light"></button>
+  </div>
+  <nav class="sections" aria-label="Sections"><a href="index.html">Getting started</a><a href="chat.html">Using Primnox</a><a href="code.html" aria-current="true">Code</a><a href="models.html">Models</a><a href="commands.html">Reference</a><a href="architecture.html">Building Primnox</a></nav>
+</header>
+<div class="layout">
+<nav class="side" id="side" aria-label="Code">
+<div class="side-sections"><a href="index.html">Getting started</a><a href="chat.html">Using Primnox</a><a href="code.html" aria-current="true">Code</a><a href="models.html">Models</a><a href="commands.html">Reference</a><a href="architecture.html">Building Primnox</a></div>
+<h2>Primnox Code</h2><ul><li><a href="code.html">Overview</a></li><li><a href="code-workflows.html">Ways to work</a></li><li><a href="code-permissions.html">Modes and permissions</a></li><li><a href="goals.html">Keep going until it's done</a></li><li><a href="code-rewind.html">Go back</a></li><li><a href="reverse-engineering.html" aria-current="page">Take something apart</a></li></ul>
+<h2>Make it yours</h2><ul><li><a href="code-instructions.html">Project instructions</a></li><li><a href="code-customise.html">Commands and skills</a></li><li><a href="hooks.html">Hooks</a></li><li><a href="agents.html">Agents</a></li><li><a href="mcp.html">MCP servers</a></li><li><a href="plugins.html">Plugins</a></li></ul>
+<h2>From a prompt</h2><ul><li><a href="cli.html">Terminal</a></li></ul>
+</nav>
+<main id="content" tabindex="-1">
+<article>
+<div class="eyebrow">Primnox Code</div>
+<div class="head"><h1>Take something apart</h1><button class="copy-page" type="button">Copy page</button></div>
+<p class="lead">Find out how a finished program, app, website or firmware works when you don't have its source.</p>
+<p>A Code session can look inside things that are already built. This is done by <a href="https://github.com/morluto/rea">REA</a>, an open source program by morluto, which is part of Primnox: all 288 of its tools and its guide for the model.</p>
+<p>There is nothing to install or set up. Open a folder in <a href="code.html">Code</a> and ask:</p>
+<div class="code"><button class="copy" type="button" aria-label="Copy code"></button><pre tabindex="0"><code>What does setup.exe do when it starts? It's in this folder.
+Take this website apart and tell me how its 3D scene is drawn.
+What changed between app-1.4.apk and app-1.5.apk?
+Which messages does this firmware send, and when?</code></pre></div>
+<p>The first time, Primnox downloads REA: about 50 MB, and 35 to 60 MB more where your computer has no recent Node.js. That happens once. Each file has to match the checksum written in Primnox, or it isn&#39;t used.</p>
+<h2 id="what-it-can-look-into"><a class="anchor" href="#what-it-can-look-into" aria-label="Link to this heading">#</a>What it can look into</h2>
+<div class="table" tabindex="0"><table><thead><tr><th></th><th></th></tr></thead><tbody><tr><td>Programs</td><td>Windows, Mac and Linux programs and libraries: what is in them, their text, what they call, how two versions differ</td></tr><tr><td>Apps</td><td>Android packages, Electron and other JavaScript apps, .NET, Java, Go, Rust, Python, Unity</td></tr><tr><td>Websites</td><td>The page open in the <a href="code.html">browser beside the session</a>: its scripts, what it loads and when</td></tr><tr><td>Other files</td><td>Firmware, installers, archives, databases, captured network traffic</td></tr><tr><td>Something running</td><td>What a program does while it runs, on this computer or on an Android phone</td></tr></tbody></table></div>
+<p>Some of it needs a program you already have. Turning machine code back into something like source is done by Ghidra, Hopper or IDA, and Android code by JADX. REA finds them by itself, and says so when one is missing.</p>
+<h2 id="what-asks-first"><a class="anchor" href="#what-asks-first" aria-label="Link to this heading">#</a>What asks first</h2>
+<p>Reading a file in the session&#39;s folder asks nothing. These ask, in <a href="code-permissions.html">Auto</a> too:</p>
+<ul>
+<li>a file somewhere else on your computer, unless you named it yourself, and any file that can hold keys</li>
+<li>starting a program, watching one that runs, and anything on a phone, every time</li>
+<li>looking into a browser other than the one beside the session</li>
+</ul>
+<p>What REA reads becomes part of the conversation. With a hosted model, that is sent to it like everything else in a Code session.</p>
+<p>To do without it, switch off <strong>Take something apart to see how it works</strong> in <strong>Library › Skills</strong>.</p>
+<h2 id="what-it-is-not-for"><a class="anchor" href="#what-it-is-not-for" aria-label="Link to this heading">#</a>What it is not for</h2>
+<p>REA is made for research, for finding faults, for learning, and for software that is yours or that you may examine. Its author doesn&#39;t support getting around copy protection or licence checks, cheating in games, or copying somebody&#39;s protected code, models and pictures, and Primnox doesn&#39;t either. Its own <a href="https://github.com/morluto/rea/blob/main/DISCLAIMER.md">disclaimer</a> says more. What you may take apart also depends on the law where you live.</p>
+<p>If you have a server of your own called <code>rea</code> in <a href="mcp.html"><code>mcp.json</code></a>, Primnox uses that one.</p>
+
+<nav class="around" aria-label="Next and previous"><a class="prev" href="code-rewind.html"><span>Previous</span>Go back</a><a class="next" href="code-instructions.html"><span>Next</span>Project instructions</a></nav>
+</article>
+</main>
+<nav class="toc" aria-label="On this page"><h2>On this page</h2><ul><li class="d2"><a href="#what-it-can-look-into">What it can look into</a></li><li class="d2"><a href="#what-asks-first">What asks first</a></li><li class="d2"><a href="#what-it-is-not-for">What it is not for</a></li></ul></nav>
+</div>
+<script type="text/markdown" id="source">"# Take something apart\n\nFind out how a finished program, app, website or firmware works when you don't have its source.\n\nA Code session can look inside things that are already built. This is done by [REA](https://github.com/morluto/rea), an open source program by morluto, which is part of Primnox: all 288 of its tools and its guide for the model.\n\nThere is nothing to install or set up. Open a folder in [Code](code.html) and ask:\n\n```text\nWhat does setup.exe do when it starts? It's in this folder.\nTake this website apart and tell me how its 3D scene is drawn.\nWhat changed between app-1.4.apk and app-1.5.apk?\nWhich messages does this firmware send, and when?\n```\n\nThe first time, Primnox downloads REA: about 50 MB, and 35 to 60 MB more where your computer has no recent Node.js. That happens once. Each file has to match the checksum written in Primnox, or it isn't used.\n\n## What it can look into\n\n| | |\n|---|---|\n| Programs | Windows, Mac and Linux programs and libraries: what is in them, their text, what they call, how two versions differ |\n| Apps | Android packages, Electron and other JavaScript apps, .NET, Java, Go, Rust, Python, Unity |\n| Websites | The page open in the [browser beside the session](code.html): its scripts, what it loads and when |\n| Other files | Firmware, installers, archives, databases, captured network traffic |\n| Something running | What a program does while it runs, on this computer or on an Android phone |\n\nSome of it needs a program you already have. Turning machine code back into something like source is done by Ghidra, Hopper or IDA, and Android code by JADX. REA finds them by itself, and says so when one is missing.\n\n## What asks first\n\nReading a file in the session's folder asks nothing. These ask, in [Auto](code-permissions.html) too:\n\n- a file somewhere else on your computer, unless you named it yourself, and any file that can hold keys\n- starting a program, watching one that runs, and anything on a phone, every time\n- looking into a browser other than the one beside the session\n\nWhat REA reads becomes part of the conversation. With a hosted model, that is sent to it like everything else in a Code session.\n\nTo do without it, switch off **Take something apart to see how it works** in **Library › Skills**.\n\n## What it is not for\n\nREA is made for research, for finding faults, for learning, and for software that is yours or that you may examine. Its author doesn't support getting around copy protection or licence checks, cheating in games, or copying somebody's protected code, models and pictures, and Primnox doesn't either. Its own [disclaimer](https://github.com/morluto/rea/blob/main/DISCLAIMER.md) says more. What you may take apart also depends on the law where you live.\n\nIf you have a server of your own called `rea` in [`mcp.json`](mcp.html), Primnox uses that one."</script>
+<script src="assets/search.js" defer></script>
+<script src="assets/docs.js" defer></script>
+</body>
+</html>

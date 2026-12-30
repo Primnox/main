@@ -64,7 +64,7 @@ describe('start over', () => {
   it('clears every table, the vault last', async () => {
     const r = await startOver();
     expect(r.statusCode).toBe(200);
-    expect(cleared).toEqual(expect.arrayContaining(['events', 'messages', 'turns', 'records', 'record_heads']));
+    expect(cleared).toEqual(expect.arrayContaining(['events', 'messages', 'turns', 'records', 'record_heads', 'beta_passphrase_escrow']));
     expect(cleared.at(-1)).toBe('vault');
   });
 

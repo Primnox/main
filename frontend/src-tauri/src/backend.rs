@@ -157,12 +157,12 @@ pub fn parse_netstat_pids(output: &str, port: u16) -> Vec<u32> {
 pub fn free_port(port: u16) {
     #[cfg(target_os = "windows")]
     {
-        let Ok(out) = Command::new("netstat").args(["-ano", "-p", "tcp"]).output() else {
+        let Ok(out) = unseen("netstat").args(["-ano", "-p", "tcp"]).output() else {
             return;
         };
         let stdout = String::from_utf8_lossy(&out.stdout);
         for pid in parse_netstat_pids(&stdout, port) {
-            let Ok(info) = Command::new("tasklist")
+            let Ok(info) = unseen("tasklist")
                 .args(["/FI", &format!("PID eq {pid}"), "/FO", "CSV", "/NH"])
                 .output()
             else {
@@ -171,7 +171,7 @@ pub fn free_port(port: u16) {
             let info = String::from_utf8_lossy(&info.stdout);
             let name = info.split(',').next().unwrap_or("").replace('"', "");
             if is_our_backend_process(&name) {
-                let _ = Command::new("taskkill")
+                let _ = unseen("taskkill")
                     .args(["/PID", &pid.to_string(), "/T", "/F"])
                     .output();
             }
@@ -281,6 +281,17 @@ pub fn release_computer_control(port: u16) -> bool {
     matches!(stream.read(&mut reply), Ok(n) if n > 0 && reply[..n].starts_with(b"HTTP/1.1 200"))
 }
 
+/// A command of Windows' own, without the black window it opens when a program that has none starts it: after the app's
+/// window has gone, that would be all there is to see.
+#[cfg(target_os = "windows")]
+fn unseen(program: &str) -> Command {
+    use std::os::windows::process::CommandExt;
+    const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+    let mut command = Command::new(program);
+    command.creation_flags(CREATE_NO_WINDOW);
+    command
+}
+
 /// Kill the backend on app quit.
 pub fn stop() {
     let Ok(mut slot) = BACKEND_CHILD.lock() else {
@@ -292,7 +303,7 @@ pub fn stop() {
         {
             // kill() only signals the direct child; PyInstaller leaves
             // grandchildren behind, so kill the whole tree.
-            let _ = Command::new("taskkill")
+            let _ = unseen("taskkill")
                 .args(["/PID", &child.id().to_string(), "/T", "/F"])
                 .output();
         }
@@ -303,13 +314,11 @@ pub fn stop() {
 
 /// Stop the backend and start the whole app again, for Settings' "Restart
 /// now" (turning database encryption on or off converts primnox.db at the
-/// next start: backend/primnox2/storage/vault.py `prepare()`). The same two
-/// steps the updater takes after installing; the backend is killed, not
-/// asked, which `prepare()` is built to cope with.
+/// next start: backend/primnox2/storage/vault.py `prepare()`). The backend
+/// is killed, not asked, which `prepare()` is built to cope with.
 #[tauri::command]
 pub fn restart_app(app: tauri::AppHandle) {
-    stop();
-    app.restart();
+    crate::closing::begin(&app, true);
 }
 
 #[cfg(test)]

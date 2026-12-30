@@ -66,7 +66,7 @@ def test_the_listing_reports_it_and_deleting_the_chat_clears_it():
 
 def test_the_schema_version_did_not_move():
     from primnox2.storage import db
-    assert db.SCHEMA_VERSION == 18
+    assert db.SCHEMA_VERSION == 19
 
 
 def test_it_can_be_chosen_on_an_empty_chat_and_not_after_the_first_message():

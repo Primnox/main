@@ -89,11 +89,9 @@ def _commands_problem(text: str) -> str | None:
 ALLOWED = {
     "provider.api_type": {"anthropic", "openai"},
     "sandbox.auto_approve": {"all", "safe", "off"},
-    # Defaults to "on" — see gateway._scrub_outbound()'s settings_service.get()
-    # call, whose default is "on" for the same reason: an absent setting must
-    # fail toward privacy, not away from it.
+    # Off unless somebody asks for it (mirror_on below).
     "privacy.mirror_enabled": {"on", "off"},
-    # Off by default, unlike privacy.mirror_enabled: enabling this changes the
+    # Off by default: enabling this changes the
     # request itself (Anthropic's `thinking` parameter), not just what happens
     # to it afterward, and a model that does not support it answers with a 400
     # rather than ignoring the field. There is no safe universal default here —
@@ -145,6 +143,18 @@ def get(key: str, default=None):
     """A setting as it is in force. Its environment variable counts, given or written by
     `apply_to_environment`: read from the store alone, PRIMNOX2_PRIVACY_MIRROR=off changed nothing."""
     return os.environ.get(ENV_KEYS.get(key, "")) or all_settings().get(key, default)
+
+
+def mirror_on() -> bool:
+    """Whether the Privacy Mirror covers personal details before a request goes to a hosted model.
+
+    Off until somebody asks for it, by the owner's decision of 2026-12-30: it keeps every picture on the PC, so with it on
+    nobody's hosted model could look at a photo, a chart or a scan. Who ticked it in Setup has asked. Who had Primnox before,
+    when it was on by itself, keeps it on (storage/db.py _m019): nobody loses it without having said so."""
+    if said := get("privacy.mirror_enabled"):
+        return said == "on"
+    from ..models import parts
+    return parts.asked_for("mirror")
 
 
 def set_many(values: dict) -> dict:
@@ -308,7 +318,7 @@ def describe() -> dict:
     from ..tools.permissions import DEFAULT_AUTO_APPROVE
     defaults = {
         "sandbox.auto_approve": DEFAULT_AUTO_APPROVE,
-        "privacy.mirror_enabled": "on",
+        "privacy.mirror_enabled": "on" if mirror_on() else "off",
         "model.thinking_enabled": "off",
         "assets.version_retention": "keep",
         "chat.effort": "auto",

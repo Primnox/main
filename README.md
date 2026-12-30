@@ -14,6 +14,7 @@ Everything you say to Primnox and everything it remembers is in one database on 
 - **Remember.** Facts about you that last across chats, how you like your answers, and what is going on with you lately. You see all of it, change it and undo it. What you ask it to forget is erased after 30 days, and some things are never kept: card and ID numbers, passwords, and more.
 - **Work beside the chat.** Documents, sheets, slides, designs and whiteboards that you and Primnox both edit, with comments, suggestions and every version kept.
 - **Primnox Code.** A session in a folder of yours: it reads, edits, runs commands, looks at the page it built and shows every change. You decide what it may do without asking.
+- **Take things apart.** In a Code session: how a finished program, app, website or firmware works inside, with [REA](https://github.com/morluto/rea) by morluto built in.
 - **Learn.** Ask to be taught something and get a lesson that is drawn as it is explained. Code works out each drawing, so a picture can't disagree with what the algorithm does.
 - **Use your apps** (Windows, experimental). Primnox works a window for you after you say yes to that window. Holding **Esc** takes control back.
 - **Run code.** Python, Node and shell, shut in by the operating system: a Windows AppContainer, or bubblewrap on Linux. Where there is neither, it doesn't run.
@@ -63,5 +64,9 @@ Tests: `python -m pytest -q` in `backend/`, `npx tsc --noEmit` and `npx vitest r
 | [DESIGN.md](DESIGN.md) | How it looks and moves |
 | [docs/](docs/) | The runtime's specification, the reasons behind it, audits and measurements |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Reporting a bug, sending a change |
+
+## Built on the work of others
+
+[REA](https://github.com/morluto/rea) by morluto (MIT), whole and unmodified, with [Frida](https://frida.re) and [Node.js](https://nodejs.org) to run it; [whisper.cpp](https://github.com/ggml-org/whisper.cpp) by Georgi Gerganov (MIT); and skills by Zara Zhang, Emil Kowalski, Peilin Wu and others. [All of them, with their licences](documentation/pages/credits.md).
 
 Primnox is under the [Business Source License 1.1](LICENSE): free for any non-commercial use, and AGPL v3 from 2029-06-30.

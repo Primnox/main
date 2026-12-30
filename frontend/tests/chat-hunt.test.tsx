@@ -248,6 +248,21 @@ describe('the composer', () => {
     expect(onSend).not.toHaveBeenCalled();
   });
 
+  it('c19 — taking a file off the message deletes a new upload, never one the Library had', async () => {
+    const del = vi.spyOn(api, 'deleteAsset').mockResolvedValue({} as never);
+    vi.spyOn(api, 'upload').mockImplementation(((f: File) =>
+      Promise.resolve({ id: `asset-${f.name}`, original_name: f.name, deduplicated: f.name === 'old.pdf' })) as never);
+    const { container } = renderChat(chatState([turn('t1', { status: 'completed', assistantText: 'Hi' })]));
+    const input = container.querySelector('input[type=file]') as HTMLInputElement;
+    for (const name of ['old.pdf', 'new.pdf']) {
+      await act(async () => {
+        fireEvent.change(input, { target: { files: [new File(['x'], name)] } });
+      });
+      await userEvent.click(await screen.findByRole('button', { name: new RegExp(`remove.*${name.replace('.', '\\.')}`, 'i') }));
+    }
+    expect(del.mock.calls).toEqual([['asset-new.pdf']]);
+  });
+
   it('c18 — an upload that finishes after switching chats waits in its own chat', async () => {
     let finish!: (v: unknown) => void;
     vi.spyOn(api, 'upload').mockReturnValue(new Promise((r) => (finish = r)) as never);

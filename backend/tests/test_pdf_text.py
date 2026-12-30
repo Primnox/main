@@ -27,7 +27,7 @@ def _pdf(path, listed: int, lines: int = 40) -> None:
 
 def test_an_ordinary_pdf_is_read_whole(tmp_path):
     _pdf(tmp_path / "a.pdf", 5)
-    pages, total = pdf_text.read(tmp_path / "a.pdf")
+    pages, total, *_ = pdf_text.read(tmp_path / "a.pdf")
     assert len(pages) == total == 5 and all("abc" in p for p in pages)
     text, meta = _extract_text(tmp_path / "a.pdf", "pdf")
     assert meta["page_count"] == 5 and "stopped there" not in text
@@ -38,7 +38,7 @@ def test_one_with_far_too_much_text_stops_and_says_so(tmp_path, monkeypatch, lim
     for name, value in limit.items():
         monkeypatch.setattr(pdf_text, name, value)
     _pdf(tmp_path / "a.pdf", 300)
-    pages, total = pdf_text.read(tmp_path / "a.pdf")
+    pages, total, *_ = pdf_text.read(tmp_path / "a.pdf")
     assert total == 300 and len(pages) < 100
     if pages:
         text, meta = _extract_text((tmp_path / "a.pdf").read_bytes(), "pdf")

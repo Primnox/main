@@ -215,7 +215,7 @@ fn what_was_not_ticked_is_not_downloaded_and_the_app_knows() {
     let said: serde_json::Value =
         serde_json::from_str(&home.read("models/choices.json").unwrap()).unwrap();
     // The words backend/primnox2/models/parts.py reads.
-    assert_eq!(said, serde_json::json!({"mirror": "no", "memory": "no"}));
+    assert_eq!(said, serde_json::json!({"memory": "no"}));
 }
 
 #[cfg(unix)]

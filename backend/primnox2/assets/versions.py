@@ -16,6 +16,8 @@ Retention is the user's call, not this module's. See `retention()`.
 """
 from __future__ import annotations
 
+from pathlib import Path
+
 from ..ids import new_id
 from ..storage import db
 from ..settings import service as settings_service
@@ -47,7 +49,7 @@ def lineage_of(asset_id: str, conn=None) -> str | None:
     c = conn if conn is not None else db.connect()
     row = c.execute(
         "SELECT lineage_id FROM asset_versions WHERE asset_id=?"
-        " ORDER BY version DESC LIMIT 1", (asset_id,),
+        " ORDER BY version DESC, rowid DESC LIMIT 1", (asset_id,),
     ).fetchone()
     return row["lineage_id"] if row else None
 
@@ -72,7 +74,10 @@ def supersede(previous_asset_id: str, new_asset_id: str, *,
             if c.execute("SELECT 1 FROM assets WHERE id=?", (aid,)).fetchone() is None:
                 raise KeyError(f"unknown asset {aid}")
 
-        lineage = lineage_of(previous_asset_id, c)
+        # A file two chats started from stands in two lines: this chat goes on with its own.
+        lines = [r["lineage_id"] for r in c.execute(
+            "SELECT lineage_id, MAX(rowid) AS last FROM asset_versions WHERE asset_id=? GROUP BY lineage_id ORDER BY last DESC", (previous_asset_id,))]
+        lineage = next((line for line in lines if not _another_chats(c, line, previous_asset_id, turn_id)), None)
         if lineage is None:
             lineage = new_id("lineage")
             c.execute(
@@ -99,10 +104,19 @@ def supersede(previous_asset_id: str, new_asset_id: str, *,
     return {"lineage_id": lineage, "version": nxt, "unchanged": False}
 
 
+def _another_chats(c, lineage: str, asset_id: str, turn_id: str | None) -> bool:
+    """Whether another chat has made something of this file since. Then this is a line of its own: the CV for one firm isn't an
+    older version of the CV for the other, and in one line the Library showed the later one only."""
+    return turn_id is not None and c.execute(
+        "SELECT 1 FROM asset_versions v JOIN turns t ON t.id = v.created_by_turn_id WHERE v.lineage_id = ?"
+        "   AND v.version > (SELECT MAX(version) FROM asset_versions WHERE lineage_id = v.lineage_id AND asset_id = ?)"
+        "   AND t.conversation_id <> (SELECT conversation_id FROM turns WHERE id = ?)", (lineage, asset_id, turn_id)).fetchone() is not None
+
+
 def version_of(asset_id: str) -> int | None:
     row = db.connect().execute(
         "SELECT version FROM asset_versions WHERE asset_id=?"
-        " ORDER BY version DESC LIMIT 1", (asset_id,),
+        " ORDER BY version DESC, rowid DESC LIMIT 1", (asset_id,),
     ).fetchone()
     return int(row["version"]) if row else None
 
@@ -220,26 +234,61 @@ def save_edited(asset_id: str, data: bytes) -> dict:
     return {"asset_id": made["id"], "version": done["version"], "name": asset["original_name"]}
 
 
-def chat_files(conversation_id: str | None) -> dict[str, dict]:
-    """The files in a chat by name, each in its newest version. `edited` is the person's own change."""
+def chat_files(conversation_id: str | None, before_turn: str | None = None) -> dict[str, dict]:
+    """The files in a chat by name, each in its newest version. `edited` is the person's own change, and `given` says that
+    the file is theirs: they brought it, whoever changed it since. `before_turn`: as they were when that turn began.
+
+    Newest since it came into this chat. The same bytes are one asset, so a file attached a second time, here or in
+    another chat, has what was made of it the first time as its newer versions. A person who attaches the original again
+    means the original: until 2026-12-30 code opened the changed one, while the prompt showed the words of the original.
+
+    Only what this chat or the person made of it. A CV written for one firm in one chat and for another in the next was the
+    other firm's in both. And nothing of an answer that was asked for again: "in Spanish, not French" opened the French one.
+    """
     if not conversation_id:
         return {}
+    from ..context.service import _replaced
+    turns = db.connect().execute("SELECT id, retry_of_turn_id, status FROM turns WHERE conversation_id = ?", (conversation_id,)).fetchall()
+    gone = _replaced([tuple(t) for t in turns])
+    ours = {t["id"] for t in turns} - gone
     rows = db.connect().execute(
-        "SELECT a.id, a.original_name FROM assets a JOIN turn_assets ta ON ta.asset_id = a.id"
-        " JOIN turns t ON t.id = ta.turn_id WHERE t.conversation_id = ?"
-        " ORDER BY a.created_at", (conversation_id,)).fetchall()
+        "SELECT a.id, a.original_name, a.source, a.created_at AS made, t.created_at AS came, t.id AS turn,"
+        # The same change made again gives the same bytes, and so the file that is here already.
+        "       EXISTS (SELECT 1 FROM asset_versions v WHERE v.asset_id = a.id AND v.created_by_turn_id = t.id) AS ours"
+        "  FROM assets a JOIN turn_assets ta ON ta.asset_id = a.id JOIN turns t ON t.id = ta.turn_id"
+        " WHERE t.conversation_id = ? ORDER BY t.created_at, a.created_at", (conversation_id,)).fetchall()
     from . import service as assets
 
     out: dict[str, dict] = {}
+    came_with: dict[str, str] = {}
     for r in rows:
-        newest = head(r["id"])
-        asset = assets.get(newest)
+        if (r["turn"] in gone or r["turn"] == before_turn) and not brought(r):
+            continue
+        history = versions(r["id"])
+        now, last = r["id"], None
+        for was, v in zip([None, *history], history):
+            by = v["created_by_turn_id"]
+            # The person's own change in the viewer has no turn: it belongs where they changed what this chat has.
+            if v["created_at"] >= r["came"] and (by in ours and by != before_turn or by is None and was and was["asset_id"] == now):
+                now, last = v["asset_id"], v
+        asset = assets.get(now)
         if asset is None:
             continue
-        last = (versions(newest) or [{}])[-1]
-        said = last.get("summary") or ""
-        out[r["original_name"]] = {**asset, "edited": said == EDITED or said.startswith(REVERTED)}
+        said = (last["summary"] or "") if last else ""
+        first = assets.get(history[0]["asset_id"]) if history else None
+        given = brought(r) or (first is not None and first["source"] != "tool_output")
+        name, n = r["original_name"], 2
+        # Two different files of one name in one message: only the later one could be opened. In a later message it is a newer copy.
+        while brought(r) and came_with.get(name) == r["turn"] and out[name]["came_as"] != r["id"]:
+            name, n = f"{Path(r['original_name']).stem} ({n}){Path(r['original_name']).suffix}", n + 1
+        came_with[name] = r["turn"] if brought(r) else ""
+        out[name] = {**asset, "edited": said == EDITED or said.startswith(REVERTED), "given": given, "came_as": r["id"]}
     return out
+
+
+def brought(row) -> bool:
+    """There before the turn it came with: attached by the person, also when Primnox had made it in another chat."""
+    return row["source"] != "tool_output" or (row["made"] < row["came"] and not row["ours"])
 
 
 def superseded_assets(lineage_id: str) -> list[str]:

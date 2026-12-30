@@ -59,6 +59,11 @@ datas.append((str(wordlist), "."))
 # package-relative rather than through _MEIPASS, so they must keep their
 # position under `primnox2/`.
 datas += collect_data_files("primnox2", include_py_files=False)
+# Python that is a file and not a module: copied into the sandbox for a model's script to import (sandbox/workspace.py), or
+# run there from the pptx skill's folder. Left out until 2026-12-30: `from primnox_docs import Report` failed in the installed
+# app, where nothing said why, and worked wherever it was tested.
+datas += collect_data_files("primnox2", include_py_files=True, includes=[
+    "sandbox/doc_themes.py", "sandbox/doc_changes.py", "skills/pptx/scripts/**/*.py"])
 
 # ── Third-party collection ─────────────────────────────────────────────────
 hiddenimports = []
@@ -81,6 +86,14 @@ try:
     hiddenimports += ["_pywhispercpp", "pywhispercpp.model"]
 except ImportError as exc:
     print(f"WARNING: no pywhispercpp ({exc}): this build can't listen to videos")
+
+# What draws a PDF's pages (assets/page_drawer.py), which only the program started with --draw imports: PDFium is a library
+# beside `pypdfium2_raw` that static analysis can't see.
+for pkg in ("pypdfium2", "pypdfium2_raw"):
+    pkg_datas, pkg_binaries, pkg_hidden = collect_all(pkg)
+    datas += pkg_datas
+    binaries += pkg_binaries
+    hiddenimports += pkg_hidden
 
 # SQLCipher (storage/db.py): primnox.db itself when encryption is on. Its
 # native extension is the database driver, so unlike pywinpty there is no

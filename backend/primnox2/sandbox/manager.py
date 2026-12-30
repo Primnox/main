@@ -15,9 +15,14 @@ job. The job says what to do; the session records what happened.
 """
 from __future__ import annotations
 
+import io
 import json
+import re
 import shutil
+import sys
 import time
+import unicodedata
+import zipfile
 from pathlib import Path
 from typing import Callable
 
@@ -219,7 +224,7 @@ def execute(
         exit_code=result.exit_code, changes=changes, backend=result.backend,
         duration_ms=result.duration_ms, error=result.error,
         code=None if status == "completed" else _reason_for(result),
-        destroyed=destroyed, carried=carried, left_behind=left_behind,
+        destroyed=destroyed, carried=carried, left_behind=left_behind, brought=brought,
     )
 
 
@@ -267,12 +272,19 @@ def _from_earlier_runs(session: "ExecutionSession", directory: Path) -> tuple[li
     return workspace.carry_over(directory, earlier, int(session.manifest.disk_mb) * 1024 * 1024 // 2)
 
 
+ORIGINAL = "original"        # the folder a file is in as it was before this turn (_bring_files)
+# A script that looks round for the file instead of naming it. Asked to change plan.pdf, a model first listed the folder,
+# found nothing, told the person "the sandbox search found no copy of it" and built the PDF again from its text (2026-12-30).
+_LOOKS_ROUND = re.compile(r"\b(?:listdir|scandir|os\.walk|glob|iterdir|rglob|readdir(?:Sync)?)\b")
+
+
 def _bring_files(session: "ExecutionSession", directory: Path, code: str, carried: list[str] = ()) -> dict[str, str]:
     """Put the chat's files that the code names where it can open them, newest version of each.
 
     An execution starts in an empty folder, so "change the second slide" could only be done by
     making the deck again. Copied, never linked: the stored file can't be changed from in there.
-    Returns each name and the asset it came from.
+    Returns each name and the asset it came from. As `original/<name>` a script gets the file as it was before this
+    turn: what an earlier run of the turn spoiled is what its next run finds (_from_earlier_runs).
     """
     from ..assets import versions  # local: avoids an import cycle
 
@@ -283,17 +295,73 @@ def _bring_files(session: "ExecutionSession", directory: Path, code: str, carrie
         return out
     # Changed again, a carried file is a new version of the one in the chat, not a second one.
     out.update({Path(rel).name: files[Path(rel).name]["id"] for rel in carried if Path(rel).name in files})
-    for name, asset in files.items():
+    looks_round = session.ephemeral and _LOOKS_ROUND.search(code) is not None
+    said = _unescaped(code)
+    asks_first = _ORIGINAL.search(said) is not None
+    room = MAX_ARTIFACT_BYTES           # for files that only might be meant, the newest first
+    for name, asset in reversed(files.items()):
         # The stored name may be anything an upload was called; only a plain one is used.
-        if name not in code or Path(name).name != name or (directory / name).exists():
+        if Path(name).name != name:
             continue
+        named = _named_in(said, name)
+        if named and asks_first:
+            try:
+                first = versions.chat_files(session.conversation_id, before_turn=session.turn_id).get(name) or asset
+                (directory / ORIGINAL).mkdir(exist_ok=True)
+                shutil.copyfile(first["path"], directory / ORIGINAL / name)
+                out[name] = asset["id"]
+            except OSError:
+                pass
+        here = named or name
+        if (directory / here).exists() and (here not in carried or _whole(here, (directory / here).read_bytes())):
+            continue            # what an earlier run of this answer made of it, unless that run was stopped in the middle
+        if not named:
+            # Theirs only. What Primnox made in an earlier answer is there for a script that names it, not for any that looks.
+            # Nor a copy.py, which Python would take for its own.
+            if (not looks_round or not asset["given"] or (asset.get("bytes") or 0) > room
+                    or (name.endswith(".py") and Path(name).stem in sys.stdlib_module_names)):
+                continue
+            room -= asset.get("bytes") or 0
         try:
             if (asset.get("bytes") or 0) <= MAX_ARTIFACT_BYTES:
-                shutil.copyfile(asset["path"], directory / name)
+                shutil.copyfile(asset["path"], directory / here)
                 out[name] = asset["id"]
         except OSError:
             continue        # the code says what it couldn't open
     return out
+
+
+_ORIGINAL = re.compile(rf"""["'/\\]{ORIGINAL}["'/\\]""")
+
+
+def _unescaped(code: str) -> str:
+    """Code with the letters its strings stand for: 'Anna\\'s plan.docx' and '\\u00dcbersicht.pdf' name a file too."""
+    code = re.sub(r"\\u([0-9a-fA-F]{4})", lambda m: chr(int(m[1], 16)), code)
+    return re.sub(r"\\(['\"])", r"\1", code)
+
+
+def _same_name(a: str, b: str) -> bool:
+    return unicodedata.normalize("NFC", a).casefold() == unicodedata.normalize("NFC", b).casefold()
+
+
+def _named_in(code: str, name: str) -> str:
+    """How the code spells the file, or "": in other capitals, which are the same to Windows, or with an umlaut in two signs, as a Mac
+    writes it. The file is put there under that spelling."""
+    for way in (name, unicodedata.normalize("NFC", name), unicodedata.normalize("NFD", name)):
+        if way in code:
+            return way
+        if (found := re.search(re.escape(way), code, re.IGNORECASE)):
+            return found[0]
+    return ""
+
+
+def _whole(name: str, data: bytes) -> bool:
+    """Whether a document can be opened at all. A run that was stopped while it saved left 500 bytes of a Word file, which became the
+    newest version: "try again" then had nothing to start from (2026-12-30)."""
+    end = Path(name).suffix.lower()
+    if end in (".docx", ".docm", ".xlsx", ".xlsm", ".pptx", ".pptm"):
+        return zipfile.is_zipfile(io.BytesIO(data))
+    return b"%%EOF" in data[-2048:] if end == ".pdf" else bool(data)
 
 
 def _register_artifacts(session: "ExecutionSession", directory: Path,
@@ -310,16 +378,19 @@ def _register_artifacts(session: "ExecutionSession", directory: Path,
             data = path.read_bytes()
         except OSError:
             continue
+        name = next((n for n in brought or {} if _same_name(n, path.name)), path.name)
+        if (brought or {}).get(name) and not _whole(name, data):
+            continue
         try:
             asset = assets.ingest_bytes(
-                data, Path(rel).name, source="tool_output",
+                data, name, source="tool_output",
                 conversation_id=session.conversation_id, turn_id=session.turn_id,
             )
         except Exception:
             # A failed registration must never fail an execution that already
             # produced the file.
             continue
-        was = (brought or {}).get(Path(rel).name)
+        was = (brought or {}).get(name)
         if was:
             # The same file, changed: a new version of it, so the old one can be had back.
             try:
@@ -327,7 +398,7 @@ def _register_artifacts(session: "ExecutionSession", directory: Path,
                 versions.supersede(was, asset["id"], summary="Changed by Primnox", turn_id=session.turn_id)
             except Exception:
                 pass
-        out.append({"asset_id": asset["id"], "name": Path(rel).name,
+        out.append({"asset_id": asset["id"], "name": name,
                     "path": rel, "bytes": len(data)})
     return out
 

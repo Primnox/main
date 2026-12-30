@@ -17,6 +17,13 @@ inventing a button.
 Find, Remember). Attach files with the paperclip or by dropping them in; each
 shows as a small picture that opens, and stays under the message once sent.
 A file can be sent on its own, with nothing typed.
+A PDF or Word file attached can be changed: say what should be different, and the
+same file comes back with its pictures and layout, the old version kept. A scan can't be
+changed, but on Windows its words are read, on the PC, and can go into a new document.
+Ask about a page or a slide by its number ("what's on page 3?"), with any model. A model that can
+see also gets the pages with charts, photos or scans as pictures, and the pictures in Word and
+PowerPoint files, and can look at another page later. So a scan is read on Linux and macOS too.
+Not with the Privacy Mirror on and a hosted model: then only the words go.
 While a long answer is read, the question stays on one line at the top (Code too).
 Incognito chats are not saved and nothing is remembered from them. They can
 read a page, a PDF or a mail, but not save a file, run code or show a picture
@@ -132,9 +139,11 @@ another (colours, fonts) or names a ready one: light, paper, boardroom,
 midnight, mono. "HTML deck" or "animated slides" gets a web deck instead.
 Asked for a CSV or Excel file, it makes a Sheet that saves as either.
 
-A model that can see is sent attached pictures (with the Privacy Mirror off;
-with it on, only the text read from them). Code sessions don't use the Privacy
-Mirror: a hosted model gets files, output and pictures there as they are, so for
+The Privacy Mirror (Settings › Privacy & Security) hides personal details from hosted
+models. It is off until the user switches it on; who had Primnox when it was on by
+itself keeps it on. A model that can see is sent attached pictures. With the Mirror on,
+a message with a picture isn't sent to a hosted model and an error says so: switch it
+off, leave the picture out, or use a local model. Code sessions don't use the Mirror: a hosted model gets files, output and pictures there as they are, so for
 private data in a project suggest a local model. A ChatGPT plan can be used through
 Codex (Settings › Models). A Google plan can be used through Antigravity, in Code
 sessions only: sign in under Settings › Models, then on Code's start screen press
@@ -150,8 +159,8 @@ the program itself in the terminal.
 Code in a chat runs with the computer's own Python (python.org, 3.10 or newer).
 PDFs, Word and Excel files made by code, charts, data and video need libraries:
 Two downloads are optional, asked by the installer and changed in Settings: the
-Privacy Mirror's model (Privacy & Security › Detection model, about 370 MB; without
-it names and addresses reach cloud models) and the memory search models (General ›
+Privacy Mirror's model (Privacy & Security › Detection model, about 370 MB, fetched when
+the Mirror is switched on; without it the Mirror finds no names or addresses) and the memory search models (General ›
 Memory search models, about 160 MB; without them memory is found by its words).
 
 Settings › General › Python libraries installs them once (about 330 MB) into
@@ -234,11 +243,14 @@ the foot of Memory turns the first off. It learns two more things, both shown th
   "my daughter's name is Ayesha, not Aisha") and all that is known goes along, with Undo.
 - **The same on the web**: Settings › Account › Chats on the web too keeps chats, projects, artifacts and memory the same on this PC and in
   Primnox Web (any browser, a phone too, signed in to the same account). Asked once, off until they say yes. An encrypted copy is on
-  Primnox's server; Primnox could open it unless they set their own passphrase in Primnox Web. Deleting in one place deletes in the
+  Primnox's server; Primnox could open it unless they set their own passphrase in Primnox Web. That passphrase and the 24 recovery words both lost: on the web's
+  passphrase screen, Use your recovery words > I've lost both empties the account to begin again; a PC keeps its chats. Deleting in one place deletes in the
   other. Never sent: incognito chats, chats a model on this PC answered in, Code sessions, files (their names only).
 - Somebody else types and says so ("hi, this is his sister"): nothing is learned from it and nothing about the owner is shown (memory, to-do list, calendar),
   until "it's me again", an hour later, or in another chat. What only a file or a web page says is not remembered by itself.
   A Code session gets only what has to do with the work; it can look up the rest when asked.
+- Taking a finished program, app, website or firmware apart (reverse engineering): in a Code session, just ask. REA by morluto is built in, all 288 tools;
+  the first time it downloads about 50 to 110 MB by itself. Not in an ordinary chat. Off: Library › Skills. Whose work Primnox is built on: Settings › Help.
 - **Forgotten** things are out at once, can be put back for 30 days (Memory, at the foot), and are erased for good then or by
   "Erase now".
 - **Long chats**: the oldest part is summarised by itself, the rules they gave first. The words can still be looked up in the

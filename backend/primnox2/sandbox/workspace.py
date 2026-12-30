@@ -5,7 +5,7 @@ to THAT DIRECTORY ONLY — see `_grant()` below and `appcontainer.provision()`.
 The isolation is an ACL the OS enforces, not a naming convention:
 
     sandbox/exec_<id>/
-        main.py | main.js | main.cmd
+        primnox_main.py | primnox_main.js | primnox_main.cmd
         output/
         temp/
         logs/
@@ -23,7 +23,8 @@ from pathlib import Path
 
 from .. import paths
 
-SCRIPT_NAMES = {"python": "main.py", "node": "main.js", "shell": "main.cmd"}
+# Not main.py: a person's own file of that name couldn't be read or changed, our script stood in its place.
+SCRIPT_NAMES = {"python": "primnox_main.py", "node": "primnox_main.js", "shell": "primnox_main.cmd"}
 
 # Subdirectories every execution gets, so generated code has somewhere
 # conventional to put things and the snapshot diff stays readable.
@@ -88,6 +89,9 @@ def resolve(execution_id: str, workspace_id: str | None) -> tuple[Path, bool]:
 # not for the file it comes from.
 HELPER_NAME = "primnox_docs.py"
 _HELPER_SOURCE = Path(__file__).with_name("doc_themes.py")
+# Changes a Word file or a PDF where it stands (doc_changes.py). Only for a script that names it.
+CHANGE_NAME = "primnox_change.py"
+_CHANGE_SOURCE = Path(__file__).with_name("doc_changes.py")
 # pptxgenjs and its dependencies, for the pptx skill. Vendored because the
 # sandbox has no network to `npm install` them.
 _NODE_MODULES = Path(__file__).with_name("node_vendor") / "node_modules"
@@ -111,6 +115,8 @@ def install_helpers(directory: Path, runtime: str, code: str = "") -> None:
     try:
         if runtime == "python":
             write_own(directory, HELPER_NAME, _HELPER_SOURCE.read_bytes())
+            if CHANGE_NAME[:-3] in code:
+                write_own(directory, CHANGE_NAME, _CHANGE_SOURCE.read_bytes())
         if runtime == "node" and ("pptxgenjs" in code or SKILL_DIR_NAME in code):
             if not (directory / "node_modules" / "pptxgenjs").exists():
                 shutil.copytree(_NODE_MODULES, directory / "node_modules", dirs_exist_ok=True)

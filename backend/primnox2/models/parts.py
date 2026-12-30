@@ -4,7 +4,8 @@ They are most of what Primnox downloads, so the installer asks (installer/) and 
 a small file beside the models and not in the database: the installer writes it before there is a database, and
 can't open an encrypted one.
 
-Nobody asked yet is not a no: then they are fetched, and a message to a hosted model waits for the Mirror's.
+Nobody asked yet is not a no: the ones for memory are then fetched, and the Mirror's as soon as the Mirror is switched on
+(settings/service.py mirror_on). With it on, a message to a hosted model waits for its model.
 Without the memory models, memory is searched by its words and the model is shown every tool.
 """
 from __future__ import annotations
@@ -35,6 +36,10 @@ def _said() -> dict:
 
 def declined(part: str) -> bool:
     return _said().get(part) == "no"
+
+
+def asked_for(part: str) -> bool:
+    return _said().get(part) == "yes"
 
 
 def write(part: str, wanted: bool) -> None:

@@ -494,6 +494,13 @@ def _carried() -> "str | None":
     return None
 
 
+def switched_on() -> None:
+    """The person has just switched the Mirror on: its model is fetched now, in the background. It is off until then, so nothing
+    was fetched, and their next message would have waited 45 s for 370 MB and been refused."""
+    if not _fetching:
+        threading.Thread(target=fetch_ahead, name="pii-model-fetch", daemon=True).start()
+
+
 def fetch_ahead(pauses: "tuple[float, ...]" = (0, 60, 300, 900)) -> None:
     """Fetches the model's files as Primnox opens, if they aren't here. Blocks: app.py gives it a thread.
 
@@ -505,8 +512,7 @@ def fetch_ahead(pauses: "tuple[float, ...]" = (0, 60, 300, 900)) -> None:
     from ..settings import service as settings_service
     for pause in pauses:
         time.sleep(pause)
-        if (_pipeline is not None or declined() or _carried()
-                or settings_service.get("privacy.mirror_enabled", "on") != "on"):
+        if _pipeline is not None or declined() or _carried() or not settings_service.mirror_on():
             return
         _fetching = True
         try:

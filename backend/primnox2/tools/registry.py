@@ -20,6 +20,10 @@ from ..sandbox import permissions
 # what is actually granted.
 LOW, MEDIUM, HIGH = "low", "medium", "high"
 
+# The one function through which a hosted model calls a tool it knows by name only (runtime._the_tool_itself).
+USE_TOOL = "use_tool"
+THROUGH = f"If it isn't among your functions, call it through {USE_TOOL}."
+
 
 @dataclass
 class ToolContext:
@@ -118,6 +122,9 @@ class ToolSpec:
     # person may say yes to that site for the rest of the session; `granted` is told (session, site, for good).
     asks: "Callable[[dict, ToolContext], tuple[str, str] | None] | None" = None
     granted: "Callable[[str, str, bool], None] | None" = None
+    # For a tool the prompt gives by name alone, one of a server's hundreds (mcp/manager.py): what it is and takes, in
+    # full, or None while the catalogue describes it. `execute` answers a first call with nothing with it.
+    on_asking: "Callable[[], str | None] | None" = None
 
     def is_available(self) -> bool:
         if self.available is None:
@@ -351,7 +358,7 @@ def describe_for_prompt(*, exclude_persistent: bool = False,
     The model was not reading that far.
     """
     specs = [s for s in all_specs()
-             if not (exclude_persistent and s.persistent) and s.is_available()
+             if not (exclude_persistent and s.persistent) and s.is_available() and not (s.on_asking and s.on_asking())
              and not (exclude and s.name in exclude)]
     if focus == "desktop":
         chosen = [s for s in specs

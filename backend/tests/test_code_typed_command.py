@@ -35,3 +35,20 @@ def test_not_while_a_request_runs(session):
 def test_an_empty_command_says_what_to_type(session):
     with pytest.raises(ValueError, match="after the !"):
         routes.run_typed_command(session, "   ")
+
+
+def test_without_powershell_a_sentence_says_what_to_install(session, monkeypatch, tmp_path):
+    """It was "[Errno 2] No such file or directory: 'powershell'", for the person and for the model."""
+    from primnox2.coding import project, tools as code_tools
+    from primnox2.tools import runtime
+    from primnox2.tools.registry import ToolContext
+    monkeypatch.setattr(project.shutil, "which", lambda name: None)
+    with pytest.raises(project.PathError, match="Install PowerShell 7"):
+        project.run_command(tmp_path, "echo hi")
+    monkeypatch.setattr(runtime.broker, "request", lambda **kw: "allow_once")
+    token = code_tools.ACTIVE.set(sessions.folder_for(session))
+    try:
+        said = runtime.execute("code_run", {"command": "echo hi", "description": "Say hi"}, ToolContext(conversation_id=session))
+    finally:
+        code_tools.ACTIVE.reset(token)
+    assert said["status"] == "error" and "Install PowerShell 7" in said["output"] and "Errno" not in said["output"]

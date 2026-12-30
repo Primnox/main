@@ -149,7 +149,7 @@ class TestContextService:
         bundle = context.build(conversation, "what is in it?", turn_id=tid, budget=50_000)
         joined = "\n".join(m["content"] for m in bundle.messages)
         assert "scan.png" in joined
-        assert "OCR" in joined or "no text" in joined
+        assert "no words were read from this picture" in joined or "no text" in joined
 
 
 # ── Event sequencer ──────────────────────────────────────────────────────────
@@ -455,7 +455,7 @@ class TestSnapshots:
 
     def test_plumbing_never_appears_as_a_result(self, tmp_path):
         before = snapshots.snapshot(tmp_path)
-        for name in ("main.py", "__ac_wrapper.py", "__ac_stdout.txt", "package.json"):
+        for name in ("primnox_main.py", "__ac_wrapper.py", "__ac_stdout.txt", "package.json"):
             (tmp_path / name).write_text("plumbing")
         assert snapshots.is_empty(snapshots.diff(before, snapshots.snapshot(tmp_path)))
 

@@ -156,7 +156,8 @@ class TestToolIntegration:
         assert ws["files"]["main.py"] == "print(6*7)"
         assert ws["current_version"] == 1
 
-        # And the whole thing is visible on the event stream.
+        # And the whole thing is visible on the event stream. The last one is sent just after the turn is stored as done.
+        wait_until(lambda: "turn.completed" in events.kinds(tid), what="turn.completed to reach the client")
         kinds = events.kinds(tid)
         for expected in ("tool.call", "sandbox.created", "sandbox.completed",
                          "tool.result", "workspace.created", "turn.completed"):

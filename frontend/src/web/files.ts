@@ -133,7 +133,7 @@ export function supabaseBlobs(opts: {
   userId: () => string | null;
   accessToken: () => Promise<string>;
   fetchImpl?: typeof fetch;
-}): FileBlobs {
+}): FileBlobs & { empty(): Promise<void> } {
   const bucket = opts.bucket ?? 'attachments';
   const f = opts.fetchImpl ?? ((...a: Parameters<typeof fetch>) => fetch(...a));
   const path = (id: string) => {
@@ -167,6 +167,22 @@ export function supabaseBlobs(opts: {
     async del(id) {
       const res = await f(`${base}/storage/v1/object/${bucket}/${path(id)}`, { method: 'DELETE', headers: await headers() });
       if (!res.ok && res.status !== 404 && res.status !== 400) throw new Error(`storage delete ${res.status}`);
+    },
+    /** Everything in this person's folder, for "start over". The server empties only R2 (DELETE /vault): these it can't reach. */
+    async empty() {
+      const uid = opts.userId();
+      if (!uid) throw new Error('Sign in to keep files.');
+      const json = await headers({ 'content-type': 'application/json' });
+      // A folder holds 5,000 files at most (0013_room_for_direct_writes.sql) and a list a thousand. The rest is for one that grows meanwhile.
+      for (let i = 0; i < 12; i++) {
+        const res = await f(`${base}/storage/v1/object/list/${bucket}`, { method: 'POST', headers: json, body: JSON.stringify({ prefix: uid, limit: 1000, offset: 0 }) });
+        if (!res.ok) throw new Error(`storage list ${res.status}`);
+        const found = ((await res.json()) as { name: string }[]).map((x) => `${uid}/${x.name}`);
+        if (!found.length) return;
+        const gone = await f(`${base}/storage/v1/object/${bucket}`, { method: 'DELETE', headers: json, body: JSON.stringify({ prefixes: found }) });
+        if (!gone.ok) throw new Error(`storage delete ${gone.status}`);
+      }
+      throw new Error('storage delete left some');
     },
   };
 }

@@ -425,20 +425,27 @@ def build(
         bundle.asset_ids = [a["id"] for a in attached]
         # The pictures themselves, for a model that can see (context/images.py);
         # their OCR text still comes below, for one that can't.
+        seen_in: dict[str, str] = {}
         try:
             from . import images as _images
             pictures = _images.for_assets(attached)
+            # And the pages with charts or photos on them, or a scan's. A small window holds fewer.
+            if any(a["kind"] not in ("image", "screenshot") for a in attached) and _images.may_look(*provider_for(model_profile), conversation_id):
+                room = min(_images.MAX_SCAN_PAGES, int((bundle.budget - spent) * _tune("context.asset_share") / 2) // _images.PAGE_TOKENS)
+                inside, seen_in = _images.of_documents(attached, user_text, max(0, room - len(pictures)))
+                pictures += inside
+                spent += len(inside) * _images.PAGE_TOKENS
         except Exception:                                      # noqa: BLE001 - text still goes
-            pictures = []
+            log.warning("what is drawn in a document couldn't be shown", exc_info=True)
         if indexed:
             bundle.retrieved.append(f"assets_via_graph:{len(indexed)}")
         if unindexed:
             allowance = int((bundle.budget - spent) * _tune("context.asset_share"))
-            asset_block, used, truncated = _render_assets(unindexed, allowance)
+            asset_block, used, truncated = _render_assets(unindexed, allowance, conversation_id, seen_in)
             bundle.truncated_assets = truncated
             spent += used
 
-    files_block = "\n\n".join(x for x in (_files_block(conversation_id, set(bundle.asset_ids) if turn_id else set()),
+    files_block = "\n\n".join(x for x in (_files_block(conversation_id, set(bundle.asset_ids) if turn_id else set(), _looks(conversation_id, model_profile)),
                                              _artifacts_block(conversation_id)) if x)
     spent += estimate_tokens(files_block) if files_block else 0
 
@@ -908,8 +915,9 @@ def _clip(text: str, token_budget: int) -> str:
     return text[: cut if cut > 0 else limit] + "\n…"
 
 
-def _render_assets(attached: list[dict], allowance: int) -> tuple[str, int, list[str]]:
-    """Render asset text into one system block, fairly divided."""
+def _render_assets(attached: list[dict], allowance: int, conversation_id: str | None = None,
+                   seen_in: "dict[str, str] | None" = None) -> tuple[str, int, list[str]]:
+    """Render asset text into one system block, fairly divided. `seen_in`: what to say of the pictures out of each (images.py)."""
     if allowance <= 0 or not attached:
         return "", 0, []
 
@@ -917,28 +925,28 @@ def _render_assets(attached: list[dict], allowance: int) -> tuple[str, int, list
     truncated: list[str] = []
     parts: list[str] = []
     used = 0
+    # Two of one name in a message: the second is "invoice (2).docx" to code, and has to be here as well.
+    from ..assets import versions
+    named = {f["came_as"]: n for n, f in versions.chat_files(conversation_id).items()} if len(attached) > 1 else {}
 
     for a in attached:
         text = a.get("extracted_text") or ""
-        header = f'--- {a["original_name"]} (asset {a["id"]}) ---'
+        header = f'--- {named.get(a["id"], a["original_name"])} (asset {a["id"]}) ---'
         if not text:
             # The reference stays in the bundle even with no text, so the model
             # is told the file exists and why it cannot read it — rather than
             # being handed silence and inventing an answer.
-            meta = str(a.get("metadata") or "{}")
-            why = ("needs OCR" if "ocr_required" in meta
-                   else "not readable text: it looks like a binary file" if "binary" in meta
-                   else "could not be opened: the file may be damaged, or not really this kind of file"
-                   if "damaged" in meta
-                   else "no text could be extracted")
-            parts.append(f"{header}\n[{why}]")
-            used += estimate_tokens(header) + 8
+            why = (seen_in or {}).get(a["id"]) or f'[{assets.why_no_text(a.get("metadata"), a.get("kind") or "")}]'
+            parts.append(f"{header}\n{why}")
+            used += estimate_tokens(header) + estimate_tokens(why)
             continue
 
         limit_chars = chars_within(text, per_asset)
         if len(text) > limit_chars:
             text = text[:limit_chars] + "\n… document truncated …"
             truncated.append(a["id"])
+        if note := (seen_in or {}).get(a["id"]):
+            text = f"{note}\n{text}"
         parts.append(f"{header}\n{text}")
         used += estimate_tokens(text) + estimate_tokens(header)
 
@@ -949,29 +957,53 @@ def _render_assets(attached: list[dict], allowance: int) -> tuple[str, int, list
 # How much of a file the person changed by hand goes with every message. The rest is read
 # with read_asset when it is needed.
 EDITED_TOKENS = 1500
-_OFFICE = (".docx", ".docm", ".xlsx", ".xlsm", ".pptx", ".pptm", ".csv", ".tsv")
+_OFFICE = (".docx", ".docm", ".xlsx", ".xlsm", ".pptx", ".pptm", ".csv", ".tsv", ".pdf")
 
 
-def _files_block(conversation_id: str, shown: set[str]) -> str:
-    """The chat's documents: that code can open them, and what the person changed in them.
+def _looks(conversation_id: str, model_profile: "str | None") -> bool:
+    from . import images
+    return images.may_look(*provider_for(model_profile), conversation_id)
+
+
+def _files_block(conversation_id: str, shown: set[str], looks: bool = False) -> str:
+    """The chat's documents: that code can open them, and what the person changed in them. `looks`: the model can see pictures.
 
     Asked to change a deck it had made, the model wrote the whole deck again from the code in
     its history, and whatever the person had corrected by hand was gone.
     """
-    from ..assets import versions
+    from ..assets import pictures, versions
 
-    files = {n: a for n, a in versions.chat_files(conversation_id).items() if n.lower().endswith(_OFFICE)}
+    everything = versions.chat_files(conversation_id)
+    files = {n: a for n, a in everything.items() if n.lower().endswith(_OFFICE)}
+    # A picture goes with the message it came with and no other: "and the sign on the left?" was asked of a model that no longer saw it.
+    earlier = [n for n, a in everything.items() if looks and a["given"] and a["kind"] in ("image", "screenshot") and a["id"] not in shown]
+    again = (f"Pictures the user sent earlier in this chat: {', '.join(earlier[-8:])}. You no longer see them: read_asset with the name shows one again."
+             if earlier else "")
     if not files:
-        return ""
-    lines = ["Documents in this chat: " + ", ".join(files) + ". In run_python or run_node, each is in the "
+        return again
+    shows = {n: pictures.of_asset(a) for n, a in files.items()}
+    named = ", ".join(n + (f" ({shows[n]} picture{'s' if shows[n] != 1 else ''})" if shows[n] else "") for n in files)
+    lines = ["Documents in this chat: " + named + ". In run_python or run_node, each is in the "
              "folder the code starts in: open it by that name, change what was asked and save it under the same name. "
              "Don't write a document again from the beginning when only part of it changes."]
+    # What a model has of a file is its words. Made again from them, a PDF has lost its pictures (four of four, 2026-12-30).
+    if any(a["given"] and n.lower().endswith((".pdf", ".docx")) for n, a in files.items()):
+        lines[0] += (" A PDF or Word file the user gave is changed with `from primnox_change import Change; c = Change(name); "
+                     "c.replace(old, new); print(c.save())`, which leaves all else as it is; c.show() lists its lines.")
+    if any(shows.values()):
+        lines[0] += ((" You get a document's words. What is in its pictures and charts you see with read_asset and the file's name, in a PDF "
+                      "with \"page\" as well. A new document made out of one needs its pictures too, " if looks else
+                      " You see only a document's words, not its pictures: a new document made out of one needs them too, ")
+                     +                     "and `primnox_change.pictures_from(name)` gives those of a PDF or Word file as files.")
+    from ..sandbox.manager import MAX_ARTIFACT_BYTES
+    if large := [n for n, a in files.items() if (a.get("bytes") or 0) > MAX_ARTIFACT_BYTES]:
+        lines.append(f"Too large for code to open (over {MAX_ARTIFACT_BYTES >> 20} MB): {', '.join(large)}. Tell the person so if it is needed.")
     for name, a in files.items():
         if a["edited"] and a["id"] not in shown:
             says = a.get("extracted_text")
             lines.append(f"The person changed {name} by hand after you last saw it (asset {a['id']}). Keep their changes. "
                          + (f"It now says:\n{_clip(says, EDITED_TOKENS)}" if says else "Open it to see what it says now."))
-    return "\n\n".join(lines)
+    return "\n\n".join(lines + [again] * bool(again))
 
 
 ARTIFACTS_LISTED = 20

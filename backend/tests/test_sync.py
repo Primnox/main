@@ -686,6 +686,37 @@ def test_started_over_on_the_web_everything_is_sent_to_the_new_store(account):
     assert Browser(account).titles() == ["Trip to Köln"]
 
 
+@pytest.mark.parametrize("saved_there", [0, 3])
+def test_started_over_on_the_web_while_this_pc_is_running(account, saved_there):
+    """It went on from the old place in a count that had begun again, sealing with a key no browser had any more, until Primnox
+    was opened the next time. With `saved_there` the new count is past the old place already."""
+    chat()
+    here = pc(account)
+    sync(here)
+    old, before = here.key, state.cursor(ME)
+    account.vault, account.records, account.head = None, {}, before if saved_there else 0
+    web = Browser(account)
+    for n in range(saved_there):
+        web.chat(f"conv_new{n}", f"New {n}")
+    here.round(whole=True)
+    assert here.key is None and here.state == "offline"
+    sync(here)
+    assert here.key == web.key != old
+    assert web.titles() == sorted(["Trip to Köln"] + [f"New {n}" for n in range(saved_there)])
+
+
+def test_a_count_that_went_back_with_the_same_vault_is_no_new_account(account):
+    """The server's database put back from a copy."""
+    chat()
+    here = pc(account)
+    sync(here)
+    account.head -= 1
+    account.records = {i: r for i, r in account.records.items() if r["seq"] <= account.head}
+    key = here.key
+    sync(here)
+    assert here.key == key and state.cursor(ME) == account.head
+
+
 def test_no_word_of_anything_is_in_the_tables_of_this(account):
     chat(text="something quite particular")
     service.remember("Is vegetarian")

@@ -486,6 +486,8 @@ type PendingAttachment = {
   name: string;
   kind?: string;
   bytes?: number;
+  /* The same file was here already: taking it off the message doesn't delete it. */
+  here?: boolean;
   status: 'uploading' | 'ready' | 'failed';
   error?: string;
 };
@@ -718,7 +720,7 @@ export function ChatView({
     for (const { file, localId } of chips) {
       try {
         const asset = await api.upload(file, chosenIn);
-        settle(localId, { id: asset.id, name: asset.original_name ?? file.name, kind: asset.kind, status: 'ready' });
+        settle(localId, { id: asset.id, here: asset.deduplicated, name: asset.original_name ?? file.name, kind: asset.kind, status: 'ready' });
       } catch (e) {
         const message = errorText(e, 'Upload failed.');
         settle(localId, { status: 'failed', error: message });
@@ -770,7 +772,8 @@ export function ChatView({
   const removeAttachment = (localId: string) => {
     const target = attachments.find((a) => a.localId === localId);
     setAttachments((list) => list.filter((a) => a.localId !== localId));
-    if (target?.id) api.deleteAsset(target.id).catch(() => undefined);
+    // One that was in the Library before it was attached stays there: its chat may be deleted, and this was the only copy.
+    if (target?.id && !target.here && !attachments.some((a) => a !== target && a.id === target.id)) api.deleteAsset(target.id).catch(() => undefined);
     if (target?.status === 'failed') setComposerError(null);
   };
 

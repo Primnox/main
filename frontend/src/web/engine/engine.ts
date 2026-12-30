@@ -53,6 +53,10 @@ export type EngineDeps = {
   now?: () => number;
   /** Saving to the account has been failing (false), or works again (true). */
   onSaving?: (ok: boolean, full?: boolean) => void;
+  /** Was the account started over in another browser (Session.startedOver)? Asked when what the server has doesn't fit what is here. */
+  startedOver?: () => Promise<boolean>;
+  /** It was: nothing here is this account's any more, and the page has to begin again. */
+  onStartedOver?: () => void;
 };
 
 const SETTINGS_ID = 'set_main';
@@ -123,6 +127,7 @@ export class Engine implements ChatStore {
   private texts = new Map<string, { key: string; text: string }>();
   private syncing: Promise<void> | null = null;
   private syncAgain = false;
+  private askedWhose = false;
   private saveTimer: ReturnType<typeof setTimeout> | null = null;
   private stops: (() => void)[] = [];
   private now: () => number;
@@ -144,7 +149,12 @@ export class Engine implements ChatStore {
 
   async load(): Promise<void> {
     const t0 = performance.now();
-    const [cached, drafts] = await Promise.all([this.d.cache.load(), this.d.kv.get<Record<string, string>>('drafts')]);
+    const [kept, drafts] = await Promise.all([this.d.cache.load(), this.d.kv.get<Record<string, string>>('drafts')]);
+    let cached = kept;
+    if (!(await this.opensWithThis(kept))) {
+      await this.d.cache.clear().catch(() => undefined);
+      cached = { rows: [], cursor: 0, outbox: [] };
+    }
     const keys = this.d.keys.load();
     this.profiles = keys.profiles;
     this.activeProfile = keys.active;
@@ -190,6 +200,32 @@ export class Engine implements ChatStore {
     // device wrote but never got to send.
     void this.sync();
     if (this.outbox.size) this.scheduleFlush(0);
+  }
+
+  /** Is what this browser kept sealed with this key? Not when the account was started over in another browser (Session.startOver):
+   *  the server's count began again at 1 then, and going on from the old place would never see what is new. One that opens is
+   *  enough, so a damaged record doesn't cost the rest. The smallest first: chats, before turns and artifacts. */
+  private async opensWithThis({ rows, outbox }: { rows: Row[]; outbox: Row[] }): Promise<boolean> {
+    const sealed = [...outbox, ...rows].filter((r) => r.body && !r.deleted).sort((a, b) => a.body!.length - b.body!.length);
+    for (const r of sealed)
+      if (
+        await openRecord(this.d.dek, r.kind, r.id, r.body!).then(
+          () => true,
+          () => false,
+        )
+      )
+        return true;
+    return !sealed.length;
+  }
+
+  /** Started over elsewhere while this one is open: let go of it all, send nothing more, and say so. */
+  private async startedOver(): Promise<boolean> {
+    if (!(await this.d.startedOver?.().catch(() => false))) return false;
+    this.close();
+    this.outbox.clear();
+    await this.d.cache.clear().catch(() => undefined);
+    this.d.onStartedOver?.();
+    return true;
   }
 
   close(): void {
@@ -491,7 +527,18 @@ export class Engine implements ChatStore {
           for (;;) {
             this.stats.requests++;
             const page = await this.d.api.sync(this.cursor);
-            await this.apply(page.records);
+            // The count went back: another store, or the server's own older copy, which is then read from its start.
+            if (page.head < this.cursor) {
+              if (await this.startedOver()) return;
+              this.cursor = 0;
+              continue;
+            }
+            const strange = await this.apply(page.records);
+            // It may have passed the old place already. Asked once: a damaged record stays one.
+            if (strange && !this.askedWhose) {
+              this.askedWhose = true;
+              if (await this.startedOver()) return;
+            }
             const last = page.records[page.records.length - 1]?.seq ?? this.cursor;
             this.cursor = page.more ? last : Math.max(last, page.head);
             if (!page.more) break;
@@ -509,7 +556,8 @@ export class Engine implements ChatStore {
     return run;
   }
 
-  private async apply(records: Row[]) {
+  /** True when one of them doesn't open with this key. */
+  private async apply(records: Row[]): Promise<boolean> {
     // Decrypt the page in parallel, then fold it in order.
     const fresh = records.filter((r) => {
       if (this.outbox.has(r.id)) return false; // this device's newer write wins
@@ -568,6 +616,8 @@ export class Engine implements ChatStore {
       }
     });
     if (listChanged) this.emit({ type: 'list' });
+    // A turn that isn't open here was never tried.
+    return fresh.some((r, i) => r.kind !== 'turn' && !r.deleted && !!r.body && !opened[i]);
   }
 
   // ── live ───────────────────────────────────────────────────────────────

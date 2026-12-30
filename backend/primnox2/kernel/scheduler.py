@@ -427,7 +427,7 @@ class Scheduler:
         window = context.budget_for_model(payload.get("model_profile"))
         # Not what would fill a small model's window: a skill can be 10,000 tokens, which 32k holds and 16k doesn't.
         from ..coding import sessions as code_sessions
-        chosen_skills = skills.fitted(skills.select(payload["text"]) or skills.carried(conversation_id, payload["text"]),
+        chosen_skills = skills.fitted(skills.chosen(payload["text"], conversation_id, turn_id),
                                       int(window * SKILL_SHARE), context.estimate_tokens,
                                       code=code_sessions.effort_for(conversation_id) is not None)
         for skill in chosen_skills:
@@ -1324,7 +1324,7 @@ class Scheduler:
             as_call, as_answer = gateway.step_record(
                 [*exchange[:-1], (exchange[-1][0], exchange[-1][1] + circling)], typed)
             messages.append({"role": "assistant", "content": reply, **gateway.own_thinking("".join(step_thinking)), **as_call})
-            seen = [p for r in (result, *extra_results) for p in r.get("pictures") or []] if in_code else []
+            seen = [p for r in (result, *extra_results) for p in r.get("pictures") or []]
             pictured = _pictures(seen)
             if pictured:
                 # Two looks are kept: with every one, each step would upload megabytes again.
@@ -1551,9 +1551,12 @@ class Scheduler:
                 return False
             if self._fail_on_broken_assets(job, turn_id, assets):
                 return False
-            pending = assets.pending_for_turn(turn_id)
-            if not pending:
+            left = assets.pending_for_turn(turn_id)
+            if not left:
                 return True
+            if len(left) < len(pending):            # ten scans take longer than one: as long as they get done, wait
+                deadline = time.time() + ASSET_WAIT_S
+            pending = left
             time.sleep(0.2)
 
         turns.fail(turn_id, "asset_unavailable",
@@ -1952,8 +1955,10 @@ def _sent_whole(name: str) -> bool:
     next action needs (registry.SIGHT_TOOLS)."""
     # A Code session's tools too: a file read or a test run IS what the model
     # asked for, and compacting it into a stub cost a read_result round trip
-    # per file, measured on the first real-repo session.
-    return name in READING_TOOLS or name in SIGHT_TOOLS or name in _CODE_WHOLE or name in _FILE_WHOLE or name in _KEPT_WHOLE
+    # per file, measured on the first real-repo session. An MCP server's or REA's the
+    # same: its answer is data, whose first line says nothing about the rest, and
+    # DeepSeek read every one of them back, a step each (2026-12-30).
+    return name.startswith("mcp__") or name in READING_TOOLS or name in SIGHT_TOOLS or name in _CODE_WHOLE or name in _FILE_WHOLE or name in _KEPT_WHOLE
 
 
 # The user's own files, read in place. Measured 2026-11-24 (RG-045, ST-018):
@@ -2150,13 +2155,13 @@ def _final_reply(step_prose: list[str]) -> str:
 
 
 def _pictures(shown: list) -> dict:
-    """What a tool saw (coding/look.py: [what it shows, file]), ready to go beside a message."""
+    """What a tool saw ([what it shows, its file, or the picture itself]: coding/look.py, read_asset), ready to go beside a message."""
     if not shown:
         return {}
     from pathlib import Path
 
     from ..context import images
-    ready = [{**encoded, "name": says} for says, path in shown[:images.MAX_IMAGES] if (encoded := images._encode(Path(path)))]
+    ready = [{**encoded, "name": says} for says, path in shown[:images.MAX_IMAGES] if (encoded := path if isinstance(path, dict) else images._encode(Path(path)))]
     return {"images": ready, "pictured": "; ".join(p["name"] for p in ready)} if ready else {}
 
 
@@ -2741,7 +2746,7 @@ def _classify(exc: Exception) -> tuple[str, str, bool]:
         return "provider_unreachable", str(exc), True
     if isinstance(exc, gateway.PlanNotAllowed):
         return "model_unavailable", str(exc), False
-    if isinstance(exc, gateway.MirrorNotReady):
+    if isinstance(exc, (gateway.MirrorNotReady, gateway.MirrorHidesPictures)):
         return "privacy_not_ready", str(exc), True
     text = str(exc).lower()
     code = lambda c: re.search(rf"(?<!\d){c}(?!\d)", text) is not None

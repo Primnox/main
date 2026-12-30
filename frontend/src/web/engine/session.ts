@@ -29,7 +29,7 @@ import {
 } from '../../../../web/client/src/crypto';
 import { aadFor } from '../../../../web/client/src/crypto/aad';
 import { claimTesterKey, DEFAULT_MODEL, EARLIER_MODELS, fetchTesterStatus, testerKeyError, TESTER_PROFILE_NAME } from '../../../../web/client/src/model/testerCredit';
-import { fetchVault, putVault } from '../../../../web/client/src/vault/remote';
+import { deleteVault, fetchVault, putVault } from '../../../../web/client/src/vault/remote';
 import { LocalStore } from '../../../../web/client/src/storage/idb';
 import type { ProfileRow } from '../store';
 import { rowFromProfile } from '../profiles';
@@ -89,6 +89,8 @@ export interface VaultApi {
   put(blob: VaultBlob, keysCt: Sealed | null): Promise<void>;
   /** Drop this browser's copy (signing out). */
   forget(): Promise<void>;
+  /** Everything of this person's on the server, the vault last. */
+  deleteAll(): Promise<void>;
 }
 
 /** Render's /vault, with web/client's offline copy kept per account. */
@@ -113,6 +115,7 @@ export function httpVaultApi(base: string, auth: SessionStore): VaultApi {
       await store.del('vaultBlob');
       await store.del('keysBlob');
     },
+    deleteAll: () => deleteVault(deps),
   };
 }
 
@@ -127,6 +130,10 @@ export function memoryVaultApi(): VaultApi {
       keysCt = k;
     },
     forget: async () => undefined,
+    deleteAll: async () => {
+      blob = null;
+      keysCt = null;
+    },
   };
 }
 
@@ -144,7 +151,13 @@ export class Session {
   constructor(
     readonly auth: SessionStore,
     private vault: VaultApi,
-    private opts: { renderApiBase: string; betaEscrow: boolean },
+    private opts: {
+      renderApiBase: string;
+      betaEscrow: boolean;
+      /** Starting over: the files that the server can't reach, and what this browser keeps of the account. */
+      emptyFiles?: () => Promise<void>;
+      forgetHere?: (uid: string) => Promise<void>;
+    },
   ) {}
 
   get mode(): EncryptionMode {
@@ -299,6 +312,35 @@ export class Session {
     const dek = await unlockWithMnemonic(words, this.blob);
     this.modeNow = 'passphrase';
     await this.opened(dek);
+  }
+
+  /** The passphrase and the recovery words are both lost: delete everything of theirs in Primnox Web. The account stays, and
+   *  Gate.tsx sets it up again like a new one, without a passphrase. The files go first and the vault last, so that one that
+   *  fails on the way can be asked for again. */
+  async startOver(): Promise<void> {
+    const uid = this.userId;
+    if (!uid) throw new Error('not authenticated');
+    await this.opts.emptyFiles?.();
+    await this.vault.deleteAll();
+    // What is kept here is sealed with a key nobody has, and its place in the server's count is of a count that began again.
+    await this.opts.forgetHere?.(uid).catch(() => undefined);
+    await keyCache.set(uid, null).catch(() => undefined);
+    this.blob = null;
+    this.keysCt = null;
+    this.lock();
+  }
+
+  /** Was this account started over in another browser, so that the key here opens nothing of it any more? The keys of the
+   *  person's own models are sealed with it, and are in every vault a browser or a PC makes. Offline: no. */
+  async startedOver(): Promise<boolean> {
+    if (!this.dek) return false;
+    const { blob, keysCt } = await this.vault.get();
+    if (!blob) return true;
+    if (!keysCt) return false;
+    return openKeys(this.dek, keysCt).then(
+      () => false,
+      () => true,
+    );
   }
 
   private async opened(dek: CryptoKey) {

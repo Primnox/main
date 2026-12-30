@@ -294,6 +294,7 @@ async def _startup() -> None:
 
     # Off the startup path, and once: a second daughter had retired the first.
     threading.Thread(target=_bring_back_memories, name="primnox2-memory-back", daemon=True).start()
+    threading.Thread(target=assets.read_old_scans, name="primnox2-old-scans", daemon=True).start()
 
     global _push_sub_id
     _push_sub_id = bus.subscribe(_push_to_clients)
@@ -575,7 +576,7 @@ _mirror_fetch_started = False
 
 
 def _spawn_mirror_fetch_once() -> None:
-    """Get the Privacy Mirror's model while the person signs in, once per process. No message goes to a hosted model
+    """Get the Privacy Mirror's model while the person signs in, once per process, if the Mirror is on. No message goes to a hosted model
     before it is here (privacy/mirror.py fetch_ahead). The test suite has turned the model down (tests/conftest.py)."""
     global _mirror_fetch_started
     if _mirror_fetch_started:
@@ -1205,9 +1206,14 @@ def _sent_with(turn_id: str) -> list[dict]:
 
 
 def _carry_attachments(old_turn_id: str, new_turn_id: str) -> None:
-    """The new try is about the same files; without them it answers blind."""
-    for asset in assets.for_turn(old_turn_id):
-        assets.attach(new_turn_id, asset["id"])
+    """The new try is about the same files; without them it answers blind. Not about what the old answer made of them."""
+    from .assets import versions
+    for asset in db.connect().execute(
+            "SELECT a.id, a.source, a.created_at AS made, t.created_at AS came,"
+            "       EXISTS (SELECT 1 FROM asset_versions v WHERE v.asset_id = a.id AND v.created_by_turn_id = t.id) AS ours"
+            "  FROM assets a JOIN turn_assets ta ON ta.asset_id = a.id JOIN turns t ON t.id = ta.turn_id WHERE t.id = ?", (old_turn_id,)).fetchall():
+        if versions.brought(asset):
+            assets.attach(new_turn_id, asset["id"])
 
 
 @app.post("/turns/{turn_id}/branch")
@@ -2233,6 +2239,9 @@ async def write_settings(request: Request) -> dict:
     if not isinstance(body.get("settings") or {}, dict):
         raise HTTPException(status_code=400, detail="Settings must be sent as name: value pairs.")
     result = settings_service.set_many(body.get("settings") or {})
+    if result["stored"].get("privacy.mirror_enabled") == "on":
+        from .privacy import mirror
+        mirror.switched_on()
     if body.get("api_key") is not None:
         settings_service.set_api_key(body["api_key"])
         result["api_key_present"] = settings_service.has_api_key()

@@ -12,6 +12,7 @@ from __future__ import annotations
 import html
 import json
 import re
+import time
 
 from ..artifacts import review, service as artifacts
 from ..assets import service as assets
@@ -80,6 +81,10 @@ def _execute_code(runtime: str, code: str, ctx: ToolContext, tier: str,
 
     if result["ok"]:
         summary = "ran successfully"
+        changed = [n for n in changes.get("modified") or [] if n in (result.get("brought") or {})]
+        if changed:
+            summary += (f", and {', '.join(changed[:5])} is changed. The user opens the new version by clicking its name on "
+                        "this run's card in the chat; say so. Their earlier one is kept")
         if created:
             # Said where, because the paths alone mislead: `~` does not expand
             # in the sandbox, so "~/Desktop/PrimnoxTest/alpha.txt" is a folder
@@ -132,7 +137,8 @@ def _execute_code(runtime: str, code: str, ctx: ToolContext, tier: str,
 
     if result["ok"]:
         # A deck, sheet or document is looked over before the model says it is done.
-        output += review.of_files(result.get("workspace"), created + (changes.get("modified") or []))
+        output += review.of_files(result.get("workspace"), created + (changes.get("modified") or []),
+                                  result.get("brought"), ctx.turn_id, ctx.conversation_id)
 
     return {
         "status": "success" if result["ok"] else "error",
@@ -335,25 +341,94 @@ def _asset_named(name: str, ctx: ToolContext) -> dict | None:
     return assets.get(row[0]) if row else None
 
 
+READ_WAIT_S = 100.0
+
+
 def _read_asset(args: dict, ctx: ToolContext) -> dict:
     asset = assets.get(args["asset_id"]) or _asset_named(str(args["asset_id"]).strip(), ctx)
     if asset is not None:
-        # Changed since (by the person, or by a later turn): the newest is the file now.
-        asset = assets.get(asset_versions.head(asset["id"])) or asset
+        # Changed since (by the person, or by a later turn): the newest is the file now. As this chat has it: the same file
+        # attached in another one was read in the French that had been made of it there (2026-12-30).
+        here = asset_versions.chat_files(ctx.conversation_id).get(asset["original_name"])
+        head = asset_versions.head(asset["id"])
+        asset = here if here and asset_versions.head(here["id"]) == head else assets.get(head) or asset
     if asset is None:
         return {"status": "error", "summary": "no such asset",
                 "output": "Pass the asset id (asset_…) or the exact file name shown in this chat."}
+    # One that a tool has just fetched. A scan takes a while, and "not ready yet" ended the answer there.
+    ends = time.monotonic() + READ_WAIT_S
+    while asset["status"] == "ingesting" and time.monotonic() < ends and not ctx.should_cancel():
+        time.sleep(0.3)
+        asset = assets.get(asset["id"]) or {**asset, "status": "failed"}
     if asset["status"] != "ready":
         # §2.6 — never proceed with empty content for an unready asset.
         return {"status": "error",
                 "summary": f'asset is {asset["status"]}',
                 "output": f'The document "{asset["original_name"]}" is not ready yet.'}
     text = asset.get("extracted_text") or ""
+    if args.get("page") not in (None, "") or asset["kind"] in ("image", "screenshot", "docx", "pptx") or not text:
+        if (seen := _looked_at(asset, text, args, ctx)) is not None:
+            return seen
     if not text:
-        why = "needs OCR" if asset["metadata"].get("ocr_required") else "no extractable text"
-        return {"status": "error", "summary": why,
+        why = assets.why_no_text(asset["metadata"], asset["kind"])
+        return {"status": "error", "summary": why.split(":")[0],
                 "output": f'"{asset["original_name"]}" has no text ({why}).'}
     return _document_page(text, asset["original_name"], args)
+
+
+def _looked_at(asset: dict, text: str, args: dict, ctx: ToolContext) -> "dict | None":
+    """One page of a PDF or a slide, with its picture; a picture itself; a document with the pictures in it. None: read as text."""
+    from ..chat import turns
+    from ..context import images, service as context
+
+    name, kind = asset["original_name"], asset["kind"]
+    profile = turns.model_profile_of_turn(ctx.turn_id) if ctx.turn_id else None
+    looks = images.may_look(*context.provider_for(profile or turns.model_profile_of(ctx.conversation_id)), ctx.conversation_id)
+    try:
+        page = int(args.get("page") or 0)
+    except (TypeError, ValueError):
+        page = 0
+
+    def answer(what: str, words: str, seen: "list[dict]") -> dict:
+        follows = f"\n\n{'The picture follows' if len(seen) == 1 else 'The pictures follow'}: {'; '.join(p['says'] for p in seen)}." if seen else ""
+        return {"status": "success", "summary": what, "output": f"{what}\n{words}{follows}", "pictures": [[p["says"], p] for p in seen]}
+
+    if kind in ("image", "screenshot"):
+        shown = [{**p, "says": name} for p in images.for_assets([asset])] if looks else []
+        return answer(name, f"The words in it:\n{text}" if text else "", shown) if shown else None
+    if kind == "pdf" and (page or not text):
+        from ..assets import page_drawer, pdf_text
+        read = images.page_texts(text)
+        try:
+            words, total = (read[page], 0) if page in read else pdf_text.of_page(asset["path"], page or 1)
+        except Exception:                                   # noqa: BLE001 - locked or damaged: why_no_text says which
+            if not text:
+                return None
+            words, total = "", 0
+        # A scan nobody could read is looked at a few pages at a time.
+        wanted = [page] if page and (words or text) else list(range(page or 1, (page or 1) + images.MAX_PAGES))
+        got = page_drawer.draw(asset["path"], only=wanted) if looks else page_drawer.Pages()
+        total = got.total or total or max(read, default=0)
+        if page and total and page > total:
+            return {"status": "error", "summary": f"{name} has {total} page(s)", "output": f"{name} has {total} page(s), so there is no page {page}."}
+        if not page and not got.shown:
+            return None
+        seen = [{**p, "says": images._page(n, got.total, name)} for n, p in sorted(got.shown.items())]
+        more = (f"\nGo on with \"page\": {wanted[-1] + 1}." if len(wanted) > 1 and wanted[-1] < total else "")
+        why = "" if seen or words else " Its page is a picture, and this model can't be shown it. Tell the person so."
+        return answer(f"{name}, page {page or 1}" + (f" of {total}" if total else ""), (words or "(no words on it that could be taken out)") + why + more, seen)
+    if kind == "pptx" and page:
+        marks = {int(n): said.strip() for n, said in zip(*[iter(re.split(r"(?m)^--- Slide (\d+) ---$", text)[1:])] * 2)}
+        shown = images.in_document(asset, slide=page) if looks else []
+        if page in marks or shown:
+            return answer(f"{name}, slide {page}", marks.get(page) or "(no words on it)", shown)
+        return {"status": "error", "summary": f"nothing on slide {page}", "output": f"{name} has no slide {page} with anything on it that can be read."}
+    if kind in ("docx", "pptx") and looks and not args.get("find") and int(args.get("start_line") or 1) <= 1:
+        shown = images.in_document(asset)
+        if shown:
+            out = _document_page(text, name, args) if text else {"output": f"{name}: no words in it", "summary": name}
+            return answer(out["summary"], out["output"], shown)
+    return None
 
 
 # A document is read in pages like read_file's, not clipped like tool output.
@@ -405,13 +480,16 @@ def _document_page(text: str, name: str, args: dict) -> dict:
 register(ToolSpec(
     name="read_asset",
     description=("Read the text of one document by its asset id: an upload or a file Primnox saved. "
-                 "Decks come with every slide's text and speaker notes, marked by slide number. "
-                 "Long ones come in pages: go on with start_line, or use find to jump to a word."),
+                 "Decks come with every slide's text and speaker notes, marked by slide number, and a PDF's pages by theirs. "
+                 "Long ones come in pages: go on with start_line, or use find to jump to a word. With page you get one page of a PDF "
+                 "or one slide, and see it if you can see pictures: its charts, photos and handwriting. A picture the user sent is shown again."),
     parameters={"asset_id": {"type": "string", "required": True, "description": "The asset id."},
                 "start_line": {"type": "integer", "required": False,
                                "description": "Line to start from, for a long document."},
                 "find": {"type": "string", "required": False,
-                         "description": "Show only the lines that mention this, with the lines around them."}},
+                         "description": "Show only the lines that mention this, with the lines around them."},
+                "page": {"type": "integer", "required": False,
+                         "description": "The number of a PDF's page or a deck's slide to read and look at."}},
     danger=LOW,
     handler=_read_asset,
 ))
@@ -1886,6 +1964,7 @@ def _read_skill(args: dict, ctx: ToolContext) -> dict:
                 "summary": f'no skill called {args["name"]!r}',
                 "output": f"Available skills: {known}."}
 
+    brought = ""
     # A skill is a directory, not one file. `frontend-slides` instructs the
     # model to include the whole of viewport-base.css in every deck and to read
     # a template's design.md before using it — so without this the skill's own
@@ -1905,6 +1984,13 @@ def _read_skill(args: dict, ctx: ToolContext) -> dict:
                 "summary": f"{skill.name}/{wanted} ({len(content)} chars)",
                 "output": content}
 
+    if skill.code:
+        from ..coding import rea, sessions as code_sessions
+        if code_sessions.folder_for(ctx.conversation_id) is None:
+            return {"status": "success", "summary": f"{skill.name} is for Code sessions", "output": skills.IN_CODE_ONLY.format(skill=skill)}
+        if skill.name == rea.SKILL:
+            brought = rea.arrive(ctx)
+
     assets = skill.assets()
     listing = ""
     if assets:
@@ -1915,7 +2001,7 @@ def _read_skill(args: dict, ctx: ToolContext) -> dict:
         if len(assets) > len(shown):
             listing += f"\n… and {len(assets) - len(shown)} more"
     return {"status": "success", "summary": f"loaded {skill.name}",
-            "output": skill.body + listing}
+            "output": skill.body + listing + brought}
 
 
 register(ToolSpec(

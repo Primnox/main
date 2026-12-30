@@ -46,6 +46,7 @@ from pathlib import Path
 
 from .. import paths
 from .interpreter import python_executable
+from .workspace import SCRIPT_NAMES
 
 APPCONTAINER_NAME = "PrimnoxSandboxV2"
 DISPLAY_NAME = "Primnox V2 Sandbox"
@@ -548,7 +549,7 @@ def build_command(runtime: str, code: str, session_dir: Path) -> str:
     stderr_path = session_dir / STDERR_NAME
 
     if runtime == "python":
-        script = session_dir / "main.py"
+        script = session_dir / SCRIPT_NAMES["python"]
         script.write_text(code, encoding="utf-8", newline="")
         wrapper = session_dir / WRAPPER_PY
         from . import pylibs
@@ -572,7 +573,7 @@ def build_command(runtime: str, code: str, session_dir: Path) -> str:
         return f'"{python_executable()}" "{wrapper}"'
 
     if runtime == "node":
-        script = session_dir / "main.js"
+        script = session_dir / SCRIPT_NAMES["node"]
         script.write_text(code, encoding="utf-8", newline="")
         # Stops a package-scope lookup walking up past the workspace. On its
         # own it does not fix the realpath EPERM — the flags below do that.
@@ -603,7 +604,7 @@ def build_command(runtime: str, code: str, session_dir: Path) -> str:
         # pasted form attached the capture redirect to the LAST command only:
         # measured, `echo one & echo two` came back as "two", a two-line
         # script as nothing, and a command's own `> file` was overridden.
-        script = session_dir / "main.cmd"
+        script = session_dir / SCRIPT_NAMES["shell"]
         body = code.replace("\r\n", "\n").replace("\n", "\r\n")
         script.write_text("@echo off\r\n" + body, encoding="utf-8", newline="")
         comspec = os.environ.get("COMSPEC", r"C:\Windows\System32\cmd.exe")

@@ -9,6 +9,8 @@ from primnox2.coding import sessions
 from primnox2.models import gateway
 from primnox2.privacy import mirror
 
+pytestmark = pytest.mark.usefixtures("mirror_on")
+
 MAIL = "priya.sharma@example.com"
 ASK = [{"role": "system", "content": "rules"}, {"role": "user", "content": f"write to {MAIL}", "images": [{"mime": "image/png", "data": "AA"}]}]
 

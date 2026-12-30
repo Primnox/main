@@ -122,6 +122,20 @@ the model and PyTorch were in it, and is smaller now; beyond 10 GB is billed. Ke
 three (step 8). Past the day's requests Cloudflare answers with an
 error, and copies ask GitHub.
 
+## A newer REA
+
+REA (`backend/primnox2/coding/rea.py`) is fetched from npm, Node.js from nodejs.org and Frida from npm and GitHub, each used only when its SHA-256 is the one in
+`backend/primnox2/coding/rea.json`. To move to a newer one, with the REA and Node.js versions:
+
+```bash
+python scripts/rea_files.py 7.2.0 24.24.0
+```
+
+It downloads each file, writes `rea.json` and brings the skill's text up to date. It sorts the tools too: one that REA doesn't mark as only reading goes under
+`acts` and asks every time. Read the difference in `reads` before you commit: a tool there works without a question. Then run `tests/test_rea.py` with `PRIMNOX2_REAL_REA=1`, which fetches it and works with it (the Windows
+tests do too), and change the numbers in
+`documentation/pages/reverse-engineering.md`, `credits.md` and `guides/built-on.md` if REA has more tools now.
+
 ## Each release
 
 On a Windows PC. (There was a GitHub workflow for it until 2026-12-11.) Steps 2 and 3, and the manifest of step 4, are one

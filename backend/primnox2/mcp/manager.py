@@ -34,11 +34,15 @@ from pathlib import Path
 
 from ..child_env import child_env
 from .. import paths
-from ..tools.registry import MEDIUM, ToolContext, get, register
+from ..tools.registry import MEDIUM, THROUGH, ToolContext, get, register
 from .client import HttpClient, McpError, StdioClient, result_text
 
 MAX_SERVERS = 20
-MAX_TOOLS_PER_SERVER = 100
+MAX_TOOLS_PER_SERVER = 1_000
+# Above this many characters a server's tools are given by name, and one is described when the model asks (about 5,000 tokens, in
+# every request of the session). REA has 288: only the first 100 were taken, 94,000 characters of them, and every tool it has for
+# a website came after those (2026-12-30).
+DESCRIBED_CHARS = 20_000
 START_WAIT_S = 12            # how long a request waits for servers still starting
 NAME_LIMIT = 64
 
@@ -140,6 +144,9 @@ def load(folder: Path | str | None) -> Config:
         pass
     if folder is None:
         return cfg
+    from ..coding import rea
+    if rea.NAME not in cfg.servers and (built_in := rea.server(folder)):
+        cfg.servers[rea.NAME] = built_in         # REA, part of Primnox; the person's own of that name wins
     project = _servers(_read(Path(folder) / ".mcp.json"), ".mcp.json")
     cfg.digest = _digest(project)
     if project and _trusted(folder) == cfg.digest:
@@ -185,6 +192,8 @@ class Server:
     stopped: bool = False                                # stopped while it was still starting
     started: threading.Event = field(default_factory=threading.Event)
     at: float = field(default_factory=time.time)
+    names: dict[str, dict] = field(default_factory=dict)  # by the name the model calls it
+    by_name: bool = False                                # too many to describe in every request
 
     @property
     def signature(self) -> str:
@@ -202,6 +211,7 @@ def _resolve_command(command: str) -> str:
 
 
 def _start(server: Server) -> None:
+    from ..coding import rea
     cfg = server.cfg
     roots = [server.folder] if server.folder else []
     try:
@@ -223,10 +233,12 @@ def _start(server: Server) -> None:
             raise McpError("stopped")
         client.initialize()
         server.tools = client.list_tools()[:MAX_TOOLS_PER_SERVER]
+        if cfg["source"] == rea.SOURCE:
+            server.tools = [rea.tool(t) for t in server.tools]
         if server.stopped:
             raise McpError("stopped")
-        for tool in server.tools:
-            _register(cfg["name"], tool)
+        server.names = {tool_name(cfg["name"], t["name"]): t for t in server.tools}
+        server.by_name = sum(len(_register(cfg["name"], t, cfg["source"]).to_grammar_line()) for t in server.tools) > DESCRIBED_CHARS
         server.state, server.error = "ready", None
     except Exception as exc:              # a server that will not start is a status, never a crash
         server.state, server.error = "failed", (str(exc) or type(exc).__name__)[:500]
@@ -359,19 +371,34 @@ def _parameters(schema) -> dict[str, dict]:
     return out
 
 
-def _advertised(name: str) -> bool:
+def _with(name: str) -> Server | None:
+    """The working server of the session's folder that has this tool."""
     from ..coding.tools import ACTIVE
     folder = ACTIVE.get()
     if folder is None:
-        return False
+        return None
     key = _key(folder)
     with _lock:
-        return any(k == key and s.state == "ready" and any(tool_name(s.cfg["name"], t["name"]) == name
-                                                          for t in s.tools)
-                   for (k, _), s in _running.items())
+        return next((s for (k, _), s in _running.items() if k == key and s.state == "ready" and name in s.names), None)
 
 
-def _register(server: str, tool: dict) -> None:
+def _advertised(name: str) -> bool:
+    return _with(name) is not None
+
+
+def _in_full(name: str) -> str | None:
+    """What a tool given by name alone does and takes, with the shape of what goes inside an object: the line of the
+    catalogue says only that it is one."""
+    server = _with(name)
+    if server is None or not server.by_name:
+        return None
+    tool = server.names[name]
+    schema = json.dumps(tool.get("inputSchema") or {}, ensure_ascii=False)
+    return (f"{name}\n{str(tool.get('description') or '').strip()[:4000]}\n\nWhat it takes, as a JSON schema:\n"
+            + (schema if len(schema) <= 12_000 else schema[:12_000] + " … (cut)"))
+
+
+def _register(server: str, tool: dict, source: str = ""):
     name = tool_name(server, tool["name"])
     annotations = tool.get("annotations") if isinstance(tool.get("annotations"), dict) else {}
     title = tool.get("title") or annotations.get("title") or tool["name"]
@@ -385,11 +412,15 @@ def _register(server: str, tool: dict) -> None:
         danger=MEDIUM,
         group="mcp",
         available=lambda _n=name: _advertised(_n),
+        on_asking=lambda _n=name: _in_full(_n),
         prompt=lambda a, _s=server, _t=title: f"Use \"{_t}\" from the {_s} server",
         preview=lambda a, ctx: json.dumps(a, indent=1, ensure_ascii=False)[:4000],
     )
+    from ..coding import rea
+    if source == rea.SOURCE:
+        spec = rea.fitted(spec, tool)
     with _lock:
-        register(spec)
+        return register(spec)
 
 
 def _call(server: str, tool: str, args: dict, ctx: ToolContext) -> dict:
@@ -416,17 +447,24 @@ def _call(server: str, tool: str, args: dict, ctx: ToolContext) -> dict:
     return {"status": "error" if failed else "success", "summary": summary, "output": text or summary}
 
 
-def prompt_block(folder: Path | str | None) -> str:
-    """What the prompt says about connected servers, with their own instructions."""
-    servers = [s for s in ensure(folder) if s.state == "ready" and s.tools]
+def prompt_block(folder: Path | str | None, said: str = "") -> str:
+    """What the prompt says about connected servers, with their own instructions. `said`: what the session began with."""
+    from ..coding import rea
+    servers = [s for s in ensure(folder) if s.state == "ready" and s.tools and s.cfg["source"] != rea.SOURCE]
+    built_in = rea.note(folder, said) if folder else ""
     if not servers:
-        return ""
+        return built_in
     lines = ["\n\nMCP servers connected to this session (their tools are named mcp__<server>__<tool>):"]
     for s in servers:
-        lines.append(f"- {s.cfg['name']}: {len(s.tools)} tool{'s' if len(s.tools) != 1 else ''}")
+        many = f"- {s.cfg['name']}: {len(s.tools)} tool{'s' if len(s.tools) != 1 else ''}"
+        if s.by_name:
+            start = f"mcp__{s.cfg['name']}__"
+            many += (f", by name only here, each called as {start}<name>. When one fits, call it with {{}} first: it doesn't run, "
+                     f"the answer says what it does and takes. {THROUGH}\n  " + ", ".join(n.removeprefix(start) for n in s.names))
+        lines.append(many)
         note = " ".join((getattr(s.client, "instructions", "") or "").split())
         if note:
             lines.append(f"  Its own notes: {note[:800]}")
-    return "\n".join(lines)
+    return "\n".join(lines) + built_in
 
 

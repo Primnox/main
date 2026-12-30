@@ -28,7 +28,8 @@ The prompt goes to their servers. That is what calling an API means, and no
 amount of local processing changes it. What Primnox controls is *what the prompt
 contains*.
 
-Before any outbound call, the **Privacy Mirror** replaces personal data with
+The **Privacy Mirror** is off until you switch it on, in Settings › Privacy & Security.
+With it on, before any outbound call, it replaces personal data with
 consistent placeholders: names, email addresses, phone numbers, and similar
 identifiers become stable stand-ins. The model sees the structure of what you
 asked without the identifying detail. When the reply streams back, the
@@ -86,10 +87,10 @@ Account › Beta turns it off, and the replies go on as before.
 Two small models find memories by meaning and pick the tools a message needs
 (about 160 MB). They are downloaded once, from the same Cloudflare address, or from
 Hugging Face when it doesn't answer. The one that finds names and addresses for the
-Privacy Mirror (about 370 MB) is downloaded the same way, when Primnox first opens. Each file is used only if it is exactly the one Primnox
+Privacy Mirror (about 370 MB) is downloaded the same way, when you switch the Mirror on. Each file is used only if it is exactly the one Primnox
 knows. Nothing you wrote is part of the request. They run on this PC.
 
-Until the Privacy Mirror has its model, messages to cloud models are not sent. If
+With the Privacy Mirror on, until it has its model, messages to cloud models are not sent. If
 you chose to go without it, they are, and only what has a fixed form is hidden:
 emails, phone numbers, cards, keys. Names and addresses go out as you wrote them.
 Settings › Privacy & Security › Detection model changes that.
@@ -128,12 +129,12 @@ And a cloud fallback receives the *same scrubbed payload* as the first attempt �
 scrubbed once for the whole chain, not re-derived per provider, so two providers
 can never see two different versions of your prompt.
 
-## Turning scrubbing off
+## Turning scrubbing on and off
 
-Settings → Privacy. It is on by default, and an absent setting is read as on:
-this is one of the few places in Primnox where the default fails toward privacy
-rather than toward whatever the user last did.
+Settings › Privacy & Security. It is off by default. If you had Primnox when it was
+still on by itself, it stays on until you switch it off.
 
-Turning it off sends your text verbatim. There are legitimate reasons — the
-substitution can confuse a model on tasks that are genuinely about names — but
-it is a decision, and it is worth making deliberately rather than by accident.
+Off, your text goes to a hosted model verbatim, and a model that can see gets the
+pictures you attach. On, personal details in the text are replaced, but nothing can be
+replaced in a picture, so a message with a picture isn't sent to a hosted model and
+Primnox says why. It can also confuse a model on tasks that are genuinely about names.

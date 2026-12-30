@@ -84,6 +84,8 @@ class Skill:
     made: str = ""
     # Not in the list every turn carries: its triggers alone bring it in.
     quiet: bool = False
+    # Its tools are a Code session's: a chat is told where to go instead.
+    code: bool = False
     # Its parts, and the names of those already added to `body` for this turn.
     cards: list[Card] = field(default_factory=list)
     dealt: list[str] = field(default_factory=list)
@@ -174,6 +176,7 @@ def _parse(text: str, fallback_name: str, root: Path | None = None) -> Skill | N
         example=fields.get("example", ""),
         made="" if source else fields.get("made", ""),
         quiet=fields.get("quiet", "").lower() in ("yes", "true"),
+        code=not source and fields.get("code", "").lower() in ("yes", "true"),
         spare=_names(fields.get("spare")),
     )
 
@@ -473,6 +476,122 @@ _CHANGE = re.compile(
     r"rewrite|fix|update|edit|shorten|cut|split|merge|rename|reorder|bigger|smaller|darker|lighter|"
     r"warmer|cooler|plain|simpler|bolder|colou?rs?|fonts?|theme|look|style|slides?|deck|title|again|"
     r"more|less|instead)\b", re.IGNORECASE)
+
+
+# "Change the budget in this pdf" and "make a pdf about saving water" both say "pdf", and both got the instructions for making
+# a new one. So a document somebody brought was built again from its words, and its pictures were gone (2026-12-30: four
+# PDFs of four, with two models). Whose file it is and what is asked for tell the two apart, not a word.
+CHANGING = "changing-documents"
+_KIND = r"(?:pdf|docx?|word|deck|slides?|presentation|pptx?|powerpoint|spreadsheet|excel|xlsx|csv|markdown|summary|report|document|file|quiz|poster|letter|web ?page|website|page|app|video|podcast|notes|flash ?cards|email|plan)s?"
+# An order to change something, at the start of a clause: "please fix the typos", "read this and replace the logo".
+_ORDER = re.compile(
+    r"\A(?:(?:please|pls|plz|just|also|now|then|and|ok|okay|hey|hi|so|kindly|(?:can|could|would|will) (?:you|u|ya)|"
+    r"i (?:want|need|would like) (?:you )?to|i'd like (?:you )?to|you (?:must|should|have to)|help me(?: to)?)\s+)*"
+    r"(?:change|chnage|chagne|cahnge|chage|edit|update|udpate|replace|repalce|fix|correct|remove|delete|add(?! up)|insert|swap|rename|rewrite|reword|rephrase|shorten|"
+    r"black out|blank out|cross out|strike out|censor|anonymi[sz]e|"
+    r"adjust|modify|amend|move|put(?! together)|fill|sign|improve|polish|proofread|redact|bold|highlight|capitali[sz]e|"
+    r"(?:make|set|turn|cut|take) (?:the|it|its|this|that|all|every|each|them|my|page|line|out|off)\b)", re.IGNORECASE)
+# The same order in German, French, Spanish, Italian, Portuguese, Dutch and Hindi in Latin letters. Without it "Ändere das Datum in
+# diesem PDF" got the instructions for making a new one, by the word "pdf" (2026-12-30).
+_ORDER_ELSEWHERE = re.compile(
+    r"\b(?:(?:ver)?ändere?|ersetzen?|korrigieren?|berichtigen?|übersetzen?|lösche|entfernen?|aktualisieren?|streiche|schwärzen?|tausche|"
+    r"füge .{1,60}\b(?:hinzu|ein)|remplacez?|corrige[rz]?|traduis(?:ez)?|supprimez?|ajoutez?|modifiez?|changez|"
+    r"cambi[ae]|reemplaz[ae]|sustituy[ae]|corrij[ae]|traduc[ei]|traduzc?a|elimin[ae]|borr[ae]|añad[ae]|actualiz[ae]|modific[ae]|"
+    r"sostituisci|correggi|aggiungi|aggiorna|substitu[ai]|alter[ae]|troque|adicione|atualiz[ae]|"
+    r"verander|wijzig|vervang|verbeter|vertaal|verwijder|badal(?:o| do| dijiye)?|"
+    r"(?:change|replace|edit|update|fix|correct|remove|delete|add|translate) (?:kar|karo|kardo|krdo|kijiye|karke))\b|"
+    r"\Achange [lmc][aeo]s? ", re.IGNORECASE)
+# "4000 -> 5000", and nothing else.
+_ARROW = re.compile(r"[^\s\-=]\s*(?:->|=>|→)\s*[^\s>]")
+# Orders that aren't about the file: to the reader, the calendar, the answer.
+_NOT_THE_FILE = re.compile(
+    r"\b(?:update|correct|fill|remind) me\b|\bcut the (?:crap|chatter|chase)\b|\bmove on\b|\bsign (?:in|up)\b|\Aedit:|"
+    r"\bmove (?:the|my|our) (?:meeting|appointment|call|event|lesson|deadline|reminder)\b|\bturn the (?:volume|music|sound|light)|"
+    r"\bin (?:simple|simpler|plain|easy|easier|other|your own) (?:words?|terms|language|english)\b|\bmake (?:it|this) (?:short|brief|simple|quick)\b.{0,3}[:,]|"
+    r"\bfor a tweet\b|\byou (?:know|remember) about\b|\bthe main points\b", re.IGNORECASE)
+# "Change the date and give me the new PDF" is a change: the new one is this one, changed.
+_CHANGED_ONE = re.compile(
+    r"\b(?:create|make|give|save|send|export|generate|get|download)\b(?: (?:me|us|it|this|that|as|to|the|a|an))* (?:new|updated|corrected|changed|edited|fixed|revised) "
+    r"(?:pdf|docx?|word|document|file|version|copy)(?: (?:file|document|version))?\b", re.IGNORECASE)
+# "Translate this for me" wants to read it; one who names the file or its layout wants the file.
+_TRANSLATE = re.compile(r"\btranslate\b.*\b(?:pdf|docx?|document|file|word|letter|layout|pictures?)\b", re.IGNORECASE | re.DOTALL)
+_WISH = re.compile(r"\b(?:should|must|needs? to|has to|have to) (?:be|say|read|become)\b|"
+                   r"\b(?:want|need|like|get|have|with)\b.{0,60}\b(?:changed|replaced|updated|corrected|removed|fixed|added|translated)\b|"
+                   r"\bi(?:'d| would) like .{1,40} to (?:read|say|be)\b", re.IGNORECASE)
+_CLAUSES = re.compile(r"[.;:!?,\n]+|\band\b|\bthen\b|\bbut\b", re.IGNORECASE)
+# Something new out of it, or something elsewhere.
+_NEW = re.compile(
+    rf"\b(?:into|as) (?:(?:an?|the|my|one|some|new|short|proper|separate) )*(?:[\w-]+ )?{_KIND}\b|\bto (?:an? )?(?:pdf|word|docx|markdown|excel|powerpoint|pptx?)\b|"
+    rf"\b(?:make|create|write|build|generate|draft|prepare|give|need|want) (?:me |us )?(?:an?|some|new|another|\d+) (?:[\w-]+ ){{0,3}}{_KIND}\b|"
+    r"\b(?:make|create|write|prepare) (?:me |us )?(?:the |my |its |all the )?(?:[\w-]+ )?(?:notes|summary|quiz|flash ?cards|questions|answers|slides|deck)\b|"
+    r"\b(?:summari[sz]e|convert|merge|combine|compare)\b|"
+    r"\b(?:add|put|save|move) .{0,40}\b(?:to|in|into|on) (?:my|the) (?:calendar|to-?do|list|notes|memory|library|tasks|reminders?|project)\b", re.IGNORECASE)
+# A PDF's look can't be changed where it stands; that one is made again, with its pictures (themed-documents says how).
+_LOOK = re.compile(r"\b(?:redesign|restyle|reformat|theme|prettier|nicer|(?:look|looks|looking) (?:better|nicer|good|modern|professional|\w+er)|"
+                   r"(?:better|new|modern|different) (?:design|look|layout|style|theme))\b", re.IGNORECASE)
+_THE_FILE = re.compile(r"\b(?:pdf|docx?|word|document|file|page \d+|paragraph|heading|section)s?\b", re.IGNORECASE)
+
+
+def _is_a_change(text: str, pdf: bool) -> bool:
+    if _NOT_THE_FILE.search(text):
+        return False
+    # "… and save it as plan-new.docx" isn't a new plan, but this file under another name.
+    text = re.sub(rf"\S+\.{'pdf' if pdf else 'docx?'}\b", " ", text, flags=re.IGNORECASE)
+    orders = any(_ORDER.match(part.strip()) for part in _CLAUSES.split(text) if part)
+    if _NEW.search(_CHANGED_ONE.sub(" ", text) if orders else text) or (pdf and _LOOK.search(text)):
+        return False
+    return orders or bool(_WISH.search(text) or _TRANSLATE.search(text) or _ORDER_ELSEWHERE.search(text) or _ARROW.search(text))
+
+
+def _to_change(text: str, conversation_id: str | None, turn_id: str | None) -> bool:
+    """Whether this message asks for a change in a PDF or Word file the person brought."""
+    from ..assets import service as assets, versions
+    try:
+        files = {n: a for n, a in versions.chat_files(conversation_id, before_turn=turn_id).items() if n.lower().endswith((".pdf", ".docx"))}
+        now = {a["original_name"] for a in assets.for_turn(turn_id)} if turn_id else set()
+    except Exception:                           # noqa: BLE001 - storage not there: the words alone decide
+        return False
+    here = [n for n in files if n in now]
+    if not here:
+        here = [n for n in files if n.lower() in text.lower() or Path(n).stem.lower() in text.lower()]
+    if not here and files and _THE_FILE.search(text) and all(a["given"] for a in files.values()):
+        here = list(files)                      # one Primnox made is in the chat too: "the document" may be that one
+    here = [n for n in here if files[n]["given"]]
+    return bool(here) and _is_a_change(text, all(n.lower().endswith(".pdf") for n in here))
+
+
+IN_CODE_ONLY = ("{skill.description} Primnox does this in a Code session, and this is an ordinary chat, where those tools aren't. If that is what "
+                "the user wants, say so: open Code, choose the folder the file is in (for a website, any folder), and ask there.")
+
+
+def chosen(text: str, conversation_id: str | None, turn_id: str | None) -> list[Skill]:
+    found = _chosen(text, conversation_id, turn_id)
+    if any(s.code for s in found):
+        from ..coding import sessions
+        if sessions.folder_for(conversation_id) is None:
+            return [replace(s, body=IN_CODE_ONLY.format(skill=s)) if s.code else s for s in found]
+    return found
+
+
+def _apart(text: str, conversation_id: str | None) -> "Skill | None":
+    """The skill for taking something apart, when a Code session's message is about that. It goes before the ones for making: "how is the glass
+    in this site made, with REA" got the skills for glass looks and good pages, and the model looked for REA among the
+    computer's programs (2026-12-30)."""
+    from ..coding import rea, sessions
+    if not rea.about(text) or sessions.folder_for(conversation_id) is None:
+        return None
+    return active_skills().get(rea.SKILL)
+
+
+def _chosen(text: str, conversation_id: str | None, turn_id: str | None) -> list[Skill]:
+    """The skills for a message in its chat: by its words (`select`), by the file it is about, or those of the turn before."""
+    picked, change = select(text), get(CHANGING)
+    if (apart := _apart(text, conversation_id)) is not None:
+        return [apart] + [s for s in picked if s.made]
+    if change is not None and _to_change(text or "", conversation_id, turn_id):
+        # Another skill's way of making a file is a contradiction here; the person's own skill and what a CV needs aren't.
+        return [change] + [s for s in picked if s.name != CHANGING and (s.made or s.quiet)]
+    return picked or carried(conversation_id, text)
 
 
 def carried(conversation_id: str | None, text: str) -> list[Skill]:

@@ -19,6 +19,7 @@ import json
 import mimetypes
 import logging
 import re
+import threading
 import time
 from pathlib import Path
 
@@ -28,7 +29,7 @@ from ..ids import ASSET, new_id
 from ..kernel import scheduler
 from ..kernel.events import bus
 from ..storage import db
-from . import ocr
+from . import ocr, pictures
 
 log = logging.getLogger("primnox2.assets")
 
@@ -177,7 +178,32 @@ def text_without_keeping(data: bytes, name: str) -> str:
     return (_extract_text(data, kind)[0] or "") if kind == "pdf" or kind in _TEXTUAL else ""
 
 
-def _extract_text(path: "Path | bytes", kind: str) -> tuple[str | None, dict]:
+_SCAN = {"incognito": "reading those takes a file on the disk, which an incognito chat doesn't make",
+         "looked": "Primnox found no words in them that it could read",
+         "failed": "the text reader of Windows, which Primnox reads them with, didn't work",
+         "unread": "Primnox can read those only on Windows"}
+
+
+def why_no_text(meta: "dict | str | None", kind: str = "") -> str:
+    """Why a file has no text, said to a model. "needs OCR" let it make a scan's words up, or send the person to a program."""
+    meta = json.loads(meta or "{}") if not isinstance(meta, dict) else meta
+    if meta.get("scan"):
+        # What would help, too: on a Mac it was the end of it, while the model next in the list could have read it (2026-12-30).
+        helps = ("" if meta["scan"] == "incognito" else
+                 " A model that can see pictures can look at them: a hosted one with the Privacy Mirror off, or one on this computer.")
+        return f"a scan: its pages are pictures, and {_SCAN[meta['scan']]}. Tell the person so, and don't guess what it says.{helps}"
+    if "ocr_required" in meta:
+        return ("no words were read from this picture" if kind in ("image", "screenshot")
+                else "no text in it: it is empty, or has only pictures, which Primnox doesn't read in this kind of file. "
+                     "Tell the person so, and don't guess what it says")
+    return ("locked with a password: ask the person for a copy without one" if "locked" in meta
+            else "empty: there is nothing on its pages" if "empty" in meta
+            else "not readable text: it looks like a binary file" if "binary" in meta
+            else "could not be opened: the file may be damaged, or not really this kind of file" if "damaged" in meta
+            else "no text could be extracted")
+
+
+def _extract_text(path: "Path | bytes", kind: str, scan_seconds: "float | None" = None) -> tuple[str | None, dict]:
     """Return (text, metadata). `None` text means "needs OCR", not "empty".
 
     That distinction is the whole point of this function. V1 collapsed them and
@@ -194,20 +220,30 @@ def _extract_text(path: "Path | bytes", kind: str) -> tuple[str | None, dict]:
 
     if kind == "pdf":
         try:
-            import pypdf  # noqa: F401
+            import pypdf.errors
         except ImportError:
             return None, {"ocr_required": True, "reason": "no pdf extractor installed"}
         try:
             from . import pdf_text
-            pages, meta["page_count"] = pdf_text.read(path)
-            text = "\n\n".join(pages).strip()
-            if text and (note := pdf_text.cut_note(len(pages), meta["page_count"])):
-                text = f"{note}\n\n{text}"
+            got = pdf_text.read(path, scans=True, scan_seconds=scan_seconds)
+            meta["page_count"] = got.total
+            text = pdf_text.marked(got)
+            if got.scanned:
+                meta["ocr"] = True
+                meta["scan_pictures"] = got.shown
+            if got.unread:
+                meta["unread"] = len(got.unread)            # for read_old_scans
+            if not text and not got.drawn:
+                return None, {**meta, "empty": True}
             if not text:
                 # A PDF with pages but no extractable text is a scan.
                 meta["ocr_required"] = True
+                meta["scan"] = ("incognito" if isinstance(path, bytes) else "looked" if got.looked
+                                else "failed" if ocr.available() else "unread")
                 return None, meta
-            return text, meta
+            return "\n\n".join([*got.notes(), text]), meta
+        except pypdf.errors.FileNotDecryptedError:
+            return None, {"locked": True}
         except Exception as exc:
             # A file that won't open is damaged, or not a PDF at all; OCR would
             # not help. Filed as "needs OCR", the model told the user to run it.
@@ -389,14 +425,22 @@ def _run_ingest(sched, job: dict) -> None:
         sched._finish(job["id"], "failed", error=f"{type(exc).__name__}: {exc}")
         return
     sched._finish(job["id"], "completed", result=result)
+    if result["goes_on"]:
+        # A long scan stops after a minute and a half, so that a message doesn't wait for it. The rest comes now.
+        threading.Thread(target=read_old_scans, name="old-scans", daemon=True).start()
 
 
-def _ingest(row, asset_id: str, conversation_id: str | None, scope: dict) -> dict:
+def _ingest(row, asset_id: str, conversation_id: str | None, scope: dict, scan_seconds: "float | None" = None) -> dict:
 
-    text, meta = _extract_text(Path(row["path"]), row["kind"])
+    text, meta = _extract_text(Path(row["path"]), row["kind"], *([scan_seconds] if scan_seconds else []))
+    if (shown := pictures.count(row["path"], row["original_name"])) is not None:
+        # Its words are all a model gets of a document: so that it knows there is more. A scanned page is no picture in it,
+        # or a new document made from a scan would be sent back for having lost them.
+        meta["pictures"] = max(0, shown - meta.get("scan_pictures", 0))
     chunks = _chunk(text or "")
 
     with db.tx() as c:
+        c.execute("DELETE FROM asset_chunks WHERE asset_id=?", (asset_id,))       # of the pages read the first time
         for ordinal, chunk in enumerate(chunks):
             c.execute(
                 "INSERT INTO asset_chunks (id,asset_id,ordinal,text) VALUES (?,?,?,?)",
@@ -437,7 +481,7 @@ def _ingest(row, asset_id: str, conversation_id: str | None, scope: dict) -> dic
         "chars": len(text or ""), "chunks": len(chunks),
         "ocr_required": bool(meta.get("ocr_required")),
     }, **scope)
-    return {"chars": len(text or ""), "chunks": len(chunks)}
+    return {"chars": len(text or ""), "chunks": len(chunks), "unread": meta.get("unread", 0), "goes_on": "unread" in meta and "ocr" in meta}
 
 
 def reprocess_unsupported() -> dict:
@@ -562,6 +606,43 @@ def sweep_on_boot() -> int:
     for r in orphans:
         fail_asset(r["id"], "Primnox stopped before it finished reading this file. Attach it again.")
     return len(orphans)
+
+
+# As much as a book of a thousand pages takes, for one that nobody waits for.
+OLD_SCAN_SECONDS = 1200.0
+_reading_old = threading.Lock()
+
+
+def read_old_scans() -> int:
+    """Read the scans that came in before Primnox could (2026-12-30) or while the reader didn't work, and the rest of those that
+    were too long: attaching one again finds the file that is here already, and it would have stayed as it is for good. One after
+    the other, and not as jobs: a shelf of them would hold every worker, and a message would wait."""
+    if not ocr.available() or not _reading_old.acquire(blocking=False):
+        return 0
+    try:
+        return sum(_read_old_scan(r) for r in db.connect().execute(
+            "SELECT * FROM assets WHERE kind='pdf' AND status='ready' AND metadata IS NOT NULL ORDER BY created_at DESC").fetchall())
+    finally:
+        _reading_old.release()
+
+
+def _read_old_scan(r) -> bool:
+    meta = json.loads(r["metadata"])
+    waits = meta.get("unread") or (meta.get("ocr_required") and meta.get("scan") != "looked")
+    if not waits or meta.get("looked_long"):
+        return False
+    try:
+        done = _ingest(r, r["id"], None, {"scope": "ambient"}, OLD_SCAN_SECONDS)
+        now = (get(r["id"]) or {}).get("metadata") or {}
+        with db.tx() as c:
+            if now.get("ocr") or now.get("scan") == "looked":       # the reader works: what it couldn't read now, it can't
+                c.execute("UPDATE assets SET metadata=json_set(metadata, '$.looked_long', 1) WHERE id=?", (r["id"],))
+            if done["chars"]:                   # a course had put down that its pages say nothing
+                c.execute("DELETE FROM study_source_pages WHERE asset_id = ?", (r["id"],))
+        return bool(done["chars"]) and done["unread"] < (meta.get("unread") or 1)
+    except Exception:  # noqa: BLE001 - one that breaks, or was deleted meanwhile, leaves the others
+        log.warning("couldn't read the old scan %s", r["id"], exc_info=True)
+        return False
 
 
 # ── Reads ────────────────────────────────────────────────────────────────────
