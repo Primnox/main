@@ -26,6 +26,7 @@ Attach it and say what should be different: "change the budget to 5,000 euros", 
 
 - **A scanned PDF** can't be changed this way: its words are part of a picture. Primnox can make a new document with the same words.
 - **In a PDF, longer words need room.** If they don't fit where the old ones stood, Primnox doesn't squeeze them in. Shorten them, or change the Word file the PDF was made from.
+- **Arabic, Hebrew, Hindi, Thai and similar scripts** can't be changed inside a PDF, because their letters join, stack or run from the right. Primnox offers a new Word document with the pictures in it. A Word file in these scripts can be changed as it is.
 - **A PDF's design** (colours, layout) can't be changed in place. Ask for a new version, and the pictures go into it.
 - **A signed PDF** loses its signature when it is changed, and Primnox says so.
 

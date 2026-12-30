@@ -24,7 +24,8 @@ user attached. `save()` keeps that name, and the user can go back to the old ver
   Start with it when you don't know the exact words.
 - `c.replace(old, new)` changes it everywhere. `c.write(7, text)` rewrites line 7,
   `c.remove(7)` takes it out. To translate: `show()` in one run, and in the next one
-  `c.write(number, 'the line translated')` for every line.
+  `c.write(number, 'the line translated')` for every line. The dots of a list of
+  contents are shown as five; write them so: `c.write(7, 'Budget ..... 3')`.
 - `c.picture(1, 'new.png')` puts another picture in the place of picture 1.
 - Word only: `c.add(7, 'A new paragraph')` goes under line 7, and so does
   `c.add(7, picture='site.png', width_cm=10)`.

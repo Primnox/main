@@ -155,6 +155,246 @@ def test_a_pdf_says_no_rather_than_spoil_the_page(folder):
         doc_changes.Change("scan.pdf").replace("a", "b")
 
 
+# What 22 PDFs from the web showed (tax forms, papers, a court of rules, a press release, 2026-12-30) that ours had not.
+def page(draw, name="other.pdf") -> str:
+    c = canvas.Canvas(name, pagesize=A4)
+    c.setFont("Times-Roman", 12)
+    draw(c)
+    c.save()
+    return name
+
+
+def rows_of(name="other.pdf") -> dict:
+    """Every line on the first page: its words, and where they stand."""
+    return {r.text: r for r in doc_changes._rows_of(doc_changes.Change(name).pages[0])}
+
+
+def a_font(*names) -> str:
+    """The first of these fonts this computer has, ready to draw with."""
+    from reportlab.pdfbase import pdfmetrics
+    from reportlab.pdfbase.ttfonts import TTFont
+
+    for path in names:
+        if Path(path).is_file():
+            name = f"Tested{Path(path).stem}"
+            pdfmetrics.registerFont(TTFont(name, path))
+            return name
+    pytest.skip("none of the fonts this needs is on this computer")
+
+
+WIDE = ("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", "C:/Windows/Fonts/arial.ttf", "/System/Library/Fonts/Supplemental/Arial Unicode.ttf")
+CHINESE = ("/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc", "C:/Windows/Fonts/msyh.ttc", "C:/Windows/Fonts/simsun.ttc")
+
+
+def test_what_underlines_a_link_goes_with_it(folder):
+    def draw(c):
+        c.drawString(60, 700, "Please visit our website at ")
+        x = 60 + c.stringWidth("Please visit our website at ")
+        wide = c.stringWidth("www.example.org")
+        c.drawString(x, 700, "www.example.org")
+        c.line(x, 698.5, x + wide, 698.5)
+        c.rect(x, 697, wide, 0.5, stroke=0, fill=1)
+        c.linkURL("https://www.example.org/", (x, 697, x + wide, 710))
+        c.line(60, 650, 500, 650)
+    c = doc_changes.Change(page(draw))
+    c.replace("our website", "the website of the town council")
+    c.save()
+    c = doc_changes.Change("other.pdf")
+    p, = c.pages
+    row, = doc_changes._rows_of(p)
+    begin = next(g.u for g, ch in row.cells if ch == "w" and g.u > row.right - 90)
+    box = [float(x) for x in p.page["/Annots"][0].get_object()["/Rect"]]
+    under = sorted((round(s.x0), round(s.x1)) for s in p.strokes)
+    assert row.text == "Please visit the website of the town council at www.example.org"
+    assert under == sorted([(60, 500)] + [(round(begin), round(row.right))] * 2) and [round(box[0]), round(box[2])] == [round(begin), round(row.right)]
+
+
+def test_a_dotted_line_keeps_its_number_where_it_was(folder):
+    def draw(c):
+        for y, words, number in ((700, "Budget", "3"), (684, "Plants and soil", "12"), (668, "The fence", "14")):
+            wide = c.stringWidth(words)
+            c.drawString(60, y, words)
+            c.drawString(64 + wide, y, "." * int((426 - 68 - wide) / 3))
+            c.drawRightString(436, y, number)
+    c = doc_changes.Change(page(draw))
+    assert [t for _, t, *_ in c.lines] == ["Budget ..... 3", "Plants and soil ..... 12", "The fence ..... 14"]
+    before = rows_of()
+    c.replace("Budget", "Budget for the whole year").replace("fence", "wall").write(2, "Plants ..... 9")
+    c.save()
+    after = [r for r in doc_changes._rows_of(doc_changes.Change("other.pdf").pages[0])]
+    assert [re.sub(r" ?\.+ ?", "|", r.text) for r in after] == ["Budget for the whole year|3", "Plants|9", "The wall|14"]
+    for r, was in zip(after, before.values()):
+        dots = [g for g, ch in r.cells if ch == "."]
+        words = max(g.end for g, ch in r.cells if g and g.end <= dots[0].u + 0.01 and ch not in ". ")
+        assert abs(r.right - was.right) < 0.1
+        assert 0 <= dots[0].u - words < 8 and all(2.5 < b.u - a.u < 3.5 for a, b in zip(dots, dots[1:]))
+    c = doc_changes.Change("other.pdf")
+    with pytest.raises(ValueError, match="too long"):
+        c.write(1, "Budget for the whole year and for the one that follows it, with all that was promised to everybody in May ..... 3").save()
+
+
+def test_a_raised_figure_stays_with_its_number(folder):
+    def draw(c):
+        t = c.beginText(60, 700)
+        t.textOut("We trained the small model for 60 × 10")
+        t.setFont("Times-Roman", 8)
+        t.setRise(4.4)
+        t.textOut("4")
+        t.setRise(0)
+        t.setFont("Times-Roman", 12)
+        t.textOut(" steps.")
+        c.drawText(t)
+    c = doc_changes.Change(page(draw))
+    assert c.lines[0][1] == "We trained the small model for 60 × 10⁴ steps."
+    c.replace("small", "much larger")
+    c.save()
+    row, = rows_of().values()
+    four, zero = (next(g for g, ch in row.cells if ch == one) for one in ("⁴", "0"))
+    assert row.text == "We trained the much larger model for 60 × 10⁴ steps." and four.v - row.v > 4 and four.look.tall < 9
+    c = doc_changes.Change("other.pdf")
+    c.replace("104 steps", "10⁵ steps")
+    c.save()
+    row, = rows_of().values()
+    five = next(g for g, ch in row.cells if ch == "⁵")
+    assert row.text.endswith("60 × 10⁵ steps.") and 3 < five.v - row.v < 5 and five.look.tall < 9 and zero.look.tall > 11
+
+
+def test_scripts_whose_letters_join_are_refused_and_nothing_is_spoiled(folder):
+    font = a_font(*WIDE)
+
+    def draw(c):
+        c.setFont(font, 12)
+        c.drawString(60, 700, "The budget for 2026 is open.")
+        c.drawString(60, 660, "\u0645\u064a\u0632\u0627\u0646\u064a\u0629 2026")
+    was = Path(page(draw)).read_bytes()
+    c = doc_changes.Change("other.pdf")
+    for change in (lambda: c.replace("open", "\u0916\u0941\u0932\u093e"), lambda: doc_changes.Change("other.pdf").write(2, "2027")):
+        with pytest.raises(ValueError, match="letters join"):
+            change().save()
+    assert Path("other.pdf").read_bytes() == was
+    c = doc_changes.Change("other.pdf")
+    c.replace("2026 is", "2027 is")         # the line in our letters can still be changed
+    c.save()
+    assert "The budget for 2027 is open." in rows_of()
+
+
+def test_chinese_lines_end_anywhere_but_before_a_comma(folder):
+    font = a_font(*CHINESE)
+    words = "互联网贸易已经变得几乎完全依赖金融机构作为可信任的第三方来处理电子支付。尽管对于大部分交易这种系统运行得足够好，但仍需忍受基于信任模型这个固有缺点。"
+
+    def draw(c):
+        c.setFont(font, 12)
+        for n in range(0, len(words), 25):
+            c.drawString(60, 700 - n / 25 * 18, words[n:n + 25])
+    c = doc_changes.Change(page(draw))
+    assert [t for _, t, *_ in c.lines] == [words]
+    c.replace("金融机构", "大型的金融机构")
+    c.save()
+    rows = [r for r in doc_changes._rows_of(doc_changes.Change("other.pdf").pages[0])]
+    assert "".join(r.text for r in rows) == words.replace("金融机构", "大型的金融机构")
+    assert all(r.right < 362 and r.text[0] not in "，。" and r.size > 11.9 for r in rows) and all(r.right > 330 for r in rows[:-1])
+
+
+def test_a_letter_is_borrowed_from_another_font_of_the_file(folder):
+    font = a_font(*WIDE)
+    many = "".join(chr(n) for n in (*range(0x100, 0x180), *range(0x391, 0x3a2), *range(0x3b1, 0x3ca), *range(0x410, 0x450)))
+
+    def draw(c):
+        c.setFont(font, 8)
+        for n in range(0, len(many), 40):
+            c.drawString(60, 700 - n, many[n:n + 40])
+        c.drawString(60, 300, "МОСТ через реку")
+    c = doc_changes.Change(page(draw))
+    fonts = {g.look.font.name for g in c.pages[0].letters}
+    c.replace("МОСТ", "ĀĂ МОСТ")
+    c.save()
+    p = doc_changes.Change("other.pdf").pages[0]
+    row = next(r for r in doc_changes._rows_of(p) if "МОСТ" in r.text)
+    assert row.text == "ĀĂ МОСТ через реку" and {g.look.font.name for g in p.letters} == fonts
+
+
+def test_what_belongs_together_is_one_line_and_nothing_else(folder):
+    def draw(c):
+        c.setFont("Times-Roman", 10)
+        c.drawString(60, 780, "Table 3: Categories and subcategories of the measures (continued)")
+        c.line(50, 774, 400, 774)
+        c.drawString(70, 762, "Categories of the measures that were taken in the year")
+        for y, number, asks in ((730, "35a", "Amount of line 34 that you want refunded, check here"), (716, "35b", "Routing number of the bank it should go to")):
+            c.drawString(60, y, number)
+            c.drawString(90, y, asks)
+        c.rect(50, 660, 78, 30)
+        c.drawString(56, 670, "attach Sch. EIC")
+        c.drawString(137, 670, "Clergy filing Schedule SE")
+        c.drawString(60, 630, '[2] H. Massias, X. Avila, and J. Quisquater, "Design of a secure service')
+        c.drawString(78, 619, 'with minimal trust," In 20th Symposium, May 1999.')
+        c.drawString(60, 602, '[3] S. Haber and W. Stornetta, "How to time-stamp a digital document,')
+        c.drawString(78, 591, 'in ten steps," In Journal of Cryptology, 1991.')
+        c.setFont("Courier", 10)
+        for y, code in ((560, "double lambda = z * (q / p);"), (549, "double sum = 1.0;"), (538, "int i;")):
+            c.drawString(60, y, code)
+        c.setFont("Times-Roman", 12)
+        for n, words in enumerate(("Recent indicators suggest that the economy expanded at a strong pace in the", "third quarter, and job gains have moderated since earlier in the year but remain",
+                                   "strong. The rate has stayed low, and what comes next is not known to anybody at", "this time.")):
+            c.drawString(60, 500 - 27.6 * n, words)
+    read = [" ".join(t.split()) for _, t, *_ in doc_changes.Change(page(draw)).lines]
+    assert read[:2] == ["Table 3: Categories and subcategories of the measures (continued)", "Categories of the measures that were taken in the year"]
+    assert "Amount of line 34 that you want refunded, check here" in read and "Routing number of the bank it should go to" in read
+    assert "attach Sch. EIC" in read and "Clergy filing Schedule SE" in read
+    assert '[2] H. Massias, X. Avila, and J. Quisquater, "Design of a secure service with minimal trust," In 20th Symposium, May 1999.' in read
+    assert any(t.startswith("[3]") and t.endswith("1991.") for t in read)
+    assert "double lambda = z * (q / p);" in read and "double sum = 1.0;" in read
+
+
+def test_only_letters_the_file_really_has_are_drawn_with_its_font(folder):
+    """TeX's table names every letter; the file holds a few. "convolutions" came out as "con olutions"."""
+    from pypdf.generic import ArrayObject, DecodedStreamObject, DictionaryObject, NameObject, NumberObject, TextStringObject
+
+    table = DecodedStreamObject()
+    table.set_data(b"26 beginbfchar\n" + b"".join(b"<%02X> <%04X>\n" % (n, n) for n in range(97, 123)) + b"endbfchar")
+    about = DictionaryObject({NameObject("/Flags"): NumberObject(4), NameObject("/CharSet"): TextStringObject("/a/b/x"), NameObject("/FontFile"): NumberObject(0)})
+    font = doc_changes._Font(DictionaryObject({
+        NameObject("/Subtype"): NameObject("/Type1"), NameObject("/BaseFont"): NameObject("/ABCDEF+CMMI10"), NameObject("/FirstChar"): NumberObject(97),
+        NameObject("/Widths"): ArrayObject([NumberObject(500)] * 26), NameObject("/ToUnicode"): table, NameObject("/FontDescriptor"): about}))
+    assert font.code("a") == 97 and font.code("v") is None
+    font.seen.add(118)                      # drawn somewhere in the file after all
+    assert font.code("v") == 118
+
+
+def test_no_font_for_a_script_is_said_and_not_drawn_as_boxes(folder, monkeypatch):
+    monkeypatch.setattr(doc_themes, "_pdf_font", lambda text, bold=False: a_font(*WIDE))       # the first there is, without these letters
+    monkeypatch.setattr(doc_changes, "_FOLDERS", ())
+    c = doc_changes.Change(pdf())
+    with pytest.raises(ValueError, match="No font on this computer"):
+        c.replace("seeds", "\ua000\ua001").save()
+
+
+def test_a_first_letter_three_lines_high_stays(folder):
+    def draw(c):
+        c.setFont("Times-Roman", 40)
+        c.drawString(60, 672, "T")
+        c.setFont("Times-Roman", 12)
+        for n, (x, words) in enumerate(((88, "he centre is an independent"), (88, "and nonprofit organization"), (88, "that was established by all"), (60, "in 1988 to increase awareness of"), (60, "the history of the country."))):
+            c.drawString(x, 700 - 14 * n, words)
+    c = doc_changes.Change(page(draw))
+    c.replace("established", "founded")
+    c.save()
+    assert next(r for t, r in rows_of().items() if t == "T").size == 40 and any("was founded by all" in t for t in rows_of())
+
+
+def test_a_double_spaced_page_is_read_in_paragraphs(folder):
+    def draw(c):
+        p = Paragraph("Recent indicators suggest that economic activity expanded at a strong pace in the third quarter. Job gains have "
+                      "moderated since earlier in the year but remain strong, and the rate has stayed low. " * 3,
+                      ParagraphStyle("a", fontName="Times-Roman", fontSize=12, leading=27.6))
+        _, tall = p.wrap(460, 700)
+        p.drawOn(c, 60, 780 - tall)
+    c = doc_changes.Change(page(draw))
+    assert len(c.lines) == 1
+    c.replace("a strong pace", "a pace nobody had expected")
+    c.save()
+    assert words_of("other.pdf").count("a pace nobody had expected") == 3
+
+
 def test_a_picture_is_put_in_the_place_of_another(folder):
     c = doc_changes.Change(pdf())
     c.picture(1, "new.png")
