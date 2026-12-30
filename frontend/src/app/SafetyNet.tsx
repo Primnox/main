@@ -73,7 +73,7 @@ export function PlainTurn({ asked, answered, retry }: { asked: string; answered:
       {asked && <Body1 block dir="auto" style={{ ...words, color: tokens.colorNeutralForeground2 }}>{asked}</Body1>}
       {answered && <Body1 block dir="auto" style={words}>{answered}</Body1>}
       <span style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-        <Caption1 style={{ color: tokens.colorNeutralForeground3 }}>Something in this message couldn't be shown, so here are its words.</Caption1>
+        <Caption1 style={{ color: tokens.colorNeutralForeground3 }}>Something in this message couldn't be shown, so it is shown as plain text.</Caption1>
         <Button size="small" appearance="subtle" icon={<PnxRefresh />} onClick={retry}>Try again</Button>
       </span>
     </div>

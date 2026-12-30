@@ -65,7 +65,7 @@ const Row = memo(function Row({ at, t, state, first, back, closing, tick, openCh
                 className="pnx-todo-do"
                 appearance="subtle"
                 aria-label={`No time: ${t.text}`}
-                title="Take its time away"
+                title="Remove the time"
                 onClick={() => {
                   // As with Not needed, below: the button is gone with the time.
                   box.current?.focus({ preventScroll: true });
@@ -76,7 +76,7 @@ const Row = memo(function Row({ at, t, state, first, back, closing, tick, openCh
               </Button>
             )}
             {t.conversation_id && openChat && (
-              <Button className="pnx-todo-do" appearance="subtle" aria-label={`Open the chat it came from: ${t.text}`} onClick={() => openChat(t.conversation_id!)}>Its chat</Button>
+              <Button className="pnx-todo-do" appearance="subtle" aria-label={`Open the chat it came from: ${t.text}`} onClick={() => openChat(t.conversation_id!)}>Open chat</Button>
             )}
             <Button
               className="pnx-todo-do"
@@ -276,7 +276,7 @@ export function ThreadList({ all, setAll, stamp, onOpenChat, settled, onLeft }: 
             <span className="pnx-hung-bead" data-bead={0} />
             <div>
               <p className="pnx-hung-words">Nothing to do</p>
-              <p className="pnx-hung-more">Add something above, or say it in a chat: “Put calling the bank on my to-do list.”</p>
+              <p className="pnx-hung-more">Add something above, or ask in a chat: “Add ‘call the bank’ to my to-do list.”</p>
             </div>
           </div>
         )}
@@ -288,7 +288,7 @@ export function ThreadList({ all, setAll, stamp, onOpenChat, settled, onLeft }: 
               <p className="pnx-pool-said" role="alert">{wrong}</p>
               {!wrong && last && <p className="pnx-pool-said"><span>{last.state === 'done' ? 'Done: ' : 'Not needed: '}</span><bdi>{last.t.text}</bdi></p>}
               {!wrong && !last && said && <p className="pnx-pool-said"><span>Back on your list: </span><bdi>{said.text}</bdi></p>}
-              {count ? <p className="pnx-pool-count">{count}</p> : !wrong && !last && !said && !finished && <p className="pnx-pool-count">What you finish goes in here.</p>}
+              {count ? <p className="pnx-pool-count">{count}</p> : !wrong && !last && !said && !finished && <p className="pnx-pool-count">Finished items appear here.</p>}
             </div>
             {last && (
               <button ref={undo} type="button" className="pnx-pool-undo" aria-label={`Undo: put back ${last.t.text}`} onClick={() => tick(last.t, 'open')}>

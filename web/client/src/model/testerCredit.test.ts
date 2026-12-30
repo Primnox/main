@@ -43,20 +43,20 @@ describe('beta credit limits', () => {
 
   it('says that a reply waits for a break to end, and until when, without amounts', () => {
     expect(limitMessage(usage({ pausedUntil: NOW + 3_600_000, pausedWindow: 'five_hour' }), NOW, 'en-US')).toMatch(
-      /^Your AI credits are taking a break\. They start again at \d[^$]*$/,
+      /^Your AI credits are paused\. You can use them again at \d[^$]*$/,
     );
     expect(limitMessage(usage({ pausedUntil: NOW + 3 * 86_400_000, pausedWindow: 'week' }), NOW, 'en-US')).toMatch(
-      /^Your AI credits are taking a break\. They start again \w{3} [^$]*$/,
+      /^Your AI credits are paused\. You can use them again \w{3} [^$]*$/,
     );
     expect(limitMessage(usage({ month: { usedUsd: 1, limitUsd: 1, resetsAt: Date.UTC(2027, 0, 1) } }), NOW, 'en-US')).toBe(
-      'Your AI credits are taking a break. They start again on January 1.',
+      'Your AI credits are paused. You can use them again on January 1.',
     );
     expect(limitMessage(usage(), NOW, 'en-US')).toBeNull();
   });
 
   it('says that an admin paused them, and gives no date: the year 3000 stands for "until they say so"', () => {
     expect(limitMessage(usage({ pausedUntil: Date.UTC(3000, 0, 1), pausedWindow: 'manual' }), NOW, 'en-US')).toBe(
-      'Your AI credits are taking a break. They start again when the Primnox team turns them back on.',
+      'Your AI credits are paused until the Primnox team turns them back on.',
     );
   });
 });

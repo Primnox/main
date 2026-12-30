@@ -1005,7 +1005,7 @@ export function GlobalSearch({
                 </div>
               )}
               <div className={mergeClasses('pnx-find-foot', styles.footer)} aria-hidden="true">
-                <span className={styles.footerAction}>{activeItem ? actionFor(groups, activeItem) : IS_WEB ? 'Chats, files and settings' : 'Type to search everything Primnox keeps'}</span>
+                <span className={styles.footerAction}>{activeItem ? actionFor(groups, activeItem) : IS_WEB ? 'Chats, files and settings' : 'Type to search everything in Primnox'}</span>
                 <span className={styles.hint}><kbd className={styles.kbd}>↑</kbd><kbd className={styles.kbd}>↓</kbd> move</span>
                 <span className={styles.hint}><kbd className={styles.kbd}>↵</kbd> open</span>
               </div>

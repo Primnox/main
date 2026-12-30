@@ -112,7 +112,7 @@ export function TodoView({ onOpenChat }: { onOpenChat?: (id: string) => void }) 
     of.settled.length > 0 ? (
       <>
         <h2 className={styles.head}>In the last two weeks</h2>
-        <ul className={styles.list} aria-label="Done or dropped">
+        <ul className={styles.list} aria-label="Done or not needed">
           {of.settled.map((t) => (
             <li key={t.id} className={mergeClasses(styles.row, styles.quiet)}>
               <button type="button" className={styles.tick} aria-label={`Put back: ${t.text}`} title="Put it back" onClick={() => putBack(t)}>
@@ -131,7 +131,7 @@ export function TodoView({ onOpenChat }: { onOpenChat?: (id: string) => void }) 
 
   return (
     <Page width="narrow">
-      <PageHeader title="To do" meta={all && count ? `${count} left` : undefined} description="It stays here until it is done or dropped. Primnox adds to it when you ask, in any chat." />
+      <PageHeader title="To do" meta={all && count ? `${count} left` : undefined} description="You can also ask Primnox to add something, in any chat." />
       <div className={mergeClasses('pnx-remember', styles.add)}>
         <Textarea
           ref={box}
@@ -157,8 +157,8 @@ export function TodoView({ onOpenChat }: { onOpenChat?: (id: string) => void }) 
             <span>
               {timed[0].text}: <span className={styles.readWhen}><PnxClock16 aria-hidden="true" />{dueSaid({ due: +parseWhen(timed[0].due!), all_day: !timed[0].due!.includes('T') }, now)}</span>
             </span>
-          ) : <span>{`${timed.length} of these ${timed.length === 1 ? 'has' : 'have'} a time. You will be told when it comes.`}</span>}
-          <Button size="small" appearance="subtle" onClick={() => setAsIs(true)}>Keep the words as they are</Button>
+          ) : <span>{`${timed.length} of these ${timed.length === 1 ? 'has' : 'have'} a time. Primnox will remind you.`}</span>}
+          <Button size="small" appearance="subtle" onClick={() => setAsIs(true)}>Ignore the time</Button>
         </div>
       )}
       {error && <MessageBar intent="error" layout="multiline" className={styles.message}><MessageBarBody>{error}</MessageBarBody></MessageBar>}
@@ -169,7 +169,7 @@ export function TodoView({ onOpenChat }: { onOpenChat?: (id: string) => void }) 
         <>
           {all.open.length === 0 && (
             <EmptyState scene="notes" title={all.settled.length ? 'All done' : 'Nothing to do'}>
-              {all.settled.length ? 'Nothing is left on your list.' : 'Add something above, or say it in a chat: “Put calling the bank on my to-do list.”'}
+              {all.settled.length ? 'Nothing is left on your list.' : 'Add something above, or ask in a chat: “Add ‘call the bank’ to my to-do list.”'}
             </EmptyState>
           )}
           <ul className={styles.list} aria-label="To do">
@@ -182,9 +182,9 @@ export function TodoView({ onOpenChat }: { onOpenChat?: (id: string) => void }) 
                     {!!t.due && <span className={mergeClasses(styles.due, isLate(t, now) && styles.late)}><PnxClock16 aria-hidden="true" />{dueSaid(t, now)}</span>}
                   </span>
                 </button>
-                {!!t.due && <Button className={mergeClasses('pnx-todo-do', styles.act)} appearance="subtle" aria-label={`No time: ${t.text}`} title="Take its time away" icon={<PnxDismiss12 />} onClick={() => void run(() => api.changeTodo(t.id, { due: '' }))}>No time</Button>}
+                {!!t.due && <Button className={mergeClasses('pnx-todo-do', styles.act)} appearance="subtle" aria-label={`No time: ${t.text}`} title="Remove the time" icon={<PnxDismiss12 />} onClick={() => void run(() => api.changeTodo(t.id, { due: '' }))}>No time</Button>}
                 {t.conversation_id && onOpenChat && (
-                  <Button className={mergeClasses('pnx-todo-do', styles.act)} appearance="subtle" aria-label={`Open the chat it came from: ${t.text}`} onClick={() => onOpenChat(t.conversation_id!)}>Its chat</Button>
+                  <Button className={mergeClasses('pnx-todo-do', styles.act)} appearance="subtle" aria-label={`Open the chat it came from: ${t.text}`} onClick={() => onOpenChat(t.conversation_id!)}>Open chat</Button>
                 )}
                 <Button className={mergeClasses('pnx-todo-do', styles.act)} aria-label={`Not needed: ${t.text}`} onClick={() => set(t, 'dropped')}>Not needed</Button>
               </li>

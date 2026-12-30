@@ -40,9 +40,9 @@ export function BetaCreditSection({ onUsed }: { onUsed?: () => void } = {}) {
       title="AI credits"
       lead={
         !credits.has ? 'With AI credits, Primnox pays for your replies. You need no key and no model of your own.'
-          : IS_WEB ? 'You have them: Primnox pays for your replies.'
-            : credits.in_use ? 'You have them, and this app is using them: Primnox pays for your replies.'
-              : 'You have them: Primnox can pay for your replies in this app too.'
+          : IS_WEB ? 'Primnox pays for your replies.'
+            : credits.in_use ? 'This app is using them. Primnox pays for your replies.'
+              : 'Primnox can pay for your replies in this app too.'
       }
     >
       {error && (
@@ -65,17 +65,17 @@ export function BetaCreditSection({ onUsed }: { onUsed?: () => void } = {}) {
       )}
       {paused && (
         <Body1 role="status">
-          They’re taking a break.{' '}
-          {forNow ? <>Replies on them start again: {whenFree(credits.paused_until!, now)}.</> : 'The Primnox team will turn them back on.'}
+          Your AI credits are paused.{' '}
+          {forNow ? <>You can use them again {whenFree(credits.paused_until!, now)}.</> : 'The Primnox team will turn them back on.'}
         </Body1>
       )}
       {waiting && (
         <div className={s.row} role="status">
           <PnxCheckCircleFilled />
-          <Body1>You asked on {day(credits.request!.at)}. The answer shows up here.</Body1>
+          <Body1>You asked on {day(credits.request!.at)}. The answer will appear here.</Body1>
         </div>
       )}
-      {no && <Body1>The answer was no this time.{!credits.can_ask && ' You can ask again a week after it.'}</Body1>}
+      {no && <Body1>Your request was declined.{!credits.can_ask && ' You can ask again a week after the answer.'}</Body1>}
       {credits.can_ask && (
         <div className={s.ask}>
           <Field label="What would you use them for? (optional)" className={s.note}>

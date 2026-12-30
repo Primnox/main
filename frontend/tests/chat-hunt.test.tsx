@@ -335,7 +335,7 @@ describe('opening the app', () => {
     );
     await waitFor(() => expect(history).toHaveBeenCalled());
     expect(history.mock.calls[0][0]).toBe('empty');
-    const desk = await screen.findByRole('list', { name: 'On your desk' });
+    const desk = await screen.findByRole('list', { name: 'Home tiles' });
     await waitFor(() => expect(desk.querySelector('button')?.textContent).toContain('What I was doing'));
   });
 });

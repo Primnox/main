@@ -25,7 +25,7 @@ Open Settings with <kbd>Ctrl</kbd> <kbd>,</kbd> or from your name at the foot of
 | Setting | What it does |
 |---|---|
 | **Service** | Whether the engine is running. |
-| **Answering with** | The model that answers now. |
+| **Current model** | The model that answers now. |
 | **Code sandbox** | What runs code safely on this computer: AppContainer, bubblewrap or nothing. |
 | **Memory search models** | The two small models that find a memory by its meaning, about 160 MB. Without them memory is searched only by its words. |
 | **Python libraries** | Whether the libraries for PDFs, Word and Excel files, charts, data and video are there. **Install** downloads them once, about 330 MB, into Primnox's own folder, not your Python. |
@@ -45,10 +45,10 @@ Open Settings with <kbd>Ctrl</kbd> <kbd>,</kbd> or from your name at the foot of
 | **Appearance** | Dark, light or the same as your system. |
 | **Style** | What the whole app is made of. Flat is the default: solid tiles and line drawings. Poured lets the drop do the work and pour answers out. Liquid is glossy, with light in it. It changes Home, chats, [cards](chat.html#cards), and what you see while Primnox thinks. |
 | **Colour** | The colour of what moves and what is selected. Lavender is the default, and Your own can be any colour: one too dark or pale to read is moved just enough. |
-| **Background** | How dark the dark look is. Pure black is the default. Follows the day is black at night, cool in the morning and warm by evening. |
+| **Background** | How dark the dark look is. Pure black is the default. Time of day is black at night, cool in the morning and warm by evening. |
 | **Density** | How much room there is between things. Text keeps its size. |
 | **Text size** | How big the words in a chat are. |
-| **Cards** | How the [cards](chat.html#cards) in a reply look. Calm is the default: soft colours, like the rest of Primnox. Loud is bright, with big fonts and patterns. Surprise me makes up a new look every time. No cards leaves just words. Primnox designs each card inside the look you pick. |
+| **Cards** | How the [cards](chat.html#cards) in a reply look. Calm is the default: soft colours, like the rest of Primnox. Loud is bright, with big fonts and patterns. Varied gives each card a different look. No cards leaves text only. |
 | **Easier reading** | A clearer font with more space: Atkinson Hyperlegible, OpenDyslexic or Verdana. |
 | **Response font** | Sets replies in a serif font. |
 | **Motion** | Less movement. Your system's own setting is followed as well. |
@@ -86,7 +86,7 @@ Open Settings with <kbd>Ctrl</kbd> <kbd>,</kbd> or from your name at the foot of
 | Setting | What it does |
 |---|---|
 | **Privacy Mirror** | Swaps personal details for placeholders before anything goes to a hosted model. See [Privacy](privacy.html#the-privacy-mirror). |
-| **Detection model** | The small model that finds names and addresses, about 370 MB. **Go without it** leaves only the patterns, and **Get it** fetches it. See [Privacy](privacy.html#the-privacy-mirror). |
+| **Detection model** | The small model that finds names and addresses, about 370 MB. **Continue without it** leaves only the patterns, and **Download** fetches it. See [Privacy](privacy.html#the-privacy-mirror). |
 | **Export your chats** | Saves every chat as one Markdown file. |
 | **Encrypted database** | Encrypts everything Primnox keeps with a key made from 12 words. Takes effect when Primnox next starts. |
 | **What leaves this device** | A short guide to what is sent, and when. |

@@ -97,7 +97,7 @@ const tintedNeutrals = (r: BrandVariants): Neutrals => ({
   colorNeutralStroke2: mix(darkNeutrals.colorNeutralStroke2, r[50], 0.35),
 });
 
-/* Follows the day: between black and charcoal by how light it is, with a little of the light's
+/* Time of day: between black and charcoal by how light it is, with a little of the light's
  * colour in each plane. At night it is the black one exactly. */
 const dayNeutrals = (step: number): Neutrals => {
   const { lift, tint, amount } = daylight(step);

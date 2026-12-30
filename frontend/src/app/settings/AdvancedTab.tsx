@@ -174,8 +174,7 @@ export function AdvancedTab() {
           <div className={s.rowText}>
             <Text weight="semibold">Keep old versions of regenerated files</Text>
             <Caption1 className={s.sub}>
-              On keeps superseded files so a regeneration can be undone. Off keeps the record of what changed but lets the old
-              bytes go.
+              On keeps the old files, so a regeneration can be undone. Off keeps only a record of what changed.
             </Caption1>
           </div>
           <Switch

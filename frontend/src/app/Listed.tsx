@@ -89,12 +89,12 @@ export function Listed({ calls, onOpen }: { calls: readonly ToolCall[]; onOpen?:
         <div key={t.id} className="pnx-kept-one">
           <PnxTaskList fontSize={16} aria-hidden="true" />
           <Caption1>
-            <Link as="button" className="pnx-kept-word" onClick={onOpen} title="Open your to-do list">{undone.has(t.id) ? (t.state === 'open' ? 'Taken off' : 'Back on your list') : SAID[t.state]}</Link>: {t.text}{t.state === 'open' && t.due && !undone.has(t.id) ? `, ${dueSaid(t, Date.now()).toLowerCase()}` : ''}
+            <Link as="button" className="pnx-kept-word" onClick={onOpen} title="Open your to-do list">{undone.has(t.id) ? (t.state === 'open' ? 'Removed' : 'Back on your list') : SAID[t.state]}</Link>: {t.text}{t.state === 'open' && t.due && !undone.has(t.id) ? `, ${dueSaid(t, Date.now()).toLowerCase()}` : ''}
             {t.why && !undone.has(t.id) ? ` (${t.why})` : ''}
           </Caption1>
           {!undone.has(t.id) && (
-            <Button className="pnx-kept-forget" appearance="transparent" size="small" aria-label={`${t.state === 'open' ? 'Take off' : 'Put back'}: ${t.text}`} onClick={() => void undo(t)}>
-              {t.state === 'open' ? 'Take off' : 'Put back'}
+            <Button className="pnx-kept-forget" appearance="transparent" size="small" aria-label={`${t.state === 'open' ? 'Remove' : 'Put back'}: ${t.text}`} onClick={() => void undo(t)}>
+              {t.state === 'open' ? 'Remove' : 'Put back'}
             </Button>
           )}
         </div>

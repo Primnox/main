@@ -64,9 +64,9 @@ export function KnowsYou({ hidden = false, onChanged }: { hidden?: boolean; onCh
           <div className={styles.title}>
             <Text id="pnx-likes-title" weight="semibold">How you like your answers</Text>
             <Caption1 className={styles.muted}>
-              {!likesOn ? 'Off: everybody is answered the same way. What was learned is kept.'
-                : learned.length ? 'Learned from what you ask for and how you write. Once Primnox is sure, it stays that way.'
-                  : 'Nothing yet. Primnox learns it from what you ask for and how you write, and then it stays that way.'}
+              {!likesOn ? 'Off. What was learned is kept, but not used.'
+                : learned.length ? 'Learned from what you ask for and how you write.'
+                  : 'Nothing learned yet.'}
             </Caption1>
           </div>
           <Switch checked={likesOn} aria-label="Learn how I like my answers"
@@ -83,7 +83,7 @@ export function KnowsYou({ hidden = false, onChanged }: { hidden?: boolean; onCh
               {[...l.choices, { side: '', words: EITHER }].map((c) => <Option key={c.side} value={c.side}>{c.words}</Option>)}
             </Dropdown>
             {l.side && (
-              <Tooltip content="Forget this, and learn it again" relationship="label">
+              <Tooltip content="Forget this and learn it again" relationship="label">
                 <Button appearance="subtle" size="small" icon={<PnxDismiss />} onClick={() => void doing(() => api.learnLikeAgain(l.trait))} />
               </Tooltip>
             )}
@@ -91,7 +91,7 @@ export function KnowsYou({ hidden = false, onChanged }: { hidden?: boolean; onCh
         ))}
         {likesOn && learned.length < likes.length && (
           <Button className={styles.more} size="small" appearance="transparent" onClick={() => setAll((v) => !v)}>
-            {all ? 'Show only what was learned' : 'Choose for yourself'}
+            {all ? 'Show only what was learned' : 'Choose them yourself'}
           </Button>
         )}
       </Card>
@@ -102,7 +102,7 @@ export function KnowsYou({ hidden = false, onChanged }: { hidden?: boolean; onCh
             <div className={styles.title}>
               <Text id="pnx-lately-title" weight="semibold">Lately</Text>
               <Caption1 className={styles.muted}>
-                {latelyOn ? 'What is going on with you, from your chats. It fades by itself, and goes when you delete the chat.' : 'Off: nothing of what you talk about is kept for the next chats.'}
+                {latelyOn ? 'Recent events from your chats. Each one expires, or goes when you delete its chat.' : 'Off. Recent events aren’t carried into new chats.'}
               </Caption1>
             </div>
             <Switch checked={latelyOn} aria-label="Remember what is going on lately"
@@ -112,7 +112,7 @@ export function KnowsYou({ hidden = false, onChanged }: { hidden?: boolean; onCh
             <div key={l.id} className={styles.row}>
               <div className={styles.words}>
                 <Text>{l.text}</Text>
-                <Caption1 className={styles.muted}>{`Said ${day.format(new Date(l.said))} · gone after ${day.format(new Date(l.until))}`}</Caption1>
+                <Caption1 className={styles.muted}>{`Said ${day.format(new Date(l.said))} · expires ${day.format(new Date(l.until))}`}</Caption1>
               </div>
               <Tooltip content="Forget this" relationship="label">
                 <Button appearance="subtle" size="small" icon={<PnxDismiss />} onClick={() => void doing(() => api.forgetLately(l.id))} />
@@ -125,7 +125,7 @@ export function KnowsYou({ hidden = false, onChanged }: { hidden?: boolean; onCh
         <Card className={styles.card} aria-labelledby="pnx-quiet-title">
           <div className={styles.title}>
             <Text id="pnx-quiet-title" weight="semibold">Never brought up</Text>
-            <Caption1 className={styles.muted}>You asked for it. Primnox keeps what it knows, and speaks of it only when you do.</Caption1>
+            <Caption1 className={styles.muted}>Primnox mentions these only when you do.</Caption1>
           </div>
           {quiet.map((q) => (
             <div key={q.id} className={styles.row}>

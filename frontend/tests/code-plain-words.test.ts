@@ -32,8 +32,8 @@ describe('what Code did, in words anybody follows', () => {
     const failed = tool('code_run', { command: 'x', description: 'Run the tests' }, { status: 'error', summary: 'exit 1 · 2.0s' });
     expect(workSaid([failed])).toBe('Ran the tests · the last command ended with a problem');
     expect(workSaid([failed], true)).toBe('Ran the tests');
-    expect(workSaid([tool('code_read', { path: 'x' }, { status: 'error' })], true)).toBe('Looking into it');
-    expect(workSaid([{ k: 'thinking', text: 'hm' } as Item])).toBe('Thought about it');
+    expect(workSaid([tool('code_read', { path: 'x' }, { status: 'error' })], true)).toBe('Working');
+    expect(workSaid([{ k: 'thinking', text: 'hm' } as Item])).toBe('Thought');
     expect(workSaid([])).toBe('');
   });
 

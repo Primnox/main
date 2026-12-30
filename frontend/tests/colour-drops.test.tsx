@@ -63,11 +63,11 @@ it('takes any colour as your own, and says when it had to be moved', async () =>
   const pick = async (hex: string) => { fireEvent.change(group()!.querySelector('input[type="color"]')!, { target: { value: hex } }); await act(async () => { await new Promise((r) => requestAnimationFrame(() => r(null))); }); };
   await pick('#000000');
   expect(picked()).toEqual(['Your own']);
-  expect(screen.getByText(/Made a little lighter/)).toBeTruthy();
+  expect(screen.getByText(/Made slightly lighter/)).toBeTruthy();
   // The drop is the colour the app turned, which can be seen, and not the black.
   expect(drops()[9].style.getPropertyValue('--drop')).not.toBe('#000000');
   await pick('#ffffff');
-  expect(screen.getByText(/Made a little softer/)).toBeTruthy();
+  expect(screen.getByText(/Made slightly softer/)).toBeTruthy();
   // The same as Lavender: still only your own is picked.
   await pick('#8e95e1');
   expect(picked()).toEqual(['Your own']);

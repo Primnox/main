@@ -78,7 +78,7 @@ export function useHands(id: string, onAnswer: (r: Awaited<ReturnType<typeof api
             told.current.onAnswer(await api.codeBrowserHands(id, events));
           } catch (err) {
             queue.current = [];
-            if (events.some((x) => x.t !== 'move')) told.current.onError(errorText(err, 'The page didn’t take that. Try again.'));
+            if (events.some((x) => x.t !== 'move')) told.current.onError(errorText(err, 'That didn’t reach the page. Try again.'));
           }
         }
         busy.current = false;

@@ -307,7 +307,7 @@ Home is a desk, not an empty chat: up to five tiles of what you are working on, 
   palette without a mood to show; the owner asked for it.
 - **Any colour** (`packages/ui/src/lib/ownColour.ts`): one colour makes a whole ramp, its lightness held to where it can
   be read. Tested on 461 colours in both modes.
-- **The greeting keeps to the clock and the calendar** ("Still up", "Happy New Year"), never a guess at your mood.
+- **The greeting keeps to the clock and the calendar** ("Good evening", "Happy New Year"), never a guess at your mood.
 
 ## Three styles for the whole app (2026-12-24)
 

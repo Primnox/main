@@ -32,7 +32,7 @@ describe('the list', () => {
     await show();
     expect(screen.getByText('2 left')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Done: Call the bank' }));
-    const done = within(await screen.findByRole('list', { name: 'Done or dropped' }));
+    const done = within(await screen.findByRole('list', { name: 'Done or not needed' }));
     fireEvent.click(await done.findByRole('button', { name: 'Put back: Call the bank' }));
     await waitFor(() => expect(within(screen.getByRole('list', { name: 'To do' })).getByText('Call the bank')).toBeInTheDocument());
   });
@@ -69,11 +69,11 @@ describe('under a reply', () => {
   it('says what it put on the list and took off, once each, and undoes either', async () => {
     const change = vi.spyOn(api, 'changeTodo').mockResolvedValue({ open: [], settled: [] });
     const { container } = render(<PrimnoxFluentProvider><Listed calls={[call([{ id: 1, text: 'Call the bank', state: 'open' }, { id: 2, text: 'Buy boxes', state: 'open' }]), call([{ id: 2, text: 'Buy boxes', state: 'dropped', why: 'you have some' }])]} /></PrimnoxFluentProvider>);
-    const said = () => [...container.querySelectorAll('.pnx-kept-one')].map((x) => x.textContent!.replace(/(Take off|Put back)$/, ''));
+    const said = () => [...container.querySelectorAll('.pnx-kept-one')].map((x) => x.textContent!.replace(/(Remove|Put back)$/, ''));
     expect(said()).toEqual(['On your list: Call the bank', 'Off your list: Buy boxes (you have some)']);
     fireEvent.click(screen.getByRole('button', { name: 'Put back: Buy boxes' }));
     await waitFor(() => expect(said()[1]).toBe('Back on your list: Buy boxes'));
-    fireEvent.click(screen.getByRole('button', { name: 'Take off: Call the bank' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Remove: Call the bank' }));
     await waitFor(() => expect(change.mock.calls).toEqual([[2, { state: 'open' }], [1, { state: 'dropped' }]]));
   });
   it('makes several a list to tick where it was made, as they stand now', async () => {

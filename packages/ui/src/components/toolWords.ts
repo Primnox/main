@@ -39,38 +39,38 @@ function words(name: string, a: Record<string, unknown>): Words {
     case 'run_workspace_script': return w('code', `Running ${base(a.file) || 'the script'}`, `Ran ${base(a.file) || 'the script'}`);
     case 'read_file':
     case 'read_asset': return w('file', `Reading ${base(a.path ?? a.name ?? a.asset_id)}`, `Read ${base(a.path ?? a.name ?? a.asset_id)}`);
-    case 'artifact_read':
-    case 'read_workspace': return w('file', 'Reading what it made earlier', 'Read what it made earlier');
+    case 'artifact_read': return w('file', 'Reading the artifact', 'Read the artifact');
+    case 'read_workspace': return w('file', 'Reading the workspace', 'Read the workspace');
     case 'search_files':
     case 'search_assets': return w('search', `Searching your files${sought(a.query ?? a.pattern)}`, `Searched your files${sought(a.query ?? a.pattern)}`);
     case 'list_folder': return w('folder', `Looking in ${base(a.path) || 'the folder'}`, `Looked in ${base(a.path) || 'the folder'}`);
     case 'change_files': return w('file', 'Changing files', 'Changed files');
     case 'remember': return w('memory', 'Saving to memory', 'Saved to memory');
     case 'recall_memory': return w('memory', 'Checking memory', 'Checked memory');
-    case 'forget_memory': return w('memory', 'Forgetting it', 'Forgot it');
-    case 'recall_conversation': return w('history', 'Looking back through this chat', 'Looked back through this chat');
+    case 'forget_memory': return w('memory', 'Removing a memory', 'Removed a memory');
+    case 'recall_conversation': return w('history', 'Searching this chat', 'Searched this chat');
     case 'search_past_chats': return w('history', 'Searching past chats', 'Searched past chats');
-    case 'session_note': return w('memory', 'Noting it', 'Noted it');
+    case 'session_note': return w('memory', 'Taking a note', 'Took a note');
     case 'read_skill': return w('skill', `Reading the ${String(a.name ?? '')} skill`.replace('  ', ' '), `Read the ${String(a.name ?? '')} skill`.replace('  ', ' '));
     case 'find_skill': return w('skill', 'Looking for a skill', 'Looked for a skill');
     case 'install_skill': return w('skill', 'Adding a skill', 'Added a skill');
     case 'create_workspace': return w('workspace', `Saving ${q(a.title)}`, `Saved ${q(a.title)}`);
-    case 'update_workspace': return w('workspace', 'Changing what it made', 'Changed what it made');
-    case 'draw': return w('draw', 'Drawing', 'Drew it');
+    case 'update_workspace': return w('workspace', 'Changing the workspace', 'Changed the workspace');
+    case 'draw': return w('draw', 'Drawing', 'Finished drawing');
     case 'render_slide_json': return w('slide', 'Making the slides', 'Made the slides');
     case 'open_item': return w('app', `Opening ${base(a.path ?? a.target ?? a.name)}`, `Opened ${base(a.path ?? a.target ?? a.name)}`);
     case 'launch_app': return w('app', `Opening ${String(a.name ?? a.app ?? 'the app')}`, `Opened ${String(a.name ?? a.app ?? 'the app')}`);
     case 'list_apps': return w('app', 'Checking your apps', 'Checked your apps');
     case 'system_info': return w('info', 'Checking this computer', 'Checked this computer');
-    case 'graph_query': return w('search', 'Looking through your notes', 'Looked through your notes');
-    case 'read_result': return w('file', 'Looking at an earlier result again', 'Looked at an earlier result again');
+    case 'graph_query': return w('search', 'Searching your notes', 'Searched your notes');
+    case 'read_result': return w('file', 'Reading an earlier result', 'Read an earlier result');
     case 'ask_user': return w('info', 'Waiting for your answer', 'Asked you a question');
     case 'open_study': return w('page', `Opening a lesson${a.topic ? ` on ${q(a.topic)}` : ''}`, `Opened a lesson${a.topic ? ` on ${q(a.topic)}` : ''}`);
     case 'make_skill': return w('skill', `Writing a skill${a.title ? `, ${q(a.title)}` : ''}`, `Wrote a skill${a.title ? `, ${q(a.title)}` : ''}`);
     case 'remove_skill': return w('skill', `Removing the ${String(a.name ?? '')} skill`.replace('  ', ' '), `Removed the ${String(a.name ?? '')} skill`.replace('  ', ' '));
-    case 'save_tool': return w('tool', 'Keeping a tool for later', 'Kept a tool for later');
-    case 'list_my_tools': return w('tool', 'Looking through its own tools', 'Looked through its own tools');
-    case 'delete_my_tool': return w('tool', 'Deleting one of its tools', 'Deleted one of its tools');
+    case 'save_tool': return w('tool', 'Saving a tool', 'Saved a tool');
+    case 'list_my_tools': return w('tool', 'Listing saved tools', 'Listed saved tools');
+    case 'delete_my_tool': return w('tool', 'Deleting a saved tool', 'Deleted a saved tool');
     // Calendar
     case 'calendar_events': return w('info', 'Checking your calendar', 'Checked your calendar');
     case 'calendar_add': return w('info', `Adding ${q(a.title) || 'an event'} to your calendar`, `Added ${q(a.title) || 'an event'} to your calendar`);
@@ -85,7 +85,7 @@ function words(name: string, a: Record<string, unknown>): Words {
     case 'drive_read': return w('file', 'Reading a file from Google Drive', 'Read a file from Google Drive');
     case 'notion_search': return w('search', `Searching Notion${sought(a.query)}`, `Searched Notion${sought(a.query)}`);
     case 'notion_read': return w('page', 'Reading a page in Notion', 'Read a page in Notion');
-    case 'slack_channels': return w('search', 'Looking through your Slack channels', 'Looked through your Slack channels');
+    case 'slack_channels': return w('search', 'Listing your Slack channels', 'Listed your Slack channels');
     case 'slack_search': return w('search', `Searching Slack${sought(a.query)}`, `Searched Slack${sought(a.query)}`);
     case 'slack_read': return w('page', 'Reading a Slack conversation', 'Read a Slack conversation');
     case 'github_search': return w('search', `Searching GitHub${sought(a.query)}`, `Searched GitHub${sought(a.query)}`);
@@ -96,9 +96,9 @@ function words(name: string, a: Record<string, unknown>): Words {
     }
     case 'github_activity': return w('history', `Checking what is new in ${String(a.repo ?? 'the repository')}`, `Checked what is new in ${String(a.repo ?? 'the repository')}`);
     // Another program's window. What is typed is never shown: it may be a password.
-    case 'list_windows': return w('app', 'Seeing which windows are open', 'Saw which windows are open');
+    case 'list_windows': return w('app', 'Listing open windows', 'Listed open windows');
     case 'control_window': return w('app', 'Asking to use a window', 'Asked to use a window');
-    case 'end_control': return w('app', 'Letting go of the window', 'Let go of the window');
+    case 'end_control': return w('app', 'Ending window control', 'Ended window control');
     case 'read_window': return w('app', 'Reading the window', 'Read the window');
     case 'click_element':
     case 'click_at': return w('app', 'Clicking', 'Clicked');
@@ -110,7 +110,7 @@ function words(name: string, a: Record<string, unknown>): Words {
     case 'wait_for': return w('app', 'Waiting for the window', 'Waited for the window');
     case 'undo_last': return w('app', 'Undoing its last change', 'Undid its last change');
     case 'record_workflow': return w('app', 'Recording the steps', 'Recorded the steps');
-    case 'replay_workflow': return w('app', 'Doing the recorded steps again', 'Did the recorded steps again');
+    case 'replay_workflow': return w('app', 'Repeating the recorded steps', 'Repeated the recorded steps');
     default: {
       const said = name.replace(/_/g, ' ');
       const cap = said.charAt(0).toUpperCase() + said.slice(1);

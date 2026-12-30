@@ -119,7 +119,7 @@ describe('in the panel', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Point and change' }));
     tell(frame, picked('Trips'));
     expect(await screen.findByText('Heading: “Trips”')).toBeTruthy();
-    const words = screen.getByLabelText('Its words');
+    const words = screen.getByLabelText('Text');
     expect((words as HTMLInputElement).value).toBe('Trips & costs');
     fireEvent.change(words, { target: { value: 'Tri' } });
     fireEvent.change(words, { target: { value: 'Trip plan' } });

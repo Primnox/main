@@ -2680,7 +2680,7 @@ export function ChatView({
           </Button>
           {quoteAt.turn && quoteAt.place && (
             <Button size="small" shape="circular" icon={<PnxPaintbrush />} onMouseDown={(e) => e.preventDefault()} onClick={markSelection}>
-              {quoteAt.marked ? 'Take the mark off' : 'Mark'}
+              {quoteAt.marked ? 'Remove mark' : 'Mark'}
             </Button>
           )}
           {quoteAt.turn && quoteAt.place && (

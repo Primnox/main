@@ -195,7 +195,7 @@ how to draw a lesson, what the sandbox can't reach. Only the ones your message c
 
 ## Make your own
 
-Open **Library › Skills** and say what Primnox should be good at, like "write my captions the way I talk". The model you
+Open **Library › Skills** and describe what the skill should do, like "write my captions the way I talk". The model you
 have chosen writes the skill. Read it, change any of it, or ask for a change in your own words, then **Save**. Nothing is
 kept before that.
 

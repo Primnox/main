@@ -106,7 +106,7 @@ def design(ask: str, current: dict | None = None) -> dict:
 
     ask = (ask or "").strip()[:MAX_ASK]
     if not ask:
-        raise ValueError("Say what you want Primnox to be good at.")
+        raise ValueError("Describe what the new skill should do.")
     messages = [{"role": "system", "content": SYSTEM}]
     if current:
         had = {k: current.get(k) for k in ("title", "description", "triggers", "example")}

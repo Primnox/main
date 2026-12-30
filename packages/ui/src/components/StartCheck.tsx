@@ -32,7 +32,7 @@ export function StartCheck({ html, onDone }: { html: string; onDone: (stuck: str
   return (
     <iframe
       ref={frame}
-      title="Trying the page"
+      title="Testing the page"
       aria-hidden="true"
       tabIndex={-1}
       // React 18 knows no `inert` prop; as an attribute it keeps focus and every press out.

@@ -38,7 +38,7 @@ it('is ticked at once, says so, and comes back with Undo', async () => {
   await waitFor(() => expect(api.changeTodo).toHaveBeenCalledWith(1, { state: 'done' }));
   // Its row closes up once nothing has been ticked for a moment, and it is below with what was done.
   await waitFor(() => expect(screen.queryByRole('checkbox', { name: 'Book the van' })).toBeNull(), { timeout: 3000 });
-  expect(within(screen.getByRole('list', { name: 'Done or dropped' })).getByText('Book the van')).toBeInTheDocument();
+  expect(within(screen.getByRole('list', { name: 'Done or not needed' })).getByText('Book the van')).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'Undo: put back Book the van' }));
   expect(box('Book the van')).not.toBeChecked();
   expect(screen.getByText('3 left')).toBeInTheDocument();

@@ -618,7 +618,6 @@ function useTick(active: boolean) {
  * while no sidebar is on screen) the list is drawn there and Code has no
  * panel of its own; left out, CodeView stands alone with its own panel. */
 export function CodeView({
-  accountName,
   onManageModels,
   railSlot,
   newSessionTick,
@@ -626,8 +625,6 @@ export function CodeView({
   onShowSessions,
   onSessionOpen,
 }: {
-  /** For the start screen's greeting. */
-  accountName?: string;
   onManageModels?: () => void;
   railSlot?: HTMLElement | null;
   /** Bumped by the sidebar's "New session": opens the start screen. */
@@ -913,7 +910,7 @@ export function CodeView({
               (archived === null ? (
                 <Caption1 className={styles.sideEmpty}>Reading…</Caption1>
               ) : !archived.length ? (
-                <Caption1 className={styles.sideEmpty}>Nothing archived. Archive a session from its menu to put it away here.</Caption1>
+                <Caption1 className={styles.sideEmpty}>Nothing archived. Archive a session from its menu to move it here.</Caption1>
               ) : (
                 archived.map((s) => (
                   <div key={s.id} className={styles.rowWrap}>
@@ -1013,7 +1010,6 @@ export function CodeView({
             onShowSessions={onShowSessions && inRail ? onShowSessions : () => setSideOpen((v) => !v)}
             onStart={startIn}
             onManageModels={onManageModels}
-            accountName={accountName}
           />
         ) : active ? (
           <Session
@@ -1940,7 +1936,7 @@ function Session({
                   </MenuItemCheckbox>
                   {engine === 'primnox' && (
                     <MenuItem icon={<PnxMemory16 />} onClick={() => openMenu('Effort')}>
-                      How hard it thinks…
+                      Thinking effort…
                     </MenuItem>
                   )}
                   <MenuItem icon={<PnxShield16 />} onClick={() => setRulesOpen(true)}>
@@ -2316,7 +2312,7 @@ function Session({
                   ? `Describe what to plan in ${baseName(session.folder)}…`
                   : // The hint wrapped onto a second line in a phone's box; the keys still work there.
                     // A project of its own is named from the first request: "…done in Make a web page" is no sentence.
-                    turns.length ? 'Ask for a change, or for something else…' : `Say what you want done in ${baseName(session.folder)}…`
+                    turns.length ? 'Ask for a change…' : `Describe a change in ${baseName(session.folder)}…`
             }
             leading={
               // Here only: the folder was named in the bar as well, and in the sidebar, and the title was cut for it.
@@ -3129,7 +3125,7 @@ const RESOLVED: Record<string, string> = {
   allow_auto: 'Allowed',
   allow_always: 'Always allowed',
   allow_site: 'Allowed on this site',
-  deny: 'You said no',
+  deny: 'Not allowed',
 };
 
 export function PermissionCard({

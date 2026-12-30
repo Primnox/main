@@ -62,7 +62,7 @@ describe('StudyStage', () => {
     expect(screen.getByRole('button', { name: 'Play' })).toBeDisabled();
 
     fireEvent.click(screen.getByRole('button', { name: 'Rotate right at 30' }));
-    expect(screen.getByText('Right. Watch it happen next.')).toBeInTheDocument();
+    expect(screen.getByText('Right. The next step shows it.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Rotate left at 30' })).toBeDisabled();
 
     next();
@@ -90,7 +90,7 @@ describe('StudyStage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
     expect(screen.getByRole('button', { name: 'Next step' })).toBeDisabled();
     fireEvent.click(screen.getByRole('button', { name: 'Rotate right at 30' }));
-    expect(screen.getByText('Right. Watch it happen next.')).toBeInTheDocument();
+    expect(screen.getByText('Right. The next step shows it.')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Try again' })).not.toBeInTheDocument();
     expect(onAnswer.mock.calls).toEqual([[2, 1], [2, 0]]);
   });
@@ -207,7 +207,7 @@ describe('StudyStage', () => {
 
   it('resumes with earlier answers, so an answered prediction no longer holds the lesson', () => {
     wrap(<StudyStage lesson={sampleAvlLesson} initialBeat={2} initialAnswers={{ 2: 0 }} />);
-    expect(screen.getByText('Right. Watch it happen next.')).toBeInTheDocument();
+    expect(screen.getByText('Right. The next step shows it.')).toBeInTheDocument();
     next();
     expect(screen.getByRole('button', { name: 'Next step' })).not.toBeDisabled();
   });

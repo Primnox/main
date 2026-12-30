@@ -155,7 +155,7 @@ export function Desk({ onStart, onHint }: { onStart: (text: string) => void; onH
       letGo?.();
       trade(order, news(), from, to);
     });
-    announce(`${things[from].title} and ${things[to].title} traded places. ${things[from].title} is pinned.`);
+    announce(`${things[from].title} and ${things[to].title} swapped places. ${things[from].title} is pinned.`);
   };
   /* The drop beside the message box takes a little of the colour being pointed at, as anything glossy
      would (desk.css, "The drop catches"). Straight on the element: nothing is drawn again for it. */
@@ -181,7 +181,7 @@ export function Desk({ onStart, onHint }: { onStart: (text: string) => void; onH
   };
   return (
     <>
-    <ul ref={board} className="pnx-board" aria-label="On your desk" data-ready={found ? '' : undefined} onPointerDown={pickUp} onPointerOver={(e) => caught(e.target)} onPointerLeave={() => caught(null)} onFocus={(e) => caught(e.target)} onBlur={() => caught(null)}>
+    <ul ref={board} className="pnx-board" aria-label="Home tiles" data-ready={found ? '' : undefined} onPointerDown={pickUp} onPointerOver={(e) => caught(e.target)} onPointerLeave={() => caught(null)} onFocus={(e) => caught(e.target)} onBlur={() => caught(null)}>
       {things.map((t, i) => {
         const mark = t.kind === 'chat' || t.kind === 'file' ? marks.get(t.key) : undefined;
         const working = t.live === 'working' || mark === 'writing';
@@ -241,7 +241,7 @@ export function Desk({ onStart, onHint }: { onStart: (text: string) => void; onH
               <MenuItem icon={isPinned ? <PnxPinOff /> : <PnxPin />} onClick={() => pin(i)}>{isPinned ? 'Unpin' : 'Pin here'}</MenuItem>
               <MenuDivider />
               <MenuGroup>
-                <MenuGroupHeader>Trade places with</MenuGroupHeader>
+                <MenuGroupHeader>Swap with</MenuGroupHeader>
                 {things.map((t, to) => (to === i ? null : <MenuItem key={t.key} onClick={() => move(i, to)}>{t.title}</MenuItem>))}
               </MenuGroup>
             </MenuList>

@@ -291,7 +291,7 @@ test('WS-005 a whiteboard: notes, shapes, connectors, pen, undo, templates, and 
 
   // Picked: its own bar, with colour and size.
   await p.mouse.click(ax, ay);
-  const its = panel.getByRole('toolbar', { name: 'What is picked' });
+  const its = panel.getByRole('toolbar', { name: 'Selection' });
   await its.getByRole('button', { name: 'Fill' }).click();
   await p.getByRole('button', { name: 'Green' }).click();
   await expect(note('Book the bus')).toHaveCSS('background-color', 'rgb(134, 217, 146)');
@@ -421,7 +421,7 @@ test('WS-008 a design: artboards, layers, lining up, and an artboard as a pictur
   const board = panel.getByRole('application');
   await expect(board.locator('.ci.frame')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
   await board.locator('.ci.rect', { hasText: 'Continue' }).click();
-  const its = panel.getByRole('toolbar', { name: 'What is picked' });
+  const its = panel.getByRole('toolbar', { name: 'Selection' });
   await its.getByRole('button', { name: 'Fill' }).click();
   await p.getByRole('button', { name: 'Accent', exact: true }).click();
   await expect(board.locator('.ci.rect', { hasText: 'Continue' })).toHaveCSS('background-color', 'rgb(91, 98, 214)');

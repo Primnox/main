@@ -57,12 +57,12 @@ describe.each(['flat', 'liquid'] as const)('the list, in %s', (style) => {
     const box = screen.getByRole('textbox', { name: 'Something to do' });
     fireEvent.change(box, { target: { value: 'Book the van tomorrow 5pm' } });
     expect(screen.getByText(/^Book the van:/)).toHaveTextContent(/Tomorrow, 5:00\sPM/);
-    fireEvent.click(screen.getByRole('button', { name: 'Keep the words as they are' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Ignore the time' }));
     expect(screen.queryByText(/^Book the van:/)).toBeNull();
     fireEvent.keyDown(box, { key: 'Enter' });
     await waitFor(() => expect(add).toHaveBeenLastCalledWith([{ text: 'Book the van tomorrow 5pm' }]));
     fireEvent.change(box, { target: { value: 'Pack\nCall the bank Monday\nPay Ravi 26 Dec' } });
-    expect(screen.getByText('2 of these have a time. You will be told when it comes.')).toBeInTheDocument();
+    expect(screen.getByText('2 of these have a time. Primnox will remind you.')).toBeInTheDocument();
     fireEvent.keyDown(box, { key: 'Enter' });
     await waitFor(() => expect(add).toHaveBeenLastCalledWith([{ text: 'Pack' }, { text: 'Call the bank', due: '2026-12-28' }, { text: 'Pay Ravi', due: '2026-12-26' }]));
   });

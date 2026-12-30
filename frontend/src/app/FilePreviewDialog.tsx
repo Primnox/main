@@ -109,7 +109,7 @@ const useStyles = makeStyles({
 });
 
 /** A version's note in its history, in words. */
-const said = (note: string) => note.replace(/^reverted to v(\d+)$/, 'Version $1 put back').replace(/^created$/, 'First version').replace(/^regenerated$/, 'Made again');
+const said = (note: string) => note.replace(/^reverted to v(\d+)$/, 'Version $1 put back').replace(/^created$/, 'First version').replace(/^regenerated$/, 'Regenerated');
 
 /** What a page opened from a file starts as: shown, with its code one press away. */
 type PageView = 'page' | 'code';

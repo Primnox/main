@@ -16,7 +16,7 @@ TOOLS = {
         "code_batch": "Splits one large change into parts done at the same time. You see the parts first",
         "code_check": "Runs the check you set for the project",
         "code_plan": "Shows and updates the task list",
-        "code_agent": "Sends up to three helpers to look around at once",
+        "code_agent": "Runs up to three read-only helpers at once",
         "code_browser": "Opens a page in the browser beside the session. One on your computer it also looks at, at desktop and phone size",
         "code_page": "Clicks, types and reads on that page while you watch, and watches and hears a video on it. On other people's sites it asks before it clicks or types",
         "code_schedule": "Runs a prompt again later, or when files change",

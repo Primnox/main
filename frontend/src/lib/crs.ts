@@ -2343,7 +2343,7 @@ export type LessonCanvasObject = {
   created_by: 'user' | 'plan';
 };
 
-/** One thing a lesson is working from, as "Keeping in mind" shows it. */
+/** One thing a lesson is working from, as "Lesson notes" shows it. */
 export type LessonStateItem = {
   key: string;
   kind: 'goal' | 'focus' | 'question' | 'fact' | 'level';

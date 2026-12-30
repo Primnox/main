@@ -19,11 +19,11 @@ describe('the goal line', () => {
     const none = () => undefined;
     const r = show(<GoalBar goal={goal({ rounds: 1, missing: 'One test fails.' })} checking={false} onGo={onGo} onClear={none} />);
     expect(screen.getByText('Round 2. One test fails.')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Go on' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Resume' })).not.toBeInTheDocument();
     r.unmount();
     show(<GoalBar goal={goal({ state: 'paused', missing: 'You stopped the reply.' })} checking={false} onGo={onGo} onClear={none} />);
     expect(screen.getByText('You stopped the reply.')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Go on' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Resume' }));
     expect(onGo).toHaveBeenCalled();
   });
 });
@@ -35,7 +35,7 @@ describe('a question on the side', () => {
     expect(await screen.findByText('It uses pnpm.')).toBeInTheDocument();
     expect(ask).toHaveBeenCalledWith('s', { question: 'npm or pnpm?' });
     ask.mockRejectedValueOnce(new Error('The model sent no answer.'));
-    const box = screen.getByRole('textbox', { name: 'Question on the side' });
+    const box = screen.getByRole('textbox', { name: 'Side question' });
     fireEvent.change(box, { target: { value: 'and why?' } });
     fireEvent.keyDown(box, { key: 'Enter' });
     expect(await screen.findByRole('alert')).toBeInTheDocument();

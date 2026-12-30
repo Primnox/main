@@ -71,7 +71,7 @@ def test_asking_for_ai_credits(server):
     r = TestClient(app, headers=ORIGIN).post("/web/beta-credit/request", json={"note": "For my thesis"})
     assert r.json()["request"]["state"] == "pending"
     assert ("POST", "/credits/request", "Bearer tok", {"note": "For my thesis"}) in seen
-    answers[("POST", "/credits/request")] = (409, {"error": "You’ve asked already. The answer shows up here."})
+    answers[("POST", "/credits/request")] = (409, {"error": "You’ve asked already. The answer will appear here."})
     r = TestClient(app, headers=ORIGIN).post("/web/beta-credit/request", json={})
     assert r.status_code == 409 and "asked already" in r.json()["detail"]
 
@@ -260,7 +260,7 @@ def test_a_break_is_said_as_a_break_and_not_as_a_wrong_key(server, monkeypatch):
     monkeypatch.setattr(models, "active_name", lambda: admin_proxy.CREDIT_PROFILE)
     answers[("GET", "/model-key/usage")] = (200, {"paused_until": 32503680000000})           # an admin's pause: the year 3000
     code, said, again = scheduler._classify(refused)
-    assert code == "usage_limit" and "taking a break" in said and "3000" not in said and "$" not in said and again is False
+    assert code == "usage_limit" and "are paused" in said and "3000" not in said and "$" not in said and again is False
 
 
 @pytest.mark.parametrize("usage, credits, said", [
@@ -272,7 +272,7 @@ def test_what_is_no_break_is_not_called_one(on_this_pc, usage, credits, said):
     c, _seen, answers, _who = on_this_pc
     answers[("GET", "/model-key/usage")], answers[("GET", "/credits")] = usage, credits
     words = admin_proxy.credit_break()
-    assert said in words and "break" not in words
+    assert said in words and "paused" not in words
     if said == "choose them again":
         assert c.get("/web/beta-credit").json()["in_use"] is False                       # Settings has the button for it
 

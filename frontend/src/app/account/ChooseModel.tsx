@@ -56,10 +56,10 @@ const nameOf = (m: OllamaModel) => (typeof m === 'string' ? m : m.name);
 /** What may be pressed for a ChatGPT plan, by how far this PC has got with it. */
 const PLAN: Record<SubscriptionCli['state'], { words: string; label: string; action: 'install' | 'sign-in' | 'use' }> = {
   not_installed: { words: 'It goes through OpenAI’s Codex program, which isn’t on this PC yet.', label: 'Install Codex', action: 'install' },
-  needs_sign_in: { words: 'Codex is here. Sign in to it once with your ChatGPT account.', label: 'Sign in', action: 'sign-in' },
-  ready: { words: 'You’re signed in to Codex, so this is one press.', label: 'Use my plan', action: 'use' },
-  in_use: { words: 'You’re signed in to Codex, so this is one press.', label: 'Use my plan', action: 'use' },
-  problem: { words: 'Codex is here, and something is wrong with it.', label: 'Try it', action: 'use' },
+  needs_sign_in: { words: 'Codex is installed. Sign in to it once with your ChatGPT account.', label: 'Sign in', action: 'sign-in' },
+  ready: { words: 'You’re signed in to Codex.', label: 'Use my plan', action: 'use' },
+  in_use: { words: 'You’re signed in to Codex.', label: 'Use my plan', action: 'use' },
+  problem: { words: 'Codex is installed but isn’t working.', label: 'Try it', action: 'use' },
 };
 
 export function ChooseModel({ onDone }: { onDone: () => void }) {
@@ -105,8 +105,8 @@ export function ChooseModel({ onDone }: { onDone: () => void }) {
   return (
     <div className={s.page}>
       <div className={s.head}>
-        <Title1 as="h1" className={s.title}>What should answer you?</Title1>
-        <Body1 className={s.lead}>Primnox works with the model you choose. You can add more and switch at any time.</Body1>
+        <Title1 as="h1" className={s.title}>Choose a model</Title1>
+        <Body1 className={s.lead}>It writes the replies. You can add more and switch at any time.</Body1>
       </div>
 
       {(error ?? ai.error) && (
@@ -117,8 +117,8 @@ export function ChooseModel({ onDone }: { onDone: () => void }) {
 
       <div className={s.tiles}>
         <Choice colour={TEAL} picture="home" name="A model on this PC" words={
-          here.length ? 'Free, and nothing you write leaves this computer. Ollama is here and ready.'
-            : models?.ollama?.running ? 'Free, and nothing you write leaves this computer. Ollama is running, with no model in it yet.'
+          here.length ? 'Free, and nothing you write leaves this computer. Ollama is ready.'
+            : models?.ollama?.running ? 'Free, and nothing you write leaves this computer. Ollama is running but has no model yet.'
               : 'Free, and nothing you write leaves this computer. It needs the Ollama program and some memory.'}>
           {looking && !models ? <GooSpinner size="tiny" /> : here.length ? (
             <Button className={s.act} disabled={busy !== null || !row} onClick={() => void act('ollama', async () => { await api.useModel(row!.name, here[0]); await api.activateModel(row!.name); }, true)}>
@@ -148,9 +148,9 @@ export function ChooseModel({ onDone }: { onDone: () => void }) {
         {/* Not there at all when Primnox's server didn't answer: a tile that can do nothing is worse than none. */}
         {ai.credits && (ai.credits.has || ai.credits.can_ask || ai.credits.request) && (
           <Choice colour={BONE} picture="idea" name="AI credits from Primnox" words={
-            ai.credits.has ? 'You have them: Primnox pays for your replies.'
-              : ai.credits.request?.state === 'pending' ? 'You’ve asked. The answer shows up in Settings › Account.'
-                : 'Primnox pays for your replies. Ask, and somebody on the team answers.'}>
+            ai.credits.has ? 'Primnox pays for your replies.'
+              : ai.credits.request?.state === 'pending' ? 'Request sent. The answer will be in Settings › Account.'
+                : 'Primnox pays for your replies. The team answers each request.'}>
             {ai.credits.has ? (
               <Button className={s.act} disabled={busy !== null || ai.busy !== null} onClick={() => void ai.use(onAnotherPc(ai.error)).then((ok) => ok && onDone())}>
                 {ai.busy === 'use' ? 'Setting up…' : onAnotherPc(ai.error) ? 'Use them here instead' : 'Use my credits'}
@@ -169,7 +169,7 @@ export function ChooseModel({ onDone }: { onDone: () => void }) {
       </div>
 
       <Body1 className={s.foot}>
-        <Link as="button" inline onClick={onDone}>Later</Link>. You can look around, and nothing answers until you choose one in Settings › Models.
+        <Link as="button" inline onClick={onDone}>Later</Link>. You won’t get replies until you choose one in Settings › Models.
       </Body1>
 
       <ProfileDialog open={adding} editing={null} onClose={() => setAdding(false)} onSaved={(next) => (next.active ? onDone() : setModels(next))} />

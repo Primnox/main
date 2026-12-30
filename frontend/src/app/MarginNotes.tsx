@@ -260,7 +260,7 @@ function OneNote({ y, loose, note, open, focus, onOpen, onSave, onDelete, onDrop
       ) : (
         <button type="button" className="pnx-note-words" dir="auto" title="Change this note" onClick={() => setText(note!.text)}>{note!.text}</button>
       )}
-      {loose && !writing && <span className="pnx-note-loose">Its words aren’t shown the way they were.</span>}
+      {loose && !writing && <span className="pnx-note-loose">The text this note is about has changed.</span>}
       {failed && <span className="pnx-note-loose" role="alert">{failed}</span>}
       {onDelete && !writing && (
         <Button className="pnx-note-delete" appearance="subtle" size="small" icon={<PnxDelete16 />} aria-label="Delete this note" onClick={() => void onDelete().catch((e) => setFailed(errorText(e, 'The note could not be deleted.')))} />

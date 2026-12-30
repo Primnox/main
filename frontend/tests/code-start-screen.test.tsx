@@ -6,7 +6,7 @@ import { api, type CodeProject } from '../src/lib/crs';
 
 const project = (folder: string): CodeProject => ({ folder, sessions: 1, updated_at: Date.now() }) as CodeProject;
 
-const show = (onStart = vi.fn().mockResolvedValue(undefined), accountName = 'Ada Lovelace') =>
+const show = (onStart = vi.fn().mockResolvedValue(undefined)) =>
   render(
     <FluentProvider theme={webDarkTheme}>
       <StartScreen
@@ -14,7 +14,6 @@ const show = (onStart = vi.fn().mockResolvedValue(undefined), accountName = 'Ada
         narrow={false}
         onShowSessions={vi.fn()}
         onStart={onStart}
-        accountName={accountName}
       />
     </FluentProvider>,
   );
@@ -30,12 +29,9 @@ describe('the Code start screen', () => {
     vi.restoreAllMocks();
   });
 
-  it('greets by first name, and asks one question', () => {
+  it('says what the screen is for', () => {
     show();
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('What’s next, Ada?');
-    cleanup();
-    show(undefined, '');
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('What’s next?');
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('New session');
   });
 
   it('finds a recent folder by search, and starts from scratch in a new one', async () => {
@@ -89,7 +85,7 @@ describe('the Code start screen', () => {
     expect(tile(/^blog/)).toHaveAttribute('aria-pressed', 'true');
     expect(tile(/^shop/)).toHaveAttribute('aria-pressed', 'false');
     await waitFor(() => expect(api.codeFolderBranches).toHaveBeenCalledWith('C:\\work\\blog'));
-    expect(screen.getByRole('textbox', { name: 'Message' })).toHaveAttribute('placeholder', 'Say what you want done in blog…');
+    expect(screen.getByRole('textbox', { name: 'Message' })).toHaveAttribute('placeholder', 'Describe a change in blog…');
   });
 
   it('gives a newcomer things to ask for, and starts nothing until they send it', () => {
@@ -100,7 +96,7 @@ describe('the Code start screen', () => {
       </FluentProvider>,
     );
     const ideas = screen.getByRole('list', { name: 'Ideas to start with' });
-    fireEvent.click(within(ideas).getByRole('button', { name: /A little game/ }));
+    fireEvent.click(within(ideas).getByRole('button', { name: /A small game/ }));
     expect(screen.getByRole('textbox', { name: 'Message' })).toHaveValue('Make a small game I can play in the browser, with a score, and that works on a phone too.');
     expect(onStart).not.toHaveBeenCalled();
   });
@@ -114,7 +110,7 @@ describe('the Code start screen', () => {
       </FluentProvider>
     );
     const { rerender } = render(ui([], false));
-    expect(screen.queryByText('A little game')).toBeNull();
+    expect(screen.queryByText('A small game')).toBeNull();
     rerender(ui([project('C:\\work\\shop')], true));
     const box = screen.getByRole('textbox', { name: 'Message' });
     fireEvent.change(box, { target: { value: 'add a cart' } });

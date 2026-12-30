@@ -72,7 +72,7 @@ describe('choosing a first model', () => {
     const f = answers({ body: credits({ can_ask: true }) }, { body: credits({ request: { state: 'pending', at: '2026-12-28T10:00:00Z', answered_at: null } }) });
     renderWithAccount(<ChooseModel onDone={() => undefined} />, makeAccount());
     await userEvent.click(await screen.findByRole('button', { name: 'Ask for credits' }));
-    expect(await screen.findByText(/You’ve asked/)).toBeVisible();
+    expect(await screen.findByText(/Request sent/)).toBeVisible();
     expect(String(f.mock.calls.at(-1)![0])).toMatch(/\/web\/beta-credit\/request$/);
   });
 

@@ -129,10 +129,10 @@ export type CodeMood = 'focused' | 'curious' | 'investigating' | 'eager' | 'sati
 
 export const CODE_MOOD_LABEL: Record<CodeMood, string> = {
   focused: 'Reading',
-  curious: 'Looking around',
+  curious: 'Searching',
   investigating: 'Investigating',
-  eager: 'Reading a lot',
-  satisfied: 'Checking its work',
+  eager: 'Reading files',
+  satisfied: 'Checking',
 };
 
 /** C1–C5. Which mood comes from what Code is really doing (see codeMoodFor). */

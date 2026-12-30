@@ -76,7 +76,7 @@ export function weekSays(week: WeekDay[], now: number, whole = true): Said {
   if (total === 0) return whole ? say(`Nothing ${when}.`) : say(`Nothing here ${when}.`, free());
   if (at < 0) {
     const all = `${things(total)} ${when}.`;
-    return big < 0 ? say(all, free()) : say(`${name(big)} ${off < 0 ? 'was' : 'is'} the big one.`, all, free());
+    return big < 0 ? say(all, free()) : say(`${name(big)} ${off < 0 ? 'was' : 'is'} the busiest day.`, all, free());
   }
 
   const mine = week[at].events;
@@ -84,6 +84,6 @@ export function weekSays(week: WeekDay[], now: number, whole = true): Said {
   const todays = mine.length === 0 && !whole ? 'Nothing here today.' : `${things(mine.length)} today${done ? ', all done' : ''}.`;
   const next = mine.filter((e) => !e.all_day && span(e)[0] > now && span(e)[0] - now <= SOON && dateKey(parseWhen(e.start)) === dateKey(today))[0];
   if (next) return { over: soon(span(next)[0], now), ...say(next.title, todays, free()) };
-  if (big === at && !done) return say('Today is the big one.', todays, free());
-  return say(todays, big > at ? `${name(big)} is the big one, with ${many(counts[big]).toLowerCase()} things.` : '', free());
+  if (big === at && !done) return say('Today is the busiest day.', todays, free());
+  return say(todays, big > at ? `${name(big)} is the busiest day, with ${many(counts[big]).toLowerCase()} things.` : '', free());
 }

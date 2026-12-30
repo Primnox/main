@@ -200,7 +200,7 @@ export function StudyView({ onTitle, onInside, onSearch, homeSignal, incognito =
   // Bumped to remount the card at a beat picked from elsewhere on the canvas.
   const [jump, setJump] = useState<{ beat: number; n: number } | null>(null);
   const stepTimer = useRef<number | null>(null);
-  // "Keeping in mind" for the open lesson, read again when the step or the
+  // "Lesson notes" for the open lesson, read again when the step or the
   // lesson's questions and answers change.
   const [keeping, setKeeping] = useState<LessonState | null>(null);
   // A source document open in the app's preview (read-only).

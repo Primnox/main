@@ -37,7 +37,7 @@ it('is the month alone where things are flat', async () => {
 });
 it('shows a day of 25 by its first few and the way to the rest, and opens an event', async () => {
   await open(at(24, 25));
-  expect(screen.getByRole('heading', { name: 'Today is the big one.' })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'Today is the busiest day.' })).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: /^21 more on/ }));
   expect(within(screen.getByRole('complementary', { name: 'Selected day' })).getAllByText(/^24 no/)).toHaveLength(25);
   fireEvent.click(screen.getByRole('button', { name: /^24 no 1,/ }));
@@ -65,7 +65,7 @@ it('says nothing about a week it could not read', async () => {
 it('says only what the events say', () => {
   const say = (events: Record<number, CalendarEvent[]>, whole = true) => { const s = weekSays(weekOf(events), now.getTime(), whole); return `${s.head} ${s.rest}`.trim(); };
   expect(say({})).toBe('Nothing this week.');
-  expect(say({ 24: at(24, 3), 25: at(25, 1) })).toBe('Today is the big one. Three things today. Saturday is free.');
+  expect(say({ 24: at(24, 3), 25: at(25, 1) })).toBe('Today is the busiest day. Three things today. Saturday is free.');
   expect(say({ 24: at(24, 1) })).toBe('One thing today. The rest of the week is free.');
   expect(say({}, false)).toMatch(/^Nothing here this week\. One of your calendars/);
 });

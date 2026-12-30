@@ -26,7 +26,7 @@ export const SETTINGS_INDEX: SettingEntry[] = [
   { tab: 'Account', label: 'Your PCs', words: 'remote control use my pc computer desktop laptop code connect' },
   // General
   { tab: 'General', label: 'Service', words: 'backend engine running status port' },
-  { tab: 'General', label: 'Answering with', words: 'current model provider' },
+  { tab: 'General', label: 'Current model', words: 'answering with provider' },
   { tab: 'General', label: 'Code sandbox', words: 'python node shell docker sandbox' },
   { tab: 'General', label: 'Memory search models', words: 'download embeddings meaning remember encoder' },
   { tab: 'General', label: 'Python libraries', words: 'pdf word excel chart charts video pandas pillow matplotlib install packages libraries pip' },
@@ -38,7 +38,7 @@ export const SETTINGS_INDEX: SettingEntry[] = [
   { tab: 'Appearance', label: 'Background', words: 'backdrop black charcoal tinted dark surface day light time evening dusk warm' },
   { tab: 'Appearance', label: 'Density', words: 'compact spacious spacing padding' },
   { tab: 'Appearance', label: 'Text size', words: 'font size bigger larger smaller zoom letters accessibility' },
-  { tab: 'Appearance', label: 'Cards', words: 'reply card tile look style calm loud bright neon surprise none off pattern palette fonts design' },
+  { tab: 'Appearance', label: 'Cards', words: 'reply card tile look style calm loud bright neon surprise varied none off pattern palette fonts design' },
   { tab: 'Appearance', label: 'Easier reading', words: 'dyslexia dyslexic font legible letters spacing accessibility' },
   { tab: 'Appearance', label: 'Response font', words: 'serif typeface georgia replies reading' },
   { tab: 'Appearance', label: 'Motion', words: 'reduce motion animation vestibular accessibility' },
@@ -86,7 +86,7 @@ export const SETTINGS_INDEX: SettingEntry[] = [
 
 /* What the web build leaves out of Settings, so a search there never lands on nothing. */
 const DESKTOP_ONLY = new Set([
-  'Encrypted backup', 'Your 12 recovery words', 'GitHub for backup', 'Beta', 'Service', 'Answering with', 'Code sandbox', 'Python libraries', 'Memory search models', 'Database', 'Compare', 'Routing',
+  'Encrypted backup', 'Your 12 recovery words', 'GitHub for backup', 'Beta', 'Service', 'Current model', 'Code sandbox', 'Python libraries', 'Memory search models', 'Database', 'Compare', 'Routing',
   'Privacy Mirror', 'Detection model', 'Encrypted database', 'What leaves this device', 'Check for updates automatically', 'Stronger model for hard questions',
   'Remote control', 'Calendar reminders',
 ]);

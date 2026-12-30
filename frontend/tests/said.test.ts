@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { httpDevicesApi } from '../src/web/devices';
 import { said } from '../src/web/said';
 
-const OURS = 'Primnox’s server didn’t take that. Try again.';
+const OURS = 'Primnox’s server refused that. Try again.';
 
 describe('what a refusal says to a person', () => {
   it('is the server’s own sentence when it wrote one', () => {

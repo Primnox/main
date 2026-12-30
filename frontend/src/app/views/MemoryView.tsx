@@ -332,8 +332,8 @@ export function MemoryView() {
         }
         description={
           tab === 'memories'
-            ? 'What Primnox remembers about you. Change what is wrong, and forget what you like.'
-            : 'How what Primnox knows connects: memories, decisions, documents, and any folders you have indexed.'
+            ? 'What Primnox remembers about you. You can edit or forget any of it.'
+            : 'How your memories, decisions, documents and indexed folders connect.'
         }
       />
 
@@ -363,7 +363,7 @@ export function MemoryView() {
         <Textarea
           className={styles.addBox}
           aria-label="Something to remember"
-          placeholder="Tell me something to remember"
+          placeholder="Add something to remember"
           rows={1}
           value={draft}
           onChange={(_, d) => setDraft(d.value)}
@@ -404,7 +404,7 @@ export function MemoryView() {
           <EmptyState scene="nothing" compact title="Nothing matches">{`Nothing remembered matches "${query.trim()}".`}</EmptyState>
         ) : (
           <EmptyState scene="memory" title="Nothing remembered yet">
-            Tell Primnox something above, or just chat. What it learns about you shows up here, and you can edit or forget any of it.
+            Add something above, or start a chat. What Primnox learns about you appears here.
           </EmptyState>
         )
       ) : circles ? (
@@ -426,7 +426,7 @@ export function MemoryView() {
             labelPosition="before"
             className={styles.choice}
             checked={paused}
-            label="Pause: keep what is here, use none of it, add nothing"
+            label="Pause memory: keep it, but don’t use it or add to it"
             onChange={(_, d) => {
               const next = d.checked;
               setPaused(next);
@@ -440,7 +440,7 @@ export function MemoryView() {
             labelPosition="before"
             className={styles.choice}
             checked={searchChats}
-            label="Look things up in earlier chats"
+            label="Search earlier chats"
             onChange={(_, d) => {
               const next = d.checked;
               setSearchChats(next);

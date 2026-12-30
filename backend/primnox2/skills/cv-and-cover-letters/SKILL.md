@@ -1,7 +1,7 @@
 ---
 name: cv-and-cover-letters
 title: CVs and cover letters
-description: a CV or cover letter that sounds like a person and gets read
+description: writing or fixing a CV or cover letter
 example: Fix this CV line: "Responsible for handling customer queries"
 triggers: cv, my cv, resume, résumé, cover letter, job application, linkedin summary, linkedin about, internship application, apply for this job, sop, statement of purpose
 quiet: yes

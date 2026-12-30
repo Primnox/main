@@ -13,7 +13,7 @@ Type `/` in the box to see them and keep typing to narrow the list. Words after 
 | `/plan` | Switch to plan mode: look first, propose a plan |
 | `/auto` | Edits apply without asking |
 | `/ask` | Ask before every edit |
-| `/import` | Bring your setup from Claude Code, Codex, Gemini CLI or Cursor |
+| `/import` | Import your setup from Claude Code, Codex, Gemini CLI or Cursor |
 | `/fewer-permission-prompts` | Stop being asked about commands you always allow |
 | `/output-style` | Change how Primnox answers: shorter, explaining, teaching |
 | `/check` | A command Primnox runs after it changes files |
@@ -55,10 +55,10 @@ Type `/` in the box to see them and keep typing to narrow the list. Words after 
 | Command | What it does |
 |---|---|
 | `/doctor` | Check that everything Code needs is working |
-| `/insights` | How you used Code lately, and what would help |
+| `/insights` | Your Code usage, and suggestions |
 | `/focus` | Show only requests and answers, or everything again |
-| `/btw` | Ask on the side; nothing is added to the session |
-| `/recap` | Where this session is, in a sentence or two |
+| `/btw` | Ask a side question; nothing is added to the session |
+| `/recap` | A short recap of this session |
 | `/context` | What fills the model’s window |
 | `/files` | Find a file to preview or mention |
 | `/changes` or `/diff` | Show what changed |

@@ -172,7 +172,7 @@ function TakeRole({ email, onYes, onClose }: { email: string | null; onYes: (ema
     <Dialog open={!!email} onOpenChange={(_, d) => !d.open && onClose()}>
       <DialogSurface>
         <DialogBody>
-          <DialogTitle>Take their role away?</DialogTitle>
+          <DialogTitle>Remove their role?</DialogTitle>
           <DialogContent>
             <Body1 as="p" block>
               {last.current} loses their AI credits, on the web and on their PC, and any limits set for them. Their account and their chats stay.
@@ -189,7 +189,7 @@ function TakeRole({ email, onYes, onClose }: { email: string | null; onYes: (ema
                 onYes(last.current);
               }}
             >
-              Take it away
+              Remove role
             </Button>
           </DialogActions>
         </DialogBody>
@@ -372,11 +372,11 @@ function RequestsTab({ me, asked, error, reload }: { me: Role; asked: AdminReque
           <div key={q.id} className={s.tile} role="group" aria-label={`Request from ${q.email}`}>
             <div className={s.head}>
               <Subtitle2>{q.email}</Subtitle2>
-              {q.kind === 'more' && <Badge appearance="tint">Wants more</Badge>}
+              {q.kind === 'more' && <Badge appearance="tint">Asking for more</Badge>}
               <span className={s.grow} />
               <Button disabled={busy !== null} onClick={() => void answer(q, false)}>No</Button>
               <Button appearance="primary" disabled={busy !== null || (q.kind === 'more' && me !== 'admin')} onClick={() => void answer(q, true)}>
-                {busy === q.id ? 'One moment' : q.kind === 'more' ? 'Yes, double their limits' : 'Yes, give credits'}
+                {busy === q.id ? 'Saving…' : q.kind === 'more' ? 'Yes, double their limits' : 'Yes, give credits'}
               </Button>
             </div>
             {q.note && <Body1 className={s.a}>{q.note}</Body1>}
@@ -491,7 +491,7 @@ function PeopleTab({ me, myEmail }: { me: Role; myEmail: string | null }) {
         </Field>
         <Checkbox checked={sendLink} onChange={(_, d) => setSendLink(!!d.checked)} label="Email them a sign-in link" />
         <Button type="submit" appearance="primary" icon={<PnxAdd />} disabled={busy || !email.trim()}>
-          {busy ? 'One moment' : 'Invite'}
+          {busy ? 'Inviting…' : 'Invite'}
         </Button>
       </form>
       <Caption1 className={s.dim}>
@@ -866,7 +866,7 @@ function OnePerson({ email, me, myEmail, onChanged }: PanelProps & { email: stri
               )}
               <TakeRole
                 email={taking}
-                onYes={(e) => void act('Taking their role away…', () => call('PUT', who(e), { role: null }), `${e} has no role now. Their AI credits are switched off.`)}
+                onYes={(e) => void act('Removing their role…', () => call('PUT', who(e), { role: null }), `${e} has no role now. Their AI credits are switched off.`)}
                 onClose={() => setTaking(null)}
               />
 

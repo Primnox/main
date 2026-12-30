@@ -201,8 +201,8 @@ export function worker(f: SheetFile) {
   };
 }
 const WHY: Record<string, string> = {
-  '#DIV/0!': 'This divides by zero or by an empty cell.', '#REF!': 'This points at a cell or a sheet that is gone.', '#NAME?': 'There is a word in this formula that isn’t a function Primnox knows.',
-  '#VALUE!': 'This does sums on a cell that holds words.', '#N/A': 'What this looks for wasn’t found.', '#LOOP!': 'This formula depends on itself.', '#ERROR!': 'This formula isn’t finished, or uses something Primnox can’t work out.',
+  '#DIV/0!': 'This divides by zero or by an empty cell.', '#REF!': 'This refers to a cell or a sheet that no longer exists.', '#NAME?': 'This formula uses a name Primnox doesn’t know.',
+  '#VALUE!': 'This calculates with a cell that contains text.', '#N/A': 'What this looks for wasn’t found.', '#LOOP!': 'This formula depends on itself.', '#ERROR!': 'This formula isn’t finished, or uses something Primnox can’t work out.',
 };
 
 // ── moving formulas ─────────────────────────────────────────────────────────

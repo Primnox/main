@@ -1,8 +1,8 @@
 ---
 name: captions-and-posts
 title: Captions and posts
-description: captions, posts and bios that sound like you
-example: Write 3 captions for a photo of me burning my first dosa
+description: writing captions, posts and bios in your style
+example: Write 3 captions for a photo of the dinner I cooked
 triggers: caption, instagram post, insta post, insta bio, instagram bio, linkedin post, tweet, reel idea, reel script, youtube title, youtube description, thumbnail text, thread about, social media post
 quiet: yes
 ---

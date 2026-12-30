@@ -50,10 +50,10 @@ describe('the admin dashboard’s calls', () => {
       }
     }
     // A no from the server itself keeps its number and its words.
-    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ error: 'You’ve asked already. The answer shows up here.' }), { status: 409 })));
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ error: 'You’ve asked already. The answer will appear here.' }), { status: 409 })));
     const b = new WebBackend({ kv: memoryKV(), credits: httpCredits('https://srv', async () => 'tok') });
     const out = await call(b, 'POST', '/web/beta-credit/request', {});
-    expect([out.status, (out.json as any).detail]).toEqual([409, 'You’ve asked already. The answer shows up here.']);
+    expect([out.status, (out.json as any).detail]).toEqual([409, 'You’ve asked already. The answer will appear here.']);
   });
 
   it('talks to Primnox’s server as the signed-in person', async () => {

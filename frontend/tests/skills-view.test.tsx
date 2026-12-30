@@ -13,8 +13,8 @@ const show = (onTry = vi.fn()) => {
   return onTry;
 };
 const design = async (text = 'captions how I talk') => {
-  fireEvent.change(await screen.findByLabelText('What should Primnox get good at?'), { target: { value: text } });
-  fireEvent.click(screen.getByRole('button', { name: 'Design it' }));
+  fireEvent.change(await screen.findByLabelText('What should the new skill do?'), { target: { value: text } });
+  fireEvent.click(screen.getByRole('button', { name: 'Create skill' }));
 };
 
 beforeEach(() => {
@@ -40,7 +40,7 @@ describe('making one', () => {
     const call = vi.spyOn(api, 'designSkill').mockResolvedValue(draft);
     show();
     await design();
-    fireEvent.change(await screen.findByLabelText('What Primnox will follow'), { target: { value: 'Write two.' } });
+    fireEvent.change(await screen.findByLabelText('Instructions'), { target: { value: 'Write two.' } });
     fireEvent.change(screen.getByLabelText('Ask for a change'), { target: { value: 'funnier' } });
     fireEvent.click(screen.getByRole('button', { name: 'Change it' }));
     await waitFor(() => expect(call).toHaveBeenLastCalledWith('funnier', { ...draft, body: 'Write two.' }));
@@ -55,7 +55,7 @@ describe('making one', () => {
     finish(draft);
     await new Promise((r) => setTimeout(r, 20));
     expect(screen.queryByLabelText('Skill name')).toBeNull();
-    expect(screen.getByLabelText('What should Primnox get good at?')).toHaveValue('captions how I talk');
+    expect(screen.getByLabelText('What should the new skill do?')).toHaveValue('captions how I talk');
   });
 
   it('says what went wrong and keeps what you typed', async () => {
@@ -63,7 +63,7 @@ describe('making one', () => {
     show();
     await design();
     expect(await screen.findByText(/Choose a model/)).toBeInTheDocument();
-    expect(screen.getByLabelText('What should Primnox get good at?')).toHaveValue('captions how I talk');
+    expect(screen.getByLabelText('What should the new skill do?')).toHaveValue('captions how I talk');
   });
 });
 

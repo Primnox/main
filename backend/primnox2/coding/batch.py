@@ -164,7 +164,7 @@ def merge(batch_id: str, conversation_id: str) -> dict:
         batch = _get(data, batch_id)
         unit = next((u for u in batch["units"] if u["conversation_id"] == conversation_id), None)
         if unit is None or unit["state"] != "open":
-            raise BatchError("That part was already merged or thrown away.")
+            raise BatchError("That part was already merged or discarded.")
         now = race._attempt(unit)
         if not now["exists"]:
             raise BatchError("That part's folder is gone, so there is nothing of it to keep.")

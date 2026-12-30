@@ -39,7 +39,7 @@ export function CommandsSection() {
   return (
     <Section
       title="Your commands"
-      lead="Words you write often, one / away. Type / in the message box and pick one."
+      lead="Text you use often. Type / in the message box to insert it."
       control={
         <Button icon={<PnxAdd />} disabled={!loaded} onClick={() => { setEditing(null); setOpen(true); }}>
           New command

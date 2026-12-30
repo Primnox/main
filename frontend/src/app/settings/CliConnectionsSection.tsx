@@ -236,7 +236,7 @@ export function CliConnectionsSection({ refreshKey }: { refreshKey: number }) {
   return (
     <Section
       title="Your AI subscriptions"
-      lead="Use a subscription you already pay for. Codex answers in chats and in Code. Antigravity and Claude Code work in Code sessions, as themselves. Primnox asks each one whether you are signed in, and never sees or keeps your login. Anthropic doesn't let other apps use a Claude plan: add Claude below, with an API key."
+      lead="Use a subscription you already pay for. Codex answers in chats and in Code. Antigravity and Claude Code work in Code sessions. Primnox asks each one whether you are signed in, and never sees or keeps your login. Anthropic doesn't let other apps use a Claude plan: add Claude below, with an API key."
       actions={
         <Button
           appearance="subtle"

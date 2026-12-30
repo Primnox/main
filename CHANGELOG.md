@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Plain words throughout the app.** Slogans, riddles and jokes are gone, and buttons, headings and empty screens say what they are or
+  do: "Still up" is Good evening, "Keep on the desk" is Pin to Home, "Its chat" is Open chat, "Who does the work" is Coding agent, "Looking
+  back" is Code usage, "Throw it away" is Discard, "Today is the big one" is Today is the busiest day, and a card look called "Surprise me"
+  is Varied. In Settings, Setup, Primnox Web, Code, Study and the Tuning tab too. Nothing works differently.
 - **Ask for a look, and Primnox knows how to make it.** "A page for my tea shop that looks drawn by hand", "show the mug in 3D", "a
   pixel art ramen shop", "critique my design". One new skill, Standout looks, has a card for each of 19 looks, built on the ideas of 19
   open projects, with credit. Primnox picks the card your message names by itself, uses the look in one place, and keeps the page usable

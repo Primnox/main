@@ -328,7 +328,7 @@ def _push(home: Path | None, force: bool) -> dict:
         # Checked at setup, and again here: making a repository public is one
         # click on GitHub, and nothing else would notice.
         message = (f"{repo} is public now. Primnox only backs up to a private repository — "
-                   "make it private on GitHub and backup carries on by itself.")
+                   "make it private on GitHub and the backup will continue.")
         _record(home, last_error=message)
         raise BackupError("repo_public", message, 409)
 

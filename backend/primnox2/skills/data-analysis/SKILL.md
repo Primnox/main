@@ -1,7 +1,7 @@
 ---
 name: data-analysis
 description: computing numbers from a CSV, table or spreadsheet
-title: Make sense of numbers
+title: Data analysis
 example: Which month did I spend the most in this CSV, and on what?
 triggers: csv, spreadsheet, excel, xlsx, dataset, data set, dataframe, pandas, statistics, correlation, median, tabular data, trend, these numbers, each column, per row
 ---

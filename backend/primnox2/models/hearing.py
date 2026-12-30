@@ -64,10 +64,10 @@ def words(sound: bytes, stopped: "Callable[[], bool]" = lambda: False) -> "list[
     getting, until = fetch_ahead(), time.monotonic() + FETCH_S
     while not getting.done():
         if stopped() or time.monotonic() > until:
-            raise CantHear("The small model that hears is still being downloaded. Watch it again in a minute.")
+            raise CantHear("The speech model is still being downloaded. Watch it again in a minute.")
         time.sleep(0.2)
     if getting.exception() is not None:
-        raise CantHear("The small model that hears (60 MB, fetched once) couldn't be downloaded. Check the internet connection and watch it again.")
+        raise CantHear("The speech model (60 MB, downloaded once) couldn't be downloaded. Check the internet connection and watch it again.")
 
     from ..child_env import child_env
     with tempfile.TemporaryDirectory(prefix="primnox-hearing-", ignore_cleanup_errors=True) as at:
@@ -81,7 +81,7 @@ def words(sound: bytes, stopped: "Callable[[], bool]" = lambda: False) -> "list[
         try:
             while program.poll() is None:
                 if stopped() or time.monotonic() > until:
-                    raise CantHear("Writing down what was said was stopped." if stopped() else "This computer took too long to write down what was said. Watch a shorter part.")
+                    raise CantHear("The transcript was stopped." if stopped() else "The transcript took too long on this computer. Watch a shorter part.")
                 time.sleep(0.05)
         finally:
             if program.poll() is None:
@@ -91,7 +91,7 @@ def words(sound: bytes, stopped: "Callable[[], bool]" = lambda: False) -> "list[
             found = json.loads(said.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             log.warning("the program that hears ended with %s and said nothing", program.returncode)
-            raise CantHear("The small model that hears doesn't run on this computer, so what is said can't be written down.") from None
+            raise CantHear("The speech model doesn't run on this computer, so there is no transcript.") from None
     return [(float(a), float(b), str(t)) for a, b, t in found]
 
 

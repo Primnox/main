@@ -81,7 +81,7 @@ export function PrivacyMirror({ items }: { items: ScrubItem[] }) {
         </AccordionHeader>
         <AccordionPanel>
           <Caption1 className={styles.note}>
-            These stayed on this device. The model saw the stand-ins on the right.
+            These stayed on this device. The model saw the placeholders on the right.
           </Caption1>
           <ul className={styles.scrubList}>
             {items.map((it, i) => (

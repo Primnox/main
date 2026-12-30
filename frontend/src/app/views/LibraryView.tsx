@@ -369,7 +369,7 @@ export function LibraryView({ onOpenArtifact }: { onOpenArtifact?: (a: ArtifactR
   const deeds = (it: ShelfItem) => (
     <>
       {it.file && <a {...assetLinkProps(it.id, it.name)}>Download</a>}
-      {it.made && onOpenArtifact && <button type="button" onClick={() => onOpenArtifact(it.made!)}>Its chat</button>}
+      {it.made && onOpenArtifact && <button type="button" onClick={() => onOpenArtifact(it.made!)}>Open chat</button>}
       <button type="button" data-sure={sure === it.key || undefined} onClick={() => void takeOut(it)} onBlur={() => setSure(null)}>{sure === it.key ? 'Delete it for good?' : 'Delete'}</button>
     </>
   );

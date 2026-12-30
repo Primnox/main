@@ -1,7 +1,7 @@
 ---
 name: hard-choices
 title: Hard choices
-description: thinking through a choice and coming out with an answer
+description: comparing your options and recommending one
 example: Should I take the job in Pune or stay where I am?
 triggers: should i take, should i buy, should i quit, should i leave, should i choose, help me decide, help me choose, which one should i, pros and cons, is it worth, torn between, confused between, or should i
 quiet: yes

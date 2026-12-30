@@ -707,7 +707,7 @@ export function SheetEditor({ id, title, content, version, newest, bar, note, pr
         />
         <span className={s.fx} aria-hidden="true">fx</span>
         <input
-          className={s.words} aria-label="What this cell holds" placeholder="Type a value, or = for a formula" value={edit ? edit.text : cell?.t ?? ''} spellCheck={false} autoComplete="off" disabled={cell?.k === 'check'}
+          className={s.words} aria-label="Cell contents" placeholder="Type a value, or = for a formula" value={edit ? edit.text : cell?.t ?? ''} spellCheck={false} autoComplete="off" disabled={cell?.k === 'check'}
           onFocus={() => setEdit((was) => ({ text: was?.text ?? cell?.t ?? '', all: true, inBar: true }))}
           onChange={(e) => { point.current = null; setEdit({ text: e.target.value, all: true, inBar: true }); }}
           onKeyDown={onEditKey} onBlur={() => { if (edit?.inBar && !pointing) commit(); }}

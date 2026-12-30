@@ -12,8 +12,8 @@ export function InstallSection() {
       title="Install Primnox"
       lead={
         way === 'ready'
-          ? 'Its own icon and its own window, without the browser around it.'
-          : 'Press Share in Safari, then Add to Home Screen. Primnox opens from its own icon, without the browser around it.'
+          ? 'Opens in its own window, from its own icon.'
+          : 'Press Share in Safari, then Add to Home Screen. Primnox then opens from its own icon.'
       }
       control={
         way === 'ready' ? (

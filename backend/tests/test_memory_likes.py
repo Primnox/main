@@ -284,7 +284,7 @@ def test_only_known_choices_are_kept():
 def test_the_person_reads_why():
     likes.notice("from now on keep it short")
     row = next(r for r in likes.view() if r["trait"] == "length")
-    assert row["words"] == "Short answers" and row["why"] == "You said so." and {c["side"] for c in row["choices"]} == {"short", "long"}
+    assert row["words"] == "Short answers" and row["why"] == "You told Primnox." and {c["side"] for c in row["choices"]} == {"short", "long"}
 
 
 @pytest.mark.parametrize("said,wish", [

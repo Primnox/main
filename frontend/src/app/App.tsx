@@ -947,7 +947,6 @@ function Shell() {
               )}
               {activeView === 'code' && (
                 <CodeView
-                  accountName={accountName}
                   railSlot={codeSlot}
                   newSessionTick={codeNew}
                   openSession={codeOpen}

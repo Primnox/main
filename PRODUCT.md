@@ -128,7 +128,7 @@ Confirmed capabilities on `main`:
 - **Elsewhere.** A terminal client, Primnox Web in the browser (sealed before it
   leaves the page), and remote control of one's own PC from there.
 - **Around the app.** Usage panel (cost only as the provider reported it, never
-  estimated), Mission control, a benchmark tab, Ctrl+K search, in-app updates,
+  estimated), a status screen, a benchmark tab, Ctrl+K search, in-app updates,
   and the optional encrypted backup to the user's own GitHub repository.
 
 Constraints that future work must respect:

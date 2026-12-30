@@ -864,7 +864,7 @@ export function CanvasEditor(props: WorkProps & {
             return <button key={`pin${i.id}`} type="button" className="pnx-pin" style={screen(b.x + b.w, b.y)} aria-label={`${pin.n === 1 ? '1 comment' : `${pin.n} comments`} on ${i.t?.slice(0, 40) || 'this'}`} onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.stopPropagation(); onNoted?.(pin.id); }}>{pin.n}</button>;
           })}
           {barStyle && !moving && !marquee && tool === 'select' && (
-            <div className="pnx-canvas-bar" ref={(b) => { if (b && Math.abs(b.offsetWidth - barWide) > 1) setBarWide(b.offsetWidth); }} style={barStyle} role="toolbar" aria-label="What is picked">
+            <div className="pnx-canvas-bar" ref={(b) => { if (b && Math.abs(b.offsetWidth - barWide) > 1) setBarWide(b.offsetWidth); }} style={barStyle} role="toolbar" aria-label="Selection">
               {filled && <Colour label="Fill" now={one?.c ?? (one?.k === 'note' ? 'yellow' : undefined)} theme={theme} onPick={(c, tag) => patch(sel, (i) => (i.k === 'line' || i.k === 'pen' || i.k === 'text' ? i : { ...i, c }), tag && `c${tag}`)} />}
               {lined && <Colour label="Line" ring now={one?.s} theme={theme} onPick={(c, tag) => patch(sel, (i) => (i.k === 'text' || i.k === 'note' ? i : { ...i, s: c }), tag && `s${tag}`)} />}
               {lined && <Menu positioning="above" checkedValues={{ sw: [String(one?.sw ?? 2)], ar: [String(one?.ar ?? 1)], bend: one?.bend ? ['1'] : ['0'], dash: one?.dash ? ['1'] : ['0'] }}>
@@ -902,13 +902,13 @@ export function CanvasEditor(props: WorkProps & {
                   </MenuList></MenuPopover>
                 </Menu>
               </>}
-              <Menu positioning="above-end">{opener('More for this', <PnxMore />)}<MenuPopover><MenuList>{selMenu}</MenuList></MenuPopover></Menu>
+              <Menu positioning="above-end">{opener('More options', <PnxMore />)}<MenuPopover><MenuList>{selMenu}</MenuList></MenuPopover></Menu>
               {button('Delete', <PnxDelete />, () => remove())}
             </div>
           )}
           {(tool === 'pen' || tool === 'eraser') && (
             <div className="pnx-canvas-bar" style={{ left: '50%', bottom: 62, transform: 'translateX(-50%)' }} role="toolbar" aria-label="Pen">
-              {['ink', 'red', 'orange', 'green', 'blue', 'purple'].map((c) => <Button key={c} appearance={ink.s === c && tool === 'pen' ? 'secondary' : 'subtle'} size="small" aria-label={c === 'ink' ? 'Plain ink' : c} aria-pressed={ink.s === c} icon={<span style={{ width: 14, height: 14, borderRadius: '50%', background: paint(c, theme, 'currentColor') }} />} onClick={() => { setInk({ ...ink, s: c }); setTool('pen'); focus(); }} />)}
+              {['ink', 'red', 'orange', 'green', 'blue', 'purple'].map((c) => <Button key={c} appearance={ink.s === c && tool === 'pen' ? 'secondary' : 'subtle'} size="small" aria-label={c === 'ink' ? 'Default colour' : c} aria-pressed={ink.s === c} icon={<span style={{ width: 14, height: 14, borderRadius: '50%', background: paint(c, theme, 'currentColor') }} />} onClick={() => { setInk({ ...ink, s: c }); setTool('pen'); focus(); }} />)}
               <span className={s.rule} />
               {([[2, 'Fine'], [3, 'Medium'], [6, 'Thick'], [16, 'Highlighter']] as const).map(([sw, l]) => <Button key={sw} appearance={ink.sw === sw && tool === 'pen' ? 'secondary' : 'subtle'} size="small" aria-label={l} title={l} aria-pressed={ink.sw === sw} icon={<span style={{ width: 16, height: Math.min(sw, 10), borderRadius: 5, background: 'currentColor', opacity: sw === 16 ? 0.45 : 1 }} />} onClick={() => { setInk({ ...ink, sw }); setTool('pen'); focus(); }} />)}
               <span className={s.rule} />
@@ -972,7 +972,7 @@ export function CanvasEditor(props: WorkProps & {
             }}>
               <DialogBody>
                 <DialogTitle>{naming.startsWith('line ') ? 'Label' : 'Rename'}</DialogTitle>
-                <DialogContent><Input autoFocus style={{ width: '100%' }} aria-label={naming.startsWith('line ') ? 'Words on the line' : 'Name'} value={naming.startsWith('line ') ? naming.slice(5) : naming} onChange={(_, d) => setNaming(naming.startsWith('line ') ? `line ${d.value}` : d.value)} /></DialogContent>
+                <DialogContent><Input autoFocus style={{ width: '100%' }} aria-label={naming.startsWith('line ') ? 'Line label' : 'Name'} value={naming.startsWith('line ') ? naming.slice(5) : naming} onChange={(_, d) => setNaming(naming.startsWith('line ') ? `line ${d.value}` : d.value)} /></DialogContent>
                 <DialogActions><Button onClick={() => setNaming(null)}>Cancel</Button><Button appearance="primary" type="submit">Save</Button></DialogActions>
               </DialogBody>
             </form>

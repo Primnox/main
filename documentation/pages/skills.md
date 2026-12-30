@@ -9,7 +9,7 @@ how to draw a lesson, what the sandbox can't reach. Only the ones your message c
 
 ## Make your own
 
-Open **Library › Skills** and say what Primnox should be good at, like "write my captions the way I talk". The model you
+Open **Library › Skills** and describe what the skill should do, like "write my captions the way I talk". The model you
 have chosen writes the skill. Read it, change any of it, or ask for a change in your own words, then **Save**. Nothing is
 kept before that.
 
@@ -24,19 +24,19 @@ Every skill has a switch and, on its tile, something to try. One that is off is 
 | Skill | What it's for | Read when you say things like |
 |---|---|---|
 | `apple-style` | Pages and apps in the style of iPhone, iPad and Mac apps | “apple style”, “apple-style”, “apple design” |
-| `backend-building` | Building a server, API or database that holds up in real use | “backend”, “back end”, “back-end” |
-| `captions-and-posts` | Captions, posts and bios that sound like you | “caption”, “instagram post”, “insta post” |
+| `backend-building` | Building a server, API or database | “backend”, “back end”, “back-end” |
+| `captions-and-posts` | Writing captions, posts and bios in your style | “caption”, “instagram post”, “insta post” |
 | `computer-use` | Clicking, typing and reading in another application's window | “type into”, “click the”, “press the button” |
-| `cv-and-cover-letters` | A CV or cover letter that sounds like a person and gets read | “cv”, “my cv”, “resume” |
+| `cv-and-cover-letters` | Writing or fixing a CV or cover letter | “cv”, “my cv”, “resume” |
 | `data-analysis` | Computing numbers from a CSV, table or spreadsheet | “csv”, “spreadsheet”, “excel” |
 | `deep-research` | A thorough, sourced report on a topic | “deep research”, “research this”, “research report” |
 | `design-routes` | Composing slides by routing through a design system, not writing code | “compose slides”, “slide layout”, “presentation layout” |
 | `diagrams` | Drawing a flowchart or diagram that explains something | “flowchart”, “flow chart”, “diagram” |
 | `frontend-slides` | An animated HTML slide deck, or a .pptx turned into one | “html deck”, “animated slides”, “html slides” |
-| `hard-choices` | Thinking through a choice and coming out with an answer | “should i take”, “should i buy”, “should i quit” |
+| `hard-choices` | Comparing your options and recommending one | “should i take”, “should i buy”, “should i quit” |
 | `interactive-apps` | Building a small app, page, tool or game the user keeps | “build an app”, “make an app”, “web app” |
-| `interview-practice` | A practice interview that asks like a real one | “interview me”, “mock interview”, “practice interview” |
-| `learn-anything` | Explaining so it sticks, and making a plan to learn it | “teach me”, “explain like”, “eli5” |
+| `interview-practice` | A practice interview, one question at a time | “interview me”, “mock interview”, “practice interview” |
+| `learn-anything` | Explaining a topic, and making a plan to learn it | “teach me”, “explain like”, “eli5” |
 | `make-video` | An animated GIF or short clip drawn in the sandbox and attached to the reply | “animated gif”, “an animated gif”, “make a gif” |
 | `meal-planning` | What to cook, from what you have and how long you have | “what can i cook”, “what should i cook”, “what can i make with” |
 | `memory-and-recall` | Saving or finding what is known about the user, this chat, or the corpus | “remember”, “remind me”, “don't forget” |
@@ -45,12 +45,12 @@ Every skill has a switch and, on its tile, something to try. One that is off is 
 | `pptx` | Making, reading or editing a PowerPoint deck (.pptx) | “pitch deck”, “slide deck”, “powerpoint” |
 | `primnox-help` | Questions about Primnox itself: what it can do, where things are, how to set them up | “primnox”, “this app”, “what can you do” |
 | `running-commands` | Running code or a command, and what the sandbox cannot reach | “run the tests”, “pytest”, “git status” |
-| `spreadsheets` | Making an Excel file people can use and change | “excel file”, “excel sheet”, “excel template” |
+| `spreadsheets` | Making an Excel file | “excel file”, “excel sheet”, “excel template” |
 | `standout-looks` | 3D, glass, shader, pixel, ASCII, hand-drawn or isometric looks | “make it unforgettable”, “unforgettable page”, “unforgettable site” |
 | `themed-documents` | Making a PDF, Word document or styled chart | “pdf”, “docx”, “word document” |
-| `trip-planning` | Planning a trip or a day out that really works | “plan a trip”, “plan my trip”, “plan a weekend” |
-| `ui-design` | Making any page, app or screen look designed, not generated | “landing page”, “homepage”, “home page” |
-| `ui-feel` | Motion, presses, drags and timing, so a screen feels good to use | “micro-interaction”, “micro interaction”, “microinteraction” |
+| `trip-planning` | Planning a trip or a day out | “plan a trip”, “plan my trip”, “plan a weekend” |
+| `ui-design` | Designing a page, app or screen | “landing page”, “homepage”, “home page” |
+| `ui-feel` | Motion, presses, drags and timing on a screen | “micro-interaction”, “micro interaction”, “microinteraction” |
 | `writing-messages` | Writing an email, mail, message or reply for the user | “email”, “e-mail”, “mail to” |
 
 ## Looks people remember

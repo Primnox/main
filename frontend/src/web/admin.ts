@@ -141,7 +141,7 @@ export function httpAdminApi(base: string, accessToken: () => Promise<string>, f
       body: body === undefined ? undefined : JSON.stringify(body),
     });
     const json = (await res.json().catch(() => ({}))) as { error?: string };
-    if (!res.ok) throw new AdminError(res.status, said(json, 'Primnox’s server didn’t take that. Try again.'));
+    if (!res.ok) throw new AdminError(res.status, said(json, 'Primnox’s server refused that. Try again.'));
     return json as T;
   };
   const p = (email: string) => `/admin/people/${encodeURIComponent(email)}`;

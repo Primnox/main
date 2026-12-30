@@ -175,7 +175,7 @@ export function RaceDialog({
       .discardCodeRace(race.id)
       .then(() => {
         setRace(null);
-        setNote('Every attempt was thrown away.');
+        setNote('Every attempt was discarded.');
       })
       .catch((e) => setError(codeError(e)))
       .finally(() => setBusy(false));
@@ -265,7 +265,7 @@ export function RaceDialog({
           <DialogActions>
             {race && !race.winner && (
               <Button appearance="subtle" disabled={busy} onClick={discard}>
-                Throw all away
+                Discard all
               </Button>
             )}
             {!race && (

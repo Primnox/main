@@ -1,7 +1,7 @@
 ---
 name: trip-planning
 title: Trips
-description: planning a trip or a day out that really works
+description: planning a trip or a day out
 example: Plan a weekend in Hampi for two, under ₹8,000 each
 triggers: plan a trip, plan my trip, plan a weekend, weekend in, weekend trip, trip to, itinerary, road trip, days in, places to visit, vacation, holiday plan, day out in, travel plan
 quiet: yes

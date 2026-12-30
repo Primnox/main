@@ -53,7 +53,7 @@ const KIND_LABEL: Record<LessonStateItem['kind'], string> = {
 };
 const KIND_ORDER: LessonStateItem['kind'][] = ['goal', 'focus', 'level', 'question', 'fact'];
 
-/* "Keeping in mind" for a lesson: what the tutor is working from, grouped,
+/* "Lesson notes": what the tutor is working from, grouped,
    each with where it came from. The learner can change the wording, remove an
    item, or put a removed one back. Nothing here is deleted. */
 export function StudyKeeping({ state, onEdit, onRemove, onRestore }: {
@@ -71,13 +71,13 @@ export function StudyKeeping({ state, onEdit, onRemove, onRestore }: {
     .filter((g) => g.items.length > 0);
 
   return (
-    <section className={s.card} aria-label="Keeping in mind" data-keeping="">
+    <section className={s.card} aria-label="Lesson notes" data-keeping="">
       <div className={s.head}>
-        <span className={s.title}>Keeping in mind</span>
+        <span className={s.title}>Lesson notes</span>
         <Caption1 className={s.muted}>{state.items.length} {state.items.length === 1 ? 'item' : 'items'}</Caption1>
       </div>
 
-      {groups.length === 0 && <Caption1 className={s.empty}>Nothing yet. It fills in as you go.</Caption1>}
+      {groups.length === 0 && <Caption1 className={s.empty}>Nothing yet.</Caption1>}
 
       {groups.map((g) => (
         <div key={g.kind} className={s.group}>

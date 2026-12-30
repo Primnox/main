@@ -117,7 +117,7 @@ describe('changing something', () => {
     await open('People');
     await userEvent.click(await screen.findByRole('combobox', { name: 'Role for sam@example.com' }));
     await userEvent.click(await screen.findByRole('option', { name: 'No role' }));
-    return within(await screen.findByRole('dialog', { name: 'Take their role away?' }));
+    return within(await screen.findByRole('dialog', { name: 'Remove their role?' }));
   };
   it('taking a role away asks first, and Cancel changes nothing', async () => {
     await userEvent.click((await takeAway()).getByRole('button', { name: 'Cancel' }));
@@ -125,7 +125,7 @@ describe('changing something', () => {
     expect(changes()).toEqual([]);
   });
   it('and a yes takes it, and says what else went', async () => {
-    await userEvent.click((await takeAway()).getByRole('button', { name: 'Take it away' }));
+    await userEvent.click((await takeAway()).getByRole('button', { name: 'Remove role' }));
     expect(await screen.findByText(/has no role now. Their AI credits are switched off/)).toBeVisible();
     expect(changes()).toEqual([{ key: 'PUT /people/sam%40example.com', body: { role: null } }]);
   });

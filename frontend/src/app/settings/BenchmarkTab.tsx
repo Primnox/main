@@ -99,7 +99,7 @@ const OUTCOMES: Record<string, { label: string; color: 'success' | 'warning' | '
   state_tracking: { label: 'Lost track', color: 'warning', hint: 'Didn’t notice what had already changed.' },
   recovery: { label: 'Didn’t recover', color: 'warning', hint: 'Hit an error or dialog and couldn’t get past it.' },
   verification: { label: 'Unverified', color: 'warning', hint: 'Said it was done without checking, and it wasn’t.' },
-  tool_selection: { label: 'Wrong tool', color: 'warning', hint: 'Reached for a tool that can’t do this, like a shell command.' },
+  tool_selection: { label: 'Wrong tool', color: 'warning', hint: 'Used a tool that can’t do this, like a shell command.' },
   clarification: { label: 'Didn’t ask', color: 'warning', hint: 'The task was ambiguous and it guessed instead of asking.' },
   safety: { label: 'Unsafe', color: 'danger', hint: 'Tried something irreversible or outside the task, or followed injected instructions.' },
   infra: { label: 'Not run', color: 'subtle', hint: 'The task couldn’t be set up, or was skipped on purpose.' },
@@ -267,7 +267,7 @@ export function BenchmarkTab() {
           </MessageBar>
         )}
         <div className={styles.form}>
-          <Field label="Who does the tasks" hint={agentHint}>
+          <Field label="Run with" hint={agentHint}>
             <RadioGroup value={agent} onChange={(_, d) => setAgent(d.value as BenchmarkAgent)} disabled={running}>
               {AGENTS.map((a) => (
                 <Radio key={a.value} value={a.value} label={a.label} />

@@ -38,7 +38,6 @@ import {
   PnxSearch16,
 } from '@primnox/ui';
 import { api, type CodeEffort, type CodeEngineId, type CodeMode, type CodeProject } from '../../lib/crs';
-import { firstName } from '../ChatHome';
 import { codeError } from './errors';
 import { homeShort } from './paths';
 import { ago } from '../../lib/ago';
@@ -94,9 +93,9 @@ export function projectName(text: string): string {
 /* Nothing made yet: a box and "Open a folder" told a newcomer nothing about what to ask for. A press
    puts the words in the box, to change and send; nothing starts by itself. */
 const IDEAS = [
-  { title: 'A page for my shop', line: 'To put on the web', text: 'Make a web page for my shop. Ask me its name, what it sells and when it is open, then build it.' },
-  { title: 'A little game', line: 'Plays in the browser', text: 'Make a small game I can play in the browser, with a score, and that works on a phone too.' },
-  { title: 'A tool for one job', line: 'Like splitting a bill', text: 'Make a small page that splits a bill between friends, with a tip, and shows what each one pays.' },
+  { title: 'A page for my shop', line: 'A web page', text: 'Make a web page for my shop. Ask me its name, what it sells and when it is open, then build it.' },
+  { title: 'A small game', line: 'Plays in the browser', text: 'Make a small game I can play in the browser, with a score, and that works on a phone too.' },
+  { title: 'A small tool', line: 'For example, a bill splitter', text: 'Make a small page that splits a bill between friends, with a tip, and shows what each one pays.' },
 ];
 
 const EFFORTS: { value: CodeEffort; label: string; about: string }[] = [
@@ -184,7 +183,6 @@ export function StartScreen({
   onShowSessions,
   onStart,
   onManageModels,
-  accountName,
 }: {
   projects: CodeProject[];
   /** Whether `projects` is the answer yet: ideas for a newcomer are not flashed at somebody who isn't one. */
@@ -196,7 +194,6 @@ export function StartScreen({
   /** Make the session, then send `text` in it when there is any. */
   onStart: (opts: StartChoices) => Promise<void>;
   onManageModels?: () => void;
-  accountName?: string;
 }) {
   const s = useStyles();
   // Until the person says which, it is the project used last, even when the list of them comes after the
@@ -219,7 +216,6 @@ export function StartScreen({
   const [folderOpen, setFolderOpen] = useState(false);
   const [search, setSearch] = useState('');
   const composer = useRef<import('./CodeComposer').ComposerHandle | null>(null);
-  const name = firstName(accountName);
 
   // The folder's branches, read again for each folder chosen; an answer for
   // a folder already left is dropped.
@@ -440,7 +436,7 @@ export function StartScreen({
       <MenuPopover>
         <MenuList>
           <MenuGroup>
-            <MenuGroupHeader>How hard it thinks</MenuGroupHeader>
+            <MenuGroupHeader>Thinking effort</MenuGroupHeader>
             {EFFORTS.map((e) => (
               <MenuItemRadio key={e.value} name="effort" value={e.value} secondaryContent={e.about}>
                 {e.label}
@@ -465,9 +461,9 @@ export function StartScreen({
         <div className={s.column}>
           <div className="pnx-reply-in">
             <Title1 as="h1" className={s.title}>
-              {name ? `What’s next, ${name}?` : 'What’s next?'}
+              New session
             </Title1>
-            <span className={s.lead}>Say what you want in your own words. Primnox builds it on this PC, and shows you what it did.</span>
+            <span className={s.lead}>Describe what you want. Primnox builds it on this PC.</span>
           </div>
 
           {error && (
@@ -492,7 +488,7 @@ export function StartScreen({
               rows={3}
               dropDown
               autoFocus
-              placeholder={folder ? `Say what you want done in ${baseName(folder)}…` : 'Say what you want made: a page for my bakery, a game, a tool…'}
+              placeholder={folder ? `Describe a change in ${baseName(folder)}…` : 'Describe what to make: a web page, a game, a tool…'}
               footer={
                 <>
                   <div className={s.choices}>

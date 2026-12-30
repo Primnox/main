@@ -41,8 +41,8 @@ describe('what Code says it is doing', () => {
     expect(stepKind('code_check')).toBe('checks');
     expect(stepKind('code_map')).toBe('map');
     expect(stepKind('code_schedule')).toBe('schedule');
-    expect(nowDoing([tool('code_agent', { tasks: ['Where is auth?', 'Who writes the cache?'] })])).toBe('Sending 2 helpers to look around');
-    expect(nowDoing([tool('code_agent', { tasks: ['Where is auth?'] })])).toBe('Sending a helper to look around');
+    expect(nowDoing([tool('code_agent', { tasks: ['Where is auth?', 'Who writes the cache?'] })])).toBe('Running 2 helpers');
+    expect(nowDoing([tool('code_agent', { tasks: ['Where is auth?'] })])).toBe('Running a helper');
     expect(runningKind([tool('code_search', { pattern: 'x' })])).toBe('search');
     expect(runningKind([tool('code_search', { pattern: 'x' }, 'success')])).toBeNull();
   });

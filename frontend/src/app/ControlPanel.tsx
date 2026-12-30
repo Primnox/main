@@ -187,12 +187,12 @@ const useStyles = makeStyles({
    here. The rest (read_window, click_element, …) are in the log already, in
    the words of what actually happened. */
 const OWN_ROW: Record<string, { running: (a: any) => string; done: (a: any) => string }> = {
-  list_apps: { running: () => 'Looking for installed programs', done: () => 'Looked for installed programs' },
+  list_apps: { running: () => 'Listing installed programs', done: () => 'Listed installed programs' },
   launch_app: {
     running: (a) => `Starting ${a?.name ?? 'a program'}`,
     done: (a) => `Started ${a?.name ?? 'a program'}`,
   },
-  list_windows: { running: () => 'Looking at the open windows', done: () => 'Looked at the open windows' },
+  list_windows: { running: () => 'Listing open windows', done: () => 'Listed open windows' },
 };
 const LOGGED_BY_WINDOW = new Set([
   'control_window', 'read_window', 'drag_element', 'click_element', 'read_page', 'wait_for',
@@ -339,7 +339,7 @@ export function ControlPanel({
         <div data-tauri-drag-region className={styles.statusRow}>
           <span className={mergeClasses(styles.dot, !working && styles.dotIdle)} aria-hidden="true" />
           <Subtitle2 data-tauri-drag-region className={styles.title}>
-            {working ? `Working in ${target}` : `Let go of ${target}`}
+            {working ? `Working in ${target}` : `Finished with ${target}`}
           </Subtitle2>
           <Caption1 className={styles.meta}>
             {done} step{done === 1 ? '' : 's'}
