@@ -40,6 +40,8 @@
   chats, chats that a model on your PC answered in, Code sessions and files' contents stay on the PC. Changed in both places, the later
   one stands; words that the other side never saw are never deleted; and if most of your chats vanish on the web at once, the PC asks
   before it follows. **Settings › Account › Chats on the web too** has the switch and says how far it is (`backend/primnox2/sync/`).
+- **One hiccup of the database no longer stops the replies.** A worker that couldn't read it at that moment ended for good; after
+  eight of those every message stayed "queued" until Primnox was started again (`kernel/scheduler.py`).
 - **The web remembers too.** Every chat there began from nothing: memory was second in the plan and passed over. Now what you say of
   yourself in one chat is known in the next, under the desktop's own checks, and shown under the reply with **Forget**. The Memory
   screen is there, and "remember that…", "forget where I work" and "don't save this" work. It is encrypted and synced like the

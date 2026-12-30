@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import json
 import logging
+import threading
+import time
 from dataclasses import dataclass, field
 
 from ..storage import db
@@ -92,8 +94,20 @@ def _kind(record_id: str) -> "str | None":
     return None                                         # the web's own settings and list of files
 
 
+_last = threading.local()
+
+
+def _give_way() -> None:
+    """Between two records: whoever waits for the database gets it now. The lock goes to whoever asks first, and this loop asks
+    again at once: while a whole account came in for the first time (3,100 records), a message sent meanwhile waited 4 seconds."""
+    if time.monotonic() - getattr(_last, "at", 0.0) > 0.02:
+        time.sleep(0.002)
+        _last.at = time.monotonic()
+
+
 def _each(one, user_id: str, key: bytes, r: dict, said, out: Arrived) -> None:
     """One that can't be taken doesn't hold up the others."""
+    _give_way()
     try:
         one(user_id, key, r, said, out)
     except Exception:                                   # noqa: BLE001
@@ -350,6 +364,7 @@ def _memories(user_id: str, key: bytes, rows: "list[tuple[dict, dict]]", out: Ar
     given: "dict[str, dict]" = {}
     for r, said in rows:
         mid = r["id"][len("set_"):]
+        _give_way()
         try:
             if service.get(mid) is None:
                 if not _new_fact(mid, r, said):
@@ -432,6 +447,7 @@ def _settle(user_id: str, fresh: "list[str]") -> "set[str]":
     double: "set[str]" = set()
     threshold = service._threshold()
     for mid in fresh:
+        _give_way()
         with db.write_lock:
             me = service.get(mid)
             if me is None or me["deleted_at"] or me["superseded_by"]:

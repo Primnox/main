@@ -257,7 +257,17 @@ class Scheduler:
     def _loop(self, stop_flag: threading.Event) -> None:
         try:
             while not stop_flag.is_set():
-                job = self._claim()
+                try:
+                    job = self._claim()
+                except Exception:
+                    # The database couldn't be read just now (locked for longer than it waits, a disk that is busy, a file that
+                    # is being replaced). It ended the thread, for good: after eight of those every message stayed "queued"
+                    # until Primnox was started again. With a new connection next time, and not at full speed.
+                    if not stop_flag.is_set():
+                        logging.getLogger(__name__).warning("a worker couldn't look for work, and tries again", exc_info=True)
+                    db.close_connection()
+                    stop_flag.wait(0.5)
+                    continue
                 if job is None:
                     _wake.wait(timeout=0.5)
                     _wake.clear()
@@ -269,7 +279,13 @@ class Scheduler:
                     self._run(job)
                 except Exception:
                     traceback.print_exc()
-                    self._finish(job["id"], "failed", error=traceback.format_exc(limit=3))
+                    why = traceback.format_exc(limit=3)
+                    try:
+                        self._finish(job["id"], "failed", error=why)
+                    except Exception:
+                        # Not even that could be written down. The worker is still there for the next message.
+                        logging.getLogger(__name__).warning("a job's end couldn't be written down", exc_info=True)
+                        db.close_connection()
         finally:
             # _claim() opens a connection on this thread on its very first
             # poll, whether or not a job was ever queued — so by the time

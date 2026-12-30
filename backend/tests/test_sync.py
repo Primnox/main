@@ -898,3 +898,38 @@ def test_a_file_from_elsewhere_says_where_it_is(account):
     sync(pc(account))
     assert app._no_such_file("file_1").startswith("That file isn't on this PC")
     assert app._no_such_file("file_2").startswith("That file no longer exists")
+
+
+def test_a_message_does_not_wait_for_a_whole_account_to_arrive(account):
+    """The lock goes to whoever asks first, and the sync asked again at once: 4 seconds for 3,100 records."""
+    import threading
+    web = Browser(account)
+    for n in range(40):
+        cid = web.chat(f"conv_web-{n:03}", f"Chat {n}")
+        for k in range(5):
+            web.turn(cid, k + 1, f"Question {n} {k}", "An answer. " * 100)
+    for n in range(120):
+        web.fact(f"mem_web-{n:03}", f"Likes thing number {n} of the {n * 7} in town {n}")
+    waits, stop = [], threading.Event()
+
+    def person():
+        while not stop.is_set():
+            t = time.monotonic()
+            with db.tx() as c:
+                c.execute("UPDATE jobs SET attempts = attempts WHERE id = 'none'")
+            waits.append(time.monotonic() - t)
+            time.sleep(0.005)
+        db.close_connection()
+
+    w, t = pc(account), threading.Thread(target=person)
+    t.start()
+    began = time.monotonic()
+    try:
+        sync(w)
+    finally:
+        took = time.monotonic() - began
+        stop.set()
+        t.join()
+    assert len(turns.list_conversations()) == 40
+    # Against how long all of it took, so that a slow machine says the same: 0.03 of it here, and 0.5 before.
+    assert max(waits) < took / 4, (len(waits), max(waits), took)
