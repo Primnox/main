@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **The lines of a code block stay under each other while a reply comes in.** When several lines arrived at once, all but the last of
+  them could end up in one row to the left of the block, with the rest pushed out of sight, and stayed so after the reply was done
+  (`CodeBlock.tsx`).
+
 ## 2.0.0-alpha.8 — 2026-12-30
 
 - **Ask for a look, and Primnox knows how to make it.** "A page for my tea shop that looks drawn by hand", "show the mug in 3D", "a

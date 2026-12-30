@@ -37,4 +37,14 @@ describe('code block folding', () => {
       Object.defineProperty(Element.prototype, 'scrollWidth', width);
     }
   });
+
+  /* Rows with no table of their own: Chromium put lines that arrived several at a time to the left of the
+     others, all in one row. jsdom has no layout, so what is held here is the rule that prevents it. */
+  it('keeps its lines in a table of their own, so that lines that arrive together stay under each other', () => {
+    const { container } = show(lines(9));
+    const rows = [...container.querySelectorAll('pre code > div')];
+    expect(rows).toHaveLength(9);
+    for (const row of rows) expect(getComputedStyle(row).display).toBe('table-row');
+    expect(getComputedStyle(container.querySelector('pre code')!).display).toBe('table');
+  });
 });
