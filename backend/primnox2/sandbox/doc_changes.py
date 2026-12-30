@@ -23,10 +23,13 @@ from __future__ import annotations
 import bisect
 import copy
 import difflib
+import html
 import io
 import math
 import os
 import re
+import unicodedata
+import zipfile
 
 __all__ = ["Change", "pictures_from"]
 
@@ -40,6 +43,8 @@ _ALIKE.update(_LEVEL)
 # Chinese and Japanese are written without spaces: each letter is a word, and a line can end after almost any of them.
 _SOLO = "\u3000-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uff00-\uffef"
 _ALONE = re.compile(f"[{_SOLO}]")
+# These and Thai, Lao, Burmese and Khmer: a word has the letters of others right beside it.
+_NO_SPACES = re.compile(f"[{_SOLO}\u0e00-\u0eff\u1000-\u109f\u1780-\u17ff]")
 _WORDS = re.compile(rf"\s+|[{_SOLO}]|(?:(?![{_SOLO}])\w)+|[^\w\s]")
 _NOT_FIRST = set("、。，．・：；？！）」』】〕》〉”’ーぁぃぅぇぉっゃゅょァィゥェォッャュョ々,.:;?!)]}%")
 _NOT_LAST = set("「『（【〔《〈“‘([{")
@@ -50,7 +55,7 @@ def Change(filename: str):
     end = os.path.splitext(filename)[1].lower()
     if end == ".pdf":
         return PdfChange(filename)
-    if end == ".docx":
+    if end in (".docx", ".docm", ".dotx", ".dotm"):
         return WordChange(filename)
     raise ValueError(f"Change opens .docx and .pdf files, not {end or 'this'}. A deck is python-pptx, a workbook openpyxl.")
 
@@ -83,11 +88,73 @@ def _find(text: str, old: str) -> "list[tuple[int, int]]":
     return [m.span() for m in re.finditer(r"\s+".join(parts), text.translate(_ALIKE))]
 
 
-def _swap(text: str, old: str, new: str) -> "tuple[str, int]":
-    places = _find(text, old)
+def _steps(a: "list[str]", b: "list[str]") -> list:
+    """What to do to `a` to make it `b`. What is the same at both ends isn't looked at: one word changed in a paragraph of 2,000 took 14 s."""
+    n = next((i for i, (x, y) in enumerate(zip(a, b)) if x != y), min(len(a), len(b)))
+    m = next((i for i, (x, y) in enumerate(zip(reversed(a[n:]), reversed(b[n:]))) if x != y), min(len(a), len(b)) - n)
+    x, y = a[n:len(a) - m], b[n:len(b) - m]
+    middle = difflib.SequenceMatcher(None, x, y, autojunk=len(x) * len(y) > 400_000).get_opcodes()
+    ops = [("equal", 0, n, 0, n), *((op, i + n, j + n, k + n, l + n) for op, i, j, k, l in middle), ("equal", len(a) - m, len(a), len(b) - m, len(b))]
+    return [op for op in ops if op[1] < op[2] or op[3] < op[4]]
+
+
+def _goes_on(text: str, at: int) -> bool:
+    """Whether a word goes on across this place."""
+    if not 0 < at < len(text) or _NO_SPACES.match(text[at - 1]) or _NO_SPACES.match(text[at]):
+        return False
+    return all(ch.isalnum() or unicodedata.category(ch)[0] == "M" for ch in text[at - 1:at + 1])
+
+
+def _places(text: str, old: str, whole: bool = True) -> "list[tuple[int, int]]":
+    """Where `old` stands and is meant. "400 euros" is in 1,400 euros too, and "1 May" in 21 May: both were changed, and called done
+    (2026-12-30). `whole`: not inside a longer word either."""
+    def meant(start: int, end: int) -> bool:
+        if (text[start].isdigit() and re.search(r"\d[.,'\u2019\u00a0\u202f]?\Z", text[:start])
+                or text[end - 1].isdigit() and re.match(r"[.,'\u2019]?\d", text[end:])):
+            return False
+        return not whole or not (_goes_on(text, start) or _goes_on(text, end))
+    return [span for span in _find(text, old) if meant(*span)]
+
+
+def _swap(text: str, old: str, new: str, whole: bool = True) -> "tuple[str, int]":
+    places = _places(text, old, whole)
+    first, last = old[:1].isspace(), old[-1:].isspace()
     for start, end in reversed(places):
-        text = text[:start] + new + text[end:]
+        put = new
+        # "Mr. " to "Dr. ": the space is in both, and stood there twice.
+        if first and put[:1] == " ":
+            put = put.lstrip(" ")
+        elif first and text[start - 1:start].isspace():
+            start -= 1
+        if last and put[-1:] == " ":
+            put = put.rstrip(" ")
+        elif last and text[end:end + 1].isspace():
+            end += 1
+        text = text[:start] + put + text[end:]
     return text, len(places)
+
+
+def _ready(path: str):
+    """A picture as a document takes it: the right way up, for a phone only writes down how it was held, and in a kind that is known."""
+    from PIL import Image, ImageOps
+
+    if not os.path.isfile(path):
+        raise ValueError(f"There is no picture {path!r}.")
+    try:
+        with Image.open(path) as image:
+            kind = image.format
+            if kind in ("PNG", "JPEG", "GIF") and image.getexif().get(274, 1) == 1:
+                return path
+            image = ImageOps.exif_transpose(image)
+            out = io.BytesIO()
+            if kind == "JPEG":
+                image.save(out, "JPEG", quality=93)
+            else:
+                (image if image.mode in ("1", "L", "LA", "P", "RGB", "RGBA") else image.convert("RGB")).save(out, "PNG")
+    except (OSError, ValueError) as exc:
+        raise ValueError(f"{path} isn't a picture that can be put in a document. Use a PNG or a JPG.") from exc
+    out.seek(0)
+    return out
 
 
 def _not_there(name: str, old: str, texts: "list[tuple[int, str]]") -> ValueError:
@@ -147,14 +214,36 @@ class _Shared:
             raise ValueError(f"There is no picture {number}: {self.filename} has {have or 'none'}.")
         return int(number) - 1
 
+    def _spelled(self, old: str) -> bool:
+        """Whether to replace `old` only as a word of its own: where it is one anywhere. In longer words it stays, and that is said."""
+        texts = [line[1] for line in self.lines] + self._other_texts()
+        whole = any(_places(t, old) for t in texts)
+        if not whole and not any(_places(t, old, False) for t in texts):
+            raise _not_there(self.filename, old, [(n, t) for n, t, *_ in self.lines])
+        if whole:
+            for t in texts:
+                for start, end in set(_find(t, old)) - set(_places(t, old)):
+                    around = re.search(r"\S*\Z", t[:start]).group() + t[start:end] + re.match(r"\S*", t[end:]).group()
+                    self._inside.setdefault(old, []).append(" ".join(around.split()))
+        return whole
+
+    def _other_texts(self) -> "list[str]":
+        return []
+
     # What was done since it was opened: how many changes, the lines they were in, and the letters taken out on purpose.
     changes, saved = 0, False
 
     def _begin(self) -> None:
         self.changes, self._touched, self._taken, self._was = 0, [], 0, self._letters()
+        self._inside: dict = {}
 
     def _letters(self) -> int:
-        return sum(len("".join(line[1].split())) for line in self.lines)
+        return sum(self._weight(line[1]) for line in self.lines)
+
+    @staticmethod
+    def _weight(text: str) -> int:
+        """A Chinese or Japanese sign says as much as three letters: a contract put into Chinese was "most of the words gone"."""
+        return len("".join(text.split())) + 2 * len(_ALONE.findall(text))
 
     def _changed(self, line=None, times: int = 1) -> None:
         self.changes += times
@@ -184,7 +273,9 @@ class _Shared:
     def _said(self, target: str, before: int, after: int, more: str = "") -> str:
         kept = "" if not before and not after else f", pictures: {after} (it had {before})"
         now = f"\nChanged lines now say:\n{self._now()}" if self._touched else ""
-        return f"{target}: {self.changes} change{'' if self.changes == 1 else 's'}{kept}{more}{now}"
+        left = "".join(f"\nLeft as they are, {old!r} is only a part of them: {', '.join(dict.fromkeys(words[:12]))}. Change them by name if they are meant."
+                       for old, words in self._inside.items())
+        return f"{target}: {self.changes} change{'' if self.changes == 1 else 's'}{kept}{more}{left}{now}"
 
 
 # ── Word ─────────────────────────────────────────────────────────────────────
@@ -194,20 +285,86 @@ _R = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}"
 _MC = "{http://schemas.openxmlformats.org/markup-compatibility/2006}"
 _WP = "{http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing}"
 _XML_SPACE = "{http://www.w3.org/XML/1998/namespace}space"
+_V, _O = "{urn:schemas-microsoft-com:vml}", "{urn:schemas-microsoft-com:office:office}"
+_W14 = "{http://schemas.microsoft.com/office/word/2010/wordml}"
+_PIECES = (f"{_W}t", f"{_W}tab", f"{_W}br", f"{_W}noBreakHyphen")
+
+
+def _open_word(filename: str):
+    """The document, also one with macros or a template, and one whose list of parts names something that isn't there."""
+    from docx.opc.part import PartFactory
+    from docx.package import Package
+    from docx.parts.document import DocumentPart
+
+    for kind in ("vnd.ms-word.document.macroEnabled", "vnd.ms-word.template.macroEnabledTemplate",
+                 "vnd.openxmlformats-officedocument.wordprocessingml.template"):
+        PartFactory.part_type_for[f"application/{kind}.main+xml"] = DocumentPart
+    if not os.path.isfile(filename):
+        raise ValueError(f"There is no file {filename!r} here.")
+    if not zipfile.is_zipfile(filename):
+        with open(filename, "rb") as f:
+            old = f.read(4) == b"\xd0\xcf\x11\xe0"
+        raise ValueError(f"{filename} can't be opened: it is " + ("an older Word file (.doc) under a new name, or locked with a password. "
+                         "Ask the person to save it in Word as .docx, without a password." if old else "damaged, or no Word file. Ask for it again."))
+    try:
+        return Package.open(filename).main_document_part.document
+    except Exception as exc:  # noqa: BLE001 - said in words below
+        try:
+            return Package.open(_mended(filename)).main_document_part.document
+        except Exception:  # noqa: BLE001
+            with zipfile.ZipFile(filename) as z:
+                strict = any(b"purl.oclc.org/ooxml" in z.read(n) for n in z.namelist() if n.endswith("document.xml"))
+            raise ValueError(f"{filename} can't be opened" + (": it was saved as \"Strict Open XML\". Ask the person to save it in Word as an "
+                             "ordinary Word document." if strict else f" ({type(exc).__name__}). Ask the person to open it in Word and save it again.")) from exc
+
+
+def _mended(filename: str) -> io.BytesIO:
+    """A copy in which a link to nowhere, "NULL" or "#top" as some programs write it, isn't taken for a part of the file."""
+    out = io.BytesIO()
+    with zipfile.ZipFile(filename) as old, zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as new:
+        for item in old.infolist():
+            data = old.read(item)
+            if item.filename.endswith(".rels"):
+                data = re.sub(rb'<Relationship\b(?![^>]*TargetMode)([^>]*Target="(?:[^"]*NULL|#[^"]*)")', rb'<Relationship TargetMode="External"\1', data)
+            new.writestr(item, data)
+    out.seek(0)
+    return out
+
+
+class _Field:
+    """Something Word works out by itself: a page number, a date, the number of a figure, or where a link goes."""
+    # Their words are ordinary ones, typed or taken from the text.
+    ORDINARY = {"HYPERLINK", "TOC", "TOA", "INDEX", "BIBLIOGRAPHY", "FORMTEXT", "FORMDROPDOWN", "INCLUDETEXT", "QUOTE"}
+
+    def __init__(self, simple=None) -> None:
+        self.simple, self.marks, self.codes, self.shows = simple, [], [], simple is not None
+        self.first = simple                 # filled in once its end is read
+        self.last = simple
+
+    @property
+    def code(self) -> str:
+        return self.simple.get(f"{_W}instr") or "" if self.simple is not None else "".join(e.text or "" for e in self.codes)
+
+    @property
+    def kind(self) -> str:
+        return (self.code.split() or [""])[0].upper()
 
 
 class WordChange(_Shared):
     def __init__(self, filename: str) -> None:
-        import docx
+        from docx.oxml import parse_xml
 
         self.filename = filename
-        self.document = docx.Document(filename)
+        self.document = _open_word(filename)
+        self._olds: list = []
+        self._notes = [(rel.target_part, parse_xml(rel.target_part.blob)) for rel in self.document.part.rels.values()
+                       if not rel.is_external and rel.reltype.endswith(("/footnotes", "/endnotes"))]
         self._read()
         self._begin()
         self._had = len(self.pictures)
 
     def _parts(self):
-        """The body, then the headers and footers, each once."""
+        """The body, then the headers and footers, each once, then the notes."""
         yield self.document.part, self.document.element.body
         seen = set()
         for section in self.document.sections:
@@ -216,20 +373,73 @@ class WordChange(_Shared):
                 if not part.is_linked_to_previous and part.part.partname not in seen:
                     seen.add(part.part.partname)
                     yield part.part, part._element
+        yield from self._notes
 
     def _read(self) -> None:
         self.lines, self.pictures = [], []
+        self._fields: dict = {}             # each piece of text that a field shows, and the field
         for part, root in self._parts():
+            self._find_fields(root)
             for p in root.iter(f"{_W}p"):
                 # A text box is written twice, the second time for old versions of Word.
                 if any(a.tag == f"{_MC}Fallback" for a in p.iterancestors()):
                     continue
-                found = [b for b in p.iter(f"{_A}blip") if (b.get(f"{_R}embed") or b.get(f"{_R}link")) and self._own(p, b)]
+                # The second is how Word placed a picture until 2007.
+                found = [b for b in p.iter(f"{_A}blip", f"{_V}imagedata") if self._rid(b) and self._own(p, b)]
                 first = len(self.pictures) + 1
                 self.pictures += [(part, b) for b in found]
                 text = "".join(self._char(e) for e in self._texts(p))
                 if text.strip() or found:
                     self.lines.append([len(self.lines) + 1, text, p, range(first, first + len(found))])
+
+    @staticmethod
+    def _rid(picture) -> str:
+        return picture.get(f"{_R}embed") or picture.get(f"{_R}link") or picture.get(f"{_R}id") or ""
+
+    def _find_fields(self, root) -> None:
+        open_: list = []
+        for e in root.iter(f"{_W}fldChar", f"{_W}instrText", f"{_W}fldSimple", *_PIECES):
+            if e.tag == f"{_W}fldSimple":
+                field = _Field(e)
+                self._fields.update({t: field for t in e.iter(*_PIECES)})
+            elif e.tag == f"{_W}fldChar":
+                kind = e.get(f"{_W}fldCharType")
+                if kind == "begin":
+                    open_.append(_Field())
+                    open_[-1].first = e.getparent()
+                if open_:
+                    open_[-1].marks.append(e)
+                    open_[-1].shows |= kind == "separate"
+                    if kind == "end":
+                        open_.pop().last = e.getparent()
+            elif e.tag == f"{_W}instrText":
+                if open_:
+                    open_[-1].marks.append(e)
+                    open_[-1].codes.append(e)
+            elif open_ and open_[-1].shows and e not in self._fields:
+                self._fields[e] = open_[-1]
+
+    def _worked_out(self, e) -> "_Field | None":
+        field = self._fields.get(e)
+        return field if field is not None and field.kind not in _Field.ORDINARY and field.last is not None else None
+
+    def _unlink(self, field: _Field) -> None:
+        """What the field shows becomes ordinary words: written over, a date was today's again when the file was opened."""
+        if field.simple is not None:
+            for child in list(field.simple):
+                field.simple.addprevious(child)
+            field.simple.getparent().remove(field.simple)
+        for mark in field.marks:
+            run = mark.getparent()
+            run.remove(mark)
+            if all(c.tag == f"{_W}rPr" for c in run) and run.getparent() is not None:
+                run.getparent().remove(run)
+        self._fields = {e: f for e, f in self._fields.items() if f is not field}
+
+    @staticmethod
+    def _is_text(e) -> bool:
+        # The end of a page is no part of the words. As one it was written over, and two pages were one.
+        return e.getparent().tag == f"{_W}r" and not (e.tag == f"{_W}br" and e.get(f"{_W}type") in ("page", "column"))
 
     @staticmethod
     def _own(p, element) -> bool:
@@ -242,8 +452,7 @@ class WordChange(_Shared):
         return False
 
     def _texts(self, p) -> list:
-        return [e for e in p.iter(f"{_W}t", f"{_W}tab", f"{_W}br", f"{_W}noBreakHyphen")
-                if self._own(p, e) and e.getparent().tag == f"{_W}r"]
+        return [e for e in p.iter(*_PIECES) if self._is_text(e) and self._own(p, e)]
 
     @staticmethod
     def _char(e) -> str:
@@ -255,6 +464,8 @@ class WordChange(_Shared):
         kind = style.get(f"{_W}val") if style is not None else ""
         if any(a.tag == f"{_W}tc" for a in p.iterancestors()):
             kind = "in a table"
+        if any(a.tag in (f"{_W}footnote", f"{_W}endnote") for a in p.iterancestors()):
+            kind = "in a footnote"
         return f"{n}  " + " ".join([*(f"[picture {i}]" for i in pictures), text.replace("\n", " / ")]).strip() + (f"   ({kind})" if kind else "")
 
     def _set(self, line, new: str, times: int = 1) -> None:
@@ -266,9 +477,33 @@ class WordChange(_Shared):
         for twin in self._fallbacks(p, old):
             self._write_into(twin, old, new)
         links = [(a, self._said_in(a)) for a in p.iter(f"{_W}hyperlink") if a.get(f"{_R}id")]
+        fields = {id(f): f for e in self._direct(p) if (f := self._fields.get(e)) is not None and f.kind == "HYPERLINK"}
+        shown = [(f, self._shown_by(f)) for f in fields.values()]
+        boxes = [(b, self._said_in(b)) for b in (*p.iterancestors(f"{_W}sdt"), *p.iter(f"{_W}sdt"))]
         self._write_into(p, old, new)
         for link, was in links:
-            self._point(link, was)
+            if self._no_address(was, self._said_in(link)):
+                look = self._plain_look(p, link)
+                for run in list(link):
+                    if run.tag == f"{_W}r":
+                        for e in run.findall(f"{_W}rPr"):
+                            run.remove(e)
+                        if look is not None:
+                            run.insert(0, copy.deepcopy(look))
+                    link.addprevious(run)
+                link.getparent().remove(link)
+            else:
+                self._point(link, was)
+        for field, was in shown:
+            if self._no_address(was, self._shown_by(field)):
+                self._unlink(field)
+            else:
+                self._point_field(field, was)
+        for box, was in boxes:
+            if self._said_in(box) != was:
+                self._filled(box)
+        if _RTL.search(new) and not _RTL.search(old):
+            self._right_to_left(p)
         line[1] = new
         self._changed(line, times)
 
@@ -276,12 +511,80 @@ class WordChange(_Shared):
     def _said_in(link) -> str:
         return "".join(t.text or "" for t in link.iter(f"{_W}t"))
 
+    @staticmethod
+    def _no_address(was: str, now: str) -> bool:
+        """An address was written over with ordinary words: "Please ring us" isn't to open the old site."""
+        return bool(_ADDRESS.fullmatch(was.strip()) and now.strip() and not _ADDRESS.search(now))
+
+    def _shown_by(self, field: _Field) -> str:
+        return "".join(self._char(e) for e, f in self._fields.items() if f is field and e.getparent() is not None)
+
+    def _part_of(self, element):
+        return next(part for part, root in self._parts() if any(a is root for a in element.iterancestors()))
+
     def _point(self, link, was: str) -> None:
-        above = {id(a) for a in link.iterancestors()}
-        part = next(part for part, root in self._parts() if id(root) in above)
+        part = self._part_of(link)
         old = part.rels[link.get(f"{_R}id")]
         if old.is_external and (new := _leads_to(old.target_ref, was, self._said_in(link))) != old.target_ref:
             link.set(f"{_R}id", part.relate_to(new, old.reltype, is_external=True))
+
+    def _point_field(self, field: _Field, was: str) -> None:
+        """The same for a link that is written as a field: HYPERLINK "https://…"."""
+        if (goes := re.search(r'HYPERLINK\s+"([^"]+)"', field.code)) and (new := _leads_to(goes[1], was, self._shown_by(field))) != goes[1]:
+            code = field.code.replace(goes[1], new)
+            if field.simple is not None:
+                field.simple.set(f"{_W}instr", code)
+            else:
+                for e in field.codes:
+                    e.text = ""
+                field.codes[0].text = code
+                field.codes[0].set(_XML_SPACE, "preserve")
+
+    @staticmethod
+    def _filled(box) -> None:
+        """A field to fill in, now that it is. Tied to the title in the file's properties, it said the old title again when Word opened it."""
+        about = box.find(f"{_W}sdtPr")
+        if about is None:
+            return
+        for e in list(about):
+            name = e.tag.rsplit("}", 1)[-1]
+            if name == "showingPlcHdr":
+                for style in list(box.iter(f"{_W}rStyle")):
+                    if style.get(f"{_W}val") == "PlaceholderText":
+                        style.getparent().remove(style)
+            if name in ("dataBinding", "showingPlcHdr"):
+                about.remove(e)
+            elif name == "date":
+                e.attrib.pop(f"{_W}fullDate", None)
+            elif name == "checkbox" and (on := e.find(f"{_W14}checked")) is not None:
+                sign = e.find(f"{_W14}checkedState")
+                ticked = chr(int(sign.get(f"{_W14}val"), 16)) if sign is not None else "\u2612"
+                on.set(f"{_W14}val", "1" if ticked in WordChange._said_in(box) else "0")
+
+    _BEHIND_BIDI = ("adjustRightInd", "snapToGrid", "spacing", "ind", "contextualSpacing", "mirrorIndents", "suppressOverlap", "jc", "textDirection",
+                    "textAlignment", "textboxTightWrap", "outlineLvl", "divId", "cnfStyle", "rPr", "sectPr", "pPrChange")
+
+    def _right_to_left(self, p) -> None:
+        """Arabic or Hebrew in place of words that ran the other way: without this it stands at the left, its full stop on the wrong side."""
+        shape = p.find(f"{_W}pPr")
+        if shape is None:
+            shape = p.makeelement(f"{_W}pPr", {})
+            p.insert(0, shape)
+        if shape.find(f"{_W}bidi") is None:
+            mark = shape.makeelement(f"{_W}bidi", {})
+            behind = next((e for e in shape if e.tag[len(_W):] in self._BEHIND_BIDI), None)
+            behind.addprevious(mark) if behind is not None else shape.append(mark)
+        for t in self._direct(p):
+            if t.tag == f"{_W}t" and _RTL.search(t.text or ""):
+                run = t.getparent()
+                look = run.find(f"{_W}rPr")
+                if look is None:
+                    look = run.makeelement(f"{_W}rPr", {})
+                    run.insert(0, look)
+                if look.find(f"{_W}rtl") is None:
+                    mark = look.makeelement(f"{_W}rtl", {})
+                    behind = next((e for e in look if e.tag[len(_W):] in ("cs", "em", "lang", "eastAsianLayout", "specVanish", "oMath")), None)
+                    behind.addprevious(mark) if behind is not None else look.append(mark)
 
     def _fallbacks(self, p, old: str) -> list:
         choice = next((a for a in p.iterancestors() if a.tag == f"{_MC}Choice"), None)
@@ -290,16 +593,60 @@ class WordChange(_Shared):
 
     @staticmethod
     def _direct(p) -> list:
-        return [e for e in p.iter(f"{_W}t", f"{_W}tab", f"{_W}br", f"{_W}noBreakHyphen")
-                if e.getparent().tag == f"{_W}r" and next(a for a in e.iterancestors() if a.tag == f"{_W}p") is p]
+        return [e for e in p.iter(*_PIECES)
+                if WordChange._is_text(e) and next(a for a in e.iterancestors() if a.tag == f"{_W}p") is p]
 
     def _write_into(self, p, old: str, new: str) -> None:
-        nodes = self._direct(p)
+        for nodes, was, now, near in self._around_fields(self._direct(p), old, new):
+            self._write_piece(p, nodes, was, now, near)
+
+    def _around_fields(self, nodes: list, old: str, new: str) -> list:
+        """What to write, in pieces between the numbers Word works out: [(its nodes, was, now, what it stands beside)]. "Page 1" put
+        into German said "Seite 11": the new 1 was written before the field that shows the page. One whose words aren't in the new
+        line any more is made ordinary text."""
+        pieces, at, start, done = [], 0, 0, 0
+        free: list = []
+        behind = None
+        groups: list = []
+        for e in nodes:
+            field = self._worked_out(e)
+            if groups and groups[-1][0] is field:
+                groups[-1][1].append(e)
+            else:
+                groups.append((field, [e]))
+        for field, here in groups:
+            said = "".join(self._char(e) for e in here)
+            if field is not None and said.strip():
+                spots = [m.start() for m in re.finditer(re.escape(said), new) if (m.start(), m.end()) in _places(new, said)]
+                before = len([1 for s, _ in _places(old, said) if s < at])
+                spots = [s for s in spots[min(before, max(0, len(spots) - 1)):] if s >= done]
+                if spots:
+                    pieces.append((free, old[start:at], new[done:spots[0]], (behind, field.first)))
+                    free, behind = [], field.last
+                    start, done = at + len(said), spots[0] + len(said)
+                    at += len(said)
+                    continue
+                self._unlink(field)
+            elif field is not None:
+                at += len(said)
+                start = at
+                continue
+            free += here
+            at += len(said)
+        return pieces + [(free, old[start:], new[done:], (behind, None))]
+
+    @staticmethod
+    def _link_of(e):
+        return next((a for a in e.iterancestors() if a.tag in (f"{_W}hyperlink", f"{_W}p")), None) if e is not None else None
+
+    def _write_piece(self, p, nodes: list, old: str, new: str, near: tuple) -> None:
+        if old == new:
+            return
         home: list = []                      # for each letter: (the element it is in, its place there)
         for e in nodes:
             home += [(e, i) for i in range(len(self._char(e)))]
         a, b = _WORDS.findall(old), _WORDS.findall(new)
-        ops = difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes()
+        ops = _steps(a, b)
         same = sum(len(a[i]) for op, i1, i2, _, _ in ops if op == "equal" for i in range(i1, i2) if a[i].strip())
         if old.strip() and same < 0.3 * len(old.replace(" ", "")):
             ops = [("replace", 0, len(a), 0, len(b))]           # another sentence: one look for all of it, not scraps of bold
@@ -314,9 +661,12 @@ class WordChange(_Shared):
             start, end, words = at[i1], at[i2], "".join(b[j1:j2])
             whole = start == 0 and end == len(old)
             # Where the new words go: into the run they replace, or behind the letter before them.
-            spot = next((h for h in home[start:end] if h[0].tag == f"{_W}t"), None)
+            linked = lambda e: (link := self._link_of(e)) is not None and link.tag == f"{_W}hyperlink"          # noqa: E731
+            here = [h for h in home[start:end] if h[0].tag == f"{_W}t"]
+            # Not into a link while there is ordinary text: a new sentence became a link to the old site.
+            spot = next((h for h in here if not linked(h[0])), here[0] if here else None)
             if whole and spot is not None:
-                spot = (max((e for e in nodes if e.tag == f"{_W}t"), key=lambda e: len(e.text or "")), 0)
+                spot = (max((e for e in nodes if e.tag == f"{_W}t"), key=lambda e: (not linked(e) and bool(e.text), len(e.text or ""))), 0)
             for e, i in home[start:end]:
                 if e.tag == f"{_W}t":
                     letters[id(e)][i] = ""
@@ -324,6 +674,16 @@ class WordChange(_Shared):
                     gone.append(e)
             if not words:
                 continue
+            last = spot[0] if spot is not None else home[start - 1][0] if start else None
+            if last is not None and linked(last) and (end == len(home) or self._link_of(home[end][0]) is not self._link_of(last)):
+                # Only an address goes on in its link; what comes behind it is ordinary text: "www.old.com or call 020 …" was all a link.
+                link = self._link_of(last)
+                stays = re.match(r"\S*", words).group() if _ADDRESS.fullmatch(self._said_in(link).strip()) or start == end else words
+                if len(stays) < len(words):
+                    self._run(p, words[len(stays):], self._plain_look(p, link), after=link)
+                    words = stays
+                    if not words:
+                        continue
             if spot is not None:
                 letters[id(spot[0])][spot[1]] = words + letters[id(spot[0])][spot[1]]
                 continue
@@ -334,7 +694,9 @@ class WordChange(_Shared):
             elif after is not None:
                 letters[id(after[0])][after[1]] = words + letters[id(after[0])][after[1]]
             else:
-                self._run(p, words)
+                beside = (near[0] if near[0] is not None else near[1])
+                look = beside.find(f"{_W}rPr") if beside is not None else None
+                self._run(p, words, look, after=near[0], before=near[1])
         for e in nodes:
             if e.tag == f"{_W}t":
                 self._fill(e, "".join(letters[id(e)]))
@@ -343,77 +705,144 @@ class WordChange(_Shared):
 
     @staticmethod
     def _fill(e, text: str) -> None:
-        """Put `text` into a w:t; a line's end in it becomes one in Word."""
-        first, *rest = text.split("\n")
+        """Put `text` into a w:t; a line's end or a tab in it becomes one in Word."""
+        first, *rest = re.split(r"([\n\t])", re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]", "", text))
         e.text = first
         e.set(_XML_SPACE, "preserve")
-        for piece in rest:
-            br = e.makeelement(f"{_W}br", {})
+        for mark, piece in zip(rest[::2], rest[1::2]):
+            br = e.makeelement(f"{_W}tab" if mark == "\t" else f"{_W}br", {})
             t = e.makeelement(f"{_W}t", {_XML_SPACE: "preserve"})
             t.text = piece
             e.addnext(br)
             br.addnext(t)
             e = t
 
-    def _run(self, p, text: str, like=None):
+    def _run(self, p, text: str, like=None, after=None, before=None):
         r = p.makeelement(f"{_W}r", {})
         if like is not None:
             r.append(copy.deepcopy(like))
         t = p.makeelement(f"{_W}t", {})
         r.append(t)
-        p.append(r)
+        if after is not None:
+            after.addnext(r)
+        elif before is not None:
+            before.addprevious(r)
+        else:
+            p.append(r)
         self._fill(t, text)
         return r
 
+    def _plain_look(self, p, link):
+        """How the text beside a link looks."""
+        runs = [r for r in p.iter(f"{_W}r") if self._link_of(r) is p and r.find(f"{_W}t") is not None]
+        if runs:
+            return runs[-1].find(f"{_W}rPr")
+        look = copy.deepcopy(next((r.find(f"{_W}rPr") for r in link.iter(f"{_W}r")), None))
+        for e in list(look) if look is not None else []:
+            if e.tag in (f"{_W}rStyle", f"{_W}color", f"{_W}u"):
+                look.remove(e)
+        return look
+
+    def _marks(self) -> list:
+        """Watermarks: a word across the page is the property of a drawing, not text."""
+        return [e for _, root in self._parts() for e in root.iter(f"{_V}textpath") if e.get("string")]
+
+    def _other_texts(self) -> "list[str]":
+        return [e.get("string") for e in self._marks()]
+
     def replace(self, old: str, new: str) -> "WordChange":
-        """`old` becomes `new` everywhere, in tables, headers and text boxes too."""
-        done = 0
+        """`old` becomes `new` everywhere, in tables, headers, footnotes and text boxes too."""
+        whole = self._spelled(old)
         for line in self.lines:
-            text, n = _swap(line[1], old, new)
+            text, n = _swap(line[1], old, new, whole)
             if n:
                 self._set(line, text, n)
-                done += n
-        if not done:
-            raise _not_there(self.filename, old, [(n, t) for n, t, *_ in self.lines])
+        for mark in self._marks():
+            text, n = _swap(mark.get("string"), old, new, whole)
+            if n:
+                mark.set("string", text)
+                self._changed(times=n)
+        self._olds.append((old, whole))
         return self
 
     def write(self, line: "int | str", text: str) -> "WordChange":
         """A whole line says `text` now. Its look, and a picture in it, stay."""
-        self._set(self._line(line), str(text))
+        found, text = self._line(line), str(text)
+        # show() has " / " where a line ends inside the paragraph, as in an address.
+        if "\n" in found[1] and "\n" not in text and " / " not in found[1]:
+            text = text.replace(" / ", "\n")
+        # A line of the contents: the page number stands behind a tab, and a model writes a space or dots there.
+        if (page := re.search(r"\t(\d+)\s*\Z", found[1])) and "\t" not in text:
+            text = re.sub(rf"[\s.\u2026]+{page[1]}\s*\Z", f"\t{page[1]}", text)
+        self._set(found, text)
         return self
 
     def remove(self, line: "int | str") -> "WordChange":
         """Take a whole line out, with a picture that is in it."""
         found = self._line(line)
         p = found[2]
-        for part, b in list(self.pictures):
-            if any(a is p for a in b.iterancestors()):
-                self.pictures.remove((part, b))
-        above = p.getparent()
-        section = p.find(f"{_W}pPr/{_W}sectPr")
-        # A cell must hold a paragraph, and one that ends a section carries its margins.
-        if section is not None or (above.tag != f"{_W}body" and len(above.findall(f"{_W}p")) == 1):
-            for child in [c for c in p if c.tag != f"{_W}pPr"]:
-                p.remove(child)
-        else:
-            above.remove(p)
+        # The others keep their numbers: after remove(1), picture(2) took the third.
+        self.pictures = [None if had and any(a is p for a in had[1].iterancestors()) else had for had in self.pictures]
+        for q in [*self._fallbacks(p, found[1]), p]:
+            self._take_out(q)
         self.lines.remove(found)
         self._touched = [t for t in self._touched if t is not found]
-        self._taken += len("".join(found[1].split()))
+        self._taken += self._weight(found[1])
         self._changed()
         return self
+
+    def _space(self, element) -> "tuple[int, int]":
+        """How wide and how high a picture can be there: the page inside its margins, or the cell of a table."""
+        inch = 914_400
+        section = next(iter(self.document.sections), None)
+        wide, high, *edges = (getattr(section, name, None) for name in ("page_width", "page_height", "left_margin", "right_margin", "top_margin", "bottom_margin"))
+        left, right, top, bottom = (inch if e is None else abs(e) for e in edges)
+        wide, high = (wide or int(8.27 * inch)) - left - right, (high or int(11.69 * inch)) - top - bottom - inch // 3
+        cell = next(element.iterancestors(f"{_W}tc"), None)
+        size = cell.find(f"{_W}tcPr/{_W}tcW") if cell is not None else None
+        if size is not None and size.get(f"{_W}type") == "dxa" and int(size.get(f"{_W}w") or 0) > 500:
+            wide = min(wide, int(size.get(f"{_W}w")) * 635 - inch // 6)
+        return wide, high
+
+    @staticmethod
+    def _take_out(p) -> None:
+        above = p.getparent()
+        section = p.find(f"{_W}pPr/{_W}sectPr")
+        sides = [e.get(f"{_W}fldCharType") for e in p.iter(f"{_W}fldChar")]
+        half = sides.count("begin") != sides.count("end")
+        # A cell must end with a paragraph, one that ends a section carries its margins, and one can hold half of a field, as the
+        # first line of the contents does.
+        if (section is not None or half or (above.tag != f"{_W}body" and (len(above.findall(f"{_W}p")) == 1 or above[-1] is p))):
+            for child in [c for c in p if c.tag != f"{_W}pPr"]:
+                if half and any(True for _ in child.iter(f"{_W}fldChar", f"{_W}instrText")):
+                    for t in [t for t in child.iter(*_PIECES)]:
+                        t.getparent().remove(t)
+                else:
+                    p.remove(child)
+        else:
+            above.remove(p)
+
+    def _style(self, p) -> str:
+        """The name of a paragraph's style. Its id is "berschrift1" in a German Word, its name "heading 1" everywhere."""
+        style = p.find(f"{_W}pPr/{_W}pStyle")
+        which = style.get(f"{_W}val") if style is not None else ""
+        for known in self.document.styles.element.iter(f"{_W}style") if which else ():
+            if known.get(f"{_W}styleId") == which and known.find(f"{_W}name") is not None:
+                return known.find(f"{_W}name").get(f"{_W}val") or which
+        return which or ""
 
     def add(self, after: "int | str", text: str = "", picture: str = "", width_cm: float = 0) -> "WordChange":
         """A new line behind `after` (its number, or words in it): text that looks like its neighbours, or a picture."""
         found = self._line(after)
         p = found[2]
         near = p
-        style = p.find(f"{_W}pPr/{_W}pStyle")
-        if style is not None and re.match(r"(?i)heading|title|subtitle", style.get(f"{_W}val") or ""):
+        if picture and any(p in root.iter(f"{_W}p") for _, root in self._notes):
+            raise ValueError("A picture can't be put in a footnote.")
+        if re.match(r"(?i)heading|title|subtitle", self._style(p)):
             # Under a heading comes ordinary text, so it is the next ordinary line that is copied.
             i = self.lines.index(found)
             near = next((q for _, t, q, _ in self.lines[i + 1:] if t.strip() and q.getparent() is p.getparent()
-                         and not re.match(r"(?i)heading|title", getattr(q.find(f"{_W}pPr/{_W}pStyle"), "attrib", {}).get(f"{_W}val", ""))), None)
+                         and not re.match(r"(?i)heading|title|subtitle", self._style(q))), None)
         new = p.makeelement(f"{_W}p", {})
         shape = near.find(f"{_W}pPr") if near is not None else None
         if shape is not None:
@@ -421,6 +850,9 @@ class WordChange(_Shared):
             for tag in ("sectPr", "pageBreakBefore", "framePr", *(["numPr", "ind"] if picture else [])):
                 for e in shape.findall(f"{_W}{tag}"):
                     shape.remove(e)
+            if picture and (gap := shape.find(f"{_W}spacing")) is not None and gap.get(f"{_W}lineRule") == "exact":
+                gap.attrib.pop(f"{_W}line", None)           # of a picture in a line of exactly 14 points, a strip is seen
+                gap.attrib.pop(f"{_W}lineRule")
             new.append(shape)
         p.addnext(new)
         if text:
@@ -432,13 +864,13 @@ class WordChange(_Shared):
             from docx.shared import Cm, Emu
             from docx.text.paragraph import Paragraph
 
-            part = next(pt for pt, root in self._parts() if any(a is root for a in p.iterancestors()))
-            section = self.document.sections[0]
-            room = section.page_width - section.left_margin - section.right_margin
+            part, picture = self._part_of(p), _ready(picture)
+            room, tall = self._space(p)
             run = Paragraph(new, part.document if hasattr(part, "document") else self.document).add_run()
             made = part.new_pic_inline(picture, width=Cm(width_cm) if width_cm else None)
-            if not width_cm and made.extent.cx > room:
-                made = part.new_pic_inline(picture, width=Emu(int(room)))
+            fits = min(1, room / made.extent.cx, tall / made.extent.cy)     # a phone's screenshot was longer than the page
+            if fits < 1:
+                made = part.new_pic_inline(picture, width=Emu(int(made.extent.cx * fits)))
             run._r.add_drawing(made)
             self.pictures.append((part, made.find(f".//{_A}blip")))
             shown = range(len(self.pictures), len(self.pictures) + 1)
@@ -449,8 +881,19 @@ class WordChange(_Shared):
 
     def picture(self, number: int, path: str) -> "WordChange":
         """Another picture in place of picture `number`: as wide as that one was, as high as the new one needs."""
-        part, blip = self.pictures[self._count(number, len(self.pictures))]
-        rid, image = part.get_or_add_image(path)
+        there = self.pictures[self._count(number, len(self.pictures))]
+        if there is None:
+            raise ValueError(f"Picture {number} was taken out with its line.")
+        part, blip = there
+        rid, image = part.get_or_add_image(_ready(path))
+        ratio = max(1, image.px_height) / max(1, image.px_width)
+        if blip.tag == f"{_V}imagedata":
+            blip.set(f"{_R}id", rid)
+            shape = blip.getparent()
+            if size := re.search(r"width:([\d.]+)(\w+)", shape.get("style") or ""):
+                shape.set("style", re.sub(r"(?<![\w-])height:[^;]+", f"height:{float(size[1]) * ratio:.1f}{size[2]}", shape.get("style")))
+            self._changed()
+            return self
         blip.set(f"{_R}embed", rid)
         blip.attrib.pop(f"{_R}link", None)
         for e in list(blip):                    # recolouring meant for the old one, and an SVG that would be drawn instead
@@ -458,21 +901,25 @@ class WordChange(_Shared):
         fill = blip.getparent()
         for crop in fill.findall(f"{_A}srcRect"):
             fill.remove(crop)
-        ratio = image.px_height / max(1, image.px_width)
         holder = next((a for a in blip.iterancestors() if a.tag in (f"{_WP}inline", f"{_WP}anchor")), None)
         if holder is not None:
-            sizes = [holder.find(f"{_WP}extent")]
-            if len(holder.findall(f".//{_A}blip")) == 1:
-                sizes += [e for e in holder.iter(f"{_A}ext") if e.get("cx")]
+            alone = [e for e in holder.iter() if isinstance(e.tag, str) and e.tag.endswith(("}pic", "}wsp", "}wgp"))]
+            sizes = [holder.find(f"{_WP}extent"), *(e for e in holder.iter(f"{_A}ext") if e.get("cx"))]
+            if len(alone) > 1:          # in a group: the others in it keep their size
+                sizes = [e for e in fill.getparent().iter(f"{_A}ext") if e.get("cx")]
+            most = self._space(blip)[1] if len(alone) == 1 else float("inf")
             for size in sizes:
                 if size is not None:
-                    size.set("cy", str(int(int(size.get("cx")) * ratio)))
+                    wide = int(size.get("cx"))
+                    wide = int(min(wide, most / ratio))         # a phone's screenshot as wide as that one was longer than the page
+                    size.set("cx", str(wide))
+                    size.set("cy", str(int(wide * ratio)))
         self._changed()
         return self
 
     def _picture_files(self):
-        for part, blip in self.pictures:
-            rid = blip.get(f"{_R}embed")
+        for part, blip in filter(None, self.pictures):
+            rid = self._rid(blip)
             if rid and rid in part.related_parts:
                 image = part.related_parts[rid]
                 yield image.blob, os.path.splitext(str(image.partname))[1].lower() or ".png"
@@ -481,9 +928,27 @@ class WordChange(_Shared):
         """Under the same name unless another is given: the person can go back to the version before."""
         target = filename or self.filename
         self._check(target)
+        from lxml import etree
+        for part, root in self._notes:
+            part._blob = etree.tostring(root, xml_declaration=True, encoding="UTF-8", standalone=True)
         self.document.save(target)
         self.saved = True
-        return self._said(target, self._had, len(self.pictures))
+        return self._said(target, self._had, sum(1 for x in self.pictures if x), self._still())
+
+    _KINDS_LEFT = (("comments", "a comment"), ("charts/", "a chart"), ("diagrams/data", "a SmartArt drawing"))
+
+    def _still(self) -> str:
+        """Where the old words stand that can't be reached from here."""
+        left = {}
+        for part in self.document.part.package.iter_parts():
+            kind = next((say for name, say in self._KINDS_LEFT if name in str(part.partname) and str(part.partname).endswith(".xml")), None)
+            if kind:
+                texts = [html.unescape(t.decode("utf-8", "replace")) for t in re.findall(rb"<(?:w:t|a:t|c:v)(?: [^>]*)?>([^<]+)<", part.blob)]
+                for old, whole in self._olds:
+                    if any(_places(t, old, whole) for t in texts):
+                        left.setdefault(old, set()).add(kind)
+        return "".join(f"\nStill there: {old!r} in {' and '.join(sorted(kinds))}, which can't be changed here. Tell the person."
+                       for old, kinds in left.items())
 
 
 # ── PDF ──────────────────────────────────────────────────────────────────────
@@ -1396,7 +1861,7 @@ class PdfChange(_Shared):
     def remove(self, line: "int | str") -> "PdfChange":
         """Take a line or paragraph out. What is under it stays where it is."""
         found = self._line(line)
-        self._taken += len("".join(found[1].split()))
+        self._taken += self._weight(found[1])
         found[1] = ""
         self._touched = [t for t in self._touched if t is not found]
         self._changed()
