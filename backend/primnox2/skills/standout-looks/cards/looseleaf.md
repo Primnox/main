@@ -19,7 +19,7 @@ must look exact.
 
 Real elements, then a call for the lines. `Looks.ink(what, { as, fill, colour, width })` draws round them: `as` is `box`, `underline`, `circle`
 or `line`; `fill` is a crayon colour for the one thing to press. `Looks.sketch('#pic', { of: 'bread', fill, accent })` **draws the page's subject,
-large, near the top**: it is what people remember, boxes alone are not enough. `of` is a name or a list of `bread croissant cake cup teapot pot bottle apple fish cat dog bird flower leaf plant tree house shop bicycle boat car book pencil letter camera guitar lamp clock key scissors yarn mountain sun moon cloud heart star wheat bowl oven milk glass pizza bee rocket train plane shirt shoe gift umbrella laptop phone dumbbell paw`. If you draw well, or need another: a plain SVG of your own, then `Looks.sketch('svg')`.
+large, near the top**: it is what people remember, boxes alone are not enough. `of` is a name or a list of `bread flour water dough kneading slice egg drop seed box gear hammer croissant cake cup teapot pot bottle apple fish cat dog bird flower leaf plant tree house shop bicycle boat car book pencil letter camera guitar lamp clock key scissors yarn mountain sun moon cloud heart star wheat bowl oven milk glass pizza bee rocket train plane shirt shoe gift umbrella laptop phone dumbbell paw`. If you draw well, or need another: a plain SVG of your own, then `Looks.sketch('svg')`.
 
 ```html
 <style>

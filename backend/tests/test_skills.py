@@ -479,7 +479,7 @@ def test_the_cards_offer_only_what_the_kit_can_draw():
     kit, cards = _kit(), {c.name: c.body for c in loader.get("standout-looks").cards}
     pictures = set(re.findall(r"^    (\w+): \[\[", kit[kit.index("const SHAPES = {"):kit.index("const SAME = {")], re.M))
     things = set(re.findall(r"^    (\w+): \(a, b\)", kit, re.M))
-    assert len(pictures) == 55 and len(things) == 15
+    assert len(pictures) == 66 and len(things) == 15
 
     def offered(card: str, before: str, after: str) -> set[str]:
         return set(cards[card].split(before, 1)[1].split(after, 1)[0].replace("`", " ").split())

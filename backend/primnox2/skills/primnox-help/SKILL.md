@@ -210,7 +210,7 @@ it writes the skill for you to read, change and save; turn any skill on or off; 
 Asking in a chat works too: it shows the skill and asks before keeping it.
 Standout looks: name a look with what you want made and Primnox brings the rules and the drawing kit for it, which also works in a page you download: 3D
 objects, glass, shaders, skies, pixel art, ASCII, hand-drawn, handwriting, line figures, patterns, paint colours, stories told by
-scrolling, machines that explain, technical drawings, map posters from your own route. Drawn and ready: 55 hand-drawn pictures, six
+scrolling, machines that explain, technical drawings, map posters from your own route. Drawn and ready: 66 hand-drawn pictures, six
 pixel scenes (shop, house, camp, sea, room, city; any hour, rain or snow) and fifteen 3D things, from a mug to a lighthouse. "Critique my design" and "unslop this page" work too.
 Primnox remembers lasting facts about you when you ask it to, and you can
 see and delete them in Memory. By itself it learns two more things, both shown there with a way to change them:

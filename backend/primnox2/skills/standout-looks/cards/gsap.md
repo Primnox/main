@@ -17,7 +17,7 @@ The kit's story is Primnox's own.
 ## In an artifact
 
 **How something is made or done, step by step, a history, a day, a journey: always this way.** `Looks.story('#box', { pictures: ['wheat', 'bowl', …], fill, accent })` keeps the box on the screen while the page is scrolled past. The `.say` lines take turns, and each line has its picture, which
-draws itself and fills with colour while you scroll. One picture for each line, four to six lines, no other parts; `fill` is one colour or one for each picture. Ready: `bread croissant cake cup teapot pot bottle apple fish cat dog bird flower leaf plant tree house shop bicycle boat car book pencil letter camera guitar lamp clock key scissors yarn mountain sun moon cloud heart star wheat bowl oven milk glass pizza bee rocket train plane shirt shoe gift umbrella laptop phone dumbbell paw`.
+draws itself and fills with colour while you scroll. One picture for each line, four to six lines, no other parts; `fill` is one colour or one for each picture. Ready: `bread flour water dough kneading slice egg drop seed box gear hammer croissant cake cup teapot pot bottle apple fish cat dog bird flower leaf plant tree house shop bicycle boat car book pencil letter camera guitar lamp clock key scissors yarn mountain sun moon cloud heart star wheat bowl oven milk glass pizza bee rocket train plane shirt shoe gift umbrella laptop phone dumbbell paw`. No other name has a picture: take the nearest.
 
 ```html
 <style>
