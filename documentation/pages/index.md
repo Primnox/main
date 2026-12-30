@@ -6,7 +6,7 @@ lead: Where you can use Primnox, what it does, and which page to read next.
 Everything you say to Primnox, and everything it remembers, is in one database on your machine. It can use a model running on your own computer, with nothing sent anywhere, or a hosted one. If you like, names and other personal details are swapped out first.
 
 :::warning
-Primnox is in alpha: 2.0.0-alpha.7. These docs describe the code as it is today, and [Known limits](known-limits.html) lists what doesn't work well enough yet.
+Primnox is in alpha: 2.0.0-alpha.7.3. These docs describe the code as it is today, and [Known limits](known-limits.html) lists what doesn't work well enough yet.
 :::
 
 ## Where you can use it
