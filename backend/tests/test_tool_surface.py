@@ -347,10 +347,14 @@ def test_truncated_json_is_still_refused():
     assert call is None or call.get("malformed")
 
 
-def test_a_model_still_talking_is_still_refused():
-    call = runtime.parse_call(
-        '<tool name="list_windows">\n{"query": "x"}\nand then I will also')
-    assert call is None or call.get("malformed")
+def test_a_whole_call_runs_whatever_is_said_after_it():
+    """Refused until a model said "Fact about Lena has been deleted." after one, and nothing had been (runtime.parse_calls)."""
+    assert runtime.parse_call('<tool name="list_windows">\n{"query": "x"}\nand then I will also') == {
+        "name": "list_windows", "arguments": {"query": "x"}}
+    # Half of one never does, nor one whose words belong to no such tool.
+    for body in ('{"query": "x\nand then I will also', '{"colour": "red"}\nand then I will also'):
+        call = runtime.parse_call(f'<tool name="list_windows">\n{body}')
+        assert call is None or call.get("malformed"), body
 
 
 # ── A blind window must not read as a failure ───────────────────────────────
@@ -455,7 +459,7 @@ def test_a_normal_read_still_reports_its_count(monkeypatch):
 def test_a_wrong_name_is_answered_with_what_can_be_used_now():
     """It listed the tools of things that are switched off as well (2026-12-23)."""
     from primnox2.tools import registry
-    said = runtime.execute("search_webb", {}, registry.ToolContext())["output"]
+    said = runtime.execute("search_webb", {}, registry.ToolContext())["summary"]
     off = [s.name for s in registry.all_specs() if not s.is_available()]
     assert "web_search" in said or "fetch_url" in said or "recall_memory" in said
     assert off and not any(f" {n}," in said for n in off), [n for n in off if f" {n}," in said]

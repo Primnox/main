@@ -251,7 +251,8 @@ def _inside(path: str, folder: Path) -> bool:
 def _leaves(command: str, folder: Path, also: tuple[Path, ...] = ()) -> bool:
     quoted = [m[1] for m in _QUOTED.findall(command)]
     paths_ = quoted + _DRIVE.findall(_QUOTED.sub(" ", command))
-    if str(folder).startswith("/"):
+    # As it was given: a Path on Windows writes "/home/me" with its own slashes. "//server/share" is Windows' own.
+    if re.match(r"/(?!/)", folder.as_posix()):
         paths_ += _POSIX.findall(command)
     return (any(not any(_inside(p, f) for f in (folder, *also)) for p in paths_) or bool(_ELSEWHERE.search(command)) or bool(_OTHER_DRIVE.search(command)) or bool(_UP.search(command)) or bool(_HOME.search(command))
             or bool(_UNC.search(command)) or bool(_ROOTED.search(command)))
