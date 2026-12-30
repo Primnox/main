@@ -98,6 +98,18 @@ test('there is no list, and only what is meant to be public is', async () => {
   }
 });
 
+test('Google finds the file that says the address is ours', async () => {
+  const name = 'google96b3c80a3c3f2ae6.html';
+  const res = await ask(name);
+  assert.equal(res.status, 200);
+  assert.match(res.headers.get('content-type'), /^text\/html/);
+  assert.equal((await res.text()).trim(), `google-site-verification: ${name}`);
+  assert.equal((await ask(name, { method: 'HEAD' })).status, 200);
+  const another = await ask('google0000000000000000.html');
+  assert.equal(another.status, 404);
+  await another.text();
+});
+
 test('ranges as they are written', () => {
   assert.deepEqual(rangeOf('bytes=0-0', 10), { offset: 0, length: 1 });
   assert.deepEqual(rangeOf('bytes=4-99', 10), { offset: 4, length: 6 });
