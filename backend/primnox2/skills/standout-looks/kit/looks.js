@@ -812,7 +812,7 @@
     css('.looks-runs{display:grid;gap:4px;max-width:420px;margin:12px 0 0;font-variant-numeric:tabular-nums}.looks-runs input{width:100%;margin:8px 0}.looks-reads{margin:6px 0 0;min-height:1.5em;font-variant-numeric:tabular-nums}');
     on('machine', host, (e) => {
       const at = e instanceof SVGElement || !e.isConnected ? m.svg.parentElement : e, lab = document.createElement('label'), num = document.createElement('span'), bar = Object.assign(document.createElement('input'), { type: 'range', min, max, value: start ?? first }), reads = document.createElement('p');
-      lab.className = 'looks-runs'; reads.className = 'looks-reads'; bar.style.accentColor = o.accent || '#b5431f'; lab.append(num, bar); m.svg.after(lab); lab.after(reads); const run1 = it.make(m, (i) => names[i] || it.names[i]);
+      lab.className = 'looks-runs'; reads.className = 'looks-reads'; bar.style.accentColor = o.accent || '#b5431f'; lab.append(num, bar); m.legend.after(lab); lab.after(reads); if (getComputedStyle(at).textAlign === 'center') { lab.style.marginInline = 'auto'; m.legend.style.justifyContent = 'center'; } const run1 = it.make(m, (i) => names[i] || it.names[i]);
       const fill = (t) => String(t).replace(/\{(\d)\}/g, (_, i) => said(+i)), v = () => +bar.value, go = run(at, (dt) => run1.step(dt, v()), () => { num.textContent = `${said(0)}: ${bar.value}${unit ? ' ' + unit : ''}`; reads.textContent = run1.draw(v()).map((t, i) => `${said(i + 1)}: ${fill(t)}`).join('  ·  '); }, { settle: it.settle }); bar.addEventListener('input', () => go.changed());
     });
     return m;
@@ -821,10 +821,11 @@
    *  group. Those that move give back what moves them. */
   function machine(host, more = {}) {
     if (more.of) return ready(host, more); const { w = 640, h = 400, line = '#24302b', paper = '#fbf9f2', shade = '#dcd5c3', accent = '#b5431f', label } = more;
-    css('.looks-machine{display:block;width:100%;height:auto}.looks-machine .n{vector-effect:non-scaling-stroke}');
-    const svg = el('svg', { class: 'looks-machine', viewBox: `0 0 ${w} ${h}`, role: 'img', 'aria-label': label }), uid = 'lm' + Math.floor(rng(w * 7 + h + document.querySelectorAll('.looks-machine').length * 99)() * 1e6), defs = el('defs', {}, svg), body = el('g', {}, svg), names = el('g', {}, svg);
+    css('.looks-machine{display:block;width:100%;height:auto}.looks-machine .n{vector-effect:non-scaling-stroke}.looks-legend:not([hidden]){display:flex;flex-wrap:wrap;gap:2px 16px;margin:8px 0 0;padding:0;list-style:none;counter-reset:part;font-size:14px}.looks-legend li{counter-increment:part}.looks-legend li::before{content:counter(part) " ";font-weight:700}');
+    const svg = el('svg', { class: 'looks-machine', viewBox: `0 0 ${w} ${h}`, role: 'img', 'aria-label': label }), uid = 'lm' + Math.floor(rng(w * 7 + h + document.querySelectorAll('.looks-machine').length * 99)() * 1e6), defs = el('defs', {}, svg), body = el('g', {}, svg), names = el('g', {}, svg), legend = document.createElement('ol'), fits = []; let small = false, wide = w;
+    legend.className = 'looks-legend'; legend.hidden = true; new ResizeObserver(([r]) => { wide = r.contentRect.width || wide; const now = wide < w * .75; if (now || small) { small = now; legend.hidden = !small || !fits.length; fits.forEach((put) => put()); } }).observe(svg);
     const hatch = el('pattern', { id: uid, width: 6, height: 6, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, defs); el('path', { d: 'M0 0V6', stroke: line, 'stroke-width': .9, opacity: .55 }, hatch);
-    on('machine', host, (e) => { if (!label && !(e instanceof SVGElement)) svg.setAttribute('aria-label', e.getAttribute('aria-label') || 'A machine, cut open'); if (e instanceof SVGSVGElement) e.replaceWith(svg); else e.prepend(svg); });
+    on('machine', host, (e) => { if (!label && !(e instanceof SVGElement)) svg.setAttribute('aria-label', e.getAttribute('aria-label') || 'A machine, cut open'); if (e instanceof SVGSVGElement) e.replaceWith(svg); else e.prepend(svg); svg.after(legend); });
     const tone = (f) => ({ shade, accent, paper, none: 'none' }[f] ?? f ?? paper);
     const kit = (to) => {
       const m = {
@@ -842,16 +843,21 @@
         spring: (x, y1, y2, wide = 18, coils = 6) => { const p = m.part('M0 0', { fill: 'none' }), to2 = (y) => { let d = `M${x} ${y1}`; const s = (y - y1) / (coils * 2 + 1); for (let i = 0; i < coils * 2; i++) d += `L${x + (i % 2 ? -1 : 1) * wide / 2} ${round(y1 + s * (i + 1))}`; p.setAttribute('d', d + `L${x} ${y}`); }; to2(y2); return { to: to2 }; },
         /** Words at `at`, a thin line to the thing at `to`. */
         label: (words, [x, y], target, { bold } = {}) => {
-          const long = String(words).length * 6.6, t = el('text', { x, y, fill: line, 'font-size': 13, 'font-family': 'system-ui, sans-serif', 'font-weight': bold ? 700 : 500, 'text-anchor': 'start' }, names, words), thin = target && el('path', { class: 'n', stroke: line, 'stroke-width': .8, fill: 'none' }, names), dot = target && el('circle', { r: 2.4, fill: line }, names);
-          // From the end that is nearer; from under or over the words when the thing is straight below or above them.
-          const point = (a, b) => { const from = a > x + long ? [x + long + 6, y - 4] : a < x ? [x - 5, y - 4] : [a, b > y ? y + 5 : y - 14]; thin.setAttribute('d', `M${from.map(round).join(' ')}L${round(a)} ${round(b)}`); dot.setAttribute('cx', a); dot.setAttribute('cy', round(b)); }; if (target) point(...target);
-          return { say: (s) => { t.textContent = s; }, to: point };
+          const t = el('text', { fill: line, 'font-family': 'system-ui, sans-serif', 'font-weight': bold ? 700 : 500 }, names), thin = target && el('path', { class: 'n', stroke: line, 'stroke-width': .8, fill: 'none' }, names), dot = target && el('circle', { fill: line }, names), item = document.createElement('li'); legend.append(item); let to = target;
+          // From the end that is nearer; from under or over the words when the thing is straight below or above them. On a phone the words would
+          // be 7 pixels high, so there a number stands where the line begins, and the words are in a list under the drawing.
+          const put = () => {
+            const n = String(legend.children.length && [...legend.children].indexOf(item) + 1), size = small ? 13 * w / wide : 13, long = String(words).length * 6.6, [a, b] = to || [x, y], side = !to ? 0 : a > x + long ? 1 : a < x ? -1 : 2, over = b > y;
+            t.textContent = small ? n : words; item.textContent = words; t.setAttribute('font-size', round(size)); const at = !small || !side ? x : side === 1 ? x + long : side === 2 ? a : x; t.setAttribute('x', round(at)); t.setAttribute('y', y); t.setAttribute('text-anchor', small && side ? ['', 'end', 'middle', 'start'][side < 0 ? 3 : side] : 'start');
+            if (to) { const from = side === 1 ? [x + long + 6, y - 4] : side === -1 ? [x - 5, y - 4] : [a, over ? y + 5 : y - size - 1]; thin.setAttribute('d', `M${from.map(round).join(' ')}L${round(a)} ${round(b)}`); dot.setAttribute('cx', round(a)); dot.setAttribute('cy', round(b)); dot.setAttribute('r', small ? 4 : 2.4); }
+          };
+          fits.push(put); put(); return { say: (s) => { words = s; put(); }, to: (a, b) => { to = [a, b]; put(); } };
         },
         /** Several parts that move as one: .move(x, y, degrees). */
         group: (make) => { const g = el('g', {}, to); if (make) make(kit(g)); return Object.assign(kit(g), { move: (x = 0, y = 0, deg = 0, cx = 0, cy = 0) => g.setAttribute('transform', `translate(${round(x)} ${round(y)}) rotate(${deg} ${cx} ${cy})`), clear: () => g.replaceChildren() }); },
       }; return m;
     };
-    return Object.assign(kit(body), { svg });
+    return Object.assign(kit(body), { svg, legend });
   }
 
   // ── A technical drawing ────────────────────────────────────────────────────
