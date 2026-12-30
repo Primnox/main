@@ -177,6 +177,19 @@ def text_without_keeping(data: bytes, name: str) -> str:
     return (_extract_text(data, kind)[0] or "") if kind == "pdf" or kind in _TEXTUAL else ""
 
 
+def why_no_text(meta: "dict | str | None") -> str:
+    """Why a file has no text, said to a model. "needs OCR" let it make a scan's words up, or send the person to a program."""
+    meta = json.loads(meta or "{}") if not isinstance(meta, dict) else meta
+    if meta.get("scan"):
+        return ("a scan: its pages are pictures, and " + ("Primnox found no words in them that it could read" if meta["scan"] == "looked"
+                                                          else "Primnox can read those only on Windows")
+                + ". Tell the person so, and don't guess what it says")
+    return ("needs OCR" if "ocr_required" in meta
+            else "not readable text: it looks like a binary file" if "binary" in meta
+            else "could not be opened: the file may be damaged, or not really this kind of file" if "damaged" in meta
+            else "no text could be extracted")
+
+
 def _extract_text(path: "Path | bytes", kind: str) -> tuple[str | None, dict]:
     """Return (text, metadata). `None` text means "needs OCR", not "empty".
 
@@ -199,15 +212,18 @@ def _extract_text(path: "Path | bytes", kind: str) -> tuple[str | None, dict]:
             return None, {"ocr_required": True, "reason": "no pdf extractor installed"}
         try:
             from . import pdf_text
-            pages, meta["page_count"] = pdf_text.read(path)
-            text = "\n\n".join(pages).strip()
-            if text and (note := pdf_text.cut_note(len(pages), meta["page_count"])):
-                text = f"{note}\n\n{text}"
+            got = pdf_text.read(path, scans=True)
+            meta["page_count"] = got.total
+            text = "\n\n".join(got.pages).strip()
+            if got.scanned:
+                meta["ocr"] = True
+                meta["scan_pictures"] = got.shown
             if not text:
                 # A PDF with pages but no extractable text is a scan.
                 meta["ocr_required"] = True
+                meta["scan"] = "looked" if ocr.available() else "unread"
                 return None, meta
-            return text, meta
+            return "\n\n".join([*got.notes(), text]), meta
         except Exception as exc:
             # A file that won't open is damaged, or not a PDF at all; OCR would
             # not help. Filed as "needs OCR", the model told the user to run it.
@@ -395,7 +411,9 @@ def _ingest(row, asset_id: str, conversation_id: str | None, scope: dict) -> dic
 
     text, meta = _extract_text(Path(row["path"]), row["kind"])
     if (shown := pictures.count(row["path"], row["original_name"])) is not None:
-        meta["pictures"] = shown        # its words are all a model gets of a document: so that it knows there is more
+        # Its words are all a model gets of a document: so that it knows there is more. A scanned page is no picture in it,
+        # or a new document made from a scan would be sent back for having lost them.
+        meta["pictures"] = max(0, shown - meta.get("scan_pictures", 0))
     chunks = _chunk(text or "")
 
     with db.tx() as c:
@@ -564,6 +582,26 @@ def sweep_on_boot() -> int:
     for r in orphans:
         fail_asset(r["id"], "Primnox stopped before it finished reading this file. Attach it again.")
     return len(orphans)
+
+
+def read_old_scans() -> int:
+    """Read the scans that came in before Primnox could (2026-12-30), each once: attaching one again finds the file that is
+    here already, and it would have stayed without words for good. One after the other, and not as jobs: a shelf of them
+    would hold every worker, and a message would wait."""
+    if not ocr.available():
+        return 0
+    rows = db.connect().execute(
+        "SELECT * FROM assets WHERE kind='pdf' AND status='ready' AND extracted_text IS NULL ORDER BY created_at DESC").fetchall()
+    read = 0
+    for r in rows:
+        meta = json.loads(r["metadata"] or "{}")
+        if not meta.get("ocr_required") or meta.get("scan") == "looked":
+            continue
+        try:
+            read += bool(_ingest(r, r["id"], None, {"scope": "ambient"})["chars"])
+        except Exception:  # noqa: BLE001 - one that breaks, or was deleted meanwhile, leaves the others
+            log.warning("couldn't read the old scan %s", r["id"], exc_info=True)
+    return read
 
 
 # ── Reads ────────────────────────────────────────────────────────────────────

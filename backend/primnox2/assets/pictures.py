@@ -57,10 +57,9 @@ def _office(path: Path) -> int:
     return found
 
 
-def _pdf(path: Path) -> "int | None":
-    from pypdf import PdfReader
-
-    ends = time.monotonic() + MAX_SECONDS
+def on_page(page, ends: "float | None" = None) -> int:
+    """How many pictures a PDF's page shows. Past `ends` it looks no deeper."""
+    ends = ends or time.monotonic() + MAX_SECONDS
 
     def drawn(content: bytes, resources, depth: int) -> int:
         things = resources.get_object().get("/XObject") if resources is not None else None
@@ -77,11 +76,16 @@ def _pdf(path: Path) -> "int | None":
             elif thing.get("/Subtype") == "/Form" and depth < 4 and time.monotonic() < ends:
                 found += drawn(thing.get_data(), thing.get("/Resources", resources), depth + 1)
         return found
-    total = 0
+    content = page.get_contents()
+    return drawn(content.get_data(), page.get("/Resources"), 0) if content is not None else 0
+
+
+def _pdf(path: Path) -> "int | None":
+    from pypdf import PdfReader
+
+    ends, total = time.monotonic() + MAX_SECONDS, 0
     for page in PdfReader(str(path)).pages:
         if time.monotonic() > ends:
             return None
-        content = page.get_contents()
-        if content is not None:
-            total += drawn(content.get_data(), page.get("/Resources"), 0)
+        total += on_page(page, ends)
     return total

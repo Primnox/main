@@ -14,6 +14,11 @@
   end at their number, raised figures (10⁴) stay with theirs, Chinese and Japanese lines may end after any letter, and new words borrow
   letters from the file's other fonts, so none comes out blank. A link whose words are its address goes to the new one, in Word too. New
   words in Arabic, Hebrew, Hindi or Thai are refused in a PDF, not garbled; a translation from them can take their place.
+- **Scanned PDFs are read, on Windows.** The model was told "needs OCR", while the words in a photo were read. Now the pages are
+  drawn and read by Windows itself, on the PC (`assets/ocr.py` `read_pages`), in a chat, in a course and in your folders. The text says
+  which pages were read from pictures, and which weren't, since a figure can be misread. Scans that are in the Library already are read at
+  the next start. Where a scan can't be read, the model is told so, and not to guess: it had been told to write a new document with its
+  words, which it didn't have. The help named a program, Tesseract, that Primnox doesn't use.
 - **Chinese and Japanese in a PDF are letters on Linux too.** Primnox took the first font there was, also one without them, and
   drew empty boxes (`sandbox/doc_themes.py` `_pdf_font`).
 - **Attach the same file again, and that is the file Primnox works on.** After a change, attaching the original once more, in the same

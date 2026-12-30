@@ -16,15 +16,26 @@ Word, Excel, PowerPoint and CSV files can be changed in the viewer. Saving makes
 |---|---|
 | PDF, Word, PowerPoint | Read, ask about; Word and PowerPoint can be edited, and Primnox can [change a PDF or Word file](#change-a-pdf-or-word-file) for you |
 | Excel, CSV | Read, ask about, edit, or open as a [sheet](sheets.html) |
-| Pictures | View; Primnox reads the text in them, where Tesseract is installed |
+| Scanned PDF | Read, ask about, on Windows ([more](#scanned-pdfs)) |
+| Pictures | View; on Windows, Primnox reads the text in them |
 | Text and code | Read, ask about |
 | Sound and video | Play |
+
+## Scanned PDFs
+
+The pages of a scan are pictures. On Windows, Primnox reads the words on them when you attach the file, with the text reader that is built into Windows, and you can ask about it like any other. This happens on your PC: the pictures of the pages aren't sent anywhere. The words go to the model you have chosen, as with any file.
+
+- A letter or a figure can be read wrong. Check amounts, dates and names against the page.
+- It reads the languages set up in Windows (**Settings › Time & language › Language & region**). Handwriting mostly doesn't work.
+- Reading stops after a minute and a half. If a long scan isn't finished by then, Primnox says which pages are missing.
+- Scans that were in your Library already are read the next time Primnox starts.
+- On Linux and macOS a scan can't be read, unless the scanner saved the words in the file. Primnox tells you so.
 
 ## Change a PDF or Word file
 
 Attach it and say what should be different: "change the budget to 5,000 euros", "translate this PDF into French", "put this logo in place of the old one". Primnox changes the file you gave it. Pictures, fonts, tables and layout stay as they are, and you get a new version with the old one kept. Afterwards it counts the pictures, so that a change that lost one can be done again from your original.
 
-- **A scanned PDF** can't be changed this way: its words are part of a picture. Primnox can make a new document with the same words.
+- **A scanned PDF** can't be changed this way: its words are part of a picture. Where Primnox could [read it](#scanned-pdfs), ask for a new document with the same words.
 - **In a PDF, longer words need room.** If they don't fit where the old ones stood, Primnox doesn't squeeze them in. Shorten them, or change the Word file the PDF was made from.
 - **New words in Arabic, Hebrew, Hindi, Thai and similar scripts** can't be written into a PDF, because their letters join, stack or run from the right. Primnox makes a new Word document instead. Translating such a PDF into English works, and so does changing a Word file in these scripts.
 - **A PDF's design** (colours, layout) can't be changed in place. Ask for a new version, and the pictures go into it.

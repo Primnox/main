@@ -42,7 +42,6 @@ Set these before Primnox starts. Every [tuning](tuning.html) number can be set t
 |---|---|
 | `PRIMNOX2_TRACE` | `1` keeps a trace of every turn on disk, with what was sent to the model. |
 | `PRIMNOX_COMPUTER_BACKEND` | Which way desktop control reads windows. |
-| `PRIMNOX_OCR_PATH` | Where Tesseract is, for reading text in pictures. |
 
 ## Remote control
 

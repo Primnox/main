@@ -1348,7 +1348,7 @@ class PdfChange(_Shared):
         self._cuts_words = ends >= 3    # a file that divides words at a line's end; else that hyphen is the word's own
 
     def show(self, find: str = "", start: int = 1, most: int = 150) -> str:
-        text = super().show(find, start, most)
+        text = str(self._no_text() or super().show(find, start, most))
         if find or not self.pictures:
             return text
         return text + "\n" + "\n".join(f"[picture {i}]  page {n}, {b[2] - b[0]:.0f} x {b[3] - b[1]:.0f} points, {float(b[1]):.0f} from the bottom"
@@ -1362,7 +1362,8 @@ class PdfChange(_Shared):
             return None
         if any(p.hidden for p in self.pages) or self.pictures:
             return ValueError(f"{self.filename} is a scan: its words are part of a picture, so they can't be changed. "
-                              "Make a new document with what it says, and tell the person that is what you did.")
+                              "If you were given its words (read_asset gives them), make a new document with those, and tell the person that "
+                              "it is a new one. If not, tell them that the scan can't be read. Never guess what it says.")
         return ValueError(f"There is no text in {self.filename}.")
 
     def replace(self, old: str, new: str) -> "PdfChange":

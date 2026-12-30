@@ -294,6 +294,7 @@ async def _startup() -> None:
 
     # Off the startup path, and once: a second daughter had retired the first.
     threading.Thread(target=_bring_back_memories, name="primnox2-memory-back", daemon=True).start()
+    threading.Thread(target=assets.read_old_scans, name="primnox2-old-scans", daemon=True).start()
 
     global _push_sub_id
     _push_sub_id = bus.subscribe(_push_to_clients)

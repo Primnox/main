@@ -28,6 +28,7 @@ import ctypes
 import json
 import os
 import sys
+import threading
 import uuid
 from datetime import datetime
 from pathlib import Path
@@ -477,12 +478,32 @@ def _sheet_text(path: Path) -> str:
     return "\n".join(out)
 
 
-def _file_text(path: Path) -> str:
+# A scan takes up to a minute and a half to read, and a long file is asked for in parts. Kept in memory only, and not for long.
+_SCANS_KEPT_S = 600.0
+_scans: dict[tuple, str] = {}
+
+
+def _pdf_text(path: Path, scans: bool) -> str:
+    from ..assets import pdf_text
+    there = path.stat()
+    key = (str(path), there.st_mtime_ns, there.st_size)
+    if key in _scans:
+        return _scans[key]
+    got = pdf_text.read(path, scans=scans)
+    text = "\n".join([*got.notes(), *got.pages])
+    if got.scanned:
+        _scans[key] = text
+        gone = threading.Timer(_SCANS_KEPT_S, _scans.pop, (key, None))
+        gone.daemon = True
+        gone.start()
+    return text
+
+
+def _file_text(path: Path, scans: bool = False) -> str:
+    """`scans`: read scanned pages of a PDF too. Not while a whole folder is looked through: that would take hours."""
     suffix = path.suffix.lower()
     if suffix == ".pdf":
-        from ..assets import pdf_text
-        pages, total = pdf_text.read(path)
-        return "\n".join([*filter(None, [pdf_text.cut_note(len(pages), total)]), *pages])
+        return _pdf_text(path, scans)
     if suffix == ".docx":
         return _docx_text(path)
     if suffix in _SHEET_SUFFIXES:
@@ -506,7 +527,7 @@ def _read_file(args: dict, ctx: ToolContext) -> dict:
         if not path.is_file():
             raise Refused(f"{shown(path)} is not a file. list_folder shows what is in a folder.")
         try:
-            text = _file_text(path)
+            text = _file_text(path, scans=True)
         except unpacked.TooLarge as exc:
             raise Refused(f"{shown(path)} was not opened. {exc}") from exc
     except Refused as exc:
@@ -573,7 +594,7 @@ def _search_files(args: dict, ctx: ToolContext) -> dict:
             if path != root and (suffix not in _TEXT_SUFFIXES | {".pdf", ".docx"} | _SHEET_SUFFIXES
                                  | pptx_text.SUFFIXES or path.stat().st_size > SEARCH_MAX_BYTES):
                 continue
-            text = _file_text(path)
+            text = _file_text(path, scans=path == root)
         except Exception:
             continue
         for n, line in enumerate(text.splitlines(), 1):

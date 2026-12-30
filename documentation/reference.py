@@ -142,7 +142,6 @@ ENV = [
     ("For finding faults", [
         ("PRIMNOX2_TRACE", "`1` keeps a trace of every turn on disk, with what was sent to the model."),
         ("PRIMNOX_COMPUTER_BACKEND", "Which way desktop control reads windows."),
-        ("PRIMNOX_OCR_PATH", "Where Tesseract is, for reading text in pictures."),
     ]),
     ("Remote control", [
         ("PRIMNOX2_REMOTE_SERVER", "The Primnox Web server whose relay remote control connects to. For testing a relay of your own."),

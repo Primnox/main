@@ -358,8 +358,8 @@ def _read_asset(args: dict, ctx: ToolContext) -> dict:
                 "output": f'The document "{asset["original_name"]}" is not ready yet.'}
     text = asset.get("extracted_text") or ""
     if not text:
-        why = "needs OCR" if asset["metadata"].get("ocr_required") else "no extractable text"
-        return {"status": "error", "summary": why,
+        why = assets.why_no_text(asset["metadata"])
+        return {"status": "error", "summary": why.split(":")[0],
                 "output": f'"{asset["original_name"]}" has no text ({why}).'}
     return _document_page(text, asset["original_name"], args)
 

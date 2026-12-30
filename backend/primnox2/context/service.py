@@ -922,14 +922,9 @@ def _render_assets(attached: list[dict], allowance: int) -> tuple[str, int, list
             # The reference stays in the bundle even with no text, so the model
             # is told the file exists and why it cannot read it — rather than
             # being handed silence and inventing an answer.
-            meta = str(a.get("metadata") or "{}")
-            why = ("needs OCR" if "ocr_required" in meta
-                   else "not readable text: it looks like a binary file" if "binary" in meta
-                   else "could not be opened: the file may be damaged, or not really this kind of file"
-                   if "damaged" in meta
-                   else "no text could be extracted")
+            why = assets.why_no_text(a.get("metadata"))
             parts.append(f"{header}\n[{why}]")
-            used += estimate_tokens(header) + 8
+            used += estimate_tokens(header) + estimate_tokens(why)
             continue
 
         limit_chars = chars_within(text, per_asset)
