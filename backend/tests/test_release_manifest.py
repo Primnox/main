@@ -4,6 +4,8 @@ tester on the build they have, so its checks run here rather than on release
 day."""
 from __future__ import annotations
 
+import base64
+import hashlib
 import json
 import subprocess
 import sys
@@ -14,6 +16,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts" / "release"))
 
+import check_signature  # noqa: E402
 import update_manifest as um  # noqa: E402
 
 WHEN = datetime(2026, 9, 26, 6, 30, tzinfo=timezone.utc)
@@ -126,3 +129,43 @@ def test_a_lightweight_tag_gets_the_commit_subjects(tmp_path, monkeypatch):
     subprocess.run(["git", "tag", "v2.0.1"], cwd=repo, check=True)
     monkeypatch.chdir(repo)
     assert um.notes_from_git("v2.0.1") == "- feat: two\n- fix: one"
+
+
+def _signed(folder: Path, who: bytes = b"primnox1"):
+    """An installer, its `.sig` and a tauri.conf.json, as `tauri signer` writes them, with a key made here."""
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+    key, exe, conf = Ed25519PrivateKey.generate(), folder / "Primnox_2.0.1_x64-setup.exe", folder / "tauri.conf.json"
+    exe.write_bytes(b"MZ an installer")
+    pack = lambda *lines: base64.b64encode("\n".join(lines).encode()).decode()                   # noqa: E731
+    b64 = lambda raw: base64.b64encode(raw).decode()                                            # noqa: E731
+    signature, comment = key.sign(hashlib.blake2b(exe.read_bytes()).digest()), "timestamp:1\tfile:Primnox"
+    exe.with_name(exe.name + ".sig").write_text(pack(
+        "untrusted comment: signature", b64(b"ED" + who + signature), f"trusted comment: {comment}", b64(key.sign(signature + comment.encode())), ""), encoding="utf-8")
+    conf.write_text(json.dumps({"plugins": {"updater": {"pubkey": pack(
+        "untrusted comment: key", b64(b"Ed" + b"primnox1" + key.public_key().public_bytes_raw()), "")}}}), encoding="utf-8")
+    return exe, conf
+
+
+def test_a_signature_is_held_against_the_key_installed_copies_have(tmp_path):
+    """The first key pair was lost. A build signed with any other is one that every installed copy throws away."""
+    exe, conf = _signed(tmp_path)
+    assert check_signature.problem(exe, conf) == ""
+    exe.write_bytes(b"MZ another build")
+    assert "doesn't belong to this file" in check_signature.problem(exe, conf)
+    exe, conf = _signed(tmp_path, who=b"somebody")
+    assert "another key" in check_signature.problem(exe, conf)
+    exe.with_name(exe.name + ".sig").write_text("not one", encoding="utf-8")
+    assert "can't be read" in check_signature.problem(exe, conf)
+    exe.with_name(exe.name + ".sig").unlink()
+    assert "no signature" in check_signature.problem(exe, conf)
+
+
+def test_the_key_is_in_one_step_of_one_job_that_waits_for_the_owner():
+    """What pip, npm and cargo bring runs in the build. With the key there it could sign an update for every installed Primnox."""
+    text = (Path(__file__).resolve().parents[2] / ".github/workflows/installer.yml").read_text(encoding="utf-8")
+    build, sign = text.split("\n  sign:\n")
+    assert "secrets." not in build and sign.count("secrets.") == 1 and "    environment: signing\n" in sign
+    step = next(s for s in sign.split("\n      - ") if "secrets." in s)
+    assert "signer sign" in step and "npm ci" not in step and "pip " not in step
+    assert "npm ci --ignore-scripts" in sign

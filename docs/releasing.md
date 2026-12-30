@@ -32,6 +32,40 @@ hand once; every build from alpha.2 on trusts the new key. Same place as before:
 `frontend/src-tauri/tauri.conf.json` at `plugins.updater.pubkey`). Every build since has
 that public key, so every installed copy trusts only installers signed with that private key.
 
+### Signing an installer that GitHub built
+
+`.github/workflows/installer.yml` builds without the key. Two ways to sign what it built, once you have installed and tried it.
+
+**On the PC that has the key.** The key stays there. In a Command Prompt, in the folder with the installer (needs Node):
+
+```
+npx @tauri-apps/cli@2.13.1 signer sign -f "%USERPROFILE%\.tauri\primnox-updater.key" --password= Primnox_X_x64-setup.exe
+```
+
+It writes `Primnox_X_x64-setup.exe.sig` beside it. That file is no secret: it goes into `latest.json`. Then, with the backend's
+venv, see that installed copies will take it, and go on with step 4 below:
+
+```
+python scripts/release/check_signature.py <...>\Primnox_X_x64-setup.exe
+```
+
+**On GitHub, from any device.** GitHub then keeps the key, and signs with it when you say yes. Once:
+
+1. In this repository, **Settings › Environments › New environment**, named `signing`.
+2. **Required reviewers**: yourself, with **Prevent self-review** off. Then every signing waits until you say yes to it, and
+   no run can read the key before that. This is what protects the key: anybody who can push a branch can change what a run
+   does. Do it before the first signing, as GitHub makes a missing environment by itself, without a reviewer. And say yes
+   only to a run that you started.
+3. **Environment secrets › Add environment secret**, named `TAURI_SIGNING_PRIVATE_KEY`, with what is in
+   `primnox-updater.key` (one long line). Not under **Secrets and variables › Actions**: there every run could read it.
+
+GitHub never shows it again, to anybody, so this is no backup.
+
+Each time: **Actions › Installer › Run workflow**, with the number at the end of the address of the run that built the
+installer, the one you tried. It asks you, signs that file, holds the signature against the public key in the app
+(`scripts/release/check_signature.py`), and leaves **Primnox-signed**: the installer, its `.sig` and the two `latest.json`. It
+publishes nothing. Go on with step 5 below.
+
 **Back up `primnox-updater.key`** somewhere only you can read — a password manager's
 file attachment is good. If it is lost, installed copies can never be updated again:
 they accept only installers signed with the key they were built with. It has no password.
@@ -95,8 +129,8 @@ powershell -ExecutionPolicy Bypass -File scripts\release\build.ps1
 It takes the notes for testers from `scripts/release/notes/<version>.md`.
 
 Without a Windows PC, `.github/workflows/installer.yml` builds the installer on GitHub when a version gets its notes, or by hand
-under **Actions › Installer**. It is kept there for a week. It is signed only if the repository has the secret
-`TAURI_SIGNING_PRIVATE_KEY`; unsigned, it can be installed and tried, and installed copies won't take it as an update.
+under **Actions › Installer**. It is kept there for a week. It isn't signed: it can be installed and tried, and installed copies won't take it as an
+update until it is ([Signing it](#signing-an-installer-that-github-built)).
 
 By hand:
 
@@ -206,6 +240,7 @@ By hand:
 | 2.0.0-alpha.5 | 2026-12-28 | Search, calendar and reminders, Code with Antigravity or Claude Code, three styles, a third of the memory. Built by the Installer workflow from `6d067899` (branch `claude/happy-rubin-dszqw4`), and on Cloudflare (`primnox-downloads`, served by the `downloads` Worker) without the updater's signature: installed copies aren't offered it until it is signed and on Primnox/public |
 | 2.0.0-alpha.6 | 2026-12-28 | Folders open in Code, no daily limit and no usage figures, AI credits people can ask for, a new start screen and sign-in, OmniRoute gone, the Privacy Mirror's model fetched as Primnox opens. Built by the Installer workflow from `e965c5cb` (branch `release/2.0.0-alpha.6`), and on Cloudflare without the updater's signature, like alpha.5 |
 | 2.0.0-alpha.7 | 2026-12-28 | Auto mode that looks around without asking and sees through disguised commands, AI credits in every model menu, downloads that carry on over a new connection. The first with Primnox Setup as the download, and the first signed one since alpha.4: installed copies are offered it |
+| 2.0.0-alpha.7.2 | 2026-12-29 | The app's own updates change a connection that crawls and carry on. Signed |
 
 ## What testers see
 

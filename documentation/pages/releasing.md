@@ -26,3 +26,5 @@ Never mark a release as a pre-release. Installed copies would not see it.
 ## The signing key
 
 Whoever holds it can put code on every installed copy. It is never in the repository. If it is lost, no installed copy can be updated again, so there has to be a backup only the owner can read.
+
+GitHub can sign too, in a job of its own that waits until the owner says yes: nothing else in a build ever sees the key. The signature is then held against the key in the app before anything is uploaded.
