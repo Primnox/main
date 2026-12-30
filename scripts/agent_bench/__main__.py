@@ -57,8 +57,6 @@ class Primnox:
         self.e = Engine("https://openrouter.ai/api/v1", port=int(os.getenv("AGENT_BENCH_PORT") or 4188), PRIMNOX_MODEL=model, PRIMNOX_API_KEY=KEY, PRIMNOX_PROVIDER_KIND="gateway", PIP_NO_INDEX="1",
                         **{k: v for k, v in os.environ.items() if k.startswith("PRIMNOX2_")})
         self.e.start()
-        # Its own daily limit ($0.25) stopped it in the sixth large task; --most is the limit here.
-        self.e.call("PUT", "/spend", {"limit": 5})
         time.sleep(10)                      # the Privacy Mirror's model; a person's app has been open a while
 
     def run(self, folder: Path, ask: str) -> dict:
