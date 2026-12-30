@@ -48,6 +48,6 @@ Opening a folder runs nothing. Its instructions are read. Programs named in its 
 
 API keys and tokens are in your system's keychain. A key belongs to one host: if a service or an MCP server redirects a request elsewhere, the key is dropped, and if you change a provider's address to another host, the saved key is forgotten and you enter the one for the new address. Programs Primnox starts, such as a Code command, a hook, git or an MCP server, aren't given your model key.
 
-## Found a hole?
+## Report a security problem
 
 Please don't open a public issue. Write to the maintainers privately, through the security page of [the Primnox repository](https://github.com/Primnox/public).

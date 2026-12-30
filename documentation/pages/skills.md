@@ -53,7 +53,7 @@ Every skill has a switch and, on its tile, something to try. One that is off is 
 | `ui-feel` | Motion, presses, drags and timing on a screen | “micro-interaction”, “micro interaction”, “microinteraction” |
 | `writing-messages` | Writing an email, mail, message or reply for the user | “email”, “e-mail”, “mail to” |
 
-## Looks people remember
+## Visual styles
 
 `standout-looks` is one skill with a card for each look. Ask for a page, an app or a poster and name the look in your own words:
 "a page for my tea shop that looks drawn by hand". Primnox adds the card for it to its design rules, uses the look in one place, and

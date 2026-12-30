@@ -97,12 +97,12 @@ describe('Project P guesses, on the server', () => {
     expect(r.statusCode).toBe(400);
   });
 
-  it('still knows the word when the scorer is missing, and says the meter rests otherwise', async () => {
+  it('still knows the word when the scorer is missing, and says that guesses can’t be checked otherwise', async () => {
     await make({ scorer: null });
     expect((await guess('pumpkin')).json().word).toBe(WORD);
     const r = await guess('pear');
     expect(r.statusCode).toBe(503);
-    expect(r.json().line).toMatch(/resting/);
+    expect(r.json().line).toMatch(/can’t be checked right now/);
   });
 
   it('is off on a server with no word set', async () => {

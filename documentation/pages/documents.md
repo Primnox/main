@@ -1,6 +1,6 @@
 ---
 title: Docs
-lead: Pages you type on where they stand.
+lead: Documents you and Primnox write beside the chat.
 ---
 Click in the page and type. There is no edit mode to open first.
 

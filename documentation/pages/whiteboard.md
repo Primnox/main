@@ -1,6 +1,6 @@
 ---
 title: Whiteboard
-lead: Space to think, with no edge.
+lead: A board without edges, for notes, shapes, arrows and drawings.
 ---
 Drag to move around and use the wheel to zoom.
 
