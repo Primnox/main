@@ -19,9 +19,29 @@ photographs' work: food, faces, places.
 
 ## In an artifact
 
-`Looks.figure('#box', { blocks, rest, label })` draws boxes seen from above at an angle. A block is `{ at: [x, y, z], size: [wide, deep, high], name, say }`: x runs to the lower
-right, y to the lower left, z up; `at` is its lowest, farthest corner. Blocks may touch and never overlap. Those with a `name` answer the pointer and the arrow keys. Build the subject from 8 to 30:
-a floor, walls, shelves, books, and give a name only to what carries a fact.
+`Looks.figure('#box', { of: 'library', names: […], say: […] })` draws a place in thin lines whose parts light up and lift under the pointer or the arrow keys. Ready, with their parts in order:
+
+- `library`: Novels, Poetry, Travel, Reading table, Armchair, Lamp
+- `house`: Garden, Downstairs, Front door, Upstairs, Roof, Garage
+- `office`: Window, Desk, Screen, Coffee, Chair, Books, Plant, Drawers
+- `city`: Library, Park, Station, Tower, Town hall
+- `warehouse`: Goods in, In stock, Goods out, Lorry, Pallet
+
+`names` calls the parts what this page calls them, `say` adds a fact to each; both in that order, and only true ones. **Take the nearest place as it is.**
+
+```html
+<style>
+  body { margin: 0; background: #101211; color: #f4f1e6; font: 16px/1.5 system-ui, sans-serif; } main { max-width: 720px; margin: auto; padding: 32px 24px; } h1 { font-size: 28px; margin: 0; } p { color: #a7ada8; }
+</style>
+<main><h1>The new office</h1><p>Point at a thing to see whose it is.</p><figure id="room" style="margin:0"></figure></main>
+<script src="https://primnox.tech/kit/looks.js"></script>
+<script>
+  Looks.figure('#room', { of: 'office', rest: 'Desk', names: ['Window', 'Desk', 'Screen', 'Coffee'], say: ['faces the yard', 'oak, second hand', 'shared on Fridays', 'please rinse it'] });
+</script>
+```
+
+**Another subject**, or numbers as heights: `Looks.figure('#box', { blocks, rest, label })`. A block is `{ at: [x, y, z], size: [wide, deep, high], name, say }`: x runs to the lower right, y to the lower left, z up;
+`at` is its lowest, farthest corner. Blocks may touch and never overlap; those with one name are one thing. 8 to 30 of them: a floor, walls, then what stands on it, and a name only for what carries a fact.
 
 ```html
 <style>

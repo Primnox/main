@@ -492,6 +492,8 @@ def test_the_cards_offer_only_what_the_kit_can_draw():
     drawn = kit[kit.index("const SCENES = ("):kit.index("const FALL = {")]
     scenes = set(re.findall(r"^      (\w+)\(p, f, o\) \{", drawn, re.M))
     assert offered("pixelcore", "Ready: `", "`.") == scenes and len(scenes) == 6
+    places = set(re.findall(r"^    (\w+): \(\) =>", kit[kit.index("const PLACES = {"):kit.index("function figure(")], re.M))
+    assert places == set(re.findall(r"^- `(\w+)`: ", cards["hairline"], re.M)) and len(places) == 5
 
 
 def test_the_kit_reaches_nothing_and_ends_no_script_tag():

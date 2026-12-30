@@ -3,7 +3,7 @@ triggers: css doodle, css-doodle, generative art, generative pattern, seamless p
 ---
 # css-doodle: patterns from a rule and a seed
 
-After css-doodle by Yuan Chuan, github.com/css-doodle/css-doodle (MPL 2.0; what you make with it is yours). 
+After css-doodle by Yuan Chuan, github.com/css-doodle/css-doodle (MPL 2.0; what you make with it is yours).
 
 **Take it for** covers, posters, wrapping, avatars, an empty wall, "a different one each time". **Not for** behind text: give the words a
 plain field cut out of the pattern.

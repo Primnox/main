@@ -84,13 +84,13 @@ page should look.
 ## The kit
 
 `<script src="https://primnox.tech/kit/looks.js"></script>` gives the page `Looks`, which does the drawing. Primnox writes it into the page, so
-it works offline and in the saved file. Tag first, then your script. The card has the calls: use them as they stand and put your work into
+it works offline and in the saved file. **Make it an `html` page, also when one picture is asked for**: in an `svg`, a `design` or a board the kit can't draw. Tag first, then your script. The card has the calls: use them as they stand and put your work into
 the subject. **The example is somebody else's page**: every word, name and colour of it is replaced by ones for this subject. Never write out again what the kit draws, and keep the CSS under 30 short lines, each rule once: the kit is the look. `Looks.play(canvas, (t, w, h, k) => …)` and `Looks.rng(seed)` are there for a canvas of your own.
 
 ## What the kit draws
 
 `ink` and `sketch` lines by hand, with 55 ready pictures from a loaf to a bicycle · `write` handwriting · `sky` · `material` silk, water, smoke, marble, embers · `shader` · `field` grass, wheat,
-flowers · `story` scrolling, a ready picture for each line · `figure` isometric lines · `ascii` · `pattern` · `poster` routes · `object` 3D, with 15 ready things from a mug to a lighthouse · `pixels`, with 6 ready scenes · `glass` · `machine` ·
+flowers · `story` scrolling, a ready picture for each line · `figure` isometric lines, with 5 ready places · `ascii` · `pattern` · `poster` routes · `object` 3D, with 15 ready things from a mug to a lighthouse · `pixels`, with 6 ready scenes · `glass` · `machine` ·
 `drawing` dimensions · `mix` paint. Read the card of the one you take: it has the arguments.
 
 ## In a Code session
