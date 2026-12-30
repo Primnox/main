@@ -306,6 +306,9 @@ def test_a_page_is_the_one_in_the_sessions_browser(here, tmp_path, questions, mo
     assert "Leave this out" in _call(conv, "mcp__rea__inspect_web_page", {})["output"]
     monkeypatch.setattr(browser, "get", lambda session: type("Live", (), {"address": "ws://127.0.0.1:7/devtools/browser/x"}))
     assert "ws://127.0.0.1:7/devtools/browser/x" in _call(conv, "mcp__rea__inspect_web_page", {"target_id": "T"})["output"] and not questions
+    # A scenario takes it inside another object.
+    assert "ws://127.0.0.1:7/devtools/browser/x" in _call(conv, "mcp__rea__capture_browser_scenario", {"browser": {"mode": "connect", "target_id": "T"}})["output"]
+    assert questions.pop()["always_ask"]
     # The person's own browser is not looked into without a word.
     _call(conv, "mcp__rea__inspect_web_page", {"target_id": "T", "cdp_endpoint": "http://127.0.0.1:9222"})
     assert "Let REA look into the browser at http://127.0.0.1:9222?" in questions[0]["detail"]

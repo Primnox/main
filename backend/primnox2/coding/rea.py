@@ -371,11 +371,13 @@ def fitted(spec, said: dict):
 
     def handler(args: dict, ctx) -> dict:
         from .browser import get
-        if "cdp_endpoint" in spec.parameters and not args.get("cdp_endpoint"):
+        # Most tools take the browser's address by itself, one that plays a scenario inside `browser`.
+        inside = args.get("browser") if isinstance(args.get("browser"), dict) and args["browser"].get("mode") == "connect" else None
+        if inside is not None and not inside.get("cdp_endpoint") or "cdp_endpoint" in spec.parameters and not args.get("cdp_endpoint"):
             live = get(ctx.conversation_id)
             if live is None:
                 return {"status": "error", "summary": "No page is open", "output": "No page is open. Open it with code_browser first, then call this again."}
-            args = {**args, "cdp_endpoint": live.address}
+            args = {**args, "browser": {**inside, "cdp_endpoint": live.address}} if inside is not None else {**args, "cdp_endpoint": live.address}
         if "frida" in name:
             try:
                 _with_frida()

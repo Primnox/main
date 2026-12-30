@@ -39,6 +39,7 @@ if mode == "rea":            # some of REA's own names (test_rea.py), and one no
     TOOLS = [{"name": f"inspect_{i}", "description": "Looks at something. " * 12, "inputSchema": _takes("path")} for i in range(100)] + [
         {"name": "inspect_file_strings", "description": "Words in a file", "inputSchema": _takes("path", "output_directory", "target")},
         {"name": "capture_process_scenario", "description": "Runs a program", "inputSchema": _takes("program")},
+        {"name": "capture_browser_scenario", "description": "Plays a scenario", "inputSchema": {"type": "object", "properties": {"browser": {"type": "object"}}}},
         {"name": "brand_new", "description": "Nobody knows", "inputSchema": _takes("x")},
         {"name": "inspect_web_page", "description": "A page", "inputSchema": _takes("cdp_endpoint", "target_id", needs=("cdp_endpoint", "target_id"))}]
 print("this server logs to stdout by mistake", flush=True)
