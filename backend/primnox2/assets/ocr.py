@@ -190,6 +190,10 @@ def _laid_out(said: str) -> str:
     wordy = sum(all(len(x[4].split()) >= COLUMN_WORDS for x in row) for row in beside)
     if wordy >= COLUMN_ROWS and 2 * wordy >= len(beside):
         rows = [[line] for line in lines]
+    else:
+        # In the order the recogniser gave: by height alone, columns that don't stand line by line came mixed, a line of each in turn.
+        came = {line: n for n, line in reversed(list(enumerate(lines)))}
+        rows.sort(key=lambda row: came[min(row)])
     # Chinese and Japanese come with a space after each character.
     return _APART.sub("", "\n".join("   ".join(x[4] for x in sorted(row)) for row in rows))
 

@@ -85,11 +85,11 @@ def test_only_the_scanned_pages_are_read(tmp_path, reader):
     reader.says = {1: "\n".join(WORDS), 3: ""}
     got = pdf_text.read(_pdf(tmp_path / "a.pdf", ["The budget for 2027 is open to everybody who works here.", _picture(), _picture(), _picture([]),
                                                   ("Summer 2026", _picture(["SHOP"]))]), scans=True)
-    assert reader.asked == [[1, 2, 3]]                              # the last is a title over a photo
-    assert got.scanned == [2] and got.unread == [3]                 # the third wasn't reached, the fourth has no words
+    assert reader.asked == [[1, 2, 3, 4]]
+    assert got.scanned == [2] and got.unread == [3, 5]              # the third and the last weren't reached, the fourth has no words
     assert got.pages[4].strip() == "Summer 2026"
     said = " ".join(got.notes())
-    assert "read page 2 from pictures" in said and "[Not read: page 3, which is a picture" in said
+    assert "read page 2 from pictures" in said and "[Not read: pages 3 and 5, which are pictures" in said
 
 
 @pytest.mark.parametrize("numbers, total, said", [([1], 1, "its one page"), ([1, 2, 3], 3, "all 3 pages"), ([4], 9, "page 4"),
@@ -173,6 +173,135 @@ def test_a_scan_with_a_stamp_over_it_is_read_and_keeps_the_stamp(tmp_path, reade
     assert got.scanned == [1] and got.pages[0].startswith("Case 1:20-cv-01234-ABC") and "4,250 rupees" in got.pages[0]
 
 
+def _pages(path, draw, count=1, size=(595, 842)):
+    """A PDF whose pages `draw(canvas, number)` makes."""
+    from reportlab.pdfgen import canvas
+    c = canvas.Canvas(str(path), pagesize=size)
+    for n in range(count):
+        draw(c, n)
+        c.showPage()
+    c.save()
+    return path
+
+
+def _image(*said, size=(620, 877)):
+    from reportlab.lib.utils import ImageReader
+    return ImageReader(_picture(list(said) or WORDS, size))
+
+
+def test_a_stamped_scan_that_was_not_read_says_so(tmp_path, reader):
+    """Only the stamps came, and nothing said that there was more (2026-12-30)."""
+    path = _pages(tmp_path / "a.pdf", lambda c, n: (c.drawImage(_image(f"Page {n}"), 0, 0, 595, 842), c.drawString(40, 828, COURT)), 3)
+    reader.says = {0: "\n".join(WORDS)}                             # and no time for the others
+    got = pdf_text.read(path, scans=True)
+    assert got.scanned == [1] and got.unread == [2, 3] and "Not read: pages 2-3" in got.notes()[-1]
+    text, meta = assets._extract_text(path.read_bytes(), "pdf")     # an incognito chat has no file to read from
+    assert "Not read: all 3 pages" in text and "scan" not in meta
+
+
+def test_a_slide_deck_over_a_picture_is_no_scan(tmp_path, reader):
+    def slide(c, n):
+        c.drawImage(back, 0, 0, 960, 540)
+        c.drawImage(_image("SHOP", size=(300, 200)), 600, 100, 300, 200)
+        c.drawString(60, 460, f"Quarter {n + 1}: sales rose to {n * 13 + 100} thousand euros")
+    back = _image(" ")
+    path = _pages(tmp_path / "a.pdf", slide, 4, (960, 540))
+    assert pdf_text.read(path, scans=True).pages[1].strip() == "Quarter 2: sales rose to 113 thousand euros" and reader.asked == []
+
+
+def test_words_that_are_text_do_not_come_twice(tmp_path, reader):
+    """A brochure's page, its caption and the sign in its photo: what the reader makes of the caption is left out."""
+    said = "Our garden rooms are built from local oak and come with a ten year guarantee"
+    path = _pages(tmp_path / "a.pdf", lambda c, n: (c.drawImage(_image("x"), 0, 282, 595, 560), c.drawString(40, 240, said)))
+    reader.says = {0: "Our garden r0oms are built from local oak and c0me with a ten year guarantee\nOak and Stone Garden Rooms Ltd"}
+    got = pdf_text.read(path, scans=True)
+    assert got.pages[0].splitlines() == [said, "Oak and Stone Garden Rooms Ltd"] and got.shown == 0      # it is still a picture
+
+
+def test_what_was_typed_into_a_form_is_read(tmp_path):
+    from pypdf import PdfReader, PdfWriter
+    from pypdf.annotations import FreeText
+    from reportlab.pdfgen import canvas
+    c = canvas.Canvas(str(tmp_path / "a.pdf"))
+    c.drawString(60, 700, "Holiday request")
+    form = c.acroForm
+    form.textfield(name="who", tooltip="Name of the applicant", x=60, y=650)
+    form.textfield(name="code", tooltip="Password", x=60, y=600, fieldFlags="password")
+    form.checkbox(name="paid", tooltip="Paid leave", x=60, y=550, checked=True)
+    form.checkbox(name="half", tooltip="Half days", x=60, y=500, checked=False)
+    c.save()
+    out = PdfWriter(clone_from=PdfReader(tmp_path / "a.pdf"))
+    out.update_page_form_field_values(out.pages[0], {"who": "Marguerite Oduya", "code": "tulip99"})
+    out.add_annotation(0, FreeText(text="3 May to 17 May", rect=(60, 400, 300, 420)))
+    out.write(tmp_path / "b.pdf")
+    page = pdf_text.read(tmp_path / "b.pdf").pages[0]
+    assert "Holiday request" in page and "Name of the applicant: Marguerite Oduya" in page and "Paid leave: ticked" in page
+    assert "Written on the page: 3 May to 17 May" in page and "Half" not in page and "tulip99" not in page
+
+
+def test_a_broken_page_does_not_lose_the_others(tmp_path, reader):
+    from pypdf import PdfReader, PdfWriter
+    from pypdf.generic import NameObject, StreamObject
+    out = PdfWriter(clone_from=PdfReader(_pdf(tmp_path / "a.pdf", ["The first page", "The second page", "The third page"])))
+    bad = StreamObject()
+    bad.set_data(b"BT (The second page) Tj ET")
+    bad[NameObject("/Filter")] = NameObject("/Unheard")
+    out.pages[1][NameObject("/Contents")] = out._add_object(bad)
+    out.write(tmp_path / "b.pdf")
+    text, meta = assets._extract_text(tmp_path / "b.pdf", "pdf")
+    assert "The first page" in text and "The third page" in text and "Not read: page 2" in text and "damaged" not in meta
+    reader.says = {1: "The second page"}
+    assert "The second page" in assets._extract_text(tmp_path / "b.pdf", "pdf")[0]
+
+
+def test_letters_that_are_none(tmp_path, reader, monkeypatch):
+    """Half of an emoji can't be saved, and failed the message; a font without a table of its letters gives control signs."""
+    from pypdf import PageObject
+    said = ["party \ud83c", "\x06\x18\x08\x01\x05 \x07a\x02", "\uf0b7 A list with a bullet from a symbol font"]
+    path = _pdf(tmp_path / "a.pdf", ["one", "two", "three"])
+    monkeypatch.setattr(PageObject, "extract_text", lambda self, *a, **k: said[self.page_number])
+    got = pdf_text.read(path, scans=True)
+    "\n".join(got.pages).encode()
+    assert got.pages[0].startswith("party") and got.pages[1] == "" and got.unread == [2] and reader.asked == [[1]]
+    assert got.pages[2].strip() == "A list with a bullet from a symbol font"
+
+
+def test_an_empty_file_is_no_scan(tmp_path, reader):
+    text, meta = assets._extract_text(_pages(tmp_path / "a.pdf", lambda c, n: None), "pdf")
+    assert text is None and assets.why_no_text(meta).startswith("empty") and reader.asked == []
+
+
+def test_the_rest_of_a_long_scan_is_read_afterwards(tmp_path, reader, monkeypatch):
+    seconds = []
+
+    def reads(path, numbers, limit):
+        seconds.append(limit)
+        return {n: f"Clause {n + 1} of the contract, in full" for n in numbers[:None if limit > 100 else 2]}
+    monkeypatch.setattr(ocr, "read_pages", reads)
+    path = _pages(tmp_path / "a.pdf", lambda c, n: c.drawImage(_image(f"Contract {n}"), 0, 0, 595, 842), 5)
+    asset = _kept(path, "contract.pdf")
+    wait_until(lambda: "Clause 5" in assets.get(asset["id"])["extracted_text"] and assets.get(asset["id"])["metadata"].get("looked_long"),
+               what="the rest of the scan")
+    assert "Not read" not in assets.get(asset["id"])["extracted_text"] and seconds == [pdf_text.SCAN_SECONDS, assets.OLD_SCAN_SECONDS]
+    assert assets.read_old_scans() == 0
+
+
+def test_a_file_that_is_one_line_is_read_in_parts(tmp_path, monkeypatch):
+    monkeypatch.setattr(files, "resolve", lambda path: (tmp_path / path, None))
+    monkeypatch.setattr(files, "shown", lambda path: path.name)
+    (tmp_path / "data.txt").write_text("a" * 60_000 + " the end")
+    first = files._read_file({"path": "data.txt"}, None)["output"]
+    assert '"start_line": 4' in first and "the end" in files._read_file({"path": "data.txt", "start_line": 4}, None)["output"]
+
+
+def test_a_search_says_which_files_it_could_not_look_into(tmp_path, monkeypatch, reader):
+    monkeypatch.setattr(files, "resolve", lambda path: (tmp_path, None))
+    monkeypatch.setattr(files, "shown", lambda path: path.name)
+    _pdf(tmp_path / "scan.pdf", [_picture()])
+    said = files._search_files({"text": "rupees", "path": "x"}, None)["output"]
+    assert "Not searched: 1 PDF without text" in said and reader.asked == []
+
+
 def test_words_saved_as_shapes_are_read_too(tmp_path, reader):
     from reportlab.pdfgen import canvas
     c = canvas.Canvas(str(tmp_path / "a.pdf"))
@@ -237,6 +366,8 @@ def test_what_stands_beside_each_other_is_one_line_but_not_two_columns_of_text()
     receipt = [f"20 {y} 300 {y + 30} {n} x seeds" for n, y in ((1, 100), (2, 150))] + ["30 200 180 230 TOTAL", "700 104 780 132 1.15", "702 149 780 181 2.25",
                                                                                       "700 201 790 229 3.40"]
     assert ocr._laid_out("\n".join(receipt)) == "1 x seeds   1.15\n2 x seeds   2.25\nTOTAL   3.40"
+    lower = [f"100 {200 + y} 900 {230 + y} left {y}" for y in range(0, 300, 50)] + [f"1000 {220 + y} 1800 {250 + y} right {y}" for y in range(0, 300, 50)]
+    assert [x.split()[0] for x in ocr._laid_out("\n".join(lower)).splitlines()] == ["left"] * 6 + ["right"] * 6
     left = [f"20 {y} 480 {y + 30} the left side goes on {y}" for y in range(100, 600, 50)]
     right = [f"520 {y} 980 {y + 30} the right side goes on {y}" for y in range(100, 600, 50)]
     assert ocr._laid_out("\n".join(left + right)).splitlines()[:2] == ["the left side goes on 100", "the left side goes on 150"]

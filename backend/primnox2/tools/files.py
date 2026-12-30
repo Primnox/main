@@ -29,6 +29,7 @@ import json
 import os
 import sys
 import threading
+import time
 import uuid
 from datetime import datetime
 from pathlib import Path
@@ -478,8 +479,9 @@ def _sheet_text(path: Path) -> str:
     return "\n".join(out)
 
 
-# A scan takes up to a minute and a half to read, and a long file is asked for in parts. Kept in memory only, and not for long.
-_SCANS_KEPT_S = 600.0
+# A scan takes up to a minute and a half to read and a long PDF five seconds, and either is asked for in parts. Kept in memory
+# only, not many, and not for long.
+_SCANS_KEPT_S, _SCANS_KEPT, _SLOW_S = 600.0, 8, 1.0
 _scans: dict[tuple, str] = {}
 
 
@@ -489,9 +491,15 @@ def _pdf_text(path: Path, scans: bool) -> str:
     key = (str(path), there.st_mtime_ns, there.st_size)
     if key in _scans:
         return _scans[key]
+    began = time.monotonic()
     got = pdf_text.read(path, scans=scans)
     text = "\n".join([*got.notes(), *got.pages])
-    if got.scanned:
+    if not text.strip():
+        text = ("[This PDF has no text: its pages are pictures, and Primnox found no words in them that it could read.]" if got.drawn
+                else "[This PDF is empty: there is nothing on its pages.]") if scans else ""
+    if scans and (got.looked or time.monotonic() - began > _SLOW_S):
+        while len(_scans) >= _SCANS_KEPT:
+            _scans.pop(next(iter(_scans)), None)
         _scans[key] = text
         gone = threading.Timer(_SCANS_KEPT_S, _scans.pop, (key, None))
         gone.daemon = True
@@ -521,6 +529,13 @@ def _file_text(path: Path, scans: bool = False) -> str:
     return raw.decode("utf-8", errors="replace")
 
 
+def _lines(text: str) -> list[str]:
+    """The lines as they are numbered for a model. One that is longer than an answer may be comes in parts: a file that is a
+    single line of 50,000 characters was "(empty)… read on with start_line 1", for ever."""
+    most = READ_CHARS // 4
+    return [line[at:at + most] for line in text.splitlines() for at in range(0, max(1, len(line)), most)]
+
+
 def _read_file(args: dict, ctx: ToolContext) -> dict:
     try:
         path, _ = resolve(args.get("path") or "")
@@ -536,7 +551,7 @@ def _read_file(args: dict, ctx: ToolContext) -> dict:
         msg = (f"{shown(path)} is locked with a password. Ask for a copy without one." if type(exc).__name__ == "FileNotDecryptedError"
                else f"{shown(path)} could not be read ({type(exc).__name__}).")
         return {"status": "error", "summary": msg, "output": msg}
-    lines = text.splitlines()
+    lines = _lines(text)
     start = max(1, int(args.get("start_line") or 1))
     chunk, used = [], 0
     for n in range(start, len(lines) + 1):
@@ -576,7 +591,7 @@ def _search_files(args: dict, ctx: ToolContext) -> dict:
         msg = "Say what to look for: text inside files, part of a file name, or both."
         return {"status": "error", "summary": msg, "output": msg}
     hits: list[str] = []
-    seen = 0
+    seen = silent = 0
     # A single file is searched on its own: the way into the part of a long
     # document that read_file has not shown yet.
     for path in ([root] if root.is_file() else root.rglob("*")):
@@ -598,7 +613,9 @@ def _search_files(args: dict, ctx: ToolContext) -> dict:
             text = _file_text(path, scans=path == root)
         except Exception:
             continue
-        for n, line in enumerate(text.splitlines(), 1):
+        if suffix == ".pdf" and not text.strip():
+            silent += 1
+        for n, line in enumerate(_lines(text), 1):
             if needle in line.lower():
                 hits.append(f"{shown(path)}:{n}: {line.strip()[:200]}")
                 if len(hits) >= SEARCH_HITS:
@@ -615,8 +632,10 @@ def _search_files(args: dict, ctx: ToolContext) -> dict:
     library = ("\nNot found here. Files Primnox saved itself (downloaded PDFs, decks, charts, documents "
                "it made) are in Primnox's Library, not in these folders: look there with search_assets."
                if not hits and root.is_dir() else "")
+    scans = (f"\nNot searched: {silent} PDF{'' if silent == 1 else 's'} without text, most likely scans. read_file reads the words in one."
+             if silent else "")
     return {"status": "success", "summary": head,
-            "output": head + "\n" + ("\n".join(hits) or "(nothing found)") + capped + library}
+            "output": head + "\n" + ("\n".join(hits) or "(nothing found)") + capped + scans + library}
 
 
 register(ToolSpec(

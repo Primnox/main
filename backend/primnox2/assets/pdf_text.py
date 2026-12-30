@@ -18,6 +18,7 @@ import io
 import logging
 import re
 import time
+from collections import Counter
 from pathlib import Path
 from typing import NamedTuple
 
@@ -36,19 +37,24 @@ MAX_SECONDS = 300.0
 SCAN_SECONDS = 90.0
 # A scanned page can have text of its own over the picture: the name of a scanning app, or what a court prints along the top
 # ("Case 1:20-cv-01234 Document 12 Filed 03/04/21 Page 3 of 20"). So much of it at most, and most of the page is the picture.
+# With no more than a page number, a smaller picture will do.
 STAMP_LETTERS, SCAN_COVERS = 200, 0.6
+NUMBER_LETTERS, NUMBER_COVERS = 20, 0.25
 # What the picture of a page has to say more than the page's own text, and what makes it a page of words, not a photo with a sign.
 SAYS_MORE, SAYS_MUCH = 20, 20
 _PAINTS = re.compile(rb"(?:^|\s)(?:f\*?|F|[Bb]\*?|S|s|sh|Do|EI)(?=\s|$)")
+# What a font without a table of its letters gives: "\x06\x18\x08".
+_NO_LETTER = re.compile("[\x00-\x08\x0b\x0e-\x1f\x7f-\x9f\ue000-\uf8ff\ufffd]")
 
 
 class Read(NamedTuple):
     pages: list[str]            # the text of each page read, in order
     total: int                  # how many pages the file has
     scanned: list[int] = []     # the numbers of those read from a picture of the page
-    unread: list[int] = []      # and of those that are a picture whose words weren't read
+    unread: list[int] = []      # and of those that are a picture whose words weren't read, or that are broken
     looked: bool = False        # whether the reader looked at any page: it can be missing, or fail
     shown: int = 0              # the pictures on scanned pages: the page itself, not a picture in the document
+    drawn: bool = False         # whether there is a page without text that has something on it
 
     def notes(self) -> list[str]:
         """Said in the text itself: a model takes the first part for all of it, and a misread figure for a sure one."""
@@ -59,11 +65,20 @@ class Read(NamedTuple):
                                  "A letter or a figure can be wrong, so say so where one matters.]")
 
     def _unread_note(self) -> str:
-        return self.unread and (f"[Not read: {_named(self.unread, self.total)}, which {'is' if len(self.unread) == 1 else 'are'} "
-                                "a picture with no text. Tell the person if it matters, and don't guess what words are there.]")
+        one = len(self.unread) == 1
+        return self.unread and (f"[Not read: {_named(self.unread, self.total)}, which {'is a picture' if one else 'are pictures'}, or can't be read. "
+                                f"Only text that lies over {'it' if one else 'them'} is here. Tell the person if it matters, and don't guess "
+                                "what else is there.]")
 
 
-def read(source: "bytes | str | Path", scans: bool = False) -> Read:
+class _Page(NamedTuple):
+    """A page whose words are in what is drawn on it."""
+    shows: int                  # how many pictures it shows
+    unread: bool                # whether to say so when nobody reads it: a line drawn on an empty page is no loss
+    behind: "frozenset[int]" = frozenset()      # its large pictures
+
+
+def read(source: "bytes | str | Path", scans: bool = False, scan_seconds: "float | None" = None) -> Read:
     """A PDF's text. `scans`: read scanned pages as well, which takes about as long as it takes to look at them. Only a file on
     the disk: Windows would need a copy of any other, and an incognito chat writes none."""
     from pypdf import PdfReader
@@ -72,64 +87,196 @@ def read(source: "bytes | str | Path", scans: bool = False) -> Read:
     size = len(source) if isinstance(source, bytes) else Path(source).stat().st_size
     most = min(MAX_CHARS, max(SUSPECT, MAX_RATIO * size))
     total, texts, chars, ends = len(reader.pages), [], 0, time.monotonic() + MAX_SECONDS
-    bare: dict[int, int] = {}       # pages that are a picture, and how many pictures each shows
-    for page in reader.pages:
+    bare: dict[int, _Page] = {}
+    typed: dict[int, str] = {}
+    broken = 0
+    for n, page in enumerate(reader.pages):
         if chars > most or time.monotonic() > ends:
             break
-        texts.append(page.extract_text() or "")
-        chars += len(texts[-1])
-        if scans and _letters(texts[-1]) < STAMP_LETTERS and (shows := _is_picture(page, texts[-1], ends)) is not None:
-            bare[len(texts) - 1] = shows
-    if not bare or isinstance(source, bytes):
-        return Read(texts, total)
-    return _with_scans(Path(source), texts, total, bare)
+        raw = ""
+        try:
+            raw = page.extract_text() or ""
+            texts.append(_letters_only(raw))
+        except Exception as exc:  # noqa: BLE001 - one page of three hundred made the whole document "damaged" (2026-12-30)
+            log.debug("couldn't read page %s", n + 1, exc_info=True)
+            texts.append("")
+            broken, wrong = broken + 1, exc
+            bare[n] = _Page(0, True)
+        if said := _filled_in(page):
+            typed[n] = said
+        chars += len(texts[-1]) + len(said)
+        if scans and n not in bare and _letters(texts[-1]) < STAMP_LETTERS and (seen := _is_picture(page, raw, texts[-1], ends)):
+            bare[n] = seen
+    if broken and broken == len(texts) and not typed:
+        raise wrong
+    # A picture behind the text of several pages is the design of a slide deck, and none of them a scan.
+    uses = Counter(ref for page in bare.values() for ref in page.behind)
+    bare = {n: page for n, page in bare.items() if not page.behind or _letters(texts[n]) < NUMBER_LETTERS or any(uses[ref] == 1 for ref in page.behind)}
+    seen = {}
+    if scans and bare and not isinstance(source, bytes):
+        seen = ocr.read_pages(Path(source), list(bare), scan_seconds or SCAN_SECONDS)
+    got = _with_scans(texts, total, bare, seen)
+    for n, said in typed.items():
+        texts[n] = "\n".join(filter(None, (texts[n].strip(), said)))
+    return got
 
 
-def _with_scans(path: Path, texts: list[str], total: int, bare: "dict[int, int]") -> Read:
-    seen = ocr.read_pages(path, list(bare), SCAN_SECONDS)
+def _with_scans(texts: list[str], total: int, bare: "dict[int, _Page]", seen: "dict[int, str]") -> Read:
     scanned, unread, shown = [], [], 0
-    for n, shows in bare.items():
-        had, found = _letters(texts[n]), _letters(seen.get(n, ""))
-        if found and (not had or found > had + SAYS_MORE):
+    for n, page in bare.items():
+        new = _not_there_yet(seen.get(n, ""), texts[n])
+        had, found = _letters(texts[n]), _letters(new)
+        if found > (SAYS_MORE if had else 0):
             # What the page says as text is right to the letter, so it stays, with the rest under it.
-            texts[n] = "\n".join(filter(None, (texts[n].strip(), seen[n])))
+            texts[n] = "\n".join(filter(None, (texts[n].strip(), new)))
             scanned.append(n + 1)
-            shown += shows if found >= SAYS_MUCH else 0
-        elif n not in seen and shows and not had:
+            # A sign in the photo behind a slide's words doesn't make the photo a page.
+            shown += page.shows if found >= SAYS_MUCH and found > had else 0
+        elif n not in seen and page.unread:
             unread.append(n + 1)
-    return Read(texts, total, scanned, unread, bool(seen), shown)
+    return Read(texts, total, scanned, unread, bool(seen), shown, any(not _letters(texts[n]) for n in bare))
 
 
 def _letters(text: str) -> int:
     return sum(ch.isalnum() for ch in text)
 
 
-def _is_picture(page, text: str, ends: float) -> "int | None":
-    """How many pictures a page shows whose words are in what is drawn on it, or None for one that has them as text.
+def _letters_only(text: str) -> str:
+    """A page's text, or nothing where its font doesn't say which letters it draws."""
+    # Half of an emoji, which some fonts give, can't be saved: the whole message failed.
+    text = text.encode("utf-16", "surrogatepass").decode("utf-16", "replace")
+    if (no := len(_NO_LETTER.findall(text))) and 3 * no > sum(not ch.isspace() for ch in text):
+        return ""
+    return _NO_LETTER.sub("", text) if no else text
+
+
+def _not_there_yet(read: str, text: str) -> str:
+    """The lines read from the picture of a page that its text doesn't have. A slide's own words came a second time, misread."""
+    have = set(re.findall(r"\w+", text.lower()))
+    if not have:
+        return read
+
+    def there(line: str) -> bool:
+        words = re.findall(r"\w+", line.lower())
+        return len(words) > 1 and sum(w in have for w in words) >= 0.7 * len(words)
+    return "\n".join(line for line in read.splitlines() if not there(line))
+
+
+_PASSWORD, _HIDDEN = 1 << 13, 2
+
+
+def _filled_in(page) -> str:
+    """What was typed into a form's fields and put on the page as a note. A viewer shows it, but it is no part of the page's text:
+    of a filled-in tax form a model got the questions and none of the answers, and wasn't told (2026-12-30)."""
+    said = []
+    try:
+        for note in page.get("/Annots") or ():
+            note = note.get_object()
+            kind = note.get("/Subtype")
+            if int(note.get("/F", 0)) & _HIDDEN:
+                continue
+            if kind in ("/FreeText", "/Text") and (words := str(note.get("/Contents") or "").strip()):
+                said.append(("Written on the page: " if kind == "/FreeText" else "Comment: ") + words)
+            elif kind == "/Widget" and (value := _value(note)):
+                said.append(f"{_asked(note)}: {value}")
+    except Exception:  # noqa: BLE001 - what the page itself says is there
+        log.debug("couldn't look at a page's fields", exc_info=True)
+    if not said:
+        return ""
+    return "\n".join(["[Filled in on this page:]", *(_letters_only(" / ".join(line.split("\r"))) for line in said)])
+
+
+def _of_field(note, key: str):
+    """A field's own word, or the one of the field it is a part of."""
+    for _ in range(8):
+        if key in note:
+            return note[key]
+        if "/Parent" not in note:
+            return None
+        note = note["/Parent"].get_object()
+    return None
+
+
+def _value(note) -> str:
+    kind, value = _of_field(note, "/FT"), _of_field(note, "/V")
+    if kind == "/Btn":
+        now = str(note.get("/AS") or "/Off")
+        return "" if now == "/Off" else "ticked" + (f" ({now[1:]})" if now.lower() not in ("/yes", "/on", "/1") else "")
+    if kind == "/Sig":
+        return "signed" if value else ""
+    if value is None or int(_of_field(note, "/Ff") or 0) & _PASSWORD:
+        return ""
+    value = value.get_object()
+    return ", ".join(map(str, value)) if isinstance(value, list) else "" if isinstance(value, dict) else str(value).strip()
+
+
+def _asked(note) -> str:
+    """What a field asks for: the words shown beside the mouse, or its name, "topmostSubform[0].Page1[0].f1_01[0]" down to "f1_01"."""
+    name = str(_of_field(note, "/TU") or _of_field(note, "/T") or "").strip()
+    return re.sub(r"\[\d+\]", "", name.split(".")[-1] if " " not in name else name)[:120] or "Field"
+
+
+def _is_picture(page, raw: str, text: str, ends: float) -> "_Page | None":
+    """A page whose words are in what is drawn on it, or None for one that has them as text.
 
     Without a letter, anything drawn counts: some programs save each letter as a shape, or in a font that doesn't say what
-    it is, and those come out as signs that are no letters."""
+    it is (`raw` then has signs that are no letters)."""
     try:
-        shows = pictures.on_page(page, ends)
-        if not _letters(text):
+        shows, letters = pictures.on_page(page, ends), _letters(text)
+        share, behind = _covered(page, ends)
+        if not letters:
             content = page.get_contents()
-            return shows if text.strip() or content is not None and _PAINTS.search(content.get_data()) else None
-        return shows if shows and _covered(page) >= SCAN_COVERS else None
+            drawn = raw.strip() or content is not None and _PAINTS.search(content.get_data())
+            return _Page(shows, bool(shows or share or raw.strip())) if drawn else None
+        needed = NUMBER_COVERS if letters < NUMBER_LETTERS and re.search(r"\d", text) else SCAN_COVERS
+        return _Page(shows, True, frozenset(behind)) if share >= needed else None
     except Exception:  # noqa: BLE001 - its text could be read, so the file is no loss for a picture that can't
         log.debug("couldn't look at a page's pictures", exc_info=True)
         return None
 
 
-def _covered(page) -> float:
-    """The share of a page its pictures lie on. Strips add up; one over another counts twice."""
-    things, sizes = page["/Resources"].get("/XObject") or {}, []
+def _covered(page, ends: float) -> "tuple[float, set[int]]":
+    """The share of a page its pictures lie on, and which the large ones are. Strips add up; one over another counts twice."""
+    from pypdf.generic import ContentStream
 
-    def at(operator, operands, matrix, _):
-        if operator == b"Do" and (thing := things.get(operands[0])) is not None and thing.get_object().get("/Subtype") == "/Image":
-            sizes.append(abs(matrix[0] * matrix[3] - matrix[1] * matrix[2]))
-    things = things.get_object()
-    page.extract_text(visitor_operand_before=at)
-    return sum(sizes) / max(1.0, abs(float(page.mediabox.width) * float(page.mediabox.height)))
+    whole = max(1.0, abs(float(page.cropbox.width) * float(page.cropbox.height)))
+    share, large = 0.0, set()
+
+    def shown(part: float, thing=None) -> None:
+        nonlocal share
+        share += part / whole
+        if part / whole >= SCAN_COVERS and (ref := getattr(thing, "indirect_reference", None)) is not None:
+            large.add(ref.idnum)
+
+    def walk(stream, resources, size: float, depth: int) -> None:
+        """`size`: how large a square of one by one is here. A turn doesn't change it."""
+        things = (resources.get_object().get("/XObject") if resources is not None else None) or {}
+        things, kept = things.get_object() if things else {}, []
+        for operands, operator in ContentStream(stream, page.pdf).operations:
+            if operator == b"q":
+                kept.append(size)
+            elif operator == b"Q" and kept:
+                size = kept.pop()
+            elif operator == b"cm":
+                size *= _size(operands)
+            elif operator == b"INLINE IMAGE":
+                shown(size)
+            elif operator == b"Do" and time.monotonic() < ends and (thing := things.get(operands[0])) is not None:
+                thing = thing.get_object()
+                if thing.get("/Subtype") == "/Image":
+                    shown(size, thing)
+                elif depth < 4:
+                    walk(thing, thing.get("/Resources", resources), size * _size(thing.get("/Matrix")), depth + 1)
+    if (content := page.get_contents()) is not None:
+        walk(content, page.get("/Resources"), 1.0, 0)
+    return share, large
+
+
+def _size(matrix) -> float:
+    if not matrix or len(matrix) < 4:
+        return 1.0
+    a, b, c, d = map(float, matrix[:4])
+    return abs(a * d - b * c)
 
 
 def _named(numbers: list[int], total: int) -> str:
