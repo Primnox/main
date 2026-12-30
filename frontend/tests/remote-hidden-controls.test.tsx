@@ -11,13 +11,12 @@ import { AccountTab } from '../src/app/settings/AccountTab';
 import { makeAccount, renderWithAccount } from './account-helpers';
 
 describe('Settings › Account from a browser using a PC', () => {
-  it('shows the PC’s account but not signing out, GitHub, backup or the beta switches', async () => {
+  it('shows the PC’s account but not signing out or the beta switches', async () => {
     const remote = vi.spyOn(api, 'remoteControl');
     renderWithAccount(<AccountTab />, makeAccount());
     expect(screen.getByText('Ada Lovelace')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Sign out' })).toBeNull();
-    expect(screen.queryByText('GitHub for backup')).toBeNull();
-    expect(screen.queryByText('Encrypted backup')).toBeNull();
+    expect(screen.queryByRole('switch')).toBeNull();
     expect(await screen.findByText(/can only be changed on the PC/)).toBeInTheDocument();
     // The switch isn't even asked about: it is refused from here.
     expect(remote).not.toHaveBeenCalled();

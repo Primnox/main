@@ -10,10 +10,8 @@ export const SIGNED_OUT = {
   user: null,
   credentials_saved: true,
   pending: null,
-  github: { connected: false, login: null, avatar_url: null, reauth_needed: false, credentials_saved: false, device: null },
-  backup: { state: 'off', repo_full_name: null, repo_url: null, install_url: null, last_pushed_at: null, last_error: null },
+  former_backup: null,
   beta: { checkin: false, stats: false, escrow: false, escrow_withdraw_pending: false, escrow_pushed_at: null, escrow_error: null, escrow_warning: '' },
-  revoke_url: '',
 } as const;
 
 /** Supabase's sign-in errors, as sentences that say what to do. */

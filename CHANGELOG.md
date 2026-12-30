@@ -37,6 +37,10 @@
   that had waited since its third minute. It is left for later now, the step says so and why, and the rest gets done. Primnox asks at
   the end, if the task still needs it; often it doesn't. What may run without a yes is as it was, and a project's own `ask` rules
   still ask at once (`coding/auto_later.py`).
+- **The backup to GitHub is gone.** Primnox no longer asks for a GitHub connection, uploads nothing, and has thrown away the key it
+  had. Who had it on is told once when the app opens, with a way to their last copy; it stays in their own repository, and their 12
+  words still open it (`account/former_backup.py`, `scripts/decrypt_backup.py`). Signing in goes straight into the app now. Signing in
+  with GitHub and the GitHub integration are other things, and stay.
 - **Working in a browser window: the tabs say what to click.** The list of open tabs had their names only, and in a full window
   nothing more. A key press that did nothing could also count as done in Edge, which writes each tab's memory use into its name, as a
   number that changes by itself (`computer/browser_tabs.py`). Found by running the engine's and the desktop's tests on Windows on

@@ -184,7 +184,7 @@ def open(path: str | Path, key: bytes | None = None, *, timeout: float = 10):
     """A new connection to `path` with the runtime's row factory, keyed and
     given the large page cache when `key` is set. Not cached and not
     configured for WAL: connect() does that for the runtime; vault.py's
-    conversions and the backup snapshot open their own.
+    conversions open their own.
 
     A wrong key surfaces here, as DatabaseError, rather than on some later
     query: the first read after PRAGMA key is what checks it.

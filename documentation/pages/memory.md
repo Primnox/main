@@ -21,7 +21,7 @@ When a reply saves something, a line under it says what: **Remembered**: Lives i
 
 Name a person and all that is known of them goes; say "my wife's birthday", "my weight" or "where I work" and only that does. If two people share a name, say which: "my boss Rahul".
 
-What was forgotten is out of everything at once. For 30 days you can put it back, at the foot of **Memory** under **Forgotten**, or erase it right away. Then it is erased for good, from the log of changes too. An encrypted backup made before that still has it.
+What was forgotten is out of everything at once. For 30 days you can put it back, at the foot of **Memory** under **Forgotten**, or erase it right away. Then it is erased for good, from the log of changes too. A copy of the database that you made before that still has it.
 
 "Forget everything about Kiran" also holds for your old chats: they stay in your list, but Primnox no longer brings him up from them. Say "don't save this" in a chat, and nothing of that chat is used in another one.
 

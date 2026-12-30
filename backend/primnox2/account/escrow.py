@@ -31,13 +31,11 @@ REMOVE BEFORE GENERAL AVAILABILITY. The removal is two steps and both matter:
 
 Escrowed content, per computer:
   desktop_recovery_words — the 12 words for this machine's local vault
-  desktop_github_token   — the primnox-data App token pair. GitHub retires the
-                           refresh token on every rotation, so the copy is
-                           re-sent each time the backup rotates it.
+  desktop_github_token   — no longer written: it was the key to the backup on GitHub, which is gone (former_backup.py).
+                           Named so that the copies still there are deleted.
 """
 from __future__ import annotations
 
-import json
 import logging
 import threading
 from datetime import datetime, timezone
@@ -45,7 +43,7 @@ from pathlib import Path
 
 from .. import paths
 from ..storage import vault
-from . import github, identity, rest, state, tokens
+from . import identity, rest, state
 
 log = logging.getLogger("primnox2.account")
 
@@ -57,9 +55,9 @@ KINDS = (WORDS, GITHUB_TOKEN)
 # What the person is agreeing to, in one place, so the UI and the tests say
 # the same thing as the code.
 WARNING = (
-    "Primnox will upload your 12 recovery words and your GitHub backup token, "
+    "Primnox will upload your 12 recovery words, "
     "unencrypted, so the Primnox team can recover your data if you lose them. "
-    "Anyone who can read that table can open everything in your backup. "
+    "Anyone who can read that table, and gets hold of this computer's data, can open everything in it. "
     "This is for the beta only — turn it off and the copies are deleted as soon as Primnox is online."
 )
 
@@ -75,35 +73,20 @@ def _now() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def _secrets(data: dict) -> dict[str, str]:
-    """Whatever this computer actually has, which may be neither. The GitHub
-    token only while GitHub is connected — a stale pair still sitting in the
-    keyring after a disconnect is not the person's connection any more."""
+def _secrets() -> dict[str, str]:
+    """Whatever this computer actually has, which may be nothing."""
     out: dict[str, str] = {}
     phrase = vault.get_stored_phrase()
     if phrase:
         out[WORDS] = phrase
-    pair = tokens.load(tokens.GITHUB) if data.get("github") else None
-    if pair is not None and (pair.access_token or pair.refresh_token):
-        out[GITHUB_TOKEN] = json.dumps({
-            "access_token": pair.access_token,
-            "refresh_token": pair.refresh_token,
-            "access_expires_at": pair.access_expires_at,
-            "refresh_expires_at": pair.refresh_expires_at,
-        })
     return out
 
 
-def _nothing_to_copy(data: dict, home: Path | None) -> str:
-    """Say which of the two is missing, from what is actually true — not
-    "encryption is off" to someone whose encryption is on."""
-    vault_on = vault.is_enabled((home or paths.root()) / "primnox.db")
-    if vault_on:
-        words = "your 12 words can't be read from this computer's keychain right now"
-    else:
-        words = "encryption is off, so there are no 12 words yet"
-    github_part = "GitHub is connected" if data.get("github") else "GitHub isn't connected"
-    return f"There's nothing to copy yet: {words}, and {github_part}."
+def _nothing_to_copy(home: Path | None) -> str:
+    """Say what is missing, from what is actually true: not "encryption is off" to someone whose encryption is on."""
+    if vault.is_enabled((home or paths.root()) / "primnox.db"):
+        return "There's nothing to copy yet: your 12 words can't be read from this computer's keychain right now."
+    return "There's nothing to copy yet: encryption is off, so there are no 12 words."
 
 
 def _no_session_message() -> str:
@@ -115,8 +98,7 @@ def _no_session_message() -> str:
 
 
 def push(home: Path | None = None) -> bool:
-    """Send what this computer has, and delete what it no longer has (a GitHub
-    connection that was disconnected). True when the copy is current.
+    """Send what this computer has, and delete what it no longer has. True when the copy is current.
 
     Whatever happens is recorded: a screen that says the keys are with
     Primnox when they never arrived would cost somebody their data on the day
@@ -129,14 +111,14 @@ def push(home: Path | None = None) -> bool:
         uid = (data.get("account") or {}).get("user_id")
         if not uid:
             return False
-        secrets = _secrets(data)
+        secrets = _secrets()
         token = identity.access_token(home)
         if not token:
             return _record(home, None, _no_session_message())
         device = _device_uuid(str(data.get("device_id") or ""))
 
         # Reconcile first: a kind this computer no longer holds must not keep
-        # a copy upstream (Disconnect leaves the token valid on GitHub).
+        # a copy upstream (the key to a backup on GitHub that is no more).
         for kind in KINDS:
             if kind not in secrets:
                 try:
@@ -146,7 +128,7 @@ def push(home: Path | None = None) -> bool:
                         return _missing_table(home)
                     log.info("couldn't delete the stale escrowed %s (%s)", kind, exc.code)
         if not secrets:
-            return _record(home, None, _nothing_to_copy(data, home))
+            return _record(home, None, _nothing_to_copy(home))
 
         now = _now()
         sent, problem = 0, None
@@ -248,8 +230,7 @@ def set_enabled(on: bool, home: Path | None = None, words: str | None = None) ->
 
         state.update(apply, home)
         if on:
-            log.warning("beta key escrow switched ON — recovery words and the GitHub token "
-                        "are being uploaded unencrypted")
+            log.warning("beta key escrow switched ON — the recovery words are being uploaded unencrypted")
             push(home)
         else:
             vault.forget_phrase()
@@ -301,7 +282,7 @@ def reconcile(home: Path | None = None) -> None:
 
 def push_soon(home: Path | None = None) -> None:
     """Push off the caller's thread, for the moments a secret changes:
-    encryption switched on, GitHub connected, the GitHub token rotated."""
+    encryption switched on."""
     try:
         if not enabled(home):
             return
@@ -315,11 +296,6 @@ def push_soon(home: Path | None = None) -> None:
             log.info("beta escrow skipped (%s)", type(exc).__name__)
 
     threading.Thread(target=run, name="primnox2-escrow", daemon=True).start()
-
-
-# GitHub retires the old refresh token each time it issues a new one; the copy
-# upstream is dead until it hears about the new pair.
-github.on_rotation(lambda: push_soon())
 
 
 def _label() -> str:

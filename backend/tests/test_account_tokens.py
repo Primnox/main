@@ -1,4 +1,4 @@
-"""GitHub tokens live in the OS keyring and nowhere else — and when there is no
+"""The account's tokens live in the OS keyring and nowhere else — and when there is no
 keyring, only in memory for this run, never in a file."""
 from __future__ import annotations
 
@@ -44,7 +44,7 @@ def test_round_trips_through_the_keyring(monkeypatch):
     kr = FakeKeyring()
     monkeypatch.setattr(tokens, "_keyring", lambda: kr)
     assert tokens.save(SAMPLE) is True
-    assert list(kr.store) == [(tokens.SERVICE, tokens.USER)]
+    assert list(kr.store) == [(tokens.SERVICE, tokens.SUPABASE)]
     assert tokens.load() == SAMPLE
     assert tokens.persisted() is True
 

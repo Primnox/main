@@ -34,7 +34,7 @@ The [terminal client](cli.html) reads the key from a file in your data folder th
 
 ## Remote control
 
-A browser reaches your PC only when the PC has [remote control](remote-control.html) on and both are signed in to the same account. What passes between them is encrypted end to end with keys they agree on; the server in between can't read it. Account, backup, encryption, key export and sign-in changes are refused from a browser, by the PC itself.
+A browser reaches your PC only when the PC has [remote control](remote-control.html) on and both are signed in to the same account. What passes between them is encrypted end to end with keys they agree on; the server in between can't read it. Account, encryption, key export and sign-in changes are refused from a browser, by the PC itself.
 
 ## Primnox Web
 

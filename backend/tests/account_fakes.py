@@ -1,16 +1,15 @@
-"""A fake GitHub (and, with `install(..., module=supabase)`, a fake Supabase) for the account tests: an httpx MockTransport that answers
+"""A fake Supabase for the account tests (it was a fake GitHub first): an httpx MockTransport that answers
 from a script and records every request, so tests can assert on what was — and
 was not — sent. Nothing in the account suite touches the real network or the
 real OS keyring."""
 from __future__ import annotations
 
-import base64
 import json
 from typing import Any, Callable
 
 import httpx
 
-from primnox2.account import github, tokens
+from primnox2.account import supabase
 
 
 class FakeKeyring:
@@ -55,8 +54,8 @@ class FakeGitHub:
         status, body = reply(request) if callable(reply) else reply
         return httpx.Response(status, json=body)
 
-    def install(self, monkeypatch, module=github) -> "FakeGitHub":
-        """Answer for `module`'s HTTP calls — github by default, or supabase."""
+    def install(self, monkeypatch, module=supabase) -> "FakeGitHub":
+        """Answer for `module`'s HTTP calls."""
         monkeypatch.setattr(module, "_transport", httpx.MockTransport(self.handler))
         return self
 
@@ -81,12 +80,3 @@ class FakeGitHub:
             parts.append(r.content.decode("utf-8", "replace"))
             parts.extend(f"{k}: {v}" for k, v in r.headers.items())
         return "\n".join(parts)
-
-
-def signed_in_tokens(expires_at: float = 9e12) -> tokens.Tokens:
-    return tokens.Tokens(access_token="ghu_live", refresh_token="ghr_live",
-                         access_expires_at=expires_at, refresh_expires_at=9e12)
-
-
-def b64(data: bytes) -> str:
-    return base64.b64encode(data).decode("ascii")

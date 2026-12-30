@@ -19,8 +19,8 @@ English, and the product must work for them as well as for English.
 Single-user, single-machine. There is one Primnox account (email and password,
 or GitHub), shared with Primnox Web. A person signs in once, and after that
 the app opens straight into their chats, offline included. Conversations,
-memory and the knowledge graph stay on the machine. The only copy anywhere
-else is the optional encrypted backup to the user's own GitHub repository.
+memory and the knowledge graph stay on the machine, and there is no copy
+anywhere else.
 
 ## Product Purpose
 
@@ -47,9 +47,8 @@ rather than the claim being softened:
    sees the real names. Code sessions are the one exception, by the owner's
    decision of 2026-12-22, and the app says so. A BIP-39 mnemonic-encrypted
    database, encrypted on disk while the app is open too (SQLCipher: AES-256
-   with an HMAC-SHA512 tag per page; key from PBKDF2-SHA512 of the 12 words;
-   backups sealed with AES-256-GCM under the same key). The user holds a key
-   the app cannot recover for them.
+   with an HMAC-SHA512 tag per page; key from PBKDF2-SHA512 of the 12 words).
+   The user holds a key the app cannot recover for them.
 2. **Verified runtime, not vibes.** A normative written spec (CRS/1.0) with a
    layered verification suite proving the runtime behaves — including failure
    states, cancellation, crash recovery, and reconnect replay — plus an
@@ -128,8 +127,8 @@ Confirmed capabilities on `main`:
 - **Elsewhere.** A terminal client, Primnox Web in the browser (sealed before it
   leaves the page), and remote control of one's own PC from there.
 - **Around the app.** Usage panel (cost only as the provider reported it, never
-  estimated), Mission control, a benchmark tab, Ctrl+K search, in-app updates,
-  and the optional encrypted backup to the user's own GitHub repository.
+  estimated), Mission control, a benchmark tab, Ctrl+K search and in-app
+  updates.
 
 Constraints that future work must respect:
 
@@ -139,7 +138,7 @@ Constraints that future work must respect:
 - **Loopback only.** The backend binds localhost and verifies Origin on every
   state-changing request. It is not, and must not become, a network service.
 - **One database.** Conversations, memory, and the graph share `primnox.db`,
-  so there is exactly one file to encrypt, back up, or lose.
+  so there is exactly one file to encrypt, copy, or lose.
 - **Honest failure over silent fallback.** A turn that produced nothing fails
   with a reason; isolation that cannot be established refuses to run.
 

@@ -58,7 +58,7 @@ Everything that happens is an event with a number, kept in the database and then
 | `computer` | Reading and working windows |
 | `agenda`, `todos` | The calendar, its reminders and what Primnox does by itself; the to-do list |
 | `study` | Lessons and the code that draws them |
-| `storage`, `account` | The database, encryption, signing in, backup |
+| `storage`, `account` | The database, encryption, signing in |
 
 ## The small models inside
 

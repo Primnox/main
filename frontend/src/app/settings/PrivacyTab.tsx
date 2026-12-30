@@ -24,7 +24,6 @@ import { api, friendlyError, turnsFromHistory, type VaultStatus } from '../../li
 import { allChatsAsMarkdown, type ExportedChat } from '../../lib/exportChat';
 import { saveArtifact } from '../artifactMeta';
 import { inTauri, restartApp } from '../../lib/updates';
-import { useAccount } from '../account/context';
 import { RecoveryWords } from '../account/RecoveryWords';
 import { GuideInline } from './GuideInline';
 import { PartRow } from './PartRow';
@@ -91,7 +90,6 @@ export function PrivacyTab() {
   const [mirrorBusy, setMirrorBusy] = useState(false);
   const [mirrorError, setMirrorError] = useState<string | null>(null);
 
-  const { account } = useAccount();
   const [vault, setVault] = useState<VaultStatus | null>(null);
   const [vaultUnknown, setVaultUnknown] = useState(false);
   const [vaultBusy, setVaultBusy] = useState(false);
@@ -207,8 +205,6 @@ export function PrivacyTab() {
       setVaultBusy(false);
     }
   };
-
-  const backupOn = account.backup.state !== 'off' && account.backup.state !== 'needs_install';
 
   return (
     <>
@@ -382,8 +378,6 @@ export function PrivacyTab() {
             <DialogTitle>Turn off encryption?</DialogTitle>
             <DialogContent>
               The next time Primnox starts, the database goes back to being stored unencrypted on disk.
-              {backupOn &&
-                ' Your GitHub backup stops too — it only ever uploads encrypted data. What is already in the repository stays, and still opens with your current 12 words.'}
             </DialogContent>
             <DialogActions>
               <Button appearance="secondary" onClick={() => setConfirmDisable(false)}>

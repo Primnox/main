@@ -537,17 +537,6 @@ REGISTRY: dict[str, Tunable] = {t.key: t for t in [
        "Longest answer to a question asked about the drawing.",
        "Answers attach to a node on the board; long ones bury it and drift off "
        "the object asked about, short ones drop the reason."),
-
-    # ── Backup (account/backup.py) ───────────────────────────────────────
-    _t("backup.interval_hours", 24, int, 1, 720,
-       "How often the encrypted backup is pushed to your GitHub repo, at most.",
-       "Every push uploads the whole encrypted database — there are no deltas — "
-       "so a short interval on a large database spends bandwidth all day. A "
-       "push is also skipped when nothing changed since the last one."),
-    _t("backup.retry_minutes", 30, int, 5, 1440,
-       "How long a failed backup waits before trying again.",
-       "Short retries hammer GitHub while you are offline; long ones leave a "
-       "day's work unbacked-up after a brief outage."),
 ]}
 
 _lock = threading.RLock()

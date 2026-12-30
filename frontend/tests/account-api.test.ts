@@ -16,15 +16,8 @@ describe('account API client', () => {
     await api.signinGithub();
     await api.signinCancel();
     await api.signout();
-    await api.githubConnect();
-    await api.githubOpen();
-    await api.githubCancel();
-    await api.githubDisconnect();
-    await api.backupEnable();
-    await api.backupDisable();
-    await api.backupRun();
-    await api.backupConfirmOwner();
-    await api.openAccountPage('install');
+    await api.openFormerBackup('repo');
+    await api.dismissFormerBackup();
     const calls = fetchMock.mock.calls.map(([url, init]) => `${(init as RequestInit | undefined)?.method ?? 'GET'} ${String(url).replace(API, '')}`);
     expect(calls).toEqual([
       'GET /account',
@@ -33,15 +26,8 @@ describe('account API client', () => {
       'POST /account/signin/github',
       'POST /account/signin/cancel',
       'POST /account/signout',
-      'POST /account/github/connect',
-      'POST /account/github/open',
-      'POST /account/github/cancel',
-      'POST /account/github/disconnect',
-      'POST /account/backup/enable',
-      'POST /account/backup/disable',
-      'POST /account/backup/run',
-      'POST /account/backup/confirm_owner',
-      'POST /account/open',
+      'POST /account/former-backup/open',
+      'POST /account/former-backup/dismiss',
     ]);
   });
 
@@ -58,14 +44,14 @@ describe('account API client', () => {
 
   it('surfaces {code, message} refusals intact', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => reply(409, {
-      detail: { code: 'vault_off', message: 'Turn on encryption first.' },
+      detail: { code: 'words_needed', message: 'Type your 12 words.' },
     })));
-    const err = await api.backupEnable().catch((e) => e);
+    const err = await api.setBeta({ escrow: true }).catch((e) => e);
     expect(err).toBeInstanceOf(ApiError);
     expect(err).toBeInstanceOf(Error);
-    expect(err.code).toBe('vault_off');
+    expect(err.code).toBe('words_needed');
     expect(err.status).toBe(409);
-    expect(err.message).toBe('Turn on encryption first.');
+    expect(err.message).toBe('Type your 12 words.');
   });
 
   it('keeps plain string details working for every older route', async () => {
