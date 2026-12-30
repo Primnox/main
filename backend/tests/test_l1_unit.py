@@ -149,7 +149,7 @@ class TestContextService:
         bundle = context.build(conversation, "what is in it?", turn_id=tid, budget=50_000)
         joined = "\n".join(m["content"] for m in bundle.messages)
         assert "scan.png" in joined
-        assert "OCR" in joined or "no text" in joined
+        assert "no words were read from this picture" in joined or "no text" in joined
 
 
 # ── Event sequencer ──────────────────────────────────────────────────────────

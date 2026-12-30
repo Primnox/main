@@ -233,9 +233,20 @@ def test_a_course_forgets_that_an_old_scan_said_nothing(tmp_path, reader, monkey
     assert "4,250 rupees" in material.pages(asset["id"])[0][1]
 
 
+def test_what_stands_beside_each_other_is_one_line_but_not_two_columns_of_text():
+    receipt = [f"20 {y} 300 {y + 30} {n} x seeds" for n, y in ((1, 100), (2, 150))] + ["30 200 180 230 TOTAL", "700 104 780 132 1.15", "702 149 780 181 2.25",
+                                                                                      "700 201 790 229 3.40"]
+    assert ocr._laid_out("\n".join(receipt)) == "1 x seeds   1.15\n2 x seeds   2.25\nTOTAL   3.40"
+    left = [f"20 {y} 480 {y + 30} the left side goes on {y}" for y in range(100, 600, 50)]
+    right = [f"520 {y} 980 {y + 30} the right side goes on {y}" for y in range(100, 600, 50)]
+    assert ocr._laid_out("\n".join(left + right)).splitlines()[:2] == ["the left side goes on 100", "the left side goes on 150"]
+    assert ocr._laid_out("") == ""
+
+
 def test_chinese_and_japanese_come_without_a_space_after_each_character():
-    assert ocr._joined("\u8bf7 \u5728 3 \u6708 15 \u65e5 \u524d \u4ed8 \u6b3e \u3002 Thank you") == "\u8bf7\u5728 3 \u6708 15 \u65e5\u524d\u4ed8\u6b3e\u3002 Thank you"
-    assert ocr._joined("\ud68c\uc758 \ub294 at ten") == "\ud68c\uc758 \ub294 at ten"               # Korean puts spaces between words
+    said = lambda text: ocr._laid_out("0 0 9 9 " + text)          # noqa: E731
+    assert said("\u8bf7 \u5728 3 \u6708 15 \u65e5 \u524d \u4ed8 \u6b3e \u3002 Thank you") == "\u8bf7\u5728 3 \u6708 15 \u65e5\u524d\u4ed8\u6b3e\u3002 Thank you"
+    assert said("\ud68c\uc758 \ub294 at ten") == "\ud68c\uc758 \ub294 at ten"               # Korean puts spaces between words
 
 
 def test_changing_a_scan_says_what_can_be_done(tmp_path):
@@ -248,7 +259,7 @@ def test_what_the_reader_prints_is_put_to_its_pages(tmp_path, monkeypatch):
 
     def run(command, env, **_):
         ran.update(env)
-        return SimpleNamespace(returncode=0, stdout="\ufeff\f0\r\nInvoice 2041\r\nTotal\r\n\f4\r\n\f5\r\nEnd\r\n".encode(), stderr=b"page 4: bad")
+        return SimpleNamespace(returncode=0, stdout="\ufeff\f0\r\n10 10 90 30 Invoice 2041\r\n10 50 60 70 Total\r\n\f4\r\n\f5\r\n1 2 3 4 End\r\n".encode(), stderr=b"page 4: bad")
     monkeypatch.setattr(ocr, "available", lambda: True)
     monkeypatch.setattr(subprocess, "run", run)
     assert ocr.read_pages(tmp_path / "a.pdf", [0, 4, 5, 6], 30) == {0: "Invoice 2041\nTotal", 4: "", 5: "End"}
@@ -291,14 +302,70 @@ def test_windows_reads_a_scan_however_it_was_made(tmp_path):
     assert meta["ocr"] is True
 
 
+LETTER = """Green Hill Garden Club, 4 Mill Lane, Harrow
+Dear Mr Okafor,
+thank you for your letter of 3 January. Your plot is number 17, next to
+the water tap. The yearly fee is 84.50 euros, due on 15 March 2027.
+Please bring your own tools, and close the gate when you leave.""".splitlines()
+
+
+@windows
+def test_windows_reads_pages_that_were_put_in_wrong(tmp_path):
+    page = _picture(LETTER, (1768, 2500))
+    turned = [page, page.rotate(180), page.rotate(90, expand=True), page.rotate(-90, expand=True), page.rotate(3, fillcolor="white"),
+              _picture(["Invoice 2041"]).rotate(180)]
+    from reportlab.lib.utils import ImageReader
+    from reportlab.pdfgen import canvas
+    c = canvas.Canvas(str(tmp_path / "a.pdf"))
+    for image in turned:
+        size = (595, 842) if image.height > image.width else (842, 595)
+        c.setPageSize(size)
+        c.drawImage(ImageReader(image), 0, 0, *size)
+        c.showPage()
+    c.save()
+    got = pdf_text.read(tmp_path / "a.pdf", scans=True)
+    for n, said in enumerate(got.pages[:5]):
+        assert "The yearly fee is 84.50 euros" in said and said.startswith("Green Hill"), (n, got.pages)
+    assert got.pages[5] == "Invoice 2041"
+    page.rotate(90, expand=True).save(tmp_path / "photo.png")
+    assert "The yearly fee is 84.50 euros" in ocr.read_text(tmp_path / "photo.png")
+
+
+@windows
+def test_windows_keeps_a_price_with_its_item_on_a_long_receipt(tmp_path):
+    from PIL import Image, ImageDraw, ImageFont
+    image = Image.new("RGB", (700, 5000), "white")
+    draw, font = ImageDraw.Draw(image), ImageFont.load_default(40)
+    for n in range(1, 51):
+        draw.text((30, n * 90), f"{n} x seed packet", font=font, fill="black")
+        draw.text((560, n * 90), f"{n}.{n % 9 + 1}5", font=font, fill="black")
+    from reportlab.lib.utils import ImageReader
+    from reportlab.pdfgen import canvas
+    c = canvas.Canvas(str(tmp_path / "a.pdf"), pagesize=(227, 1621))
+    c.drawImage(ImageReader(image), 0, 0, 227, 1621)
+    c.save()
+    image.save(tmp_path / "photo.png")
+    for said in (pdf_text.read(tmp_path / "a.pdf", scans=True).pages[0], ocr.read_text(tmp_path / "photo.png")):
+        rows = [" ".join(row.split()) for row in said.splitlines()]
+        right = sum(f"{n} x seed packet {n}.{n % 9 + 1}5" in rows for n in range(1, 51))
+        assert right > 40, said
+
+
 @windows
 def test_windows_stops_in_time_and_a_broken_file_is_no_error(tmp_path):
     import time
-    path = _pdf(tmp_path / "a.pdf", [_picture()] * 40)
+    from PIL import Image, ImageDraw, ImageFont
+    full = Image.new("RGB", (1768, 2500), "white")
+    draw, font = ImageDraw.Draw(full), ImageFont.load_default(36)
+    for n in range(45):
+        draw.text((110, 120 + n * 50), LETTER[n % 4 + 1].replace("letter", "rupees"), font=font, fill="black")
+    path = _pdf(tmp_path / "a.pdf", [full] * 40)
     start = time.monotonic()
     all_of_them = ocr.read_pages(path, list(range(40)), 90)
     took = time.monotonic() - start
-    assert took < 45, f"40 pages took {took:.0f} s, and SCAN_SECONDS is meant to be enough for most scans"
+    import warnings
+    warnings.warn(f"TIMED 40 full pages in {took:.1f} s", stacklevel=1)
+    assert took < 60, f"40 pages took {took:.0f} s, and SCAN_SECONDS is meant to be enough for most scans"
     assert len(all_of_them) == 40 and all("rupees" in t for t in all_of_them.values())
     assert 0 < len(ocr.read_pages(path, list(range(40)), 1)) < 40
     (tmp_path / "b.pdf").write_bytes(b"%PDF-1.7 not one")

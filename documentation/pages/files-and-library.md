@@ -26,9 +26,12 @@ Word, Excel, PowerPoint and CSV files can be changed in the viewer. Saving makes
 The pages of a scan are pictures. On Windows, Primnox reads the words on them when you attach the file, with the text reader that is built into Windows, and you can ask about it like any other. This happens on your PC: the pictures of the pages aren't sent anywhere. The words go to the model you have chosen, as with any file.
 
 - A letter or a figure can be read wrong. Check amounts, dates and names against the page.
-- It reads the languages set up in Windows (**Settings › Time & language › Language & region**). Handwriting mostly doesn't work.
+- A page that was put in upside down or sideways is turned the right way.
+- It reads the languages set up in Windows (**Settings › Time & language › Language & region**), of the 25 that Windows can read: English, German, French, Spanish, Russian, Chinese, Japanese, Korean and others, but not Hindi or Arabic. Handwriting mostly doesn't work.
+- Only pages that are a picture are read this way. A chart or a photo on a page of ordinary text isn't.
 - Reading stops after a minute and a half. If a long scan isn't finished by then, Primnox says which pages are missing.
 - Scans that were in your Library already are read the next time Primnox starts.
+- A PDF locked with a password can't be opened. Attach a copy without one.
 - On Linux and macOS a scan can't be read, unless the scanner saved the words in the file. Primnox tells you so.
 
 ## Change a PDF or Word file

@@ -18,7 +18,9 @@
   drawn and read by Windows itself, on the PC (`assets/ocr.py` `read_pages`), in a chat, in a course and in your folders. The text says
   which pages were read from pictures, and which weren't, since a figure can be misread. Scans that are in the Library already are read at
   the next start. Where a scan can't be read, the model is told so, and not to guess: it had been told to write a new document with its
-  words, which it didn't have. The help named a program, Tesseract, that Primnox doesn't use.
+  words, which it didn't have. A page that lies upside down or on its side is turned: Windows doesn't, and gave nonsense that
+  read like words. What stands in one row stays in one, so that a receipt keeps each price with its item; photos too. A locked PDF is
+  called locked, not damaged. The help named a program, Tesseract, that Primnox doesn't use.
 - **Chinese and Japanese in a PDF are letters on Linux too.** Primnox took the first font there was, also one without them, and
   drew empty boxes (`sandbox/doc_themes.py` `_pdf_font`).
 - **Attach the same file again, and that is the file Primnox works on.** After a change, attaching the original once more, in the same

@@ -19,8 +19,8 @@ from ..child_env import child_env
 log = logging.getLogger("primnox2.assets.ocr")
 
 TIMEOUT_SECONDS = 40
-# The recogniser refuses very large bitmaps, and a phone photo easily is one.
-MAX_SIDE = 2500
+# The recogniser refuses very large bitmaps (OcrEngine.MaxImageDimension), and what is this large reads as well as anything larger.
+MAX_SIDE, FARTHEST = 2500, 10_000
 # A till receipt a metre long, drawn 2500 high, is too narrow to read: a page is at least this wide, as far as the recogniser goes.
 MIN_ACROSS = 1200
 # Their numbers go to the recogniser in one variable, and Windows gives that 32,767 characters.
@@ -29,6 +29,9 @@ MAX_PAGES = 4000
 _CJK = "\u3001-\u30ff\u3400-\u9fff\uf900-\ufaff\uff01-\uff5e"
 _APART = re.compile(f"(?<=[{_CJK}]) (?=[{_CJK}])")
 
+# The recogniser reads a page as it lies. One scanned upside down came back as "Einseell even 'spe691 pum", three quarters of its
+# letters, and one on its side as single letters (measured on Windows, 2026-12-30). So each page is read both ways up, and on its
+# side where neither has words, and what has the most letters in whole words is taken. A look takes a tenth of a second.
 _HEAD = r"""
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
@@ -41,15 +44,48 @@ $asTask = ([System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object {
 function Wait-Op($op, [Type]$type) { $t = $asTask.MakeGenericMethod($type).Invoke($null, @($op)); $t.Wait(); $t.Result }
 $engine = [Windows.Media.Ocr.OcrEngine]::TryCreateFromUserProfileLanguages()
 if ($null -eq $engine) { exit 2 }
+$null = [Windows.Graphics.Imaging.BitmapTransform, Windows.Graphics, ContentType=WindowsRuntime]
+function Read-Turned($decoder, [string]$turn) {
+  $how = [Windows.Graphics.Imaging.BitmapTransform]::new()
+  $how.Rotation = [Windows.Graphics.Imaging.BitmapRotation]::$turn
+  $bitmap = Wait-Op ($decoder.GetSoftwareBitmapAsync([Windows.Graphics.Imaging.BitmapPixelFormat]::Bgra8, [Windows.Graphics.Imaging.BitmapAlphaMode]::Premultiplied, $how, [Windows.Graphics.Imaging.ExifOrientationMode]::IgnoreExifOrientation, [Windows.Graphics.Imaging.ColorManagementMode]::DoNotColorManage)) ([Windows.Graphics.Imaging.SoftwareBitmap])
+  $found = Wait-Op ($engine.RecognizeAsync($bitmap)) ([Windows.Media.Ocr.OcrResult])
+  $bitmap.Dispose()
+  $words = 0; $letters = 0; $score = 0; $lines = @()
+  foreach ($line in $found.Lines) {
+    $left = $top = [double]::MaxValue; $right = $low = 0.0
+    foreach ($word in $line.Words) {
+      $box = $word.BoundingRect
+      $left = [Math]::Min($left, $box.X); $top = [Math]::Min($top, $box.Y)
+      $right = [Math]::Max($right, $box.X + $box.Width); $low = [Math]::Max($low, $box.Y + $box.Height)
+      $n = ($word.Text -replace '\W', '').Length
+      $words += 1; $letters += $n; $score += $n
+      if ($word.Text -match '^\p{L}{3,}[.,;:!?)]*$') { $score += 2 * $n }
+    }
+    $lines += "$([int]$left) $([int]$top) $([int]$right) $([int]$low) $($line.Text)"
+  }
+  @{ Lines = $lines; Score = $score; Single = ($letters -lt 2 * $words) -or ($words -lt 3) }
+}
+function Read-Page($decoder) {
+  $best = Read-Turned $decoder 'None'
+  $other = Read-Turned $decoder 'Clockwise180Degrees'
+  $single = $best.Single -and $other.Single
+  if ($other.Score -gt 1.05 * $best.Score) { $best = $other }
+  if ($single) {
+    foreach ($turn in 'Clockwise90Degrees', 'Clockwise270Degrees') {
+      $other = Read-Turned $decoder $turn
+      if ($other.Score -gt 1.05 * $best.Score) { $best = $other }
+    }
+  }
+  $best.Lines
+}
 """
 
 _PICTURE = _HEAD + r"""
 $file = Wait-Op ([Windows.Storage.StorageFile]::GetFileFromPathAsync($env:PRIMNOX_OCR_PATH)) ([Windows.Storage.StorageFile])
 $stream = Wait-Op ($file.OpenAsync([Windows.Storage.FileAccessMode]::Read)) ([Windows.Storage.Streams.IRandomAccessStream])
 $decoder = Wait-Op ([Windows.Graphics.Imaging.BitmapDecoder]::CreateAsync($stream)) ([Windows.Graphics.Imaging.BitmapDecoder])
-$bitmap = Wait-Op ($decoder.GetSoftwareBitmapAsync()) ([Windows.Graphics.Imaging.SoftwareBitmap])
-$result = Wait-Op ($engine.RecognizeAsync($bitmap)) ([Windows.Media.Ocr.OcrResult])
-$result.Lines | ForEach-Object { $_.Text }
+Read-Page $decoder
 $stream.Dispose()
 """
 
@@ -81,10 +117,7 @@ foreach ($n in $env:PRIMNOX_OCR_PAGES.Split(',')) {
     $asAction.Invoke($null, @($page.RenderToStreamAsync($drawn, $how))).Wait()
     $drawn.Seek(0)
     $decoder = Wait-Op ([Windows.Graphics.Imaging.BitmapDecoder]::CreateAsync($drawn)) ([Windows.Graphics.Imaging.BitmapDecoder])
-    $bitmap = Wait-Op ($decoder.GetSoftwareBitmapAsync()) ([Windows.Graphics.Imaging.SoftwareBitmap])
-    $result = Wait-Op ($engine.RecognizeAsync($bitmap)) ([Windows.Media.Ocr.OcrResult])
-    $lines = @($result.Lines | ForEach-Object { $_.Text })
-    $bitmap.Dispose()
+    $lines = @(Read-Page $decoder)
   } catch {
     [Console]::Error.WriteLine("page ${n}: $($_.Exception.Message)")
   } finally {
@@ -109,7 +142,7 @@ def read_text(path: Path) -> str:
     smaller: Path | None = None
     try:
         smaller = _shrunk(path)
-        return _joined(_run(_PICTURE, TIMEOUT_SECONDS, PRIMNOX_OCR_PATH=str((smaller or path).resolve())).strip())
+        return _laid_out(_run(_PICTURE, TIMEOUT_SECONDS, PRIMNOX_OCR_PATH=str((smaller or path).resolve())))
     except Exception:  # noqa: BLE001 — a picture we cannot read is still a picture
         log.warning("text recognition failed", exc_info=True)
         return ""
@@ -133,13 +166,34 @@ def read_pages(path: Path, numbers: "list[int]", seconds: float) -> "dict[int, s
     out = {}
     for part in said.split("\f")[1:]:
         number, _, lines = part.partition("\n")
-        out[int(number)] = _joined(lines.strip())
+        out[int(number)] = _laid_out(lines)
     return out
 
 
-def _joined(text: str) -> str:
-    """Chinese and Japanese without the space the recogniser puts after each character."""
-    return _APART.sub("", text)
+_BOX = re.compile(r"(-?\d+) (-?\d+) (-?\d+) (-?\d+) (.*)")
+COLUMN_WORDS, COLUMN_ROWS = 4, 5
+
+
+def _laid_out(said: str) -> str:
+    """The lines with what stands beside each other in one line, from "left top right bottom words".
+
+    The recogniser ends a line at a wide gap, and gave a receipt as all its items and then all its prices (2026-12-30). Text in
+    columns stays as it came, one column after the other: there each side has a good many words, row after row."""
+    lines = [(*map(int, m.groups()[:4]), m[5].strip()) for m in map(_BOX.match, said.splitlines()) if m]
+    rows: list[list[tuple]] = []
+    for line in sorted(lines, key=lambda x: (x[1] + x[3], x[0])):
+        last = rows[-1][-1] if rows else None
+        shared = min(last[3], line[3]) - max(last[1], line[1]) if last else 0
+        if last and 2 * shared > min(last[3] - last[1], line[3] - line[1]):
+            rows[-1].append(line)
+        else:
+            rows.append([line])
+    beside = [row for row in rows if len(row) > 1]
+    wordy = sum(all(len(x[4].split()) >= COLUMN_WORDS for x in row) for row in beside)
+    if wordy >= COLUMN_ROWS and 2 * wordy >= len(beside):
+        rows = [[line] for line in lines]
+    # Chinese and Japanese come with a space after each character.
+    return _APART.sub("", "\n".join("   ".join(x[4] for x in sorted(row)) for row in rows))
 
 
 def _run(script: str, timeout: float, **env: str) -> str:
@@ -159,9 +213,11 @@ def _shrunk(path: Path) -> Path | None:
     from PIL import Image
 
     with Image.open(path) as image:
-        if max(image.size) <= MAX_SIDE:
+        # A long screenshot stays wide enough to read, as a long page does.
+        most = min(FARTHEST, max(MAX_SIDE, MIN_ACROSS * max(image.size) // max(1, min(image.size))))
+        if max(image.size) <= most:
             return None
-        image.thumbnail((MAX_SIDE, MAX_SIDE))
+        image.thumbnail((most, most))
         fd, name = tempfile.mkstemp(prefix="primnox-ocr-", suffix=".png")
         os.close(fd)
         image.convert("RGB").save(name)
