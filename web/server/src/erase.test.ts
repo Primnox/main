@@ -52,7 +52,7 @@ onSessionGone((id) => gone.push(id));
 let app: FastifyInstance;
 const start = () => {
   app = Fastify();
-  registerRoutes(app, { sync: { schedule: () => undefined, flush: async () => undefined } } as never);
+  registerRoutes(app);
 };
 beforeEach(() => {
   ran = [];

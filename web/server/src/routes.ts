@@ -13,8 +13,6 @@ import { appendEvent, replayAfter, type EventPayload } from './events.js';
 import { pool, tx } from './db.js';
 import { BadBatch, putRecords, Saves, syncAfter, validateBatch } from './records.js';
 import { costOf, inFlightHook, limits } from './inflight.js';
-import type { SyncQueue } from './sync.js';
-import { bootstrapUserRepo, Refused } from './github-connection.js';
 import { config } from './config.js';
 import { issueTesterKey, openRouterKeys, testerKeyStatus, type TesterKeyDeps, placeOf } from './tester-keys.js';
 import { creditIsOff, nudge, usageFor, usageWithoutKey } from './tester-limits-db.js';
@@ -26,10 +24,6 @@ import { measureR2, r2FromEnv, registerFileLinks } from './r2.js';
 import { Room, measureIn, roomHook } from './room.js';
 import { emptyBody } from './errors.js';
 import { eraseData, registerAccountDeletion } from './erase.js';
-
-export interface RouteDeps {
-  sync: SyncQueue;
-}
 
 // Ids have a longest length because room.ts counts what is in a row, not what it is called. With none, 2,600 letters of
 // anybody's text went into an event's conversation_id: 1.6 MB kept, 0.15 counted, so 50 MB of room held about 540 (2026-12-28).
@@ -145,7 +139,7 @@ function testerKeyDeps(): TesterKeyDeps {
   };
 }
 
-export function registerRoutes(app: FastifyInstance, deps: RouteDeps): void {
+export function registerRoutes(app: FastifyInstance): void {
   app.get('/health', async () => ({ ok: true, ts: Date.now() }));
 
   const limiter = new RateLimiter(config.rateLimitPerMin);
@@ -274,7 +268,6 @@ export function registerRoutes(app: FastifyInstance, deps: RouteDeps): void {
           );
         });
 
-        deps.sync.schedule(userId); // §W2 — debounced encrypted mirror to the user's repo
         return reply.send({ sequence: appended.sequence });
       },
     );
@@ -357,7 +350,6 @@ export function registerRoutes(app: FastifyInstance, deps: RouteDeps): void {
           b.key_version,
         ],
       );
-      deps.sync.schedule(userId); // mirror the vault tree to the repo if connected (§9.2)
       return reply.send({ ok: true });
     });
 
@@ -386,8 +378,6 @@ export function registerRoutes(app: FastifyInstance, deps: RouteDeps): void {
 
     // Start over — a lost passphrase with no recovery phrase. Drops the vault
     // row and this user's runtime content so first-run can build a new one.
-    // The GitHub connection is intentionally left alone (the repo stays; a new
-    // vault re-syncs into it).
     r.delete('/vault', async (req, reply) => {
       const userId = req.principal!.userId;
       // A save already on its way was kept after everything had been deleted, and "ok" was said over it.
@@ -399,51 +389,6 @@ export function registerRoutes(app: FastifyInstance, deps: RouteDeps): void {
       return reply.send({ ok: true });
     });
     registerAccountDeletion(r, { saves, r2, devices });
-
-    // CRS/1.0-W §8, §W2 — record a GitHub App installation for this user.
-    // `code` is GitHub's word for who this is: it lets the server ask, as them,
-    // which installations are theirs, create the private primnox-data repo and
-    // attach it (§3.5). An installation id alone proves nothing (anyone can type
-    // a number), so without a code there is nothing to connect.
-    r.post<{ Body: { installation_id?: string; code?: string } }>(
-      '/github/connect',
-      async (req, reply) => {
-        const userId = req.principal!.userId;
-        const bodyInstall = String(req.body.installation_id ?? '');
-        const code = typeof req.body.code === 'string' ? req.body.code : '';
-        if (!code) {
-          return reply.code(400).send({ error: 'GitHub didn’t say who you are. Connect GitHub again from Settings.' });
-        }
-
-        let repoFullName: string;
-        let repoId: number;
-        let installationId: string;
-        try {
-          ({ repoFullName, repoId, installationId } = await bootstrapUserRepo(
-            code,
-            /^\d+$/.test(bodyInstall) ? bodyInstall : undefined,
-          ));
-        } catch (e) {
-          if (e instanceof Refused) return reply.code(400).send({ error: e.message });
-          req.log.error({ err: e }, 'could not connect GitHub');
-          return reply.code(502).send({ error: 'Primnox couldn’t connect to GitHub just now. Try again in a minute.' });
-        }
-
-        await pool.query(
-          `INSERT INTO github_connection (user_id, installation_id, repo_id, repo_full_name, status)
-           VALUES ($1, $2, $3, $4, 'connected')
-           ON CONFLICT (user_id) DO UPDATE
-             SET installation_id = EXCLUDED.installation_id,
-                 repo_id = EXCLUDED.repo_id,
-                 repo_full_name = EXCLUDED.repo_full_name,
-                 status = 'connected',
-                 connected_at = now()`,
-          [userId, installationId, String(repoId), repoFullName],
-        );
-        void deps.sync.flush(userId); // populate the repo now, not just after the next turn
-        return reply.send({ connected: true, repo_full_name: repoFullName });
-      },
-    );
 
     // Beta testers' model keys: whether this person may get one, and has one.
     r.get<{ Querystring: { place?: string } }>('/model-key', async (req) => {
@@ -493,21 +438,6 @@ export function registerRoutes(app: FastifyInstance, deps: RouteDeps): void {
         [userId, passphrase],
       );
       return reply.send({ stored: true });
-    });
-
-    r.post('/github/disconnect', async (req, reply) => {
-      const userId = req.principal!.userId;
-      await pool.query(`DELETE FROM github_connection WHERE user_id = $1`, [userId]);
-      return reply.send({ connected: false });
-    });
-
-    r.get('/github/status', async (req, reply) => {
-      const userId = req.principal!.userId;
-      const { rows } = await pool.query<{ repo_full_name: string | null; status: string }>(
-        `SELECT repo_full_name, status FROM github_connection WHERE user_id = $1`,
-        [userId],
-      );
-      return reply.send(rows[0] ?? { status: 'disconnected', repo_full_name: null });
     });
   });
 }

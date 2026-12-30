@@ -23,7 +23,7 @@ let app: FastifyInstance;
 beforeEach(() => {
   kept = 0;
   app = Fastify({ routerOptions: { maxParamLength: 5000 } });
-  registerRoutes(app, { sync: { schedule: () => undefined } } as never);
+  registerRoutes(app);
 });
 const post = async (url: string, payload: object) => (await app.inject({ method: 'POST', url, payload })).statusCode;
 

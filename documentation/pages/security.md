@@ -38,7 +38,7 @@ A browser reaches your PC only when the PC has [remote control](remote-control.h
 
 ## Primnox Web
 
-Each account's rows in the database can be read only by that account. Users can't write the tables the server keeps (roles, AI credits and requests for them, GitHub connections, sync state); only the server writes them. The server answers at most 600 requests a minute per account, and keeps at most about 50 MB of chats for each, so no one account can fill the database for everyone. Attachments are capped at 25 MB, and private to their owner. A backup to GitHub goes only to a private repository, which is looked at again each time. Deleting an account asks for its email address, and the account itself goes last: if any part couldn't be deleted, it is still there to ask again.
+Each account's rows in the database can be read only by that account. Users can't write the tables the server keeps (roles, AI credits and requests for them); only the server writes them. The server answers at most 600 requests a minute per account, and keeps at most about 50 MB of chats for each, so no one account can fill the database for everyone. Attachments are capped at 25 MB, and private to their owner. Deleting an account asks for its email address, and the account itself goes last: if any part couldn't be deleted, it is still there to ask again.
 
 If you say yes to [the same chats on the web](web.html#the-same-chats-as-on-your-pc), your PC seals each record with AES-256 before it leaves, bound to what it is, so the server can't swap one for another. The key is in your system's keychain on the PC, and goes when you sign out. A browser using your PC through remote control can't switch this on or off.
 

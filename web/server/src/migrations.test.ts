@@ -101,3 +101,18 @@ describe('what 0015 adds', () => {
     expect(fix).toMatch(/alter default privileges in schema public revoke truncate on tables from anon, authenticated/);
   });
 });
+
+/* The copy in somebody's own GitHub, taken out on 2026-12-30: what is kept on the web is on Primnox's server only. */
+describe('the copy on GitHub', () => {
+  it('has no way back into the server', () => {
+    const src = fileURLToPath(new URL('.', import.meta.url));
+    const code = readdirSync(src).filter((f) => f.endsWith('.ts') && !f.endsWith('.test.ts')).map((f) => readFileSync(path.join(src, f), 'utf8')).join('\n');
+    expect(code).not.toMatch(/octokit|api\.github\.com|['"`]\/github\//i);
+  });
+
+  it('loses its tables only when they are empty', () => {
+    const drop = read('0017_no_github_backup.sql');
+    expect(drop.indexOf('raise exception')).toBeGreaterThan(0);
+    expect(drop.indexOf('raise exception')).toBeLessThan(drop.indexOf('drop table'));
+  });
+});

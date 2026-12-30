@@ -3,8 +3,8 @@
 **CRS/1.0-W** · 2026-08-30
 
 > Written before Primnox Web was built, and kept for its decisions: code cites it as "ARCHITECTURE_WEB §8" or "D10". The
-> trust model (§2), the two sign-ins (§8), the backup repository's layout (§9.2) and the decisions (§1) hold, but for D2:
-> the passphrase became optional. The event log (§4, §7) was replaced on 2026-12-13 by sealed records, and the interface by
+> trust model (§2), the sign-in with Supabase (§8) and the decisions (§1) hold, but for D2: the passphrase became optional; and
+> for GitHub (D3, D5, §3.5, §W2, §8, §9.2): since 2026-12-30 nothing is copied there, all of it is kept on Primnox's server. The event log (§4, §7) was replaced on 2026-12-13 by sealed records, and the interface by
 > the desktop's own: [WEB_CHAT_ARCHITECTURE.md](WEB_CHAT_ARCHITECTURE.md) has what runs. A simple memory came on
 > 2026-12-30 (`frontend/src/web/memory/`, not as §11 has it); a canvas and the knowledge graph (§12) were never built.
 

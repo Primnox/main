@@ -67,7 +67,7 @@ If your chats are [the same on your PC](#the-same-chats-as-on-your-pc), so is wh
 
 **Settings › Account › Delete account**, and type your email address. It is also on the screen that asks for your passphrase, for when you can't get past it. It deletes your chats, files, saved keys, AI credits and sign-ins from Primnox's server, and signs every device out. It can't be undone, and nobody at Primnox can bring it back.
 
-What isn't on Primnox's server stays: what the desktop app keeps on your PC ([how to delete that](privacy.html#take-it-with-you-or-delete-it)), and a backup in your own GitHub, which you delete there. The log of what admins did stays too, without your address. An admin's account can't be deleted until another admin has taken that role away.
+What isn't on Primnox's server stays: what the desktop app keeps on your PC ([how to delete that](privacy.html#take-it-with-you-or-delete-it)), and [a copy an older version of the desktop app put in your own GitHub](privacy.html#a-copy-on-github-from-an-earlier-version), which you delete there. The log of what admins did stays too, without your address. An admin's account can't be deleted until another admin has taken that role away.
 
 ## Use it like an app
 

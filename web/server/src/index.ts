@@ -1,9 +1,9 @@
 /* Primnox Web — the coordination plane (CRS/1.0-W §3.2).
 
    Not an orchestrator. It verifies identity, assigns the one global event
-   sequence, appends ciphertext to the log, keeps turn/job lifecycle rows, holds
-   the GitHub App key for the encrypted sync job, and runs the origin-disconnect
-   watchdog. It never sees a plaintext prompt, memory, message, or key. */
+   sequence, appends ciphertext to the log, keeps turn/job lifecycle rows, and
+   runs the origin-disconnect watchdog. It never sees a plaintext prompt,
+   memory, message, or key. */
 
 import Fastify, { type FastifyError } from 'fastify';
 import { config } from './config.js';
@@ -11,11 +11,8 @@ import { registerRoutes } from './routes.js';
 import { pool } from './db.js';
 import { startWatchdog } from './watchdog.js';
 import { startLimitWatcher } from './tester-limits-db.js';
-import { SyncQueue, type PendingRow, type VaultRow } from './sync.js';
-import { githubClientFor } from './github-connection.js';
 import { answerFor } from './errors.js';
 import { headersHook } from './headers.js';
-import { replayAfter } from './events.js';
 import { attachRelay } from './relay.js';
 import { SignedOut, verifyBearer } from './auth.js';
 import { onSessionGone, sessionAlive } from './devices.js';
@@ -29,49 +26,7 @@ const app = Fastify({
 
 app.addHook('onRequest', headersHook(config.clientOrigins));
 
-const sync = new SyncQueue({
-  debounceMs: config.syncDebounceMs,
-  githubFor: (userId) =>
-    githubClientFor(userId).catch((e) => {
-      app.log.warn({ err: e }, `[sync] no backup for ${userId}`); // a repository that was made public, among others
-      return null;
-    }),
-  readLastSynced: async (userId) => {
-    const { rows } = await pool.query<{ last_synced_seq: string }>(
-      `SELECT last_synced_seq FROM sync_state WHERE user_id = $1`,
-      [userId],
-    );
-    return rows[0] ? Number(rows[0].last_synced_seq) : 0;
-  },
-  loadPending: async (userId, afterSeq) => {
-    // As /replay does, up to a size: 5000 events of 2 MB would be more than this server has.
-    const rows: PendingRow[] = await replayAfter(userId, afterSeq, 5000);
-    const head = rows.length ? Number(rows[rows.length - 1]!.sequence) : afterSeq;
-    return { rows, head };
-  },
-  loadVault: async (userId) => {
-    const { rows } = await pool.query<VaultRow>(
-      `SELECT kdf, wrapped_dek, wrapped_dek_recovery, recovery_salt_b64, keys_ct, key_version
-         FROM vault WHERE user_id = $1`,
-      [userId],
-    );
-    return rows[0] ?? null;
-  },
-  writeState: async (userId, head, repoHead) => {
-    await pool.query(
-      `INSERT INTO sync_state (user_id, repo_head, last_synced_seq, updated_at)
-       VALUES ($1, $2, $3, now())
-       ON CONFLICT (user_id) DO UPDATE
-         SET repo_head = EXCLUDED.repo_head,
-             last_synced_seq = EXCLUDED.last_synced_seq,
-             updated_at = now()`,
-      [userId, repoHead, head],
-    );
-  },
-  log: (msg, extra) => app.log.info({ extra }, `[sync] ${msg}`),
-});
-
-registerRoutes(app, { sync });
+registerRoutes(app);
 
 app.setErrorHandler((err: FastifyError, req, reply) => {
   req.log.error({ err }, 'request failed');

@@ -39,7 +39,6 @@ export const config = {
   accountRoomMb: num('ACCOUNT_ROOM_MB', 50),
   // And in files, once they are in R2 (r2.ts). Supabase's bucket has its own limit, in migration 0013.
   accountFilesMb: num('ACCOUNT_FILES_MB', 1000),
-  syncDebounceMs: num('SYNC_DEBOUNCE_MS', 5000),
   // The pages that may ask, separated by commas. A list, because the app has two addresses (tester.primnox.tech and Render's
   // own): with room for one, the live server was left on '*'.
   clientOrigins: origins,
@@ -48,10 +47,6 @@ export const config = {
   // Signs the docs' tickets and cookies. Unset: a new one at each start, which only
   // means people open the docs again from Primnox Web after a deploy.
   docsSecret: process.env.DOCS_SECRET ?? '',
-  githubAppId: process.env.GITHUB_APP_ID ?? '',
-  githubAppPrivateKey: pem(process.env.GITHUB_APP_PRIVATE_KEY),
-  githubAppClientId: process.env.GITHUB_APP_CLIENT_ID ?? '',
-  githubAppClientSecret: process.env.GITHUB_APP_CLIENT_SECRET ?? '',
   // BETA ONLY — plaintext passphrase escrow (see migration 0002). Off unless
   // explicitly set to "1". Remove at GA.
   betaEscrow: process.env.BETA_ESCROW === '1',

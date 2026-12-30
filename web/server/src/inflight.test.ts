@@ -41,7 +41,7 @@ async function listen(a: FastifyInstance) {
 beforeEach(async () => {
   slow = Promise.resolve();
   const a = Fastify({ bodyLimit: 2 * MB });
-  registerRoutes(a, { sync: { schedule: () => undefined, flush: async () => undefined } } as never);
+  registerRoutes(a);
   await listen(a);
 });
 afterEach(async () => {

@@ -41,7 +41,7 @@ export function DeleteAccountDialog({ open, onClose, email, erase }: { open: boo
             <DialogTitle>Delete your Primnox account?</DialogTitle>
             <DialogContent>
               Your chats, files, saved keys and AI credits on Primnox’s server are deleted, and every device is signed out. This can’t be undone, by you
-              or by Primnox. What the desktop app keeps on your PC stays there, and so does a backup in your own GitHub.
+              or by Primnox. What the desktop app keeps on your PC stays there, and so does a copy an older version put in your own GitHub.
               <Field label={`Type ${email} to delete it`} style={{ marginTop: tokens.spacingVerticalL }}>
                 <Input value={typed} onChange={(_, d) => setTyped(d.value)} type="email" autoComplete="off" spellCheck={false} disabled={busy} />
               </Field>

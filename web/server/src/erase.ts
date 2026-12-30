@@ -24,7 +24,7 @@ export const DATA = [
   'conversations',
   'folders',
   'usage',
-  'sync_state',
+  'sync_state', // empty, and gone with migration 0017
   'records',
   'record_heads',
   // The passphrase in plain text, for whoever let the beta team keep it (migration 0002). It outlived the vault it opened.
@@ -41,7 +41,7 @@ export const ACCOUNT = [
   'credit_requests',
   'beta_notice',
   'beta_key_escrow',
-  'github_connection',
+  'github_connection', // the same
   'devices',
   'sessions',
   'profiles',

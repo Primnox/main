@@ -108,14 +108,14 @@
   what your message named goes first (`skills/loader.py` `fitted`).
 - **You can delete your account.** Settings › Account on Primnox Web, or the screen that asks for a passphrase you no longer have,
   beside "I've lost both", which keeps the account and empties it. Chats, files, saved keys, AI credits and sign-ins go from the server;
-  what is on your PC and in your own GitHub stays (`web/server/src/erase.ts`, `web/deleteAccount.ts`).
-- **The web's backup goes only to a private repository.** The server took a public one, and an account
-  without a passphrase of its own is sealed with one that everybody can read in this code. No account had a backup
-  (`web/server/src/github-connection.ts`).
+  what is on your PC, and a copy an older version put in your own GitHub, stays (`web/server/src/erase.ts`, `web/deleteAccount.ts`).
+- **Primnox Web keeps no copy on GitHub.** The server could still write an encrypted one to somebody's own repository, though no
+  screen offered it and nobody had one. That code, its settings (`GITHUB_APP_*`) and its two empty tables are gone
+  (`web/supabase/migrations/0017_no_github_backup.sql`): what you keep on the web is on Primnox's server only.
 - **"Delete everything" also takes the passphrase the beta could keep for you.** It stayed behind, readable. Nobody had one there.
 - **Primnox's server is stricter with browsers.** It says which sites may ask it (`CLIENT_ORIGIN` takes several addresses now), can't be
-  put in a frame, insists on an encrypted connection, and with `DATABASE_CA` checks that it is its own database it talks to. A failed
-  GitHub connection says what to do, where it showed the error as it came (`web/server/src/headers.ts`, `db.ts`).
+  put in a frame, insists on an encrypted connection, and with `DATABASE_CA` checks that it is its own database it talks to
+  (`web/server/src/headers.ts`, `db.ts`).
 - **The browser beside a Code session is one that Primnox uses, and you too.** It was two: Primnox got a page's words, fetched without
   a browser, and you a view of your own that it couldn't see. Now it opens the page, clicks, types, picks from lists and reads what
   came of it, on the app it built as on YouTube, and you watch it live and can take over at any time. On other people's sites it

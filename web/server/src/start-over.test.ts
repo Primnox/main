@@ -54,7 +54,7 @@ beforeEach(() => {
   emptied = [];
   filesStay = false;
   app = Fastify();
-  registerRoutes(app, { sync: { schedule: () => undefined, flush: async () => undefined } } as never);
+  registerRoutes(app);
 });
 afterEach(() => app.close());
 

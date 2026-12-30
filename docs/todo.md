@@ -34,7 +34,7 @@
   it would cost nothing, but whether models follow it as well there has to be measured first.
 4. **The rest of the November branch** `claude/cool-ramanujan-jbjy7z`: a board, "save to Desktop, Documents or Downloads" and
    marks on documents that disagree. Its reminders and tasks are on `main` in another form since 2026-12-25.
-6. **The Web server's first event log.** Nothing calls `/conversations/:id/turns`, `/turns/:id/*`, `/replay` and `/github/*`
+6. **The Web server's first event log.** Nothing calls `/conversations/:id/turns`, `/turns/:id/*` and `/replay`
    any more. Take them out of `web/server/src/routes.ts`, with `events.ts` and `watchdog.ts`, at the next deploy.
 7. **Outcomes per turn.** Tests passed, the person corrected it, retried: recorded, so cost per verified outcome can be
    measured.
@@ -70,7 +70,8 @@ KV-cache quantization and offloading, speculative decoding, continuous batching 
 - **Installer size**: PyTorch and transformers are out since 2026-12-25; the engine packs to 372 MB on Linux, without the
   Mirror's model (370 MB). Windows not measured.
 - **Primnox Web's server and database**, by hand in their dashboards (checked 2026-12-29): the health check path `/health` on Render
-  (`web/README.md`); migration `0016_rights_tidied.sql`; a mail sender of its own for Supabase, whose built-in one sends a few emails
+  (`web/README.md`); migration `0016_rights_tidied.sql`; after the next deploy migration
+  `0017_no_github_backup.sql`, and the four `GITHUB_APP_*` settings off Render; a mail sender of its own for Supabase, whose built-in one sends a few emails
   an hour, so invitations don't arrive; and "Prevent use of leaked passwords" under Supabase's Authentication (paid plans).
 - **The browser a Code session shares** (`coding/browser.py`, 2026-12-29) was tried with Chromium on Linux, on a test shop and on
   YouTube. Still to try by hand in the installed Windows app, with Edge: typing with an input method, a page opened in the pane's own

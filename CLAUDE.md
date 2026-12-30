@@ -136,7 +136,8 @@ install folders, `C:\` paths or `bubblewrap`. Anything else failing is real.
   as a file goes with its chat (`assets.drop_scratch`). There is one database, `primnox.db`: a second file would be outside the
   encryption and what "forget" and "delete" reach.
 - **No backup of its own**: the one to GitHub was taken out by the owner's decision of 2026-12-30. `account/former_backup.py` tells who had it
-  where their copy is, once. The database itself is never uploaded, sealed or not.
+  where their copy is, once. The web server's went the same day: what is kept on the web is on Primnox's server only. The database
+  itself is never uploaded, sealed or not.
 - **The same chats on the web** (`backend/primnox2/sync/`, the owner's decision of 2026-12-30): chats, projects, artifacts and facts go to the
   person's own store on Primnox Web, record by record, sealed as a browser seals them. Only after their own yes (`sync/choice.py`), asked once
   with who could open it said. `sync/shape.py` decides what goes: never incognito, a chat a model on this PC answered in or what was learned
