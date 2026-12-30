@@ -63,6 +63,9 @@ def restart():
 def say(cid: str, text: str) -> str:
     tid = run_turn(cid, text)
     assert wait_for_turn(tid) == "completed"
+    # What was read is kept after the reply is done, and before its job is. A slow Windows machine looks in between.
+    wait_until(lambda: db.connect().execute("SELECT 1 FROM jobs WHERE turn_id = ? AND status IN ('queued', 'running')", (tid,)).fetchone() is None,
+               what="the reply's job to end")
     return tid
 
 
@@ -123,8 +126,7 @@ def test_nor_is_what_other_rules_found_believed(chat, monkeypatch):
     monkeypatch.setattr(mirror, "RULES", "later")
     say(cid, "And again.")
     assert "I am Asha and I like rice." in names.read
-    # What was found is kept after the reply is done, which a slow Windows machine shows.
-    wait_until(lambda: reads(cid)["I am Asha and I like rice."][0] == "later", what="the new reading to be kept")
+    assert reads(cid)["I am Asha and I like rice."][0] == "later"
 
 
 def test_a_local_models_reply_or_one_made_with_the_mirror_off_is_not_taken_for_known(chat, monkeypatch):
