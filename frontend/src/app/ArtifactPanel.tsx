@@ -29,7 +29,7 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { PnxDocument, PnxSlides, PnxArrowSwap, PnxBug, PnxCheck, PnxChevronDown, PnxCode, PnxDesktop, PnxImage, PnxMinus, PnxAdd, PnxOptions, PnxCollapse, PnxComment, PnxNote, PnxCopy, PnxCursor, PnxDismiss, PnxDownload, PnxEdit, PnxEmoji, PnxExpand, PnxEye, PnxGlobe, PnxHistory, PnxList, PnxPhone,  PnxPrint, PnxRefresh, PnxRefreshBack, PnxSend, PnxSparkle, PnxTextLines, PnxUndo, PnxUpload, PnxWand, PnxWrench } from '@primnox/ui';
+import { PnxFlash, PnxLightbulb, PnxPaintbrush, PnxDocument, PnxSlides, PnxArrowSwap, PnxBug, PnxCheck, PnxChevronDown, PnxCode, PnxDesktop, PnxImage, PnxMinus, PnxAdd, PnxOptions, PnxCollapse, PnxComment, PnxNote, PnxCopy, PnxCursor, PnxDismiss, PnxDownload, PnxEdit, PnxEmoji, PnxExpand, PnxEye, PnxGlobe, PnxHistory, PnxList, PnxPhone,  PnxPrint, PnxRefresh, PnxRefreshBack, PnxSend, PnxTextLines, PnxUndo, PnxUpload, PnxWrench } from '@primnox/ui';
 import { createPortal } from 'react-dom';
 import { ArtifactFrame, CardLinesSkeleton, StartCheck, mayStart, svgDataUrl, type FrameHandle, type PickedElement } from '@primnox/ui';
 import { api, errorText, type ArtifactFull } from '../lib/crs';
@@ -1021,7 +1021,7 @@ function Panel({
     <Menu positioning="above-start">
       <MenuTrigger disableButtonEnhancement>
         <Tooltip content="Quick edits" relationship="label">
-          <Button appearance="subtle" size="small" icon={<PnxWand />} aria-label="Quick edits" />
+          <Button appearance="subtle" size="small" icon={<PnxFlash />} aria-label="Quick edits" />
         </Tooltip>
       </MenuTrigger>
       <MenuPopover>
@@ -1059,7 +1059,7 @@ function Panel({
             <>
               {isPage && (
                 // The words "polish the design" also bring the design skill with them.
-                <MenuItem icon={<PnxSparkle />} onClick={() => quick('Polish the design. Keep everything it does and says. Give it a clear look that fits its subject, stronger type and spacing, and fix anything hard to read or use.')}>
+                <MenuItem icon={<PnxPaintbrush />} onClick={() => quick('Polish the design. Keep everything it does and says. Give it a clear look that fits its subject, stronger type and spacing, and fix anything hard to read or use.')}>
                   Polish the design
                 </MenuItem>
               )}
@@ -1908,7 +1908,7 @@ function Panel({
                   <Button
                     size="small"
                     appearance="subtle"
-                    icon={<PnxSparkle />}
+                    icon={<PnxLightbulb />}
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={() => ask(`Explain this part of the artifact "${loaded.title}":\n\n${quoted(sel.text)}`)}
                   >

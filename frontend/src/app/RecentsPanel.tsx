@@ -90,14 +90,15 @@ const useStyles = makeStyles({
     display: 'flex',
     alignItems: 'flex-end',
     justifyContent: 'space-between',
-    paddingRight: tokens.spacingHorizontalXS,
+    // As a chat's row has, so that every … stands on one line (FluentRail `toggle`).
+    paddingRight: tokens.spacingHorizontalXXS,
     // "Chats" then "Today" 44px apart read as two empty headings.
     '& + * > :first-child, & + div': { paddingTop: tokens.spacingVerticalXS },
   },
   headerMore: { marginBottom: '2px' },
   folder: { borderRadius: tokens.borderRadiusXLarge, transition: 'background-color 160ms, box-shadow 160ms' },
   folderOver: { backgroundColor: 'color-mix(in srgb, var(--pnx-main, #8e95e1) 12%, transparent)', boxShadow: 'inset 0 0 0 1.5px var(--pnx-main, #8e95e1)' },
-  folderRow: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalXXS },
+  folderRow: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalXXS, paddingRight: tokens.spacingHorizontalXXS },
   folderToggle: {
     display: 'flex',
     alignItems: 'center',
@@ -166,7 +167,8 @@ const useStyles = makeStyles({
   dialogText: { overflowWrap: 'anywhere' },
   listError: { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: tokens.spacingVerticalXXS },
   empty: {
-    padding: tokens.spacingHorizontalS,
+    // Its words begin where the names of the rows around it do.
+    padding: `${tokens.spacingVerticalS} ${tokens.spacingHorizontalMNudge}`,
     color: tokens.colorNeutralForeground3,
     fontSize: tokens.fontSizeBase200,
   },

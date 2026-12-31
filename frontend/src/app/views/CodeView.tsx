@@ -43,7 +43,7 @@ import {
 } from '@fluentui/react-components';
 import { ago } from '../../lib/ago';
 import { Dialog } from '../Dialog';
-import { CODE_MOOD_LABEL, codeMoodFor, CodeReadLoader, ConversationSkeleton, PnxAdd16, PnxAdd20, PnxArchive16, PnxArrowDown, PnxBranch16, PnxCheckCircleFilled16, PnxChevronDown16, PnxChevronRight12, PnxChevronRight16, PnxCollapse16, PnxCopy16, PnxDelete16, PnxDismissCircleFilled16, PnxDocument16, PnxDocumentEdit16, PnxDocumentSearch16, PnxDownload16, PnxFolder16, PnxGlobe16, PnxHistory20, PnxMemory16, PnxMore16, PnxOpen16, PnxPeople16, PnxPin16, PnxPinOff16, PnxRefresh16, PnxRename16, PnxSearch16, PnxShield16, PnxSparkle16, PnxTaskList16, PnxTerminal20, PnxUndo16, PnxWarning16, QuestionPrompt, QueuedLoader, RailListSkeleton, StepBlocked, StepDone, StepFailed, StepGlyph } from '@primnox/ui';
+import { CODE_MOOD_LABEL, codeMoodFor, CodeReadLoader, ConversationSkeleton, PnxAdd16, PnxAdd20, PnxArchive16, PnxArrowDown, PnxBranch16, PnxCheckCircleFilled16, PnxChevronDown16, PnxChevronRight12, PnxChevronRight16, PnxCollapse16, PnxCopy16, PnxDelete16, PnxDismissCircleFilled16, PnxDocument16, PnxDocumentEdit16, PnxDocumentSearch16, PnxDownload16, PnxFolder16, PnxGlobe16, PnxHistory20, PnxMemory16, PnxMore16, PnxOpen16, PnxPeople16, PnxPin16, PnxPinOff16, PnxRefresh16, PnxRename16, PnxSearch16, PnxShield16, PnxTaskList16, PnxTerminal20, PnxUndo16, PnxWarning16, QuestionPrompt, QueuedLoader, RailListSkeleton, StepBlocked, StepDone, StepFailed, StepGlyph } from '@primnox/ui';
 import { ArtifactCard } from '../ArtifactCard';
 import { ArtifactPanel } from '../artifactScreen';
 import { askToNotify, useNotifyFromList } from '../notifyAway';
@@ -1917,7 +1917,7 @@ function Session({
                   {made.length > 0 && (
                     <Menu>
                       <MenuTrigger disableButtonEnhancement>
-                        <MenuItem icon={<PnxSparkle16 />}>What it made ({made.length})</MenuItem>
+                        <MenuItem icon={<PnxDocument16 />}>What it made ({made.length})</MenuItem>
                       </MenuTrigger>
                       <MenuPopover>
                         <MenuList>
@@ -2938,7 +2938,7 @@ function describe(item: ToolItem): { verb: string; target: string; icon: JSX.Ele
     case 'code_page':
       return of(item.summary || pageDoing(a), <PnxGlobe16 />);      // "Click “Save”", where the call only had its number
     default:
-      return of('', item.name.startsWith('artifact_') ? <PnxSparkle16 /> : <PnxSearch16 />);
+      return of('', item.name.startsWith('artifact_') ? <PnxDocument16 /> : <PnxSearch16 />);
   }
 }
 

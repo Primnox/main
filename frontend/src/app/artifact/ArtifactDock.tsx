@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Button, Caption1, Tooltip, makeStyles, mergeClasses, tokens } from '@fluentui/react-components';
-import { GooSpinner, PnxDismiss, PnxSend, PnxSparkle } from '@primnox/ui';
+import { GooSpinner, PnxDismiss, PnxPrimnox, PnxSend } from '@primnox/ui';
 
 const useStyles = makeStyles({
   /* One small bar in the middle of the foot. Over a page being worked on it floats, so the page
@@ -87,7 +87,7 @@ export function ArtifactDock({ title, tools, lead, working = false, over = false
         {onAsk && (working ? (
           <div className={s.working} role="status"><GooSpinner size="tiny" /><Caption1>Primnox is working on it…</Caption1></div>
         ) : (
-          <Button ref={opener} appearance="subtle" className={s.ask} icon={<PnxSparkle />} aria-label="Ask Primnox" aria-expanded={asking} onClick={() => setAsking((a) => !a)}><span className={s.word}>Ask Primnox</span></Button>
+          <Button ref={opener} appearance="subtle" className={s.ask} icon={<PnxPrimnox />} aria-label="Ask Primnox" aria-expanded={asking} onClick={() => setAsking((a) => !a)}><span className={s.word}>Ask Primnox</span></Button>
         ))}
       </div>
     </div>
