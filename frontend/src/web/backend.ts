@@ -1224,7 +1224,7 @@ export class WebBackend {
     const row = (f: FileMeta) => ({
       id: f.id,
       kind: f.kind,
-      source: 'upload',
+      source: f.made ? 'tool_output' : 'upload',
       original_name: f.name,
       bytes: f.bytes,
       status: 'ready',
@@ -1427,7 +1427,7 @@ export class WebBackend {
 
   /** Runs what the reply wrote to make files, keeps what came of it with the chat, and shows it. What went wrong comes back: for the
    *  model, which may write the script once more, and for the person. */
-  private async runScripts(turn: TurnRow, from: ScriptStream, notes: string[], signal: AbortSignal, made: (status: 'success' | 'error', summary: string) => void, setStatus: (s: string) => void):
+  private async runScripts(turn: TurnRow, from: ScriptStream, notes: string[], signal: AbortSignal, made: (status: 'success' | 'error', summary: string) => void, setStatus: (s: string) => void, mayRetry: boolean):
     Promise<{ script: string; say: string; person: string } | null> {
     const again = (script: string, why: string, out = '') => ({
       script: script && `<make-files>\n${script}\n</make-files>`,
@@ -1437,7 +1437,7 @@ export class WebBackend {
     const scripts = from.scripts.splice(0).filter((s) => s.trim());
     if (from.cut) {
       from.cut = false;
-      made('error', 'cut off before the end');
+      if (!mayRetry) made('error', 'cut off before the end');
       return again('', 'The script stopped in the middle, so write a shorter one.');
     }
     if (!scripts.length) return null;
@@ -1472,7 +1472,9 @@ export class WebBackend {
       }
       if (r.leftOut) notes.push(`${r.leftOut === 1 ? 'One more file was' : `${r.leftOut} more files were`} made than fit here.`);
     }
-    made(wrong ? 'error' : 'success', wrong ? 'the script had an error' : count === 1 ? 'one file' : `${count} files`);
+    // One that is written again is still being made: the person sees one step, and it ends as the second try does.
+    if (wrong && mayRetry) this.bus.emit(cid, turn.turn_id, 'tool.step', { step: 'Trying once more' });
+    else made(wrong ? 'error' : 'success', wrong ? 'the script had an error' : count === 1 ? 'one file' : `${count} files`);
     return wrong;
   }
 
@@ -1480,7 +1482,7 @@ export class WebBackend {
   private async keepMade(turn: TurnRow, made: MadeFile): Promise<string | null> {
     if (made.data.length > MAX_FILE_BYTES) return `${made.name} is over 20 MB, which is more than Primnox Web keeps. Ask for a smaller one, or use the Primnox app.`;
     const what = madeKind(made.name);
-    const f: FileMeta = { id: `asset_${crypto.randomUUID()}`, name: made.name, mime: what.mime, kind: what.kind, bytes: made.data.length, created_at: Date.now(), conversation_id: turn.conversation_id, sent: true };
+    const f: FileMeta = { id: `asset_${crypto.randomUUID()}`, name: made.name, mime: what.mime, kind: what.kind, bytes: made.data.length, created_at: Date.now(), conversation_id: turn.conversation_id, sent: true, made: true };
     try {
       await this.files!.put(f.id, made.data);
     } catch (e) {
@@ -1661,7 +1663,13 @@ export class WebBackend {
       turn.status = status;
       this.bus.emit(cid, tid, 'turn.status', { status });
     };
+    let making = false;
+    const made = (status: 'success' | 'error', summary: string) => {
+      if (making) this.bus.emit(cid, tid, 'tool.result', { name: 'make_files', status, summary });
+      making = false;
+    };
     const fail = async (code: string, message: string, retryable: boolean) => {
+      made('error', 'the reply broke off');
       turn.status = 'failed';
       turn.error = { code, message, retryable };
       await this.store.saveTurn(turn).catch(() => undefined);
@@ -1850,7 +1858,6 @@ export class WebBackend {
         })
       : null;
     // A script that makes files is taken out before that (python/script.ts), and run when the reply is whole.
-    let making = false;
     /** The script had an error and is being written again: the words around it were said already. */
     let mending = false;
     let broken = '';
@@ -1862,10 +1869,6 @@ export class WebBackend {
           this.bus.emit(cid, tid, 'tool.call', { name: 'make_files', arguments: {} });
         })
       : null;
-    const made = (status: 'success' | 'error', summary: string) => {
-      if (making) this.bus.emit(cid, tid, 'tool.result', { name: 'make_files', status, summary });
-      making = false;
-    };
     const read = (piece: string) => {
       const shown = arts ? arts.push(piece) : piece;
       if (!shown || mending) return;
@@ -1972,7 +1975,7 @@ export class WebBackend {
       if (scripts && !ac.signal.aborted) {
         const more = scripts.end();
         if (more) read(more);
-        const wrong = await this.runScripts(turn, scripts, notes, ac.signal, made, setStatus);
+        const wrong = await this.runScripts(turn, scripts, notes, ac.signal, made, setStatus, !mending);
         if (ac.signal.aborted) break;
         if (wrong && !mending) {
           mending = true;
@@ -1984,7 +1987,10 @@ export class WebBackend {
           continue attempts;
         }
         // Still wrong, or it was asked to write the script again and wrote none.
-        if (wrong || (mending && !turn.scripts?.length)) notes.push(wrong?.person ?? broken);
+        if (wrong || (mending && !turn.scripts?.length)) {
+          made('error', 'the script had an error');
+          notes.push(wrong?.person ?? broken);
+        }
       }
       if (misfits.length && !askedWhole && !ac.signal.aborted) {
         askedWhole = true;

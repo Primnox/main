@@ -72,6 +72,7 @@ describe('a reply that makes files', () => {
       ['tool.call', 'make_files', undefined], ['asset.ready', 'water.pdf', undefined], ['tool.result', 'make_files', 'success']]);
     const got = await c.b.handle('GET', new URL(`${WEB_API}/assets/${t.assets[0].id}/download`), undefined);
     expect(await got.raw!.text()).toBe('water.pdf');
+    expect((await c.call('GET', '/assets')).assets?.[0] ?? (await c.call('GET', '/assets'))[0]).toMatchObject({ original_name: 'water.pdf', source: 'tool_output' });
   });
 
   it('is asked to mend its script once, and what it says then isn’t shown twice', async () => {
@@ -82,6 +83,8 @@ describe('a reply that makes files', () => {
     expect(t.assets).toHaveLength(1);
     const again = c.asked[1]!.messages.slice(-2);
     expect(again[0]!.content).toContain('<make-files>\nraise 1\n</make-files>');
+    // One step for the person, which says it goes on and ends well.
+    expect(c.events.filter((e) => e.kind.startsWith('tool.')).map((e) => [e.kind, e.payload.step ?? e.payload.status])).toEqual([['tool.call', undefined], ['tool.step', 'Trying once more'], ['tool.result', 'success']]);
     expect(again[1]!.content).toMatch(/No file was made\. The script ended with an error\. It printed:\nTypeError/);
   });
 
@@ -96,6 +99,7 @@ describe('a reply that makes files', () => {
     expect(t.assistant_message.text).toMatch(said);
     expect(t.assets ?? []).toEqual([]);
     expect(c.jobs).toHaveLength(runs);
+    expect(c.events.filter((e) => e.kind === 'tool.result').map((e) => e.payload.status)).toEqual(['error']);
   });
 
   it('that stops in the middle of its script runs none of it, and is asked for a shorter one', async () => {
@@ -182,6 +186,20 @@ describe('the script in a reply', () => {
     expect(split('A\n<make-files>\n```python\nx = "<b>"\n```\n</make-files>\nB <make', size)).toEqual({ shown: 'A\nB <make', scripts: ['x = "<b>"'], cut: false });
     expect(split('A <Make-Files>x', size)).toEqual({ shown: 'A ', scripts: [], cut: true });
     expect(split('a < b and <make-file> no', size)).toEqual({ shown: 'a < b and <make-file> no', scripts: [], cut: false });
+  });
+  it.each([1, 2, 3, 5, 11, 1000])('is found in DeepSeek’s own notation too (%i)', (size) => {
+    const call = '<｜DSML｜ invoke name="make-files">\n<｜DSML｜ parameter name="script" string="true">x = 1 <2\nprint("</p>")\n</｜DSML｜ parameter>\n</｜DSML｜ invoke>';
+    const want = { shown: 'Here:\nDone.', scripts: ['x = 1 <2\nprint("</p>")'], cut: false };
+    expect(split(`Here:\n${call}\nDone.`, size)).toEqual(want);
+    expect(split(`Here:\n<｜DSML｜ function_calls>\n${call}\n</｜DSML｜ function_calls>\nDone.`, size)).toEqual(want);
+    expect(split(`Here:\n<|DSML|calls>${call.replace(/｜/g, '|').replace('make-files', 'make_files')}</|DSML|calls>\nDone.`, size)).toEqual(want);
+    // The end of the call never came, but the end of the script did.
+    expect(split(`Here:\n${call.slice(0, call.lastIndexOf('<'))}`, size)).toEqual({ ...want, shown: 'Here:\n' });
+    expect(split(`Here:\n${call.slice(0, 90)}`, size)).toEqual({ shown: 'Here:\n', scripts: [], cut: true });
+    // Begun in one way and ended in the other.
+    expect(split('A\n<make-files>\nx = 1\n</｜DSML｜ parameter>\n</｜DSML｜ invoke>\nB', size)).toEqual({ shown: 'A\nB', scripts: ['x = 1'], cut: false });
+    // Words that only look like it stay as they are.
+    expect(split('f <| g, a <| D and 2 <｜ x', size)).toEqual({ shown: 'f <| g, a <| D and 2 <｜ x', scripts: [], cut: false });
   });
   it('is given files by their names, once each, and all of them when it looks around', () => {
     const files = [{ name: 'a.csv', n: 2 }, { name: 'a.csv', n: 1 }, { name: 'b?.csv', n: 3 }];

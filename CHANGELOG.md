@@ -17,6 +17,7 @@
   has no internet and can't reach the chats or their key (`frontend/src/web/python`, tried by `frontend/tests/python-box.mjs`). This changes the decision that the
   web runs no code (`docs/ARCHITECTURE_WEB.md` D10): for files, and nothing else.
 - **A document saves as Word or PowerPoint on the web too**, by the desktop's own code for it, in the same box. The buttons were there and said to use the app.
+- **No word in a PDF's table is cut in two.** Columns went by how much was in them, and a timetable had "Monda" over "y" (`sandbox/doc_themes.py`).
 - **₹ in a PDF is a ₹.** Every one was a black square, on every computer: the PDF's usual font hasn't got it, and nothing noticed. Hindi, Telugu, Tamil, Kannada,
   Bengali and Gujarati have their letters joined now, and a sentence that mixes them with English has a font for each, down to the
   comma behind a word: the PDF library drew that as another letter (`sandbox/doc_themes.py`).

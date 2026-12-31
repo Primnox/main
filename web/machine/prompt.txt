@@ -12,6 +12,6 @@ The script runs by itself, without internet and with these libraries only. The f
 - PDF: Report(filename, theme=, title=). Word: Doc(filename, theme=, title=). Both have title, heading, text, bullets, table(rows), callout, picture(path) and save(). Doc has steps(items) too.
 - Slides: Deck(filename, theme=) with hero(title, subtitle), bullets(title, items), two_column(title, left, right), kpi(title, [(value, label)]), timeline(title, [(when, what)]), table(title, rows), chart(title, categories, {name: values}), quote(text, who) and save().
 - Excel: openpyxl or xlsxwriter, with formulas for whatever is worked out. Charts: matplotlib. Tables: pandas. PDF files they sent: pypdf. Pictures: pillow.
-A PDF can't have Chinese, Japanese or Korean in it here: make a Word file of that.
+A PDF draws ₹, → and ✓ and every Indian language as it should: write them as they are, never "Rs." for ₹. Chinese, Japanese and Korean it can't draw here: make a Word file of that.
 Themes: ocean, forest, executive, teal, berry, terracotta, coral (light), midnight, carbon (dark).
 What they didn't tell you goes in [brackets], and you name it in your reply. Never invent a name, a number or a date.

@@ -124,3 +124,32 @@ def test_a_word_in_two_fonts_keeps_its_signs_and_its_spaces(tmp_path):
     parts = drawn(f'<font name="{other}">→</font>हिन्दी<font name="{other}">,</font> हिन्दी<font name="{other}">;</font>')
     assert "".join(t for _, t in parts) == f"→{alone}, {alone};"
     assert [f for f, _ in parts] == [other, hindi, other, hindi, other]
+
+
+# ── tables (found 2026-12-31: "Monda" over "y" in a timetable) ──
+DAYS = [["Day", *(f"Period {n}" for n in range(1, 7))]] + [
+    [d, "Mathematics", "Social Studies", "Science (Lab)", "Hindi", "Computer Science", "Physical Education"] for d in ("Monday", "Wednesday", "Thursday")]
+
+
+@pytest.mark.parametrize("rows", [
+    DAYS,
+    [["#", "Work", "Unit", "Qty", "Rate (₹)", "Amount (₹)"], [10, "Plumbing, sanitary and internal water supply for the whole of the house", "LS", 1, "4,50,000", "4,50,000"]],
+    [["दिन", "काम"], ["बृहस्पतिवार", "पानी बचाना और पौधों को पानी देना, हर सुबह और हर शाम, बिना भूले"]],
+], ids=["timetable", "bill", "hindi"])
+def test_no_word_in_a_table_is_cut(tmp_path, rows):
+    r = doc_themes.Report(str(tmp_path / "a.pdf"))
+    r.table(rows)
+    table = next(x for x in r.story if hasattr(x, "_colWidths"))
+    assert sum(table._colWidths) == pytest.approx(r._doc.width)
+    for row in table._cellvalues:
+        for c, cell in enumerate(row):
+            assert table._colWidths[c] - 12 >= cell.minWidth(), cell.text
+    r.save()
+
+
+def test_a_table_that_cannot_fit_is_still_as_wide_as_the_page(tmp_path):
+    r = doc_themes.Report(str(tmp_path / "a.pdf"))
+    r.table([["Link", *"abcdefghijklmnop"], ["https://example.com/" + "x" * 300, *(["Incomprehensibilities"] * 16)]])
+    table = next(x for x in r.story if hasattr(x, "_colWidths"))
+    assert sum(table._colWidths) == pytest.approx(r._doc.width) and min(table._colWidths) > 12
+    r.save()

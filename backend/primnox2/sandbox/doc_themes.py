@@ -1235,6 +1235,26 @@ def _join_by_font() -> None:
     paragraph.shapeFragWord = shape
 
 
+def _shared_out(total: float, share: list[int], least: list[float]) -> list[float]:
+    """Widths of columns: by how much is in each, and none narrower than its longest word ("Monda-y", "4,50,00-0", 2026-12-31)."""
+    if sum(least) >= total:
+        return [total * x / sum(least) for x in least]
+    wide, fixed = [0.0] * len(share), set()
+    while len(fixed) < len(share):
+        rest = total - sum(wide[c] for c in fixed)
+        parts = sum(x for c, x in enumerate(share) if c not in fixed)
+        for c in set(range(len(share))) - fixed:
+            wide[c] = rest * share[c] / parts
+        low = [c for c in range(len(share)) if c not in fixed and wide[c] < least[c]]
+        if not low:
+            break
+        for c in low:
+            wide[c] = least[c]
+        fixed |= set(low)
+    spare = (total - sum(wide)) / len(wide)
+    return [w + spare for w in wide]
+
+
 class Report:
     """A themed PDF.
 
@@ -1358,17 +1378,23 @@ class Report:
         width = max(len(r) for r in rows)
         right = _right_columns(rows, header)
         everything = "".join(str(c) for r in rows for c in r)
-        # Cells are paragraphs, so a long one wraps. Plain strings ran off the page's edge.
-        plain = self._style("td", 9.5, self.t["text"], leading=13, space=0, sample=everything)
-        head = self._style("th", 9.5, self.t["primary"], leading=13, bold=True, space=0, sample=everything)
-
-        def cell(n, c, value):
-            style = head if header and n == 0 else plain
-            return self._para(value, ParagraphStyle(f"{style.name}r", parent=style, alignment=2) if c in right else style)
-
         share = [min(40, max([8] + [len(str(r[c])) for r in rows if c < len(r)])) for c in range(width)]
-        t = Table([[cell(n, c, r[c] if c < len(r) else "") for c in range(width)] for n, r in enumerate(rows)],
-                  colWidths=[self._doc.width * x / sum(share) for x in share], hAlign="LEFT", repeatRows=1 if header else 0)
+        # Cells are paragraphs, so a long one wraps. Plain strings ran off the page's edge. A table with too many columns for its words gets
+        # smaller letters before a word is cut.
+        for size in (9.5, 8.5, 7.5):
+            plain = self._style("td", size, self.t["text"], leading=size * 1.37, space=0, sample=everything)
+            head = self._style("th", size, self.t["primary"], leading=size * 1.37, bold=True, space=0, sample=everything)
+
+            def cell(n, c, value):
+                style = head if header and n == 0 else plain
+                return self._para(value, ParagraphStyle(f"{style.name}r", parent=style, alignment=2) if c in right else style)
+
+            cells = [[cell(n, c, r[c] if c < len(r) else "") for c in range(width)] for n, r in enumerate(rows)]
+            # An address in a cell may be longer than any column: that one is cut.
+            least = [min(self._doc.width * 0.45, max(row[c].minWidth() for row in cells) + 13) for c in range(width)]
+            if sum(least) <= self._doc.width:
+                break
+        t = Table(cells, colWidths=_shared_out(self._doc.width, share, least), hAlign="LEFT", repeatRows=1 if header else 0)
         s = surfaces(self.t)
         commands = [("LINEBELOW", (0, 0), (-1, -1), 0.5, self._colour(s["line"])), ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
                     ("LEFTPADDING", (0, 0), (-1, -1), 6), ("RIGHTPADDING", (0, 0), (-1, -1), 6),
