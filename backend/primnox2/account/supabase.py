@@ -8,6 +8,7 @@ in its bundle; it identifies the project, it authorises nothing on its own
 Endpoints are Supabase Auth's (GoTrue) REST API:
   POST /auth/v1/token?grant_type=password       email + password
   POST /auth/v1/signup                          create an account
+  POST /auth/v1/recover                         mail a link to choose a new password
   GET  /auth/v1/authorize?provider=github …     browser, PKCE (S256)
   POST /auth/v1/token?grant_type=pkce           code + verifier → session
   POST /auth/v1/token?grant_type=refresh_token  rotate the session
@@ -122,6 +123,15 @@ def sign_up(email: str, password: str) -> dict:
     """A session when the project confirms email automatically; otherwise a
     user with no session — the caller tells the person to check their inbox."""
     return _post("/auth/v1/signup", {"email": email, "password": password})
+
+
+# Primnox Web's page for choosing a new password (frontend/src/web/Gate.tsx `Reset`): the account is the same, so there is one of these.
+RESET_RETURN = "https://tester.primnox.tech/?reset=1"
+
+
+def request_reset(email: str) -> None:
+    """The answer is the same with and without an account for that address, so it tells nobody which addresses have one."""
+    _post(f"/auth/v1/recover?{urlencode({'redirect_to': RESET_RETURN})}", {"email": email})
 
 
 # ── GitHub, via Supabase, in the user's own browser (PKCE) ───────────────────

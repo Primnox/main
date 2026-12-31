@@ -5,6 +5,8 @@
 - **Creating an account in the app asks for the right password length.** It said "At least 6 characters", and then "Password should be at least 8
   characters", with the box emptied. It says 8 now, and a password that is too short is said to be so before it is sent, and stays in the box. The app
   and Primnox Web take the number from one place (`lib/passwordLength.ts`).
+- **Forgot your password? is in the app too.** Only Primnox Web had it. Type your email, press it, and a link comes by mail; it opens the page where you choose
+  a new password, for the app and the web alike. It says the same whether or not there is an account for that address.
 
 ## 2.0.0-alpha.7.3 — 2026-12-31
 

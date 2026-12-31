@@ -91,6 +91,22 @@ describe('SignInScreen', () => {
     expect(signin).toHaveBeenCalledWith('old@example.com', 'sixsix');
   });
 
+  it('sends a link for a forgotten password, and needs the email first', async () => {
+    const forgot = vi.spyOn(api, 'forgotPassword').mockResolvedValue({ ...signedOut(), notice: 'If there’s a Primnox account for ada@example.com, a link is on its way.' });
+    renderWithAccount(<SignInScreen />, signedOut());
+    await userEvent.click(screen.getByRole('button', { name: 'Forgot your password?' }));
+    expect(screen.getByText(/Type your email above first/)).toBeInTheDocument();
+    expect(forgot).not.toHaveBeenCalled();
+    await userEvent.type(screen.getByLabelText('Email'), 'ada@example.com');
+    await userEvent.click(screen.getByRole('button', { name: 'Forgot your password?' }));
+    expect(forgot).toHaveBeenCalledWith('ada@example.com');
+    expect(await screen.findByText(/a link is on its way/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Send the link again' })).toBeInTheDocument();
+    // There is no password to forget in a new account.
+    await userEvent.click(screen.getByRole('button', { name: 'Create an account' }));
+    expect(screen.queryByRole('button', { name: /Forgot|Send the link/ })).not.toBeInTheDocument();
+  });
+
   it('when email must be confirmed first, says so and goes back to sign in', async () => {
     vi.spyOn(api, 'signupPassword').mockResolvedValue({
       ...signedOut(),

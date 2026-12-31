@@ -2107,6 +2107,7 @@ export const api = {
      backend never stores it and no response carries it back. */
   signinPassword: (email: string, password: string) => post('/account/signin/password', { email, password }),
   signupPassword: (email: string, password: string) => post('/account/signup/password', { email, password }),
+  forgotPassword: (email: string) => post('/account/signin/forgot', { email }),
   signinGithub: () => post('/account/signin/github'),
   signinCancel: () => post('/account/signin/cancel'),
   signout: () => post('/account/signout'),

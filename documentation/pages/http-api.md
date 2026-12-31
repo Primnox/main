@@ -22,6 +22,7 @@ Errors come back as `{"detail": "a sentence for a person"}`. Replies stream over
 | `POST` `/account/former-backup/open` | Open one of two GitHub pages in the user's own browser, where they are signed in to GitHub. |
 | `GET` `/account/oauth/callback` | Where the browser lands after GitHub, via Supabase. |
 | `POST` `/account/signin/cancel` | Signin cancel. |
+| `POST` `/account/signin/forgot` | Mail a link to choose a new password. |
 | `POST` `/account/signin/github` | Signin github. |
 | `POST` `/account/signin/password` | Signin password. |
 | `POST` `/account/signout` | Signout. |
