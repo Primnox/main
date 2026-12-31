@@ -16,6 +16,7 @@ import type { Attachment } from '../../../web/client/src/model/types';
 import { AdminError, type AdminApi, type Limits, type Role } from './admin';
 import { openChats } from './adminChats';
 import { DevicesError, type DevicesApi } from './devices';
+import { SharesError, type SharesApi } from './shares';
 import { applyEdits, editsIn } from '../lib/patchText';
 import { FileMissing, Files, FilesFull, KEEP_VERSIONS, MAX_FILE_BYTES, isOffice, kindOf, readBytes, toBase64, type FileMeta } from './files';
 import { EventBus, FakeSocket } from './bus';
@@ -162,6 +163,8 @@ export type BackendOptions = {
   admin?: AdminApi;
   /** Settings › Account › Signed-in devices (devices.ts). */
   devices?: DevicesApi;
+  /** Chats shared by a link (shares.ts). */
+  shares?: SharesApi;
   /** Email someone a link that signs them in (an invitation). */
   sendSignInLink?: (email: string) => Promise<void>;
   /** The beta condition (BetaNotice.tsx): whether to show it, and that it was. */
@@ -205,6 +208,7 @@ export class WebBackend {
   private files: Files | undefined;
   private admin: AdminApi | undefined;
   private devices: DevicesApi | undefined;
+  private shares: SharesApi | undefined;
   private sendSignInLink: BackendOptions['sendSignInLink'];
   private betaNotice: BackendOptions['betaNotice'];
   private credits: BackendOptions['credits'];
@@ -216,6 +220,7 @@ export class WebBackend {
   constructor(opts: BackendOptions) {
     this.admin = opts.admin;
     this.devices = opts.devices;
+    this.shares = opts.shares;
     this.sendSignInLink = opts.sendSignInLink;
     this.betaNotice = opts.betaNotice;
     this.credits = opts.credits;
@@ -496,6 +501,29 @@ export class WebBackend {
       return { ok: true };
     });
     this.on('POST', '/web/devices/sign-out-others', async () => ({ signed_out: await devices((d) => d.signOutOthers()) }));
+
+    // Chats shared by a link (lib/shareChat.ts). Four things go to the server, by name: whatever else is in the request stays here.
+    const shares = async <T,>(fn: (s: SharesApi) => Promise<T>): Promise<T> => {
+      if (!this.shares) throw new HttpError(404, 'Sign in to Primnox to share a chat.');
+      try {
+        return await fn(this.shares);
+      } catch (e) {
+        if (e instanceof SharesError) throw new HttpError(e.status, e.message);
+        const { status, words } = unanswered(e);
+        throw new HttpError(status, words);
+      }
+    };
+    this.on('GET', '/web/shares', async () => ({ shares: await shares((s) => s.list()) }));
+    this.on('POST', '/web/shares', ({ body }) => shares((s) => s.make({ id: String(body?.id ?? ''), conversation_id: String(body?.conversation_id ?? ''), body: body?.body, days: body?.days ?? null })));
+    this.on('DELETE', '/web/shares/{id}', async (_r, p) => {
+      await shares((s) => s.stop(p.id ?? ''));
+      return { ok: true };
+    });
+    this.on('DELETE', '/web/shares/of/{id}', async (_r, p) => {
+      await shares((s) => s.stopOf(p.id ?? ''));
+      return { ok: true };
+    });
+    this.on('PUT', '/web/admin/shares/{id}', ({ body }, p) => admin((a) => a.settleShare(p.id ?? '', body?.down === true)));
 
     // The beta condition, shown once to people on beta credit (BetaNotice.tsx).
     this.on('GET', '/web/beta/notice', async () => ({ show: this.betaNotice ? await this.betaNotice.needed().catch(() => false) : false }));

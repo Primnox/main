@@ -102,6 +102,10 @@ export function didWhat(l: Pick<LogEntry, 'action' | 'detail'>): string {
       return d.kind === 'more' ? 'said no to more AI credits' : 'said no to AI credits';
     case 'invited':
       return `invited as ${role(d.role)}`;
+    case 'share.taken_down':
+      return 'took down a shared chat';
+    case 'share.left':
+      return 'looked at a reported chat and left it';
     case 'controls.changed': {
       const off = Array.isArray(d.off) ? (d.off as string[]) : [];
       return [typeof d.notice === 'string' ? `showed everybody “${d.notice}”` : 'showed no message', off.length ? `and paused ${off.map((p) => (p === 'sync' ? 'sync' : 'AI credits')).join(' and ')}` : 'and paused nothing'].join(', ');

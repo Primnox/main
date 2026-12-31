@@ -1,3 +1,4 @@
+import { stopSharesOf } from '../../lib/shareChat';
 import { chatHasFiles } from '../workspace/tabs';
 import { happened } from '../dropMood';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -248,6 +249,7 @@ export function useChat() {
   const deleteConversation = useCallback(
     async (id: string) => {
       await api.closeConversation(id);
+      stopSharesOf(id);
       happened('forget');
       await leave(id);
     },

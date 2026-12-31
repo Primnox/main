@@ -39,6 +39,7 @@ export const ACCOUNT = [
   'tester_usage_samples',
   'tester_model_keys',
   'credit_requests',
+  'chat_shares',
   'beta_notice',
   'beta_key_escrow',
   'github_connection', // the same
