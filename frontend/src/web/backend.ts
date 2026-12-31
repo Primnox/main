@@ -18,6 +18,7 @@ import { openChats } from './adminChats';
 import { DevicesError, type DevicesApi } from './devices';
 import type { Job, Made, MadeFile } from './python';
 import { FILES_PROMPT, ScriptStream, namedIn } from './python/script';
+import { SharesError, type SharesApi } from './shares';
 import { applyEdits, editsIn } from '../lib/patchText';
 import { FileMissing, Files, FilesFull, KEEP_VERSIONS, MAX_FILE_BYTES, isOffice, kindOf, madeKind, readBytes, toBase64, type FileMeta } from './files';
 import { EventBus, FakeSocket } from './bus';
@@ -166,6 +167,8 @@ export type BackendOptions = {
   devices?: DevicesApi;
   /** What runs a reply's script (python/index.ts), for tests, where there is no browser to run it in. */
   maker?: (job: Job) => Promise<Made>;
+  /** Chats shared by a link (shares.ts). */
+  shares?: SharesApi;
   /** Email someone a link that signs them in (an invitation). */
   sendSignInLink?: (email: string) => Promise<void>;
   /** The beta condition (BetaNotice.tsx): whether to show it, and that it was. */
@@ -210,6 +213,7 @@ export class WebBackend {
   private admin: AdminApi | undefined;
   private devices: DevicesApi | undefined;
   private maker: BackendOptions['maker'];
+  private shares: SharesApi | undefined;
   private sendSignInLink: BackendOptions['sendSignInLink'];
   private betaNotice: BackendOptions['betaNotice'];
   private credits: BackendOptions['credits'];
@@ -222,6 +226,7 @@ export class WebBackend {
     this.admin = opts.admin;
     this.devices = opts.devices;
     this.maker = opts.maker;
+    this.shares = opts.shares;
     this.sendSignInLink = opts.sendSignInLink;
     this.betaNotice = opts.betaNotice;
     this.credits = opts.credits;
@@ -502,6 +507,52 @@ export class WebBackend {
       return { ok: true };
     });
     this.on('POST', '/web/devices/sign-out-others', async () => ({ signed_out: await devices((d) => d.signOutOthers()) }));
+
+    // Chats shared by a link (lib/shareChat.ts). What goes to the server is named, one by one: the key of each stays in the sealed settings,
+    // so that this person's other browsers can copy the link too.
+    const shares = async <T,>(fn: (s: SharesApi) => Promise<T>): Promise<T> => {
+      if (!this.shares) throw new HttpError(404, 'Sign in to Primnox to share a chat.');
+      try {
+        return await fn(this.shares);
+      } catch (e) {
+        if (e instanceof SharesError) throw new HttpError(e.status, e.message);
+        const { status, words } = unanswered(e);
+        throw new HttpError(status, words);
+      }
+    };
+    type Kept = { key: string; what: 'all' | 'last'; conversation_id: string };
+    const kept = () => (this.store.settings['shares.keys'] ?? {}) as Record<string, Kept>;
+    const keep = async (next: Record<string, Kept>) => {
+      this.store.settings['shares.keys'] = next;
+      await this.store.saveSettings();
+    };
+    const part = (v: unknown): 'all' | 'last' => (v === 'last' ? 'last' : 'all');
+    this.on('GET', '/web/shares', async () => ({ shares: (await shares((s) => s.list())).map((s) => (kept()[s.id] ? { ...s, key: kept()[s.id]!.key, what: kept()[s.id]!.what } : s)) }));
+    this.on('POST', '/web/shares', async ({ body }) => {
+      const [id, conversation_id] = [String(body?.id ?? ''), String(body?.conversation_id ?? '')];
+      const made = await shares((s) => s.make({ id, conversation_id, body: body?.body, days: body?.days ?? null }));
+      if (typeof body?.key === 'string') await keep({ ...kept(), [id]: { key: body.key, what: part(body.what), conversation_id } });
+      return made;
+    });
+    this.on('PUT', '/web/shares/{id}', async ({ body }, p) => {
+      const id = p.id ?? '';
+      await shares((s) => s.change(id, body?.body));
+      const was = kept()[id];
+      if (was && was.what !== part(body?.what)) await keep({ ...kept(), [id]: { ...was, what: part(body?.what) } });
+      return { ok: true };
+    });
+    this.on('DELETE', '/web/shares/{id}', async (_r, p) => {
+      await shares((s) => s.stop(p.id ?? ''));
+      if (kept()[p.id ?? '']) await keep(Object.fromEntries(Object.entries(kept()).filter(([id]) => id !== p.id)));
+      return { ok: true };
+    });
+    this.on('DELETE', '/web/shares/of/{id}', async (_r, p) => {
+      await shares((s) => s.stopOf(p.id ?? ''));
+      const left = Object.entries(kept()).filter(([, k]) => k.conversation_id !== p.id);
+      if (left.length !== Object.keys(kept()).length) await keep(Object.fromEntries(left));
+      return { ok: true };
+    });
+    this.on('PUT', '/web/admin/shares/{id}', ({ body }, p) => admin((a) => a.settleShare(p.id ?? '', body?.down === true)));
 
     // The beta condition, shown once to people on beta credit (BetaNotice.tsx).
     this.on('GET', '/web/beta/notice', async () => ({ show: this.betaNotice ? await this.betaNotice.needed().catch(() => false) : false }));

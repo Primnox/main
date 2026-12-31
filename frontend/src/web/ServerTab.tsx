@@ -6,7 +6,8 @@ import {
 } from '@fluentui/react-components';
 import { PnxSync } from '@primnox/ui';
 import { Dialog } from '../app/Dialog';
-import type { Controls, NewControls, Role, ServerHealth } from './admin';
+import { WEB_APP } from '../lib/shareChat';
+import type { Controls, NewControls, ReportedShare, Role, ServerHealth } from './admin';
 
 const useStyles = makeStyles({
   head: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalM },
@@ -38,12 +39,13 @@ export function howItEnded(r: ServerHealth['runs'][number]): string {
 
 export function ServerTab({ role, call }: { role: Role; call: <T>(method: string, path: string, body?: unknown) => Promise<T> }) {
   const s = useStyles();
-  const [d, setD] = useState<{ health: ServerHealth | null; controls: Controls } | null>(null);
+  const [d, setD] = useState<{ health: ServerHealth | null; controls: Controls; reported?: ReportedShare[] } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const load = useCallback(() => {
-    call<{ health: ServerHealth | null; controls: Controls }>('GET', '/server').then((r) => (setD(r), setError(null)), (e: Error) => setError(e.message));
+    call<{ health: ServerHealth | null; controls: Controls; reported?: ReportedShare[] }>('GET', '/server').then((r) => (setD(r), setError(null)), (e: Error) => setError(e.message));
   }, [call]);
   useEffect(load, [load]);
+  const settle = (id: string, down: boolean) => void call('PUT', `/shares/${id}`, { down }).then(load, (e: Error) => setError(e.message));
   const h = d?.health;
   const broke = h?.runs.filter((r) => r.how === 'broke_off' && Date.now() - Date.parse(r.last_seen_at) < 7 * 86_400_000).length ?? 0;
   return (
@@ -103,6 +105,21 @@ export function ServerTab({ role, call }: { role: Role; call: <T>(method: string
             )}
           </div>
         </>
+      )}
+      {!!d?.reported?.length && (
+        <div className={s.section}>
+          <Subtitle1>Reported shared chats</Subtitle1>
+          <Body1 className={s.dim}>Somebody who has the link asked Primnox to look at it.</Body1>
+          {d.reported.map((r) => (
+            <div key={r.id} className={s.head}>
+              <Body1>{r.reports === 1 ? 'Reported once' : `Reported ${r.reports} times`}{r.reported_at ? `, last ${at(r.reported_at)}` : ''}</Body1>
+              <span className={s.grow} />
+              {r.key && <Button size="small" as="a" href={`${WEB_APP}?share=${r.id}#${r.key}`} target="_blank" rel="noreferrer">Read it</Button>}
+              <Button size="small" onClick={() => settle(r.id, false)}>Leave it</Button>
+              <Button size="small" appearance="primary" onClick={() => settle(r.id, true)}>Take it down</Button>
+            </div>
+          ))}
+        </div>
       )}
       {d && <ForEverybody key={d.controls.notice?.id ?? 'none'} now={d.controls} may={role === 'admin'} call={call} onDone={load} />}
     </>

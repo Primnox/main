@@ -29,6 +29,7 @@ import { openRouterKeys, spentBy, type Place } from './tester-keys.js';
 import { usageFor } from './tester-limits-db.js';
 import { parseControls, type ControlsStore } from './controls.js';
 import type { Health } from './health.js';
+import type { Shares } from './shares.js';
 import { isAdmin, isRole, isStaff, mayChange, normEmail, parseIncognito, parseLimit, parseTurnStat, type Role } from './admin-rules.js';
 export { mayChange, normEmail, type Role };
 
@@ -598,11 +599,26 @@ export function registerAdmin(r: FastifyInstance): void {
 }
 
 /** Admin › Server: how the server is, and what every copy of Primnox is told. */
-export function registerOperations(r: FastifyInstance, controls: ControlsStore, health?: Health): void {
+export function registerOperations(r: FastifyInstance, controls: ControlsStore, health?: Health, shares?: Shares): void {
   r.get('/admin/server', async (req, reply) => {
     if (!isStaff((await who(req)).role)) return refuse(reply, 403, 'Only admins and managers can see this.');
     reply.header('cache-control', 'no-store');
-    return { health: health ? await health.view() : null, controls: await controls.read() };
+    const reported = await shares?.reported().catch((e: { code?: string }) => {
+      if (e.code !== '42P01') throw e;
+      return [];
+    });
+    return { health: health ? await health.view() : null, controls: await controls.read(), reported: reported ?? [] };
+  });
+
+  // Shared chats that somebody who has the link reported, and what became of each: taken down, or left.
+  r.put<{ Params: { id: string }; Body: { down?: unknown } }>('/admin/shares/:id', async (req, reply) => {
+    const me = await who(req);
+    if (!isStaff(me.role)) return refuse(reply, 403, 'Only admins and managers can do this.');
+    if (!shares || typeof req.body?.down !== 'boolean') return refuse(reply, 400, 'Say whether it is taken down or left.');
+    if (req.body.down) await shares.takeDown(req.params.id);
+    else await shares.leave(req.params.id);
+    await writeLog(me.email, req.body.down ? 'share.taken_down' : 'share.left', req.params.id);
+    return { ok: true };
   });
 
   r.put<{ Body: unknown }>('/admin/controls', async (req, reply) => {

@@ -15,7 +15,7 @@ const FILES: Record<string, string[]> = {
   Tuning: ['settings/TuningTab.tsx'],
   Integrations: ['settings/IntegrationsTab.tsx'],
   Tools: ['views/SettingsView.tsx'],
-  'Privacy & Security': ['settings/PrivacyTab.tsx', 'settings/PartRow.tsx', 'settings/RoutingSection.tsx'],
+  'Privacy & Security': ['settings/PrivacyTab.tsx', 'settings/SharedChatsSection.tsx', 'settings/PartRow.tsx', 'settings/RoutingSection.tsx'],
   Advanced: ['settings/AdvancedTab.tsx'],
   Benchmark: ['settings/BenchmarkTab.tsx'],
   Help: ['settings/HelpTab.tsx'],

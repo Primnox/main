@@ -119,12 +119,16 @@ export type ServerHealth = {
   errors: { at: string; route: string; status: number; what: string }[];
   runs: { started_at: string; last_seen_at: string; how: 'running' | 'stopped' | 'broke_off'; version: string | null; peak_mb: number; requests: number; failed: number }[];
 };
+/** The key is there because whoever reported it gave the link. */
+export type ReportedShare = { id: string; key: string | null; reports: number; reported_at: string | null };
 export type Controls = { notice: { id: string; text: string; kind: 'info' | 'warning'; until: string } | null; off: string[] };
 export type NewControls = { notice: { text: string; kind: 'info' | 'warning'; hours: number } | null; off: string[] };
 
 export interface AdminApi {
-  server(): Promise<{ health: ServerHealth | null; controls: Controls }>;
+  server(): Promise<{ health: ServerHealth | null; controls: Controls; reported?: ReportedShare[] }>;
   setControls(next: NewControls): Promise<Controls>;
+  /** A shared chat somebody reported: taken down, or left. */
+  settleShare(id: string, down: boolean): Promise<{ ok: boolean }>;
   me(): Promise<Role | null>;
   overview(): Promise<Overview>;
   people(): Promise<Person[]>;
@@ -168,6 +172,7 @@ export function httpAdminApi(base: string, accessToken: () => Promise<string>, f
     overview: () => call<Overview>('GET', '/admin/overview'),
     server: () => call('GET', '/admin/server'),
     setControls: (next) => call('PUT', '/admin/controls', next),
+    settleShare: (id, down) => call('PUT', `/admin/shares/${encodeURIComponent(id)}`, { down }),
     people: async () => (await call<{ people: Person[] }>('GET', '/admin/people')).people ?? [],
     person: (email) => call<PersonDetail>('GET', p(email)),
     setRole: async (email, role) => {
@@ -269,6 +274,10 @@ export function memoryAdminApi(myEmail: () => string | null): AdminApi {
       controls = { notice: next.notice && { id: String(Date.now()), text: next.notice.text, kind: next.notice.kind, until: new Date(Date.now() + next.notice.hours * 3_600_000).toISOString() }, off: next.off };
       note('controls.changed', 'everybody', { off: next.off, notice: next.notice?.text ?? null });
       return controls;
+    },
+    async settleShare() {
+      ensureMe();
+      return { ok: true };
     },
     async people() {
       ensureMe();

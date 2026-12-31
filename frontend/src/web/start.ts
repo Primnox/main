@@ -24,6 +24,8 @@ import { indexedDbKV, memoryKV, type KV } from './store';
 import { Files, memoryBlobs, r2Blobs, supabaseBlobs } from './files';
 import { httpAdminApi, memoryAdminApi } from './admin';
 import { httpDevicesApi, memoryDevicesApi } from './devices';
+import { httpSharesApi, memorySharesApi } from './shares';
+import { readShareLink } from '../lib/shareChat';
 import { eraseAccount, forgetThem, httpAccountDeletion, memoryAccountDeletion, sayDeleted, wasDeleted } from './deleteAccount';
 import { httpCredits, httpNotice, memoryCredits, memoryNotice, sendIncognito, sendTurnStat } from './beta';
 import { IS_REMOTE } from '../lib/platform';
@@ -67,6 +69,13 @@ export async function bootWeb(render: (node: ReactNode) => void, app: ReactNode)
 
   // What Primnox's team has to say is asked of its server, signed in or not.
   if (config.renderApiBase) askWith(() => fetch(`${config.renderApiBase}/controls`).then((r) => (r.ok ? r.json() : null)));
+  // A shared chat's link: the page that reads it, for anybody, and nothing of the app. First, because its key is behind the "#" too.
+  const shared = readShareLink(window.location);
+  if (shared) {
+    const { SharedChat } = await import('./SharedChat');
+    render(createElement(SharedChat, { link: shared, base: config.renderApiBase }));
+    return;
+  }
   // Before supabase-js reads (and clears) the link's #: was this a reset link, and did it work?
   const recovery = readRecovery(window.location);
   const auth = new SessionStore(mock ? new MockAuthClient() : new SupabaseAuthClient());
@@ -201,6 +210,7 @@ export async function bootWeb(render: (node: ReactNode) => void, app: ReactNode)
         ? memoryAdminApi(() => auth.getSnapshot().session?.email ?? null)
         : httpAdminApi(config.renderApiBase, auth.accessToken),
       devices: mock ? memoryDevicesApi() : httpDevicesApi(config.renderApiBase, auth.accessToken),
+      shares: mock ? memorySharesApi() : httpSharesApi(config.renderApiBase, auth.accessToken),
       sendSignInLink: (email) => auth.sendSignInLink(email, `${window.location.origin}/?invite=1`),
       betaNotice: mock ? memoryNotice() : httpNotice(config.renderApiBase, auth.accessToken),
       credits: mock ? memoryCredits() : httpCredits(config.renderApiBase, auth.accessToken),

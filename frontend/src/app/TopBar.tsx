@@ -19,7 +19,7 @@ import {
 } from '@fluentui/react-components';
 import { Dialog } from './Dialog';
 import { PnxChevronDown20,
-  PnxMore20, PnxDelete20, PnxDownload20, PnxEyeOff20, PnxPanelLeft20, PnxPanelRight20, PnxPrint20, PnxRename20, PnxSearch20 } from '@primnox/ui';
+  PnxMore20, PnxDelete20, PnxDownload20, PnxEyeOff20, PnxPanelLeft20, PnxPanelRight20, PnxPrint20, PnxRename20, PnxShare20, PnxSearch20 } from '@primnox/ui';
 import { IS_WEB } from '../lib/platform';
 import { NameDialog } from './NameDialog';
 import { useOverflowTooltip } from './OverflowTooltip';
@@ -110,6 +110,7 @@ export function TopBar({
   onStartIncognito,
   onDelete,
   onExport,
+  onShare,
   onFind,
   onPrint,
   railCollapsed = false,
@@ -131,6 +132,8 @@ export function TopBar({
   onDelete?: () => void;
   /** Save the chat as a file. */
   onExport?: () => void;
+  /** A link others can read this chat at (ShareChat.tsx). */
+  onShare?: () => void;
   /** Find words in this chat. */
   onFind?: () => void;
   /** Print it, or save it as a PDF from the print window. */
@@ -184,6 +187,11 @@ export function TopBar({
             {onFind && (
               <MenuItem icon={<PnxSearch20 />} onClick={onFind}>
                 Find in chat
+              </MenuItem>
+            )}
+            {onShare && !incognito && (
+              <MenuItem icon={<PnxShare20 />} onClick={onShare}>
+                Share
               </MenuItem>
             )}
             {onExport && !incognito && (

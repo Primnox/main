@@ -53,6 +53,7 @@ import { Remembered, useRemembered } from '../Remembered';
 import { knownColour } from '../desk/colours';
 import { replyTitle } from '../../lib/replyTitle';
 import { chatAsMarkdown } from '../../lib/exportChat';
+import { ShareChat } from '../ShareChat';
 import { saveArtifact } from '../artifactMeta';
 import { CanvasBlock } from '../CanvasBlock';
 import { ChatHome } from '../ChatHome';
@@ -1794,7 +1795,9 @@ export function ChatView({
     </div>
   );
 
-  const topBar = (
+  const [sharing, setSharing] = useState(false);
+  const shown = useMemo(() => state.turns.filter((t) => !otherVersions.has(t.id)), [state.turns, otherVersions]);
+  const topBar = (<>
     <TopBar
       title={conversationTitle}
       home={isHome}
@@ -1812,6 +1815,7 @@ export function ChatView({
         conversationTitle, 'markdown', null,
         chatAsMarkdown(conversationTitle, state.turns.filter((t) => !otherVersions.has(t.id))),
       )}
+      onShare={state.id && state.turns.length ? () => setSharing(true) : undefined}
       onFind={() => openFind()}
       onPrint={() => printChat(
         conversationTitle || 'Chat',
@@ -1821,7 +1825,10 @@ export function ChatView({
       railCollapsed={railCollapsed}
       onExpandRail={onExpandRail}
     />
-  );
+    {state.id && !state.incognito && (
+      <ShareChat open={sharing} onClose={() => setSharing(false)} conversationId={state.id} title={conversationTitle} turns={shown} />
+    )}
+  </>);
   const days = useMemo(() => dayMarks(state.turns.filter((t) => !otherVersions.has(t.id))), [state.turns, otherVersions]);
   const marks = useMarks();
   const mapItems = useMemo(

@@ -27,6 +27,17 @@ Home shows five tiles: your newest chats, files, Code sessions and notes, and wh
 
 Only what you pin stays put; newer things go on filling the other places. The next event can be pinned too: its place then shows whichever event is next. Your places are kept on this device.
 
+## Share a chat
+
+Press the chat's name at the top and choose **Share**. You get a link, and anybody who has it can read the chat in a browser, without an account. They can't write in it.
+
+- **It is a copy.** What you write later isn't in it until you open **Share** again and press **Update link**. The link stays the same.
+- **What is in it:** your messages and the answers, or only the last ones if you choose that. Not your files or their names, artifacts, memory, or whose chat it is. So look through the chat first: a name you wrote in it is in it.
+- **How long:** 30 days, unless you choose otherwise. **Stop sharing** ends it at once, and deleting the chat does too. **Settings › Privacy & Security › Shared chats** lists every link that works.
+- **Who else can read it:** nobody. It is locked before it leaves your device, with a key that is only in the link and in your own app. Primnox's team can read it only if somebody with the link reports it.
+
+The link can be copied and updated where you made it: on that PC, or in Primnox Web. Everywhere else you can stop it. You need to be signed in, and an incognito chat can't be shared.
+
 ## Mark what matters
 
 Select words in a reply and press **Mark**. A marker goes over them in the chat's own colour and stays there. Press a mark to take it off. In a long chat, replies with marks stand out in the map at the side. Marks are kept on this device, as places and not as words, and there are none in an incognito chat.

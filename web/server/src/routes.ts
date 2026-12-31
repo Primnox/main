@@ -17,6 +17,7 @@ import { config } from './config.js';
 import { issueTesterKey, openRouterKeys, testerKeyStatus, type TesterKeyDeps, placeOf } from './tester-keys.js';
 import { creditIsOff, nudge, usageFor, usageWithoutKey } from './tester-limits-db.js';
 import { ControlsStore } from './controls.js';
+import { Shares, registerOpenShares, registerShares } from './shares.js';
 import type { Health } from './health.js';
 import { registerAdmin, registerOperations, roleOf } from './admin.js';
 import { registerCredits } from './credits.js';
@@ -149,6 +150,8 @@ export function registerRoutes(app: FastifyInstance, health?: Health): void {
     reply.header('cache-control', 'public, max-age=30');
     return controls.read();
   });
+  const shares = new Shares({ query: (sql, args) => pool.query(sql, args) });
+  registerOpenShares(app, shares);
 
   const limiter = new RateLimiter(config.rateLimitPerMin);
   const saves = new Saves();
@@ -168,7 +171,8 @@ export function registerRoutes(app: FastifyInstance, health?: Health): void {
     r.addHook('preHandler', roomHook(room));
     r.addHook('preHandler', emptyBody);
     registerAdmin(r);
-    registerOperations(r, controls, health);
+    registerOperations(r, controls, health, shares);
+    registerShares(r, shares);
     registerCredits(r);
     registerDevices(r, devices);
     registerDocsTicket(r, docs);
@@ -380,6 +384,8 @@ export function registerRoutes(app: FastifyInstance, health?: Health): void {
       const saved = saves.run(userId, () => tx((c) => putRecords(c, userId, batch)));
       if (!saved) return reply.code(409).send({ error: 'Your data is being deleted, so nothing is saved right now. Try again in a minute.' });
       const { head } = await saved;
+      // A chat deleted anywhere takes its shared links with it.
+      await shares.stopOf(userId, batch.filter((x) => x.kind === 'conv' && x.deleted).map((x) => x.id)).catch((e: unknown) => req.log.error({ err: e }, 'a deleted chat’s links are still there'));
       // A turn just ended, so a tester's spend just moved: check their windows soon.
       nudge(userId);
       return reply.send({ head });

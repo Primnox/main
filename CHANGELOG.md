@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Share a chat by a link.** **Share**, in the menu of the chat's name, makes a link that anybody can read the chat at, without an account. It is a copy: it can be
+  updated, copied again and stopped, and is over after 30 days unless you say otherwise. The copy is sealed in the app; the key is in the link, after the "#", and in the
+  person's own app, so Primnox's server can't read it (`lib/shareChat.ts`, `web/SharedChat.tsx`, `web/server/src/shares.ts`, migration `0020_shared_chats.sql`). Whoever
+  has a link can report it, and Admin › Server has what was reported.
+
 ## 2.0.0-alpha.7.5 — not out yet
 
 - **Primnox in the terminal is a whole screen, and comes with the app.** `primnox` in any terminal has your chats and projects on the left, replies drawn as they are
