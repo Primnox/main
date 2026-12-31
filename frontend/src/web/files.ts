@@ -29,6 +29,8 @@ export type FileMeta = {
   conversation_id: string | null;
   /** Sent with a message: then it stays with that chat (deleting it from the Library is refused). */
   sent: boolean;
+  /** A reply made it (python/index.ts). */
+  made?: boolean;
   /** Where the bytes are, once it has been changed by hand: each version is sealed on its own. */
   blob?: string;
   /** The versions before this one, oldest first. */
