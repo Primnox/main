@@ -66,6 +66,47 @@ describe('SignInScreen', () => {
     expect(signup).toHaveBeenCalledWith('new@example.com', 'hunter22');
   });
 
+  /* "At least 6 characters", and under it "Password should be at least 8 characters.", with the box emptied (2026-12-31). */
+  it('asks for as many characters as the service does, and keeps what was typed when it is too short', async () => {
+    const signup = vi.spyOn(api, 'signupPassword').mockResolvedValue(makeAccount());
+    renderWithAccount(<SignInScreen />, signedOut());
+    await userEvent.click(screen.getByRole('button', { name: 'Create an account' }));
+    expect(screen.getByText(/^At least 8 characters\./)).toBeInTheDocument();
+    await fill('new@example.com', '1234567');
+    await userEvent.click(screen.getByRole('button', { name: 'Create account' }));
+    expect(screen.getByText('That’s a little short. Use at least 8 characters.')).toBeInTheDocument();
+    expect(signup).not.toHaveBeenCalled();
+    expect(screen.getByLabelText(/Password/)).toHaveValue('1234567');
+    await userEvent.type(screen.getByLabelText(/Password/), '8');
+    expect(screen.queryByText(/a little short/)).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Create account' }));
+    expect(signup).toHaveBeenCalledWith('new@example.com', '12345678');
+  });
+
+  it('lets an older account with a shorter password sign in', async () => {
+    const signin = vi.spyOn(api, 'signinPassword').mockResolvedValue(makeAccount());
+    renderWithAccount(<SignInScreen />, signedOut());
+    await fill('old@example.com', 'sixsix');
+    await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+    expect(signin).toHaveBeenCalledWith('old@example.com', 'sixsix');
+  });
+
+  it('sends a link for a forgotten password, and needs the email first', async () => {
+    const forgot = vi.spyOn(api, 'forgotPassword').mockResolvedValue({ ...signedOut(), notice: 'If there’s a Primnox account for ada@example.com, a link is on its way.' });
+    renderWithAccount(<SignInScreen />, signedOut());
+    await userEvent.click(screen.getByRole('button', { name: 'Forgot your password?' }));
+    expect(screen.getByText(/Type your email above first/)).toBeInTheDocument();
+    expect(forgot).not.toHaveBeenCalled();
+    await userEvent.type(screen.getByLabelText('Email'), 'ada@example.com');
+    await userEvent.click(screen.getByRole('button', { name: 'Forgot your password?' }));
+    expect(forgot).toHaveBeenCalledWith('ada@example.com');
+    expect(await screen.findByText(/a link is on its way/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Send the link again' })).toBeInTheDocument();
+    // There is no password to forget in a new account.
+    await userEvent.click(screen.getByRole('button', { name: 'Create an account' }));
+    expect(screen.queryByRole('button', { name: /Forgot|Send the link/ })).not.toBeInTheDocument();
+  });
+
   it('when email must be confirmed first, says so and goes back to sign in', async () => {
     vi.spyOn(api, 'signupPassword').mockResolvedValue({
       ...signedOut(),

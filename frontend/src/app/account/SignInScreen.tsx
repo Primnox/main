@@ -16,6 +16,7 @@ import {
 import { GooSpinner } from '@primnox/ui';
 import { api, friendlyError, type Account } from '../../lib/crs';
 import { useAccount } from './context';
+import { MIN_PASSWORD } from '../../lib/passwordLength';
 import { IS_WEB } from '../../lib/platform';
 import { Drop } from '../Drop';
 import { happened, homeMood } from '../dropMood';
@@ -80,7 +81,9 @@ export function SignInScreen() {
   const [password, setPassword] = useState('');
   const [shown, setShown] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
-  const [busy, setBusy] = useState<'password' | 'github' | null>(null);
+  const [busy, setBusy] = useState<'password' | 'github' | 'reset' | null>(null);
+  /** The address a reset link went to, for "Send the link again". */
+  const [sentTo, setSentTo] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   /* A browser sign-in that failed is still in the account when this screen
@@ -98,7 +101,7 @@ export function SignInScreen() {
     setError(null); // it was about what stood there before
   };
 
-  const act = async (kind: 'password' | 'github', fn: () => Promise<Account>) => {
+  const act = async (kind: 'password' | 'github' | 'reset', fn: () => Promise<Account>) => {
     setBusy(kind);
     setError(null);
     setNotice(null);
@@ -109,6 +112,7 @@ export function SignInScreen() {
         setNotice(next.notice);
         setMode('signin');
       }
+      if (kind === 'reset') setSentTo(email.trim());
       setAccount(next);
     } catch (e) {
       setError(friendlyError(e));
@@ -122,9 +126,27 @@ export function SignInScreen() {
     }
   };
 
+  const forgot = () => {
+    movedOn();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim())) {
+      setNotice(null);
+      setError('Type your email above first, then press Forgot your password? again.');
+      happened('error', 1800);
+      return;
+    }
+    void act('reset', () => api.forgotPassword(email.trim()));
+  };
+
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (!email.trim() || !password || busy) return;
+    // Said before it is sent, so what they typed stays. Not when signing in: an older account may have a shorter one.
+    if (mode === 'signup' && password.length < MIN_PASSWORD) {
+      setNotice(null);
+      setError(`That’s a little short. Use at least ${MIN_PASSWORD} characters.`);
+      happened('error', 1800);
+      return;
+    }
     void act('password', () =>
       mode === 'signup' ? api.signupPassword(email.trim(), password) : api.signinPassword(email.trim(), password),
     );
@@ -204,7 +226,7 @@ export function SignInScreen() {
             </Field>
             <Field
               label="Password"
-              hint={mode === 'signup' ? 'At least 6 characters. You’ll use it on the web too.' : undefined}
+              hint={mode === 'signup' ? `At least ${MIN_PASSWORD} characters. You’ll use it on the web too.` : undefined}
             >
               <Input
                 size="large"
@@ -279,6 +301,14 @@ export function SignInScreen() {
               {mode === 'signup' ? 'Sign in' : 'Create an account'}
             </Link>
           </Caption1>
+          {/* Only the web had it: somebody who forgot theirs was stuck here (2026-12-31). The web's own form has its own (WebSignIn). */}
+          {!IS_WEB && mode === 'signin' && (
+            <Caption1>
+              <Link as="button" inline disabled={busy !== null} onClick={forgot}>
+                {busy === 'reset' ? 'Sending…' : sentTo && sentTo === email.trim() ? 'Send the link again' : 'Forgot your password?'}
+              </Link>
+            </Caption1>
+          )}
         </>
       )}
 

@@ -23,6 +23,7 @@ import {
 } from '@fluentui/react-components';
 import type { Session } from './engine/session';
 import { signInError } from './account';
+import { MIN_PASSWORD } from '../lib/passwordLength';
 import { Drop } from '../app/Drop';
 import { happened, homeMood } from '../app/dropMood';
 import { useSignInStyles } from '../app/account/SignInScreen';
@@ -46,7 +47,7 @@ const useFrame = makeStyles({
   },
 });
 
-export const MIN_SECRET = 8;
+export const MIN_SECRET = MIN_PASSWORD;
 const looksLikeEmail = (s: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s.trim());
 
 export function WebSignIn({
@@ -107,7 +108,7 @@ export function WebSignIn({
     if (busy) return;
     if (!looksLikeEmail(email)) return fail('That doesn\u2019t look like an email address.');
     if (!password) return fail('Type your password.');
-    if (mode === 'signup' && password.length < MIN_SECRET) return fail('That\u2019s a little short. Use at least 8 characters.');
+    if (mode === 'signup' && password.length < MIN_SECRET) return fail(`That\u2019s a little short. Use at least ${MIN_SECRET} characters.`);
     setBusy('password');
     setError(null);
     setNotice(null);
@@ -164,7 +165,7 @@ export function WebSignIn({
                 disabled={busy !== null}
               />
             </Field>
-            <Field label="Password" hint={signup ? 'At least 8 characters. You\u2019ll use it in the desktop app too.' : undefined}>
+            <Field label="Password" hint={signup ? `At least ${MIN_SECRET} characters. You\u2019ll use it in the desktop app too.` : undefined}>
               <Input
                 size="large"
                 required

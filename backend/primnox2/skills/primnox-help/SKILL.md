@@ -93,6 +93,8 @@ task list stay under the reply as "Still to do", with "Carry on".
 - Another model: the menu under the message, in chat and Code. "All models…" there
   finds one by a part of its name. New services are added in Settings › Models.
 - No model of your own: AI credits, where Primnox pays for replies. Ask in the model menu under a message, or in Settings › Models or › Account; the team answers there. With them, choose "Primnox AI credits" in the model menu (chat and Code). Primnox is told how those replies went (model, times, tokens, failed or not), never a word of them; Settings › Account › Beta turns that off.
+- Forgotten password for the Primnox account: signed out, type the email on the sign-in screen and press "Forgot your password?", in the app or on the web. A
+  link comes by mail (look in spam too) and opens the page for a new one, which holds for both. At least 8 characters.
 - Deleting the Primnox account: on the web (tester.primnox.tech), Settings › Account › Delete account. It takes all
   that Primnox's server keeps; this PC stays, and so does a copy an older version put in their own GitHub. Somebody locked out of the web by a
   forgotten passphrase finds it on the screen that asks for it too. "I've lost both" there keeps the account, and empties it.
