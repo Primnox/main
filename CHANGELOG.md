@@ -4,6 +4,14 @@
 
 ## 2.0.0-alpha.7.5 — not out yet
 
+- **Admin › Server says how Primnox's server is.** Each time it started, how long it ran, how much memory it took and whether it was stopped or broke off, what went
+  wrong in it, and how the last ten minutes were (`web/server/src/health.ts`, migration `0019_health_and_controls.sql`). On the day Primnox Web stopped answering
+  nobody could see why. Errors are kept without anybody's words, address or id.
+- **A message for everybody, and parts that can rest.** An admin can show a sentence in every copy of Primnox, on the sign-in screen too, and pause AI credits or the
+  chats going between PCs and the web, without a new version. What is paused loses nothing. That is all it can do: no address, no setting, no chat
+  (`web/server/src/controls.ts`, `account/controls.py`).
+- **Somebody is told when Primnox Web doesn't answer.** A job on GitHub asks every ten minutes; after three tries it opens an issue, and closes it once all is well
+  (`.github/workflows/web-is-up.yml`).
 - **Your chats are in your Primnox account.** They are the same in the app and in Primnox Web, on every device you sign in on. It was a question before; now
   Primnox says so once, before anything goes, and **Keep them only on this PC** is on the same screen. Whoever had said no keeps their no. Code sessions and chats
   with a model on the PC stay there, and incognito chats aren't saved.

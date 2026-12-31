@@ -750,7 +750,7 @@ export type WebSync = {
   signed_in: boolean;
   asked: boolean;
   on: boolean;
-  state: 'off' | 'starting' | 'ok' | 'sending' | 'needs_passphrase' | 'signed_out' | 'offline' | 'full' | 'locked' | 'many_gone';
+  state: 'off' | 'starting' | 'ok' | 'sending' | 'needs_passphrase' | 'signed_out' | 'offline' | 'full' | 'locked' | 'many_gone' | 'resting';
   /** Still to be sent. */
   left: number;
   /** When both sides last agreed, in seconds. */

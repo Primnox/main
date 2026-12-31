@@ -53,6 +53,7 @@ import { WebMemory } from './memory';
 import { neverKept } from './memory/lasting';
 import { erasedAt, KEEP_DAYS, LONGEST, standing, wordsOf, type Fact } from './memory/store';
 import { findMessages, type ChatToSearch } from './findMessages';
+import { hear } from '../app/fromPrimnox';
 import { isHere, isPublicModel, type IncognitoCount } from './beta';
 import { isOpenRouter, webSearchPrompt, withWebSearch } from '../../../web/client/src/model/webSearch';
 export { toModelProfile };
@@ -184,6 +185,8 @@ export type BackendOptions = {
   }) => void;
   /** An incognito reply, for the day's totals of everybody's together: never with an account or a chat (beta.ts). */
   countIncognito?: (count: IncognitoCount) => void;
+  /** Switched off for everybody by Primnox's team (app/fromPrimnox.ts). */
+  rests?: (part: 'sync' | 'credits') => boolean;
 };
 
 export class WebBackend {
@@ -207,6 +210,7 @@ export class WebBackend {
   private credits: BackendOptions['credits'];
   private reportTurn: BackendOptions['reportTurn'];
   private countIncognito: BackendOptions['countIncognito'];
+  private rests: NonNullable<BackendOptions['rests']>;
   private claimCredit: BackendOptions['claimCredit'];
 
   constructor(opts: BackendOptions) {
@@ -217,6 +221,7 @@ export class WebBackend {
     this.credits = opts.credits;
     this.reportTurn = opts.reportTurn;
     this.countIncognito = opts.countIncognito;
+    this.rests = opts.rests ?? (() => false);
     this.claimCredit = opts.claimCredit;
     this.testerUsage = opts.testerUsage;
     this.files = opts.files;
@@ -420,6 +425,12 @@ export class WebBackend {
       email: this.account?.email()?.toLowerCase() ?? null,
     }));
     this.on('GET', '/web/admin/overview', () => admin((a) => a.overview()));
+    this.on('GET', '/web/admin/server', () => admin((a) => a.server()));
+    this.on('PUT', '/web/admin/controls', async ({ body }) => {
+      const said = await admin((a) => a.setControls({ notice: body?.notice ?? null, off: Array.isArray(body?.off) ? body.off : [] }));
+      void hear();
+      return said;
+    });
     this.on('GET', '/web/admin/people', async () => ({ people: await admin((a) => a.people()) }));
     this.on('GET', '/web/admin/people/{email}', (_r, p) => admin((a) => a.person(person(p))));
     this.on('PUT', '/web/admin/people/{email}', async ({ body }, p) => {
@@ -1577,6 +1588,11 @@ export class WebBackend {
     }
     if (!profile || !profile.api_key) {
       await fail('provider_auth', creditError ?? 'No model is set up yet. Open Settings, then Models, and add a provider with its API key.', false);
+      return;
+    }
+
+    if (profile.name === TESTER_PROFILE_NAME && this.rests('credits')) {
+      await fail('credits_rest', 'AI credits are resting for a moment: Primnox’s team has switched them off while it fixes something. Choose another model under the message box, or try again later.', true);
       return;
     }
 

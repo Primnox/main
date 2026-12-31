@@ -17,6 +17,7 @@ import { attachRelay } from './relay.js';
 import { SignedOut, verifyBearer } from './auth.js';
 import { onSessionGone, sessionAlive } from './devices.js';
 import { requestLogged } from './request-log.js';
+import { Health, routeOf, watch } from './health.js';
 import { projectPFromEnv, registerProjectP } from './project-p.js';
 
 const app = Fastify({
@@ -26,16 +27,20 @@ const app = Fastify({
 
 app.addHook('onRequest', headersHook(config.clientOrigins));
 
-registerRoutes(app);
+const health = new Health((sql, args) => pool.query(sql, args));
+watch(app, health);
+registerRoutes(app, health);
 
 app.setErrorHandler((err: FastifyError, req, reply) => {
   req.log.error({ err }, 'request failed');
   const { status, error } = answerFor(err);
+  if (status >= 500) health.wentWrong(routeOf(req), status, err);
   reply.code(status).send({ error });
 });
 
 async function main() {
   await pool.query('SELECT 1'); // fail fast if the DB is unreachable
+  await health.start();
   const watchdog = startWatchdog(config.originGraceSeconds);
   const limits = startLimitWatcher(config.testerUsageCheckMs, (msg, e) => app.log.warn({ err: e }, `[limits] ${msg}`));
 
@@ -52,6 +57,7 @@ async function main() {
     relay.close();
     watchdog.stop();
     limits.stop();
+    await health.stop();
     await app.close();
     await pool.end();
     process.exit(0);

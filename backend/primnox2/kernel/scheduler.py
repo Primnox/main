@@ -407,6 +407,12 @@ class Scheduler:
         if not self._await_assets(job, turn_id, conversation_id, assets):
             return
 
+        # Switched off for everybody by Primnox's team (account/controls.py): said at once, not after a try that can't work.
+        if _credits_rest(payload.get("model_profile")):
+            from ..account import controls
+            turns.fail(turn_id, "credits_rest", controls.CREDITS_REST, retryable=True)
+            return
+
         # A Code session where another agent does the work (coding/engines.py): from here on it is that one's turn.
         from ..coding import engines
         if engines.run(conversation_id, self, job, payload):
@@ -2635,6 +2641,11 @@ def _on_ai_credits() -> bool:
         return models.active_name() == admin_proxy.CREDIT_PROFILE
     except Exception:                                         # noqa: BLE001 - no database yet
         return False
+
+
+def _credits_rest(asked_of: "str | None") -> bool:
+    from ..account import admin_proxy, controls
+    return controls.rests("credits") and (asked_of == admin_proxy.CREDIT_PROFILE or not asked_of and _on_ai_credits())
 
 
 def _served_locally() -> bool:

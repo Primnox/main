@@ -16,7 +16,9 @@ import { costOf, inFlightHook, limits } from './inflight.js';
 import { config } from './config.js';
 import { issueTesterKey, openRouterKeys, testerKeyStatus, type TesterKeyDeps, placeOf } from './tester-keys.js';
 import { creditIsOff, nudge, usageFor, usageWithoutKey } from './tester-limits-db.js';
-import { registerAdmin, roleOf } from './admin.js';
+import { ControlsStore } from './controls.js';
+import type { Health } from './health.js';
+import { registerAdmin, registerOperations, roleOf } from './admin.js';
 import { registerCredits } from './credits.js';
 import { DocsGate, registerDocsSite, registerDocsTicket } from './docs.js';
 import { pgDevicesDb, registerDevices, watchSessions } from './devices.js';
@@ -139,8 +141,14 @@ function testerKeyDeps(): TesterKeyDeps {
   };
 }
 
-export function registerRoutes(app: FastifyInstance): void {
+export function registerRoutes(app: FastifyInstance, health?: Health): void {
   app.get('/health', async () => ({ ok: true, ts: Date.now() }));
+  // For everybody, signed in or not: a sentence to show, and which parts rest (controls.ts).
+  const controls = new ControlsStore((sql, args) => pool.query(sql, args));
+  app.get('/controls', async (_req, reply) => {
+    reply.header('cache-control', 'public, max-age=30');
+    return controls.read();
+  });
 
   const limiter = new RateLimiter(config.rateLimitPerMin);
   const saves = new Saves();
@@ -160,6 +168,7 @@ export function registerRoutes(app: FastifyInstance): void {
     r.addHook('preHandler', roomHook(room));
     r.addHook('preHandler', emptyBody);
     registerAdmin(r);
+    registerOperations(r, controls, health);
     registerCredits(r);
     registerDevices(r, devices);
     registerDocsTicket(r, docs);

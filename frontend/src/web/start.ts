@@ -8,6 +8,7 @@
    chats kept in this browser. */
 import './install'; // listens for the browser's one offer to install
 import type { ReactNode } from 'react';
+import { askWith, rests } from '../app/fromPrimnox';
 import { createElement } from 'react';
 import { SessionStore } from '../../../web/client/src/auth/session';
 import { MockAuthClient, SupabaseAuthClient, supabase } from '../../../web/client/src/auth/supabase';
@@ -64,6 +65,8 @@ export async function bootWeb(render: (node: ReactNode) => void, app: ReactNode)
     return;
   }
 
+  // What Primnox's team has to say is asked of its server, signed in or not.
+  if (config.renderApiBase) askWith(() => fetch(`${config.renderApiBase}/controls`).then((r) => (r.ok ? r.json() : null)));
   // Before supabase-js reads (and clears) the link's #: was this a reset link, and did it work?
   const recovery = readRecovery(window.location);
   const auth = new SessionStore(mock ? new MockAuthClient() : new SupabaseAuthClient());
@@ -202,6 +205,7 @@ export async function bootWeb(render: (node: ReactNode) => void, app: ReactNode)
       betaNotice: mock ? memoryNotice() : httpNotice(config.renderApiBase, auth.accessToken),
       credits: mock ? memoryCredits() : httpCredits(config.renderApiBase, auth.accessToken),
       reportTurn: mock ? undefined : (stat) => void sendTurnStat(config.renderApiBase, auth.accessToken, stat),
+      rests,
       countIncognito: mock ? undefined : (count) => void sendIncognito(config.renderApiBase, auth.accessToken, count),
       claimCredit: async (refused) => {
         const why = await session.claimBetaCredit(refused);

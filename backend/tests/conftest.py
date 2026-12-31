@@ -241,7 +241,7 @@ def no_beta_network():
     """
     import httpx
 
-    from primnox2.account import checkin, rest
+    from primnox2.account import checkin, controls, rest
 
     def refuse(request: httpx.Request) -> httpx.Response:
         raise AssertionError(f"a test tried to reach the network: {request.url}")
@@ -249,6 +249,7 @@ def no_beta_network():
     with pytest.MonkeyPatch.context() as mp:
         mp.setattr(rest, "_transport", httpx.MockTransport(refuse))
         mp.setattr(checkin, "start", lambda *_a, **_kw: None)
+        mp.setattr(controls, "start", lambda: None)
         yield
 
 

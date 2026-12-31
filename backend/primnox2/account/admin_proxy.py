@@ -346,6 +346,28 @@ def admin_answer(request_id: str, payload: dict = Body(...)) -> dict:
     return {"ok": True}
 
 
+@router.get("/web/controls")
+def controls_now() -> dict:
+    """What the people who run Primnox say to everybody: a sentence to show, and which parts rest for now."""
+    from . import controls
+    return controls.now()
+
+
+@router.get("/web/admin/server")
+def admin_server() -> dict:
+    """How Primnox's server is: each time it started, its memory, and what went wrong in it. For admins and managers."""
+    return _call("GET", "/admin/server")
+
+
+@router.put("/web/admin/controls")
+def admin_controls(body: dict = Body(...)) -> dict:
+    """Show everybody a sentence, and let sync or AI credits rest. For admins."""
+    said = _call("PUT", "/admin/controls", {"notice": body.get("notice"), "off": body.get("off")})
+    from . import controls
+    controls.ask()                              # seen here at once by whoever did it
+    return said
+
+
 @router.get("/web/admin/log")
 def admin_log(request: Request) -> dict:
     before = request.query_params.get("before")

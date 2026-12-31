@@ -1,0 +1,59 @@
+# Is Primnox Web there? Asked every ten minutes from outside, because on 2026-12-31 it had stopped answering and the first to know was
+# somebody using it. Down three times in a row, it opens an issue, which GitHub mails to whoever watches this repository; up again, it
+# says so there and closes it. It also keeps a free instance on Render from falling asleep (web/deploy/README.md).
+#
+# Scheduled runs come from the default branch only. Who should be told besides: the repository variable WEB_ALERT_TO, a GitHub name.
+name: Primnox Web is up
+
+on:
+  schedule:
+    - cron: '3-59/10 * * * *'
+  workflow_dispatch:
+
+permissions:
+  issues: write
+
+concurrency:
+  group: web-is-up
+
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: ask for the page and the server
+        id: look
+        env:
+          PAGE: ${{ vars.WEB_PAGE_URL || 'https://tester.primnox.tech/' }}
+          SERVER: ${{ vars.RENDER_HEALTH_URL || 'https://main-2ubb.onrender.com/health' }}
+        run: |
+          ask() {                                  # three tries, a minute apart: a restart isn't news
+            for try in 1 2 3; do
+              said=$(curl -sS -o /dev/null -w '%{http_code} in %{time_total}s' --max-time 60 "$1" 2>/dev/null) || said='no answer'
+              echo "$1: $said"
+              case "$said" in 200*) return 0 ;; esac
+              [ "$try" = 3 ] || sleep 60
+            done
+            return 1
+          }
+          down=''
+          ask "$PAGE" || down="the page ($said)"
+          ask "$SERVER" || down="${down:+$down and }the server ($said)"
+          echo "down=$down" >> "$GITHUB_OUTPUT"
+      - name: say so, once
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          DOWN: ${{ steps.look.outputs.down }}
+          TELL: ${{ vars.WEB_ALERT_TO }}
+          TITLE: Primnox Web isn't answering
+        run: |
+          open=$(gh issue list --state open --author 'app/github-actions' --search "in:title \"$TITLE\"" --json number --jq '.[0].number // empty')
+          if [ -n "$DOWN" ]; then
+            [ -n "$open" ] && exit 0
+            gh issue create --title "$TITLE" ${TELL:+--assignee "$TELL"} --body "Not answering: $DOWN, three times within three minutes, $(date -u '+%H:%M UTC on %d %B').
+
+          Look at Admin, Server in Primnox Web, or at Events and Logs on Render. To tell people: Admin, Server, For everybody. This closes by itself once it answers again."
+          elif [ -n "$open" ]; then
+            gh issue close "$open" --comment "It answers again, $(date -u '+%H:%M UTC')."
+          fi

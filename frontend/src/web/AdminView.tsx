@@ -55,6 +55,7 @@ import { Dialog } from '../app/Dialog';
 import { API, errorText } from '../lib/crs';
 import { openChats, type OpenedChat } from './adminChats';
 import type { AdminRequest, LogEntry, Overview, Person, PersonDetail, Role, SealedChats } from './admin';
+import { ServerTab } from './ServerTab';
 import { amount, didWhat, everyDay, howItEnded, lastUsed, ROLE_NAME as LABEL, shortModel, usd, when } from './adminWords';
 
 const useStyles = makeStyles({
@@ -1117,7 +1118,7 @@ export async function openDocs(desktop: boolean = inTauri()): Promise<string | n
 
 export function AdminView() {
   const s = useStyles();
-  const [tab, setTab] = useState<'overview' | 'requests' | 'people' | 'activity'>('overview');
+  const [tab, setTab] = useState<'overview' | 'requests' | 'people' | 'server' | 'activity'>('overview');
   const [docsError, setDocsError] = useState<string | null>(null);
   const [me, setMe] = useState<{ role: Role | null; email: string | null } | null>(null);
   /** Why it isn't known who this is. That was said as "Only admins and managers can open this", to admins too. */
@@ -1182,11 +1183,13 @@ export function AdminView() {
         <Tab value="overview">Overview</Tab>
         <Tab value="requests">{waiting ? `Requests (${waiting})` : 'Requests'}</Tab>
         <Tab value="people">People</Tab>
+        <Tab value="server">Server</Tab>
         <Tab value="activity">Activity</Tab>
       </TabList>
       {tab === 'overview' && <OverviewTab />}
       {tab === 'requests' && <RequestsTab me={me.role} asked={asked} error={askedError} reload={loadAsked} />}
       {tab === 'people' && <PeopleTab me={me.role} myEmail={me.email} />}
+      {tab === 'server' && <ServerTab role={me.role} call={call} />}
       {tab === 'activity' && <ActivityTab />}
     </div>
   );

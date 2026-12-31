@@ -505,6 +505,7 @@ Errors come back as `{"detail": "a sentence for a person"}`. Replies stream over
 
 | Route | What it does |
 |---|---|
+| `PUT` `/web/admin/controls` | Show everybody a sentence, and let sync or AI credits rest. |
 | `POST` `/web/admin/docs` | Admin docs. |
 | `POST` `/web/admin/invite` | Admin invite. |
 | `GET` `/web/admin/log` | Admin log. |
@@ -518,11 +519,13 @@ Errors come back as `{"detail": "a sentence for a person"}`. Replies stream over
 | `POST` `/web/admin/people/{email}/fresh-key` | Admin fresh key. |
 | `GET` `/web/admin/requests` | Admin requests. |
 | `POST` `/web/admin/requests/{request_id}` | Admin answer. |
+| `GET` `/web/admin/server` | How Primnox's server is: each time it started, its memory, and what went wrong in it. |
 | `GET` `/web/beta-credit` | Whether this account has AI credits, when a break ends, and what became of a request for them. |
 | `POST` `/web/beta-credit/request` | Ask for credit. |
 | `POST` `/web/beta-credit/use` | A key of this PC's own, kept in its keychain like any other, and never handed to a screen. |
 | `GET` `/web/beta/notice` | Whether to say what is noted about replies on AI credits (reply_stats.py, BetaNotice.tsx). |
 | `POST` `/web/beta/notice` | Beta notice seen. |
+| `GET` `/web/controls` | What the people who run Primnox say to everybody: a sentence to show, and which parts rest for now. |
 | `GET` `/web/devices` | Devices. |
 | `POST` `/web/devices/sign-out-others` | Devices sign out others. |
 | `DELETE` `/web/devices/{session_id}` | Device sign out. |

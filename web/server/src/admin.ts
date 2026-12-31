@@ -27,6 +27,8 @@ import { pool, tx, type Client } from './db.js';
 import { config } from './config.js';
 import { openRouterKeys, spentBy, type Place } from './tester-keys.js';
 import { usageFor } from './tester-limits-db.js';
+import { parseControls, type ControlsStore } from './controls.js';
+import type { Health } from './health.js';
 import { isAdmin, isRole, isStaff, mayChange, normEmail, parseIncognito, parseLimit, parseTurnStat, type Role } from './admin-rules.js';
 export { mayChange, normEmail, type Role };
 
@@ -592,5 +594,29 @@ export function registerAdmin(r: FastifyInstance): void {
       )
       .catch(noTableYet);
     return reply.code(204).send();
+  });
+}
+
+/** Admin › Server: how the server is, and what every copy of Primnox is told. */
+export function registerOperations(r: FastifyInstance, controls: ControlsStore, health?: Health): void {
+  r.get('/admin/server', async (req, reply) => {
+    if (!isStaff((await who(req)).role)) return refuse(reply, 403, 'Only admins and managers can see this.');
+    reply.header('cache-control', 'no-store');
+    return { health: health ? await health.view() : null, controls: await controls.read() };
+  });
+
+  r.put<{ Body: unknown }>('/admin/controls', async (req, reply) => {
+    const me = await who(req);
+    if (!isAdmin(me.role)) return refuse(reply, 403, 'Only admins can change this for everybody.');
+    const next = parseControls(req.body);
+    if (typeof next === 'string') return refuse(reply, 400, next);
+    try {
+      await controls.write(next, me.email);
+    } catch (e) {
+      if ((e as { code?: string }).code !== '42P01') throw e;
+      return refuse(reply, 503, 'The database doesn’t have the table for this yet. Run migration 0019 in Supabase first.');
+    }
+    await writeLog(me.email, 'controls.changed', 'everybody', { off: next.off, notice: next.notice?.text ?? null });
+    return next;
   });
 }

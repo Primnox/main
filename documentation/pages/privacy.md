@@ -11,6 +11,7 @@ lead: What leaves your computer, when, and what never does.
 | What you send to a **hosted** model | Yes, to that service, as you write it. With the [Privacy Mirror](#the-privacy-mirror) switched on, personal details are swapped out first where they are found |
 | Web searches and pages you ask for | Yes, to the search service and that site |
 | Looking for updates, and fetching the models for the Privacy Mirror, memory search and hearing videos, once | Only what any download shows: your IP address and that it is Primnox. To Cloudflare; to GitHub or Hugging Face when it doesn't answer |
+| Whether Primnox's team has a message for everybody, or has paused a part | Only what any request shows: your IP address. Asked every few minutes while Primnox is open, without saying who asks. The answer is a sentence and the names of parts, never a command. To Primnox's server |
 | Signing in | Yes, your email address, to Primnox's account service |
 | The beta check-in | Yes: your account, the version, the operating system and the time. Nothing about what you did. Switch it off in **Settings › Account › Beta**. |
 | How replies on [AI credits](models.html#ai-credits-from-primnox) went | Yes, to Primnox, which pays for them: the model, how long it took, how many tokens, and whether it failed. Never what you wrote or the answer, and nothing from an incognito chat. Not before Primnox has told you so on that PC. Switch it off in **Settings › Account › Beta**. |

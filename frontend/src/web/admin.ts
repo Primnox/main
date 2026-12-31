@@ -108,7 +108,23 @@ export type SealedChats = {
   records: { id: string; kind: 'conv' | 'turn'; conversation_id: string | null; seq: number; ts: number; deleted: boolean; body: string | null }[];
 };
 
+/** How Primnox's server is (web/server/src/health.ts). Numbers, and errors without anybody's words in them. */
+export type ServerHealth = {
+  up_s: number;
+  memory_mb: number;
+  peak_mb: number;
+  database_ms: number | null;
+  waits_ms: number;
+  last_minutes: { minutes: number; requests: number; failed: number; slow: number };
+  errors: { at: string; route: string; status: number; what: string }[];
+  runs: { started_at: string; last_seen_at: string; how: 'running' | 'stopped' | 'broke_off'; version: string | null; peak_mb: number; requests: number; failed: number }[];
+};
+export type Controls = { notice: { id: string; text: string; kind: 'info' | 'warning'; until: string } | null; off: string[] };
+export type NewControls = { notice: { text: string; kind: 'info' | 'warning'; hours: number } | null; off: string[] };
+
 export interface AdminApi {
+  server(): Promise<{ health: ServerHealth | null; controls: Controls }>;
+  setControls(next: NewControls): Promise<Controls>;
   me(): Promise<Role | null>;
   overview(): Promise<Overview>;
   people(): Promise<Person[]>;
@@ -150,6 +166,8 @@ export function httpAdminApi(base: string, accessToken: () => Promise<string>, f
   return {
     me: async () => (await call<{ role: Role | null }>('GET', '/admin/me')).role ?? null,
     overview: () => call<Overview>('GET', '/admin/overview'),
+    server: () => call('GET', '/admin/server'),
+    setControls: (next) => call('PUT', '/admin/controls', next),
     people: async () => (await call<{ people: Person[] }>('GET', '/admin/people')).people ?? [],
     person: (email) => call<PersonDetail>('GET', p(email)),
     setRole: async (email, role) => {
@@ -178,6 +196,7 @@ const NO_LIMITS: Limits = { five_hour_usd: null, week_usd: null, month_usd: null
 
 /** The local mock: the person signed in is an admin. Same rules as the server's, roughly. */
 export function memoryAdminApi(myEmail: () => string | null): AdminApi {
+  let controls: Controls = { notice: null, off: [] };
   const roles = new Map<string, { role: Role; paused: boolean; limits: Limits }>();
   const log: LogEntry[] = [];
   const asked: AdminRequest[] = [
@@ -240,6 +259,16 @@ export function memoryAdminApi(myEmail: () => string | null): AdminApi {
         daily: [],
         builds: [],
       };
+    },
+    async server() {
+      ensureMe();
+      return { health: null, controls };
+    },
+    async setControls(next) {
+      ensureMe();
+      controls = { notice: next.notice && { id: String(Date.now()), text: next.notice.text, kind: next.notice.kind, until: new Date(Date.now() + next.notice.hours * 3_600_000).toISOString() }, off: next.off };
+      note('controls.changed', 'everybody', { off: next.off, notice: next.notice?.text ?? null });
+      return controls;
     },
     async people() {
       ensureMe();

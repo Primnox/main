@@ -143,6 +143,9 @@ install folders, `C:\` paths or `bubblewrap`. Anything else failing is real.
 - **What is counted of incognito** (`account/reply_stats.py`, `web/server/src/admin.ts` `/telemetry/incognito`, the owner's decision of 2026-12-31): that a
   reply came, the model's public name, its times and how it ended, added to a day's totals. Never a word, an account, a chat, a time of day or a line in the
   server's log. The chat's first screen and the terminal say so before anything is written, with the way to stop it.
+- **What Primnox's team can do to every copy** (`web/server/src/controls.ts`, `account/controls.py`, `app/fromPrimnox.ts`, the owner's wish of 2026-12-31): show a
+  sentence, without an address in it, and let "sync" or "credits" rest. Nothing else is ever read from there: no setting, command, link or text for the model. A part
+  that rests loses nothing. Admins only, each change in the log. `health.ts` keeps an error by its route in the code and never somebody's words.
 - **No backup of its own**: the one to GitHub was taken out by the owner's decision of 2026-12-30. `account/former_backup.py` tells who had it
   where their copy is, once. The web server's went the same day: what is kept on the web is on Primnox's server only. The database
   itself is never uploaded, sealed or not.

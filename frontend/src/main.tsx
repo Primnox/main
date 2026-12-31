@@ -29,6 +29,7 @@ import './app/artifactLibSource'
 import { watchInput } from './lib/inputKind'
 import { installRipple } from './app/ripple'
 import { SafetyNet, Trouble } from './app/SafetyNet'
+import { FromPrimnox } from './app/FromPrimnox'
 
 applyDensity(readDensity())
 applyTextSize(readTextSize())
@@ -52,6 +53,8 @@ function render(node: React.ReactNode = app) {
           <SafetyNet instead={(retry, error) => <Trouble what="window" error={error} retry={retry} />}>
             {node}
           </SafetyNet>
+          {/* By itself: a message from Primnox's team has to be there when the window under it isn't. */}
+          <SafetyNet instead={() => null}><FromPrimnox /></SafetyNet>
         </PrimnoxFluentProvider>
       </MotionConfig>
     </React.StrictMode>,

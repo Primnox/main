@@ -104,7 +104,7 @@ describe('in Settings', () => {
   });
 
   it('has a sentence for every state', () => {
-    for (const state of ['starting', 'ok', 'sending', 'needs_passphrase', 'signed_out', 'offline', 'full', 'locked', 'many_gone'] as const)
+    for (const state of ['starting', 'ok', 'sending', 'needs_passphrase', 'signed_out', 'offline', 'full', 'locked', 'many_gone', 'resting'] as const)
       expect(describeSync(view({ state, left: 1 })).text).toMatch(/^[A-Z].*[.…]$/);
   });
 });
