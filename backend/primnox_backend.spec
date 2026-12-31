@@ -139,7 +139,8 @@ hiddenimports += collect_submodules("keyring.backends")
 
 # The app's own package — app.py mounts routers that import laterally, and
 # skills are discovered by directory walk rather than by import.
-hiddenimports += collect_submodules("primnox2")
+# The terminal client's screen is that program's (the end of this file); the engine never opens it.
+hiddenimports += [m for m in collect_submodules("primnox2") if not m.startswith("primnox2.tui")]
 
 # graphifyy installs as the module `graphify` (see requirements.txt).
 hiddenimports += ["graphify"]
@@ -203,10 +204,40 @@ exe = EXE(                                               # noqa: F821
     entitlements_file=None,
 )
 
+# ── `primnox`, the terminal client ──────────────────────────────────────────
+# A program of its own, with a console, in the same folder and with the same libraries: what it adds is itself and the toolkit it draws
+# with. That folder is the one the installer puts on the PATH (windows/hooks.nsh, primnox2/on_path.py): beside the two programs there is
+# only _internal in it. Textual and rich load their parts by name, which the static analysis cannot see.
+import json as _json  # noqa: E402
+version_file = Path(workpath) / "app-version.txt"        # noqa: F821 - PyInstaller injects it
+version_file.parent.mkdir(parents=True, exist_ok=True)
+version_file.write_text(_json.loads((REPO / "frontend" / "package.json").read_text(encoding="utf-8"))["version"], encoding="utf-8")
+cli = Analysis(                                          # noqa: F821
+    ["pyinstaller_cli.py"],
+    pathex=[str(BACKEND)],
+    datas=collect_data_files("textual") + [(str(version_file), ".")],
+    hiddenimports=collect_submodules("textual") + collect_submodules("rich"),
+    excludes=excludes + ["numpy", "PIL", "pandas", "matplotlib"],
+    noarchive=False,
+)
+cli_exe = EXE(                                           # noqa: F821
+    PYZ(cli.pure),                                       # noqa: F821
+    cli.scripts,
+    [],
+    exclude_binaries=True,
+    name="primnox",
+    upx=False,
+    console=True,
+    icon=str(REPO / "frontend" / "src-tauri" / "icons" / "icon.ico"),
+)
+
 coll = COLLECT(                                          # noqa: F821
     exe,
     a.binaries,
     a.datas,
+    cli_exe,
+    cli.binaries,
+    cli.datas,
     strip=False,
     upx=False,
     upx_exclude=[],

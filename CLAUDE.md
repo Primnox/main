@@ -146,6 +146,10 @@ install folders, `C:\` paths or `bubblewrap`. Anything else failing is real.
 - **What Primnox's team can do to every copy** (`web/server/src/controls.ts`, `account/controls.py`, `app/fromPrimnox.ts`, the owner's wish of 2026-12-31): show a
   sentence, without an address in it, and let "sync" or "credits" rest. Nothing else is ever read from there: no setting, command, link or text for the model. A part
   that rests loses nothing. Admins only, each change in the log. `health.ts` keeps an error by its route in the code and never somebody's words.
+- **The terminal gets words only** (`said_safely.py`, the owner's CLI of 2026-12-31): whatever isn't the client's own goes through `clean` before it is shown, in `cli.py`
+  (`escape`, `Term.text`) and in `tui/`: a reply, a tool's result, a title, a path. A permission is never answered by a key meant for the message box
+  (`tui/parts.py` `Ask`), and only http(s) links open. `cli.py`, `tui/` and `on_path.py` import nothing of the engine (`test_cli_is_small.py`). The `PATH` is changed by
+  `on_path.py` and never by NSIS, which cuts long ones off.
 - **No backup of its own**: the one to GitHub was taken out by the owner's decision of 2026-12-30. `account/former_backup.py` tells who had it
   where their copy is, once. The web server's went the same day: what is kept on the web is on Primnox's server only. The database
   itself is never uploaded, sealed or not.

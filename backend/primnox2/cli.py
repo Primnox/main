@@ -35,7 +35,7 @@ from urllib.parse import urlparse
 
 import httpx
 from rich.console import Console
-from rich.markup import escape
+from rich.markup import escape as _escape
 from rich.syntax import Syntax
 from rich.table import Table
 from websockets.exceptions import ConnectionClosed, InvalidStatus
@@ -44,14 +44,51 @@ from websockets.sync.client import connect as ws_connect
 from . import local_key
 from .coding import safe_git
 from .context.cards import Live, in_words
+from .said_safely import clean
 
 try:                                    # Windows: single-key prompts and paste detection.
     import msvcrt
 except ImportError:                     # pragma: no cover - POSIX
     msvcrt = None
 
-VERSION = "0.1.0"
-DEFAULT_URL = os.getenv("PRIMNOX_URL", "http://127.0.0.1:4109")
+PORT = 4109
+
+
+def escape(said: object) -> str:
+    """For whatever isn't this program's own words: no markup in it, and nothing the terminal would obey (said_safely.py)."""
+    return _escape(clean(said))
+
+
+def home() -> Path:
+    return Path(os.getenv("PRIMNOX2_HOME") or Path.home() / "Documents" / "Primnox2")
+
+
+def _version() -> str:
+    """The app's own: the build leaves it beside the program (primnox_backend.spec), the source has it in the window's package.json."""
+    for at in (Path(getattr(sys, "_MEIPASS", "")) / "app-version.txt", Path(__file__).resolve().parents[2] / "frontend" / "package.json"):
+        try:
+            said = at.read_text(encoding="utf-8")
+            return (json.loads(said)["version"] if at.suffix == ".json" else said).strip()
+        except (OSError, ValueError, KeyError):
+            continue
+    return "?"
+
+
+VERSION = _version()
+
+
+def _default_url() -> str:
+    """Where Primnox listens: 4109, or the free port it took because another program had that one (src-tauri/src/backend.rs)."""
+    if said := os.getenv("PRIMNOX_URL"):
+        return said
+    try:
+        port = int(json.loads((home() / local_key.FILE).read_text(encoding="utf-8"))["port"])
+    except (OSError, ValueError, KeyError, TypeError):
+        port = PORT
+    return f"http://127.0.0.1:{port}"
+
+
+DEFAULT_URL = _default_url()
 # Admitted by app.py's _CLI_ORIGINS. /ws refuses an upgrade without an Origin.
 CLI_ORIGIN = "primnox-cli://localhost"
 REPO = Path(__file__).resolve().parents[2]
@@ -150,6 +187,7 @@ class Term:
 
     # -- assistant text, streamed raw: markup in a reply must never be parsed
     def text(self, s: str) -> None:
+        s = clean(s)
         if not s or self.json:
             return
         self.unspin()
@@ -249,8 +287,7 @@ class BackendError(Exception):
 
 
 def _local_key(port: int) -> str:
-    home = os.getenv("PRIMNOX2_HOME") or Path.home() / "Documents" / "Primnox2"
-    return local_key.read(Path(home), port)
+    return local_key.read(home(), port)
 
 
 class Backend:
@@ -261,6 +298,13 @@ class Backend:
         self.key = _local_key(at.port or 80) if at.hostname in ("127.0.0.1", "localhost", "::1") else ""
         self.http = httpx.Client(base_url=self.url, timeout=httpx.Timeout(30.0, connect=3.0),
                                  headers=local_key.headers(self.key))
+
+    def again(self) -> None:
+        """Primnox was opened anew, and has a key of its own each time."""
+        at = urlparse(self.url)
+        if at.hostname in ("127.0.0.1", "localhost", "::1") and (key := _local_key(at.port or 80)) and key != self.key:
+            self.key = key
+            self.http.headers.update(local_key.headers(key))
 
     def call(self, method: str, path: str, body: dict | None = None,
              params: dict | None = None, timeout: float | None = None) -> dict:
@@ -313,7 +357,37 @@ class Backend:
         return f"{'wss' if u.scheme == 'https' else 'ws'}://{u.netloc}/ws"
 
 
+def app_program() -> "Path | None":
+    """The installed app: this program is in its primnox_backend folder."""
+    if not getattr(sys, "frozen", False):
+        return None
+    folder = Path(sys.executable).resolve().parent.parent
+    return next((p for name in ("primnox2.exe", "Primnox.exe") if (p := folder / name).is_file()), None)
+
+
+def start_primnox(url: str, say=lambda _s: None, wait_s: float = 90.0) -> "Backend | None":
+    """Open the app and wait until its engine answers. None if it doesn't, or if it can't be opened from here."""
+    app = app_program()
+    if app is None or urlparse(url).hostname not in ("127.0.0.1", "localhost"):
+        return None
+    flags = 0x00000008 | 0x00000200 if os.name == "nt" else 0          # detached, and out of reach of this terminal's Ctrl+C
+    subprocess.Popen([str(app)], cwd=app.parent, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=flags, close_fds=True)
+    until = time.monotonic() + wait_s
+    while time.monotonic() < until:
+        backend = Backend(url if os.getenv("PRIMNOX_URL") else _default_url())
+        try:
+            backend.get("/health")
+            backend.get("/models")                  # with its key, which it writes down as it starts
+            return backend
+        except (Unreachable, BackendError, httpx.HTTPError):
+            say(f"Primnox is starting… {int(wait_s - (until - time.monotonic()))} s")
+            time.sleep(0.5)
+    return None
+
+
 def start_hint() -> str:
+    if getattr(sys, "frozen", False):
+        return "Open Primnox, or let this do it: primnox --start"
     py = REPO / "backend" / "venv" / "Scripts" / "python.exe"
     run = REPO / "backend" / "run.py"
     return (f"Start it by opening the Primnox desktop app, or from PowerShell:\n"
@@ -382,6 +456,7 @@ class EventStream:
                                 max_size=None, close_timeout=1) as ws:
                     self._ws = ws
                     retry = 0
+                    self.q.put({"kind": "_connected"})
                     self.connected.set()
                     self._hello(ws)
                     while not self._stop.is_set():
@@ -408,6 +483,7 @@ class EventStream:
                 return
             self.q.put({"kind": "_disconnected"})
             self._stop.wait(min(1.0 * 2 ** retry, 10.0))
+            self.backend.again()
             retry += 1
 
     def _on_raw(self, raw) -> None:
@@ -887,7 +963,7 @@ class Follower:
             lines = code.splitlines()
             shown = "\n".join(lines[:40])
             lang = "python" if ("def " in code or "import " in code or "print(" in code) else "text"
-            ui.print(Syntax(shown, lang, theme="ansi_dark", line_numbers=False, word_wrap=True,
+            ui.print(Syntax(clean(shown), lang, theme="ansi_dark", line_numbers=False, word_wrap=True,
                             background_color="default", padding=(0, 2)))
             if len(lines) > 40:
                 self.t.line(f"  [dim]… {len(lines) - 40} more lines[/]")
@@ -1138,7 +1214,7 @@ class Cli:
                                                     "incognito": incognito})
         self.open({**conv, "incognito": incognito})
         if incognito:
-            self.t.line(COUNTED)
+            self.term.line(COUNTED)
 
     def ensure_conversation(self) -> None:
         if self.cid is None:
@@ -1729,7 +1805,7 @@ def run_doctor(con: Console, backend: Backend) -> int:
         active = None
     port = urlparse(base).port if base else None
     host = urlparse(base).hostname if base else None
-    from .settings.cli_connections import plan_refused
+    from .refused_plans import plan_refused
     if why := plan_refused(base):
         bad(f"model {active or m.get('provider')}", why + "\nSwitch with: primnox models set <name>")
     elif port and host in ("127.0.0.1", "localhost"):
@@ -1809,6 +1885,13 @@ def read_message(term: Term) -> str:
     return "\n".join(lines)
 
 
+def shell_argv(command: str) -> list[str]:
+    if os.name == "nt":
+        shell = shutil.which("pwsh") or shutil.which("powershell") or "powershell"
+        return [shell, "-NoProfile", "-NonInteractive", "-Command", command]
+    return [os.environ.get("SHELL", "/bin/sh"), "-c", command]
+
+
 def run_shell(cli: Cli, command: str) -> None:
     """OpenClaw's `!` line: a fresh, non-interactive shell in this directory,
     allowed once per session."""
@@ -1821,11 +1904,7 @@ def run_shell(cli: Cli, command: str) -> None:
         t.line("[dim]shell commands are off for this session[/]")
         return
     env = {**os.environ, "PRIMNOX_SHELL": "cli-local"}
-    if os.name == "nt":
-        shell = shutil.which("pwsh") or shutil.which("powershell") or "powershell"
-        argv = [shell, "-NoProfile", "-NonInteractive", "-Command", command]
-    else:
-        argv = [os.environ.get("SHELL", "/bin/sh"), "-c", command]
+    argv = shell_argv(command)
     t.line(f"[dim]$ {escape(command)}[/]")
     try:
         code = subprocess.run(argv, env=env, cwd=os.getcwd()).returncode
@@ -2020,6 +2099,7 @@ def build_parsers() -> tuple[argparse.ArgumentParser, dict[str, argparse.Argumen
     common.add_argument("--url", default=DEFAULT_URL, help=f"backend URL (default {DEFAULT_URL}, env PRIMNOX_URL)")
     common.add_argument("--json", action="store_true", help="print one JSON document on stdout")
     common.add_argument("--no-color", action="store_true", help="no ANSI colour (NO_COLOR is honoured too)")
+    common.add_argument("--start", action="store_true", help="open Primnox first if it isn't running")
     common.add_argument("-y", "--yes", action="store_true",
                         help="answer permission prompts 'allow once' (and confirm deletes) without asking")
 
@@ -2030,6 +2110,7 @@ def build_parsers() -> tuple[argparse.ArgumentParser, dict[str, argparse.Argumen
     chat.add_argument("-m", "--message", metavar="TEXT", help="send TEXT first, then stay in the chat")
     chat.add_argument("--model", metavar="PROFILE", help="model profile for these turns (see: primnox models)")
     chat.add_argument("--incognito", action="store_true", help="a chat that saves nothing")
+    chat.add_argument("--plain", action="store_true", help="line by line instead of the whole screen (or PRIMNOX_PLAIN=1)")
     chat.add_argument("--thinking", action="store_true", help="show the model's thinking")
     chat.add_argument("-v", "--verbose", action="store_true", help="tool arguments, sandbox output, auto-approvals")
     chat.add_argument("--history-limit", type=int, default=6, metavar="N", help="turns shown when resuming (default 6)")
@@ -2308,8 +2389,28 @@ def _stdin_has_input() -> bool:
     return stat.S_ISFIFO(mode) or stat.S_ISREG(mode)
 
 
+def _whole_screen(args: argparse.Namespace, term: "Term"):
+    """The full-screen client, where there is a screen for it: not for --plain, --json, a pipe or a terminal that can't move its cursor."""
+    if not os.getenv("PRIMNOX_SCREEN_CHECK") and (
+            args.plain or args.json or args.list or os.getenv("PRIMNOX_PLAIN") or os.getenv("TERM") == "dumb"
+            or not term.tty_in or not sys.stdout.isatty()):
+        return None
+    try:
+        from .tui import app as _there, run      # noqa: F401 - a source checkout may not have its toolkit yet
+    except ImportError as exc:
+        term.line(f"[dim]line by line, because {escape(exc.name or 'a part')} isn't installed (pip install -r backend/requirements.txt)[/]")
+        return None
+    if words := os.getenv("PRIMNOX_SCREEN_CHECK"):
+        from .tui import check
+        return lambda cli, **_kw: check(cli, words)
+    return run
+
+
 def main(argv: list[str] | None = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
+    if argv[:1] == ["--on-path"]:                   # the installer's own question (on_path.py)
+        from . import on_path
+        return on_path.main(argv[1:])
     console_read.install()
     # Before anything prints, --help included: a redirected stream on Windows
     # defaults to the ANSI code page and turns every "·" into "?".
@@ -2338,7 +2439,7 @@ def main(argv: list[str] | None = None) -> int:
             setattr(args, name, default)
 
     for name, default in (("dir", None), ("mode", None), ("every", None), ("until", None), ("times", None),
-                          ("base", None), ("install_hook", False)):
+                          ("base", None), ("install_hook", False), ("plain", False)):
         if not hasattr(args, name):
             setattr(args, name, default)
     words = " ".join(args.words) if command in (None, "ask", "code") else ""
@@ -2356,6 +2457,21 @@ def main(argv: list[str] | None = None) -> int:
     term.json = bool(args.json)
     con = term.err if (one or args.json) else term.out
     backend = Backend(args.url)
+    if command != "doctor" and app_program() and (args.start or (term.tty_in and sys.stdout.isatty() and not args.json)):
+        try:
+            backend.get("/health")
+        except Unreachable:
+            if not args.start and term.ask_key("Primnox isn't open. Open it now? [bold green]y[/] yes  [bold red]n[/] no", "yn") != "y":
+                return EXIT_DOWN
+            started = start_primnox(args.url, term.spin)
+            term.unspin()
+            if started is None:
+                con.print("[red]✗ Primnox was opened, but its engine doesn't answer.[/] [dim]Look at its window: it says what is wrong.[/]")
+                return EXIT_DOWN
+            backend, args.url = started, started.url
+        except BackendError:
+            pass
+    whole = _whole_screen(args, term) if not one else None
 
     try:
         if command == "status":
@@ -2409,6 +2525,8 @@ def main(argv: list[str] | None = None) -> int:
             cli.connect()
             try:
                 cli.open(conv)
+                if whole:
+                    return whole(cli, code=conv, first=args.message or "")
                 if not args.json:
                     con.print(f"[dim]Code session in {escape(conv.get('folder') or '')} · "
                               f"{escape(args.mode or conv.get('mode') or 'ask')} mode[/]")
@@ -2433,6 +2551,8 @@ def main(argv: list[str] | None = None) -> int:
                     cli.open(convs[0])
                 elif not one:
                     term.line("[dim]no conversation to continue — starting a new one[/]")
+            if whole:
+                return whole(cli, first=args.message or "")
             if one:
                 if not text:
                     con.print("[red]nothing to send[/]")
@@ -2462,6 +2582,10 @@ def main(argv: list[str] | None = None) -> int:
         return EXIT_FAIL
     except KeyboardInterrupt:
         return EXIT_CANCELLED
+    except BrokenPipeError:
+        # `primnox … | Select-Object -First 5`: whoever was reading has enough. Python would complain once more as it closes stdout.
+        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
+        return EXIT_OK
 
 
 if __name__ == "__main__":

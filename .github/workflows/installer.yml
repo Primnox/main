@@ -69,12 +69,20 @@ jobs:
         shell: pwsh
         run: |
           $setup = Get-ChildItem frontend/src-tauri/target/release/bundle/nsis/Primnox_*-setup.exe | Select-Object -First 1
+          $before = [Environment]::GetEnvironmentVariable('Path', 'User')
           $done = Start-Process $setup.FullName -ArgumentList '/S' -PassThru -Wait
           if ($done.ExitCode) { throw "The installer ended with $($done.ExitCode)." }
           $there = Join-Path $env:LOCALAPPDATA 'Primnox'
           Get-ChildItem $there | Select-Object Name, Length | Out-Host
           python scripts/packaged_check.py (Join-Path $there 'primnox_backend/primnox_backend.exe')
           if ($LASTEXITCODE) { throw 'The installed engine is not right. What is wrong stands above.' }
+          # `primnox` in a terminal opened from now on, once and not twice, with all else on the PATH as it was.
+          $onPath = @([Environment]::GetEnvironmentVariable('Path', 'User') -split ';' | Where-Object { $_ -eq (Join-Path $there 'primnox_backend') })
+          if ($onPath.Count -ne 1) { throw "primnox is on the PATH $($onPath.Count) times." }
+          if ($before) { foreach ($p in ($before -split ';' | Where-Object { $_ })) { if (([Environment]::GetEnvironmentVariable('Path', 'User') -split ';') -notcontains $p) { throw "$p is gone from the PATH." } } }
+          $env:Path = "$([Environment]::GetEnvironmentVariable('Path', 'User'));$env:Path"
+          primnox --version
+          if ($LASTEXITCODE) { throw 'primnox does not run from the PATH.' }
           $app = Get-ChildItem $there -Filter *.exe | Where-Object Name -notlike 'uninstall*' | Select-Object -First 1
           $running = Start-Process $app.FullName -PassThru
           $answered = $false
