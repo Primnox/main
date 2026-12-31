@@ -5,9 +5,9 @@
 
 ## Next
 
-00. **Publishing 2.0.0-alpha.7.3** (2026-12-30). Built by Installer run 52828527643 from `5dce0a34`: installer SHA-256 `e56173b3…bebf`, Primnox Setup
-   `f7722da1…070b`, kept on GitHub until 2027-01-06. Left: the signature (`docs/releasing.md`, on the PC with the key), steps 5 to 9 there, `main`,
-   migrations 0016 and, after the web server is up, 0017, then the old versions off Cloudflare (the owner wants all of them gone). Open: four tests in
+00. **2.0.0-alpha.7.3 on GitHub** (2026-12-31). It is on Cloudflare, signed. On Primnox/public it is still a draft with the installer: it needs
+   `Primnox-Setup.exe`, `latest.json` for GitHub and the notes, then `--draft=false --latest` (`docs/releasing.md`, steps 5 and 6). A cloud session may not
+   change releases, so from a PC. Until then copies up to alpha.4, which ask GitHub alone, are offered 7.2. Also open: four tests in
    `test_memory_lasting.py` fail on Linux when others ran before them in the same process, and pass alone and on Windows.
 0. **The signing key.** Without it neither updates nor Primnox Setup take a new version, and people install each one by hand.
 1. **A release.** Everything under Unreleased in the CHANGELOG is in no download yet: `docs/releasing.md`, on a Windows PC.

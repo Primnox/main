@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-## 2.0.0-alpha.7.3 — 2026-12-30
+## 2.0.0-alpha.7.3 — 2026-12-31
 
 - **Send a picture or a file on its own.** Chat wanted something typed with it, and Send stayed grey. Now the file is the message, on
   Primnox Web too: it stands in the chat by itself, and the chat is called after it until it has a better name. The model is told that

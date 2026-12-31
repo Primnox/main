@@ -294,6 +294,7 @@ By hand:
 | 2.0.0-alpha.6 | 2026-12-28 | Folders open in Code, no daily limit and no usage figures, AI credits people can ask for, a new start screen and sign-in, OmniRoute gone, the Privacy Mirror's model fetched as Primnox opens. Built by the Installer workflow from `e965c5cb` (branch `release/2.0.0-alpha.6`), and on Cloudflare without the updater's signature, like alpha.5 |
 | 2.0.0-alpha.7 | 2026-12-28 | Auto mode that looks around without asking and sees through disguised commands, AI credits in every model menu, downloads that carry on over a new connection. The first with Primnox Setup as the download, and the first signed one since alpha.4: installed copies are offered it |
 | 2.0.0-alpha.7.2 | 2026-12-29 | The app's own updates change a connection that crawls and carry on. Signed |
+| 2.0.0-alpha.7.3 | 2026-12-31 | The same chats on the PC and the web, files that keep their pictures and layout, 152 skills, REA, the Privacy Mirror off at first, no backup to GitHub. Everything that was prepared as alpha.8. Signed; built by Installer run 52828527643 from `5dce0a34`, with a new Primnox Setup |
 
 ## What testers see
 
