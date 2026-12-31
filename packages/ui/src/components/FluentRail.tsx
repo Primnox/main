@@ -17,7 +17,7 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { PnxShield24, PnxShieldFilled24, PnxBook24, PnxBookFilled24, PnxChat20, PnxChatAdd24, PnxChatFilled20, PnxChevronDown20, PnxCode20, PnxKeyboard, PnxMemory24, PnxMemoryFilled24, PnxPanelLeft20, PnxPanelLeftClose20, PnxSearch24, PnxSettings } from '../icons';
+import { PnxShield24, PnxShieldFilled24, PnxBook24, PnxBookFilled24, PnxChat20, PnxAdd24, PnxChatFilled20, PnxChevronDown20, PnxCode20, PnxKeyboard, PnxMemory24, PnxMemoryFilled24, PnxPanelLeft20, PnxPanelLeftClose20, PnxSearch24, PnxSettings } from '../icons';
 import { bundleIcon } from '@fluentui/react-icons';
 import { useEffect, useRef, useState } from 'react';
 import { LiquidSelection } from './LiquidSelection';
@@ -119,6 +119,9 @@ const useStyles = makeStyles({
     padding: `${tokens.spacingVerticalXL} ${tokens.spacingHorizontalM} ${tokens.spacingVerticalL} ${tokens.spacingHorizontalL}`,
   },
   headerWrap: { flexWrap: 'wrap', rowGap: tokens.spacingVerticalM },
+  /* Everything at the right edge has its middle 25px from it: this, the list's …, a project's, a chat's, and the account's
+     arrow. They stood on four lines, 23 to 29px in (2026-12-31). */
+  toggle: { marginRight: `calc(-1 * ${tokens.spacingHorizontalXS})` },
   // No box of its own: the open sidebar's header is drawn as it was.
   top: { display: 'contents' },
   /* The Chat / Code switch: one pill, two equal segments. The mode you are in
@@ -221,7 +224,7 @@ const useStyles = makeStyles({
     '@media (prefers-reduced-motion: reduce)': { transitionDuration: '0ms' },
   },
   actionWithHint: { ':hover .pnx-hint': { opacity: 1 }, ':focus-visible .pnx-hint': { opacity: 1 } },
-  actions: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXXS, marginBottom: tokens.spacingVerticalXXS },
+  actions: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXXS },
   peekHost: { position: 'relative', display: 'flex', height: '100%', flexShrink: 0 },
   peek: { position: 'absolute', top: 0, left: 0, bottom: 0, zIndex: 40, display: 'flex' },
   collapsedActions: { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: tokens.spacingVerticalXS, marginBottom: tokens.spacingVerticalXS },
@@ -245,7 +248,7 @@ const useStyles = makeStyles({
     paddingTop: tokens.spacingVerticalS,
     paddingBottom: tokens.spacingVerticalM,
     paddingLeft: tokens.spacingHorizontalMNudge,
-    paddingRight: tokens.spacingHorizontalS,
+    paddingRight: tokens.spacingHorizontalMNudge,
   },
   account: {
     display: 'flex',
@@ -530,7 +533,7 @@ export function FluentRail({
           <LiquidSelection selector={SELECTED} watch={activeView} />
           <div className={styles.collapsedActions}>
             <Tooltip content={`${newLabel} (${KEYS.newChat})`} relationship="description">
-              <Button appearance="subtle" size="large" className="pnx-ripple" icon={<PnxChatAdd24 />} onClick={onNew} aria-label={newLabel} aria-keyshortcuts={KEYS.aria.newChat} />
+              <Button appearance="subtle" size="large" className="pnx-ripple" icon={<PnxAdd24 />} onClick={onNew} aria-label={newLabel} aria-keyshortcuts={KEYS.aria.newChat} />
             </Tooltip>
             {onSearch && (
               <Tooltip content={`Search (${KEYS.search})`} relationship="description">
@@ -602,6 +605,7 @@ export function FluentRail({
             <Tooltip content="Keep sidebar open" relationship="label">
               <Button
                 appearance="subtle"
+                className={styles.toggle}
                 icon={<PnxPanelLeft20 />}
                 onClick={() => {
                   setPeek(false);
@@ -612,7 +616,7 @@ export function FluentRail({
             </Tooltip>
           ) : (
             <Tooltip content="Collapse sidebar" relationship="label">
-              <Button appearance="subtle" icon={<PnxPanelLeftClose20 />} onClick={onToggleCollapsed} aria-label="Collapse sidebar" />
+              <Button appearance="subtle" className={styles.toggle} icon={<PnxPanelLeftClose20 />} onClick={onToggleCollapsed} aria-label="Collapse sidebar" />
             </Tooltip>
           ))}
         </div>
@@ -625,7 +629,7 @@ export function FluentRail({
         <div className={mergeClasses(styles.actions, peeking && styles.actionsPeek)}>
           <Button
             appearance="subtle"
-            icon={<PnxChatAdd24 className={styles.newChatIcon} />}
+            icon={<PnxAdd24 className={styles.newChatIcon} />}
             onClick={onNew}
             className={mergeClasses('pnx-jelly', 'pnx-ripple', styles.action, styles.actionWithHint, styles.newChat)}
             aria-keyshortcuts={KEYS.aria.newChat}

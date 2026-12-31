@@ -1,7 +1,7 @@
 /* Comments on a file, and changes suggested to it, beside the page they are about. */
 import { useEffect, useRef, useState } from 'react';
 import { Button, Caption1, Menu, MenuItem, MenuList, MenuPopover, MenuTrigger, Switch, Textarea, Tooltip } from '@fluentui/react-components';
-import { PnxCheck, PnxDelete, PnxDismiss, PnxMore, PnxSparkle } from '@primnox/ui';
+import { PnxCheck, PnxDelete, PnxDismiss, PnxMore, PnxPrimnox } from '@primnox/ui';
 import { wordSteps, type Change, type Picked, type Remark } from '../../lib/remarks';
 import './remarks.css';
 
@@ -102,7 +102,7 @@ export function Remarks({ list, on, about, lost, changes, focusNew, onAbout, onO
             <Menu positioning="below-end">
               <MenuTrigger disableButtonEnhancement><Button size="small" appearance="subtle" icon={<PnxMore />} aria-label="More for this comment" /></MenuTrigger>
               <MenuPopover><MenuList>
-                {onAsk && <MenuItem icon={<PnxSparkle />} onClick={() => onAsk([r])}>Ask Primnox to do this</MenuItem>}
+                {onAsk && <MenuItem icon={<PnxPrimnox />} onClick={() => onAsk([r])}>Ask Primnox to do this</MenuItem>}
                 <MenuItem icon={<PnxDelete />} onClick={() => onDelete(r.id)}>Delete</MenuItem>
               </MenuList></MenuPopover>
             </Menu>
@@ -115,7 +115,7 @@ export function Remarks({ list, on, about, lost, changes, focusNew, onAbout, onO
         </div>
       ))}
       {!shown.length && !changes.length && <Caption1 className="quiet none">{list.length ? 'Everything here is resolved.' : 'No comments yet. Choose a part of the file to comment on that part.'}</Caption1>}
-      {onAsk && open.length > 1 && <Button size="small" icon={<PnxSparkle />} onClick={() => onAsk(open)}>Ask Primnox to do all of these</Button>}
+      {onAsk && open.length > 1 && <Button size="small" icon={<PnxPrimnox />} onClick={() => onAsk(open)}>Ask Primnox to do all of these</Button>}
     </div>
   );
 }

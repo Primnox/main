@@ -35,3 +35,12 @@ describe('the Primnox icon family', () => {
     expect(large.getAttribute('viewBox')).toBe('0 0 20 20');
   });
 });
+
+/* "Ask Primnox", "Build it", Explain and more had a four-pointed star, which is Gemini's logo (2026-12-31). */
+describe('whose mark it is', () => {
+  it('has Primnox’s own for what is asked of it, and no star', () => {
+    expect(Object.keys(icons).filter((n) => /Sparkle|Wand|Star/.test(n))).toEqual([]);
+    const { container } = render(<icons.PnxPrimnox />);
+    expect(container.querySelectorAll('svg path')).toHaveLength(2);
+  });
+});

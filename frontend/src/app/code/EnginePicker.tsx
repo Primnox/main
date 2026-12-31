@@ -15,7 +15,7 @@ import {
   makeStyles,
   tokens,
 } from '@fluentui/react-components';
-import { PnxChevronDown12, PnxMemory16, PnxSettings, PnxSparkle16 } from '@primnox/ui';
+import { PnxChevronDown12, PnxMemory16, PnxSettings, PnxPrimnox16, PnxTerminal16 } from '@primnox/ui';
 import { api, type CodeEngine, type CodeEngineId, type EngineOption } from '../../lib/crs';
 import { codeError } from './errors';
 
@@ -64,7 +64,7 @@ export function WhoWorks({ value, onChange, onManage, disabled }: { value: CodeE
   return (
     <Menu checkedValues={{ engine: [value] }} onCheckedValueChange={(_, d) => d.checkedItems[0] && onChange(d.checkedItems[0] as CodeEngineId)}>
       <MenuTrigger disableButtonEnhancement>
-        <Button appearance="subtle" size="small" icon={<PnxSparkle16 />} className={s.chip} disabled={disabled} aria-label={`Coding agent: ${ENGINE_NAMES[value]}`}>
+        <Button appearance="subtle" size="small" icon={value === 'primnox' ? <PnxPrimnox16 /> : <PnxTerminal16 />} className={s.chip} disabled={disabled} aria-label={`Coding agent: ${ENGINE_NAMES[value]}`}>
           <span className={s.text}>{ENGINE_NAMES[value]}</span>
           <PnxChevronDown12 />
         </Button>

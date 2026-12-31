@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **No more star that looks like Gemini's logo.** Ask Primnox, Build it and the coding agent have Primnox's own mark. Explain has the bulb it has as a
+  command, Polish the design a brush, Quick edits a bolt, Improve a pencil, Save diagram the bookmark that saving a reply has. New chat is a plain plus, in the
+  sidebar and in a project's menu; the plus inside a bubble was too small to read.
+- **The sidebar's right edge is one line.** The button that collapses it, the … of the list, of a project and of a chat, and the arrow by your name stood on four
+  lines, up to 6 pixels apart. Library sat 2 pixels further down than the rows above it.
+
 ## 2.0.0-alpha.7.3 — 2026-12-31
 
 - **Send a picture or a file on its own.** Chat wanted something typed with it, and Send stayed grey. Now the file is the message, on

@@ -22,7 +22,7 @@ import {
 } from '@fluentui/react-components';
 import { DeskTitle } from '../desk/DeskTitle';
 import { Dialog } from '../Dialog';
-import { GooSpinner, PnxArrowLeft16, PnxArrowRight16, PnxDelete16, PnxDismiss20, PnxGlobe16, PnxOpen16, PnxRefresh16, PnxSparkle16 } from '@primnox/ui';
+import { GooSpinner, PnxArrowLeft16, PnxArrowRight16, PnxCursor16, PnxDelete16, PnxDismiss20, PnxGlobe16, PnxOpen16, PnxRefresh16 } from '@primnox/ui';
 import { api, errorText, type SessionBrowser } from '../../lib/crs';
 import * as native from '../../lib/nativeBrowser';
 import { LivePage } from './LivePage';
@@ -378,7 +378,7 @@ export function BrowserPane({
         </form>
         {!live && url && shared.can && (
           <Tooltip content="Let Primnox use this page" relationship="label">
-            <Button appearance="subtle" size="small" icon={<PnxSparkle16 />} onClick={() => drive(() => shared.go(shown || url))} />
+            <Button appearance="subtle" size="small" icon={<PnxCursor16 />} onClick={() => drive(() => shared.go(shown || url))} />
           </Tooltip>
         )}
         <Tooltip content="Open in your browser" relationship="label">

@@ -656,12 +656,11 @@ html[data-pnx-shortcut] :is(.fui-MenuPopover, .fui-PopoverSurface, .fui-Listbox)
     & [data-pnx='ArrowRight'] { animation: pnx-i-right 460ms var(--pnx-ease-out); }
     & [data-pnx='Open'] > :nth-child(n + 2) { animation: pnx-i-out 480ms var(--pnx-ease-out); }
     & [data-pnx='Copy'] > :first-child { animation: pnx-i-apart 480ms var(--pnx-ease-out); }
-    & [data-pnx='Edit'], & [data-pnx='DocumentEdit'] > :last-child, & [data-pnx='Wand'] { animation: pnx-i-write 560ms ease-in-out; }
+    & [data-pnx='Edit'], & [data-pnx='DocumentEdit'] > :last-child { animation: pnx-i-write 560ms ease-in-out; }
     & [data-pnx='Search'] { animation: pnx-i-look 560ms ease-in-out; }
     & [data-pnx='ThumbUp'] { transform-origin: 20% 80%; animation: pnx-i-thumb 520ms var(--pnx-ease-out); }
     & [data-pnx='ThumbDown'] { transform-origin: 80% 20%; animation: pnx-i-thumb 520ms var(--pnx-ease-out); }
     & [data-pnx='Speaker'] > :nth-child(n + 2) { animation: pnx-i-sound 640ms ease-in-out; }
-    & [data-pnx='ChatAdd'] > :nth-child(n + 2) { animation: pnx-i-plus 420ms var(--pnx-ease-out); }
     & [data-pnx='Book'] { transform-origin: 25% 50%; animation: pnx-i-page 560ms var(--pnx-ease-out); }
     & [data-pnx='Pin'] { transform-origin: 50% 90%; animation: pnx-i-tack 520ms var(--pnx-ease-out); }
     & [data-pnx='Archive'] > :first-child { animation: pnx-i-up 480ms var(--pnx-ease-out); }
@@ -686,7 +685,6 @@ html[data-pnx-shortcut] :is(.fui-MenuPopover, .fui-PopoverSurface, .fui-Listbox)
 @keyframes pnx-i-look { 30% { translate: -1.5px 1px; } 65% { translate: 1.5px -1px; } }
 @keyframes pnx-i-thumb { 45% { rotate: -14deg; } }
 @keyframes pnx-i-sound { 0%, 100% { opacity: 1; } 40% { opacity: 0.25; } }
-@keyframes pnx-i-plus { from { rotate: 0deg; } to { rotate: 180deg; } }
 @keyframes pnx-i-page { 45% { scale: 0.84 1; } }
 @keyframes pnx-i-tack { 45% { translate: 0 -2px; rotate: -8deg; } }
 

@@ -15,7 +15,7 @@ import {
 } from '@fluentui/react-components';
 import { Dialog } from './Dialog';
 import { useSaveAsArtifact } from './saveAsArtifact';
-import { GooSpinner, PnxSparkle20, PnxBranch20, PnxCheck20, PnxCode20, PnxCopy20, PnxDownload20, PnxExpand20, PnxImage20, PnxOrganization20, useThemeMode } from '@primnox/ui';
+import { GooSpinner, PnxBookmark20, PnxBranch20, PnxCheck20, PnxCode20, PnxCopy20, PnxDownload20, PnxExpand20, PnxImage20, PnxOrganization20, useThemeMode } from '@primnox/ui';
 import { api } from '../lib/crs';
 import { saveArtifact } from './artifactMeta';
 import { svgToPng } from '../lib/svgImage';
@@ -268,7 +268,7 @@ export function DiagramBlock({ source, streaming = false }: { source: string; st
               <Button
                 size="small"
                 appearance="subtle"
-                icon={<PnxSparkle20 />}
+                icon={<PnxBookmark20 />}
                 aria-label="Save diagram as artifact"
                 disabled={savingAs}
                 onClick={async () => {

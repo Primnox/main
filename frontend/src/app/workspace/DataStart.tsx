@@ -2,7 +2,7 @@
  * builds is an ordinary web page artifact, so everything that works on those works on this. */
 import { useRef, useState } from 'react';
 import { Button, Caption1, Textarea, makeStyles, mergeClasses, tokens } from '@fluentui/react-components';
-import { GooSpinner, PnxAttach, PnxDismiss, PnxSparkle } from '@primnox/ui';
+import { GooSpinner, PnxAttach, PnxDismiss, PnxPrimnox } from '@primnox/ui';
 
 /** What a Data file holds until something has been built in it. */
 const MARK = '<!-- primnox:data -->';
@@ -108,7 +108,7 @@ export function DataStart({ title, working, onAsk }: { title: string; working: b
         <div className={s.row}>
           <Button icon={<PnxAttach />} onClick={() => input.current?.click()}>Choose a file</Button>
           <span className={s.grow} />
-          <Button appearance="primary" type="submit" icon={<PnxSparkle />} disabled={!data || !onAsk}>Build it</Button>
+          <Button appearance="primary" type="submit" icon={<PnxPrimnox />} disabled={!data || !onAsk}>Build it</Button>
         </div>
       </form>
       <input ref={input} type="file" accept=".csv,.tsv,.txt,.json,.xlsx,.xlsm,.md" hidden aria-label="Choose a data file" onChange={(e) => { void take(e.target.files?.[0]); e.target.value = ''; }} />

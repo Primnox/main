@@ -15,7 +15,7 @@ import {
   Textarea,
 } from '@fluentui/react-components';
 import { Dialog } from './Dialog';
-import { PnxChatAdd, PnxDelete, PnxList, PnxMemory, PnxMore, PnxRename } from '@primnox/ui';
+import { PnxAdd, PnxDelete, PnxList, PnxMemory, PnxMore, PnxRename } from '@primnox/ui';
 import { errorText } from '../lib/crs';
 import { NameDialog } from './NameDialog';
 
@@ -67,7 +67,7 @@ export function ProjectMenu({
         <MenuPopover>
           <MenuList>
             {onNewChat && (
-              <MenuItem icon={<PnxChatAdd />} onClick={onNewChat}>
+              <MenuItem icon={<PnxAdd />} onClick={onNewChat}>
                 New chat in this project
               </MenuItem>
             )}
