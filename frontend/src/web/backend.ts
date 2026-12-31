@@ -53,6 +53,7 @@ import { WebMemory } from './memory';
 import { neverKept } from './memory/lasting';
 import { erasedAt, KEEP_DAYS, LONGEST, standing, wordsOf, type Fact } from './memory/store';
 import { findMessages, type ChatToSearch } from './findMessages';
+import { isHere, isPublicModel, type IncognitoCount } from './beta';
 import { isOpenRouter, webSearchPrompt, withWebSearch } from '../../../web/client/src/model/webSearch';
 export { toModelProfile };
 import { WebStore, type ChatStore, type ConversationRow, type FolderRow, type KV, type ProfileRow, type RemoteChange, type TurnRow } from './store';
@@ -181,6 +182,8 @@ export type BackendOptions = {
     status: 'completed' | 'failed' | 'cancelled';
     error_code: string | null;
   }) => void;
+  /** An incognito reply, for the day's totals of everybody's together: never with an account or a chat (beta.ts). */
+  countIncognito?: (count: IncognitoCount) => void;
 };
 
 export class WebBackend {
@@ -203,6 +206,7 @@ export class WebBackend {
   private betaNotice: BackendOptions['betaNotice'];
   private credits: BackendOptions['credits'];
   private reportTurn: BackendOptions['reportTurn'];
+  private countIncognito: BackendOptions['countIncognito'];
   private claimCredit: BackendOptions['claimCredit'];
 
   constructor(opts: BackendOptions) {
@@ -212,6 +216,7 @@ export class WebBackend {
     this.betaNotice = opts.betaNotice;
     this.credits = opts.credits;
     this.reportTurn = opts.reportTurn;
+    this.countIncognito = opts.countIncognito;
     this.claimCredit = opts.claimCredit;
     this.testerUsage = opts.testerUsage;
     this.files = opts.files;
@@ -1650,6 +1655,23 @@ export class WebBackend {
     let tokensIn: number | null = null;
     let tokensOut: number | null = null;
     const report = (status: 'completed' | 'failed' | 'cancelled', code: string | null = null) => {
+      // Its own way, and never the other: an incognito reply on AI credits went up with the account it was from (2026-12-31).
+      if (conv?.incognito) {
+        if (this.store.settings['privacy.count_incognito'] === 'off') return;
+        try {
+          this.countIncognito?.({
+            place: 'web',
+            model: profile.name === TESTER_PROFILE_NAME || isPublicModel(profile.base_url) ? profile.model : isHere(profile.base_url) ? 'local' : 'other',
+            status,
+            first_reply: list.length === 1,
+            first_token_ms: firstAt === null ? null : Math.round(firstAt - started),
+            total_ms: Math.round(performance.now() - started),
+          });
+        } catch {
+          /* a count that can't be sent changes nothing for the person */
+        }
+        return;
+      }
       if (profile.name !== TESTER_PROFILE_NAME || !this.reportTurn) return;
       try {
         this.reportTurn({

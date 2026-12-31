@@ -25,7 +25,8 @@ see also gets the pages with charts, photos or scans as pictures, and the pictur
 PowerPoint files, and can look at another page later. So a scan is read on Linux and macOS too.
 Not with the Privacy Mirror on and a hosted model: then only the words go.
 While a long answer is read, the question stays on one line at the top (Code too).
-Incognito chats are not saved and nothing is remembered from them. They can
+Incognito chats are not saved and nothing is remembered from them. Primnox counts that a reply came, from which model and
+how fast, with no words and no name ("Don't count mine" in the chat, or Settings › Privacy & Security, stops it). They can
 read a page, a PDF or a mail, but not save a file, run code or show a picture
 of a window. Deleting a chat deletes its messages, its artifacts and what was
 read for it; other files stay in the Library.
@@ -251,7 +252,7 @@ the foot of Memory turns the first off. It learns two more things, both shown th
   Somebody close has another name now, or it was written wrongly: say it once ("Rohan is called Riya now, she's my daughter",
   "my daughter's name is Ayesha, not Aisha") and all that is known goes along, with Undo.
 - **The same on the web**: Settings › Account › Chats on the web too keeps chats, projects, artifacts and memory the same on this PC and in
-  Primnox Web (any browser, a phone too, signed in to the same account). Asked once, off until they say yes. An encrypted copy is on
+  Primnox Web (any browser, a phone too, signed in to the same account). Told once before anything goes; "Keep them only on this PC" there, or that switch, keeps them here, and an earlier no stays one. An encrypted copy is on
   Primnox's server; Primnox could open it unless they set their own passphrase in Primnox Web. That passphrase and the 24 recovery words both lost: on the web's
   passphrase screen, Use your recovery words > I've lost both empties the account to begin again; a PC keeps its chats. Deleting in one place deletes in the
   other. Never sent: incognito chats, chats a model on this PC answered in, Code sessions, files (their names only).

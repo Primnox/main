@@ -113,7 +113,7 @@ Narrow it down with the buttons under the box, or type the filters yourself, as 
 
 ## Chat without keeping anything
 
-An **incognito** chat is never written to disk: no messages, no files, no memory. It can't read your memory either. When Primnox closes, it is gone. So it can read a page, a PDF or a mail for you, but not save a file, run code or show a picture of a window.
+An **incognito** chat is never written to disk: no messages, no files, no memory. It can't read your memory either. When Primnox closes, it is gone. All that is counted is that a reply came, from which model and how fast, in a total that has [nobody's name in it](privacy.html); **Don't count mine** in the chat stops that. It can read a page, a PDF or a mail for you, but not save a file, run code or show a picture of a window.
 
 ## Instructions for every chat
 

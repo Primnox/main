@@ -44,6 +44,8 @@ ENV_KEYS = {
     "sandbox.auto_approve": "PRIMNOX2_AUTO_APPROVE",
     "diagnostics.trace": "PRIMNOX2_TRACE",
     "privacy.mirror_enabled": "PRIMNOX2_PRIVACY_MIRROR",
+    # Whether an incognito reply is added to the day's totals (account/reply_stats.py). On unless they say no.
+    "privacy.count_incognito": "PRIMNOX2_COUNT_INCOGNITO",
     "model.thinking_enabled": "PRIMNOX2_THINKING",
     "assets.version_retention": "PRIMNOX2_ASSET_VERSION_RETENTION",
     "chat.effort": "PRIMNOX2_CHAT_EFFORT",
@@ -91,6 +93,7 @@ ALLOWED = {
     "sandbox.auto_approve": {"all", "safe", "off"},
     # Off unless somebody asks for it (mirror_on below).
     "privacy.mirror_enabled": {"on", "off"},
+    "privacy.count_incognito": {"on", "off"},
     # Off by default: enabling this changes the
     # request itself (Anthropic's `thinking` parameter), not just what happens
     # to it afterward, and a model that does not support it answers with a 400

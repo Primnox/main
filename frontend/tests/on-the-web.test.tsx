@@ -13,7 +13,7 @@ import { connected, makeAccount, renderWithAccount } from './account-helpers';
 const view = (over: Partial<WebSync> = {}): WebSync => ({
   signed_in: true, asked: true, on: true, state: 'ok', left: 0, last: 1, going: 0, counts: { chats: 12, facts: 1, here: 0, large: 0 }, ...over,
 });
-const QUESTION = 'Do you want your chats in Primnox Web too?';
+const QUESTION = 'Your chats go where you go';
 
 beforeEach(() => {
   localStorage.clear();
@@ -35,12 +35,14 @@ describe('the question', () => {
   });
   const open = () => render(<PrimnoxFluentProvider><AccountGate><div>the app</div></AccountGate></PrimnoxFluentProvider>);
 
-  it.each([['Yes, in both places', true], ['No, only on this PC', false]])('is asked once of who was here before: %s', async (name, on) => {
+  it.each([['Continue', true], ['Keep them only on this PC', false]])('is told once to who was here before, and nothing goes until they go on: %s', async (name, on) => {
     const set = vi.spyOn(api, 'setWebSync').mockResolvedValue(view());
     open();
     expect(await screen.findByRole('heading', { name: QUESTION })).toBeInTheDocument();
     expect(screen.queryByText('the app')).not.toBeInTheDocument();
     expect(screen.getByText(/Primnox could open it, unless you set your own passphrase/)).toBeInTheDocument();
+    expect(screen.getByText('The chats that are on this PC already go there too, once you continue.')).toBeInTheDocument();
+    expect(set).not.toHaveBeenCalled();
     await userEvent.click(screen.getByRole('button', { name }));
     expect(set).toHaveBeenCalledWith(on);
     expect(await screen.findByText('the app')).toBeInTheDocument();
@@ -49,7 +51,7 @@ describe('the question', () => {
   it('says so when the answer couldn’t be kept, and stays', async () => {
     vi.spyOn(api, 'setWebSync').mockRejectedValue(new Error('The disk is full.'));
     open();
-    await userEvent.click(await screen.findByRole('button', { name: 'Yes, in both places' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Continue' }));
     expect(await screen.findByText('The disk is full.')).toBeInTheDocument();
   });
 
@@ -59,7 +61,7 @@ describe('the question', () => {
     const once = open();
     for (let i = 0; i < 3; i++) await userEvent.click(await screen.findByRole('button', { name: 'Continue' }));
     expect(await screen.findByRole('heading', { name: QUESTION })).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Yes, in both places' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Continue' }));
     expect(set).toHaveBeenCalledWith(true);
     expect(await screen.findByText('the app')).toBeInTheDocument();
     once.unmount();

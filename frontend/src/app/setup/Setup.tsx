@@ -302,7 +302,7 @@ export function Setup({ first, onLeave, onDone }: {
             {step === 'you' && frame('Hello. What should Primnox call you?', first ? 'This is your Home. It changes as you answer.' : 'Your Home changes as you answer.', <You own={own} agreed={agreed} onTyping={setTyping} onNext={on} />, Continue)}
             {step === 'look' && frame('Choose how it looks', 'Text size, spacing and fonts are in Settings › Appearance.', <Look />, Continue)}
             {step === 'itself' && frame('What it does by itself', 'Nobody has to ask for these. Switch off what you don’t want.', <Itself of={itself} />, Continue)}
-            {step === 'web' && frame('Do you want your chats in Primnox Web too?', 'Primnox Web is Primnox in any browser, signed in as you.', <WhatGoes />,
+            {step === 'web' && frame('Your chats go where you go', 'They are in your Primnox account: here, and in any browser you sign in on.', <WhatGoes />,
               account.sync_asked === false ? <OnTheWebAnswer wide onDone={on} /> : Continue)}
             {step === 'model' && frame('What should answer you?', 'Primnox works with the model you choose. You can add more at any time.',
               model ? (

@@ -65,6 +65,7 @@ export const SETTINGS_INDEX: SettingEntry[] = [
   // Privacy & Security
   { tab: 'Privacy & Security', label: 'Privacy Mirror', words: 'scrub redact personal data pii' },
   { tab: 'Privacy & Security', label: 'Detection model', words: 'pii detector' },
+  { tab: 'Privacy & Security', label: 'Count incognito replies', words: 'usage numbers statistics telemetry private anonymous' },
   { tab: 'Privacy & Security', label: 'Export your chats', words: 'export download save backup markdown history data' },
   { tab: 'Privacy & Security', label: 'Encrypted database', words: 'encryption password vault lock your 12 recovery words phrase seed lost' },
   { tab: 'Privacy & Security', label: 'What leaves this device', words: 'cloud data sent online' },

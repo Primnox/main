@@ -140,12 +140,15 @@ install folders, `C:\` paths or `bubblewrap`. Anything else failing is real.
   before the first byte. What a tool brought back is held in memory for its turn (`tools/results.py`), in every chat; a long one kept
   as a file goes with its chat (`assets.drop_scratch`). There is one database, `primnox.db`: a second file would be outside the
   encryption and what "forget" and "delete" reach.
+- **What is counted of incognito** (`account/reply_stats.py`, `web/server/src/admin.ts` `/telemetry/incognito`, the owner's decision of 2026-12-31): that a
+  reply came, the model's public name, its times and how it ended, added to a day's totals. Never a word, an account, a chat, a time of day or a line in the
+  server's log. The chat's first screen and the terminal say so before anything is written, with the way to stop it.
 - **No backup of its own**: the one to GitHub was taken out by the owner's decision of 2026-12-30. `account/former_backup.py` tells who had it
   where their copy is, once. The web server's went the same day: what is kept on the web is on Primnox's server only. The database
   itself is never uploaded, sealed or not.
-- **The same chats on the web** (`backend/primnox2/sync/`, the owner's decision of 2026-12-30): chats, projects, artifacts and facts go to the
-  person's own store on Primnox Web, record by record, sealed as a browser seals them. Only after their own yes (`sync/choice.py`), asked once
-  with who could open it said. `sync/shape.py` decides what goes: never incognito, a chat a model on this PC answered in or what was learned
+- **The same chats on the web** (`backend/primnox2/sync/`, the owner's decisions of 2026-12-30 and 31): chats, projects, artifacts and facts are in the
+  person's own store on Primnox Web, record by record, sealed as a browser seals them, and on the PC. It is told once, with who could open it, before
+  anything goes, and nothing goes until they go on from there (`OnTheWeb.tsx`, `sync/choice.py`); keeping them on the PC stays possible, and an earlier no is a no. `sync/shape.py` decides what goes: never incognito, a chat a model on this PC answered in or what was learned
   there, a Code session, or a file's bytes. What arrives passes memory's gates like anything else (`sync/arrive.py`), and counts as taken
   only once it is written down. The later change stands,
   a deletion goes both ways, but not over words the other side never saw, and many chats gone at once are asked about. A new table that holds

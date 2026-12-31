@@ -27,7 +27,7 @@ import { pool, tx, type Client } from './db.js';
 import { config } from './config.js';
 import { openRouterKeys, spentBy, type Place } from './tester-keys.js';
 import { usageFor } from './tester-limits-db.js';
-import { isAdmin, isRole, isStaff, mayChange, normEmail, parseLimit, parseTurnStat, type Role } from './admin-rules.js';
+import { isAdmin, isRole, isStaff, mayChange, normEmail, parseIncognito, parseLimit, parseTurnStat, type Role } from './admin-rules.js';
 export { mayChange, normEmail, type Role };
 
 /** The most of somebody's chats an admin is sent at once. */
@@ -159,7 +159,7 @@ async function overview() {
   const today = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
   const month = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
   const week = new Date(now.getTime() - 7 * 86_400_000);
-  const [counts, spendToday, spendWeek, spendMonth, replies, byModel, daily, builds] = await Promise.all([
+  const [counts, spendToday, spendWeek, spendMonth, replies, byModel, daily, unseen, builds] = await Promise.all([
     pool.query(
       `WITH seen AS (
          SELECT user_id, 'pc' AS place FROM devices WHERE last_seen_at > now() - interval '7 days'
@@ -199,6 +199,14 @@ async function overview() {
          FROM turn_stats WHERE at > now() - interval '14 days'
         GROUP BY 1 ORDER BY 1`,
     ),
+    pool
+      .query(
+        `SELECT model, sum(chats) AS chats, sum(replies) AS replies, coalesce(sum(replies) FILTER (WHERE status = 'failed'), 0) AS failed,
+                sum(first_ms) AS first_ms, sum(first_n) AS first_n, sum(total_ms) AS total_ms
+           FROM incognito_days WHERE day > current_date - 7
+          GROUP BY model ORDER BY sum(replies) DESC LIMIT 12`,
+      )
+      .catch(noTableYet),
     pool.query(
       `SELECT label, count(*) AS pcs FROM devices
         WHERE label IS NOT NULL AND revoked_at IS NULL AND last_seen_at > now() - interval '30 days'
@@ -240,6 +248,15 @@ async function overview() {
       output_tokens: n(m.output_tokens),
     })),
     daily: daily.rows.map((d) => ({ day: d.day, turns: n(d.turns), failed: n(d.failed) })),
+    // Totals of everybody's incognito replies. There is no more to it than this: whose they were isn't kept.
+    incognito_7d: (unseen.rows as Record<string, unknown>[]).map((m) => ({
+      model: String(m.model),
+      chats: n(m.chats),
+      replies: n(m.replies),
+      failed: n(m.failed),
+      first_token_ms: n(m.first_n) ? Math.round(n(m.first_ms) / n(m.first_n)) : null,
+      total_ms: n(m.replies) ? Math.round(n(m.total_ms) / n(m.replies)) : null,
+    })),
     builds: builds.rows.map((b) => ({ label: b.label, pcs: n(b.pcs) })),
   };
 }
@@ -306,6 +323,13 @@ async function who(req: FastifyRequest): Promise<Who> {
 const refuse = (reply: FastifyReply, code: number, error: string) => reply.code(code).send({ error });
 
 const STATS_A_DAY = 5000;
+/** Names of models an incognito count can add in a day; the rest are "other". */
+const MODELS_A_DAY = 200;
+/** Deployed before its migration was run (0018_incognito_counts.sql): nothing is counted yet, and Admin opens all the same. */
+const noTableYet = (e: { code?: string }): { rows: Record<string, unknown>[] } => {
+  if (e.code === '42P01') return { rows: [] };
+  throw e;
+};
 
 /** Inside the authenticated scope (routes.ts). */
 export function registerAdmin(r: FastifyInstance): void {
@@ -547,6 +571,26 @@ export function registerAdmin(r: FastifyInstance): void {
         stat.reason,
       ],
     );
+    return reply.code(204).send();
+  });
+
+  // An incognito reply, added to the day's totals. Signed in, so that not just anybody can add to them; who it was isn't written anywhere.
+  // Not in the log either: a line there has the address it came from.
+  r.post<{ Body: unknown }>('/telemetry/incognito', { logLevel: 'silent' }, async (req, reply) => {
+    const c = parseIncognito(req.body);
+    if (!c) return refuse(reply, 400, 'That isn’t a count.');
+    // At most so many names a day: a page that makes them up can't fill the table.
+    await pool
+      .query(
+        `INSERT INTO incognito_days AS d (place, model, status, chats, replies, first_ms, first_n, total_ms)
+         SELECT $1::text, CASE WHEN (SELECT count(DISTINCT model) FROM incognito_days WHERE day = current_date AND model <> $2::text) < ${MODELS_A_DAY} THEN $2::text ELSE 'other' END,
+                $3::text, $4::bigint, 1, $5::bigint, $6::bigint, $7::bigint
+             ON CONFLICT (day, place, model, status) DO UPDATE
+                SET chats = d.chats + EXCLUDED.chats, replies = d.replies + 1, first_ms = d.first_ms + EXCLUDED.first_ms,
+                    first_n = d.first_n + EXCLUDED.first_n, total_ms = d.total_ms + EXCLUDED.total_ms`,
+        [c.place, c.model, c.status, c.first_reply ? 1 : 0, c.first_token_ms ?? 0, c.first_token_ms === null ? 0 : 1, c.total_ms],
+      )
+      .catch(noTableYet);
     return reply.code(204).send();
   });
 }

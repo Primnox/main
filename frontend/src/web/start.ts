@@ -24,7 +24,7 @@ import { Files, memoryBlobs, r2Blobs, supabaseBlobs } from './files';
 import { httpAdminApi, memoryAdminApi } from './admin';
 import { httpDevicesApi, memoryDevicesApi } from './devices';
 import { eraseAccount, forgetThem, httpAccountDeletion, memoryAccountDeletion, sayDeleted, wasDeleted } from './deleteAccount';
-import { httpCredits, httpNotice, memoryCredits, memoryNotice, sendTurnStat } from './beta';
+import { httpCredits, httpNotice, memoryCredits, memoryNotice, sendIncognito, sendTurnStat } from './beta';
 import { IS_REMOTE } from '../lib/platform';
 import { configureRemote, relay, setUsing } from './remote/hub';
 import { RemoteBackend } from './remote/backend';
@@ -202,6 +202,7 @@ export async function bootWeb(render: (node: ReactNode) => void, app: ReactNode)
       betaNotice: mock ? memoryNotice() : httpNotice(config.renderApiBase, auth.accessToken),
       credits: mock ? memoryCredits() : httpCredits(config.renderApiBase, auth.accessToken),
       reportTurn: mock ? undefined : (stat) => void sendTurnStat(config.renderApiBase, auth.accessToken, stat),
+      countIncognito: mock ? undefined : (count) => void sendIncognito(config.renderApiBase, auth.accessToken, count),
       claimCredit: async (refused) => {
         const why = await session.claimBetaCredit(refused);
         engine.reloadKeys();

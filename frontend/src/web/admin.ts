@@ -83,6 +83,8 @@ export type Overview = {
   };
   models: { model: string; turns: number; failed: number; first_token_ms: number | null; output_tokens: number }[];
   daily: { day: string; turns: number; failed: number }[];
+  /** Everybody's incognito replies added up, by model. Whose they were isn't known to anybody. */
+  incognito_7d?: { model: string; chats: number; replies: number; failed: number; first_token_ms: number | null; total_ms: number | null }[];
   /** What the PCs seen in the last 30 days run. */
   builds?: { label: string; pcs: number }[];
 };

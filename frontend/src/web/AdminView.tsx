@@ -314,6 +314,39 @@ function OverviewTab() {
       )}
       {r.turns === 0 && <Body1 className={s.dim}>No replies on AI credits this week yet.</Body1>}
 
+      {!!o.incognito_7d?.length && (
+        <div className={s.section}>
+          <Subtitle1>Incognito, last 7 days</Subtitle1>
+          <Caption1 className={s.dim}>Added up over everybody. No account, chat or word is kept with it.</Caption1>
+          <div className={s.tableWrap}>
+            <Table size="small" aria-label="Incognito replies by model">
+              <TableHeader>
+                <TableRow>
+                  <TableHeaderCell className={s.wide}>Model</TableHeaderCell>
+                  <TableHeaderCell>Chats</TableHeaderCell>
+                  <TableHeaderCell>Replies</TableHeaderCell>
+                  <TableHeaderCell>Failed</TableHeaderCell>
+                  <TableHeaderCell>First word after</TableHeaderCell>
+                  <TableHeaderCell>Whole reply</TableHeaderCell>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {o.incognito_7d.map((m) => (
+                  <TableRow key={m.model}>
+                    <TableCell className={s.words} title={m.model}>{m.model === 'local' ? 'On their own PC' : m.model === 'other' ? 'Somewhere of their own' : shortModel(m.model)}</TableCell>
+                    <TableCell>{m.chats}</TableCell>
+                    <TableCell>{m.replies}</TableCell>
+                    <TableCell>{m.failed}</TableCell>
+                    <TableCell>{secs(m.first_token_ms)}</TableCell>
+                    <TableCell>{secs(m.total_ms)}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        </div>
+      )}
+
       {!!o.builds?.length && (
         <div className={s.section}>
           <Subtitle1>On people&rsquo;s PCs, last 30 days</Subtitle1>

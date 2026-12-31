@@ -63,6 +63,11 @@ SERVICES = {4119: "The Codex bridge", 11434: "Ollama"}
 EXIT_OK, EXIT_FAIL, EXIT_USAGE, EXIT_DOWN, EXIT_CANCELLED = 0, 1, 2, 3, 130
 
 
+# What account/reply_stats.py adds to the day's totals: whoever is counted has read this first.
+COUNTED = ("[dim]Nothing here is saved. Primnox counts that a reply came, from which model and how fast: no words, no name. "
+           "PRIMNOX2_COUNT_INCOGNITO=off, or Settings > Privacy & Security, stops that.[/]")
+
+
 class _ConsoleRead:
     """Make Ctrl+C reach a console read that is waiting for a key.
 
@@ -1132,6 +1137,8 @@ class Cli:
         conv = self.backend.post("/conversations", {"title": "Incognito" if incognito else "New Chat",
                                                     "incognito": incognito})
         self.open({**conv, "incognito": incognito})
+        if incognito:
+            self.t.line(COUNTED)
 
     def ensure_conversation(self) -> None:
         if self.cid is None:
@@ -1520,6 +1527,7 @@ class Commands:
         conv = self.cli.backend.post("/conversations", {"title": "Incognito", "incognito": True})
         self.cli.open({**conv, "incognito": True})
         self.t.line("[dim]side question · incognito, not added to this chat[/]")
+        self.t.line(COUNTED)
         try:
             r = self.cli.send(rest)
             if r:

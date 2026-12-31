@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 2.0.0-alpha.7.5 — not out yet
+
+- **Your chats are in your Primnox account.** They are the same in the app and in Primnox Web, on every device you sign in on. It was a question before; now
+  Primnox says so once, before anything goes, and **Keep them only on this PC** is on the same screen. Whoever had said no keeps their no. Code sessions and chats
+  with a model on the PC stay there, and incognito chats aren't saved.
+- **Incognito replies are counted, and only counted.** How many came, from which model, how fast and how many failed, as a day's totals of everybody's together:
+  no words, and no name, on the server either (`account/reply_stats.py`, migration `0018_incognito_counts.sql`). The chat says so before you write in it, with
+  **Don't count mine** beside it. On the web, incognito replies on AI credits had been noted with the account they were from; they aren't any more.
 - **Chats from Primnox Web no longer go missing on the PC.** What the PC couldn't write down at that moment, with its database busy or the disk full, was counted as
   taken and never asked for again: the chat wasn't there, or was empty, and Settings said that all was well. It is asked for again until it is here
   (`sync/arrive.py`). A reply that comes before its chat finds its way into it. The update reads the account once from the beginning, so what went missing before comes too.

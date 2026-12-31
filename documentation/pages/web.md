@@ -23,13 +23,13 @@ With [remote control](remote-control.html) the browser can instead become the Pr
 
 ## The same chats as on your PC
 
-The desktop app asks once whether you want your chats in Primnox Web too. Say yes, and chats, projects, artifacts and memory are the same in both. Go on with a chat in either; the other has it within moments, or when it is next open. What you delete in one place is deleted in the other.
+Your chats, projects, artifacts and memory are in your Primnox account, so they are the same in the desktop app and in Primnox Web. The desktop app tells you so once, before anything goes, and you can keep them only on that PC instead: press **Keep them only on this PC**. If you had said no before, it stays a no. Go on with a chat in either; the other has it within moments, or when it is next open. What you delete in one place is deleted in the other.
 
 You can change your mind in the desktop app, in **Settings › Account › Chats on the web too**. Switched off, nothing more goes or comes, and what is on the web already stays there until you delete it.
 
 **What stays on the PC:**
 
-- Incognito chats, and Code sessions.
+- Code sessions. Incognito chats aren't kept anywhere.
 - Any chat that a [model on your PC](local-models.html) has answered in, and what Primnox learned in it.
 - Files. The web shows their names; to use one there, attach it again. It's the same the other way round.
 - What is going on lately, likes in an answer, and settings.

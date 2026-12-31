@@ -2,6 +2,7 @@ import { useContext, useEffect, useRef, useState } from 'react';
 import { Body1, makeStyles, mergeClasses, tokens } from '@fluentui/react-components';
 import { PnxEyeOff24 } from '@primnox/ui';
 import { IS_WEB } from '../lib/platform';
+import { IncognitoCounted } from './IncognitoCounted';
 import { firstName, useCalled } from './called';
 import { Desk, DeskContext } from './desk/Desk';
 import { HomeDrop } from './HomeDrop';
@@ -257,6 +258,7 @@ export function ChatHome({
                 <Body1 className={styles.incogNote}>
                   Nothing here is saved or remembered. The chat ends when you leave it or {IS_WEB ? 'close this tab' : 'Primnox restarts'}.
                 </Body1>
+                <IncognitoCounted />
               </div>
             </>
           ) : (

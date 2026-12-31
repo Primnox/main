@@ -90,11 +90,10 @@ def test_nothing_goes_up_before_the_person_is_told_or_once_it_is_switched_off(on
     assert len(sent) == 1
 
 
-def test_a_reply_somebody_else_paid_for_or_an_incognito_one_is_nobodys_business(on_credits, monkeypatch):
+def test_a_reply_somebody_else_paid_for_is_nobodys_business(on_credits, monkeypatch):
     sent, _kept = on_credits
     reply_stats.told()
     reply(payload={"usage": {"model": "own", "model_profile": "Mine", "output_tokens": 3}})   # it fell back to their own key
-    reply(ephemeral=True)                                                                         # incognito
     monkeypatch.setattr(models, "active_name", lambda: "Mine")
     reply()
     assert sent == []
@@ -179,3 +178,53 @@ def test_it_still_tells_after_a_stop_and_a_start(on_credits):
         reply_stats.stop()
         reply_stats.stop()                                                       # twice is fine
     wait_until(lambda: not second.is_alive(), what="the second thread to end")
+
+
+# ── incognito: counted, and never whose (2026-12-31) ─────────────────────────
+
+@pytest.fixture
+def unseen(on_credits, monkeypatch):
+    from primnox2.settings import service
+    choice = {"on": "on"}
+    monkeypatch.setattr(service, "get", lambda key, default=None: choice["on"] if key == "privacy.count_incognito" else default)
+    reply_stats._unseen.clear()
+    return on_credits[0], choice
+
+
+def test_an_incognito_reply_is_one_more_in_a_total_and_says_nothing_of_who_or_what(unseen):
+    sent, _choice = unseen
+    reply(ephemeral=True)                                   # not told anything about AI credits, and it isn't that either
+    reply(ephemeral=True)
+    reply("turn.failed", {"code": "provider_error", "message": "It said: my secret", "retryable": True}, ephemeral=True, conversation_id="conv_2")
+    one = {"place": "pc", "model": "deepseek/some-flash", "status": "completed", "first_token_ms": 500, "total_ms": 3000}
+    assert sent == [("POST", "/telemetry/incognito", {**one, "first_reply": True}), ("POST", "/telemetry/incognito", {**one, "first_reply": False}),
+                    ("POST", "/telemetry/incognito", {**one, "status": "failed", "first_reply": True})]
+    everything = json.dumps(sent)
+    for word in ("ANSWER", "secret", "conv_", "turn_", UID, "sam@example.com", "tokens"):
+        assert word not in everything
+
+
+def test_switched_off_or_signed_out_none_is_counted(unseen, monkeypatch):
+    sent, choice = unseen
+    choice["on"] = "off"
+    reply(ephemeral=True)
+    choice["on"] = "on"
+    monkeypatch.setattr(state, "load", lambda home=None: {"account": None, "beta": state.default_beta()})
+    reply(ephemeral=True)
+    assert sent == []
+
+
+@pytest.mark.parametrize("url, usage, name", [
+    ("https://api.openai.com/v1", {}, "gpt-x"), ("http://127.0.0.1:11434/v1", {}, "local"), ("https://llm.my-company.example/v1", {}, "other"),
+    ("https://api.openai.com.evil.example/v1", {}, "other"), ("https://api.openai.com/v1", {"local": True}, "local")])
+def test_only_a_models_public_name_goes(unseen, monkeypatch, url, usage, name):
+    sent, _choice = unseen
+    monkeypatch.setattr(models, "profiles", lambda: [{"name": "Mine", "model": "gpt-x", "base_url": url}])
+    monkeypatch.setattr(models, "active_name", lambda: "Mine")
+    reply(payload={"usage": usage}, ephemeral=True)
+    assert [s["model"] for _m, _p, s in sent] == [name]
+
+
+def test_the_terminal_says_so_before_anything_is_written():
+    from primnox2 import cli
+    assert "no words, no name" in cli.COUNTED and "PRIMNOX2_COUNT_INCOGNITO=off" in cli.COUNTED

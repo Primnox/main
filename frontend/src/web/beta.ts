@@ -89,6 +89,32 @@ export function memoryNotice() {
   };
 }
 
+/** An incognito reply, for the day's totals of everybody's together (web/server/src/admin.ts): no account and no chat is written down with it. */
+export async function sendIncognito(base: string, accessToken: () => Promise<string>, count: IncognitoCount): Promise<void> {
+  try {
+    await fetch(`${base}/telemetry/incognito`, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${await accessToken()}`, 'content-type': 'application/json' },
+      body: JSON.stringify(count),
+      keepalive: true,
+    });
+  } catch {
+    /* a count that can't be sent changes nothing for the person */
+  }
+}
+/** Where a model's name is a public one. Anywhere else it may be what somebody called their own (backend account/reply_stats.py). */
+const PUBLIC = new Set(['openrouter.ai', 'api.openai.com', 'api.anthropic.com', 'generativelanguage.googleapis.com', 'api.groq.com', 'api.mistral.ai', 'api.deepseek.com', 'api.x.ai', 'api.together.xyz', 'api.cerebras.ai']);
+const hostOf = (url: string | null | undefined): string => {
+  try {
+    return new URL(url ?? '').hostname.toLowerCase();
+  } catch {
+    return '';
+  }
+};
+export const isPublicModel = (baseUrl: string | null | undefined): boolean => PUBLIC.has(hostOf(baseUrl));
+export const isHere = (baseUrl: string | null | undefined): boolean => /^(localhost|127\.\d+\.\d+\.\d+|\[::1\])$/.test(hostOf(baseUrl));
+export type IncognitoCount = { place: 'web'; model: string; status: 'completed' | 'failed' | 'cancelled'; first_reply: boolean; first_token_ms: number | null; total_ms: number };
+
 export async function sendTurnStat(base: string, accessToken: () => Promise<string>, stat: unknown): Promise<void> {
   try {
     await fetch(`${base}/telemetry/turn`, {
