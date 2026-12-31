@@ -1378,3 +1378,9 @@ CREATE TABLE IF NOT EXISTS sync_files (
     turn_id TEXT PRIMARY KEY REFERENCES turns(id) ON DELETE CASCADE,
     files   TEXT NOT NULL                          -- JSON: [{id, name, kind}]
 );
+
+-- What goes with a node when it goes. Without these every node taken out read each of the three tables from end to end: a project of
+-- 20,000 of them took 51 seconds, and nothing else could be written meanwhile (measured 2026-12-31).
+CREATE INDEX IF NOT EXISTS idx_knodes_parent ON knowledge_nodes(parent_id);
+CREATE INDEX IF NOT EXISTS idx_kaliases_node ON node_aliases(node_id);
+CREATE INDEX IF NOT EXISTS idx_kmembers_node ON cluster_members(node_id);

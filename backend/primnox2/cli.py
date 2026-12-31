@@ -311,7 +311,9 @@ class Backend:
         try:
             r = self.http.request(method, path, json=body, params=params,
                                   timeout=timeout if timeout is not None else httpx.USE_CLIENT_DEFAULT)
-        except (httpx.ConnectError, httpx.ConnectTimeout) as exc:
+        except httpx.ReadTimeout as exc:
+            raise BackendError(504, "Primnox is taking too long to answer. Try again in a moment.") from exc
+        except httpx.TransportError as exc:             # not there, or gone in the middle of an answer
             raise Unreachable(str(exc)) from exc
         if r.status_code >= 400:
             try:
@@ -337,7 +339,7 @@ class Backend:
         with path.open("rb") as fh:
             try:
                 r = self.http.post("/assets", files={"file": (path.name, fh)}, timeout=120)
-            except (httpx.ConnectError, httpx.ConnectTimeout) as exc:
+            except httpx.TransportError as exc:
                 raise Unreachable(str(exc)) from exc
         if r.status_code >= 400:
             raise BackendError(r.status_code, r.text)

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Button, MessageBar, MessageBarActions, MessageBarBody, MessageBarTitle, makeStyles, tokens } from '@fluentui/react-components';
 import { PnxDismiss16 } from '@primnox/ui';
-import { useSaid } from './fromPrimnox';
+import { useSaid } from './teamSaid';
 
 const useStyles = makeStyles({
   /* Over the page and not in it: it comes and goes, and nothing under it may jump. Only the message itself takes the pointer. */

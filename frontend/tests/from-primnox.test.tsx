@@ -3,7 +3,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { PrimnoxFluentProvider } from '@primnox/ui';
 import { FromPrimnox } from '../src/app/FromPrimnox';
-import { askWith, forgetSaid, hear, rests } from '../src/app/fromPrimnox';
+import { askWith, forgetSaid, hear, rests } from '../src/app/teamSaid';
 import { howItEnded, lasted, ServerTab } from '../src/web/ServerTab';
 import { didWhat } from '../src/web/adminWords';
 

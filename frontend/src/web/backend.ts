@@ -53,7 +53,7 @@ import { WebMemory } from './memory';
 import { neverKept } from './memory/lasting';
 import { erasedAt, KEEP_DAYS, LONGEST, standing, wordsOf, type Fact } from './memory/store';
 import { findMessages, type ChatToSearch } from './findMessages';
-import { hear } from '../app/fromPrimnox';
+import { hear } from '../app/teamSaid';
 import { isHere, isPublicModel, type IncognitoCount } from './beta';
 import { isOpenRouter, webSearchPrompt, withWebSearch } from '../../../web/client/src/model/webSearch';
 export { toModelProfile };
@@ -185,7 +185,7 @@ export type BackendOptions = {
   }) => void;
   /** An incognito reply, for the day's totals of everybody's together: never with an account or a chat (beta.ts). */
   countIncognito?: (count: IncognitoCount) => void;
-  /** Switched off for everybody by Primnox's team (app/fromPrimnox.ts). */
+  /** Switched off for everybody by Primnox's team (app/teamSaid.ts). */
   rests?: (part: 'sync' | 'credits') => boolean;
 };
 

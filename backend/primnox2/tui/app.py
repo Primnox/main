@@ -23,6 +23,7 @@ from textual.widgets import Markdown, OptionList, Static, TextArea
 from textual.widgets.option_list import Option
 
 from .. import cli as shared
+from ..child_env import child_env
 from ..cli import COUNTED, FINAL, SPIN, BackendError, Commands, Follower, Unreachable, compact_num
 from ..context.cards import Live, in_words
 from ..said_safely import clean
@@ -1078,7 +1079,8 @@ class PrimnoxTerminal(App):
         s.opened = True
         try:
             p = subprocess.Popen(shared.shell_argv(line), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, text=True, encoding="utf-8", errors="replace",
-                                 env={**os.environ, "PRIMNOX_SHELL": "cli-local"})
+                                 env=child_env(PRIMNOX_SHELL="cli-local"),
+                                 creationflags=0x08000000 if os.name == "nt" else 0)        # it may not draw over this screen
         except OSError as exc:
             self._back(s.finish, "failed", str(exc))
             return

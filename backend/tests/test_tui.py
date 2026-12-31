@@ -157,7 +157,8 @@ def test_a_message_goes_and_its_answer_comes_as_it_is_written(engine):
         for piece in ("**Hi**", " there", ", you"):
             engine.say("token", turn="t2", text=piece)
         await until(p, lambda: "Hi there, you" in seen(app))
-        assert app.now and "Writing" in seen(app) and seen(app).count("hello") == 1
+        await until(p, lambda: "Writing" in seen(app))                       # the line under it is drawn a beat later
+        assert app.now and seen(app).count("hello") == 1
         engine.say("turn.completed", turn="t2", assistant_message={"text": "**Hi** there, you"}, usage={"input_tokens": 1200, "output_tokens": 5})
         await until(p, lambda: app.now is None)
         await p.pause(0.1)
@@ -627,3 +628,14 @@ def test_the_whole_screen_is_only_for_a_screen(monkeypatch):
     assert C._whole_screen(a, argparse.Namespace(tty_in=False)) is None
     monkeypatch.setenv("TERM", "dumb")
     assert C._whole_screen(a, t) is None
+
+
+def test_an_engine_that_closes_or_hangs_is_a_sentence_and_not_a_crash(monkeypatch):
+    import httpx
+    b = C.Backend("http://127.0.0.1:9")
+    for raised, said in ((httpx.ReadError("gone"), C.Unreachable), (httpx.RemoteProtocolError("cut off"), C.Unreachable), (httpx.ReadTimeout("slow"), C.BackendError), (httpx.ConnectError("no"), C.Unreachable)):
+        def fail(_request, raised=raised):
+            raise raised
+        b.http = httpx.Client(base_url=b.url, transport=httpx.MockTransport(fail))
+        with pytest.raises(said):
+            b.get("/health")

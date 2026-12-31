@@ -10,6 +10,8 @@
   script gets. The installer puts it on the `PATH` and takes it away again (`primnox2/on_path.py`), and it offers to open Primnox when that isn't open.
 - **Nothing a reply says is obeyed by the terminal.** A reply, a page or a file's name could carry codes that set the window's title, fill the clipboard or hide what was
   being asked. Only words get through now (`primnox2/said_safely.py`).
+- **Taking a project out of what Primnox knows is quick.** It read three whole tables again for each thing in it: 51 seconds for Primnox's own code, with nothing
+  else saved meanwhile (`storage/schema.sql`).
 - `primnox --incognito` ended in an error; `primnox … | head` ended in one too, and a restarted Primnox was never found again by a terminal that was open.
 - **Admin › Server says how Primnox's server is.** Each time it started, how long it ran, how much memory it took and whether it was stopped or broke off, what went
   wrong in it, and how the last ten minutes were (`web/server/src/health.ts`, migration `0019_health_and_controls.sql`). On the day Primnox Web stopped answering

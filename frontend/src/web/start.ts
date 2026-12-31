@@ -8,7 +8,7 @@
    chats kept in this browser. */
 import './install'; // listens for the browser's one offer to install
 import type { ReactNode } from 'react';
-import { askWith, rests } from '../app/fromPrimnox';
+import { askWith, rests } from '../app/teamSaid';
 import { createElement } from 'react';
 import { SessionStore } from '../../../web/client/src/auth/session';
 import { MockAuthClient, SupabaseAuthClient, supabase } from '../../../web/client/src/auth/supabase';

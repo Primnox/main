@@ -114,7 +114,8 @@ function Tile({ label, value, note, bad }: { label: string; value: string; note?
   return (
     <div className={s.tile}>
       <Caption1 className={s.dim}>{label}</Caption1>
-      <span className={`${s.value} ${bad ? s.bad : ''}`}>{value}</span>
+      {/* The number itself only where nothing under it says what is the matter with it. */}
+      <span className={`${s.value} ${bad && !note ? s.bad : ''}`}>{value}</span>
       {note && <Caption1 className={bad ? s.bad : s.dim}>{note}</Caption1>}
     </div>
   );

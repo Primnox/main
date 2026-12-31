@@ -143,7 +143,7 @@ install folders, `C:\` paths or `bubblewrap`. Anything else failing is real.
 - **What is counted of incognito** (`account/reply_stats.py`, `web/server/src/admin.ts` `/telemetry/incognito`, the owner's decision of 2026-12-31): that a
   reply came, the model's public name, its times and how it ended, added to a day's totals. Never a word, an account, a chat, a time of day or a line in the
   server's log. The chat's first screen and the terminal say so before anything is written, with the way to stop it.
-- **What Primnox's team can do to every copy** (`web/server/src/controls.ts`, `account/controls.py`, `app/fromPrimnox.ts`, the owner's wish of 2026-12-31): show a
+- **What Primnox's team can do to every copy** (`web/server/src/controls.ts`, `account/controls.py`, `app/teamSaid.ts`, the owner's wish of 2026-12-31): show a
   sentence, without an address in it, and let "sync" or "credits" rest. Nothing else is ever read from there: no setting, command, link or text for the model. A part
   that rests loses nothing. Admins only, each change in the log. `health.ts` keeps an error by its route in the code and never somebody's words.
 - **The terminal gets words only** (`said_safely.py`, the owner's CLI of 2026-12-31): whatever isn't the client's own goes through `clean` before it is shown, in `cli.py`
