@@ -7,7 +7,7 @@ import { failed } from '../lib/notice';
 export const COUNT_KEY = 'privacy.count_incognito';
 export const counts = (stored: Record<string, unknown> | undefined): boolean => stored?.[COUNT_KEY] !== 'off';
 
-const useStyles = makeStyles({ quiet: { color: tokens.colorNeutralForeground3, textAlign: 'center', maxWidth: '460px', textWrap: 'balance' } });
+const useStyles = makeStyles({ quiet: { display: 'block', marginTop: tokens.spacingVerticalM, marginInline: 'auto', color: tokens.colorNeutralForeground3, textAlign: 'center', maxWidth: '460px', textWrap: 'balance', '& button': { fontSize: 'inherit' } } });
 
 /** Whether incognito replies are counted, and how to change it. Null until it is known. */
 export function useCounted(): [boolean | null, (on: boolean) => void] {

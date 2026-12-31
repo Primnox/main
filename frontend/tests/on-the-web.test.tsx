@@ -41,7 +41,7 @@ describe('the question', () => {
     expect(await screen.findByRole('heading', { name: QUESTION })).toBeInTheDocument();
     expect(screen.queryByText('the app')).not.toBeInTheDocument();
     expect(screen.getByText(/Primnox could open it, unless you set your own passphrase/)).toBeInTheDocument();
-    expect(screen.getByText('The chats that are on this PC already go there too, once you continue.')).toBeInTheDocument();
+    expect(screen.getByText('When you continue, the chats that are already on this PC are added to your account.')).toBeInTheDocument();
     expect(set).not.toHaveBeenCalled();
     await userEvent.click(screen.getByRole('button', { name }));
     expect(set).toHaveBeenCalledWith(on);

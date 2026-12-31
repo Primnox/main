@@ -30,7 +30,7 @@ export function WhatGoes() {
       <ul className={styles.list}>
         <li>An encrypted copy is kept on Primnox’s server. Primnox could open it, unless you set your own passphrase in Primnox Web.</li>
         <li>Incognito chats, chats with a model on this PC, Code sessions and the files themselves stay here.</li>
-        <li>If you go on with a chat in Primnox Web, names and numbers in it aren’t hidden from the model, as they are here.</li>
+        <li>The Privacy Mirror works only here. In Primnox Web, names and numbers go to the model as you write them.</li>
       </ul>
     </div>
   );
@@ -78,8 +78,8 @@ export function OnTheWeb() {
   return (
     <div className={styles.panel}>
       <Title2 as="h1" className={styles.title}>Your chats go where you go</Title2>
-      <Body1>The chats that are on this PC already go there too, once you continue.</Body1>
       <WhatGoes />
+      <Body1>When you continue, the chats that are already on this PC are added to your account.</Body1>
       <OnTheWebAnswer />
       <Caption1 className={styles.fine}>You can change this in Settings, under Account.</Caption1>
     </div>
