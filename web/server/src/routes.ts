@@ -322,6 +322,8 @@ export function registerRoutes(app: FastifyInstance): void {
         recovery_salt_b64?: string | null;
         keys_ct?: unknown;
         key_version: number;
+        /** The account's first: never over one that is there. */
+        create?: boolean;
       };
     }>('/vault', async (req, reply) => {
       const userId = req.principal!.userId;
@@ -329,17 +331,19 @@ export function registerRoutes(app: FastifyInstance): void {
       if (!b.kdf || !b.wrapped_dek || !Number.isSafeInteger(b.key_version)) {
         return reply.code(400).send({ error: 'incomplete vault blob' });
       }
-      await pool.query(
+      // A vault holds the key of all the account's chats: written over by a new one, none of them can be opened again. A browser that had
+      // got an error for an answer did that (web/client/src/vault/remote.ts, 2026-12-31).
+      const saved = await pool.query(
         `INSERT INTO vault (user_id, kdf, wrapped_dek, wrapped_dek_recovery, recovery_salt_b64, keys_ct, key_version, updated_at)
          VALUES ($1, $2, $3, $4, $5, $6, $7, now())
-         ON CONFLICT (user_id) DO UPDATE
+         ON CONFLICT (user_id) ${b.create === true ? 'DO NOTHING' : `DO UPDATE
            SET kdf = EXCLUDED.kdf,
                wrapped_dek = EXCLUDED.wrapped_dek,
                wrapped_dek_recovery = EXCLUDED.wrapped_dek_recovery,
                recovery_salt_b64 = EXCLUDED.recovery_salt_b64,
                keys_ct = COALESCE(EXCLUDED.keys_ct, vault.keys_ct),
                key_version = EXCLUDED.key_version,
-               updated_at = now()`,
+               updated_at = now()`}`,
         [
           userId,
           JSON.stringify(b.kdf),
@@ -350,6 +354,7 @@ export function registerRoutes(app: FastifyInstance): void {
           b.key_version,
         ],
       );
+      if (b.create === true && !saved.rowCount) return reply.code(409).send({ error: 'This account is set up already. Reload the page to open it.' });
       return reply.send({ ok: true });
     });
 

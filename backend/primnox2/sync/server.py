@@ -82,7 +82,12 @@ class Server:
         return row
 
     def make_vault(self, row: dict) -> None:
-        self._ask("POST", "/vault", json=row)
+        """The account's first. Should a browser have made one in the same moment, the server keeps that: whoever made this reads it back."""
+        try:
+            self._ask("POST", "/vault", json={**row, "create": True})
+        except Refused as no:
+            if no.why != "busy":                    # 409: there is one
+                raise
 
     # ── the records ──────────────────────────────────────────────────────────
     def since(self, after: int) -> "tuple[list[dict], int]":

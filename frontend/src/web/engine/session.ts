@@ -86,7 +86,8 @@ export interface VaultApi {
   get(): Promise<{ blob: VaultBlob | null; keysCt: Sealed | null }>;
   /** This browser's last copy, without the network. */
   peek(): Promise<{ blob: VaultBlob | null; keysCt: Sealed | null }>;
-  put(blob: VaultBlob, keysCt: Sealed | null): Promise<void>;
+  /** `create`: the account's first, refused when it has one. */
+  put(blob: VaultBlob, keysCt: Sealed | null, create?: boolean): Promise<void>;
   /** Drop this browser's copy (signing out). */
   forget(): Promise<void>;
   /** Everything of this person's on the server, the vault last. */
@@ -110,7 +111,7 @@ export function httpVaultApi(base: string, auth: SessionStore): VaultApi {
       blob: (await store.get<VaultBlob>('vaultBlob')) ?? null,
       keysCt: (await store.get<Sealed>('keysBlob')) ?? null,
     }),
-    put: (blob, keysCt) => putVault(deps, blob, keysCt),
+    put: (blob, keysCt, create) => putVault(deps, blob, keysCt, create),
     forget: async () => {
       await store.del('vaultBlob');
       await store.del('keysBlob');
@@ -125,7 +126,8 @@ export function memoryVaultApi(): VaultApi {
   return {
     get: async () => ({ blob, keysCt }),
     peek: async () => ({ blob, keysCt }),
-    put: async (b, k) => {
+    put: async (b, k, create) => {
+      if (create && blob) throw new Error('This account is set up already. Reload the page to open it.');
       blob = b;
       keysCt = k;
     },
@@ -200,7 +202,7 @@ export class Session {
     const created = await createVault(STANDARD_PASSPHRASE, STANDARD_COST);
     const keys: KeysV3 = { v: 3, profiles: [], active: null };
     const keysCt = await sealKeys(created.dek, keys);
-    await this.vault.put(created.blob, keysCt);
+    await this.vault.put(created.blob, keysCt, true);
     this.blob = created.blob;
     this.keysCt = keysCt;
     this.keys = keys;
@@ -286,7 +288,7 @@ export class Session {
     const withWords = await addRecovery(passphrase, created.blob);
     const keys: KeysV3 = { v: 3, profiles: [], active: null };
     const keysCt = await sealKeys(created.dek, keys);
-    await this.vault.put(withWords.blob, keysCt);
+    await this.vault.put(withWords.blob, keysCt, true);
     this.blob = withWords.blob;
     this.keysCt = keysCt;
     this.keys = keys;

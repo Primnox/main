@@ -149,6 +149,8 @@ install folders, `C:\` paths or `bubblewrap`. Anything else failing is real.
   there, a Code session, or a file's bytes. What arrives passes memory's gates like anything else (`sync/arrive.py`). The later change stands,
   a deletion goes both ways, but not over words the other side never saw, and many chats gone at once are asked about. A new table that holds
   something of a chat needs its trigger in `schema.sql`.
+- **The vault is never written over by a new one** (`web/client/src/vault/remote.ts`, `POST /vault`): it holds the key of all an account's chats. Only the
+  server's own `null` means there is none, never an error or an odd answer; a first one says `create`, and is refused where there is one.
 - **Remote control** (`backend/primnox2/remote/`, `web/server/src/relay.ts`): a browser reaches a PC only on
   the same account and while the PC's switch is on; the relay carries only sealed frames; `remote/policy.py` keeps
   the account, vault, key export and the switch itself on the PC (`docs/remote-control.md`).

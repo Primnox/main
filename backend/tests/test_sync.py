@@ -72,6 +72,19 @@ def facts() -> "list[str]":
 
 # ── from the PC to the web ───────────────────────────────────────────────────
 
+def test_a_browser_that_makes_the_vault_in_the_same_moment_is_not_written_over():
+    """One vault holds the key of every chat: the second of two first ones was the one that stayed (2026-12-31)."""
+    import httpx
+    from primnox2.sync import server
+    web = Account()
+    api = server.Server("https://web.test", lambda: "good", lambda _old: "", transport=httpx.MockTransport(web.answer))
+    assert api.vault() is None
+    _, theirs = seal.new_vault()
+    web.vault = dict(theirs)                                    # a browser was quicker
+    api.make_vault(seal.new_vault()[1])
+    assert api.vault()["wrapped_dek"] == theirs["wrapped_dek"]
+
+
 def test_an_account_that_was_never_opened_on_the_web_gets_the_vault_a_browser_would_have_made(account):
     cid = chat()
     sync(pc(account))

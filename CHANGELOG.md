@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Primnox Web never replaces the key of your chats because its server had a bad moment.** When the server was starting, overloaded or out of reach, a browser
+  with nothing kept of the account (a new one, or a private window) took that for "a new account", made a new key and saved it over the old one, and no chat could
+  be opened again. An error is said now, and nothing is changed; and the server refuses a first key for an account that has one
+  (`web/client/src/vault/remote.ts`, `web/server/src/routes.ts`). The page waits 75 seconds for the server instead of five minutes.
+
 ## 2.0.0-alpha.7.3 — 2026-12-31
 
 - **Send a picture or a file on its own.** Chat wanted something typed with it, and Send stayed grey. Now the file is the message, on

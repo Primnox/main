@@ -36,6 +36,8 @@ class Account:
         if path == "/vault" and request.method == "GET":
             return httpx.Response(200, json=self.vault)
         if path == "/vault":
+            if body.pop("create", False) and self.vault:         # the account's first is never written over (web/server/src/routes.ts)
+                return httpx.Response(409, json={"error": "This account is set up already. Reload the page to open it."})
             self.vault = {**body, "keys_ct": body.get("keys_ct") or (self.vault or {}).get("keys_ct")}
             return httpx.Response(200, json={"ok": True})
         if path == "/records":
