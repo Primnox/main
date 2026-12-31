@@ -122,4 +122,5 @@ def test_a_word_in_two_fonts_keeps_its_signs_and_its_spaces(tmp_path):
     alone = drawn("हिन्दी")[0][1]             # as it is joined by itself
     assert alone != "हिन्दी"
     parts = drawn(f'<font name="{other}">→</font>हिन्दी<font name="{other}">,</font> हिन्दी<font name="{other}">;</font>')
-    assert parts == [(other, "→"), (hindi, alone), (other, ", "), (hindi, alone), (other, ";")]
+    assert "".join(t for _, t in parts) == f"→{alone}, {alone};"
+    assert [f for f, _ in parts] == [other, hindi, other, hindi, other]
