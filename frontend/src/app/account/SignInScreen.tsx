@@ -16,6 +16,7 @@ import {
 import { GooSpinner } from '@primnox/ui';
 import { api, friendlyError, type Account } from '../../lib/crs';
 import { useAccount } from './context';
+import { MIN_PASSWORD } from '../../lib/passwordLength';
 import { IS_WEB } from '../../lib/platform';
 import { Drop } from '../Drop';
 import { happened, homeMood } from '../dropMood';
@@ -125,6 +126,13 @@ export function SignInScreen() {
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (!email.trim() || !password || busy) return;
+    // Said before it is sent, so what they typed stays. Not when signing in: an older account may have a shorter one.
+    if (mode === 'signup' && password.length < MIN_PASSWORD) {
+      setNotice(null);
+      setError(`That’s a little short. Use at least ${MIN_PASSWORD} characters.`);
+      happened('error', 1800);
+      return;
+    }
     void act('password', () =>
       mode === 'signup' ? api.signupPassword(email.trim(), password) : api.signinPassword(email.trim(), password),
     );
@@ -204,7 +212,7 @@ export function SignInScreen() {
             </Field>
             <Field
               label="Password"
-              hint={mode === 'signup' ? 'At least 6 characters. You’ll use it on the web too.' : undefined}
+              hint={mode === 'signup' ? `At least ${MIN_PASSWORD} characters. You’ll use it on the web too.` : undefined}
             >
               <Input
                 size="large"
