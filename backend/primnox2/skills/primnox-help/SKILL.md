@@ -254,7 +254,8 @@ the foot of Memory turns the first off. It learns two more things, both shown th
   passphrase screen, Use your recovery words > I've lost both empties the account to begin again; a PC keeps its chats. Deleting in one place deletes in the
   other. Never sent: incognito chats, chats a model on this PC answered in, Code sessions, files (their names only).
 - Somebody else types and says so ("hi, this is his sister"): nothing is learned from it and nothing about the owner is shown (memory, to-do list, calendar),
-  until "it's me again", an hour later, or in another chat. What only a file or a web page says is not remembered by itself.
+  until "it's me again", an hour later, or in another chat. What only a file or a web page says (their own site too) is not remembered by itself:
+  the step says "Not saved to memory", the reply asks, and a "yes" keeps what it asked about.
   A Code session gets only what has to do with the work; it can look up the rest when asked.
 - Taking a finished program, app, website or firmware apart (reverse engineering): in a Code session, just ask. REA by morluto is built in, all 288 tools;
   the first time it downloads about 50 to 110 MB by itself. Not in an ordinary chat. Off: Library › Skills. Whose work Primnox is built on: Settings › Help.

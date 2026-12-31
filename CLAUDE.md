@@ -102,7 +102,7 @@ install folders, `C:\` paths or `bubblewrap`. Anything else failing is real.
   takes an order for good (`memory/leave_alone.py`) and is listed on the Memory screen.
 - **Whose words** (`chat/guest.py`, `memory/whose_words.py`, `memory/at_work.py`): who says that they aren't the owner is a guest, from
   whom nothing is learned and to whom nothing remembered is shown. What stands only in a file, on a page or in a tool's result is kept
-  only when the person asks or says that it is theirs. A Code session goes out unscrubbed, so its prompt gets what bears on the work,
+  only when the person asks, says that it is theirs, or says yes to a reply that offered to remember just that (`whose_words.answered`). A Code session goes out unscrubbed, so its prompt gets what bears on the work,
   never the life around it.
 - **Over, renamed, forgotten**: a thing ends only by name (`cognition/over.py`), and a wish ends nothing. Somebody with a new name is one
   person (`memory/renamed.py`). "Forget X" takes all of it and nothing else (`memory/forgetting.py`), and after 30 days no word of it

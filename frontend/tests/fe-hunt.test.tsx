@@ -129,6 +129,7 @@ describe('history', () => {
             { type: 'thinking', text: 'Planning.' },
             { type: 'permission', id: 'p1', action: 'run_python', detail: 'Runs code', code: 'print(1)', options: [], auto: true, resolved: 'allow_auto' },
             { type: 'tool_call', name: 'remember', status: 'success', summary: 'saved to memory' },
+            { type: 'tool_call', name: 'remember', status: 'error', code: 'ask_first', summary: 'you haven’t told Primnox this yourself' },
             { type: 'notice', code: 'step_limit', message: 'Stopped after 8 tool steps.' },
           ],
         },
@@ -136,7 +137,9 @@ describe('history', () => {
       },
     ]);
     expect(t.thinking).toBe('Planning.');
-    expect(t.toolCalls).toEqual([{ name: 'remember', status: 'success', arguments: undefined, summary: 'saved to memory' }]);
+    expect(t.toolCalls).toEqual([{ name: 'remember', status: 'success', arguments: undefined, summary: 'saved to memory' },
+      // Left to the person, not failed, and still that in a chat opened again.
+      { name: 'remember', status: 'error', arguments: undefined, summary: 'you haven’t told Primnox this yourself', code: 'ask_first' }]);
     expect(t.permissions[0]).toMatchObject({ id: 'p1', code: 'print(1)', resolved: 'allow_auto', auto: true });
     expect(t.notices).toEqual([{ code: 'step_limit', message: 'Stopped after 8 tool steps.' }]);
   });

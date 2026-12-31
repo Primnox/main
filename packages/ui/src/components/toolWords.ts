@@ -123,9 +123,10 @@ function words(name: string, a: Record<string, unknown>): Words {
  *  only repeat it. Shown anyway when they fail. */
 export const SHOWN_ELSEWHERE = new Set(['artifact_create', 'artifact_update']);
 
-export function toolWords(name: string, status: string, args?: unknown): { icon: ToolIcon; text: string } {
+export function toolWords(name: string, status: string, args?: unknown, code?: string): { icon: ToolIcon; text: string } {
   const a = args && typeof args === 'object' ? (args as Record<string, unknown>) : {};
   const w = words(name, a);
+  if (code === 'ask_first') return { icon: w.icon, text: 'Not saved to memory' };
   const text = (status === 'running' ? `${w.now}…` : w.done).replace(/\s+(…)?$/, '$1');
   return { icon: w.icon, text: status === 'error' ? `Couldn’t finish: ${w.now.charAt(0).toLowerCase()}${w.now.slice(1)}` : text };
 }

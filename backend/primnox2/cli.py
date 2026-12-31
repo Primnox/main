@@ -706,7 +706,7 @@ class Follower:
             status = p.get("status") or "done"
             summary = one_line(p.get("summary"), max(20, shutil.get_terminal_size((100, 20)).columns - 8))
             ok = status not in ("error", "failed", "denied", "blocked")
-            mark = "[green]✓[/]" if ok else "[red]✗[/]"
+            mark = "[green]✓[/]" if ok else "[dim]–[/]" if p.get("code") == "ask_first" else "[red]✗[/]"
             if summary or not ok:
                 self.t.line(f"  {mark} [dim]{escape(summary or status)}[/]")
             if verbose:

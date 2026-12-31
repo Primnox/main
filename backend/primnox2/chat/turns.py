@@ -84,6 +84,8 @@ def _record(event: dict) -> None:
                                  "arguments": _clip(p.get("arguments"), _ARG_CHARS)})
         elif kind == "tool.result" and rec["tools"]:
             rec["tools"][-1].update(status=p.get("status") or "done", summary=p.get("summary", ""))
+            if p.get("code") == "ask_first":                # memory/whose_words.py: a step that left it to them, not a failed one
+                rec["tools"][-1]["code"] = p["code"]
             # The pages a web tool found or opened, so a reopened chat keeps
             # its sources and their previews (tracker 1.15). Bounded.
             links = [l for l in (p.get("links") or []) if isinstance(l, dict) and l.get("url")][:10]

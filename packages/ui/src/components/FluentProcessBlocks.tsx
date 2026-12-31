@@ -55,6 +55,7 @@ const useStyles = makeStyles({
   mono: { fontFamily: tokens.fontFamilyMonospace, fontSize: tokens.fontSizeBase200 },
   ok: { color: tokens.colorBrandForeground1, flex: 'none' },
   bad: { color: tokens.colorPaletteRedForeground1, flex: 'none' },
+  still: { flex: 'none' },
   truncate: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
   toolRow: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalS, padding: `${tokens.spacingVerticalXXS} 0`, minWidth: 0 },
   toolIcon: { display: 'inline-flex', flex: 'none', fontSize: '14px' },
@@ -88,11 +89,13 @@ const useStyles = makeStyles({
   },
 });
 
-function StatusIcon({ status }: { status: string }) {
+function StatusIcon({ status, code }: { status: string; code?: string }) {
   const styles = useStyles();
   // R1 while a tool runs, Q2 while it waits its turn (the user's picks).
   if (status === 'running') return <ToolOrbit scale={0.42} />;
   if (status === 'queued') return <QueuedLoader scale={0.7} />;
+  // Memory asks before it keeps what only a page said. A red triangle read as if something had broken (2026-12-31).
+  if (code === 'ask_first') return <PnxInfo className={mergeClasses(styles.muted, styles.still)} />;
   if (status === 'error' || status === 'failed') return <PnxWarning className={styles.bad} />;
   return <PnxCheck className={styles.ok} />;
 }
@@ -165,10 +168,10 @@ const TOOL_ICONS: Record<ToolIcon, React.ReactElement> = {
 export function ToolCallRow({ call }: { call: ToolCall }) {
   const styles = useStyles();
   if (SHOWN_ELSEWHERE.has(call.name) && call.status !== 'error') return null;
-  const { icon, text } = toolWords(call.name, call.status, call.arguments);
+  const { icon, text } = toolWords(call.name, call.status, call.arguments, call.code);
   return (
     <div className={styles.toolRow} title={[call.name, call.summary].filter(Boolean).join(' · ')}>
-      <StatusIcon status={call.status} />
+      <StatusIcon status={call.status} code={call.code} />
       <span className={mergeClasses(icon === 'memory' ? 'pnx-memory' : styles.muted, styles.toolIcon)} aria-hidden="true">{TOOL_ICONS[icon]}</span>
       <Caption1 className={mergeClasses(styles.toolText, styles.truncate)}>{text}</Caption1>
       {call.status === 'error' && call.summary && (

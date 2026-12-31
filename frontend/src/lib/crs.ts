@@ -194,7 +194,7 @@ export function reduce(state: ConversationState, e: CrsEvent): ConversationState
       return { ...s, turns: upsert(s.turns, id, t => ({
         ...t,
         toolCalls: t.toolCalls.map((c, i) => i === t.toolCalls.length - 1
-          ? { ...c, status: e.payload.status || 'done', summary: e.payload.summary, links: e.payload.links, ...(e.payload.todos ? { todos: e.payload.todos } : {}) }
+          ? { ...c, status: e.payload.status || 'done', summary: e.payload.summary, links: e.payload.links, ...(e.payload.code ? { code: e.payload.code } : {}), ...(e.payload.todos ? { todos: e.payload.todos } : {}) }
           : c),
       })) };
 
@@ -2570,6 +2570,7 @@ function fromBlocks(blocks: any[], turn: Turn): Partial<Turn> {
       // A reopened chat keeps the pages its web steps found (tracker 1.15).
       ...(Array.isArray(b.links) ? { links: b.links } : {}),
       ...(Array.isArray(b.todos) ? { todos: b.todos } : {}),
+      ...(b.code ? { code: b.code } : {}),
     })),
     // A question still parked comes from the history row itself; keep it.
     permissions: [...stored, ...turn.permissions.filter(p => !stored.some(s => s.id === p.id))],
