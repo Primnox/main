@@ -206,9 +206,15 @@ class Worker:
         if not self._ask_about(rows):
             return
         got = arrive.take(self.user_id, self.key, rows)
-        if got.unread and not got.opened and (after == 0 or self._started_over()):
+        if got.unread and not got.opened and (after == 0 and not got.known or self._started_over()):
             # Not one of them opens: this isn't the key any more, whatever the vault said.
             self._another_key()
+        if got.missed:                          # asked for again from there. What was taken is known by then, and passed over
+            reached = min(got.missed) - 1
+        elif after == 0:
+            state.wait_no_more(self.user_id)
+        elif got.again:                         # its replies are somewhere before it
+            reached, self._ask_now = 0, True
         state.reached(self.user_id, reached)
         if got:
             _tell(got)

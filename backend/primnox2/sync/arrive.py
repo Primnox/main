@@ -21,6 +21,10 @@ _ENDED = ("completed", "failed", "cancelled")
 _TITLE = 200
 
 
+class NotYet(Exception):
+    """What it belongs to isn't here: the id of that."""
+
+
 @dataclass
 class Arrived:
     """What there is to tell the open window."""
@@ -32,6 +36,10 @@ class Arrived:
     opened: int = 0
     agreed: "list[tuple[dict, bool]]" = field(default_factory=list)     # taken; the flag: here it came out as something else
     kept: "set[str]" = field(default_factory=set)                       # chats deleted there that stay here all the same
+    known: int = 0                                      # records there was nothing to do about: this key's, then
+    missed: "list[int]" = field(default_factory=list)   # where in the account's count those are that this PC couldn't write down just now
+    broken: "set[str]" = field(default_factory=set)     # and which they are
+    again: bool = False                                 # a chat came whose replies had come before it
 
     def __bool__(self) -> bool:
         return bool(self.chats or self.gone or self.list_changed or self.memory)
@@ -48,7 +56,8 @@ def take(user_id: str, key: bytes, rows: "list[dict]") -> Arrived:
         if kind is None:
             continue
         had = state.known(user_id, rid)
-        if had and had["ts"] == ts and (had["how"] == "gone") == deleted:
+        if had and had["how"] != "waits" and had["ts"] == ts and (had["how"] == "gone") == deleted:
+            out.known += 1
             continue                                    # what this PC sent itself
         if deleted:
             new["gone"].append((r, None))
@@ -78,6 +87,7 @@ def take(user_id: str, key: bytes, rows: "list[dict]") -> Arrived:
         _each(_gone, user_id, key, r, None, out)
     _agree(user_id, key, out.agreed)
     out.chats -= out.gone
+    out.again = out.list_changed and state.waited_for(user_id)
     return out
 
 
@@ -106,12 +116,30 @@ def _give_way() -> None:
 
 
 def _each(one, user_id: str, key: bytes, r: dict, said, out: Arrived) -> None:
-    """One that can't be taken doesn't hold up the others."""
+    """One that can't be taken doesn't hold up the others. But it was counted as taken too, and never asked for again: with the database
+    busy for five seconds a chat was gone from this PC for good, and a reply that came before its chat left an empty one (2026-12-31)."""
     _give_way()
     try:
         one(user_id, key, r, said, out)
-    except Exception:                                   # noqa: BLE001
+    except NotYet as no:
+        if str(no) in out.broken:                       # its chat came as well, and couldn't be written down
+            _missed(r, out)
+        else:
+            state.keep(user_id, [(r["id"], str(no), int(r["ts"]), "", "waits", 1)])
+    except Exception as exc:                            # noqa: BLE001
         log.warning("a record from the web wasn't taken (%s)", _kind(r["id"]), exc_info=True)
+        if _passes(exc):
+            _missed(r, out)
+
+
+def _missed(r: dict, out: Arrived) -> None:
+    out.missed.append(int(r["seq"]))
+    out.broken.add(r["id"])
+
+
+def _passes(exc: Exception) -> bool:
+    """Is it this PC, and not the record? A busy database, a full disk. By its name, as SQLCipher has an OperationalError of its own."""
+    return isinstance(exc, OSError) or type(exc).__name__ == "OperationalError"
 
 
 def _still_differs(user_id: str, key: bytes, record_id: str, had: "dict | None") -> bool:
@@ -180,6 +208,8 @@ def _folder(user_id: str, key: bytes, r: dict, said: dict, out: Arrived) -> None
 def _conversation(user_id: str, key: bytes, r: dict, said: dict, out: Arrived) -> None:
     from ..chat import turns
     cid, ts = r["id"], int(r["ts"])
+    if f"set_{said.get('folder_id')}" in out.broken:
+        raise OSError("its project couldn't be written down")           # with it, the next time: else it would stay outside of it
     title = _text(said.get("title"), _TITLE).strip() or turns.DEFAULT_TITLE
     pinned, archived = _int(said.get("pinned_at")), _int(said.get("archived_at"))
     with db.tx() as c:
@@ -212,7 +242,7 @@ def _turn(user_id: str, key: bytes, r: dict, said: dict, out: Arrived) -> None:
     ended = max(made, _int((reply or {}).get("created_at")) or 0) or ts
     with db.tx() as c:
         if not _exists(c, "conversations", cid):
-            return
+            raise NotYet(cid)
         if _exists(c, "turns", tid):
             # A finished turn is a record of what happened (CRS §5.2.3). What can still change is what a person puts beside it.
             _beside(c, tid, said, reply)
@@ -308,7 +338,7 @@ def _artifact(user_id: str, key: bytes, r: dict, said: dict, out: Arrived) -> No
     title, both = _text(said.get("title"), artifacts.TITLE_MAX).strip() or "Untitled", False
     with db.tx() as c:
         if not _exists(c, "conversations", cid):
-            return
+            raise NotYet(cid)
         made = _int(said.get("created_at")) or ts
         c.execute("INSERT INTO artifacts (id, conversation_id, title, kind, language, current_version, created_at, updated_at) VALUES (?,?,?,?,?,1,?,?)"
                   " ON CONFLICT(id) DO UPDATE SET title = excluded.title, updated_at = MAX(updated_at, excluded.updated_at)",

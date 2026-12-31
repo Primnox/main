@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Chats from Primnox Web no longer go missing on the PC.** What the PC couldn't write down at that moment, with its database busy or the disk full, was counted as
+  taken and never asked for again: the chat wasn't there, or was empty, and Settings said that all was well. It is asked for again until it is here
+  (`sync/arrive.py`). A reply that comes before its chat finds its way into it. The update reads the account once from the beginning, so what went missing before comes too.
 - **Primnox Web never replaces the key of your chats because its server had a bad moment.** When the server was starting, overloaded or out of reach, a browser
   with nothing kept of the account (a new one, or a private window) took that for "a new account", made a new key and saved it over the old one, and no chat could
   be opened again. An error is said now, and nothing is changed; and the server refuses a first key for an account that has one

@@ -3,6 +3,7 @@ happens when both change. The server is a stand-in with the rules of the real on
 from __future__ import annotations
 
 import json
+import sqlite3
 import time
 
 import pytest
@@ -12,7 +13,7 @@ from primnox2.ids import new_id
 from primnox2.kernel.events import bus
 from primnox2.memory import erasing, kept_out, service
 from primnox2.storage import db
-from primnox2.sync import keys, seal, shape, state, worker
+from primnox2.sync import arrive, keys, seal, shape, state, worker
 from sync_fakes import Account, Browser
 
 ME = "user-one"
@@ -353,6 +354,105 @@ def test_the_later_change_stands(account):
     web.write(cid, {**row, "title": "Named there, later"}, cid, now + 60_000)
     sync(w)
     assert web.titles() == ["Named there, later"] == [c["title"] for c in turns.list_conversations()]
+
+
+# ── nothing is lost on the way (2026-12-31) ──────────────────────────────────
+
+def busy(monkeypatch, what: str, times: int = 1) -> "list[int]":
+    """The database is busy the first `times` that one of these is written down."""
+    real, tried = getattr(arrive, what), []
+
+    def one(*a):
+        tried.append(1)
+        if len(tried) <= times:
+            raise sqlite3.OperationalError("database is locked")
+        return real(*a)
+    monkeypatch.setattr(arrive, what, one)
+    return tried
+
+
+def here(cid: str) -> "tuple[str, int, str | None] | None":
+    c = next((c for c in turns.list_conversations() if c["id"] == cid), None)
+    return c and (c["title"], c["turn_count"], c["folder_id"])
+
+
+@pytest.mark.parametrize("what", ["_folder", "_conversation", "_turn", "_artifact"])
+def test_a_busy_database_only_puts_it_off(account, monkeypatch, what):
+    """It was counted as taken, and never asked for again: no chat here, or an empty one, and "ok" in Settings."""
+    web, w = Browser(account), pc(account)
+    sync(w)
+    busy(monkeypatch, what)
+    web.write("set_folder_abc", {"id": "folder_abc", "name": "Work", "created_at": 5, "instructions": ""})
+    cid = web.chat("conv_web-1", "Planned", folder_id="folder_abc")
+    web.turn(cid, 1, "Plan my day")
+    web.write("set_art_a1", {"id": "art_a1", "conversation_id": cid, "title": "Plan", "kind": "markdown", "language": None, "created_at": 5, "updated_at": 5,
+                             "versions": [{"version": 1, "content": "# Day", "summary": None, "turn_id": None, "created_at": 5}]}, cid)
+    later = web.chat("conv_web-2", "Came after it")
+    web.turn(later, 1, "And this?")
+    sync(w)
+    assert here(cid) == ("Planned", 1, "folder_abc") and here(later) == ("Came after it", 1, None)
+    assert db.connect().execute("SELECT content FROM artifact_versions WHERE artifact_id = 'art_a1'").fetchone()[0] == "# Day"
+    asked = account.asked
+    w.round(whole=True)                                         # and it is over: from the end of the count again
+    assert state.cursor(ME) == account.head and account.asked == asked + 1
+
+
+def test_a_reply_that_comes_before_its_chat_is_in_it(account):
+    web, w = Browser(account), pc(account)
+    sync(w)
+    web.turn("conv_web-1", 1, "First")
+    sync(w)
+    assert here("conv_web-1") is None
+    web.chat("conv_web-1", "Its chat")
+    sync(w)
+    assert here("conv_web-1") == ("Its chat", 1, None)
+    assert state.cursor(ME) == account.head
+
+
+def test_one_that_was_deleted_while_it_waited_is_not_looked_for_for_ever(account):
+    web, w = Browser(account), pc(account)
+    sync(w)
+    tid = web.turn("conv_web-1", 1, "First")
+    sync(w)
+    del account.records[tid]
+    web.chat("conv_web-1", "Its chat")
+    sync(w)
+    assert here("conv_web-1") == ("Its chat", 0, None)
+    assert not state.waited_for(ME) and state.cursor(ME) == account.head
+
+
+def test_a_record_that_makes_no_sense_holds_nothing_up(account, monkeypatch):
+    web, w = Browser(account), pc(account)
+    sync(w)
+    real = arrive._turn
+    monkeypatch.setattr(arrive, "_turn", lambda u, k, r, said, out: 1 / 0 if said["seq"] == 1 else real(u, k, r, said, out))
+    cid = web.chat("conv_web-1", "Planned")
+    web.turn(cid, 1, "Broken")
+    web.turn(cid, 2, "Fine")
+    sync(w)
+    assert here(cid) == ("Planned", 1, None) and state.cursor(ME) == account.head
+
+
+def test_what_an_earlier_version_lost_comes_with_the_update(account, monkeypatch):
+    web, w = Browser(account), pc(account)
+    cid = web.chat("conv_web-1", "Planned")
+    web.turn(cid, 1, "Plan my day")
+    kept = web.chat("conv_web-2", "Is here")
+    sync(w)
+    # As 7.3 left it: neither written down, nor asked for again.
+    with db.tx() as c:
+        c.execute("UPDATE sync_accounts SET live = 0")
+        c.execute("DELETE FROM conversations WHERE id = ?", (cid,))
+        c.execute("DELETE FROM sync_records WHERE id = ? OR conversation_id = ?", (cid, cid))
+        c.execute("DELETE FROM sync_log")
+        c.execute("UPDATE sync_accounts SET live = 1")
+    sync(w)
+    assert here(cid) is None
+    db._m020_read_the_account_again(db.connect())
+    sent = len(account.puts)
+    sync(w)
+    assert here(cid) == ("Planned", 1, None) and here(kept) is not None
+    assert len(account.puts) == sent                            # and nothing goes back that is there
 
 
 def test_deleted_in_a_browser_is_deleted_here(account):

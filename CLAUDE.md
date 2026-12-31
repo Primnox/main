@@ -146,7 +146,8 @@ install folders, `C:\` paths or `bubblewrap`. Anything else failing is real.
 - **The same chats on the web** (`backend/primnox2/sync/`, the owner's decision of 2026-12-30): chats, projects, artifacts and facts go to the
   person's own store on Primnox Web, record by record, sealed as a browser seals them. Only after their own yes (`sync/choice.py`), asked once
   with who could open it said. `sync/shape.py` decides what goes: never incognito, a chat a model on this PC answered in or what was learned
-  there, a Code session, or a file's bytes. What arrives passes memory's gates like anything else (`sync/arrive.py`). The later change stands,
+  there, a Code session, or a file's bytes. What arrives passes memory's gates like anything else (`sync/arrive.py`), and counts as taken
+  only once it is written down. The later change stands,
   a deletion goes both ways, but not over words the other side never saw, and many chats gone at once are asked about. A new table that holds
   something of a chat needs its trigger in `schema.sql`.
 - **The vault is never written over by a new one** (`web/client/src/vault/remote.ts`, `POST /vault`): it holds the key of all an account's chats. Only the

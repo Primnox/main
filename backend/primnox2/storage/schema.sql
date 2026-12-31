@@ -1287,7 +1287,7 @@ CREATE TABLE IF NOT EXISTS sync_records (
     conversation_id TEXT,
     ts              INTEGER NOT NULL,             -- the account's time of it
     says            TEXT    NOT NULL,             -- a keyed hash of what it said when both sides agreed
-    how             TEXT    NOT NULL,             -- sent | gone | stays | large | refused
+    how             TEXT    NOT NULL,             -- sent | gone | stays | large | refused | waits (for its chat, which isn't here)
     theirs          INTEGER NOT NULL DEFAULT 0,   -- 1: written in a browser, or on another PC
     PRIMARY KEY (user_id, id)
 );
