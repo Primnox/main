@@ -59,3 +59,49 @@ def test_the_sandbox_can_read_the_fonts(sandbox_ready):
                              manifest=permissions.manifest_for("python", permissions.SAFE, timeout_s=60))
     out = (result.get("stdout") or "") + (result.get("stderr") or "")
     assert "msyh.ttc 16" in out and "Nirmala.ttc 16" in out, out
+
+
+# ── what people in India write (found 2026-12-31: every ₹ was a black square, on every computer) ──
+def _fonts_of(monkeypatch, make) -> list[tuple[str, str]]:
+    """Every letter that was drawn, with the font it was drawn in."""
+    from reportlab.platypus import paragraph
+    seen = []
+    real = paragraph.Paragraph.__init__
+
+    def init(self, text, style=None, *a, **kw):
+        import re as _re
+        from html import unescape
+        now = style.fontName
+        for piece in _re.split(r"(<[^<>]*>)", str(text)):
+            if piece.startswith("<"):
+                now = _re.search(r'name="([^"]+)"', piece).group(1) if piece.startswith("<font") else style.fontName if piece == "</font>" else now
+            else:
+                seen.extend((ch, now) for ch in unescape(piece))
+        real(self, text, style, *a, **kw)
+    monkeypatch.setattr(paragraph.Paragraph, "__init__", init)
+    make()
+    return seen
+
+
+def test_the_rupee_is_a_rupee(tmp_path, monkeypatch):
+    drawn = _fonts_of(monkeypatch, lambda: doc_themes.Report(str(tmp_path / "a.pdf"), title="Invoice").text("Pay ₹5,103 now").table([["Item", "Rate (₹)"], ["Bread", "₹180"]]).save())
+    signs = [font for ch, font in drawn if ch == "₹"]
+    assert len(signs) == 3 and all(doc_themes._draws(f, "₹") for f in signs)
+    # And only the sign: the figures beside it look like all the others.
+    assert {font for ch, font in drawn if ch in "5108"} == {"Helvetica"}
+
+
+def test_a_sentence_in_two_scripts_has_a_font_for_each(tmp_path, monkeypatch):
+    words = "हर दिन 135 litres पानी, Save ₹200 &amp; more <b>जल</b>"
+    if not doc_themes._draws(doc_themes._pdf_font("पानी"), "प"):
+        pytest.skip("no font for Hindi on this computer")
+    drawn = _fonts_of(monkeypatch, lambda: doc_themes.Report(str(tmp_path / "a.pdf")).text(words).bullets([words]).callout(words).save())
+    assert drawn and not [(ch, f) for ch, f in drawn if not doc_themes._draws(f, ch)]
+
+
+@pytest.mark.parametrize("text", ["पानी", "నీరు", "நீர்", "ನೀರು", "জল", "પાણી"])
+def test_an_indian_script_is_not_given_the_font_of_another(text):
+    font = doc_themes._pdf_font(text)
+    if font.startswith("Helvetica"):
+        pytest.skip("no font for an Indian script on this computer")
+    assert all(doc_themes._draws(font, ch) for ch in text)

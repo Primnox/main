@@ -58,6 +58,7 @@ python-docx
 python-pptx
 openpyxl
 reportlab
+uharfbuzz       # joins the letters of Hindi, Telugu, Tamil… in a PDF (sandbox/doc_themes.py)
 matplotlib
 
 # Video in the code sandbox (skills/make-video): frames drawn with Pillow or

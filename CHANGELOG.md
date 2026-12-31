@@ -12,6 +12,8 @@
   being asked. Only words get through now (`primnox2/said_safely.py`).
 - **Taking a project out of what Primnox knows is quick.** It read three whole tables again for each thing in it: 51 seconds for Primnox's own code, with nothing
   else saved meanwhile (`storage/schema.sql`).
+- **₹ in a PDF is a ₹.** Every one was a black square, on every computer: the PDF's usual font hasn't got it, and nothing noticed. Hindi, Telugu, Tamil, Kannada,
+  Bengali and Gujarati have their letters joined now, and a sentence that mixes them with English has a font for each (`sandbox/doc_themes.py`).
 - `primnox --incognito` ended in an error; `primnox … | head` ended in one too, and a restarted Primnox was never found again by a terminal that was open.
 - **Admin › Server says how Primnox's server is.** Each time it started, how long it ran, how much memory it took and whether it was stopped or broke off, what went
   wrong in it, and how the last ten minutes were (`web/server/src/health.ts`, migration `0019_health_and_controls.sql`). On the day Primnox Web stopped answering
