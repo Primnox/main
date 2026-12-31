@@ -1,8 +1,9 @@
 # The machine that makes files
 
-For a chat in Primnox Web that asks for a file: a PDF, a Word, Excel or PowerPoint file, a chart. The browser runs no code a model wrote, so
-a small machine on AWS Lambda MicroVMs does, one for each chat, and is gone afterwards. **Not connected to Primnox Web yet**: this is the
-machine and how it is tried.
+The files a chat in Primnox Web asks for are made by the person's own browser (`frontend/src/web/python`). This is the same on a small machine on
+AWS Lambda MicroVMs, one for each chat and gone afterwards, for what a browser can't do: long work, more libraries, one day a Code session.
+**Not connected.** The machine is built and its walls are tested, but AWS refused to start one on 2026-12-31 ("Account is not eligible for MicroVm
+launch"): the account is on AWS's Free plan. `prompt.txt` is in use: the browser's part tells models the same.
 
 | File | What it is |
 |---|---|

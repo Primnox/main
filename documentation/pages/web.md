@@ -10,6 +10,7 @@ Primnox Web is in testing. It is the desktop app's own screens, with an engine t
 | | Desktop | Web |
 |---|---|---|
 | Chat, files, artifacts and the workspace | Yes | Yes |
+| Making Word, Excel, PowerPoint and PDF files | Yes | [Yes](#files-it-makes) |
 | Design, backend and diagram skills | Yes | Yes |
 | Primnox Code and the terminal | Yes | Through your PC |
 | Desktop control, files on your computer | Yes | No |
@@ -20,6 +21,19 @@ Primnox Web is in testing. It is the desktop app's own screens, with an engine t
 That last line matters: on the web, what you type goes to the model as you typed it.
 
 With [remote control](remote-control.html) the browser can instead become the Primnox on your PC, with everything the desktop has.
+
+## Files it makes
+
+Ask for a file and it comes under the reply: a PDF, a Word letter, an Excel sheet, a PowerPoint, a chart as a picture, a ZIP. Attach a file and ask for it in another form, or ask for a change to one it made: "make it blue", "add a total".
+
+A document in the panel beside the chat can be saved as Word or PowerPoint, from its download menu.
+
+Your own browser makes it. Nothing is sent anywhere for that, and the part that does it can't see your other chats or the internet. The first time, your browser fetches what it needs, 15 to 25 MB, and keeps it; after that a file takes a few seconds, or up to half a minute on a slow computer.
+
+- A file can be up to 20 MB, and up to 20 can come at once.
+- Chinese, Japanese and Korean work in Word, not in a PDF.
+- Not in an incognito chat: nothing of it is kept, so there would be nowhere for the file to be.
+- If a file can't be made, Primnox tries once more by itself and then tells you why.
 
 ## The same chats as on your PC
 

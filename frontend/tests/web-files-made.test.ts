@@ -154,6 +154,23 @@ describe('a reply that makes files', () => {
   });
 });
 
+describe('a document of the web saved as Word or slides', () => {
+  it('goes through the desktop’s own code, and says when it can’t', async () => {
+    let fails = false;
+    const c = chat(['Hi'], async () => (fails ? Promise.reject(new Error('no')) : { ...ok(), files: [{ name: 'made', data: bytes('PK') }] }));
+    const cid = await c.start();
+    const a = await c.call('POST', `/conversations/${cid}/artifacts`, { title: 'Plan', kind: 'markdown', content: '# Plan' });
+    const get = (f: string) => c.b.handle('GET', new URL(`${WEB_API}/artifacts/${a.id}/export?format=${f}`), undefined);
+    expect(await (await get('pptx')).raw!.text()).toBe('PK');
+    expect(Object.keys(c.jobs[0]!.modules!)).toContain('primnox2/artifacts/export.py');
+    expect(JSON.parse(new TextDecoder().decode(c.jobs[0]!.files[0]!.data))).toEqual({ title: 'Plan', content: '# Plan', format: 'pptx' });
+    fails = true;
+    const quiet = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    expect(await get('docx')).toMatchObject({ status: 503, json: { detail: expect.stringMatching(/couldn’t make the Word file/) } });
+    quiet.mockRestore();
+  });
+});
+
 describe('the script in a reply', () => {
   const split = (text: string, size: number) => {
     const s = new ScriptStream();

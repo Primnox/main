@@ -12,6 +12,11 @@
   being asked. Only words get through now (`primnox2/said_safely.py`).
 - **Taking a project out of what Primnox knows is quick.** It read three whole tables again for each thing in it: 51 seconds for Primnox's own code, with nothing
   else saved meanwhile (`storage/schema.sql`).
+- **Primnox Web makes files.** Ask in a chat for a PDF, a Word, Excel or PowerPoint file, a chart or a ZIP, and it is under the reply; ask for a change and it
+  is changed. It was the desktop's alone. The person's own browser makes it, with a Python that is fetched the first time (15 to 25 MB) and kept, in a frame that
+  has no internet and can't reach the chats or their key (`frontend/src/web/python`, tried by `frontend/tests/python-box.mjs`). This changes the decision that the
+  web runs no code (`docs/ARCHITECTURE_WEB.md` D10): for files, and nothing else.
+- **A document saves as Word or PowerPoint on the web too**, by the desktop's own code for it, in the same box. The buttons were there and said to use the app.
 - **₹ in a PDF is a ₹.** Every one was a black square, on every computer: the PDF's usual font hasn't got it, and nothing noticed. Hindi, Telugu, Tamil, Kannada,
   Bengali and Gujarati have their letters joined now, and a sentence that mixes them with English has a font for each (`sandbox/doc_themes.py`).
 - `primnox --incognito` ended in an error; `primnox … | head` ended in one too, and a restarted Primnox was never found again by a terminal that was open.

@@ -909,8 +909,17 @@ export class WebBackend {
       await this.store.saveArtifact({ ...a, data });
       return { bytes };
     });
-    this.on('GET', '/artifacts/{id}/export', () => {
-      throw new HttpError(400, 'Word and PowerPoint files are made by the Primnox desktop app. On the web, copy or download the artifact instead.');
+    // By the same Python as on the desktop, in the page's box (python/index.ts).
+    this.on('GET', '/artifacts/{id}/export', async ({ query }, { id }) => {
+      const a = art(id);
+      const format = query.get('format') === 'pptx' ? 'pptx' : 'docx';
+      if (a.kind !== 'markdown') throw new HttpError(400, 'Only documents can be saved as Word or PowerPoint.');
+      const { asOffice } = await import('./python');
+      const data = await asOffice(a.title, current(a).content, format, this.maker).catch((e) => {
+        console.warn('[files]', e);
+        throw new HttpError(503, `Your browser couldn’t make the ${format === 'docx' ? 'Word file' : 'slides'}. Check your connection and try again.`);
+      });
+      return new Response(data as unknown as BodyInit, { headers: { 'content-type': madeKind(`x.${format}`).mime } });
     });
     this.on('POST', '/conversations/{id}/artifacts', async ({ body }, { id }) => {
       const c = this.store.conversations.get(id);

@@ -2,6 +2,8 @@
  * model is told). Nothing leaves the browser for it. The parts, some 15 to 25 MB, come from this site the first time and are kept.
  *
  * Where it runs and what it can't reach: box.ts. This side takes from there only names and bytes. */
+import exporter from '../../../../backend/primnox2/artifacts/export.py?raw';
+import cards from '../../../../backend/primnox2/context/cards.py?raw';
 import helper from '../../../../backend/primnox2/sandbox/doc_themes.py?raw';
 import lock from '../../../python/lock.json';
 import { boxPage } from './box';
@@ -9,7 +11,15 @@ import { boxPage } from './box';
 type Part = { of: string; name: string; url: string; sha256: string; bytes: number };
 export type MadeFile = { name: string; data: Uint8Array };
 export type Made = { ok: boolean; why: string; out: string; files: MadeFile[]; leftOut: number };
-export type Job = { code: string; files: MadeFile[]; signal?: AbortSignal; onStep?: (words: string) => void };
+export type Job = {
+  code: string;
+  files: MadeFile[];
+  signal?: AbortSignal;
+  onStep?: (words: string) => void;
+  /** Python files of ours it may import, by their path, and what those import. */
+  modules?: Record<string, string>;
+  imports?: string[];
+};
 
 const SECONDS = 120;
 const OPEN_SECONDS = 60;
@@ -33,10 +43,11 @@ const INDIAN: [string, RegExp][] = [
 ];
 
 /** What a script needs, by what it imports and the letters in it: a Word file doesn't wait for the charts. */
-export function partsFor(code: string, words = ''): Part[] {
+export function partsFor(code: string, words = '', imports: string[] = []): Part[] {
   const needs = lock.needs as Record<string, string[]>;
   const want = new Set<string>(['engine']);
   const add = (module: string) => needs[module]?.forEach((n) => want.add(n));
+  imports.forEach(add);
   for (const m of code.matchAll(/^[ \t]*(?:from[ \t]+([\w.]+)[ \t]+import|import[ \t]+([^\n#;]+))/gm))
     for (const name of m[1] ? [m[1]] : m[2]!.split(',')) add(name.trim().split(/[\s.]/)[0]!);
   if (/\bprimnox_docs\b/.test(code)) for (const [name, module] of Object.entries(OURS)) if (new RegExp(`\\b${name}\\b`).test(code)) add(module);
@@ -78,9 +89,9 @@ async function tidy(): Promise<void> {
 const stopped = () => new DOMException('stopped', 'AbortError');
 
 /** Runs the script and gives what it made. Throws when it was stopped, or when Python couldn't be had at all. */
-export async function makeFiles({ code, files, signal, onStep }: Job): Promise<Made> {
+export async function makeFiles({ code, files, signal, onStep, modules, imports }: Job): Promise<Made> {
   const text = files.filter((f) => f.data.length < 2_000_000 && /\.(csv|tsv|txt|md|json)$/i.test(f.name)).map((f) => new TextDecoder().decode(f.data)).join('\n');
-  const want = partsFor(code, text);
+  const want = partsFor(code, text, imports);
   const total = want.reduce((n, f) => n + f.bytes, 0);
   let come = 0;
   const began = performance.now();
@@ -99,7 +110,7 @@ export async function makeFiles({ code, files, signal, onStep }: Job): Promise<M
     info: lock.info,
     wheels: loaded.filter(([f]) => f.name.endsWith('.whl')).map(([, d]) => d),
     fonts: loaded.filter(([f]) => f.of.startsWith('font:')).map(([f, data]) => ({ name: f.name, data })),
-    helper,
+    modules: { 'primnox_docs.py': helper, ...modules },
     code,
     files: files.slice(0, MOST_FILES).map((f) => ({ name: safeName(f.name), data: f.data.slice().buffer })),
   };
@@ -139,4 +150,20 @@ export async function makeFiles({ code, files, signal, onStep }: Job): Promise<M
   } finally {
     frame.remove();
   }
+}
+
+/** A document artifact as a Word file or slides, by the desktop's own code for it (backend artifacts/export.py). */
+export async function asOffice(title: string, markdown: string, format: 'docx' | 'pptx', make = makeFiles): Promise<Uint8Array> {
+  const r = await make({
+    code: "import json\nfrom primnox2.artifacts.export import export\na = json.load(open('document.json', encoding='utf-8'))\nopen('made', 'wb').write(export(a['title'], 'markdown', a['content'], a['format']))\n",
+    files: [{ name: 'document.json', data: new TextEncoder().encode(JSON.stringify({ title, content: markdown, format })) }],
+    modules: {
+      'primnox2/__init__.py': '', 'primnox2/artifacts/__init__.py': '', 'primnox2/context/__init__.py': '', 'primnox2/sandbox/__init__.py': '',
+      'primnox2/artifacts/export.py': exporter, 'primnox2/context/cards.py': cards, 'primnox2/sandbox/doc_themes.py': helper,
+    },
+    imports: [format],
+  });
+  const made = r.files.find((f) => f.name === 'made');
+  if (!r.ok || !made) throw new Error(r.why + r.out);
+  return made.data;
 }

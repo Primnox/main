@@ -32,7 +32,7 @@ onmessage = async ({ data: job }) => {
     const FS = py.FS;
     const put = (dir, name, bytes) => { FS.mkdirTree(dir); FS.writeFile(dir + '/' + name, bytes); };
     const lib = py.runPython('import site; site.getsitepackages()[0]');
-    put(lib, 'primnox_docs.py', new TextEncoder().encode(job.helper));
+    for (const [at, text] of Object.entries(job.modules)) put((lib + '/' + at).replace(/\/[^/]*$/, ''), at.split('/').pop(), new TextEncoder().encode(text));
     for (const f of job.fonts) put('/usr/share/fonts/truetype/noto', f.name, new Uint8Array(f.data));
     FS.mkdirTree('/work');
     FS.chdir('/work');
