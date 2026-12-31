@@ -83,15 +83,17 @@ export async function makeFiles({ code, files, signal, onStep }: Job): Promise<M
   const want = partsFor(code, text);
   const total = want.reduce((n, f) => n + f.bytes, 0);
   let come = 0;
+  const began = performance.now();
   const loaded = await Promise.all(want.map(async (f) => {
     const data = await load(f, signal);
     come += f.bytes;
-    onStep?.(`Getting ready, ${Math.round((100 * come) / total)}%`);
+    // Kept from last time it is there in a blink, and nobody needs to hear of it.
+    if (performance.now() - began > 1500) onStep?.(`Getting ready for the first file, ${Math.round((100 * come) / total)}%`);
     return [f, data] as const;
   }));
   if (signal?.aborted) throw stopped();
   void tidy();
-  onStep?.('Making the files');
+  onStep?.('Making files');
   const job = {
     engine: Object.fromEntries(loaded.filter(([f]) => f.of === 'engine').map(([f, d]) => [f.name, d])),
     info: lock.info,

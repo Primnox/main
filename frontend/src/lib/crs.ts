@@ -190,6 +190,13 @@ export function reduce(state: ConversationState, e: CrsEvent): ConversationState
         }],
       })) };
 
+    // Primnox Web only: how far a step is that takes a while, the first time files are made (web/python).
+    case 'tool.step':
+      return { ...s, turns: upsert(s.turns, id, t => ({
+        ...t,
+        toolCalls: t.toolCalls.map((c, i) => (i === t.toolCalls.length - 1 && c.status === 'running' ? { ...c, arguments: { ...c.arguments, step: e.payload.step } } : c)),
+      })) };
+
     case 'tool.result':
       return { ...s, turns: upsert(s.turns, id, t => ({
         ...t,
@@ -282,7 +289,7 @@ export function reduce(state: ConversationState, e: CrsEvent): ConversationState
       return { ...s, turns: upsert(s.turns, id, t => ({
         ...t,
         assets: [...t.assets, {
-          id: e.payload.asset_id, name: e.payload.name, kind: e.payload.kind,
+          id: e.payload.asset_id, name: e.payload.name, kind: e.payload.kind, ...(typeof e.payload.sent === 'boolean' ? { sent: e.payload.sent } : {}),
         }],
       })) };
 

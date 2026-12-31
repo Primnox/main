@@ -44,6 +44,8 @@ function words(name: string, a: Record<string, unknown>): Words {
     case 'search_files':
     case 'search_assets': return w('search', `Searching your files${sought(a.query ?? a.pattern)}`, `Searched your files${sought(a.query ?? a.pattern)}`);
     case 'list_folder': return w('folder', `Looking in ${base(a.path) || 'the folder'}`, `Looked in ${base(a.path) || 'the folder'}`);
+    // The first time, what it takes comes first: that says how far it is.
+    case 'make_files': return w('file', a.step ? String(a.step) : 'Making files', 'Made files');
     case 'change_files': return w('file', 'Changing files', 'Changed files');
     case 'remember': return w('memory', 'Saving to memory', 'Saved to memory');
     case 'recall_memory': return w('memory', 'Checking memory', 'Checked memory');

@@ -16,8 +16,10 @@ import type { Attachment } from '../../../web/client/src/model/types';
 import { AdminError, type AdminApi, type Limits, type Role } from './admin';
 import { openChats } from './adminChats';
 import { DevicesError, type DevicesApi } from './devices';
+import type { Job, Made, MadeFile } from './python';
+import { FILES_PROMPT, ScriptStream, namedIn } from './python/script';
 import { applyEdits, editsIn } from '../lib/patchText';
-import { FileMissing, Files, FilesFull, KEEP_VERSIONS, MAX_FILE_BYTES, isOffice, kindOf, readBytes, toBase64, type FileMeta } from './files';
+import { FileMissing, Files, FilesFull, KEEP_VERSIONS, MAX_FILE_BYTES, isOffice, kindOf, madeKind, readBytes, toBase64, type FileMeta } from './files';
 import { EventBus, FakeSocket } from './bus';
 import { toModelProfile } from './profiles';
 import { CreditsError, type CreditsApi } from './beta';
@@ -162,6 +164,8 @@ export type BackendOptions = {
   admin?: AdminApi;
   /** Settings › Account › Signed-in devices (devices.ts). */
   devices?: DevicesApi;
+  /** What runs a reply's script (python/index.ts), for tests, where there is no browser to run it in. */
+  maker?: (job: Job) => Promise<Made>;
   /** Email someone a link that signs them in (an invitation). */
   sendSignInLink?: (email: string) => Promise<void>;
   /** The beta condition (BetaNotice.tsx): whether to show it, and that it was. */
@@ -205,6 +209,7 @@ export class WebBackend {
   private files: Files | undefined;
   private admin: AdminApi | undefined;
   private devices: DevicesApi | undefined;
+  private maker: BackendOptions['maker'];
   private sendSignInLink: BackendOptions['sendSignInLink'];
   private betaNotice: BackendOptions['betaNotice'];
   private credits: BackendOptions['credits'];
@@ -216,6 +221,7 @@ export class WebBackend {
   constructor(opts: BackendOptions) {
     this.admin = opts.admin;
     this.devices = opts.devices;
+    this.maker = opts.maker;
     this.sendSignInLink = opts.sendSignInLink;
     this.betaNotice = opts.betaNotice;
     this.credits = opts.credits;
@@ -1369,7 +1375,12 @@ export class WebBackend {
           continue;
         }
         if (!f || !this.files) {
-          notes.push(`[${a.name} was attached here but is no longer stored.]`);
+          notes.push(`[${a.name} was ${a.sent === false ? 'made' : 'attached'} here but is no longer stored.]`);
+          continue;
+        }
+        // One a reply made: its script is beside that reply, which says more than the file does. Changed by hand since, it is read.
+        if (f.kind === 'other' || (a.sent === false && !f.changed_at)) {
+          notes.push(`[The file ${f.name} was made in answer to this. A script can open it by that name.]`);
           continue;
         }
         if (count >= FILES_PER_REQUEST || bytes + f.bytes > FILE_BYTES_PER_REQUEST) {
@@ -1403,6 +1414,75 @@ export class WebBackend {
       if (notes.length) msg.content = `${msg.content}\n\n${notes.join('\n\n')}`;
       if (parts.length) msg.attachments = parts;
     }
+  }
+
+  /** Runs what the reply wrote to make files, keeps what came of it with the chat, and shows it. What went wrong comes back: for the
+   *  model, which may write the script once more, and for the person. */
+  private async runScripts(turn: TurnRow, from: ScriptStream, notes: string[], signal: AbortSignal, made: (status: 'success' | 'error', summary: string) => void, setStatus: (s: string) => void):
+    Promise<{ script: string; say: string; person: string } | null> {
+    const again = (script: string, why: string, out = '') => ({
+      script: script && `<make-files>\n${script}\n</make-files>`,
+      say: `[Primnox] No file was made. ${why}${out.trim() ? ` It printed:\n${out.trim().slice(-4000)}` : ''}\nWrite the whole script again between the tags, corrected, and nothing else.`,
+      person: `The file couldn’t be made. ${why} Ask again, or ask for something simpler.`,
+    });
+    const scripts = from.scripts.splice(0).filter((s) => s.trim());
+    if (from.cut) {
+      from.cut = false;
+      made('error', 'cut off before the end');
+      return again('', 'The script stopped in the middle, so write a shorter one.');
+    }
+    if (!scripts.length) return null;
+    const cid = turn.conversation_id;
+    setStatus('tool_running');
+    let wrong: ReturnType<typeof again> | null = null;
+    let count = 0;
+    for (const code of scripts) {
+      let r: Made;
+      try {
+        const { makeFiles, safeName } = await import('./python');
+        const turns = await this.store.turnsOf(cid);
+        const mine = this.store.files.filter((f) => f.conversation_id === cid || turns.some((t) => t.assets?.some((a) => a.id === f.id)));
+        const files = await Promise.all(namedIn(code, mine, safeName).slice(0, 20).map(async (f) => ({ name: f.name, data: await this.files!.get(f.blob ?? f.id) })));
+        r = await (this.maker ?? makeFiles)({ code, files, signal, onStep: (step) => this.bus.emit(cid, turn.turn_id, 'tool.step', { step }) });
+      } catch (e) {
+        if (signal.aborted) return null;
+        console.warn('[files]', e);
+        made('error', 'Python didn’t start');
+        notes.push('The file couldn’t be made: this browser didn’t start the part that makes it. Check your connection and ask again, or use the Primnox app.');
+        return null;
+      }
+      if (!r.ok || !r.files.length) {
+        wrong = again(code, r.ok ? 'The script ran, but it saved nothing.' : r.why, r.out);
+        break;
+      }
+      turn.scripts = [...(turn.scripts ?? []), code].slice(-4);
+      for (const f of r.files) {
+        const what = await this.keepMade(turn, f).catch(() => `${f.name} was made, but it couldn’t be kept. Check your connection and ask again.`);
+        if (what) notes.push(what);
+        else count++;
+      }
+      if (r.leftOut) notes.push(`${r.leftOut === 1 ? 'One more file was' : `${r.leftOut} more files were`} made than fit here.`);
+    }
+    made(wrong ? 'error' : 'success', wrong ? 'the script had an error' : count === 1 ? 'one file' : `${count} files`);
+    return wrong;
+  }
+
+  /** One file a script made: sealed like an attachment, and under the reply. A sentence when it can't be. */
+  private async keepMade(turn: TurnRow, made: MadeFile): Promise<string | null> {
+    if (made.data.length > MAX_FILE_BYTES) return `${made.name} is over 20 MB, which is more than Primnox Web keeps. Ask for a smaller one, or use the Primnox app.`;
+    const what = madeKind(made.name);
+    const f: FileMeta = { id: `asset_${crypto.randomUUID()}`, name: made.name, mime: what.mime, kind: what.kind, bytes: made.data.length, created_at: Date.now(), conversation_id: turn.conversation_id, sent: true };
+    try {
+      await this.files!.put(f.id, made.data);
+    } catch (e) {
+      if (e instanceof FilesFull) return e.message;
+      throw e;
+    }
+    this.store.files.unshift(f);
+    await this.store.saveFiles();
+    turn.assets = [...(turn.assets ?? []), { id: f.id, name: f.name, kind: f.kind, sent: false }];
+    this.bus.emit(turn.conversation_id, turn.turn_id, 'asset.ready', { asset_id: f.id, name: f.name, kind: f.kind, sent: false });
+    return null;
   }
 
   /** An artifact the reply wrote: made, or a new version of one in this chat.
@@ -1600,11 +1680,13 @@ export class WebBackend {
     // Artifacts are kept for good, so an incognito chat gets none (as on desktop).
     const conv = this.store.conversations.get(cid);
     const keeps = !!conv && !conv.incognito;
+    // Files a reply makes are kept with the chat, so there has to be somewhere to keep them.
+    const makes = keeps && !!this.files && typeof WebAssembly === 'object' && typeof document === 'object';
     // OpenRouter can search the web for the model (webSearch.ts); other providers can't.
     const searches = isOpenRouter(profile.base_url);
     const system =
       (keeps
-        ? SYSTEM_PROMPT + cardsPrompt(this.store.settings['chat.cards'], this.store.settings['look.style']) + ARTIFACT_PROMPT + artifactContext([...this.store.artifacts.values()].filter((a) => a.conversation_id === cid))
+        ? SYSTEM_PROMPT + cardsPrompt(this.store.settings['chat.cards'], this.store.settings['look.style']) + (makes ? FILES_PROMPT : '') + ARTIFACT_PROMPT + artifactContext([...this.store.artifacts.values()].filter((a) => a.conversation_id === cid))
         : SYSTEM_PROMPT + cardsPrompt(this.store.settings['chat.cards'], this.store.settings['look.style'])) +
       (searches ? webSearchPrompt(new Date()) : '') +
       (conv?.incognito ? '' : called(this.store.settings['person.name'])) +
@@ -1633,7 +1715,8 @@ export class WebBackend {
       if (retried.has(t.turn_id)) continue;
       asked.push(t);
       clean.push({ role: 'user', content: messageOf(t) + saidMeanwhile(t) });
-      if (t.assistant_message?.text) clean.push({ role: 'assistant', content: t.assistant_message.text });
+      const said = [t.assistant_message?.text, ...scriptsOf(t, list)].filter(Boolean).join('\n\n');
+      if (said) clean.push({ role: 'assistant', content: said });
     }
     asked.push(turn);
     clean.push({ role: 'user', content: messageOf(turn) });
@@ -1757,7 +1840,35 @@ export class WebBackend {
           },
         })
       : null;
+    // A script that makes files is taken out before that (python/script.ts), and run when the reply is whole.
+    let making = false;
+    /** The script had an error and is being written again: the words around it were said already. */
+    let mending = false;
+    let broken = '';
+    const scripts = makes
+      ? new ScriptStream(() => {
+          if (making) return;
+          making = true;
+          if (!mending) flush();
+          this.bus.emit(cid, tid, 'tool.call', { name: 'make_files', arguments: {} });
+        })
+      : null;
+    const made = (status: 'success' | 'error', summary: string) => {
+      if (making) this.bus.emit(cid, tid, 'tool.result', { name: 'make_files', status, summary });
+      making = false;
+    };
+    const read = (piece: string) => {
+      const shown = arts ? arts.push(piece) : piece;
+      if (!shown || mending) return;
+      // A reply that begins with its script begins, for the person, with a few empty lines.
+      const words = text ? shown : shown.trimStart();
+      text += words;
+      pending += words;
+      if (!timer) timer = setTimeout(() => flush(false), paintMs());
+    };
     const finishArtifacts = async () => {
+      if (scripts) read(scripts.end());
+      if (making && ac.signal.aborted) made('error', 'stopped');
       if (!arts) return;
       const tail = arts.end();
       if (tail) {
@@ -1801,12 +1912,7 @@ export class WebBackend {
             setStatus('streaming');
           }
           if (ev.text.trim()) replied = true;
-          const shown = arts ? arts.push(ev.text) : ev.text;
-          if (shown) {
-            text += shown;
-            pending += shown;
-            if (!timer) timer = setTimeout(() => flush(false), paintMs());
-          }
+          read(scripts ? scripts.push(ev.text) : ev.text);
         } else if (ev.type === 'done') {
           finish = ev.finishReason;
         } else if (ev.type === 'error') {
@@ -1854,6 +1960,23 @@ export class WebBackend {
         continue attempts;
       }
       await saving;
+      if (scripts && !ac.signal.aborted) {
+        const more = scripts.end();
+        if (more) read(more);
+        const wrong = await this.runScripts(turn, scripts, notes, ac.signal, made, setStatus);
+        if (ac.signal.aborted) break;
+        if (wrong && !mending) {
+          mending = true;
+          broken = wrong.person;
+          clean.push({ role: 'assistant', content: `${text.trim()}\n\n${wrong.script}`.trim() }, { role: 'user', content: wrong.say });
+          spentIn = tokensIn ?? 0;
+          spentOut = tokensOut ?? 0;
+          source = open();
+          continue attempts;
+        }
+        // Still wrong, or it was asked to write the script again and wrote none.
+        if (wrong || (mending && !turn.scripts?.length)) notes.push(wrong?.person ?? broken);
+      }
       if (misfits.length && !askedWhole && !ac.signal.aborted) {
         askedWhole = true;
         const names = misfits.splice(0).map((a) => `"${a.title}" (id ${a.id})`).join(', ');
@@ -1891,7 +2014,7 @@ export class WebBackend {
       report('cancelled');
       return;
     }
-    if (!text.trim() && !turn.artifacts?.length) {
+    if (!text.trim() && !turn.artifacts?.length && !turn.scripts?.length) {
       report('failed', 'empty_reply');
       await fail('empty_reply', 'The model sent back nothing. Try again.', true);
       return;
@@ -1929,6 +2052,12 @@ function titleFrom(text: string): string {
   return one.length > TITLE_MAX ? `${one.slice(0, TITLE_MAX - 1).trimEnd()}…` : one || DEFAULT_TITLE;
 }
 
+
+/** The scripts of a chat's last two replies that made files, as the model wrote them: it changes what it can see. */
+function scriptsOf(t: TurnRow, list: TurnRow[]): string[] {
+  const last = list.filter((x) => x.scripts?.length).slice(-2);
+  return last.includes(t) ? t.scripts!.filter((s) => s.length < 30_000).map((s) => `<make-files>\n${s}\n</make-files>`) : [];
+}
 
 /** Files sent with the chat, newest first, until this much has gone with one request. */
 const FILES_PER_REQUEST = 10;
