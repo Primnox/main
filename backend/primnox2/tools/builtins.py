@@ -668,8 +668,13 @@ def _remember(args: dict, ctx: ToolContext) -> dict:
             pass
 
     from ..memory import whose_words
-    if whose_words.not_theirs(text, ctx):
-        return {"status": "error", "summary": "not said by them", "output": whose_words.REFUSED}
+    answer = whose_words.answered(text, ctx)
+    if answer:
+        asked = True                                 # they said yes to it, which is asking
+    elif answer is False:                            # "nahi" is no English, and what isn't gets the benefit of the doubt below
+        return {"status": "error", "code": whose_words.ASK_FIRST, "summary": "you said no", "output": whose_words.SAID_NO}
+    elif whose_words.not_theirs(text, ctx):
+        return {"status": "error", "code": whose_words.ASK_FIRST, "summary": "you haven't told Primnox this yourself", "output": whose_words.REFUSED}
     try:
         result = memory.remember(
             text,

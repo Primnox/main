@@ -30,6 +30,8 @@ export type ToolCall = {
   status: string;
   arguments?: any;
   summary?: string;
+  /** "ask_first": nothing broke, that is for the person to say (backend memory/whose_words.py). */
+  code?: string;
   /** Pages a web tool searched or opened, for the context panel's Links. */
   /** Web pages a tool searched or opened; a search result carries its snippet. */
   links?: { title: string; url: string; snippet?: string }[];

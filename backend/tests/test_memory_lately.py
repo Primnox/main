@@ -22,6 +22,7 @@ def fresh(tmp_path):
     mentions.forget()
     tunables.set_many({"memory.notice": 0})             # asked for alone: what lasts has its own (test_memory_lasting.py)
     yield
+    tunables.set_many({"memory.notice": 1})             # it outlives the database: test_memory_lasting.py failed after whoever used this
     db.configure(was)
 
 

@@ -188,7 +188,7 @@ function PendingStatus({
   const waits = behindReply || waitingAhead > 0 || status === 'queued';
   return (
     <div className={styles.pending}>
-      {!waits && <ThinkStage used={toolCalls.map((c, i) => ({ key: `${c.name}-${i}`, words: toolWords(c.name, c.status, c.arguments).text, done: c.status !== 'running' }))} />}
+      {!waits && <ThinkStage used={toolCalls.map((c, i) => ({ key: `${c.name}-${i}`, words: toolWords(c.name, c.status, c.arguments, c.code).text, done: c.status !== 'running' }))} />}
       <WorkLine
         mark={<WorkMark kind={kind} />}
         label={label}

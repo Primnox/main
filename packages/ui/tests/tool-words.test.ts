@@ -30,6 +30,12 @@ describe('toolWords', () => {
     expect(toolWords('run_python', 'error').text).toBe('Couldn’t finish: running Python');
   });
 
+  /* "Couldn’t finish: saving to memory" stood there with a red triangle when memory had only left it to the person (2026-12-31). */
+  it('says that memory kept nothing, not that it broke', () => {
+    expect(toolWords('remember', 'error', {}, 'ask_first').text).toBe('Not saved to memory');
+    expect(toolWords('remember', 'error').text).toBe('Couldn’t finish: saving to memory');
+  });
+
   /* 58 of 92 tools had none, and a chat said "Ask user", "Gmail search", "Click element" (2026-12-22). The list is
      the one the documentation is written from, which stops if a tool is missing there. Code has rows of its own. */
   it('has words for every tool a chat can use', () => {

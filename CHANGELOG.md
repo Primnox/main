@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Say yes, and Primnox remembers it.** It had read on somebody's own website that they founded Primnox, said "Say the word and I'll save it", and then turned
+  away "yes", "sure" and "go ahead" like the page itself: only "save it" counted. A yes, in English, Hindi or Telugu, now keeps what that reply asked about,
+  and nothing else that stood on the page. A no holds in those languages too; "nahi" had let it through (`memory/whose_words.py` `answered`).
+- **What memory leaves to you no longer looks like a failure.** The step had a red triangle, "Couldn't finish: saving to memory" and "not said by them". It says
+  "Not saved to memory" now, and that you haven't told Primnox this yourself, in a chat opened again too. The model was told that the tool had failed and how to
+  retry it, so its reply spoke of a refusal; it is told to ask you instead.
+
 ## 2.0.0-alpha.7.3 — 2026-12-31
 
 - **Send a picture or a file on its own.** Chat wanted something typed with it, and Send stayed grey. Now the file is the message, on

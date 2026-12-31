@@ -58,6 +58,7 @@ describe('what was done', () => {
     expect(stepsSaid([step('web_search'), step('web_search'), step('read_page'), step('recall_memory')])).toBe('Searched the web twice, read 1 page, checked memory');
     expect(stepsSaid([step('draw'), step('system_info'), step('ask')])).toBe('Did 3 steps');
     expect(stepsSaid([step('run_python'), step('draw'), step('read_file', 'error')])).toBe('Ran code, 1 more step, 1 didn’t finish');
+    expect(stepsSaid([step('fetch_url'), step('recall_memory'), { ...step('remember', 'error'), code: 'ask_first' }])).toBe('Read 1 page, checked memory, 1 not saved');
   });
   it('opens on its steps', () => {
     render(<StepsDone said="Did 3 steps"><p>Drew it</p></StepsDone>);

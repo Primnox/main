@@ -1892,6 +1892,8 @@ def execute(name: str, arguments: dict, ctx: ToolContext) -> dict:
         "status": result.get("status", "success"),
         "summary": result.get("summary", ""),
     }
+    if result.get("code") == whose_words.ASK_FIRST:
+        payload["code"] = whose_words.ASK_FIRST                 # drawn as left to them, not as something that broke
     # `diff`, `path`, `exit_code`: what a Code session's screen draws for an
     # edit or a command (primnox2/coding/tools.py), and `steps` the task list as it now stands.
     for key in ("result_ref", "workspace_id", "artifact_id", "execution_id", "changes", "links",
@@ -2085,7 +2087,7 @@ def _error_line(output: str) -> str:
 
 
 def _when_stuck(name: str, result: dict, ctx: ToolContext) -> dict:
-    if result.get("status") != "error" or name in _NO_NUDGE or not _advertised("web_search"):
+    if result.get("status") != "error" or name in _NO_NUDGE or result.get("code") == whose_words.ASK_FIRST or not _advertised("web_search"):
         return result
     key = ctx.turn_id or ctx.conversation_id or ""
     count = _failures[key] = _failures.get(key, 0) + 1
@@ -2143,6 +2145,9 @@ def format_result(result: dict, *, reading: bool = False, request: str | None = 
             lines.append(f"The request is: {request}")
         lines.append("Content:\n" + output)
         return "\n".join(lines)
+    if result.get("code") == whose_words.ASK_FIRST:
+        # "failed" and "to retry, send another" made the reply say that memory had refused, and there was nothing to retry.
+        return f'Tool {result.get("tool")} saved nothing: that is for the person to say.\n{output}'
     lines = [
         f'Tool {result.get("tool")} {"completed successfully" if status == "success" else "failed"}.',
         f'Summary: {result.get("summary", "")}',
