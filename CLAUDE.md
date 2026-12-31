@@ -146,6 +146,10 @@ install folders, `C:\` paths or `bubblewrap`. Anything else failing is real.
 - **What Primnox's team can do to every copy** (`web/server/src/controls.ts`, `account/controls.py`, `app/teamSaid.ts`, the owner's wish of 2026-12-31): show a
   sentence, without an address in it, and let "sync" or "credits" rest. Nothing else is ever read from there: no setting, command, link or text for the model. A part
   that rests loses nothing. Admins only, each change in the log. `health.ts` keeps an error by its route in the code and never somebody's words.
+- **A shared chat's key never goes to the server** (`lib/shareChat.ts`, `web/server/src/shares.ts`, the owner's wish of 2026-12-31): it is in the link after the "#", in
+  `share_keys` on the PC and in the web's sealed settings. `admin_proxy.py` and `web/backend.ts` name each thing they pass on. Only a report hands a key over, and says so.
+  Only what was said is in a copy: no file, file's name, step, thinking, memory or account. The server keeps only what looks sealed, or it would host anybody's page. The
+  page others see (`web/SharedChat.tsx`) starts before sign-in and draws a stranger's words: nothing in it may run, load by itself or ask for anything.
 - **The terminal gets words only** (`said_safely.py`, the owner's CLI of 2026-12-31): whatever isn't the client's own goes through `clean` before it is shown, in `cli.py`
   (`escape`, `Term.text`) and in `tui/`: a reply, a tool's result, a title, a path. A permission is never answered by a key meant for the message box
   (`tui/parts.py` `Ask`), and only http(s) links open. `cli.py`, `tui/` and `on_path.py` import nothing of the engine (`test_cli_is_small.py`). The `PATH` is changed by

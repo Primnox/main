@@ -19,7 +19,7 @@ from urllib.parse import quote
 import httpx
 from fastapi import APIRouter, Body, HTTPException, Request
 
-from . import identity, state, supabase
+from . import identity, shares, state, supabase
 
 router = APIRouter()
 
@@ -430,45 +430,58 @@ def device_sign_out(session_id: str) -> dict:
     return {"ok": True}
 
 
-# ── chats shared by a link (frontend/src/lib/shareChat.ts) ───────────────────
-# The window seals the copy; its key is in the link and never comes here. Four things go on, by name.
-_SHARE, _CHAT = re.compile(r"^[A-Za-z0-9_-]{22}$"), re.compile(r"^[\w-]{1,80}$")
-
-
+# ── chats shared by a link (frontend/src/lib/shareChat.ts, shares.py) ────────
+# The window seals the copy. Its key stays on this PC: what goes on is named, one by one.
 @router.get("/web/shares")
-def shares() -> dict:
-    """The links that work now."""
-    return {"shares": _call("GET", "/shares").get("shares", [])}
+def shares_now() -> dict:
+    """The links that work now, each with its key if this PC made it."""
+    return {"shares": shares.with_keys(_call("GET", "/shares").get("shares") or [])}
 
 
 @router.post("/web/shares")
 def share(body: dict = Body(...)) -> dict:
     """Keep a sealed copy of a chat for whoever has the link."""
-    return _call("POST", "/shares", {k: body.get(k) for k in ("id", "conversation_id", "body", "days")})
+    made = _call("POST", "/shares", {k: body.get(k) for k in ("id", "conversation_id", "body", "days")})
+    shares.keep(str(body.get("id")), str(body.get("conversation_id")), body.get("key"), body.get("what"))
+    return made
+
+
+@router.put("/web/shares/{share_id}")
+def share_renew(share_id: str, body: dict = Body(...)) -> dict:
+    """Put a newer copy of the chat behind the same link."""
+    said = _call("PUT", f"/shares/{_share(share_id)}", {"body": body.get("body")})
+    shares.renewed(share_id, body.get("what"))
+    return said
 
 
 @router.delete("/web/shares/of/{conversation_id}")
 def share_stop_of(conversation_id: str) -> dict:
     """Stop every link of one chat."""
-    if not _CHAT.match(conversation_id):
+    if not shares.CHAT.fullmatch(conversation_id):
         raise HTTPException(400, "That isn’t a chat.")
-    return _call("DELETE", f"/shares/of/{conversation_id}")
+    said = _call("DELETE", f"/shares/of/{conversation_id}")
+    shares.forget(conversation_id=conversation_id)
+    return said
 
 
 @router.delete("/web/shares/{share_id}")
 def share_stop(share_id: str) -> dict:
     """Stop a link."""
-    if not _SHARE.match(share_id):
+    said = _call("DELETE", f"/shares/{_share(share_id)}")
+    shares.forget(share_id)
+    return said
+
+
+def _share(share_id: str) -> str:
+    if not shares.ID.fullmatch(share_id):
         raise HTTPException(400, "That isn’t a shared chat.")
-    return _call("DELETE", f"/shares/{share_id}")
+    return share_id
 
 
 @router.put("/web/admin/shares/{share_id}")
 def admin_share(share_id: str, body: dict = Body(...)) -> dict:
     """A shared chat somebody reported: taken down, or left."""
-    if not _SHARE.match(share_id):
-        raise HTTPException(400, "That isn’t a shared chat.")
-    return _call("PUT", f"/admin/shares/{share_id}", {"down": body.get("down") is True})
+    return _call("PUT", f"/admin/shares/{_share(share_id)}", {"down": body.get("down") is True})
 
 
 @router.post("/web/devices/sign-out-others")

@@ -26,14 +26,6 @@ export function SharedChat({ link, base }: { link: ShareLink | 'broken'; base: s
   const [tries, setTries] = useState(0);
   const [report, setReport] = useState<'no' | 'sure' | 'busy' | 'done' | 'failed'>('no');
   useEffect(() => {
-    // Not for a search engine, whatever finds the link.
-    const m = document.createElement('meta');
-    m.name = 'robots';
-    m.content = 'noindex, nofollow';
-    document.head.append(m);
-    return () => m.remove();
-  }, []);
-  useEffect(() => {
     if (link === 'broken') return;
     let gone = false;
     setError(null);

@@ -15,6 +15,8 @@ export type NewShare = { id: string; conversation_id: string; body: unknown; day
 export interface SharesApi {
   list(): Promise<Share[]>;
   make(s: NewShare): Promise<{ id: string; expires_at: string | null }>;
+  /** The same link, with a newer copy in it. */
+  change(id: string, body: unknown): Promise<void>;
   stop(id: string): Promise<void>;
   stopOf(conversationId: string): Promise<void>;
 }
@@ -32,6 +34,7 @@ export function httpSharesApi(base: string, accessToken: () => Promise<string>, 
   return {
     list: async () => (await call<{ shares?: Share[] }>('GET', '')).shares ?? [],
     make: (s) => call('POST', '', s),
+    change: async (id, body) => void (await call('PUT', `/${encodeURIComponent(id)}`, { body })),
     stop: async (id) => void (await call('DELETE', `/${encodeURIComponent(id)}`)),
     stopOf: async (id) => void (await call('DELETE', `/of/${encodeURIComponent(id)}`)),
   };
@@ -42,9 +45,12 @@ export function memorySharesApi(): SharesApi {
   return {
     list: async () => [...list],
     async make(s) {
-      const made = { id: s.id, conversation_id: s.conversation_id, created_at: new Date().toISOString(), expires_at: s.days === null ? null : new Date(Date.now() + s.days * 86_400_000).toISOString() };
+      const made = { id: s.id, conversation_id: s.conversation_id, created_at: new Date().toISOString(), updated_at: new Date().toISOString(), expires_at: s.days === null ? null : new Date(Date.now() + s.days * 86_400_000).toISOString() };
       list = [made, ...list];
       return { id: made.id, expires_at: made.expires_at };
+    },
+    async change(id) {
+      list = list.map((x) => (x.id === id ? { ...x, updated_at: new Date().toISOString() } : x));
     },
     async stop(id) {
       list = list.filter((x) => x.id !== id);

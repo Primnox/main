@@ -1,6 +1,6 @@
 /* Sharing a chat by a link: a copy, sealed here with a key made for it alone. The copy goes to Primnox's server, which can't read it; the
- * key is only in the link, after the "#", which a browser never sends (web/server/src/shares.ts). So the link is all there is: made once,
- * shown once, and good for whoever has it until it is stopped or its time is over.
+ * key is in the link, after the "#", which a browser never sends (web/server/src/shares.ts), and is kept by the app it was made in: the PC's
+ * database (account/shares.py) or the sealed settings (web/backend.ts). So the link can be copied again and renewed there, and nowhere else.
  *
  * What was said goes in, and nothing else: no thinking, no steps, no files or their names, no memory, no name of whose chat it is. */
 import { openJSON, sealJSON, b64ToBytes, bytesToB64, randomBytes, isSealed, type Sealed } from '../../../web/client/src/crypto';
@@ -10,7 +10,9 @@ export const WEB_APP = 'https://tester.primnox.tech/';
 export type SharedTurn = { you: string; primnox: string; at?: number };
 export type SharedChat = { v: 1; title: string; made: number; turns: SharedTurn[] };
 export type ShareLink = { id: string; key: string };
-export type Share = { id: string; conversation_id: string; created_at: string; expires_at: string | null };
+export type What = 'all' | 'last';
+/** `key` and `what` are there where the link was made. */
+export type Share = { id: string; conversation_id: string; created_at: string; updated_at?: string; expires_at: string | null; key?: string; what?: What };
 
 type Turn = {
   userText: string;
@@ -48,14 +50,22 @@ async function ask<T>(method: string, path: string, body?: unknown): Promise<T> 
   return got as T;
 }
 
-/** Seals it, sends it, and gives the link. `days` null: until it is stopped. */
-export async function makeShare(conversationId: string, chat: SharedChat, days: number | null, page = WEB_APP): Promise<{ id: string; link: string; expires_at: string | null }> {
+export const linkOf = (s: { id: string; key: string }, page = WEB_APP): string => `${page}?share=${s.id}#${s.key}`;
+
+/** Seals it, sends it, and gives the link's number and key. `days` null: until it is stopped. */
+export async function makeShare(conversationId: string, chat: SharedChat, days: number | null, what: What = 'all'): Promise<Share & { key: string }> {
   const id = url(randomBytes(16));
   const key = url(randomBytes(32));
   const body = await sealJSON(await keyOf(key, 'encrypt'), chat, aad(id));
-  const made = await ask<{ expires_at: string | null }>('POST', '', { id, conversation_id: conversationId, body, days });
+  const made = await ask<{ expires_at: string | null }>('POST', '', { id, conversation_id: conversationId, body, days, key, what });
   remember([...sharedHere().filter((x) => x !== conversationId), conversationId]);
-  return { id, link: `${page}?share=${id}#${key}`, expires_at: made.expires_at };
+  const now = new Date().toISOString();
+  return { id, key, what, conversation_id: conversationId, created_at: now, updated_at: now, expires_at: made.expires_at };
+}
+
+/** The same link, with the chat as it is now. Its time stays as it was. */
+export async function renewShare(share: { id: string; key: string }, chat: SharedChat, what: What): Promise<void> {
+  await ask('PUT', `/${share.id}`, { body: await sealJSON(await keyOf(share.key, 'encrypt'), chat, aad(share.id)), what });
 }
 
 export const listShares = async (): Promise<Share[]> => (await ask<{ shares?: Share[] }>('GET', '')).shares ?? [];

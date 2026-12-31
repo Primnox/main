@@ -15,6 +15,7 @@ lead: What leaves your computer, when, and what never does.
 | Signing in | Yes, your email address, to Primnox's account service |
 | The beta check-in | Yes: your account, the version, the operating system and the time. Nothing about what you did. Switch it off in **Settings › Account › Beta**. |
 | How replies on [AI credits](models.html#ai-credits-from-primnox) went | Yes, to Primnox, which pays for them: the model, how long it took, how many tokens, and whether it failed. Never what you wrote or the answer, and nothing from an incognito chat. Not before Primnox has told you so on that PC. Switch it off in **Settings › Account › Beta**. |
+| A chat you [share by a link](chat.html#share-a-chat) | Yes: a copy of what was said, locked with a key that is in the link and not on Primnox's server. Whoever has the link can read it until you stop it or its time is over. If somebody reports it, the key comes with the report, so that Primnox's team can look |
 | That a reply came in an [incognito chat](chat.html#chat-without-keeping-anything) | One more in a day's totals of everybody's together: the model's public name, how long it took, whether it failed, and whether it was the chat's first. Never a word of it, and Primnox's server doesn't write down whose it was. An incognito chat says so before you write in it. Press **Don't count mine** there, or use **Settings › Privacy & Security › Count incognito replies**. |
 
 The engine listens only on your own computer and can't be reached from your network.

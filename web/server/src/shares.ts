@@ -22,17 +22,25 @@ const B64 = /^[A-Za-z0-9+/]+={0,2}$/;
 type Q = { query: (sql: string, args?: unknown[]) => Promise<{ rows: Record<string, unknown>[]; rowCount?: number | null }> };
 export type NewShare = { id: string; conversation_id: string; body: string; days: number | null };
 
+const NOT_SEALED = 'That can’t be shared. Update Primnox and try again.';
+const TOO_LONG = 'This chat is too long to share. Share only the last answer, or export it instead.';
+
+/** A copy as the app seals it, and nothing beside it. Null for anything else. */
+export function sealedBody(raw: unknown): string | null {
+  const s = raw as Record<string, unknown> | null;
+  const sealed = !!s && typeof s === 'object' && s.v === 1 && s.alg === 'A256GCM' && typeof s.iv === 'string' && s.iv.length === 16 && B64.test(s.iv)
+    && typeof s.ct === 'string' && B64.test(s.ct) && Object.keys(s).length === 4;
+  return sealed ? JSON.stringify({ v: 1, alg: 'A256GCM', iv: s.iv, ct: s.ct }) : null;
+}
+
 /** What the app sent, or why not. */
 export function parseShare(raw: unknown): NewShare | string {
   const b = (raw ?? {}) as Record<string, unknown>;
-  if (typeof b.id !== 'string' || !ID.test(b.id) || typeof b.conversation_id !== 'string' || !CHAT.test(b.conversation_id)) return 'That can’t be shared. Update Primnox and try again.';
+  if (typeof b.id !== 'string' || !ID.test(b.id) || typeof b.conversation_id !== 'string' || !CHAT.test(b.conversation_id)) return NOT_SEALED;
   if (b.days !== null && !DAYS.includes(b.days as number)) return 'Choose how long the link should work.';
-  const s = b.body as Record<string, unknown> | null;
-  const sealed = !!s && typeof s === 'object' && s.v === 1 && s.alg === 'A256GCM' && typeof s.iv === 'string' && s.iv.length === 16 && B64.test(s.iv)
-    && typeof s.ct === 'string' && B64.test(s.ct) && Object.keys(s).length === 4;
-  if (!sealed) return 'That can’t be shared. Update Primnox and try again.';
-  const body = JSON.stringify({ v: 1, alg: 'A256GCM', iv: s.iv, ct: s.ct });
-  if (body.length > MOST_BYTES) return 'This chat is too long to share. Share only the last answer, or export it instead.';
+  const body = sealedBody(b.body);
+  if (body === null) return NOT_SEALED;
+  if (body.length > MOST_BYTES) return TOO_LONG;
   return { id: b.id, conversation_id: b.conversation_id, body, days: b.days as number | null };
 }
 
@@ -65,8 +73,15 @@ export class Shares {
 
   async mine(userId: string) {
     const { rows } = await this.db.query(
-      `SELECT id, conversation_id, created_at, expires_at FROM chat_shares WHERE user_id = $1 AND (expires_at IS NULL OR expires_at > now()) ORDER BY created_at DESC`, [userId]);
-    return rows.map((r) => ({ id: String(r.id), conversation_id: String(r.conversation_id), created_at: iso(r.created_at), expires_at: iso(r.expires_at) }));
+      `SELECT id, conversation_id, created_at, updated_at, expires_at FROM chat_shares WHERE user_id = $1 AND (expires_at IS NULL OR expires_at > now()) ORDER BY created_at DESC`, [userId]);
+    return rows.map((r) => ({ id: String(r.id), conversation_id: String(r.conversation_id), created_at: iso(r.created_at), updated_at: iso(r.updated_at), expires_at: iso(r.expires_at) }));
+  }
+
+  /** The same link with another copy in it. False when it isn't theirs, was stopped or is over. */
+  async change(userId: string, id: string, body: string): Promise<boolean> {
+    const { rowCount } = await this.db.query(
+      `UPDATE chat_shares SET body = $3, updated_at = now() WHERE user_id = $1 AND id = $2 AND (expires_at IS NULL OR expires_at > now())`, [userId, id, body]);
+    return (rowCount ?? 0) > 0;
   }
 
   async stop(userId: string, id: string): Promise<void> {
@@ -148,6 +163,11 @@ export function registerShares(r: FastifyInstance, shares: Shares): void {
       if (noTable(e)) return refuse(reply, 503, NOT_YET);
       throw e;
     }
+  });
+  r.put<{ Params: { id: string }; Body: { body?: unknown } }>('/shares/:id', { bodyLimit: MOST_BYTES + 10_000 }, async (req, reply) => {
+    const body = sealedBody(req.body?.body);
+    if (body === null || body.length > MOST_BYTES) return refuse(reply, 400, body === null ? NOT_SEALED : TOO_LONG);
+    return (await shares.change(req.principal!.userId, req.params.id, body)) ? { ok: true } : refuse(reply, 404, 'That link doesn’t work any more, so it can’t be updated. Make a new one.');
   });
   r.delete<{ Params: { id: string } }>('/shares/:id', async (req) => {
     await shares.stop(req.principal!.userId, req.params.id);

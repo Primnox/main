@@ -8,6 +8,7 @@ create table if not exists public.chat_shares (
   conversation_id text not null check (length(conversation_id) <= 80),
   body            text not null check (length(body) <= 3000000),
   created_at      timestamptz not null default now(),
+  updated_at      timestamptz not null default now(), -- when what is in it was last changed
   expires_at      timestamptz,                       -- null: until it is stopped
   reports         integer not null default 0,
   reported_at     timestamptz,

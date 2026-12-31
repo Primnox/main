@@ -520,6 +520,7 @@ Errors come back as `{"detail": "a sentence for a person"}`. Replies stream over
 | `GET` `/web/admin/requests` | Admin requests. |
 | `POST` `/web/admin/requests/{request_id}` | Admin answer. |
 | `GET` `/web/admin/server` | How Primnox's server is: each time it started, its memory, and what went wrong in it. |
+| `PUT` `/web/admin/shares/{share_id}` | A shared chat somebody reported: taken down, or left. |
 | `GET` `/web/beta-credit` | Whether this account has AI credits, when a break ends, and what became of a request for them. |
 | `POST` `/web/beta-credit/request` | Ask for credit. |
 | `POST` `/web/beta-credit/use` | A key of this PC's own, kept in its keychain like any other, and never handed to a screen. |
@@ -529,6 +530,11 @@ Errors come back as `{"detail": "a sentence for a person"}`. Replies stream over
 | `GET` `/web/devices` | Devices. |
 | `POST` `/web/devices/sign-out-others` | Devices sign out others. |
 | `DELETE` `/web/devices/{session_id}` | Device sign out. |
+| `GET` `/web/shares` | The links that work now, each with its key if this PC made it. |
+| `POST` `/web/shares` | Keep a sealed copy of a chat for whoever has the link. |
+| `DELETE` `/web/shares/of/{conversation_id}` | Stop every link of one chat. |
+| `DELETE` `/web/shares/{share_id}` | Stop a link. |
+| `PUT` `/web/shares/{share_id}` | Put a newer copy of the chat behind the same link. |
 
 ## workspaces
 

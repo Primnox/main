@@ -1384,3 +1384,12 @@ CREATE TABLE IF NOT EXISTS sync_files (
 CREATE INDEX IF NOT EXISTS idx_knodes_parent ON knowledge_nodes(parent_id);
 CREATE INDEX IF NOT EXISTS idx_kaliases_node ON node_aliases(node_id);
 CREATE INDEX IF NOT EXISTS idx_kmembers_node ON cluster_members(node_id);
+
+-- What opens a chat this person shared by a link (account/shares.py): the key is in the link and here, and never goes to Primnox's server.
+CREATE TABLE IF NOT EXISTS share_keys (
+    id              TEXT PRIMARY KEY,           -- the link's number
+    conversation_id TEXT NOT NULL,
+    key             TEXT NOT NULL,
+    what            TEXT NOT NULL DEFAULT 'all' CHECK (what IN ('all', 'last')),
+    created_at      INTEGER NOT NULL
+);

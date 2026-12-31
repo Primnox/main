@@ -2,7 +2,6 @@ import { readFileSync } from 'node:fs';
 import Fastify from 'fastify';
 import pg from 'pg';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { sealJSON } from '../../client/src/crypto/index.js';
 import { MOST_BYTES, MOST_SHARES, Shares, parseShare, registerOpenShares, registerShares } from './shares.js';
 
 const ID = 'A'.repeat(22);
@@ -12,8 +11,11 @@ const good = { id: ID, conversation_id: 'conv_1', body, days: 30 };
 
 describe('what may be shared', () => {
   it('is something sealed, as the app seals it', async () => {
+    // As web/client/src/crypto/aead.ts writes it down.
     const key = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, ['encrypt']);
-    const sealed = await sealJSON(key, { title: 'Pune' }, 'x');
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = Buffer.from(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, Buffer.from('{"title":"Pune"}'))).toString('base64');
+    const sealed = { v: 1, alg: 'A256GCM', iv: Buffer.from(iv).toString('base64'), ct };
     expect(parseShare({ ...good, body: sealed })).toEqual({ ...good, body: JSON.stringify(sealed) });
     expect(parseShare({ ...good, days: null, key: KEY })).toEqual({ ...good, days: null, body: JSON.stringify(body) }); // a key sent along is not even looked at
   });
@@ -65,6 +67,14 @@ describe('the answers', () => {
     expect((await f.inject({ method: 'POST', url: '/shares', payload: good })).json().error).toMatch(/isn’t switched on yet/);
     expect((await f.inject({ method: 'DELETE', url: '/shares/of/conv_1' })).statusCode).toBe(200);
   });
+  it('change a link only for something sealed, and say when there is none', async () => {
+    const { f, asked } = app([]);
+    const put = (payload: object) => f.inject({ method: 'PUT', url: `/shares/${ID}`, payload });
+    expect((await put({ body: '<h1>My shop</h1>' })).statusCode).toBe(400);
+    expect(asked).toHaveLength(0);
+    expect((await put({ body })).json().error).toMatch(/Make a new one/);
+    expect(asked[0]![1]).toEqual(['u1', ID, JSON.stringify(body)]);
+  });
   it('take a key only from a whole link, when it is reported', async () => {
     const { f, asked } = app([]);
     expect((await f.inject({ method: 'POST', url: `/shares/${ID}/report`, payload: { key: 'x' } })).statusCode).toBe(400);
@@ -99,6 +109,17 @@ describe.skipIf(!url)('in a real database', () => {
     expect(await shares.open(id(1))).not.toBeNull();
     await shares.stop(A, id(1));
     expect(await shares.open(id(1))).toBeNull();
+  });
+  it('has another copy in it when it is changed, by its own person, until it is over', async () => {
+    const other = JSON.stringify({ ...body, ct: 'bmV3' });
+    const { expires_at } = (await make(A, 1)) as { expires_at: string };
+    expect(await shares.change(B, id(1), other)).toBe(false);
+    expect(JSON.parse((await shares.open(id(1)))!)).toEqual(body);
+    expect(await shares.change(A, id(1), other)).toBe(true);
+    expect(await shares.open(id(1))).toBe(other);
+    expect((await shares.mine(A))[0]).toMatchObject({ expires_at });                 // not a day longer
+    await db.query(`update chat_shares set expires_at = now() - interval '1 second'`);
+    expect(await shares.change(A, id(1), other)).toBe(false);
   });
   it('is over when its time is, and goes', async () => {
     await make(A, 1);

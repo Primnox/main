@@ -4,11 +4,14 @@ import userEvent from '@testing-library/user-event';
 import { PrimnoxFluentProvider } from '@primnox/ui';
 import { ShareChat } from '../src/app/ShareChat';
 import { SharedChatsSection } from '../src/app/settings/SharedChatsSection';
-import { chatToShare, makeShare, openShare, readShareLink, stopSharesOf, type SharedChat as Chat } from '../src/lib/shareChat';
+import { chatToShare, linkOf, makeShare, openShare, readShareLink, renewShare, stopSharesOf, type SharedChat as Chat } from '../src/lib/shareChat';
+import { WEB_API, WebBackend } from '../src/web/backend';
+import { httpSharesApi } from '../src/web/shares';
+import { memoryKV } from '../src/web/store';
 import { hashToPlace } from '../src/web/place';
 import { SharedChat } from '../src/web/SharedChat';
 
-/* A server that keeps what it is sent, so what it could know can be looked at. */
+/* The app's own side of it (the PC's backend, or the page's), which answers as the server would. */
 let sent: { method: string; path: string; body: any }[] = [];
 let list: unknown[] = [];
 const kept = new Map<string, unknown>();
@@ -28,6 +31,10 @@ beforeEach(() => {
       return json({ id: body.id, expires_at: '2027-01-30T00:00:00Z' });
     }
     if (path.endsWith('/web/shares')) return json({ shares: list });
+    if (/\/web\/shares\/[\w-]{22}$/.test(path) && method === 'PUT') {
+      kept.set(path.split('/').pop()!, body.body);
+      return json({ ok: true });
+    }
     if (path.endsWith('/conversations')) return json({ conversations: [{ id: 'conv_1', title: 'Trains to Pune' }] });
     const id = /\/shares\/([\w-]{22})$/.exec(path)?.[1];
     if (id && method === 'GET') return kept.has(id) ? json({ body: kept.get(id) }) : json({ error: 'This link doesn’t work any more.' }, 404);
@@ -42,8 +49,9 @@ const at = (link: string) => new URL(link);
 
 describe('a link', () => {
   it('opens what was shared, and only the whole of it does', async () => {
-    const { link, id } = await makeShare('conv_1', chat, 30);
-    const read = readShareLink(at(link));
+    const made = await makeShare('conv_1', chat, 30);
+    const id = made.id;
+    const read = readShareLink(at(linkOf(made)));
     expect(read).toEqual({ id, key: expect.stringMatching(/^[\w-]{43}$/) });
     expect(await openShare('https://s.example', read as never)).toEqual(chat);
     const other = { id, key: 'A'.repeat(43) };
@@ -51,21 +59,18 @@ describe('a link', () => {
     await expect(openShare('https://s.example', { id: 'B'.repeat(22), key: other.key })).rejects.toThrow(/doesn’t work any more/);
   });
 
-  it('is all there is of the key: nothing that was sent has it, or a word of the chat', async () => {
-    const { link } = await makeShare('conv_1', chat, null);
-    const key = at(link).hash.slice(1);
-    await openShare('https://s.example', readShareLink(at(link)) as never);
-    const all = JSON.stringify(sent);
-    expect(key).toHaveLength(43);
-    for (const word of [key, 'Pune', 'Shatabdi', 'Which train', 'title']) expect(all).not.toContain(word);
-    expect(Object.keys(sent[0]!.body).sort()).toEqual(['body', 'conversation_id', 'days', 'id']);
-    expect(JSON.stringify({ ...localStorage })).not.toContain(key);
+  it('shows the chat as it is now once it is updated, and is the same link', async () => {
+    const made = await makeShare('conv_1', chat, 30);
+    const before = JSON.stringify(kept.get(made.id));
+    await renewShare(made, { ...chat, turns: [...chat.turns, { you: 'Thanks', primnox: 'Safe journey.' }] }, 'all');
+    expect(JSON.stringify(kept.get(made.id))).not.toBe(before);
+    expect((await openShare('https://s.example', readShareLink(at(linkOf(made))) as never)).turns.at(-1)).toEqual({ you: 'Thanks', primnox: 'Safe journey.' });
   });
 
   it('can’t be given another’s copy: each opens under its own number', async () => {
     const [a, b] = [await makeShare('conv_1', chat, 1), await makeShare('conv_1', { ...chat, title: 'Another' }, 1)];
     kept.set(a.id, kept.get(b.id));
-    await expect(openShare('https://s.example', readShareLink(at(a.link)) as never)).rejects.toThrow(/can’t open/);
+    await expect(openShare('https://s.example', readShareLink(at(linkOf(a))) as never)).rejects.toThrow(/can’t open/);
   });
 
   it('is told from the app’s own addresses, and from a broken one', () => {
@@ -102,14 +107,62 @@ describe('the window', () => {
     const got = await openShare('https://s.example', readShareLink(at(box.value)) as never);
     expect(got.turns).toEqual([{ you: 'And back?', primnox: 'At 17:50.' }]);
     expect(sent.find((s) => s.method === 'POST')!.body.days).toBe(30);
-    expect(screen.getByText(/can’t show it a second time/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Update link' })).toBeInTheDocument();
   });
 
-  it('says that there is a link already, and stops it', async () => {
+  it('has the link again when the chat is shared already: to copy, update and stop', async () => {
+    const made = await makeShare('conv_1', chat, null, 'last');
+    list = [made];
+    sent = [];
+    const copied = vi.fn(async () => undefined);
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText: copied }, configurable: true });
+    show(<ShareChat open onClose={() => {}} conversationId="conv_1" title="Trains" turns={[...turns, turn('Thanks', 'Safe journey.')]} />);
+    const box = (await screen.findByRole('textbox', { name: 'Link to this chat' })) as HTMLInputElement;
+    expect(at(box.value).hash.slice(1)).toBe(made.key);
+    expect(screen.getByRole('radio', { name: /Only the last message/ })).toBeChecked();
+    await userEvent.click(screen.getByRole('button', { name: 'Copy' }));
+    expect(copied).toHaveBeenCalledWith(box.value);
+    await userEvent.click(screen.getByRole('button', { name: 'Update link' }));
+    expect(await screen.findByText(/shows the chat as it is now/)).toBeInTheDocument();
+    expect((await openShare('https://s.example', readShareLink(at(box.value)) as never)).turns).toEqual([{ you: 'Thanks', primnox: 'Safe journey.' }]);
+    await userEvent.click(screen.getByRole('button', { name: 'Stop sharing' }));
+    expect(await screen.findByText(/Nobody can open that link any more/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Make a link' })).toBeInTheDocument();
+    expect(sent.filter((s) => s.method === 'DELETE').map((s) => s.path.split('/').pop())).toEqual([made.id]);
+  });
+
+  it('says of a link from another device that it can be stopped here, and copied there', async () => {
     list = [{ id: 'A'.repeat(22), conversation_id: 'conv_1', created_at: '2026-12-31T00:00:00Z', expires_at: null }, { id: 'B'.repeat(22), conversation_id: 'conv_2', created_at: '2026-12-31T00:00:00Z', expires_at: null }];
     show(<ShareChat open onClose={() => {}} conversationId="conv_1" title="Trains" turns={turns} />);
     await userEvent.click(await screen.findByRole('button', { name: 'Stop that link' }));
     await waitFor(() => expect(sent.filter((s) => s.method === 'DELETE').map((s) => s.path.split('/').pop())).toEqual(['A'.repeat(22)]));
+  });
+});
+
+/* What leaves the browser for Primnox's server: this is the line the whole promise stands on. */
+describe('Primnox Web', () => {
+  it('sends the sealed copy and never the key, a word of the chat or its title; the key stays with the person’s settings', async () => {
+    const out: string[] = [];
+    const ids: string[] = [];
+    const server = vi.fn(async (url: string, init: RequestInit = {}) => {
+      out.push(`${init.method} ${url} ${JSON.stringify(init.headers)} ${String(init.body ?? '')}`);
+      if (init.method === 'POST') ids.push(JSON.parse(String(init.body)).id);
+      const answer = init.method === 'GET' ? { shares: ids.map((id) => ({ id, conversation_id: 'conv_1', created_at: '2026-12-31T00:00:00Z', expires_at: null })) } : { ok: true, expires_at: null };
+      return new Response(JSON.stringify(answer), { status: 200, headers: { 'content-type': 'application/json' } });
+    });
+    const backend = new WebBackend({ kv: memoryKV(), shares: httpSharesApi('https://s.example', async () => 'token', server as never) });
+    vi.stubGlobal('fetch', async (url: string, init: RequestInit = {}) => {
+      const r = await backend.handle(init.method ?? 'GET', new URL(url, WEB_API), init.body ? JSON.parse(String(init.body)) : undefined);
+      return new Response(JSON.stringify(r.json), { status: r.status, headers: { 'content-type': 'application/json' } });
+    });
+    const made = await makeShare('conv_1', chat, 30, 'last');
+    await renewShare(made, chat, 'all');
+    const got = await fetch(`${WEB_API}/web/shares`).then((r) => r.json());
+    expect(got.shares[0]).toMatchObject({ id: made.id, key: made.key, what: 'all' });
+    expect(out.map((l) => l.split(' ')[0])).toEqual(['POST', 'PUT', 'GET']);
+    for (const word of [made.key, 'Pune', 'Shatabdi', 'Which train', 'title', 'what']) expect(out.join('\n')).not.toContain(word);
+    await fetch(`${WEB_API}/web/shares/${made.id}`, { method: 'DELETE' });
+    expect(JSON.stringify((await fetch(`${WEB_API}/web/shares`).then((r) => r.json())).shares)).not.toContain(made.key);
   });
 });
 
@@ -134,8 +187,8 @@ describe('Settings', () => {
 
 describe('the page others see', () => {
   const page = async (c: Chat | Record<string, unknown>) => {
-    const { link } = await makeShare('conv_1', c as Chat, 1);
-    return show(<SharedChat link={readShareLink(at(link)) as never} base="https://s.example" />);
+    const made = await makeShare('conv_1', c as Chat, 1);
+    return show(<SharedChat link={readShareLink(at(linkOf(made))) as never} base="https://s.example" />);
   };
 
   it('shows it, says who didn’t check it, and reports it only after a second press', async () => {
@@ -153,9 +206,11 @@ describe('the page others see', () => {
     const evil = '<script>window.pwned=1</script><img src=x onerror="window.pwned=1"><iframe src="https://evil.example"></iframe><form action="https://evil.example"><input name="password" type="password"></form>\n\n[Sign in](javascript:alert(1)) ![p](https://evil.example/p.png)';
     const { container } = await page({ v: 1, title: evil, made: 1, turns: [{ you: evil, primnox: evil }] });
     await screen.findByRole('heading', { level: 1 });
-    await waitFor(() => expect(container.textContent).toContain('Sign in'));
+    // Once its HTML is drawn as HTML. The password box is by then what a list's tick is: a box nobody can write in.
+    await waitFor(() => expect(container.querySelector('input')).not.toBeNull(), { timeout: 8000 });
+    expect([...container.querySelectorAll('input')].every((i) => i.type === 'checkbox' && i.disabled)).toBe(true);
     expect((window as any).pwned).toBeUndefined();
-    expect(container.querySelector('script, iframe, form, input, img[src^="http"], a[href^="javascript"]')).toBeNull();
+    expect(container.querySelector('script, iframe, form, img[src^="http"], a[href^="javascript"]')).toBeNull();
   });
 
   it.each([[{ v: 2, turns: [] }], [{ v: 1, turns: 'x' }], [{ v: 1 }]])('says so when it is no chat it knows: %j', async (c) => {
