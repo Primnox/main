@@ -105,3 +105,21 @@ def test_an_indian_script_is_not_given_the_font_of_another(text):
     if font.startswith("Helvetica"):
         pytest.skip("no font for an Indian script on this computer")
     assert all(doc_themes._draws(font, ch) for ch in text)
+
+
+def test_a_word_in_two_fonts_keeps_its_signs_and_its_spaces(tmp_path):
+    """The comma behind a Telugu word was drawn as some other letter, and "(पानी)" was never joined."""
+    pytest.importorskip("uharfbuzz")
+    hindi, other = doc_themes._pdf_font("पानी"), doc_themes._pdf_font("→")
+    if hindi.startswith("Helvetica") or other in (hindi, "Helvetica"):
+        pytest.skip("no two fonts to try it with on this computer")
+    r = doc_themes.Report(str(tmp_path / "a.pdf"))
+
+    def drawn(marked: str) -> list[tuple[str, str]]:
+        p = r._para(marked, r._style("b", 11, "000000", sample="पानी"))
+        p.wrap(400, 400)
+        return [(w.fontName, w.text) for line in p.blPara.lines for w in line.words]
+    alone = drawn("हिन्दी")[0][1]             # as it is joined by itself
+    assert alone != "हिन्दी"
+    parts = drawn(f'<font name="{other}">→</font>हिन्दी<font name="{other}">,</font> हिन्दी<font name="{other}">;</font>')
+    assert parts == [(other, "→"), (hindi, alone), (other, ", "), (hindi, alone), (other, ";")]

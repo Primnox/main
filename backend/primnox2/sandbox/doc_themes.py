@@ -1200,6 +1200,41 @@ def _joined(text: str) -> bool:
         return False
 
 
+def _join_by_font() -> None:
+    """reportlab joins a word by the numbers its first font has for the letters, and draws each part with that part's own font. The comma behind a Telugu
+    word is from another font, and came out as some letter of it (found 2026-12-31). So each stretch of one font is joined by itself."""
+    from reportlab.pdfbase.pdfmetrics import stringWidth
+    from reportlab.pdfbase.ttfonts import makeShapedFragWord
+    from reportlab.platypus import paragraph
+
+    whole = paragraph.shapeFragWord
+    if getattr(whole, "by_font", False):
+        return
+
+    def shape(word, *args, **more):
+        parts: list[tuple[str, list]] = []
+        for piece in word[1:]:
+            font = "" if hasattr(piece[0], "cbDefn") else piece[0].fontName     # "": a picture in the line
+            if parts and parts[-1][0] == font:
+                parts[-1][1].append(piece)
+            else:
+                parts.append((font, [piece]))
+        if len(parts) < 2 or hasattr(word[1][1], "__shapeData__"):
+            return whole(word, *args, **more)
+        width, out, joined = word[0], [], False
+        for font, pieces in parts:
+            if font:
+                plain = sum(stringWidth(text, f.fontName, f.fontSize) for f, text in pieces)
+                done = whole([plain, *pieces], *args, **more)
+                if type(done) is not list:
+                    joined, width, pieces = True, width + done[0] - plain, done[1:]
+            out += pieces
+        return makeShapedFragWord(word)([width, *out]) if joined else word      # its type says whether a space follows
+
+    shape.by_font = True
+    paragraph.shapeFragWord = shape
+
+
 class Report:
     """A themed PDF.
 
@@ -1246,6 +1281,8 @@ class Report:
         """A paragraph in which no letter is a box, as far as this computer's fonts go. Its markup stays as it is."""
         from reportlab.platypus import Paragraph
 
+        if style.shaping:
+            _join_by_font()
         text, bold = str(text), "old" in style.fontName
         if not all(_draws(style.fontName, ch) for ch in text):
             from html import unescape
