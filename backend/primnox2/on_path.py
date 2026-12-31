@@ -31,8 +31,12 @@ def _tell_windows() -> None:
     """A terminal opened from now on has it; without this only after signing in again."""
     try:
         import ctypes
-        ctypes.windll.user32.SendMessageTimeoutW(0xFFFF, 0x001A, 0, "Environment", 0x0002, 3000, None)
-    except (AttributeError, OSError):
+        from ctypes import wintypes
+        # A user32 of its own: `ctypes.windll` is everybody's, and another library had told it that this takes numbers only.
+        send = ctypes.WinDLL("user32").SendMessageTimeoutW
+        send.argtypes = [wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPCWSTR, wintypes.UINT, wintypes.UINT, ctypes.c_void_p]
+        send(0xFFFF, 0x001A, 0, "Environment", 0x0002, 3000, None)
+    except (AttributeError, ImportError, OSError):
         pass
 
 

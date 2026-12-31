@@ -11,6 +11,31 @@ OLD = r"%USERPROFILE%\bin;C:\Tools\;C:\Program Files\Git\cmd"
 HERE = r"C:\Users\sam\AppData\Local\Primnox\primnox_backend"
 
 
+@pytest.fixture(autouse=True)
+def told(monkeypatch):
+    """Nothing here changes a real PATH, so no window is told of one."""
+    said = []
+    monkeypatch.setattr(on_path, "_tell_windows", lambda: said.append(1))
+    return said
+
+
+tell_for_real = on_path._tell_windows
+
+
+def test_windows_is_told_when_it_changed_and_only_then(told):
+    r = Registry(OLD)
+    on_path.change("add", HERE, r)
+    on_path.change("add", HERE, r)
+    assert told == [1]
+
+
+def test_telling_windows_works_after_another_library_set_the_call_up():
+    import ctypes
+    if hasattr(ctypes, "windll"):
+        ctypes.windll.user32.SendMessageTimeoutW.argtypes = [ctypes.c_void_p] * 7
+    tell_for_real()
+
+
 class Registry:
     HKEY_CURRENT_USER, REG_SZ, REG_EXPAND_SZ, REG_BINARY = "HKCU", 1, 2, 3
 
