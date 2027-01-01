@@ -9,6 +9,11 @@
 
 ## 2.0.0-alpha.7.5 — not out yet
 
+- **Diagrams are drawn right, and can be saved as a picture.** Since Mermaid 12, which changed what it does when nothing is said, the first step of a flowchart could be at
+  the bottom with arrows all the way round, words were cut off, and "Copy as image" did nothing, because HTML had got into the picture. Labels are text again, a
+  saved file carries its font, size and background, and Share on a diagram artifact has PNG and SVG beside its source. It fills its panel, where it was a card in a
+  card at a third of its size. Pie slices, mind maps, timelines and branches have colours that are told apart, also by colour-blind people; they were black beside
+  black (`lib/diagram.ts`).
 - **Primnox works your apps several times faster.** A sum in Calculator took 38 to 62 seconds and 23 or more questions to the AI; it takes about 5 and three. Every press
   waited twice: a fixed time of Primnox's, and half a second inside the library that presses, which nobody had asked not to. Now the window is looked at until it has
   changed. What a press changes in words ("Display is 9,396") was left out, so the AI went looking for the answer. Keys say what they opened, a new window is told with

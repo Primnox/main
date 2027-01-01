@@ -43,8 +43,10 @@ def test_the_driver_route_waits_for_a_chromium_tree_and_no_longer(spotify, monke
     stub = snapshot(element(0, "Document", "xpui"),
                     element(1, "Edit", "Address and search bar", frame={"x": 0, "y": 0, "w": 0, "h": 0}))
     full = snapshot(element(0, "Document", "Spotify"),
-                    element(1, "ComboBox", "What do you want to play?"),
-                    element(2, "Button", "Search"))
+                    # A page with only a handful of names in it is still being built (tree._stub_document).
+                    *({**element(1 + n, "Text", f"Song {n}"), "depth": 2} for n in range(9)),
+                    element(10, "ComboBox", "What do you want to play?"),
+                    element(11, "Button", "Search"))
     served = [stub, full]
     calls: list[str] = []
 

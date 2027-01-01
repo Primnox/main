@@ -31,10 +31,10 @@ import {
 } from '@fluentui/react-components';
 import { PnxFlash, PnxLightbulb, PnxPaintbrush, PnxDocument, PnxSlides, PnxArrowSwap, PnxBug, PnxCheck, PnxChevronDown, PnxCode, PnxDesktop, PnxImage, PnxMinus, PnxAdd, PnxOptions, PnxCollapse, PnxComment, PnxNote, PnxCopy, PnxCursor, PnxDismiss, PnxDownload, PnxEdit, PnxEmoji, PnxExpand, PnxEye, PnxGlobe, PnxHistory, PnxList, PnxPhone,  PnxPrint, PnxRefresh, PnxRefreshBack, PnxSend, PnxTextLines, PnxUndo, PnxUpload, PnxWrench } from '@primnox/ui';
 import { createPortal } from 'react-dom';
-import { ArtifactFrame, CardLinesSkeleton, StartCheck, mayStart, svgDataUrl, type FrameHandle, type PickedElement } from '@primnox/ui';
+import { ArtifactFrame, CardLinesSkeleton, StartCheck, mayStart, svgDataUrl, PnxOrganization20, useThemeMode, type FrameHandle, type PickedElement } from '@primnox/ui';
 import { api, errorText, type ArtifactFull } from '../lib/crs';
 import { CodeBlock } from './CodeBlock';
-import { DiagramBlock } from './DiagramBlock';
+import { DiagramBlock, type DiagramHandle } from './DiagramBlock';
 import { MarkdownMessage } from './MarkdownMessage';
 import { SafetyNet, Trouble } from './SafetyNet';
 import { ACCENT, codeAsPage, docAsPage, downloadLabel, downloadName, printPage, saveArtifact, saveDocAsPage } from './artifactMeta';
@@ -70,6 +70,8 @@ import { applyTweaks, extraCss, needsReload, numberStyles, savedTweaks, styleTex
 import { FIX_AFTER, fixMessage } from '../lib/autoFix';
 import { readingTime, slidesOf, wordCount } from '../lib/docSlides';
 import { canDo, editElement, numberElements, unnumbered, type ElementChange } from '../lib/elementEdit';
+import { asFile, behind, drawDiagram } from '../lib/diagram';
+import { IS_WEB } from '../lib/platform';
 import { svgToPng } from '../lib/svgImage';
 import { prefersReducedMotion } from '../lib/motionPrefs';
 import { stamp as bringStampDown } from './stamp';
@@ -891,7 +893,9 @@ function Panel({
   const scale = wide && Number.isFinite(panelWidth) ? Math.min(1, (panelWidth - 44) / wide) : 1;
 
   /* ── Pictures ── */
+  const { effectiveMode } = useThemeMode();
   const stage = useRef<StageHandle>(null);
+  const diagram = useRef<DiagramHandle>(null);
   const [zoom, setZoom] = useState(1);
   const savePng = async () => {
     if (!loaded) return;
@@ -899,6 +903,20 @@ function Panel({
       onDownload(await svgToPng(content, 'transparent'), downloadName(loaded.title, 'svg').replace(/svg$/, 'png'));
     } catch {
       setError('Could not turn this into a PNG. Download it as SVG instead.');
+    }
+  };
+
+  /* A diagram is kept as its source, and Share had only that: a picture of it couldn't be had from here. `el`: for the theme's colours. */
+  const saveDiagram = async (format: 'png' | 'svg', el: Element) => {
+    if (!loaded) return;
+    try {
+      const ground = behind(el);
+      const svg = await drawDiagram(content, el, effectiveMode === 'dark');
+      if (svg === null) throw new Error('not a diagram');
+      const file = await asFile(svg, ground);
+      onDownload(format === 'svg' ? new Blob([file], { type: 'image/svg+xml' }) : await svgToPng(file, 'transparent'), downloadName(loaded.title, 'svg').replace(/svg$/, format));
+    } catch {
+      setError('Could not make a picture of this diagram.');
     }
   };
 
@@ -1148,9 +1166,7 @@ function Panel({
     }
     return (
       <ArtifactStage ref={stage} label={loaded.title} onZoom={setZoom}>
-        <div className={styles.wrapPad}>
-          <DiagramBlock source={text} />
-        </div>
+        <DiagramBlock source={text} bare handle={diagram} />
       </ArtifactStage>
     );
   };
@@ -1439,6 +1455,9 @@ function Panel({
           <Tooltip content="Zoom out" relationship="label"><Button appearance="subtle" size="small" icon={<PnxMinus />} onClick={() => stage.current?.zoomBy(0.8)} /></Tooltip>
           <Tooltip content="Fit to the panel" relationship="label"><Button appearance="subtle" size="small" aria-label={`Zoom ${Math.round(zoom * 100)}%. Fit to the panel`} onClick={() => stage.current?.fit()}>{Math.round(zoom * 100)}%</Button></Tooltip>
           <Tooltip content="Zoom in" relationship="label"><Button appearance="subtle" size="small" icon={<PnxAdd />} onClick={() => stage.current?.zoomBy(1.25)} /></Tooltip>
+          {loaded.kind === 'mermaid' && !IS_WEB && /^\s*(graph|flowchart)\b/m.test(content) && (
+            <Tooltip content="Explore as an interactive graph" relationship="label"><Button appearance="subtle" size="small" icon={<PnxOrganization20 />} onClick={() => diagram.current?.explore()} /></Tooltip>
+          )}
         </>
       )}
       {isDoc && looking && (
@@ -1649,6 +1668,16 @@ function Panel({
                         </MenuItem>
                         <MenuItem icon={<PnxImage />} secondaryContent=".svg" onClick={() => saveArtifact(loaded.title, 'svg', null, svgOf(openCanvas(loaded!.kind, content), pageAtMost, { ink: '#1b1b20', bg: loaded.kind === 'board' ? '#ffffff' : undefined }))}>
                           This page as an SVG
+                        </MenuItem>
+                      </>
+                    )}
+                    {loaded.kind === 'mermaid' && (
+                      <>
+                        <MenuItem icon={<PnxImage />} secondaryContent=".png" onClick={(e) => void saveDiagram('png', e.currentTarget)}>
+                          Download as PNG
+                        </MenuItem>
+                        <MenuItem icon={<PnxImage />} secondaryContent=".svg" onClick={(e) => void saveDiagram('svg', e.currentTarget)}>
+                          Download as SVG
                         </MenuItem>
                       </>
                     )}
