@@ -364,8 +364,8 @@ export function FluentRail({
   /** Show Admin (Primnox Web, for admins and managers). */
   admin?: boolean;
   onToggleCollapsed?: () => void;
-  /** The page beside the strip has a list of its own at this edge (Settings): the sidebar doesn't slide
-   *  out over it. Reaching for "Models" from the account button, the hand landed on "New chat". */
+  /** The page beside the strip has a list of its own at this edge (Settings): the sidebar doesn't slide out over it until the pointer has
+   *  been there once. Reaching for "Models" from the account button, the hand landed on "New chat". */
   still?: boolean;
   /** Small buttons beside the sidebar toggle: where the app-wide ones (usage)
       go when there is no title bar to hold them. */
@@ -461,8 +461,18 @@ export function FluentRail({
   const host = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = host.current;
-    if (!el || still) return;
+    if (!el) return;
+    /* In Settings, only once the pointer has been somewhere else. It is on the strip when the account menu there opens Settings, and on its way to
+       "Models" the sidebar slid out under it. Never sliding out at all left no way to the chats with a mouse (2027-01-01). */
+    let ready = !still;
+    const elsewhere = (e: PointerEvent) => {
+      if (el.contains(e.target as Node | null)) return;
+      ready = true;
+      document.removeEventListener('pointermove', elsewhere);
+    };
+    if (still) document.addEventListener('pointermove', elsewhere);
     const peekSoon = () => {
+      if (!ready) return;
       clear();
       timer.current = window.setTimeout(() => setPeek(true), PEEK_OPEN_MS);
     };
@@ -488,6 +498,7 @@ export function FluentRail({
     el.addEventListener('mouseenter', peekSoon);
     el.addEventListener('mouseleave', unpeekSoon);
     return () => {
+      document.removeEventListener('pointermove', elsewhere);
       el.removeEventListener('mouseenter', peekSoon);
       el.removeEventListener('mouseleave', unpeekSoon);
       clear();

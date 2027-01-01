@@ -32,7 +32,7 @@
   and stands under its days, and Server says how many files were made on Lambda.
 - **Admin scrolls.** It stood in no frame that did, so whatever didn't fit the window couldn't be reached; on a phone the Activity tab was off the screen.
 - **The sidebar is in order.** A project with a long name had lost its … button; most chats had an empty grey square that looked like an unticked box, and each has its colour
-  now; rows moved under the pointer; a project's chats stand under its name; the list fades where it goes on instead of cutting a name in half
+  now; in Settings it didn't slide out at all, and there was no way from there to a chat; rows moved under the pointer; a project's chats stand under its name; the list fades where it goes on instead of cutting a name in half
   (`RecentsPanel.tsx`, `FluentRail.tsx`, `desk/colours.ts`).
 - **Code sessions have no sandbox.** Commands always ran in the project, but `run_python`, `run_node` and `run_shell` stood beside them and saw an empty folder:
   what they made wasn't in the project. They are gone from Code, and a document or a chart asked for there is made in the project by `primnox-python`, Primnox's own
