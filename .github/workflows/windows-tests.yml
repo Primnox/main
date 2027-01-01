@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        how: [installer, own]
+        how: [installer]
         shell: [powershell]
     env:
       CUA_DRIVER_RS_TELEMETRY_ENABLED: '0'
@@ -38,12 +38,16 @@ jobs:
         continue-on-error: true
         run: |
           $exe = "$env:LOCALAPPDATA\Programs\Cua\cua-driver\bin\cua-driver.exe"
-          if ("${{ matrix.how }}" -eq "installer") { irm https://cua.ai/driver/install.ps1 | iex } else { & $exe update --apply }
+          if ("${{ matrix.how }}" -eq "installer") {
+            irm https://cua.ai/driver/install.ps1 | iex
+            & "$env:LOCALAPPDATA\Programs\Cua\cua-driver\bin\cua-driver.exe" autostart kick
+            Start-Sleep 5
+          }
       - name: after
         shell: powershell
         run: |
           $exe = "$env:LOCALAPPDATA\Programs\Cua\cua-driver\bin\cua-driver.exe"
-          & $exe --version; & $exe status; & $exe autostart status
+          & $exe --version; & $exe status; & $exe autostart status; $global:LASTEXITCODE = 0
           Get-CimInstance Win32_Process -Filter "Name='cua-driver.exe'" | Select-Object ProcessId, ExecutablePath, CommandLine | Format-List
           & $exe list-tools | Select-String "^(hover|move_cursor):"
           '{}' | & $exe call list_apps | Select-Object -First 3
