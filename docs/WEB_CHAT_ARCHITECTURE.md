@@ -1,7 +1,7 @@
 # Primnox Web: how it is put together
 
-Rewritten 2026-12-24 to what runs. The rules it keeps to (what the server may see, who holds which key, no code run on the
-web) are in [ARCHITECTURE_WEB.md](ARCHITECTURE_WEB.md); this replaced that paper's event log.
+Rewritten 2026-12-24 to what runs. The rules it keeps to (what the server may see, who holds which key, code run on the
+web only to make files) are in [ARCHITECTURE_WEB.md](ARCHITECTURE_WEB.md); this replaced that paper's event log.
 
 ## One interface, two engines
 
@@ -62,3 +62,11 @@ writes over:
 - What may never be kept (`memory/never_save.py`) is checked in the browser before anything is sealed, with the same cases.
 - One sealed row a fact, in the same store as the chats. All of them are opened in memory: 2,000 are about 200 KB. There is no
   embedding model, which would be a download of 25 to 90 MB, or one more company told everything.
+
+## Files a reply makes
+
+`frontend/src/web/python/`. The model is told (`web/machine/prompt.txt`) to put a Python script between `<make-files>` tags. `script.ts` takes it out of the
+reply as it streams, `backend.ts` `runScripts` runs it when the reply is whole, and `keepMade` seals what came of it like an attachment and puts it under the
+reply. A script with an error is sent back with what it printed, once. The scripts of the last two such replies stay in what the model reads, so that "make it
+blue" changes what is there. `index.ts` fetches what the script imports and no more, and `box.ts` is where it runs (ARCHITECTURE_WEB §13).
+`python/lock.py` pins versions; `python/plugin.mjs` puts them in the web build, as `/py/`, and never in the desktop's.

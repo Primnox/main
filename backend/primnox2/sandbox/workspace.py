@@ -118,7 +118,7 @@ def install_helpers(directory: Path, runtime: str, code: str = "") -> None:
             if CHANGE_NAME[:-3] in code:
                 write_own(directory, CHANGE_NAME, _CHANGE_SOURCE.read_bytes())
         if runtime == "node" and ("pptxgenjs" in code or SKILL_DIR_NAME in code):
-            if not (directory / "node_modules" / "pptxgenjs").exists():
+            if not (directory / "node_modules" / "pptxgenjs" / "primnox.js").exists():
                 shutil.copytree(_NODE_MODULES, directory / "node_modules", dirs_exist_ok=True)
         if SKILL_DIR_NAME in code and not (directory / SKILL_DIR_NAME).exists():
             shutil.copytree(_PPTX_SKILL, directory / SKILL_DIR_NAME,

@@ -8,6 +8,7 @@
    chats kept in this browser. */
 import './install'; // listens for the browser's one offer to install
 import type { ReactNode } from 'react';
+import { askWith, rests } from '../app/teamSaid';
 import { createElement } from 'react';
 import { SessionStore } from '../../../web/client/src/auth/session';
 import { MockAuthClient, SupabaseAuthClient, supabase } from '../../../web/client/src/auth/supabase';
@@ -23,8 +24,12 @@ import { indexedDbKV, memoryKV, type KV } from './store';
 import { Files, memoryBlobs, r2Blobs, supabaseBlobs } from './files';
 import { httpAdminApi, memoryAdminApi } from './admin';
 import { httpDevicesApi, memoryDevicesApi } from './devices';
+import { httpMachineApi } from './python/machine';
+import { httpPagesApi } from './pages/look';
+import { httpSharesApi, memorySharesApi } from './shares';
+import { readShareLink } from '../lib/shareChat';
 import { eraseAccount, forgetThem, httpAccountDeletion, memoryAccountDeletion, sayDeleted, wasDeleted } from './deleteAccount';
-import { httpCredits, httpNotice, memoryCredits, memoryNotice, sendTurnStat } from './beta';
+import { httpCredits, httpNotice, memoryCredits, memoryNotice, sendIncognito, sendTurnStat } from './beta';
 import { IS_REMOTE } from '../lib/platform';
 import { configureRemote, relay, setUsing } from './remote/hub';
 import { RemoteBackend } from './remote/backend';
@@ -51,7 +56,7 @@ function accountKV(kv: KV, uid: string): KV {
 }
 
 export function startWebBackend(): WebBackend {
-  const backend = new WebBackend({ kv: browserKV() });
+  const backend = new WebBackend({ kv: browserKV(), names: true });
   install(backend);
   return backend;
 }
@@ -64,6 +69,15 @@ export async function bootWeb(render: (node: ReactNode) => void, app: ReactNode)
     return;
   }
 
+  // What Primnox's team has to say is asked of its server, signed in or not.
+  if (config.renderApiBase) askWith(() => fetch(`${config.renderApiBase}/controls`).then((r) => (r.ok ? r.json() : null)));
+  // A shared chat's link: the page that reads it, for anybody, and nothing of the app. First, because its key is behind the "#" too.
+  const shared = readShareLink(window.location);
+  if (shared) {
+    const { SharedChat } = await import('./SharedChat');
+    render(createElement(SharedChat, { link: shared, base: config.renderApiBase }));
+    return;
+  }
   // Before supabase-js reads (and clears) the link's #: was this a reset link, and did it work?
   const recovery = readRecovery(window.location);
   const auth = new SessionStore(mock ? new MockAuthClient() : new SupabaseAuthClient());
@@ -185,6 +199,7 @@ export async function bootWeb(render: (node: ReactNode) => void, app: ReactNode)
       void engine.persist().finally(() => window.location.reload());
     });
     const backend = new WebBackend({
+      names: true,
       store: engine,
       account: { email: () => auth.getSnapshot().session?.email ?? null, signOut: async () => {
         leaving = true;
@@ -195,13 +210,19 @@ export async function bootWeb(render: (node: ReactNode) => void, app: ReactNode)
       onSignedOut: startAgain,
       testerUsage: () => fetchTesterUsage({ base: mock ? '' : config.renderApiBase, accessToken: auth.accessToken }),
       admin: mock
-        ? memoryAdminApi(() => auth.getSnapshot().session?.email ?? null)
+        ? memoryAdminApi(() => auth.getSnapshot().session?.email ?? null, true)
         : httpAdminApi(config.renderApiBase, auth.accessToken),
       devices: mock ? memoryDevicesApi() : httpDevicesApi(config.renderApiBase, auth.accessToken),
+      // The mock has one only when it is told where (`VITE_TRY_MACHINE`), to try this with.
+      machine: mock && !import.meta.env.VITE_TRY_MACHINE ? undefined : httpMachineApi(import.meta.env.VITE_TRY_MACHINE || config.renderApiBase, auth.accessToken),
+      pages: mock && !import.meta.env.VITE_TRY_PAGES ? undefined : httpPagesApi(import.meta.env.VITE_TRY_PAGES || config.renderApiBase, auth.accessToken),
+      shares: mock ? memorySharesApi() : httpSharesApi(config.renderApiBase, auth.accessToken),
       sendSignInLink: (email) => auth.sendSignInLink(email, `${window.location.origin}/?invite=1`),
       betaNotice: mock ? memoryNotice() : httpNotice(config.renderApiBase, auth.accessToken),
       credits: mock ? memoryCredits() : httpCredits(config.renderApiBase, auth.accessToken),
       reportTurn: mock ? undefined : (stat) => void sendTurnStat(config.renderApiBase, auth.accessToken, stat),
+      rests,
+      countIncognito: mock ? undefined : (count) => void sendIncognito(config.renderApiBase, auth.accessToken, count),
       claimCredit: async (refused) => {
         const why = await session.claimBetaCredit(refused);
         engine.reloadKeys();

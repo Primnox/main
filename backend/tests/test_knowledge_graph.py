@@ -767,3 +767,16 @@ def test_a_folder_imports_wherever_it_lives(tmp_path, above):
     found = [p.relative_to(project).as_posix() for p in importer.collect(project)]
 
     assert found == ["pkg/core.py"], "noise and ignored files INSIDE the folder are still left out"
+
+
+def test_taking_a_node_out_reads_no_table_from_end_to_end(fresh_db):
+    """Everything that goes with it is found by an index. Three weren't there, and a project's 20,000 nodes took 51 seconds to go,
+    with the database held all that time (2026-12-31)."""
+    conn = db.connect()
+    slow = []
+    for (table,) in conn.execute("SELECT name FROM sqlite_master WHERE type = 'table'").fetchall():
+        for fk in conn.execute(f'PRAGMA foreign_key_list("{table}")').fetchall():
+            if fk[2] in ("knowledge_nodes", "graph_clusters", "knowledge_edges"):
+                plan = conn.execute(f'EXPLAIN QUERY PLAN SELECT 1 FROM "{table}" WHERE "{fk[3]}" = 1').fetchall()
+                slow += [f"{table}.{fk[3]}" for step in plan if step[3].startswith("SCAN")]
+    assert slow == []

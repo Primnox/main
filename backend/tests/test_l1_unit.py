@@ -136,9 +136,12 @@ class TestContextService:
         assert "half answered" in contents
         assert "here is the first half" in contents
 
-    def test_unreadable_asset_is_named_not_silently_empty(self, conversation):
+    @pytest.mark.parametrize("sees", [True, False])
+    def test_unreadable_asset_is_named_not_silently_empty(self, conversation, monkeypatch, sees):
         """V1 sent an empty string for a scanned PDF. The model must instead be
         told the document exists and could not be read."""
+        from primnox2.context import images
+        monkeypatch.setattr(images, "may_look", lambda *a: sees)
         turn = turns.create_turn(conversation, "read it")
         tid = turn["turn_id"]
         asset = assets.ingest_bytes(b"\x89PNG\r\n\x1a\n" + b"\x00" * 40, "scan.png",
@@ -149,7 +152,8 @@ class TestContextService:
         bundle = context.build(conversation, "what is in it?", turn_id=tid, budget=50_000)
         joined = "\n".join(m["content"] for m in bundle.messages)
         assert "scan.png" in joined
-        assert "no words were read from this picture" in joined or "no text" in joined
+        assert ("no words were read from this picture" in joined) is sees
+        assert ("you can't see pictures in this chat" in joined) is not sees
 
 
 # ── Event sequencer ──────────────────────────────────────────────────────────
@@ -387,7 +391,7 @@ class TestUsageAccounting:
         tid = run_turn(conversation, "search for something")
         assert wait_for_turn(tid) == "completed"
 
-        usage = events.of_kind("turn.completed", tid)[0]["payload"]["usage"]
+        usage = events.ended(tid)["usage"]
         assert usage["model_calls"] == 2, "usage did not cover every model call"
         assert usage["tool_calls"] == 1
 

@@ -16,6 +16,7 @@ aggressive and its reasons are written down next to each rule.
 """
 from __future__ import annotations
 
+import os
 import re
 
 import ctypes
@@ -55,6 +56,11 @@ SHELL_CLASSES = frozenset({
     "Progman", "WorkerW", "Shell_TrayWnd", "Shell_SecondaryTrayWnd",
     "NotifyIconOverflowWindow",
 })
+
+OWN_PID = os.getpid()
+
+# The see-through window the moving cursor is drawn in. It was listed with the person's own windows (seen on Windows, 2027-01-01).
+CURSOR_TITLE = "Cua.AgentCursorOverlay"
 
 # Browsers, recognised two ways because neither is sufficient alone.
 # `Chrome_WidgetWin_1` is the class every Chromium build uses — Chrome, Edge,
@@ -195,6 +201,20 @@ def _describe(hwnd: int, foreground: int) -> "Target | None":
 UWP_CORE_CLASS = "Windows.UI.Core.CoreWindow"
 
 
+def windows_of(pid: int) -> "set[int]":
+    """The titled windows of one program that are on show. Only that: what each of them is takes far longer to find out."""
+    found: set[int] = set()
+
+    def visit(hwnd: int, _) -> bool:
+        if (win32process.GetWindowThreadProcessId(hwnd)[1] == pid and win32gui.IsWindowVisible(hwnd)
+                and win32gui.GetWindowText(hwnd)):
+            found.add(hwnd)
+        return True
+
+    win32gui.EnumWindows(visit, None)
+    return found
+
+
 def enumerate_windows(*, include_minimized: bool = True) -> list[Target]:
     """Every window a user could plausibly point at, best candidates first."""
     found: list[Target] = []
@@ -203,6 +223,10 @@ def enumerate_windows(*, include_minimized: bool = True) -> list[Target]:
     def visit(hwnd: int, _) -> bool:
         if not win32gui.IsWindowVisible(hwnd):
             return True
+        # Primnox's own (the cursor, the glow at the edges) before it is asked its title: a window of the same program answers that
+        # itself, at its next redraw, and with some twenty of them a list of three windows took 0.4 s (2027-01-01).
+        if win32process.GetWindowThreadProcessId(hwnd)[1] == OWN_PID:
+            return True
         if not win32gui.GetWindowText(hwnd):
             # An untitled top-level window is machinery. Naming it in a
             # permission prompt would produce "Allow Primnox to control
@@ -210,7 +234,7 @@ def enumerate_windows(*, include_minimized: bool = True) -> list[Target]:
             return True
         if _cloaked(hwnd):
             return True
-        if win32gui.GetClassName(hwnd) in SHELL_CLASSES:
+        if win32gui.GetClassName(hwnd) in SHELL_CLASSES or win32gui.GetWindowText(hwnd) == CURSOR_TITLE:
             return True
         target = _describe(hwnd, foreground)
         if target is None:

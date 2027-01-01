@@ -15,6 +15,7 @@ Set these before Primnox starts. Every [tuning](tuning.html) number can be set t
 | `PRIMNOX2_PORT` | The port of the installed app's engine. The app itself expects 4109. |
 | `PRIMNOX_URL` | Where the [terminal client](cli.html) looks for the engine. |
 | `PRIMNOX_SAVE_DIR` | Where the terminal client saves files Primnox makes. |
+| `PRIMNOX_PLAIN` | `1` for the terminal client line by line instead of on the whole screen. |
 
 ## The model
 

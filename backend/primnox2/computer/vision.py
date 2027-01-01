@@ -50,8 +50,11 @@ MIN_LUMINANCE_SPREAD = 8
 # Captures are downscaled before they reach a model. A 4K window is 8M pixels
 # of mostly-empty chrome, and vision tokens are the most expensive thing in
 # the pipeline. The accessibility tree carries the precise structure anyway
-# (`tree.py`); the image is for the parts a tree cannot express.
-MAX_EDGE = 1600
+# (`tree.py`); the image is for the parts a tree cannot express. As large as a
+# picture goes to a model (context/images.py MAX_SIDE), so most windows are at
+# their own size in it: small words can be read, and a point in it is a point
+# in the window.
+MAX_EDGE = 2048
 
 
 class CaptureError(RuntimeError):
@@ -61,9 +64,11 @@ class CaptureError(RuntimeError):
 def capture(target: targets.Target, whole: bool = False) -> Image.Image:
     """Render one window to an image, or raise with a reason worth reading.
 
-    PrintWindow draws the frame too, from its top-left corner, so a picture the
-    size of the inside is missing a title bar's worth at the bottom. `whole`
-    asks for all of it: for a picture something is going to be located in.
+    PrintWindow draws the frame too, from its top-left corner. So all of the
+    window is drawn, and its inside cut out of that; in a picture the size of
+    the inside, a title bar's worth was missing at the bottom, and every point
+    in it was that far from where click_at puts it (until 2027-01-01). `whole`
+    keeps the frame.
     """
     if target.minimized:
         raise CaptureError(
@@ -73,9 +78,10 @@ def capture(target: targets.Target, whole: bool = False) -> Image.Image:
             "accessibility tree instead, which works while minimized, or ask "
             "the user to restore the window.")
 
-    left, top, right, bottom = (win32gui.GetWindowRect if whole else win32gui.GetClientRect)(target.hwnd)
+    left, top, right, bottom = win32gui.GetWindowRect(target.hwnd)
     width, height = right - left, bottom - top
-    if width <= 0 or height <= 0:
+    _, _, across, down = win32gui.GetClientRect(target.hwnd)
+    if width <= 0 or height <= 0 or (not whole and (across <= 0 or down <= 0)):
         raise CaptureError(f"{target.label()} has no drawable area.")
 
     window_dc = mfc_dc = save_dc = bitmap = None
@@ -107,11 +113,21 @@ def capture(target: targets.Target, whole: bool = False) -> Image.Image:
         if window_dc is not None:
             win32gui.ReleaseDC(target.hwnd, window_dc)
 
+    if not whole:
+        x, y = win32gui.ClientToScreen(target.hwnd, (0, 0))
+        image = image.crop(_inside((x - left, y - top), (across, down), image.size))
+
     if not _has_content(image):
         raise CaptureError(_blank_reason(target, bool(drawn)))
 
     image.thumbnail((MAX_EDGE, MAX_EDGE), Image.LANCZOS)
     return image
+
+
+def _inside(at: "tuple[int, int]", size: "tuple[int, int]", drawn: "tuple[int, int]") -> "tuple[int, int, int, int]":
+    """Where a window's inside is in the picture of all of it, never past its edge."""
+    x, y = (min(max(0, v), most - 1) for v, most in zip(at, drawn))
+    return x, y, min(x + size[0], drawn[0]), min(y + size[1], drawn[1])
 
 
 def _has_content(image: Image.Image) -> bool:

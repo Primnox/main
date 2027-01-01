@@ -137,6 +137,34 @@ def test_create_account_that_needs_email_confirmation_says_so(client, sb):
     assert body["state"] == "signed_out" and "Check your email" in body["notice"]
 
 
+# ── forgot password: only the web had it (2026-12-31) ───────────────────────
+def test_a_forgotten_password_gets_a_link_that_opens_the_webs_page_for_a_new_one(client, sb):
+    path = "/auth/v1/recover?redirect_to=https%3A%2F%2Ftester.primnox.tech%2F%3Freset%3D1"
+    sb.on("POST", path, (200, {}))
+    resp = _call(client, "POST", "/account/signin/forgot", json={"email": " ada@example.com "})
+    assert resp.status_code == 200 and resp.json()["state"] == "signed_out"
+    assert resp.json()["notice"].startswith("If there’s a Primnox account for ada@example.com, a link")
+    assert [str(r.url) for r in sb.requests] == [supabase.URL + path] and sb.requests[0].content == b'{"email":"ada@example.com"}'
+
+
+@pytest.mark.parametrize("payload", [{}, {"email": 7}, {"email": ""}, {"email": "ada"}])
+def test_a_link_needs_an_address_and_nothing_is_sent_without_one(client, sb, payload):
+    assert _call(client, "POST", "/account/signin/forgot", json=payload).status_code == 422
+    assert sb.requests == []
+
+
+def test_a_second_link_at_once_is_told_to_wait(client, sb):
+    sb.on("POST", "/auth/v1/recover?redirect_to=https%3A%2F%2Ftester.primnox.tech%2F%3Freset%3D1",
+          (429, {"error_code": "over_email_send_rate_limit", "msg": "For security purposes, you can only request this after 52 seconds."}))
+    resp = _call(client, "POST", "/account/signin/forgot", json={"email": "ada@example.com"})
+    assert resp.status_code == 429 and "Wait a minute" in resp.text
+
+
+def test_a_browser_that_controls_this_pc_cant_ask_for_one():
+    from primnox2.remote import policy
+    assert policy.refused("POST", "/account/signin/forgot") and not policy.refused("GET", "/account")
+
+
 # ── Continue with GitHub (browser, PKCE, loopback callback) ──────────────────
 def _flow_id(c) -> str:
     q = {k: v[0] for k, v in parse_qs(urlsplit(c.opened[-1]).query).items()}
@@ -220,7 +248,7 @@ def test_nothing_is_left_that_could_start_a_backup(client, sb, path):
 
 # ── CSRF: a page elsewhere must not be able to drive any of it ───────────────
 @pytest.mark.parametrize("path", [
-    "/account/signin/password", "/account/signup/password", "/account/signin/github", "/account/signin/cancel",
+    "/account/signin/password", "/account/signin/forgot", "/account/signup/password", "/account/signin/github", "/account/signin/cancel",
     "/account/signout", "/account/former-backup/open", "/account/former-backup/dismiss", "/account/beta",
 ])
 def test_a_foreign_origin_cannot_drive_the_account(client, sb, path):

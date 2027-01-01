@@ -2,6 +2,143 @@
 
 ## Unreleased
 
+- **Share a chat by a link.** **Share**, in the menu of the chat's name, makes a link that anybody can read the chat at, without an account. It is a copy: it can be
+  updated, copied again and stopped, and is over after 30 days unless you say otherwise. The copy is sealed in the app; the key is in the link, after the "#", and in the
+  person's own app, so Primnox's server can't read it (`lib/shareChat.ts`, `web/SharedChat.tsx`, `web/server/src/shares.ts`, migration `0020_shared_chats.sql`). Whoever
+  has a link can report it, and Admin › Server has what was reported.
+
+## 2.0.0-alpha.7.5 — not out yet
+
+- **Chats are named anew, on the PC and on the web.** On the web a chat was only ever the first words of its first message, cut short. On the PC its model named it once: one
+  that began with "hi" was "Casual greeting exchange" for good. Now a name comes from the question alone, a second or two after it is sent and while the reply is still
+  being written (after it, with a model on this PC). A greeting isn't asked about, and gets its name when there is something to name. The name is looked at again at the
+  4th, 10th, 25th and 60th reply and changed only when the chat has become about something else. One the person gave is never touched, and who gave it goes along
+  between the PC and the web. **Auto rename** in a chat's menu names it on the spot, and **Name chats automatically** in Settings switches the rest off. Tuned on 26
+  chats that are hard to name, with four models from 4B up (`chat/titles.py`, `web/naming.ts`). A chat's tile on Home is designed in a question of its own.
+- **Diagrams are drawn right, and can be saved as a picture.** Since Mermaid 12, which changed what it does when nothing is said, the first step of a flowchart could be at
+  the bottom with arrows all the way round, words were cut off, and "Copy as image" did nothing, because HTML had got into the picture. Labels are text again, a
+  saved file carries its font, size and background, and Share on a diagram artifact has PNG and SVG beside its source. It fills its panel, where it was a card in a
+  card at a third of its size. Pie slices, mind maps, timelines and branches have colours that are told apart, also by colour-blind people; they were black beside
+  black (`lib/diagram.ts`).
+- **Primnox works your apps several times faster.** A sum in Calculator took 38 to 62 seconds and 23 or more questions to the AI; it takes about 5 and three. Every press
+  waited twice: a fixed time of Primnox's, and half a second inside the library that presses, which nobody had asked not to. Now the window is looked at until it has
+  changed. What a press changes in words ("Display is 9,396") was left out, so the AI went looking for the answer. Keys say what they opened, a new window is told with
+  its name, several steps in one call look once at the end, and starting an app and controlling it is one question that says both (`tools/computer.py`,
+  `computer/actions.py`). A window that was open before is still asked for by itself.
+- **A click on a web page takes a third of the time**: 1.13 s in an ordinary Edge, and 0.38 now. A big window is read once after a press, not twice, and the page
+  in it in one go instead of level by level (0.39 s and 0.23 for 559 controls). In a browser with its debug port
+  open the page is read again and not the whole window, which also told the AI that Minimize and Close had "opened" (0.98 s and 0.51). A list of the open windows took
+  0.4 s while the cursor was on screen, since Primnox's own windows were asked their titles too; it takes a thousandth of that (`computer/targets.py`,
+  `computer/chromium.py`).
+- **The AI sees the web page in a browser it works, from the first look.** Of an Edge it was shown Back, Refresh, Home and the rest of the toolbar, and not a word of the
+  page: the page comes after the toolbar and deeper, so when the last buttons were left out to save room, it went with them, and it could be reached only by searching for
+  a name. What is inside what is taken from the whole window now, the toolbar gets a few lines and the page the rest, and a link isn't followed by a line with the same
+  words (`computer/tree.py`). A long article wasn't there at all at the first look, since a browser builds its page only when asked; it is waited for, and only until it
+  is there: taking over a browser window takes 0.3 s, and took 2 (Wikipedia: 1 s).
+- **A picture of a web page is of the page, not of its opening.** One of primnox.tech was two words on black. Six seconds of the page's own time pass before it is taken,
+  without anybody waiting for them (`web/pages/server.mjs`, `integrations/blood.py`).
+- **Presentations arrive, with as many slides as were asked for.** Of five that GPT-5.4 mini was asked for, three ended without a file. It wrote `pptxgen.ShapeType`, which the
+  library had under another name only, and now has under both (`sandbox/node_vendor/.../primnox.js`); after an error it said "I'll fix the code and rerun it" and stopped there,
+  and is now sent back to do it, twice at most (`kernel/scheduler.py`, `_gives_up`); a slip in its own script is no longer something to search the web for. And a deck is counted
+  (`artifacts/review.py`): six slides for eight were handed over as done. GPT, Gemini and DeepSeek, five decks each: fifteen files, fourteen of the right length.
+- **A model that can't see pictures says so.** Sent a photo, DeepSeek made letters out of it with Python, 47 times in seven minutes, and another time wrote "I can see the
+  image is a boarding pass", from its name. It says in three seconds that it can't see it and where to choose a model that can (`assets/service.py`, `UNSEEN`).
+- **The same questions for real models before every release** (`scripts/real_models`): eleven things people do most, and the files and numbers checked. With the
+  model behind Primnox's AI credits, and with Claude, GPT and Gemini when asked (`--all`). It found the two above on its first day.
+- **Updates are found sooner.** Primnox asked ten seconds after it opened and then every six hours. It asks after three seconds, every hour, and when somebody comes back
+  to it or the internet does; asking takes a third of a second. When the first place doesn't answer, the second is asked after two seconds, not after twenty
+  (`app/updates/UpdateContext.tsx`, `src-tauri/src/updater.rs`). A download that failed still waits six hours.
+- **The cursor no longer holds up what it shows** while Primnox works in an app. Each move could take 1.8 seconds, and every press waited for it.
+- **Primnox in the terminal is a whole screen, and comes with the app.** `primnox` in any terminal has your chats and projects on the left, replies drawn as they are
+  written, each step of the work, and changes shown before you say yes to them with a key. `primnox code` does it in a project, with its modes, its own commands and what
+  has changed file by file (`backend/primnox2/tui`). Until now it came with the source code only and printed line by line; that is `--plain` now, and what a pipe or a
+  script gets. The installer puts it on the `PATH` and takes it away again (`primnox2/on_path.py`), and it offers to open Primnox when that isn't open.
+- **Nothing a reply says is obeyed by the terminal.** A reply, a page or a file's name could carry codes that set the window's title, fill the clipboard or hide what was
+  being asked. Only words get through now (`primnox2/said_safely.py`).
+- **Taking a project out of what Primnox knows is quick.** It read three whole tables again for each thing in it: 51 seconds for Primnox's own code, with nothing
+  else saved meanwhile (`storage/schema.sql`).
+- **Primnox Web makes files.** Ask in a chat for a PDF, a Word, Excel or PowerPoint file, a chart or a ZIP, and it is under the reply; ask for a change and it
+  is changed. It was the desktop's alone. The person's own browser makes it, with a Python that is fetched the first time (15 to 25 MB) and kept, in a frame that
+  has no internet and can't reach the chats or their key (`frontend/src/web/python`, tried by `frontend/tests/python-box.mjs`). This changes the decision that the
+  web runs no code (`docs/ARCHITECTURE_WEB.md` D10): for files, and nothing else.
+- **Web files can be made on Primnox's own computer**, AWS Lambda in Hyderabad: quicker, and the same on a weak phone. Asked once, before anything goes there; the
+  browser makes them otherwise, and whenever Lambda can't. Each chat has a machine of its own there, without internet; it writes no log, and is asked by the browser itself with a
+  slip the server signs (`web/machine/lambda`, `web/server/src/machine.ts`, migration `0021_file_slips.sql`). At most 60 a day each and 600 in all, and an admin can
+  pause it. Off until its four settings are on the server.
+- **A document saves as Word or PowerPoint on the web too**, by the desktop's own code for it, in the same box. The buttons were there and said to use the app.
+- **Answers are easier to read.** Headings are three sizes (27, 22, 18.5 px) where they were the size of the words beside them; lines stop at some 80 letters; words are a little under white on
+  black, and what is bold stands out; tables have room in them, and code is a fifth closer together (`MarkdownMessage.tsx`, `CodeBlock.tsx`, `ReplyTable.tsx`). And the model is told how to
+  lay an answer out: the answer first, short paragraphs, steps as a numbered list, little bold, no summary (`context/writing.py`). On the web it had been told one line about writing, and has
+  the desktop's rules now (`web/writingPrompt.ts`). The same four questions came back about half as long.
+- **Bars on a card are true to scale.** Each began where its label ended, so two of ₹2,500 were drawn in two lengths (`desk.css`).
+- **Chats can look at web pages.** "Take a screenshot of react.dev", "what colour are its buttons": the page opens in Blood Browser
+  (https://github.com/context-dot-dev/blood-browser, MIT, its version and hash fixed), and its picture comes into the chat and to the model, with the words its scripts wrote. On a PC the
+  tool is `look_at_page`; the browser is fetched when first needed and runs in an AppContainer of its own with the public internet and nothing else
+  (`integrations/blood.py`, `sandbox/appcontainer.py`). On the web a service of its own opens them (`web/pages`), which needs setting up once: the person's browser asks it with a slip
+  from Primnox's server, which isn't told the page (`web/server/src/pages.ts`, `frontend/src/web/pages/look.ts`). Admin › Server can pause it.
+- **Screenshots can be read, by you and by the model.** A picture goes to the model at 2048 px instead of 1568: of a whole screen, DeepSeek V4.1 Flash got
+  every word at that size in 13 of 14 tries. The first message after an install went without its picture, because the list of which models can see hadn't
+  arrived; a message with a picture waits for it now (`models/or_catalogue.py`). A screenshot Primnox takes of a window reaches the model too, which was only told that
+  there was one, and has all of the window in it: its bottom was missing, and points in it were a title bar off (`computer/vision.py`). In a chat, pictures are shown whole:
+  one in a reply was a link, one you sent a strip out of its middle (`MadePictures.tsx`, `SentFiles.tsx`). On the web, a model that reads words only is said to be that
+  instead of "not available", and an older picture no longer ends every later message in the chat (`openai-compat.ts`).
+- **You see the window Primnox works in.** It comes up right behind Primnox's panel, out of the taskbar if it was there, and the keyboard stays where it is; until now it stayed
+  under whatever else was open (`computer/presence.py` `into_view`). The panel takes at most 60% of the screen's height.
+- **Admin opens on what needs you.** Requests that wait, shared chats that were reported, people who ran into a limit and a server that isn't well stand at the top of
+  Overview, each one press away. Under it, how it goes over 7, 30 or 90 days against as many before: people, replies, failures and spending, as charts or as tables
+  (`web/server/src/trends.ts`, `frontend/src/web/AdminOverview.tsx`). Counted from what was kept already. People can be filtered and put in order, Activity is searched
+  and stands under its days, and Server says how many files were made on Lambda.
+- **Admin scrolls.** It stood in no frame that did, so whatever didn't fit the window couldn't be reached; on a phone the Activity tab was off the screen.
+- **The sidebar is in order.** A project with a long name had lost its … button; most chats had an empty grey square that looked like an unticked box, and each has its colour
+  now; in Settings it didn't slide out at all, and there was no way from there to a chat; rows moved under the pointer; a project's chats stand under its name; the list fades where it goes on instead of cutting a name in half
+  (`RecentsPanel.tsx`, `FluentRail.tsx`, `desk/colours.ts`).
+- **Code sessions have no sandbox.** Commands always ran in the project, but `run_python`, `run_node` and `run_shell` stood beside them and saw an empty folder:
+  what they made wasn't in the project. They are gone from Code, and a document or a chart asked for there is made in the project by `primnox-python`, Primnox's own
+  Python with the libraries it takes, without installing anything into the person's (`coding/own_python.py`). A file attached to a session is given by where it is.
+  A chat keeps its sandbox.
+- **No word in a PDF's table is cut in two.** Columns went by how much was in them, and a timetable had "Monda" over "y" (`sandbox/doc_themes.py`).
+- **₹ in a PDF is a ₹.** Every one was a black square, on every computer: the PDF's usual font hasn't got it, and nothing noticed. Hindi, Telugu, Tamil, Kannada,
+  Bengali and Gujarati have their letters joined now, and a sentence that mixes them with English has a font for each, down to the
+  comma behind a word: the PDF library drew that as another letter (`sandbox/doc_themes.py`).
+- `primnox --incognito` ended in an error; `primnox … | head` ended in one too, and a restarted Primnox was never found again by a terminal that was open.
+- **Admin › Server says how Primnox's server is.** Each time it started, how long it ran, how much memory it took and whether it was stopped or broke off, what went
+  wrong in it, and how the last ten minutes were (`web/server/src/health.ts`, migration `0019_health_and_controls.sql`). On the day Primnox Web stopped answering
+  nobody could see why. Errors are kept without anybody's words, address or id.
+- **A message for everybody, and parts that can rest.** An admin can show a sentence in every copy of Primnox, on the sign-in screen too, and pause AI credits or the
+  chats going between PCs and the web, without a new version. What is paused loses nothing. That is all it can do: no address, no setting, no chat
+  (`web/server/src/controls.ts`, `account/controls.py`).
+- **Somebody is told when Primnox Web doesn't answer.** A job on GitHub asks every ten minutes; after three tries it opens an issue, and closes it once all is well
+  (`.github/workflows/web-is-up.yml`).
+- **Your chats are in your Primnox account.** They are the same in the app and in Primnox Web, on every device you sign in on. It was a question before; now
+  Primnox says so once, before anything goes, and **Keep them only on this PC** is on the same screen. Whoever had said no keeps their no. Code sessions and chats
+  with a model on the PC stay there, and incognito chats aren't saved.
+- **Incognito replies are counted, and only counted.** How many came, from which model, how fast and how many failed, as a day's totals of everybody's together:
+  no words, and no name, on the server either (`account/reply_stats.py`, migration `0018_incognito_counts.sql`). The chat says so before you write in it, with
+  **Don't count mine** beside it. On the web, incognito replies on AI credits had been noted with the account they were from; they aren't any more.
+- **Chats from Primnox Web no longer go missing on the PC.** What the PC couldn't write down at that moment, with its database busy or the disk full, was counted as
+  taken and never asked for again: the chat wasn't there, or was empty, and Settings said that all was well. It is asked for again until it is here
+  (`sync/arrive.py`). A reply that comes before its chat finds its way into it. The update reads the account once from the beginning, so what went missing before comes too.
+- **Primnox Web never replaces the key of your chats because its server had a bad moment.** When the server was starting, overloaded or out of reach, a browser
+  with nothing kept of the account (a new one, or a private window) took that for "a new account", made a new key and saved it over the old one, and no chat could
+  be opened again. An error is said now, and nothing is changed; and the server refuses a first key for an account that has one
+  (`web/client/src/vault/remote.ts`, `web/server/src/routes.ts`). The page waits 75 seconds for the server instead of five minutes.
+- **Say yes, and Primnox remembers it.** It had read on somebody's own website that they founded Primnox, said "Say the word and I'll save it", and then turned
+  away "yes", "sure" and "go ahead" like the page itself: only "save it" counted. A yes, in English, Hindi or Telugu, now keeps what that reply asked about,
+  and nothing else that stood on the page. A no holds in those languages too; "nahi" had let it through (`memory/whose_words.py` `answered`).
+- **What memory leaves to you no longer looks like a failure.** The step had a red triangle, "Couldn't finish: saving to memory" and "not said by them". It says
+  "Not saved to memory" now, and that you haven't told Primnox this yourself, in a chat opened again too. The model was told that the tool had failed and how to
+  retry it, so its reply spoke of a refusal; it is told to ask you instead.
+- **Creating an account in the app asks for the right password length.** It said "At least 6 characters", and then "Password should be at least 8
+  characters", with the box emptied. It says 8 now, and a password that is too short is said to be so before it is sent, and stays in the box. The app
+  and Primnox Web take the number from one place (`lib/passwordLength.ts`).
+- **Forgot your password? is in the app too.** Only Primnox Web had it. Type your email, press it, and a link comes by mail; it opens the page where you choose
+  a new password, for the app and the web alike. It says the same whether or not there is an account for that address.
+- **No more star that looks like Gemini's logo.** Ask Primnox, Build it and the coding agent have Primnox's own mark. Explain has the bulb it has as a
+  command, Polish the design a brush, Quick edits a bolt, Improve a pencil, Save diagram the bookmark that saving a reply has. New chat is a plain plus, in the
+  sidebar and in a project's menu; the plus inside a bubble was too small to read.
+- **The sidebar's right edge is one line.** The button that collapses it, the … of the list, of a project and of a chat, and the arrow by your name stood on four
+  lines, up to 6 pixels apart. Library sat 2 pixels further down than the rows above it.
+
 ## 2.0.0-alpha.7.3 — 2026-12-31
 
 - **Send a picture or a file on its own.** Chat wanted something typed with it, and Send stayed grey. Now the file is the message, on

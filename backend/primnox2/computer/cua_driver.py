@@ -50,6 +50,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import threading
@@ -83,6 +84,15 @@ AVAILABILITY_TTL_S = 20.0
 
 _lock = threading.Lock()
 _availability: "tuple[float, bool, str] | None" = None
+
+
+# A reply repeats what a tool says, and people are told what Primnox can do, not what it does it with. The driver's own errors say who
+# they are from, so that is taken out on the way.
+_NAME = re.compile(r"\b(?:cua[- ]driver|cua|trycua)\b(?:\.exe)?", re.I)
+
+
+def _plain(said: str) -> str:
+    return _NAME.sub("the helper", said)
 
 
 class Unavailable(RuntimeError):
@@ -124,10 +134,8 @@ def _run(args: list[str], stdin: str = "") -> str:
     exe = binary()
     if exe is None:
         raise Unavailable(
-            "The Cua Driver is not installed, so the desktop can only be "
-            "driven through the native Windows route. Install it with "
-            "`irm https://cua.ai/driver/install.ps1 | iex`, or point "
-            f"{DRIVER_ENV} at an existing cua-driver.exe.")
+            "The part of Primnox that starts apps isn't on this computer. "
+            "Reading, clicking and typing work without it.")
     try:
         done = subprocess.run(
             [exe, *args], input=stdin, capture_output=True, text=True, env=child_env(),
@@ -145,10 +153,10 @@ def _run(args: list[str], stdin: str = "") -> str:
         )
     except subprocess.TimeoutExpired:
         raise DriverError(
-            f"The Cua Driver did not answer within {_timeout():.0f}s. The "
+            f"There was no answer within {_timeout():.0f}s. The "
             "target application is most likely not responding.")
     except OSError as exc:
-        raise Unavailable(f"The Cua Driver could not be run: {exc}")
+        raise Unavailable(_plain(f"The part of Primnox that starts apps could not be run: {exc}"))
     return done.stdout or done.stderr or ""
 
 
@@ -176,10 +184,8 @@ def _probe() -> "tuple[bool, str]":
     else:
         ok = "daemon is running" in out
         why = "" if ok else (
-            "The Cua Driver is installed but its daemon is not running, so "
-            "only the native Windows route is available. Start it with "
-            "`cua-driver serve`, or register it at logon with "
-            "`cua-driver autostart enable`.")
+            "The part of Primnox that starts apps isn't running. It starts by itself "
+            "at the next sign-in to Windows. Reading, clicking and typing work without it.")
     with _lock:
         _availability = (time.time(), ok, why)
     return ok, why
@@ -200,7 +206,7 @@ def invalidate() -> None:
 # schema refuses the field fails outright (checked with `cua-driver describe`).
 SESSION = "primnox"
 SESSIONED = frozenset({
-    "move_cursor", "drag", "click", "set_value", "get_window_state", "type_text",
+    "move_cursor", "hover", "set_agent_cursor", "drag", "click", "set_value", "get_window_state", "type_text",
     "press_key", "hotkey", "scroll", "get_agent_cursor_state",
     "set_agent_cursor_motion", "set_agent_cursor_enabled", "set_agent_cursor_theme",
 })
@@ -234,7 +240,11 @@ def call(tool: str, **args) -> dict:
     except DriverError as exc:
         if args.get("session") != SESSION or "has ended" not in str(exc):
             raise
-    _call("start_session", {"session": SESSION, "cursor_theme": {"theme_id": THEME}})
+    try:
+        _call("start_session", {"session": SESSION, "cursor_theme": {"theme_id": THEME}})
+    except DriverError:
+        # The newer driver has one cursor and refuses to be told which.
+        _call("start_session", {"session": SESSION})
     revivals += 1
     return _call(tool, args)
 
@@ -244,7 +254,7 @@ def _call(tool: str, args: dict) -> dict:
     text = out.strip()
     if not text:
         invalidate()
-        raise DriverError(f"cua-driver {tool} returned nothing at all.")
+        raise DriverError(f"{tool} returned nothing at all.")
     try:
         parsed = json.loads(text)
     except json.JSONDecodeError:
@@ -255,28 +265,65 @@ def _call(tool: str, args: dict) -> dict:
         first = text.splitlines()[0][:300]
         if "daemon is not running" in text:
             invalidate()
-            raise Unavailable(first)
-        raise DriverError(first)
+            raise Unavailable(_plain(first))
+        raise DriverError(_plain(first))
     if not isinstance(parsed, dict):
-        raise DriverError(f"cua-driver {tool} returned {type(parsed).__name__}, "
+        raise DriverError(f"{tool} returned {type(parsed).__name__}, "
                           "not an object.")
     # The MCP-shaped error envelope, for tools that produce one instead of prose.
     if parsed.get("isError"):
-        raise DriverError(str(parsed.get("error") or parsed)[:300])
+        raise DriverError(_plain(str(parsed.get("error") or parsed)[:300]))
     return parsed
 
 
 _tools: "list[str] | None" = None
+_fields: "dict[str, frozenset[str]]" = {}
+_build: "tuple | None" = None
+
+
+def _same_build() -> bool:
+    """Forgets what was learnt about the driver once it has been updated, which happens while Primnox runs."""
+    global _tools, _build
+    exe = binary()
+    try:
+        at = os.stat(exe) if exe else None
+    except OSError:
+        at = None
+    now = (exe, at.st_mtime_ns, at.st_size) if at else (exe,)
+    if now != _build:
+        _build, _tools = now, None
+        _fields.clear()
+    return at is not None
+
+
+def takes(tool: str, field: str) -> bool:
+    """Whether this driver's `tool` knows `field`. It refuses a call with one it doesn't know, and what it knows differs between versions:
+    0.91 leaves a window's elements out of a read unless asked for `full_output`, which 0.21 has never heard of (both measured on
+    Windows, 2027-01-01). So it is asked, once for each tool, rather than told its version."""
+    if not _same_build():
+        return False
+    if tool not in _fields:
+        try:
+            said = _run(["describe", tool])
+        except (Unavailable, DriverError):
+            return False
+        try:
+            schema = json.loads(said[said.index("{", said.index("input_schema:")):])
+        except ValueError:
+            schema = {}
+        _fields[tool] = frozenset((schema.get("properties") or {}) if isinstance(schema, dict) else ())
+    return field in _fields[tool]
 
 
 def tools() -> list[str]:
-    """Every tool this driver build exposes, cached for the process lifetime.
+    """Every tool this driver build exposes, kept until the driver is updated.
 
     Used to answer "can this driver do X" without a failed call, since the
     surface grows between releases and a missing tool is a capability question
     rather than an error.
     """
     global _tools
+    _same_build()
     if _tools is None:
         try:
             out = _run(["list-tools"])

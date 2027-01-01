@@ -21,7 +21,8 @@ onto Primnox, which has no shell, no `npm` and no network in the sandbox.
 1. **Who and what for.** Work out the audience and what the deck must do (pitch,
    lesson, report, decision) from what the user said. Do not ask; decide, and say
    what you assumed in one line at the end.
-2. **Outline first.** One message per slide, 8 to 14 slides for most requests.
+2. **Outline first.** One message per slide, 8 to 14 slides for most requests. When
+   the user names a number, that is all of them, cover and closing included.
    Write each title as the point itself: "Error drops once scale is pinned", never
    "Results" or "Overview". Open with a cover and a one-line statement of the whole
    deck; end with a closing slide that says what to do next.

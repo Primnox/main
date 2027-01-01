@@ -48,12 +48,14 @@ def asked(monkeypatch):
     return asked
 
 
-def test_title_and_tile(asked):
+def test_title_and_tile(asked, monkeypatch):
     from primnox2.chat import tiles, titles
     cid = _chat_on("Ollama (local)")
-    titles.name_conversation(cid, "plan a trip", "Here is a plan.")
+    monkeypatch.setattr(oneshot, "on_this_pc", lambda cid: True)
+    monkeypatch.setattr(oneshot, "stays_here", lambda cid: False)
+    titles.name(cid, 1)
     tiles.design(cid)
-    assert asked and set(asked) == {"Ollama (local)"}
+    assert asked == ["Ollama (local)"] * 2
 
 
 def test_goal_check(asked):

@@ -33,6 +33,11 @@ import { scrollBehavior } from '../lib/motionPrefs';
 
 const JUSTIFY: Record<string, string> = { left: 'flex-start', center: 'center', right: 'flex-end' };
 
+/* How wide a line of words may be: about 80 letters. At the column's own 760 px it was 95, and the eye lost its place on the way back to the left
+   (2027-01-01). Tables, code, pictures and cards keep the whole column. */
+const LINE = 'calc(672px * var(--pnx-text, 1))';
+const size = (px: number, line: number) => ({ fontSize: `calc(${px}px * var(--pnx-text, 1))`, lineHeight: `calc(${line}px * var(--pnx-text, 1))` });
+
 const useStyles = makeStyles({
   root: {
     display: 'flex',
@@ -42,8 +47,11 @@ const useStyles = makeStyles({
     // pushed the whole transcript into a sideways scroll.
     overflowWrap: 'anywhere',
     // Replies are for reading, so they get a bigger scale than the controls
-    // around them: 16px text, headings that stand out, 13px code. Set as
-    // Fluent's own variables, so every Text inside follows.
+    // around them: 17px text, 13px code. Set as Fluent's own variables, so
+    // every Text inside follows. The headings have sizes of their own below.
+    /* A little under white on black, which glares over a long answer (still 14 to 1). What is bold, and each heading, is the full white,
+       so that a page can be read by those alone. */
+    color: [tokens.colorNeutralForeground1, `color-mix(in srgb, ${tokens.colorNeutralForeground1} 88%, ${tokens.colorNeutralBackground3})`] as unknown as string,
     '--fontSizeBase200': 'calc(13px * var(--pnx-text, 1))',
     '--lineHeightBase200': 'calc(18px * var(--pnx-text, 1))',
     '--fontSizeBase300': 'calc(17px * var(--pnx-text, 1))',
@@ -57,28 +65,34 @@ const useStyles = makeStyles({
     // KaTeX's own layout must not inherit the anywhere-wrapping above.
     '& .katex': { overflowWrap: 'normal' },
   },
+  // By class and not by tag: a card in a reply has bold of its own, in its own ink.
+  strong: { color: tokens.colorNeutralForeground1, fontWeight: tokens.fontWeightSemibold },
   plainNote: { color: tokens.colorNeutralForeground3, marginBottom: '8px' },
   plain: { whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' },
-  /* One rhythm: 16px after anything, 24–28px before a heading and 8px after it, so a
+  /* One rhythm: 16px after anything, 28–36px before a heading and 6–8px after it, so a
      heading belongs to what follows. Margins here don't collapse (a flex column), so
-     space is only ever set below, except above a heading. */
-  h1: { marginTop: '12px', marginBottom: '10px', ':first-child': { marginTop: 0 } },
-  h2: { marginTop: '10px', marginBottom: '8px', ':first-child': { marginTop: 0 } },
-  h3: { marginTop: '8px', marginBottom: '6px', ':first-child': { marginTop: 0 } },
+     space is only ever set below, except above a heading.
+     Each heading is a step larger than the next. They were 18 and 17px beside text of 17, so an answer in six parts looked like one. */
+  h1: { ...size(27, 34), marginTop: '20px', marginBottom: '10px', maxWidth: LINE, letterSpacing: '-0.02em', color: tokens.colorNeutralForeground1, textWrap: 'balance', ':first-child': { marginTop: 0 } },
+  h2: { ...size(22, 29), marginTop: '18px', marginBottom: '8px', maxWidth: LINE, letterSpacing: '-0.015em', color: tokens.colorNeutralForeground1, textWrap: 'balance', ':first-child': { marginTop: 0 } },
+  h3: { ...size(18.5, 26), marginTop: '12px', marginBottom: '6px', maxWidth: LINE, letterSpacing: '-0.01em', color: tokens.colorNeutralForeground1, ':first-child': { marginTop: 0 } },
   h4: {
     marginTop: tokens.spacingVerticalM,
     marginBottom: tokens.spacingVerticalXXS,
-    color: tokens.colorNeutralForeground2,
+    maxWidth: LINE,
+    color: tokens.colorNeutralForeground1,
     ':first-child': { marginTop: 0 },
   },
-  p: { marginTop: 0, marginBottom: '16px', ':last-child': { marginBottom: 0 } },
+  p: { marginTop: 0, marginBottom: '16px', maxWidth: LINE, textWrap: 'pretty', ':last-child': { marginBottom: 0 } },
   list: {
     marginTop: 0,
+    maxWidth: LINE,
+    boxSizing: 'border-box',
     marginBottom: '16px',
     paddingLeft: tokens.spacingHorizontalXXL,
     display: 'flex',
     flexDirection: 'column',
-    gap: '6px',
+    gap: '10px',
     ':last-child': { marginBottom: 0 },
     // The number is part of the line: it kept the list's own smaller size.
     '& > li::marker': { fontSize: tokens.fontSizeBase300, color: tokens.colorNeutralForeground2, fontVariantNumeric: 'tabular-nums' },
@@ -102,22 +116,26 @@ const useStyles = makeStyles({
   },
   quote: {
     margin: '0 0 16px',
-    paddingLeft: tokens.spacingHorizontalM,
+    maxWidth: LINE,
+    boxSizing: 'border-box',
+    paddingLeft: tokens.spacingHorizontalL,
     '& > :last-child': { marginBottom: 0 },
     borderLeft: `${tokens.strokeWidthThick} solid ${tokens.colorNeutralStroke2}`,
     color: tokens.colorNeutralForeground2,
   },
   inlineCode: {
     fontFamily: tokens.fontFamilyMonospace,
-    fontSize: tokens.fontSizeBase200,
-    padding: `1px ${tokens.spacingHorizontalXS}`,
-    borderRadius: tokens.borderRadiusSmall,
+    // Of the words around it, in a heading or a table too: at 13px in a line of 17 it was hard to make out.
+    fontSize: '0.86em',
+    padding: '2px 5px',
+    borderRadius: '5px',
+    color: tokens.colorNeutralForeground1,
     // Background3 is the canvas the transcript sits on, so the chip was
     // invisible. The raised plane lifts it by one step, as DESIGN.md's planes do.
     backgroundColor: tokens.colorNeutralBackground4,
   },
   // 15px in a table: a step down from the text, not the two the control size gave.
-  tableWrap: { overflowX: 'auto', '--fontSizeBase300': 'calc(15px * var(--pnx-text, 1))', '--fontSizeBase200': 'calc(14px * var(--pnx-text, 1))' },
+  tableWrap: { overflowX: 'auto', borderRadius: tokens.borderRadiusXLarge, border: `1px solid ${tokens.colorNeutralStroke2}`, '--fontSizeBase300': 'calc(15px * var(--pnx-text, 1))', '--fontSizeBase200': 'calc(14px * var(--pnx-text, 1))' },
   /* Fluent's Table is fixed-layout at 100% width: nine columns got 75px each
      whatever they held, and the reply's anywhere-wrapping then split cells
      mid-number ("$12,400,0 / 00") and mid-word ("Headcou / nt"). Sized by its
@@ -125,13 +143,16 @@ const useStyles = makeStyles({
      tableWrap when it is wider. break-word still breaks a long URL in a cell,
      but does not let the browser size columns to a single character. */
   table: { tableLayout: 'auto', width: 'auto', minWidth: '100%' },
-  cell: { overflowWrap: 'break-word', minWidth: '64px', fontSize: tokens.fontSizeBase300, lineHeight: 1.45 },
+  // Its words stood against the lines above and below them, and short cells in the middle of tall rows.
+  cell: { overflowWrap: 'break-word', minWidth: '64px', fontSize: tokens.fontSizeBase300, lineHeight: 1.45, padding: '10px 14px', verticalAlign: 'top', textWrap: 'pretty' },
   // The header row reads as a header: semibold, a step quieter than the data.
-  head: { fontWeight: tokens.fontWeightSemibold, color: tokens.colorNeutralForeground2 },
+  head: { fontWeight: tokens.fontWeightSemibold, color: tokens.colorNeutralForeground2, padding: '4px 14px', backgroundColor: tokens.colorNeutralBackground2 },
   hr: {
     border: 'none',
     borderTop: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
     margin: `${tokens.spacingVerticalL} 0`,
+    // A heading already begins a new part. Models put a line before each one as well.
+    ':has(+ h1), :has(+ h2), :has(+ h3)': { display: 'none' },
   },
   image: {
     display: 'block',
@@ -354,6 +375,7 @@ function Reply({ text, turnId, streaming = false }: { text: string; turnId?: str
           <Body1>{children}</Body1>
         </li>
       ),
+      strong: ({ children }) => <strong className={styles.strong}>{children}</strong>,
       blockquote: ({ children }) => <div className={styles.quote}>{children}</div>,
       hr: () => <hr className={styles.hr} />,
       a: ({ children, href, ...rest }) => {

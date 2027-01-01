@@ -7,9 +7,10 @@ Here the model, which has read the chat, designs it instead: a headline of a
 few words, the colour that suits it, a drawing, and, when the chat comes down to
 one figure ("₹8,000", "Fri 10:00"), that figure big.
 
-It is asked in the same call that names the chat (titles.py), so it costs no
-extra request; a chat from before this existed gets one on the desk (`design`,
-route POST /conversations/{id}/tile), once.
+It is asked right after the chat is named (titles.schedule), and by itself: a
+name is wanted in a second, and with a tile to design in the same answer it
+wasn't. A chat from before this existed gets one on the desk (`design`, route
+POST /conversations/{id}/tile), once.
 
 A tile is data only, like a card in a reply (context/cards.py): a few short
 strings and names from fixed lists. Nothing the model writes is drawn as SVG or
@@ -29,6 +30,8 @@ from ..storage import db
 from . import ephemeral
 
 log = logging.getLogger(__name__)
+
+QUESTION_EXCERPT = REPLY_EXCERPT = 1500      # enough to know what a chat is about
 
 # The frontend's names for these: COLOURS (desk/colours.ts), SCENE_NAMES
 # (desk/Scene.tsx), MOTIF_NAMES (desk/Motif.tsx), PATTERNS (desk/DeskArt.tsx). Kept equal by
@@ -134,7 +137,7 @@ def get(conversation_id: str) -> dict | None:
 
 
 def wanted() -> bool:
-    """Tiles are designed in the same call as smart titles, so they follow that setting."""
+    """Tiles are designed when a chat is named, so they follow that setting."""
     from ..settings import tunables
     try:
         return int(tunables.get("chat.smart_titles")) == 1
@@ -177,8 +180,12 @@ def _opening(conversation_id: str) -> tuple[str, str] | None:
         "SELECT m.role, m.text FROM messages m JOIN turns t ON t.id = m.turn_id"
         " WHERE t.conversation_id = ? AND m.role IN ('user', 'assistant')"
         " ORDER BY t.seq_in_conversation ASC, m.created_at ASC LIMIT 6", (conversation_id,)).fetchall()
-    question = next((r["text"] for r in rows if r["role"] == "user" and r["text"]), None)
-    reply = next((r["text"] for r in rows if r["role"] == "assistant" and r["text"]), "")
+    from .titles import nothing_yet
+    at = next((i for i, r in enumerate(rows) if r["role"] == "user" and r["text"] and not nothing_yet([r["text"]])), None)
+    if at is None:
+        return None                                         # a "hi" says nothing, and its tile would be kept
+    question = rows[at]["text"]
+    reply = next((r["text"] for r in rows[at:] if r["role"] == "assistant" and r["text"]), "")
     return (question, reply) if question else None
 
 
@@ -198,7 +205,6 @@ def design(conversation_id: str, *, call: Callable | None = None) -> dict | None
         opening = _opening(conversation_id)
         if opening is None:
             return None
-        from .titles import QUESTION_EXCERPT, REPLY_EXCERPT
         question, reply = opening
         if call is None:
             # The chat's own model, as for its title (titles.py).

@@ -15,9 +15,16 @@ import { ModelRouter, type ChatMessage } from '../../../web/client/src/model';
 import type { Attachment } from '../../../web/client/src/model/types';
 import { AdminError, type AdminApi, type Limits, type Role } from './admin';
 import { openChats } from './adminChats';
+import { RANGES } from './adminTrends';
 import { DevicesError, type DevicesApi } from './devices';
+import type { Job, Made, MadeFile } from './python';
+import { onMachine, type MachineApi } from './python/machine';
+import { WHERE, askWhere } from './python/where';
+import { FILES_PROMPT, ScriptStream, namedIn } from './python/script';
+import { LOOK_PROMPT, LookStream, MOST_LOOKS, aboutPage, inWords, pictureName, type PagesApi } from './pages/look';
+import { SharesError, type SharesApi } from './shares';
 import { applyEdits, editsIn } from '../lib/patchText';
-import { FileMissing, Files, FilesFull, KEEP_VERSIONS, MAX_FILE_BYTES, isOffice, kindOf, readBytes, toBase64, type FileMeta } from './files';
+import { FileMissing, Files, FilesFull, KEEP_VERSIONS, MAX_FILE_BYTES, isOffice, kindOf, madeKind, readBytes, toBase64, type FileMeta } from './files';
 import { EventBus, FakeSocket } from './bus';
 import { toModelProfile } from './profiles';
 import { CreditsError, type CreditsApi } from './beta';
@@ -43,7 +50,9 @@ import {
   type ArtifactBlock,
   type ArtifactKind,
   type ArtifactRec, BY_HAND, SITTING_MS } from './artifacts';
+import { cleanName, due, firstWordsOf, type Giver, MOST_ASKED, nothingYet, ROOM, RULES, type Said, script } from './naming';
 import { cardsPrompt } from './cardsPrompt';
+import { LAYOUT, SENT, SIZE } from './writingPrompt';
 import { cardsInWords } from '../app/cards';
 import { skillPrompt } from './skills';
 import { sameHost } from '../lib/sameHost';
@@ -53,6 +62,8 @@ import { WebMemory } from './memory';
 import { neverKept } from './memory/lasting';
 import { erasedAt, KEEP_DAYS, LONGEST, standing, wordsOf, type Fact } from './memory/store';
 import { findMessages, type ChatToSearch } from './findMessages';
+import { hear } from '../app/teamSaid';
+import { isHere, isPublicModel, type IncognitoCount } from './beta';
 import { isOpenRouter, webSearchPrompt, withWebSearch } from '../../../web/client/src/model/webSearch';
 export { toModelProfile };
 import { WebStore, type ChatStore, type ConversationRow, type FolderRow, type KV, type ProfileRow, type RemoteChange, type TurnRow } from './store';
@@ -148,6 +159,8 @@ export type BackendOptions = {
   router?: Pick<ModelRouter, 'stream'>;
   /** How long a chat has to be quiet before it is read for memory. */
   quietMs?: number;
+  /** Whether chats are named by their model (naming.ts). The app says so (start.ts); a test that counts what a model is asked doesn't. */
+  names?: boolean;
   /** Token batching for live delivery, as web/client's turn driver. */
   flushMs?: number;
   /** After sign-out; the page reloads to the sign-in screen. */
@@ -160,6 +173,14 @@ export type BackendOptions = {
   admin?: AdminApi;
   /** Settings › Account › Signed-in devices (devices.ts). */
   devices?: DevicesApi;
+  /** What runs a reply's script (python/index.ts), for tests, where there is no browser to run it in. */
+  maker?: (job: Job) => Promise<Made>;
+  /** Primnox's own computer for it (python/machine.ts), asked first by whoever chose it. */
+  machine?: MachineApi;
+  /** What opens web pages for a chat (pages/look.ts). */
+  pages?: PagesApi;
+  /** Chats shared by a link (shares.ts). */
+  shares?: SharesApi;
   /** Email someone a link that signs them in (an invitation). */
   sendSignInLink?: (email: string) => Promise<void>;
   /** The beta condition (BetaNotice.tsx): whether to show it, and that it was. */
@@ -181,6 +202,10 @@ export type BackendOptions = {
     status: 'completed' | 'failed' | 'cancelled';
     error_code: string | null;
   }) => void;
+  /** An incognito reply, for the day's totals of everybody's together: never with an account or a chat (beta.ts). */
+  countIncognito?: (count: IncognitoCount) => void;
+  /** Switched off for everybody by Primnox's team (app/teamSaid.ts). */
+  rests?: (part: 'sync' | 'credits') => boolean;
 };
 
 export class WebBackend {
@@ -199,19 +224,32 @@ export class WebBackend {
   private files: Files | undefined;
   private admin: AdminApi | undefined;
   private devices: DevicesApi | undefined;
+  private maker: BackendOptions['maker'];
+  private machine: MachineApi | undefined;
+  private pages: PagesApi | undefined;
+  private shares: SharesApi | undefined;
   private sendSignInLink: BackendOptions['sendSignInLink'];
   private betaNotice: BackendOptions['betaNotice'];
   private credits: BackendOptions['credits'];
   private reportTurn: BackendOptions['reportTurn'];
+  private countIncognito: BackendOptions['countIncognito'];
+  private rests: NonNullable<BackendOptions['rests']>;
   private claimCredit: BackendOptions['claimCredit'];
 
   constructor(opts: BackendOptions) {
     this.admin = opts.admin;
+    this.names = !!opts.names;
     this.devices = opts.devices;
+    this.maker = opts.maker;
+    this.machine = opts.machine;
+    this.pages = opts.pages;
+    this.shares = opts.shares;
     this.sendSignInLink = opts.sendSignInLink;
     this.betaNotice = opts.betaNotice;
     this.credits = opts.credits;
     this.reportTurn = opts.reportTurn;
+    this.countIncognito = opts.countIncognito;
+    this.rests = opts.rests ?? (() => false);
     this.claimCredit = opts.claimCredit;
     this.testerUsage = opts.testerUsage;
     this.files = opts.files;
@@ -415,6 +453,13 @@ export class WebBackend {
       email: this.account?.email()?.toLowerCase() ?? null,
     }));
     this.on('GET', '/web/admin/overview', () => admin((a) => a.overview()));
+    this.on('GET', '/web/admin/server', () => admin((a) => a.server()));
+    this.on('GET', '/web/admin/trends', ({ query }) => admin((a) => a.trends(RANGES.find((d) => String(d) === query.get('days')) ?? 30)));
+    this.on('PUT', '/web/admin/controls', async ({ body }) => {
+      const said = await admin((a) => a.setControls({ notice: body?.notice ?? null, off: Array.isArray(body?.off) ? body.off : [] }));
+      void hear();
+      return said;
+    });
     this.on('GET', '/web/admin/people', async () => ({ people: await admin((a) => a.people()) }));
     this.on('GET', '/web/admin/people/{email}', (_r, p) => admin((a) => a.person(person(p))));
     this.on('PUT', '/web/admin/people/{email}', async ({ body }, p) => {
@@ -480,6 +525,52 @@ export class WebBackend {
       return { ok: true };
     });
     this.on('POST', '/web/devices/sign-out-others', async () => ({ signed_out: await devices((d) => d.signOutOthers()) }));
+
+    // Chats shared by a link (lib/shareChat.ts). What goes to the server is named, one by one: the key of each stays in the sealed settings,
+    // so that this person's other browsers can copy the link too.
+    const shares = async <T,>(fn: (s: SharesApi) => Promise<T>): Promise<T> => {
+      if (!this.shares) throw new HttpError(404, 'Sign in to Primnox to share a chat.');
+      try {
+        return await fn(this.shares);
+      } catch (e) {
+        if (e instanceof SharesError) throw new HttpError(e.status, e.message);
+        const { status, words } = unanswered(e);
+        throw new HttpError(status, words);
+      }
+    };
+    type Kept = { key: string; what: 'all' | 'last'; conversation_id: string };
+    const kept = () => (this.store.settings['shares.keys'] ?? {}) as Record<string, Kept>;
+    const keep = async (next: Record<string, Kept>) => {
+      this.store.settings['shares.keys'] = next;
+      await this.store.saveSettings();
+    };
+    const part = (v: unknown): 'all' | 'last' => (v === 'last' ? 'last' : 'all');
+    this.on('GET', '/web/shares', async () => ({ shares: (await shares((s) => s.list())).map((s) => (kept()[s.id] ? { ...s, key: kept()[s.id]!.key, what: kept()[s.id]!.what } : s)) }));
+    this.on('POST', '/web/shares', async ({ body }) => {
+      const [id, conversation_id] = [String(body?.id ?? ''), String(body?.conversation_id ?? '')];
+      const made = await shares((s) => s.make({ id, conversation_id, body: body?.body, days: body?.days ?? null }));
+      if (typeof body?.key === 'string') await keep({ ...kept(), [id]: { key: body.key, what: part(body.what), conversation_id } });
+      return made;
+    });
+    this.on('PUT', '/web/shares/{id}', async ({ body }, p) => {
+      const id = p.id ?? '';
+      await shares((s) => s.change(id, body?.body));
+      const was = kept()[id];
+      if (was && was.what !== part(body?.what)) await keep({ ...kept(), [id]: { ...was, what: part(body?.what) } });
+      return { ok: true };
+    });
+    this.on('DELETE', '/web/shares/{id}', async (_r, p) => {
+      await shares((s) => s.stop(p.id ?? ''));
+      if (kept()[p.id ?? '']) await keep(Object.fromEntries(Object.entries(kept()).filter(([id]) => id !== p.id)));
+      return { ok: true };
+    });
+    this.on('DELETE', '/web/shares/of/{id}', async (_r, p) => {
+      await shares((s) => s.stopOf(p.id ?? ''));
+      const left = Object.entries(kept()).filter(([, k]) => k.conversation_id !== p.id);
+      if (left.length !== Object.keys(kept()).length) await keep(Object.fromEntries(left));
+      return { ok: true };
+    });
+    this.on('PUT', '/web/admin/shares/{id}', ({ body }, p) => admin((a) => a.settleShare(p.id ?? '', body?.down === true)));
 
     // The beta condition, shown once to people on beta credit (BetaNotice.tsx).
     this.on('GET', '/web/beta/notice', async () => ({ show: this.betaNotice ? await this.betaNotice.needed().catch(() => false) : false }));
@@ -619,7 +710,10 @@ export class WebBackend {
     });
     this.on('PATCH', '/conversations/{id}', async ({ body }, { id }) => {
       const c = this.conversation(id);
-      if (typeof body?.title === 'string') c.title = body.title.trim().slice(0, TITLE_MAX) || DEFAULT_TITLE;
+      if (typeof body?.title === 'string') {
+        c.title = body.title.trim().slice(0, TITLE_MAX) || DEFAULT_TITLE;
+        c.named = 'person'; // theirs, and no model's to change
+      }
       if ('pinned' in (body ?? {})) c.pinned_at = body.pinned ? Date.now() : null;
       if ('archived' in (body ?? {})) c.archived_at = body.archived ? Date.now() : null;
       if ('memory_off' in (body ?? {})) c.memory_off = !!body.memory_off;
@@ -629,6 +723,18 @@ export class WebBackend {
       }
       await this.store.saveConversation(c);
       return { ...c };
+    });
+    this.on('POST', '/conversations/{id}/name', async (_r, { id }) => {
+      const c = this.conversation(id);
+      if (c.incognito) throw new HttpError(409, 'An incognito chat isn’t named by a model: nothing about it goes anywhere.');
+      const said = this.saidIn(await this.store.turnsOf(id));
+      if (!said.some((s) => s.who === 'person')) throw new HttpError(409, 'There is nothing in this chat to name it by yet.');
+      const answer = await this.oneAnswer(this.ranOn.get(id) ?? null, RULES, script(said), ROOM);
+      if (answer === null) throw new HttpError(409, 'The model didn’t answer, so the name stays as it is. Try again in a moment.');
+      const name = cleanName(answer);
+      if (!name) throw new HttpError(409, 'The model found nothing to name this chat by yet.');
+      await this.nameTo(c, name);
+      return { id, title: c.title };
     });
     this.on('DELETE', '/conversations/{id}', async (_r, { id }) => {
       for (const t of await this.store.turnsOf(id)) this.running.get(t.turn_id)?.abort();
@@ -887,8 +993,24 @@ export class WebBackend {
       await this.store.saveArtifact({ ...a, data });
       return { bytes };
     });
-    this.on('GET', '/artifacts/{id}/export', () => {
-      throw new HttpError(400, 'Word and PowerPoint files are made by the Primnox desktop app. On the web, copy or download the artifact instead.');
+    this.on('GET', '/web/files/where', async () => ({ on: !!this.machine && (await this.machine.on()), where: this.store.settings[WHERE] ?? null }));
+    this.on('PUT', '/web/files/where', async ({ body }) => {
+      if (body?.where !== 'primnox' && body?.where !== 'browser') throw new HttpError(400, 'Choose where files are made.');
+      this.store.settings[WHERE] = body.where;
+      await this.store.saveSettings();
+      return { where: body.where };
+    });
+    // By the same Python as on the desktop, in the page's box (python/index.ts).
+    this.on('GET', '/artifacts/{id}/export', async ({ query }, { id }) => {
+      const a = art(id);
+      const format = query.get('format') === 'pptx' ? 'pptx' : 'docx';
+      if (a.kind !== 'markdown') throw new HttpError(400, 'Only documents can be saved as Word or PowerPoint.');
+      const { asOffice } = await import('./python');
+      const data = await asOffice(a.title, current(a).content, format, this.maker).catch((e) => {
+        console.warn('[files]', e);
+        throw new HttpError(503, `Your browser couldn’t make the ${format === 'docx' ? 'Word file' : 'slides'}. Check your connection and try again.`);
+      });
+      return new Response(data as unknown as BodyInit, { headers: { 'content-type': madeKind(`x.${format}`).mime } });
     });
     this.on('POST', '/conversations/{id}/artifacts', async ({ body }, { id }) => {
       const c = this.store.conversations.get(id);
@@ -1092,7 +1214,7 @@ export class WebBackend {
       remembered: [...this.store.memories.values()].filter((f) => f.conversation_id === id && f.turn_id && !f.deleted_at).map((f) => ({ id: f.id, text: f.text, turn_id: f.turn_id })),
     }));
     // Only the switches the web has: kept with the other settings.
-    const SWITCHES: Record<string, number> = { 'memory.paused': 0, 'memory.notice': 1, 'memory.sensitive': 0 };
+    const SWITCHES: Record<string, number> = { 'chat.smart_titles': 1, 'memory.paused': 0, 'memory.notice': 1, 'memory.sensitive': 0 };
     const switches = () => ({ tunables: Object.entries(SWITCHES).map(([key, otherwise]) => ({ key, value: Number(this.store.settings[key] ?? otherwise), default: otherwise })) });
     this.on('GET', '/tunables', switches);
     this.on('PATCH', '/tunables', async ({ body }) => {
@@ -1193,7 +1315,7 @@ export class WebBackend {
     const row = (f: FileMeta) => ({
       id: f.id,
       kind: f.kind,
-      source: 'upload',
+      source: f.made ? 'tool_output' : 'upload',
       original_name: f.name,
       bytes: f.bytes,
       status: 'ready',
@@ -1353,7 +1475,12 @@ export class WebBackend {
           continue;
         }
         if (!f || !this.files) {
-          notes.push(`[${a.name} was attached here but is no longer stored.]`);
+          notes.push(`[${a.name} was ${a.sent === false ? 'made' : 'attached'} here but is no longer stored.]`);
+          continue;
+        }
+        // One a reply made: its script is beside that reply, which says more than the file does. Changed by hand since, it is read.
+        if (f.kind === 'other' || (a.sent === false && !f.changed_at)) {
+          notes.push(`[The file ${f.name} was made in answer to this. A script can open it by that name.]`);
           continue;
         }
         if (count >= FILES_PER_REQUEST || bytes + f.bytes > FILE_BYTES_PER_REQUEST) {
@@ -1387,6 +1514,96 @@ export class WebBackend {
       if (notes.length) msg.content = `${msg.content}\n\n${notes.join('\n\n')}`;
       if (parts.length) msg.attachments = parts;
     }
+  }
+
+  /** Runs what the reply wrote to make files, keeps what came of it with the chat, and shows it. What went wrong comes back: for the
+   *  model, which may write the script once more, and for the person. */
+  private async runScripts(turn: TurnRow, from: ScriptStream, notes: string[], signal: AbortSignal, made: (status: 'success' | 'error', summary: string) => void, setStatus: (s: string) => void, mayRetry: boolean):
+    Promise<{ script: string; say: string; person: string } | null> {
+    const again = (script: string, why: string, out = '') => ({
+      script: script && `<make-files>\n${script}\n</make-files>`,
+      say: `[Primnox] No file was made. ${why}${out.trim() ? ` It printed:\n${out.trim().slice(-4000)}` : ''}\nWrite the whole script again between the tags, corrected, and nothing else.`,
+      person: `The file couldn’t be made. ${why} Ask again, or ask for something simpler.`,
+    });
+    const scripts = from.scripts.splice(0).filter((s) => s.trim());
+    if (from.cut) {
+      from.cut = false;
+      if (!mayRetry) made('error', 'cut off before the end');
+      return again('', 'The script stopped in the middle, so write a shorter one.');
+    }
+    if (!scripts.length) return null;
+    const cid = turn.conversation_id;
+    setStatus('tool_running');
+    let wrong: ReturnType<typeof again> | null = null;
+    let count = 0;
+    for (const code of scripts) {
+      let r: Made;
+      try {
+        const { safeName } = await import('./python');
+        const turns = await this.store.turnsOf(cid);
+        const mine = this.store.files.filter((f) => f.conversation_id === cid || turns.some((t) => t.assets?.some((a) => a.id === f.id)));
+        const files = await Promise.all(namedIn(code, mine, safeName).slice(0, 20).map(async (f) => ({ name: f.name, data: await this.files!.get(f.blob ?? f.id) })));
+        r = await this.makeFiles(cid, { code, files, signal, onStep: (step) => this.bus.emit(cid, turn.turn_id, 'tool.step', { step }) });
+      } catch (e) {
+        if (signal.aborted) return null;
+        console.warn('[files]', e);
+        made('error', 'Python didn’t start');
+        notes.push('The file couldn’t be made: this browser didn’t start the part that makes it. Check your connection and ask again, or use the Primnox app.');
+        return null;
+      }
+      if (!r.ok || !r.files.length) {
+        wrong = again(code, r.ok ? 'The script ran, but it saved nothing.' : r.why, r.out);
+        break;
+      }
+      turn.scripts = [...(turn.scripts ?? []), code].slice(-4);
+      for (const f of r.files) {
+        const what = await this.keepMade(turn, f).catch(() => `${f.name} was made, but it couldn’t be kept. Check your connection and ask again.`);
+        if (what) notes.push(what);
+        else count++;
+      }
+      if (r.leftOut) notes.push(`${r.leftOut === 1 ? 'One more file was' : `${r.leftOut} more files were`} made than fit here.`);
+    }
+    // One that is written again is still being made: the person sees one step, and it ends as the second try does.
+    if (wrong && mayRetry) this.bus.emit(cid, turn.turn_id, 'tool.step', { step: 'Trying once more' });
+    else made(wrong ? 'error' : 'success', wrong ? 'the script had an error' : count === 1 ? 'one file' : `${count} files`);
+    return wrong;
+  }
+
+  /** On Primnox's computer for whoever chose that, and in the browser for everybody else and whenever that one can't. */
+  private async makeFiles(chat: string, job: Job): Promise<Made> {
+    const { makeFiles, safeName } = await import('./python');
+    if (this.machine && this.store.settings[WHERE] !== 'browser' && (await this.machine.on())) {
+      let where = this.store.settings[WHERE] as string | undefined;
+      if (where !== 'primnox') {
+        job.onStep?.('Waiting for your answer');
+        where = (await askWhere(job.signal)) ?? undefined;
+        if (where) {
+          this.store.settings[WHERE] = where;
+          await this.store.saveSettings();
+        }
+      }
+      const there = where === 'primnox' ? await onMachine(job, chat, this.machine, safeName) : null;
+      if (there) return there;
+    }
+    return (this.maker ?? makeFiles)(job);
+  }
+
+  /** One file a script made: sealed like an attachment, and under the reply. A sentence when it can't be. */
+  private async keepMade(turn: TurnRow, made: MadeFile): Promise<string | null> {
+    if (made.data.length > MAX_FILE_BYTES) return `${made.name} is over 20 MB, which is more than Primnox Web keeps. Ask for a smaller one, or use the Primnox app.`;
+    const what = madeKind(made.name);
+    const f: FileMeta = { id: `asset_${crypto.randomUUID()}`, name: made.name, mime: what.mime, kind: what.kind, bytes: made.data.length, created_at: Date.now(), conversation_id: turn.conversation_id, sent: true, made: true };
+    try {
+      await this.files!.put(f.id, made.data);
+    } catch (e) {
+      if (e instanceof FilesFull) return e.message;
+      throw e;
+    }
+    this.store.files.unshift(f);
+    await this.store.saveFiles();
+    turn.assets = [...(turn.assets ?? []), { id: f.id, name: f.name, kind: f.kind, sent: false }];
+    this.bus.emit(turn.conversation_id, turn.turn_id, 'asset.ready', { asset_id: f.id, name: f.name, kind: f.kind, sent: false });
+    return null;
   }
 
   /** An artifact the reply wrote: made, or a new version of one in this chat.
@@ -1497,6 +1714,7 @@ export class WebBackend {
     }
     // A "New Chat" takes its name from its first message, as on desktop.
     const titled = c.title === DEFAULT_TITLE && list.length === 1;
+    if (titled) c.named = 'words';
     if (titled) c.title = titleFrom(text || (assets[0]?.name ?? '').replace(/(.)\.[^.]*$/, '$1'));
     c.turn_count = list.length;
     c.updated_at = now;
@@ -1556,7 +1774,13 @@ export class WebBackend {
       turn.status = status;
       this.bus.emit(cid, tid, 'turn.status', { status });
     };
+    let making = false;
+    const made = (status: 'success' | 'error', summary: string) => {
+      if (making) this.bus.emit(cid, tid, 'tool.result', { name: 'make_files', status, summary });
+      making = false;
+    };
     const fail = async (code: string, message: string, retryable: boolean) => {
+      made('error', 'the reply broke off');
       turn.status = 'failed';
       turn.error = { code, message, retryable };
       await this.store.saveTurn(turn).catch(() => undefined);
@@ -1575,17 +1799,27 @@ export class WebBackend {
       return;
     }
 
+    if (profile.name === TESTER_PROFILE_NAME && this.rests('credits')) {
+      await fail('credits_rest', 'AI credits are resting for a moment: Primnox’s team has switched them off while it fixes something. Choose another model under the message box, or try again later.', true);
+      return;
+    }
+
     await this.memory.ready(cid);
     // Artifacts are kept for good, so an incognito chat gets none (as on desktop).
     const conv = this.store.conversations.get(cid);
     const keeps = !!conv && !conv.incognito;
+    // Files a reply makes are kept with the chat, so there has to be somewhere to keep them.
+    const makes = keeps && !!this.files && typeof WebAssembly === 'object' && typeof document === 'object';
     // OpenRouter can search the web for the model (webSearch.ts); other providers can't.
     const searches = isOpenRouter(profile.base_url);
+    // Known from before, or said at once: no reply waits for it.
+    const looking = !!this.pages && (await Promise.race([this.pages.on(), new Promise<boolean>((r) => setTimeout(() => r(false), 1500))]));
     const system =
       (keeps
-        ? SYSTEM_PROMPT + cardsPrompt(this.store.settings['chat.cards'], this.store.settings['look.style']) + ARTIFACT_PROMPT + artifactContext([...this.store.artifacts.values()].filter((a) => a.conversation_id === cid))
+        ? SYSTEM_PROMPT + cardsPrompt(this.store.settings['chat.cards'], this.store.settings['look.style']) + (makes ? FILES_PROMPT : '') + ARTIFACT_PROMPT + artifactContext([...this.store.artifacts.values()].filter((a) => a.conversation_id === cid))
         : SYSTEM_PROMPT + cardsPrompt(this.store.settings['chat.cards'], this.store.settings['look.style'])) +
-      (searches ? webSearchPrompt(new Date()) : '') +
+      (searches ? webSearchPrompt(new Date(), looking) : '') +
+      (looking ? LOOK_PROMPT : '') +
       (conv?.incognito ? '' : called(this.store.settings['person.name'])) +
       this.memory.prompt(conv, list) +
       personal(this.store.settings['chat.instructions']) +
@@ -1612,7 +1846,8 @@ export class WebBackend {
       if (retried.has(t.turn_id)) continue;
       asked.push(t);
       clean.push({ role: 'user', content: messageOf(t) + saidMeanwhile(t) });
-      if (t.assistant_message?.text) clean.push({ role: 'assistant', content: t.assistant_message.text });
+      const said = [t.assistant_message?.text, ...scriptsOf(t, list)].filter(Boolean).join('\n\n');
+      if (said) clean.push({ role: 'assistant', content: said });
     }
     asked.push(turn);
     clean.push({ role: 'user', content: messageOf(turn) });
@@ -1650,6 +1885,23 @@ export class WebBackend {
     let tokensIn: number | null = null;
     let tokensOut: number | null = null;
     const report = (status: 'completed' | 'failed' | 'cancelled', code: string | null = null) => {
+      // Its own way, and never the other: an incognito reply on AI credits went up with the account it was from (2026-12-31).
+      if (conv?.incognito) {
+        if (this.store.settings['privacy.count_incognito'] === 'off') return;
+        try {
+          this.countIncognito?.({
+            place: 'web',
+            model: profile.name === TESTER_PROFILE_NAME || isPublicModel(profile.base_url) ? profile.model : isHere(profile.base_url) ? 'local' : 'other',
+            status,
+            first_reply: list.length === 1,
+            first_token_ms: firstAt === null ? null : Math.round(firstAt - started),
+            total_ms: Math.round(performance.now() - started),
+          });
+        } catch {
+          /* a count that can't be sent changes nothing for the person */
+        }
+        return;
+      }
       if (profile.name !== TESTER_PROFILE_NAME || !this.reportTurn) return;
       try {
         this.reportTurn({
@@ -1719,7 +1971,42 @@ export class WebBackend {
           },
         })
       : null;
+    // A script that makes files is taken out before that (python/script.ts), and run when the reply is whole.
+    /** The script had an error and is being written again: the words around it were said already. */
+    let mending = false;
+    let broken = '';
+    const scripts = makes
+      ? new ScriptStream(() => {
+          if (making) return;
+          making = true;
+          if (!mending) flush();
+          this.bus.emit(cid, tid, 'tool.call', { name: 'make_files', arguments: {} });
+        })
+      : null;
+    // A page it asks to look at (pages/look.ts): opened when it has stopped, and then it goes on.
+    const looks = looking ? new LookStream() : null;
+    let looked = 0;
+    /** Where in `text` this go began. */
+    let goFrom = 0;
+    const pagesShown: ChatMessage[] = [];
+    const read = (given: string) => {
+      const piece = looks ? looks.push(given) : given;
+      const shown = arts ? arts.push(piece) : piece;
+      if (!shown || mending) return;
+      // A reply that begins with its script begins, for the person, with a few empty lines.
+      const words = text ? shown : shown.trimStart();
+      text += words;
+      pending += words;
+      if (!timer) timer = setTimeout(() => flush(false), paintMs());
+    };
     const finishArtifacts = async () => {
+      if (scripts) read(scripts.end());
+      if (looks) {
+        const held = looks.end();
+        looks.take();
+        if (held) read(held);
+      }
+      if (making && ac.signal.aborted) made('error', 'stopped');
       if (!arts) return;
       const tail = arts.end();
       if (tail) {
@@ -1761,18 +2048,24 @@ export class WebBackend {
             streaming = true;
             firstAt = performance.now();
             setStatus('streaming');
+            this.nameSoon(cid, profileName); // the name may be there before the reply is
           }
           if (ev.text.trim()) replied = true;
-          const shown = arts ? arts.push(ev.text) : ev.text;
-          if (shown) {
-            text += shown;
-            pending += shown;
-            if (!timer) timer = setTimeout(() => flush(false), paintMs());
-          }
+          read(scripts ? scripts.push(ev.text) : ev.text);
         } else if (ev.type === 'done') {
           finish = ev.finishReason;
         } else if (ev.type === 'error') {
           if (ev.code === 'cancelled_by_user' || ac.signal.aborted) break;
+          // The picture of a page was for a model that reads words only. It has the words.
+          if (ev.code === 'no_pictures' && pagesShown.some((m) => m.attachments)) {
+            for (const m of pagesShown) {
+              if (!m.attachments) continue;
+              delete m.attachments;
+              m.content += '\n[You can’t be shown the picture: this model reads words only. Never say how the page looks.]';
+            }
+            source = open();
+            continue attempts;
+          }
           // A paused or spent beta key looks like a refused key to OpenRouter's caller:
           // say which limit it was and when it frees up, not "check your key".
           const onCredits = profile.name === TESTER_PROFILE_NAME && (ev.code === 'provider_auth' || ev.code === 'provider_quota');
@@ -1808,6 +2101,44 @@ export class WebBackend {
           return;
         }
       }
+      const wanted = looks && !ac.signal.aborted ? looks.take() : null;
+      if (wanted) {
+        flush();
+        const more = looked < MOST_LOOKS;
+        this.bus.emit(cid, tid, 'tool.call', { name: 'look_at_page', arguments: { url: wanted.url } });
+        setStatus('tool_running');
+        const page = more ? await this.pages!.look(wanted, ac.signal).catch(() => null) : ({ ok: false, why: 'enough' } as const);
+        if (!page || ac.signal.aborted) {
+          this.bus.emit(cid, tid, 'tool.result', { name: 'look_at_page', status: 'error', summary: 'stopped' });
+          break;
+        }
+        this.bus.emit(cid, tid, 'tool.result', page.ok
+          ? { name: 'look_at_page', status: 'success', summary: page.title || page.url, links: [{ title: page.title, url: page.url }] }
+          : { name: 'look_at_page', status: 'error', summary: page.why === 'enough' ? 'enough pages for one answer' : inWords(page.why) });
+        if (page.ok && keeps && this.files) {
+          const data = Uint8Array.from(atob(page.picture), (c) => c.charCodeAt(0));
+          const what = await this.keepMade(turn, { name: pictureName(page.title, page.url), data }).catch(() => 'The picture of the page couldn’t be kept.');
+          if (what) notes.push(what);
+        }
+        // One more than it may have: told once, and after that what it asks for is left alone.
+        if (looked > MOST_LOOKS) break;
+        looked++;
+        const told: ChatMessage = page.ok
+          ? { role: 'user', content: aboutPage(page, looked < MOST_LOOKS), attachments: [{ type: 'image', mime: 'image/jpeg', data: page.picture }] }
+          : { role: 'user', content: `[Primnox] ${wanted.url} wasn’t opened. ${page.why === 'enough' ? 'That were enough pages for one answer.' : inWords(page.why)} Go on with your answer without it, and say so if it matters. Don’t repeat what you said before.` };
+        pagesShown.push(told);
+        clean.push({ role: 'assistant', content: `${text.slice(goFrom).trim()}\n<look-at>${wanted.url}</look-at>`.trim() }, told);
+        if (text.trim() && !text.endsWith('\n\n')) {
+          text = `${text.trimEnd()}\n\n`;
+          pending = '\n\n';
+        }
+        goFrom = text.length;
+        replied = false;
+        spentIn = tokensIn ?? 0;
+        spentOut = tokensOut ?? 0;
+        source = open();
+        continue attempts;
+      }
       if (!replied && !askedAgain && !ac.signal.aborted) {
         askedAgain = true;
         spentIn = tokensIn ?? 0;
@@ -1816,6 +2147,26 @@ export class WebBackend {
         continue attempts;
       }
       await saving;
+      if (scripts && !ac.signal.aborted) {
+        const more = scripts.end();
+        if (more) read(more);
+        const wrong = await this.runScripts(turn, scripts, notes, ac.signal, made, setStatus, !mending);
+        if (ac.signal.aborted) break;
+        if (wrong && !mending) {
+          mending = true;
+          broken = wrong.person;
+          clean.push({ role: 'assistant', content: `${text.trim()}\n\n${wrong.script}`.trim() }, { role: 'user', content: wrong.say });
+          spentIn = tokensIn ?? 0;
+          spentOut = tokensOut ?? 0;
+          source = open();
+          continue attempts;
+        }
+        // Still wrong, or it was asked to write the script again and wrote none.
+        if (wrong || (mending && !turn.scripts?.length)) {
+          made('error', 'the script had an error');
+          notes.push(wrong?.person ?? broken);
+        }
+      }
       if (misfits.length && !askedWhole && !ac.signal.aborted) {
         askedWhole = true;
         const names = misfits.splice(0).map((a) => `"${a.title}" (id ${a.id})`).join(', ');
@@ -1853,7 +2204,7 @@ export class WebBackend {
       report('cancelled');
       return;
     }
-    if (!text.trim() && !turn.artifacts?.length) {
+    if (!text.trim() && !turn.artifacts?.length && !turn.scripts?.length) {
       report('failed', 'empty_reply');
       await fail('empty_reply', 'The model sent back nothing. Try again.', true);
       return;
@@ -1870,11 +2221,65 @@ export class WebBackend {
     await this.store.saveTurn(turn).catch(() => undefined);
     this.bus.emit(cid, tid, 'turn.completed', { assistant_message: { text } });
     report('completed');
+    this.nameSoon(cid, profileName, true);
+  }
+
+  // ── names ──────────────────────────────────────────────────────────────
+  private readonly names: boolean;
+  /** The model each chat's last reply was asked of; null, or none: the one in use. */
+  private ranOn = new Map<string, string | null>();
+  /** The chats being asked about, and whether that is to be done again: a quick reply ends while its beginning is still being dealt with. */
+  private naming = new Map<string, boolean>();
+
+  private saidIn(list: readonly TurnRow[]): Said[] {
+    const again = new Set(list.map((t) => t.retry_of).filter(Boolean));
+    return list.filter((t) => !again.has(t.turn_id)).flatMap((t) => [
+      { who: 'person' as const, words: t.user_message.text || (t.assets ?? []).map((a) => a.name).join(', ') },
+      ...(t.assistant_message?.text ? [{ who: 'primnox' as const, words: t.assistant_message.text }] : []),
+    ]).filter((s) => s.words.trim());
+  }
+
+  private async nameTo(c: ConversationRow, name: string | null): Promise<void> {
+    const other = !!name && name !== c.title;
+    if (name) { c.title = name; c.named = 'model'; }
+    c.looked_at = c.turn_count;
+    await this.store.saveConversation(c);
+    if (other) this.bus.emit(c.id, null, 'conversation.titled', { title: name });
+  }
+
+  /** In the background: a chat with no name yet gets one (when a reply begins, or has `ended`), and one that has grown is looked at again. */
+  private nameSoon(cid: string, profile: string | null, ended = false): void {
+    this.ranOn.set(cid, profile);
+    if (this.naming.has(cid)) { if (ended) this.naming.set(cid, true); return; }
+    this.naming.set(cid, false);
+    void this.nameNow(cid, ended).catch(() => undefined).finally(() => {
+      const more = this.naming.get(cid);
+      this.naming.delete(cid);
+      if (more) this.nameSoon(cid, this.ranOn.get(cid) ?? null, true);
+    });
+  }
+
+  private async nameNow(cid: string, ended: boolean): Promise<void> {
+    const c = this.store.conversations.get(cid);
+    if (!this.names || !c || c.incognito || Number(this.store.settings['chat.smart_titles'] ?? 1) !== 1) return;
+    const list = await this.store.turnsOf(cid);
+    const said = this.saidIn(list);
+    const theirs = said.filter((s) => s.who === 'person').map((s) => s.words);
+    /* One from before this was written down has its first message's words, or else a name that may be the person's own. */
+    const by: Giver = c.named ?? (c.title === DEFAULT_TITLE || firstWordsOf(c.title, theirs[0] ?? '') ? 'words' : 'person');
+    const replies = c.turn_count;
+    if (!due(by, c.looked_at ?? 0, replies) || (by !== 'words' && !ended) || nothingYet(theirs)) return;
+    const { title, named } = c;
+    const answer = await this.oneAnswer(this.ranOn.get(cid) ?? null, RULES, script(said, by === 'model' ? title : null), ROOM);
+    const now = this.store.conversations.get(cid);
+    // Not asked, really; or renamed or deleted while it was: theirs stands.
+    if (answer === null || !now || now.title !== title || now.named !== named) return;
+    const name = cleanName(answer);
+    if (name || by === 'model' || replies > MOST_ASKED) await this.nameTo(now, name);
   }
 }
 
-const SYSTEM_PROMPT =
-  'You are Primnox, a helpful assistant. Answer clearly and directly. Use Markdown when it helps.';
+const SYSTEM_PROMPT = `You are Primnox, a helpful assistant. ${SIZE} ${SENT}\n\n${LAYOUT}`;
 
 /** What the model is given as the message: the person's words, or that there were none (desktop: chat/wordless.py).
  *  Providers refuse a message with nothing in it. */
@@ -1891,6 +2296,12 @@ function titleFrom(text: string): string {
   return one.length > TITLE_MAX ? `${one.slice(0, TITLE_MAX - 1).trimEnd()}…` : one || DEFAULT_TITLE;
 }
 
+
+/** The scripts of a chat's last two replies that made files, as the model wrote them: it changes what it can see. */
+function scriptsOf(t: TurnRow, list: TurnRow[]): string[] {
+  const last = list.filter((x) => x.scripts?.length).slice(-2);
+  return last.includes(t) ? t.scripts!.filter((s) => s.length < 30_000).map((s) => `<make-files>\n${s}\n</make-files>`) : [];
+}
 
 /** Files sent with the chat, newest first, until this much has gone with one request. */
 const FILES_PER_REQUEST = 10;
@@ -1969,6 +2380,8 @@ function friendlyModelError(code: string, raw: string, started = false): string 
       return 'The provider is limiting requests right now. Wait a moment, then try again.';
     case 'model_unavailable':
       return 'That model isn’t available from the provider. Pick another one in the model menu.';
+    case 'no_pictures':
+      return 'This model can’t look at pictures, so your message wasn’t answered. Pick another model in the model menu, then try again.';
     case 'provider_unreachable':
       return started
         ? 'The connection to the model dropped, so this reply was cut off. Try again to get all of it.'

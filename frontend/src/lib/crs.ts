@@ -190,11 +190,18 @@ export function reduce(state: ConversationState, e: CrsEvent): ConversationState
         }],
       })) };
 
+    // Primnox Web only: how far a step is that takes a while, the first time files are made (web/python).
+    case 'tool.step':
+      return { ...s, turns: upsert(s.turns, id, t => ({
+        ...t,
+        toolCalls: t.toolCalls.map((c, i) => (i === t.toolCalls.length - 1 && c.status === 'running' ? { ...c, arguments: { ...c.arguments, step: e.payload.step } } : c)),
+      })) };
+
     case 'tool.result':
       return { ...s, turns: upsert(s.turns, id, t => ({
         ...t,
         toolCalls: t.toolCalls.map((c, i) => i === t.toolCalls.length - 1
-          ? { ...c, status: e.payload.status || 'done', summary: e.payload.summary, links: e.payload.links, ...(e.payload.todos ? { todos: e.payload.todos } : {}) }
+          ? { ...c, status: e.payload.status || 'done', summary: e.payload.summary, links: e.payload.links, ...(e.payload.code ? { code: e.payload.code } : {}), ...(e.payload.todos ? { todos: e.payload.todos } : {}) }
           : c),
       })) };
 
@@ -282,7 +289,7 @@ export function reduce(state: ConversationState, e: CrsEvent): ConversationState
       return { ...s, turns: upsert(s.turns, id, t => ({
         ...t,
         assets: [...t.assets, {
-          id: e.payload.asset_id, name: e.payload.name, kind: e.payload.kind,
+          id: e.payload.asset_id, name: e.payload.name, kind: e.payload.kind, ...(typeof e.payload.sent === 'boolean' ? { sent: e.payload.sent } : {}),
         }],
       })) };
 
@@ -750,7 +757,7 @@ export type WebSync = {
   signed_in: boolean;
   asked: boolean;
   on: boolean;
-  state: 'off' | 'starting' | 'ok' | 'sending' | 'needs_passphrase' | 'signed_out' | 'offline' | 'full' | 'locked' | 'many_gone';
+  state: 'off' | 'starting' | 'ok' | 'sending' | 'needs_passphrase' | 'signed_out' | 'offline' | 'full' | 'locked' | 'many_gone' | 'resting';
   /** Still to be sent. */
   left: number;
   /** When both sides last agreed, in seconds. */
@@ -1257,6 +1264,8 @@ export const api = {
     method: 'PATCH', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(patch),
   }).then(json),
+  /** "Auto rename": its model gives the chat a name, and keeps it up from then on (backend chat/titles.py, web/naming.ts). */
+  nameConversation: (id: string): Promise<{ id: string; title: string }> => fetch(`${API}/conversations/${id}/name`, { method: 'POST' }).then(json),
   /** The chat's desk tile, designed by the model now if it has none (backend chat/tiles.py). */
   designTile: (id: string): Promise<{ id: string; tile: unknown }> =>
     fetch(`${API}/conversations/${id}/tile`, { method: 'POST' }).then(json),
@@ -2107,6 +2116,7 @@ export const api = {
      backend never stores it and no response carries it back. */
   signinPassword: (email: string, password: string) => post('/account/signin/password', { email, password }),
   signupPassword: (email: string, password: string) => post('/account/signup/password', { email, password }),
+  forgotPassword: (email: string) => post('/account/signin/forgot', { email }),
   signinGithub: () => post('/account/signin/github'),
   signinCancel: () => post('/account/signin/cancel'),
   signout: () => post('/account/signout'),
@@ -2570,6 +2580,7 @@ function fromBlocks(blocks: any[], turn: Turn): Partial<Turn> {
       // A reopened chat keeps the pages its web steps found (tracker 1.15).
       ...(Array.isArray(b.links) ? { links: b.links } : {}),
       ...(Array.isArray(b.todos) ? { todos: b.todos } : {}),
+      ...(b.code ? { code: b.code } : {}),
     })),
     // A question still parked comes from the history row itself; keep it.
     permissions: [...stored, ...turn.permissions.filter(p => !stored.some(s => s.id === p.id))],

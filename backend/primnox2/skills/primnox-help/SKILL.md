@@ -25,7 +25,8 @@ see also gets the pages with charts, photos or scans as pictures, and the pictur
 PowerPoint files, and can look at another page later. So a scan is read on Linux and macOS too.
 Not with the Privacy Mirror on and a hosted model: then only the words go.
 While a long answer is read, the question stays on one line at the top (Code too).
-Incognito chats are not saved and nothing is remembered from them. They can
+Incognito chats are not saved and nothing is remembered from them. Primnox counts that a reply came, from which model and
+how fast, with no words and no name ("Don't count mine" in the chat, or Settings › Privacy & Security, stops it). They can
 read a page, a PDF or a mail, but not save a file, run code or show a picture
 of a window. Deleting a chat deletes its messages, its artifacts and what was
 read for it; other files stay in the Library.
@@ -93,6 +94,8 @@ task list stay under the reply as "Still to do", with "Carry on".
 - Another model: the menu under the message, in chat and Code. "All models…" there
   finds one by a part of its name. New services are added in Settings › Models.
 - No model of your own: AI credits, where Primnox pays for replies. Ask in the model menu under a message, or in Settings › Models or › Account; the team answers there. With them, choose "Primnox AI credits" in the model menu (chat and Code). Primnox is told how those replies went (model, times, tokens, failed or not), never a word of them; Settings › Account › Beta turns that off.
+- Forgotten password for the Primnox account: signed out, type the email on the sign-in screen and press "Forgot your password?", in the app or on the web. A
+  link comes by mail (look in spam too) and opens the page for a new one, which holds for both. At least 8 characters.
 - Deleting the Primnox account: on the web (tester.primnox.tech), Settings › Account › Delete account. It takes all
   that Primnox's server keeps; this PC stays, and so does a copy an older version put in their own GitHub. Somebody locked out of the web by a
   forgotten passphrase finds it on the screen that asks for it too. "I've lost both" there keeps the account, and empties it.
@@ -218,7 +221,7 @@ Ctrl+Shift+I model · Ctrl+Shift+E effort · Ctrl+Enter commits.
 ## What it can do by itself
 
 Its tools are listed in every turn (files in your personal folders, the
-project in Code, a sandbox for Python, JavaScript and shell, web search and
+project in Code (no sandbox there: commands run in the project, a PDF or chart lands in its folder), in a chat a sandbox for Python, JavaScript and shell, web search and
 links when connected, memory, calendar, connected apps, workspaces, slide
 decks). Its skills are listed too, and it reads one when a task needs it.
 Skills have their own page, Library > Skills: describe what the skill should do and
@@ -249,12 +252,16 @@ the foot of Memory turns the first off. It learns two more things, both shown th
   Somebody close has another name now, or it was written wrongly: say it once ("Rohan is called Riya now, she's my daughter",
   "my daughter's name is Ayesha, not Aisha") and all that is known goes along, with Undo.
 - **The same on the web**: Settings › Account › Chats on the web too keeps chats, projects, artifacts and memory the same on this PC and in
-  Primnox Web (any browser, a phone too, signed in to the same account). Asked once, off until they say yes. An encrypted copy is on
+  Primnox Web (any browser, a phone too, signed in to the same account). Told once before anything goes; "Keep them only on this PC" there, or that switch, keeps them here, and an earlier no stays one. An encrypted copy is on
   Primnox's server; Primnox could open it unless they set their own passphrase in Primnox Web. That passphrase and the 24 recovery words both lost: on the web's
   passphrase screen, Use your recovery words > I've lost both empties the account to begin again; a PC keeps its chats. Deleting in one place deletes in the
   other. Never sent: incognito chats, chats a model on this PC answered in, Code sessions, files (their names only).
+- **Files on the web**: ask in a chat there for a PDF, Word, Excel, PowerPoint, chart or ZIP and it is under the reply. Made on
+  Primnox's computer at Amazon or in their own browser (15 to 25 MB are fetched the first time): asked before the first, changed in Settings > Privacy & Security.
+  Not in an incognito chat.
 - Somebody else types and says so ("hi, this is his sister"): nothing is learned from it and nothing about the owner is shown (memory, to-do list, calendar),
-  until "it's me again", an hour later, or in another chat. What only a file or a web page says is not remembered by itself.
+  until "it's me again", an hour later, or in another chat. What only a file or a web page says (their own site too) is not remembered by itself:
+  the step says "Not saved to memory", the reply asks, and a "yes" keeps what it asked about.
   A Code session gets only what has to do with the work; it can look up the rest when asked.
 - Taking a finished program, app, website or firmware apart (reverse engineering): in a Code session, just ask. REA by morluto is built in, all 288 tools;
   the first time it downloads about 50 to 110 MB by itself. Not in an ordinary chat. Off: Library › Skills. Whose work Primnox is built on: Settings › Help.

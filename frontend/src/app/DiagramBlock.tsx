@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useImperativeHandle, useRef, useState, type RefObject } from 'react';
 import {
   Button,
   Caption1,
@@ -7,6 +7,11 @@ import {
   DialogContent,
   DialogSurface,
   DialogTitle,
+  Menu,
+  MenuItem,
+  MenuList,
+  MenuPopover,
+  MenuTrigger,
   ToggleButton,
   Tooltip,
   makeStyles,
@@ -15,12 +20,12 @@ import {
 } from '@fluentui/react-components';
 import { Dialog } from './Dialog';
 import { useSaveAsArtifact } from './saveAsArtifact';
-import { GooSpinner, PnxSparkle20, PnxBranch20, PnxCheck20, PnxCode20, PnxCopy20, PnxDownload20, PnxExpand20, PnxImage20, PnxOrganization20, useThemeMode } from '@primnox/ui';
+import { GooSpinner, PnxBookmark20, PnxBranch20, PnxCheck20, PnxCode20, PnxCopy20, PnxDownload20, PnxExpand20, PnxImage20, PnxOrganization20, useThemeMode } from '@primnox/ui';
 import { api } from '../lib/crs';
-import { saveArtifact } from './artifactMeta';
+import { saveArtifact, saveBlob } from './artifactMeta';
+import { asFile, behind, drawDiagram } from '../lib/diagram';
 import { svgToPng } from '../lib/svgImage';
 import { failed as sayFailed } from '../lib/notice';
-import { stamp } from './stamp';
 
 const useStyles = makeStyles({
   card: {
@@ -50,10 +55,9 @@ const useStyles = makeStyles({
     minHeight: '96px',
     alignItems: 'center',
     '& svg': { maxWidth: '100%', height: 'auto' },
-    // Mermaid's base theme draws square boxes; the reference's are softened.
-    '& .node rect, & .cluster rect': { rx: '8px', ry: '8px' },
   },
-  canvasLarge: { minHeight: '60vh', '& svg': { maxWidth: '100%', maxHeight: '70vh' } },
+  // Scrolled, not shrunk: a tall one made to fit was too small to read.
+  canvasLarge: { minHeight: '60vh', maxHeight: '74vh', overflow: 'auto', alignItems: 'flex-start', '& svg': { maxWidth: '100%', height: 'auto' } },
   pre: {
     margin: `0 ${tokens.spacingHorizontalM} ${tokens.spacingVerticalM}`,
     padding: tokens.spacingHorizontalM,
@@ -66,51 +70,11 @@ const useStyles = makeStyles({
   },
   note: { color: tokens.colorNeutralForeground3, padding: `0 ${tokens.spacingHorizontalM} ${tokens.spacingVerticalS}`, display: 'block' },
   surface: { width: 'min(1200px, 94vw)', maxWidth: 'none' },
+  bare: { width: '100%', height: '100%', minHeight: 0, display: 'grid', placeItems: 'center' },
+  // To the panel's width or height, whichever is reached first. Mermaid's own max-width, its natural size, keeps a small one small.
+  bareDrawing: { width: '100%', height: '100%', minHeight: 0, display: 'grid', placeItems: 'center', '& svg': { width: '100%', height: '100%', minHeight: 0 } },
   frame: { width: '100%', height: '70vh', border: 0, borderRadius: tokens.borderRadiusMedium },
 });
-
-/* Mermaid is a large library and most replies never contain a diagram, so it
-   is loaded the first time one appears rather than with the app. */
-let mermaidModule: Promise<typeof import('mermaid')['default']> | null = null;
-const loadMermaid = () => (mermaidModule ??= import('mermaid').then((m) => m.default));
-
-/* Mermaid takes concrete colours, not CSS variables, so the Fluent theme's
-   resolved values are read off the rendered card and handed over. */
-function themeVariables(el: HTMLElement) {
-  const css = getComputedStyle(el);
-  const v = (name: string) => css.getPropertyValue(`--${name}`).trim();
-  return {
-    darkMode: true,
-    background: 'transparent',
-    fontFamily: v('fontFamilyBase') || 'Segoe UI, sans-serif',
-    fontSize: '14px',
-    primaryColor: v('colorNeutralBackground1'),
-    primaryBorderColor: v('colorNeutralStroke1'),
-    primaryTextColor: v('colorNeutralForeground1'),
-    secondaryColor: v('colorNeutralBackground3'),
-    secondaryBorderColor: v('colorNeutralStroke1'),
-    secondaryTextColor: v('colorNeutralForeground1'),
-    tertiaryColor: v('colorNeutralBackground2'),
-    tertiaryBorderColor: v('colorNeutralStroke2'),
-    tertiaryTextColor: v('colorNeutralForeground2'),
-    lineColor: v('colorNeutralForeground3'),
-    textColor: v('colorNeutralForeground1'),
-    mainBkg: v('colorNeutralBackground1'),
-    nodeBorder: v('colorNeutralStroke1'),
-    clusterBkg: v('colorNeutralBackground2'),
-    clusterBorder: v('colorNeutralStroke2'),
-    edgeLabelBackground: v('colorNeutralBackground2'),
-    titleColor: v('colorNeutralForeground1'),
-    noteBkgColor: v('colorNeutralBackground3'),
-    noteTextColor: v('colorNeutralForeground1'),
-    noteBorderColor: v('colorNeutralStroke1'),
-    actorBkg: v('colorNeutralBackground1'),
-    actorBorder: v('colorBrandStroke1'),
-    actorTextColor: v('colorNeutralForeground1'),
-    signalColor: v('colorNeutralForeground2'),
-    signalTextColor: v('colorNeutralForeground1'),
-  };
-}
 
 type RenderState = { status: 'drawing' } | { status: 'drawn'; svg: string } | { status: 'failed'; message: string };
 
@@ -128,7 +92,11 @@ type RenderState = { status: 'drawing' } | { status: 'drawn'; svg: string } | { 
  * Source is one toggle away, and a diagram that won't parse falls back to it
  * with the reason.
  */
-export function DiagramBlock({ source, streaming = false }: { source: string; streaming?: boolean }) {
+export type DiagramHandle = { explore: () => void };
+
+/* `bare`: the drawing alone, as large as what it is in, for an artifact's panel: that has a name, zoom, code and Share of its own, and in
+ * a card inside it a diagram was a third of its size. */
+export function DiagramBlock({ source, streaming = false, bare = false, handle }: { source: string; streaming?: boolean; bare?: boolean; handle?: RefObject<DiagramHandle | null> }) {
   const styles = useStyles();
   const reactId = useId().replace(/[^a-zA-Z0-9]/g, '');
   const cardRef = useRef<HTMLDivElement>(null);
@@ -152,21 +120,12 @@ export function DiagramBlock({ source, streaming = false }: { source: string; st
       const el = cardRef.current;
       if (!el) return;
       try {
-        const mermaid = await loadMermaid();
-        mermaid.initialize({
-          startOnLoad: false,
-          securityLevel: 'strict',
-          theme: 'base',
-          themeVariables: { ...themeVariables(el), darkMode: effectiveMode === 'dark' },
-          flowchart: { curve: 'basis', htmlLabels: false },
-        });
-        const valid = await mermaid.parse(source, { suppressErrors: true });
-        if (!valid) {
+        counter.current += 1;
+        const svg = await drawDiagram(source, el, effectiveMode === 'dark', `diagram-${reactId}-${counter.current}`);
+        if (svg === null) {
           if (live) setState(streaming ? { status: 'drawing' } : { status: 'failed', message: "This diagram's syntax isn't something Mermaid can draw." });
           return;
         }
-        counter.current += 1;
-        const { svg } = await mermaid.render(`diagram-${reactId}-${counter.current}`, source);
         if (live) setState({ status: 'drawn', svg });
       } catch (e) {
         if (live) setState(streaming ? { status: 'drawing' } : { status: 'failed', message: e instanceof Error ? e.message : String(e) });
@@ -181,26 +140,31 @@ export function DiagramBlock({ source, streaming = false }: { source: string; st
   const [imageNote, setImageNote] = useState<string | null>(null);
   /* Copy as image; where the window will not let a page write images to the
      clipboard, the same PNG is saved as a file instead. */
-  const copyImage = async () => {
-    if (!state || state.status !== 'drawn') return;
+  const save = async (format: 'png' | 'svg') => {
+    if (state.status !== 'drawn' || !cardRef.current) return;
     try {
-      const png = await svgToPng(state.svg, effectiveMode === 'dark' ? '#191919' : '#ffffff');
+      const file = await asFile(state.svg, behind(cardRef.current));
+      if (format === 'svg') saveArtifact('Diagram', 'svg', null, file);
+      else saveBlob(await svgToPng(file, 'transparent'), 'Diagram.png');
+    } catch (e) {
+      sayFailed('Could not save the diagram.')(e);
+    }
+  };
+  const copyImage = async () => {
+    if (state.status !== 'drawn' || !cardRef.current) return;
+    try {
+      const png = await svgToPng(await asFile(state.svg, behind(cardRef.current)), 'transparent');
       try {
         await navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]);
         setImageNote('Copied as image');
       } catch {
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(png);
-        a.download = 'Diagram.png';
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        window.setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        saveBlob(png, 'Diagram.png');
         setImageNote('Saved as Diagram.png');
-        stamp('Exported');
       }
     } catch (e) {
-      setImageNote(e instanceof Error ? e.message : 'Could not make an image.');
+      // It was said in the button's tooltip alone, which is to say nowhere.
+      sayFailed('Could not make an image of the diagram.')(e);
+      return;
     }
     window.setTimeout(() => setImageNote(null), 2200);
   };
@@ -235,6 +199,35 @@ export function DiagramBlock({ source, streaming = false }: { source: string; st
 
   const drawn = state.status === 'drawn' ? state.svg : null;
   const failed = state.status === 'failed';
+  useImperativeHandle(handle, () => ({ explore: () => void exploreAsGraph() }));
+  const graph = (
+    <Dialog open={graphOpen} onOpenChange={(_, d) => setGraphOpen(d.open)}>
+      <DialogSurface className={styles.surface}>
+        <DialogBody>
+          <DialogTitle>Interactive graph</DialogTitle>
+          <DialogContent>
+            {/* srcDoc, not a URL: the diagram is a POST body, and a sandboxed
+                frame keeps the viewer's scripts away from the app. */}
+            {graphHtml && <iframe title="Interactive graph" srcDoc={graphHtml} sandbox="allow-scripts" className={styles.frame} />}
+          </DialogContent>
+          <DialogActions>
+            <Button appearance="primary" onClick={() => setGraphOpen(false)}>
+              Close
+            </Button>
+          </DialogActions>
+        </DialogBody>
+      </DialogSurface>
+    </Dialog>
+  );
+
+  if (bare && !failed) {
+    return (
+      <div className={styles.bare} ref={cardRef}>
+        {drawn ? <div className={styles.bareDrawing} dangerouslySetInnerHTML={{ __html: drawn }} /> : <GooSpinner size="tiny" label="Drawing…" />}
+        {graph}
+      </div>
+    );
+  }
 
   return (
     <div className={styles.card} ref={cardRef}>
@@ -268,7 +261,7 @@ export function DiagramBlock({ source, streaming = false }: { source: string; st
               <Button
                 size="small"
                 appearance="subtle"
-                icon={<PnxSparkle20 />}
+                icon={<PnxBookmark20 />}
                 aria-label="Save diagram as artifact"
                 disabled={savingAs}
                 onClick={async () => {
@@ -288,15 +281,23 @@ export function DiagramBlock({ source, streaming = false }: { source: string; st
             </Tooltip>
           )}
           {drawn && (
-            <Tooltip content="Download as SVG" relationship="label">
-              <Button
-                size="small"
-                appearance="subtle"
-                icon={<PnxDownload20 />}
-                aria-label="Download diagram as SVG"
-                onClick={() => saveArtifact('Diagram', 'svg', null, drawn)}
-              />
-            </Tooltip>
+            <Menu positioning="below-end">
+              <MenuTrigger disableButtonEnhancement>
+                <Tooltip content="Download" relationship="label">
+                  <Button size="small" appearance="subtle" icon={<PnxDownload20 />} aria-label="Download diagram" />
+                </Tooltip>
+              </MenuTrigger>
+              <MenuPopover>
+                <MenuList>
+                  <MenuItem icon={<PnxImage20 />} secondaryContent=".png" onClick={() => void save('png')}>
+                    Image
+                  </MenuItem>
+                  <MenuItem icon={<PnxDownload20 />} secondaryContent=".svg" onClick={() => void save('svg')}>
+                    Image that stays sharp at any size
+                  </MenuItem>
+                </MenuList>
+              </MenuPopover>
+            </Menu>
           )}
           {drawn && (
             <Tooltip content="View larger" relationship="label">
@@ -343,23 +344,7 @@ export function DiagramBlock({ source, streaming = false }: { source: string; st
         </DialogSurface>
       </Dialog>
 
-      <Dialog open={graphOpen} onOpenChange={(_, d) => setGraphOpen(d.open)}>
-        <DialogSurface className={styles.surface}>
-          <DialogBody>
-            <DialogTitle>Interactive graph</DialogTitle>
-            <DialogContent>
-              {/* srcDoc, not a URL: the diagram is a POST body, and a sandboxed
-                  frame keeps the viewer's scripts away from the app. */}
-              {graphHtml && <iframe title="Interactive graph" srcDoc={graphHtml} sandbox="allow-scripts" className={styles.frame} />}
-            </DialogContent>
-            <DialogActions>
-              <Button appearance="primary" onClick={() => setGraphOpen(false)}>
-                Close
-              </Button>
-            </DialogActions>
-          </DialogBody>
-        </DialogSurface>
-      </Dialog>
+      {graph}
     </div>
   );
 }

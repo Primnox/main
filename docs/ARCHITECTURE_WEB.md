@@ -61,11 +61,11 @@ major revision of this document.
 | D3 | **BYO model key, stored encrypted in the user's GitHub repo.** | The key is vault data like any other. It is decrypted in the browser per session and sent directly to the provider. |
 | D4 | **Keep a real backend: Render + Supabase Postgres.** | Under D1/D2 it is a coordination plane, not an orchestrator. §3.2 lists exactly what it does. |
 | D5 | **Two independent auth relationships.** Supabase Auth = identity. GitHub App = repo authorization. | A user can disconnect GitHub without deleting their account, and vice versa. |
-| D6 | **Two desktop guarantees are given up on web and documented as such:** fully-local/offline inference, and OS-level sandbox isolation. | See §13, §15. Web runs no code at all (D10); inference is always a network call. |
+| D6 | **Two desktop guarantees are given up on web and documented as such:** fully-local/offline inference, and OS-level sandbox isolation. | See §13, §15. Web runs a model's code only to make files, in the browser's own walls (D10, §13); inference is always a network call. |
 | D7 | **The Privacy Mirror / PII scrubber is removed.** | Plaintext context reaches the chosen provider, as with any BYO-key web client. The honest security statement is §2.2. |
 | D8 | **Host:** static SPA at `cyanexani.github.io/primnox-chat`, reusing the `frontend/` Tactical Telemetry UI. | Vite `base: '/primnox-chat/'`. No SSR. Deployed from a personal repo, not the org. |
 | D9 | **Build order:** Foundation → Memory → Assets/Canvas → Knowledge Graph → Tools → Ambient. | Each phase ships independently and leaves a working app. (Foundation, files and tools were built, and a simple memory on 2026-12-30: `frontend/src/web/memory/`; the rest was not.) |
-| D10 | **Web is for chatting; coding stays in the desktop app** (2026-12-13). Nothing the model writes is executed in the browser. | No Pyodide / QuickJS host, no Code sessions on web (§13). Keeps the tab light on low-end PCs, where a WASM runtime and its downloads would make the whole app lag. Web points people who want to code to the desktop app. |
+| D10 | **Web is for chatting; coding stays in the desktop app** (2026-12-13). **Changed 2026-12-31, when the owner asked for files in web chats:** a script that makes a file the person asked for runs in the page, and nothing else a model writes does (artifacts have their frame, as before). It loads nothing until a file is asked for (§13). Until then: "Nothing the model writes is executed in the browser." | No Pyodide / QuickJS host, no Code sessions on web (§13). Keeps the tab light on low-end PCs, where a WASM runtime and its downloads would make the whole app lag. Web points people who want to code to the desktop app. |
 
 ---
 
@@ -809,9 +809,23 @@ Workspace version model (CRS §2.6) plus a CRDT for live editing.
 
 ## 13. Sandbox
 
-**Superseded by D10 (2026-12-13): web runs no code.** Coding, Code sessions and
-anything that executes model-written code are desktop-only. The design below is
-kept for reference only; do not build it without revisiting D10.
+**What runs (2026-12-31): Python, to make files, and nothing more** (`frontend/src/web/python/`). Coding and Code
+sessions are desktop-only.
+
+- **Where.** Pyodide in a worker, in a frame with `sandbox="allow-scripts"` and no `allow-same-origin`: its origin is
+  nothing, so it can't reach the vault's key, the chats, the sign-in or any storage of this site. Its own policy is
+  `default-src 'none'`, so it has no network. The page hands it what it needs and takes back names and bytes. A new one for
+  each script, thrown away after. `frontend/tests/python-box.mjs` tries to get out, against a server that counts.
+- **Never on this site's own origin**, in a worker or otherwise: from there one line of JavaScript reads everything.
+- **What it is given.** The script, `doc_themes.py`, and the chat's files that the script names.
+- **What it costs a slow PC**, the reason D10 said no. Nothing, until a file is asked for. Then 15 to 25 MB once, kept in
+  the browser. On a quarter of one processor core and 20 Mbit/s: a PDF 16 s the first time and 8 s after, a chart with an
+  Excel file 33 s and 20 s, 300 to 560 MB of memory while it works, and the page never stood still longer than 0.15 s.
+- **Its parts** come from our own site, pinned by checksum (`frontend/python/lock.json`).
+- **Or on AWS Lambda**, for whoever chose that when asked (2027-01-01, `web/machine/README.md`). That gives up a part of D1 by consent: the script and the
+  files it names are open to that machine while it runs, as they are to the model's provider. Primnox's server still sees none of it.
+
+The design below is from before, and kept for reference only.
 
 Browser, so **not** the desktop AppContainer.
 
@@ -856,7 +870,7 @@ Reference: [sandbox-runtime-limitations.md](sandbox-runtime-limitations.md).
 |---|---|---|
 | On-device PII scrubbing before model calls (Privacy Mirror) | **removed** | D7. Plaintext context is inherent to BYO cloud inference; a JS scrubber would be security theatre. |
 | Fully-local inference, no cloud account, no network | **not available** | A tab cannot host a real local model. WebGPU/WebLLM is a possible later add, not a substitute. |
-| Coding: Code sessions, running model-written code (AppContainer sandbox) | **not available** | D10: web is for chatting; coding stays in the desktop app, so low-end PCs never carry a code runtime (§13). |
+| Coding: Code sessions, running model-written code (AppContainer sandbox) | **only to make files** | D10: web is for chatting; coding stays in the desktop app. A file's script runs in the browser's walls, not the system's (§13). |
 | Runtime keeps streaming through a client drop | **downgraded** | Zero-knowledge forbids a server-side token source (§4.4). |
 | Single-file local vault the user physically holds | **replaced** | Vault is the wrapped-DEK + ciphertext in Supabase and the user's repo (§5). Equivalent control, different medium. |
 

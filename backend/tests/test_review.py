@@ -1,6 +1,9 @@
 """The look over finished work: it finds what is wrong, and is silent about what is fine."""
 from __future__ import annotations
 
+import shutil
+import subprocess
+
 import pytest
 
 from primnox2.artifacts import review, service
@@ -217,3 +220,56 @@ def test_a_change_is_told_only_what_it_broke():
     again = update({"id": made["artifact_id"], "content": GOOD_SVG.replace("#f6d3b8", "#553venue") + " "}, ctx)
     assert "found things" not in again["output"]
     turns.delete_conversation(cid)
+
+
+@pytest.mark.parametrize("words,asked", [
+    ("Make me a 5 slide PowerPoint about why cities plant trees.", (5, 5)),
+    ("5 slides on the water cycle for class 6, powerpoint", (5, 5)),
+    ("I need an 8-slide deck (pptx) pitching a small bakery to a bank", (8, 8)),
+    ("Create a presentation of six slides about scooters", (6, 6)),
+    ("a deck, 8 to 10 slides", (8, 10)),
+    ("10-12 slides on soil", (10, 12)),
+    ("about 10 slides", (8, 12)),
+    ("at least 12 slides please", (12, 999)),
+    ("no more than 7 slides", (1, 7)),
+    # Not how long the deck is to be, or not surely.
+    ("make a deck about trees", None),
+    ("add 3 slides about water", None),
+    ("make the first 2 slides blue", None),
+    ("change slide 5", None),
+    ("5 slides plus a title slide", None),
+    ("3 slides on soil and 4 slides on water", None),
+    ("a deck on the 2026 slides in share prices", None),
+    ("one slide that compares two cities", (1, 1)),
+])
+def test_how_many_slides_were_asked_for(words, asked):
+    assert review.slides_asked(words) == asked
+
+
+def test_a_deck_of_the_wrong_length_is_said(tmp_path, monkeypatch):
+    """Eight were asked for, six were made, and the reply said the deck was ready."""
+    from pptx import Presentation
+    deck = Presentation()
+    for _ in range(6):
+        deck.slides.add_slide(deck.slide_layouts[6])
+    deck.save(str(tmp_path / "deck.pptx"))
+    monkeypatch.setattr(review, "_asked_for", lambda *a: "I need an 8-slide deck pitching a small bakery")
+    assert "asked for 8 slides, counting the first and the last, and this has 6" in review.of_files(str(tmp_path), ["deck.pptx"], {}, "t", "c")
+    assert "asked for 8" not in review.of_files(str(tmp_path), ["deck.pptx"], {"deck.pptx": "asset_1"}, "t", "c"), "a deck that was given is as long as it is"
+    monkeypatch.setattr(review, "_asked_for", lambda *a: "a deck of 6 slides on bees")
+    assert "asked for 6" not in review.of_files(str(tmp_path), ["deck.pptx"], {}, "t", "c")
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs Node")
+def test_the_slide_library_has_its_names_where_models_look_for_them(tmp_path):
+    """`pptxgen.ShapeType.roundRect`, as half the decks of one model have it, was "undefined" and there was no file."""
+    from primnox2.sandbox import workspace
+    workspace.install_helpers(tmp_path, "node", "require('pptxgenjs')")
+    (tmp_path / "deck.js").write_text("""const pptxgen = require('pptxgenjs'); const pptx = new pptxgen(); const s = pptx.addSlide()
+      s.addShape(pptxgen.ShapeType.roundRect, { x: 1, y: 1, w: 2, h: 1 }); s.addShape(pptx.ShapeType.rect, { x: 4, y: 1, w: 2, h: 1 })
+      s.addChart(pptxgen.ChartType.bar, [{ name: 'a', labels: ['x'], values: [1] }], { x: 1, y: 3, w: 3, h: 2 })
+      pptx.writeFile({ fileName: 'deck.pptx' }).then(() => console.log(require('pptxgenjs').default === pptxgen))""", encoding="utf-8")
+    ran = subprocess.run(["node", "deck.js"], cwd=tmp_path, capture_output=True, text=True, timeout=60)
+    assert ran.stdout.strip() == "true", ran.stderr[-400:]
+    from pptx import Presentation
+    assert len(Presentation(str(tmp_path / "deck.pptx")).slides[0].shapes) == 3

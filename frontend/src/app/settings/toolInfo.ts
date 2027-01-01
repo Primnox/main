@@ -67,6 +67,7 @@ const T: Record<string, Info> = {
 
   web_search: { area: 'Web', label: 'Search the web', about: 'Searches the web for anything current.' },
   fetch_url: { area: 'Web', label: 'Open a link', about: 'Reads a web page, PDF or feed.' },
+  look_at_page: { area: 'Web', label: 'Look at a page', about: 'Opens a web page in a small browser that can’t reach your files, and shows a picture of it.' },
 
   remember: { area: 'Memory', label: 'Remember', about: 'Saves something lasting about you, like a preference or a name.' },
   recall_memory: { area: 'Memory', label: 'Recall', about: 'Looks up what it remembers about you.' },

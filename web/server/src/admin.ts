@@ -27,7 +27,11 @@ import { pool, tx, type Client } from './db.js';
 import { config } from './config.js';
 import { openRouterKeys, spentBy, type Place } from './tester-keys.js';
 import { usageFor } from './tester-limits-db.js';
-import { isAdmin, isRole, isStaff, mayChange, normEmail, parseLimit, parseTurnStat, type Role } from './admin-rules.js';
+import { parseControls, type ControlsStore } from './controls.js';
+import type { Health } from './health.js';
+import type { Shares } from './shares.js';
+import { rangeOf, trends } from './trends.js';
+import { isAdmin, isRole, isStaff, mayChange, normEmail, parseIncognito, parseLimit, parseTurnStat, type Role } from './admin-rules.js';
 export { mayChange, normEmail, type Role };
 
 /** The most of somebody's chats an admin is sent at once. */
@@ -159,7 +163,7 @@ async function overview() {
   const today = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
   const month = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
   const week = new Date(now.getTime() - 7 * 86_400_000);
-  const [counts, spendToday, spendWeek, spendMonth, replies, byModel, daily, builds] = await Promise.all([
+  const [counts, spendToday, spendWeek, spendMonth, replies, byModel, daily, unseen, builds] = await Promise.all([
     pool.query(
       `WITH seen AS (
          SELECT user_id, 'pc' AS place FROM devices WHERE last_seen_at > now() - interval '7 days'
@@ -199,6 +203,14 @@ async function overview() {
          FROM turn_stats WHERE at > now() - interval '14 days'
         GROUP BY 1 ORDER BY 1`,
     ),
+    pool
+      .query(
+        `SELECT model, sum(chats) AS chats, sum(replies) AS replies, coalesce(sum(replies) FILTER (WHERE status = 'failed'), 0) AS failed,
+                sum(first_ms) AS first_ms, sum(first_n) AS first_n, sum(total_ms) AS total_ms
+           FROM incognito_days WHERE day > current_date - 7
+          GROUP BY model ORDER BY sum(replies) DESC LIMIT 12`,
+      )
+      .catch(noTableYet),
     pool.query(
       `SELECT label, count(*) AS pcs FROM devices
         WHERE label IS NOT NULL AND revoked_at IS NULL AND last_seen_at > now() - interval '30 days'
@@ -240,6 +252,15 @@ async function overview() {
       output_tokens: n(m.output_tokens),
     })),
     daily: daily.rows.map((d) => ({ day: d.day, turns: n(d.turns), failed: n(d.failed) })),
+    // Totals of everybody's incognito replies. There is no more to it than this: whose they were isn't kept.
+    incognito_7d: (unseen.rows as Record<string, unknown>[]).map((m) => ({
+      model: String(m.model),
+      chats: n(m.chats),
+      replies: n(m.replies),
+      failed: n(m.failed),
+      first_token_ms: n(m.first_n) ? Math.round(n(m.first_ms) / n(m.first_n)) : null,
+      total_ms: n(m.replies) ? Math.round(n(m.total_ms) / n(m.replies)) : null,
+    })),
     builds: builds.rows.map((b) => ({ label: b.label, pcs: n(b.pcs) })),
   };
 }
@@ -306,6 +327,13 @@ async function who(req: FastifyRequest): Promise<Who> {
 const refuse = (reply: FastifyReply, code: number, error: string) => reply.code(code).send({ error });
 
 const STATS_A_DAY = 5000;
+/** Names of models an incognito count can add in a day; the rest are "other". */
+const MODELS_A_DAY = 200;
+/** Deployed before its migration was run (0018_incognito_counts.sql): nothing is counted yet, and Admin opens all the same. */
+const noTableYet = (e: { code?: string }): { rows: Record<string, unknown>[] } => {
+  if (e.code === '42P01') return { rows: [] };
+  throw e;
+};
 
 /** Inside the authenticated scope (routes.ts). */
 export function registerAdmin(r: FastifyInstance): void {
@@ -315,6 +343,12 @@ export function registerAdmin(r: FastifyInstance): void {
     if (!isStaff((await who(req)).role)) return refuse(reply, 403, 'Only admins and managers can see this.');
     reply.header('cache-control', 'no-store');
     return overview();
+  });
+
+  r.get<{ Querystring: { days?: string } }>('/admin/trends', async (req, reply) => {
+    if (!isStaff((await who(req)).role)) return refuse(reply, 403, 'Only admins and managers can see this.');
+    reply.header('cache-control', 'no-store');
+    return trends((sql, args) => pool.query(sql, args), rangeOf(req.query.days));
   });
 
   r.get('/admin/people', async (req, reply) => {
@@ -548,5 +582,66 @@ export function registerAdmin(r: FastifyInstance): void {
       ],
     );
     return reply.code(204).send();
+  });
+
+  // An incognito reply, added to the day's totals. Signed in, so that not just anybody can add to them; who it was isn't written anywhere.
+  // Not in the log either: a line there has the address it came from.
+  r.post<{ Body: unknown }>('/telemetry/incognito', { logLevel: 'silent' }, async (req, reply) => {
+    const c = parseIncognito(req.body);
+    if (!c) return refuse(reply, 400, 'That isn’t a count.');
+    // At most so many names a day: a page that makes them up can't fill the table.
+    await pool
+      .query(
+        `INSERT INTO incognito_days AS d (place, model, status, chats, replies, first_ms, first_n, total_ms)
+         SELECT $1::text, CASE WHEN (SELECT count(DISTINCT model) FROM incognito_days WHERE day = current_date AND model <> $2::text) < ${MODELS_A_DAY} THEN $2::text ELSE 'other' END,
+                $3::text, $4::bigint, 1, $5::bigint, $6::bigint, $7::bigint
+             ON CONFLICT (day, place, model, status) DO UPDATE
+                SET chats = d.chats + EXCLUDED.chats, replies = d.replies + 1, first_ms = d.first_ms + EXCLUDED.first_ms,
+                    first_n = d.first_n + EXCLUDED.first_n, total_ms = d.total_ms + EXCLUDED.total_ms`,
+        [c.place, c.model, c.status, c.first_reply ? 1 : 0, c.first_token_ms ?? 0, c.first_token_ms === null ? 0 : 1, c.total_ms],
+      )
+      .catch(noTableYet);
+    return reply.code(204).send();
+  });
+}
+
+/** Admin › Server: how the server is, and what every copy of Primnox is told. */
+/** `files`: what was made on AWS Lambda in the last day, and the most there may be (machine.ts). */
+export type FilesToday = () => Promise<{ on: boolean; today: number; most: number } | null>;
+export function registerOperations(r: FastifyInstance, controls: ControlsStore, health?: Health, shares?: Shares, files?: FilesToday): void {
+  r.get('/admin/server', async (req, reply) => {
+    if (!isStaff((await who(req)).role)) return refuse(reply, 403, 'Only admins and managers can see this.');
+    reply.header('cache-control', 'no-store');
+    const reported = await shares?.reported().catch((e: { code?: string }) => {
+      if (e.code !== '42P01') throw e;
+      return [];
+    });
+    return { health: health ? await health.view() : null, controls: await controls.read(), reported: reported ?? [], files: (await files?.().catch(() => null)) ?? null };
+  });
+
+  // Shared chats that somebody who has the link reported, and what became of each: taken down, or left.
+  r.put<{ Params: { id: string }; Body: { down?: unknown } }>('/admin/shares/:id', async (req, reply) => {
+    const me = await who(req);
+    if (!isStaff(me.role)) return refuse(reply, 403, 'Only admins and managers can do this.');
+    if (!shares || typeof req.body?.down !== 'boolean') return refuse(reply, 400, 'Say whether it is taken down or left.');
+    if (req.body.down) await shares.takeDown(req.params.id);
+    else await shares.leave(req.params.id);
+    await writeLog(me.email, req.body.down ? 'share.taken_down' : 'share.left', req.params.id);
+    return { ok: true };
+  });
+
+  r.put<{ Body: unknown }>('/admin/controls', async (req, reply) => {
+    const me = await who(req);
+    if (!isAdmin(me.role)) return refuse(reply, 403, 'Only admins can change this for everybody.');
+    const next = parseControls(req.body);
+    if (typeof next === 'string') return refuse(reply, 400, next);
+    try {
+      await controls.write(next, me.email);
+    } catch (e) {
+      if ((e as { code?: string }).code !== '42P01') throw e;
+      return refuse(reply, 503, 'The database doesn’t have the table for this yet. Run migration 0019 in Supabase first.');
+    }
+    await writeLog(me.email, 'controls.changed', 'everybody', { off: next.off, notice: next.notice?.text ?? null });
+    return next;
   });
 }

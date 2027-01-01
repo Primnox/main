@@ -76,7 +76,7 @@ describe('the two lists', () => {
   it('have every table the migrations give a person’s rows', () => {
     const dir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../supabase/migrations');
     const sql = readdirSync(dir).filter((f) => f.endsWith('.sql')).sort().map((f) => readFileSync(path.join(dir, f), 'utf8').replace(/--.*$/gm, '')).join('\n');
-    const theirs = [...sql.matchAll(/create table (?:if not exists )?(\w+) \(([\s\S]*?)\n\);/gi)].filter((m) => /^\s*user_id\s/m.test(m[2]!)).map((m) => m[1]!);
+    const theirs = [...sql.matchAll(/create table (?:if not exists )?(?:public\.)?(\w+) \(([\s\S]*?)\n\);/gi)].filter((m) => /^\s*user_id\s/m.test(m[2]!)).map((m) => m[1]!);
     expect(theirs.length).toBeGreaterThan(20);
     expect([...DATA, ...ACCOUNT].sort()).toEqual([...new Set(theirs)].sort());
   });

@@ -37,6 +37,8 @@ export function describeSync(v: WebSync): { tone: Tone; text: string } {
       return { tone: 'warn', text: 'Primnox Web can’t be reached right now. This PC goes on by itself, and catches up when it can.' };
     case 'full':
       return { tone: 'bad', text: `Your account on the web is full. ${many(v.left, 'change', 'changes')} stay on this PC until there is room. Deleting old chats makes some.` };
+    case 'resting':
+      return { tone: 'warn', text: 'Primnox’s team has paused this for a moment. Nothing is lost: it goes on by itself.' };
     case 'many_gone':
       return { tone: 'warn', text: 'Waiting for your answer below.' };
     case 'locked':

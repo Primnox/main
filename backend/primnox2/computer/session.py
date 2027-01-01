@@ -46,7 +46,7 @@ from dataclasses import dataclass, replace
 
 from ..ids import new_id
 from ..kernel.events import bus
-from . import actions, cursor, glow, grants, input_watch, operations, pointer, targets, tree, vision
+from . import actions, cursor, glow, grants, input_watch, operations, pointer, presence, targets, tree, vision
 
 # Sessions per conversation. Several are allowed — driving a browser and a
 # spreadsheet in one task is a real thing to want — but not many. The user has
@@ -303,6 +303,7 @@ class Session:
         """
         self.reads_since_action = 0
         grants.require(self.grant, grants.ACT, self.target)
+        presence.into_view(self.target.hwnd)            # the work moved here from another window
         # Captured BEFORE the operation runs, because `element()` set it and
         # the operation may resolve another ref before this one finishes.
         origin = self.provenance(route)
@@ -491,7 +492,7 @@ class Session:
             self.previous_cua = _detached(self.cua)
             self.cua = self._stamp(snapshot)
         self.record("read", f"read {len(snapshot.elements)} elements from "
-                            f"{self.target.title} via the Cua Driver",
+                            f"{self.target.title}",
                     status="done")
         return snapshot
 
@@ -602,7 +603,7 @@ class Session:
             raise LookupError({
                 "page": "This page has not been read yet, so 'p' refs mean "
                         "nothing. Call read_page first.",
-                "cua": "This window has not been read through the Cua Driver "
+                "cua": "This window has not been read that way "
                        "yet, so 'c' refs mean nothing. Read it again — the "
                        "refs you were given belong to whichever read produced "
                        "them.",
@@ -714,6 +715,7 @@ class Session:
                 cursor.hide()
                 input_watch.unwatch()
                 glow.release()
+                presence.out_of_view()
         except Exception:                                # pragma: no cover
             pass
         self._emit("computer.session.ended", {
@@ -775,6 +777,8 @@ def open_session(target: targets.Target, scope: str, *, conversation_id: str,
     _listen()
     input_watch.watch(on_escape=take_back_control)
     glow.hold(still_in_control=anything_under_control)
+    # Before the page hears of it: the panel takes the corner that hides least of the window, and a minimised one is nowhere.
+    presence.into_view(target.hwnd, again=True)
 
     session._emit("computer.session.started", {
         "handle": target.handle, "label": grant.label, "scope": scope,

@@ -136,6 +136,19 @@ function saveText(title: string, kind: string, language: string | null | undefin
   stamp('Exported', `${a.download} exported.`);
 }
 
+/** A file made here, to the downloads. */
+export function saveBlob(file: Blob, name: string) {
+  const url = URL.createObjectURL(file);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  stamp('Exported', `${name} exported.`);
+}
+
 const escapeHtml = (t: string) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] as string);
 
 /** A rendered document as a page of its own: the HTML the panel shows, with a

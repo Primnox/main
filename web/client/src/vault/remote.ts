@@ -49,26 +49,38 @@ export interface RemoteVault {
   keysCt: Sealed | null;
 }
 
+/** How long the server may take. A sleeping one needs about 50 seconds to wake; a browser alone waits five minutes. */
+const WAIT_MS = 75_000;
+const NO_ANSWER = 'Primnox’s server didn’t answer. Your chats are safe there. Wait a minute, then try again.';
+
+/** The account's vault: `blob` is null only when the server itself said that there is none.
+ *
+ *  An error with nothing kept in this browser was "none" too, and whoever is told that makes a new one: a server that was just waking,
+ *  a browser signed in for the first time, and the key of all their chats was written over (2026-12-31). So that throws. */
 export async function fetchVault(deps: VaultRemoteDeps): Promise<RemoteVault> {
   try {
     const res = await fetch(`${deps.base}/vault`, {
       headers: { authorization: `Bearer ${await deps.accessToken()}` },
+      signal: AbortSignal.timeout(WAIT_MS),
     });
     if (res.ok) {
       const wire = (await res.json()) as WireVault | null;
-      const blob = wire ? toBlob(wire) : null;
-      const keysCt = wire?.keys_ct ?? null;
-      if (blob) await deps.store.set(VAULT_CACHE, blob);
-      if (keysCt) await deps.store.set(KEYS_CACHE, keysCt);
-      return { blob, keysCt };
+      if (wire === null) return { blob: null, keysCt: null };
+      // Something else that answers 200, such as a hotel's sign-in page, is no answer.
+      if (typeof wire === 'object' && wire.wrapped_dek && wire.kdf) {
+        const blob = toBlob(wire);
+        const keysCt = wire.keys_ct ?? null;
+        await deps.store.set(VAULT_CACHE, blob);
+        if (keysCt) await deps.store.set(KEYS_CACHE, keysCt);
+        return { blob, keysCt };
+      }
     }
   } catch {
     /* offline — fall back to cache */
   }
-  return {
-    blob: (await deps.store.get<VaultBlob>(VAULT_CACHE)) ?? null,
-    keysCt: (await deps.store.get<Sealed>(KEYS_CACHE)) ?? null,
-  };
+  const blob = (await deps.store.get<VaultBlob>(VAULT_CACHE)) ?? null;
+  if (!blob) throw new Error(NO_ANSWER);
+  return { blob, keysCt: (await deps.store.get<Sealed>(KEYS_CACHE)) ?? null };
 }
 
 /** Forget everything: drop the local cache and ask the server to delete the
@@ -100,6 +112,8 @@ export async function putVault(
   deps: VaultRemoteDeps,
   blob: VaultBlob,
   keysCt: Sealed | null,
+  /** The account's first one. The server refuses it when there is one already, instead of writing over it. */
+  create = false,
 ): Promise<void> {
   const res = await fetch(`${deps.base}/vault`, {
     method: 'POST',
@@ -107,7 +121,7 @@ export async function putVault(
       'content-type': 'application/json',
       authorization: `Bearer ${await deps.accessToken()}`,
     },
-    body: JSON.stringify(toWire(blob, keysCt)),
+    body: JSON.stringify(create ? { ...toWire(blob, keysCt), create } : toWire(blob, keysCt)),
   });
   if (!res.ok) {
     const body = (await res.json().catch(() => ({}))) as { error?: string };

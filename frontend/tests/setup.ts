@@ -73,3 +73,20 @@ globalThis.fetch = (async (input: RequestInfo | URL) => {
 afterEach(() => {
   cleanup();
 });
+
+/* jsdom lays nothing out: the page is 0 by 0 and nothing has an `offsetParent`. Fluent's focus library takes both for "can't be seen", so a dialog that
+   opened put it on itself and not on its first button, and a quarter of a second later was hidden from screen readers and from `getByRole`. A quick test was
+   over by then; on a busy computer a different one failed each run. In Chromium it is never so: 98 dialogs, on a crowded core too (2026-12-31).
+   `dialogs-stay-reachable.test.tsx` watches it. */
+const noLayout = Element.prototype.getBoundingClientRect;
+Element.prototype.getBoundingClientRect = function (this: Element) {
+  return this === document.body ? new DOMRect(0, 0, window.innerWidth, window.innerHeight) : noLayout.call(this);
+};
+Object.defineProperty(HTMLElement.prototype, 'offsetParent', {
+  configurable: true,
+  get(this: HTMLElement) {
+    if (!this.isConnected || this === document.body) return null;
+    for (let e: HTMLElement | null = this; e; e = e.parentElement) if (e.hidden || e.style.display === 'none') return null;
+    return this.parentElement;
+  },
+});

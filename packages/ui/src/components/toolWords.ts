@@ -32,6 +32,7 @@ function words(name: string, a: Record<string, unknown>): Words {
     case 'web_search': return w('web', `Searching the web${sought(a.query)}`, `Searched the web${sought(a.query)}`);
     case 'fetch_url':
     case 'read_page': return w('page', `Reading ${host(a.url)}`, `Read ${host(a.url)}`);
+    case 'look_at_page': return w('page', `Looking at ${host(a.url)}`, `Looked at ${host(a.url)}`);
     case 'run_python': return w('code', 'Running Python', 'Ran Python');
     case 'run_node': return w('code', 'Running JavaScript', 'Ran JavaScript');
     case 'run_shell': return w('code', 'Running a command', 'Ran a command');
@@ -44,6 +45,8 @@ function words(name: string, a: Record<string, unknown>): Words {
     case 'search_files':
     case 'search_assets': return w('search', `Searching your files${sought(a.query ?? a.pattern)}`, `Searched your files${sought(a.query ?? a.pattern)}`);
     case 'list_folder': return w('folder', `Looking in ${base(a.path) || 'the folder'}`, `Looked in ${base(a.path) || 'the folder'}`);
+    // The first time, what it takes comes first: that says how far it is.
+    case 'make_files': return w('file', a.step ? String(a.step) : 'Making files', 'Made files');
     case 'change_files': return w('file', 'Changing files', 'Changed files');
     case 'remember': return w('memory', 'Saving to memory', 'Saved to memory');
     case 'recall_memory': return w('memory', 'Checking memory', 'Checked memory');
@@ -123,9 +126,10 @@ function words(name: string, a: Record<string, unknown>): Words {
  *  only repeat it. Shown anyway when they fail. */
 export const SHOWN_ELSEWHERE = new Set(['artifact_create', 'artifact_update']);
 
-export function toolWords(name: string, status: string, args?: unknown): { icon: ToolIcon; text: string } {
+export function toolWords(name: string, status: string, args?: unknown, code?: string): { icon: ToolIcon; text: string } {
   const a = args && typeof args === 'object' ? (args as Record<string, unknown>) : {};
   const w = words(name, a);
+  if (code === 'ask_first') return { icon: w.icon, text: 'Not saved to memory' };
   const text = (status === 'running' ? `${w.now}…` : w.done).replace(/\s+(…)?$/, '$1');
   return { icon: w.icon, text: status === 'error' ? `Couldn’t finish: ${w.now.charAt(0).toLowerCase()}${w.now.slice(1)}` : text };
 }

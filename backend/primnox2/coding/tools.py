@@ -36,7 +36,7 @@ from typing import Callable
 from ..child_env import child_env
 from ..kernel.events import bus
 from ..tools.registry import HIGH, LOW, MEDIUM, ToolContext, ToolSpec, register
-from . import background, checks, checkpoints, dirs, project, sessions
+from . import background, checks, checkpoints, dirs, own_python, project, sessions
 
 log = logging.getLogger("primnox2.coding.tools")
 
@@ -49,14 +49,15 @@ ACTIVE: "contextvars.ContextVar[Path | None]" = contextvars.ContextVar("primnox_
 # folders. Advertised in a code session they compete with the code_* tools:
 # measured on a real repo, the first call of the first turn was read_file on
 # README.md, which failed, then the model corrected itself to code_read.
-HIDDEN_IN_CODE = frozenset({"list_folder", "read_file", "search_files", "change_files", "open_study"})
+# And everything that runs in the sandbox, which a Code session hasn't got (own_python.py).
+HIDDEN_IN_CODE = frozenset({"list_folder", "read_file", "search_files", "change_files", "open_study", "look_at_page"}) | own_python.SANDBOX_TOOLS
 
 # Tools a Code session seldom needs: named, not described, until the session has been about them. A tool
 # named only is still called by its name (tools/registry.py named_only).
 RARE_IN_CODE: dict[str, tuple[re.Pattern, frozenset[str]]] = {
-    "running code away from the project, and this computer's state": (
-        re.compile(r"\b(?:sandbox|calculat\w*|chart|plot|csv|my (?:pc|computer|machine)|memory usage|cpu|disk|battery)\b", re.I),
-        frozenset({"run_python", "run_node", "run_shell", "system_info"})),
+    "this computer's state": (
+        re.compile(r"\b(?:my (?:pc|computer|machine)|memory usage|cpu|disk|battery)\b", re.I),
+        frozenset({"system_info"})),
     "the user's documents and other chats": (
         re.compile(r"\b(?:pdf|docx?|document|deck|slides?|spreadsheet|xlsx|attach\w*|upload\w*|library|asset|earlier|last (?:time|week|chat)|"
                    r"other chat|previous\w*|we (?:discussed|decided|agreed)|forget)\b", re.I),
@@ -549,7 +550,7 @@ def _run(args: dict, ctx: ToolContext) -> dict:
     started = time.monotonic()
     proc = subprocess.Popen(_shell() + [script], cwd=str(root), stdin=subprocess.DEVNULL,
                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                            env=child_env(PRIMNOX_CODE="1"), creationflags=flags)
+                            env=child_env(PRIMNOX_CODE="1", **own_python.env()), creationflags=flags)
     tail: deque[str] = deque(maxlen=2000)
     streamed = [0]
 
@@ -624,7 +625,7 @@ def _run_background(root: Path, command: str, script: str, flags: int, args: dic
     try:
         job = background.start(ctx.conversation_id, root, _shell() + [script], command,
                                str(args.get("description") or ""),
-                               env=child_env(PRIMNOX_CODE="1"), creationflags=flags)
+                               env=child_env(PRIMNOX_CODE="1", **own_python.env()), creationflags=flags)
     except RuntimeError as exc:
         raise Refused(str(exc))
     background.settle(job)
@@ -1564,8 +1565,7 @@ def prompt_block(folder: Path, mode: "str | None" = None, conversation_id: "str 
     return (
         "\n\nThis is a Code session. You are working in the user's project folder:\n"
         f"  {folder}\n"
-        "Work on it with the code_* tools. They act on the real files; the sandbox "
-        "(run_python, run_shell) cannot see this folder, so do not use it for project work.\n"
+        "Work on it with the code_* tools. They act on the real files, and commands run in the real folder: there is no sandbox here.\n"
         "- Look before you change anything. Start with code_search when the request names something: it shows "
         "the code as well, so don't read those files again. code_map says where things are, code_read opens a file.\n"
         "- Change files with code_edit (exact text, enough context to match once) or code_write "
@@ -1576,6 +1576,7 @@ def prompt_block(folder: Path, mode: "str | None" = None, conversation_id: "str 
         "- Run tests, builds and git with code_run (PowerShell, in the project folder). "
         + ("It runs by itself; what still asks stands below.\n" if mode == "auto" else
            "The user approves each command, so run what is needed, not exploratory one-liners.\n") +
+        own_python.in_the_prompt() +
         "- Think briefly, then act. Never draft a file in your thoughts: write it with code_write, one "
         "file at a time, and go on to the next. Only what you write is kept.\n"
         "- Paths are relative to the project folder. \"@some/file.ts\" in a message names a file "

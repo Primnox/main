@@ -78,8 +78,8 @@ export function UpdatesSection() {
           <div className={s.rowText}>
             <Text weight="semibold">Check for updates automatically</Text>
             <Caption1 className={s.sub}>
-              Asks GitHub for the newest release when Primnox starts and every six hours, and downloads it. Off, Primnox
-              only checks when you press the button.
+              Asks for the newest version when Primnox starts, every hour, and when you come back to it, and downloads it.
+              Off, Primnox only checks when you press the button.
             </Caption1>
           </div>
           <Switch

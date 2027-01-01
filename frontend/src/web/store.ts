@@ -24,6 +24,9 @@ export type ConversationRow = {
   incognito: boolean;
   memory_off: boolean;
   turn_count: number;
+  /** Who gave the name (naming.ts), and how many replies there were when the model last looked at it. Neither: from before, or not said. */
+  named?: 'words' | 'model' | 'person';
+  looked_at?: number;
 };
 
 /** A project: a name, and what its chats should follow. A chat says which one it is in. */
@@ -45,6 +48,8 @@ export type TurnRow = {
   /** Files sent with the question (files.ts): what the desktop's history calls `assets`. */
   /** `sent: false` is one a reply on the person's PC made. */
   assets?: { id: string; name: string; kind: string; sent?: boolean }[];
+  /** The scripts that made this reply's files (python/script.ts), so that "make it blue" has something to change. */
+  scripts?: string[];
   /** Artifacts this reply made or changed (artifacts.ts), at the version it left. */
   artifacts?: { id: string; title: string; kind: string; language: string | null; version: number }[];
   /** The browser running it (backend.ts DEVICE), so a reply left behind by a closed page is recognised. 'pc': from the

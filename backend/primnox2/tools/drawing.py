@@ -271,7 +271,7 @@ def _draw(args: dict, ctx: ToolContext) -> dict:
                 step.color = named
 
             before = vision.capture(target)
-            rect = win32gui.GetWindowRect(target.hwnd)
+            rect = win32gui.ClientToScreen(target.hwnd, (0, 0))          # a capture is of the window's inside
             scale = before.width / max(1, win32gui.GetClientRect(target.hwnd)[2])
 
             total = sum(len(s.strokes) + (1 if s.fill_at else 0) for s in steps)

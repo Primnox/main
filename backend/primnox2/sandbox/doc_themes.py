@@ -16,6 +16,7 @@ matches the interface that produced it.
 """
 from __future__ import annotations
 
+import os
 import re
 
 # Lifted from frontend/src/styles/themes.css. Same names, same values — a
@@ -1097,19 +1098,23 @@ _PLACEHOLDER = re.compile(
 # reports a finished PDF. So text Helvetica cannot draw goes to a system
 # TrueType font that can. Right-to-left shaping (Arabic, Hebrew) is not done by
 # reportlab, so those letters show but join and run left-to-right.
+# Noto has a file for each script, without Latin letters: what a paragraph needs besides comes from another (Report._para).
+_INDIAN = ("Devanagari", "Telugu", "Tamil", "Kannada", "Bengali", "Gujarati", "Gurmukhi", "Malayalam", "Oriya", "Sinhala")
 _PDF_FONTS = (
     # (matches, regular files, bold files): the first file there is that has all the letters. Linux and macOS ones come after Windows'.
     (re.compile(r"[\u3040-\u30ff]"), ("YuGothR.ttc", "yugothr.ttc", "ipagp.ttf", "ipag.ttf", "wqy-zenhei.ttc", "Arial Unicode.ttf"), ("YuGothB.ttc",)),
     (re.compile(r"[\u1100-\u11ff\uac00-\ud7af]"), ("malgun.ttf", "NanumGothic.ttf", "Arial Unicode.ttf"), ("malgunbd.ttf", "NanumGothicBold.ttf")),
     (re.compile(r"[\u3400-\u9fff\uf900-\ufaff]"), ("msyh.ttc", "wqy-zenhei.ttc", "wqy-microhei.ttc", "ipagp.ttf", "Arial Unicode.ttf"), ("msyhbd.ttc",)),
-    (re.compile(r"[\u0900-\u0dff]"), ("Nirmala.ttc",), ("NirmalaB.ttc", "Nirmala.ttc")),
-    (re.compile(r"[^\x00-\xff\u2010-\u2122]"),
-     ("segoeui.ttf", "arial.ttf", "DejaVuSans.ttf"), ("segoeuib.ttf", "arialbd.ttf", "DejaVuSans-Bold.ttf")),
+    (re.compile(r"[\u0900-\u0dff]"), ("Nirmala.ttc", *(f"NotoSans{s}-Regular.ttf" for s in _INDIAN)), ("NirmalaB.ttc", "Nirmala.ttc", *(f"NotoSans{s}-Bold.ttf" for s in _INDIAN))),
+    # Whatever is left. It left out what stands between the dashes and the trade mark, and the rupee stands there: every ₹ in a PDF was a
+    # black square, and nothing said so (found 2026-12-31).
+    (re.compile(""), ("segoeui.ttf", "arial.ttf", "DejaVuSans.ttf"), ("segoeuib.ttf", "arialbd.ttf", "DejaVuSans-Bold.ttf")),
 )
 _FONT_DIRS = ("C:/Windows/Fonts", "/usr/share/fonts/truetype/dejavu", "/usr/share/fonts/dejavu",
               "/usr/share/fonts/truetype/wqy", "/usr/share/fonts/wqy-zenhei", "/usr/share/fonts/wqy-microhei",
-              "/usr/share/fonts/opentype/ipafont-gothic", "/usr/share/fonts/truetype/nanum",
-              "/Library/Fonts", "/System/Library/Fonts/Supplemental")
+              "/usr/share/fonts/opentype/ipafont-gothic", "/usr/share/fonts/truetype/nanum", "/usr/share/fonts/truetype/noto",
+              "/Library/Fonts", "/System/Library/Fonts/Supplemental",
+              *filter(None, [os.environ.get("PRIMNOX_FONTS")]))         # where there is no system's folder to put them in (web/machine/lambda)
 _registered: dict[str, str] = {}
 
 
@@ -1122,7 +1127,9 @@ def _pdf_font(sample: str, bold: bool = False) -> str:
         return base
     except UnicodeEncodeError:
         pass
-    first = ""
+    # The one with the most of the letters that Helvetica hasn't, when none has them all.
+    foreign = [ch for ch in sample if not _latin(ch)]
+    best, most = "", 0
     for pattern, regular, heavy in _PDF_FONTS:
         if not pattern.search(sample):
             continue
@@ -1137,6 +1144,8 @@ def _pdf_font(sample: str, bold: bool = False) -> str:
                     name = "pnx-" + re.sub(r"\W", "", filename)
                     try:
                         pdfmetrics.registerFont(TTFont(name, path))
+                        # So that <b> in a text doesn't end the whole document: it is drawn as the rest.
+                        pdfmetrics.registerFontFamily(name, normal=name, bold=name, italic=name, boldItalic=name)
                     except Exception:
                         continue
                     _registered[path] = name
@@ -1144,8 +1153,108 @@ def _pdf_font(sample: str, bold: bool = False) -> str:
                 have = pdfmetrics.getFont(_registered[path]).face.charToGlyph
                 if all(ord(ch) in have or ch.isspace() for ch in sample):
                     return _registered[path]
-                first = first or _registered[path]
-    return first or base
+                if (n := sum(ord(ch) in have for ch in foreign)) > most or not best:
+                    best, most = _registered[path], n
+    return best or base
+
+
+def _latin(ch: str) -> bool:
+    """Helvetica can draw it."""
+    try:
+        ch.encode("cp1252")
+        return True
+    except UnicodeEncodeError:
+        return False
+
+
+def _draws(font: str, ch: str) -> bool:
+    if font.startswith("Helvetica"):
+        return _latin(ch)
+    from reportlab.pdfbase import pdfmetrics
+    return ch.isspace() or ord(ch) in pdfmetrics.getFont(font).face.charToGlyph
+
+
+def _runs(text: str, font: str, bold: bool = False) -> list[tuple[str, str]]:
+    """The text in pieces, each with a font that has its letters: `font` wherever it does."""
+    out: list[tuple[str, str]] = []
+    for ch in text:
+        if _draws(font, ch):
+            use = font
+        elif out and out[-1][0] != font and _draws(out[-1][0], ch):
+            use = out[-1][0]
+        else:
+            use = _pdf_font(ch, bold)
+        if out and out[-1][0] == use:
+            out[-1] = (use, out[-1][1] + ch)
+        else:
+            out.append((use, ch))
+    return out
+
+
+def _joined(text: str) -> bool:
+    """Letters of an Indian script change with their neighbours, which takes HarfBuzz. Without it they stand one after the other."""
+    if not re.search(r"[\u0900-\u0dff]", text):
+        return False
+    try:
+        import uharfbuzz  # noqa: F401
+        return True
+    except ImportError:
+        return False
+
+
+def _join_by_font() -> None:
+    """reportlab joins a word by the numbers its first font has for the letters, and draws each part with that part's own font. The comma behind a Telugu
+    word is from another font, and came out as some letter of it (found 2026-12-31). So each stretch of one font is joined by itself."""
+    from reportlab.pdfbase.pdfmetrics import stringWidth
+    from reportlab.pdfbase.ttfonts import makeShapedFragWord
+    from reportlab.platypus import paragraph
+
+    whole = paragraph.shapeFragWord
+    if getattr(whole, "by_font", False):
+        return
+
+    def shape(word, *args, **more):
+        parts: list[tuple[str, list]] = []
+        for piece in word[1:]:
+            font = "" if hasattr(piece[0], "cbDefn") else piece[0].fontName     # "": a picture in the line
+            if parts and parts[-1][0] == font:
+                parts[-1][1].append(piece)
+            else:
+                parts.append((font, [piece]))
+        if len(parts) < 2 or hasattr(word[1][1], "__shapeData__"):
+            return whole(word, *args, **more)
+        width, out, joined = word[0], [], False
+        for font, pieces in parts:
+            if font:
+                plain = sum(stringWidth(text, f.fontName, f.fontSize) for f, text in pieces)
+                done = whole([plain, *pieces], *args, **more)
+                if type(done) is not list:
+                    joined, width, pieces = True, width + done[0] - plain, done[1:]
+            out += pieces
+        return makeShapedFragWord(word)([width, *out]) if joined else word      # its type says whether a space follows
+
+    shape.by_font = True
+    paragraph.shapeFragWord = shape
+
+
+def _shared_out(total: float, share: list[int], least: list[float]) -> list[float]:
+    """Widths of columns: by how much is in each, and none narrower than its longest word ("Monda-y", "4,50,00-0", 2026-12-31)."""
+    if sum(least) >= total:
+        return [total * x / sum(least) for x in least]
+    wide, fixed = [0.0] * len(share), set()
+    while len(fixed) < len(share):
+        rest = total - sum(wide[c] for c in fixed)
+        parts = sum(x for c, x in enumerate(share) if c not in fixed)
+        for c in set(range(len(share))) - fixed:
+            wide[c] = rest * share[c] / parts
+        low = [c for c in range(len(share)) if c not in fixed and wide[c] < least[c]]
+        if not low:
+            break
+        for c in low:
+            wide[c] = least[c]
+        fixed |= set(low)
+    spare = (total - sum(wide)) / len(wide)
+    return [w + spare for w in wide]
 
 
 class Report:
@@ -1182,68 +1291,82 @@ class Report:
     def _style(self, name, size, colour, leading=None, bold=False, space=6, sample=""):
         from reportlab.lib.styles import ParagraphStyle
 
+        # A sign among Latin letters (₹, →, ✓) is drawn in another font by itself: the letters stay as they are everywhere else.
+        letters = "".join(ch for ch in sample if _latin(ch) or ch.isalpha() or "\u0900" <= ch <= "\u0dff")
         return ParagraphStyle(
-            name, fontName=_pdf_font(sample, bold),
+            name, fontName=_pdf_font(letters, bold), shaping=int(_joined(sample)),
             fontSize=size, leading=leading or size * 1.45,
             textColor=self._colour(colour), spaceAfter=space,
         )
 
-    def title(self, text: str, subtitle: str | None = None) -> "Report":
-        from reportlab.platypus import Paragraph, Spacer
+    def _para(self, text, style, **more):
+        """A paragraph in which no letter is a box, as far as this computer's fonts go. Its markup stays as it is."""
+        from reportlab.platypus import Paragraph
 
-        self.story.append(Paragraph(text, self._style("t", 26, self.t["text"], leading=30, bold=True, space=4, sample=text)))
+        if style.shaping:
+            _join_by_font()
+        text, bold = str(text), "old" in style.fontName
+        if not all(_draws(style.fontName, ch) for ch in text):
+            from html import unescape
+
+            def drawn(n: int, part: str) -> str:
+                if not n % 2:
+                    return "".join(t if f == style.fontName else f'<font name="{f}">{t}</font>' for f, t in _runs(part, style.fontName, bold))
+                sign = unescape(part)               # "&amp;" is one letter, and a font for Hindi alone hasn't got it
+                return part if part[0] == "<" or len(sign) > 1 or _draws(style.fontName, sign) else f'<font name="{_pdf_font(sign, bold)}">{part}</font>'
+            text = "".join(drawn(n, part) for n, part in enumerate(re.split(r"(<[^<>]*>|&#?\w+;)", text)))
+        return Paragraph(text, style, **more)
+
+    def title(self, text: str, subtitle: str | None = None) -> "Report":
+        from reportlab.platypus import Spacer
+
+        self.story.append(self._para(text, self._style("t", 26, self.t["text"], leading=30, bold=True, space=4, sample=text)))
         if subtitle:
-            self.story.append(Paragraph(subtitle, self._style("st", 12, self.t["muted"], sample=subtitle)))
+            self.story.append(self._para(subtitle, self._style("st", 12, self.t["muted"], sample=subtitle)))
         self.story.append(Spacer(1, 14))
         return self
 
     def heading(self, text: str, level: int = 1) -> "Report":
-        from reportlab.platypus import Paragraph
-
         size, colour = (15, self.t["primary"]) if level <= 1 else (12, self.t["text"])
         style = self._style("h", size, colour, leading=size * 1.25, bold=True, space=5, sample=text)
         style.spaceBefore = 18 if level <= 1 else 12
         style.keepWithNext = 1      # never alone at the foot of a page
-        self.story.append(Paragraph(text, style))
+        self.story.append(self._para(text, style))
         return self
 
     def callout(self, text: str) -> "Report":
         """The one thing to take away, on a quiet panel."""
-        from reportlab.platypus import Paragraph, Spacer
+        from reportlab.platypus import Spacer
 
         style = self._style("c", 11, self.t["text"], space=0, sample=text)
         style.backColor = self._colour(surfaces(self.t)["surface"])
         style.borderPadding = 10
         style.leftIndent = style.rightIndent = 10
-        self.story += [Spacer(1, 14), Paragraph(text, style), Spacer(1, 18)]
+        self.story += [Spacer(1, 14), self._para(text, style), Spacer(1, 18)]
         return self
 
     def picture(self, path: str, caption: str | None = None) -> "Report":
         from reportlab.lib.utils import ImageReader
-        from reportlab.platypus import Image, KeepTogether, Paragraph, Spacer
+        from reportlab.platypus import Image, KeepTogether, Spacer
 
         w, h = ImageReader(path).getSize()
         scale = min(self._doc.width / w, self._doc.height * 0.6 / h)
         parts = [Image(path, width=w * scale, height=h * scale, hAlign="LEFT"), Spacer(1, 4)]
         if caption:
-            parts.append(Paragraph(caption, self._style("cap", 9, self.t["muted"], space=10, sample=caption)))
+            parts.append(self._para(caption, self._style("cap", 9, self.t["muted"], space=10, sample=caption)))
         self.story.append(KeepTogether(parts))
         return self
 
     def text(self, body: str) -> "Report":
-        from reportlab.platypus import Paragraph
-
-        self.story.append(Paragraph(body, self._style("p", 10.5, self.t["text"], space=8, sample=body)))
+        self.story.append(self._para(body, self._style("p", 10.5, self.t["text"], space=8, sample=body)))
         return self
 
     def bullets(self, items: list[str]) -> "Report":
-        from reportlab.platypus import Paragraph
-
         # A hanging indent: a long point's second line starts under its words, not its mark.
         style = self._style("b", 10.5, self.t["text"], space=4, sample="".join(str(i) for i in items))
         style.leftIndent, style.bulletIndent = 14, 2
         for item in items:
-            self.story.append(Paragraph(str(item), style, bulletText="\u2022"))
+            self.story.append(self._para(item, style, bulletText="\u2022"))
         return self
 
     def table(self, rows: list[list], header: bool = True) -> "Report":
@@ -1252,22 +1375,28 @@ class Report:
         if not rows:
             return self
         from reportlab.lib.styles import ParagraphStyle
-        from reportlab.platypus import Paragraph, Spacer
+        from reportlab.platypus import Spacer
 
         width = max(len(r) for r in rows)
         right = _right_columns(rows, header)
         everything = "".join(str(c) for r in rows for c in r)
-        # Cells are paragraphs, so a long one wraps. Plain strings ran off the page's edge.
-        plain = self._style("td", 9.5, self.t["text"], leading=13, space=0, sample=everything)
-        head = self._style("th", 9.5, self.t["primary"], leading=13, bold=True, space=0, sample=everything)
-
-        def cell(n, c, value):
-            style = head if header and n == 0 else plain
-            return Paragraph(str(value), ParagraphStyle(f"{style.name}r", parent=style, alignment=2) if c in right else style)
-
         share = [min(40, max([8] + [len(str(r[c])) for r in rows if c < len(r)])) for c in range(width)]
-        t = Table([[cell(n, c, r[c] if c < len(r) else "") for c in range(width)] for n, r in enumerate(rows)],
-                  colWidths=[self._doc.width * x / sum(share) for x in share], hAlign="LEFT", repeatRows=1 if header else 0)
+        # Cells are paragraphs, so a long one wraps. Plain strings ran off the page's edge. A table with too many columns for its words gets
+        # smaller letters before a word is cut.
+        for size in (9.5, 8.5, 7.5):
+            plain = self._style("td", size, self.t["text"], leading=size * 1.37, space=0, sample=everything)
+            head = self._style("th", size, self.t["primary"], leading=size * 1.37, bold=True, space=0, sample=everything)
+
+            def cell(n, c, value):
+                style = head if header and n == 0 else plain
+                return self._para(value, ParagraphStyle(f"{style.name}r", parent=style, alignment=2) if c in right else style)
+
+            cells = [[cell(n, c, r[c] if c < len(r) else "") for c in range(width)] for n, r in enumerate(rows)]
+            # An address in a cell may be longer than any column: that one is cut.
+            least = [min(self._doc.width * 0.45, max(row[c].minWidth() for row in cells) + 13) for c in range(width)]
+            if sum(least) <= self._doc.width:
+                break
+        t = Table(cells, colWidths=_shared_out(self._doc.width, share, least), hAlign="LEFT", repeatRows=1 if header else 0)
         s = surfaces(self.t)
         commands = [("LINEBELOW", (0, 0), (-1, -1), 0.5, self._colour(s["line"])), ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
                     ("LEFTPADDING", (0, 0), (-1, -1), 6), ("RIGHTPADDING", (0, 0), (-1, -1), 6),
@@ -1290,10 +1419,14 @@ class Report:
         canvas.setFillColor(self._colour(self.t["bg"]))
         canvas.rect(0, 0, doc.pagesize[0], doc.pagesize[1], stroke=0, fill=1)
         canvas.setFillColor(self._colour(self.t["muted"]))
-        canvas.setFont(_pdf_font(self._label), 8.5)
         # The document's name on every page after the first, and the number on all of them.
         if doc.page > 1 and self._label:
-            canvas.drawString(22 * mm, 11 * mm, self._label[:80])
+            x = 22 * mm
+            for font, piece in _runs(self._label[:80], _pdf_font(self._label)):
+                canvas.setFont(font, 8.5)
+                canvas.drawString(x, 11 * mm, piece, **({"shaping": True} if _joined(piece) else {}))
+                x += canvas.stringWidth(piece, font, 8.5)
+        canvas.setFont("Helvetica", 8.5)
         canvas.drawRightString(doc.pagesize[0] - 22 * mm, 11 * mm, str(doc.page))
         canvas.restoreState()
 

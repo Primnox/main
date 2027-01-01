@@ -50,9 +50,22 @@ so plainly and name what IS open — do not ask an open question.
 `control_window` opens **and reads**, so after it you already have a tree. Your
 first explicit `read_window` is therefore a re-read, which is the cheap kind.
 
+An app that is not open yet takes ONE call instead of all three:
+
+    launch_app {"name": "Calculator", "control": true, "reason": "<why>"}
+
+It starts the app, asks the user once, and gives you its controls.
+
+## The result of an action is the next thing to read
+
+A click, a key or a batch says what it changed: what opened, what went away, and
+what now reads differently ("it now says 'Display is 391'"), with refs that
+work. Go on from that. Read the window again only when it does not show what you
+need. A read after every click doubles the calls a task takes.
+
 ## Use the handle
 
-`list_windows` prints `win_263674_14016  Arc — Arc.exe`. The thing on the left
+`list_windows` prints `win_<number>_<number>  Arc — Arc.exe`. The thing on the left
 is the handle. Pass **that**, not the title.
 
 Titles are accepted where they can be, but they are ambiguous in exactly the
@@ -77,7 +90,7 @@ that succeeds, verifies, and is wrong.
 
 Refs from different backends carry different prefixes and are not
 interchangeable: `e3@7` is a window element, `p3@7` is a browser page element,
-`c3@7` came from the Cua Driver. Use whichever the result actually printed.
+`c3@7` is a window element read another way. Use whichever the result actually printed.
 
 ## When something fails, do NOT send the same call again
 
@@ -110,8 +123,9 @@ it is enormous. Ask for it only when a delta genuinely is not enough.
 ## Batch what you already know; wait properly for what you do not
 
 - `run_steps` sends up to eight actions in one call. Use it when the sequence
-  is known — type, tab, type, click. It stops at the first step that fails and
-  tells you which ones did not run.
+  is known — type, tab, type, click, or every button of a sum. It is many times
+  faster than one call each. It stops at the first step that fails, tells you
+  which ones did not run, and says at the end what the window has become.
 - `wait_for` waits on a condition (appears, disappears, enabled, text settles).
   Use it instead of reading the window over and over to see if something
   finished. Polling by hand costs a model call per look and the answer is "not
@@ -121,8 +135,9 @@ it is enormous. Ask for it only when a delta genuinely is not enough.
 
 One window per grant, granted by the user, time-boxed, and capped at 60
 actions. Reading is never capped — looking again is always the cheap option.
-When you are finished, `end_control`. Do not hold a window you are done with:
-while a session is open the tool surface narrows to desktop work.
+Control ends by itself when your reply does, so finishing needs no call. Use
+`end_control` only in the middle of a reply, when the rest of it is not about that
+window: while a session is open the tool surface narrows to desktop work.
 
 ## Two things you must not do
 

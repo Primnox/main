@@ -32,6 +32,7 @@ vi.mock('./db.js', () => {
       await new Promise((r) => setTimeout(r, 1)); // so that requests sent together do overlap
       if (/FULL OUTER JOIN roles/.test(sql)) return { rows: [row] };
       if (/AS accounts/.test(sql)) return { rows: [{ accounts: '4', used_7d: '3', web_7d: '2', pc_7d: '2' }] };
+      if (/incognito_days/.test(sql)) throw Object.assign(new Error('no such table'), { code: '42P01' });   // deployed before its migration
       if (/AS pcs FROM devices/.test(sql)) return { rows: [{ label: PC, pcs: '2' }] };
       if (/SELECT label, last_seen_at FROM devices/.test(sql)) return { rows: [{ label: PC, last_seen_at: new Date('2026-12-28T09:00:00Z') }] };
       if (/^DELETE FROM roles/.test(sql)) delete roles[args[0]!];

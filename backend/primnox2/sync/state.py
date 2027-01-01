@@ -133,6 +133,18 @@ def keep(user_id: str, rows: "list[tuple]") -> None:
                       " how = excluded.how, theirs = excluded.theirs", [(user_id, *r) for r in rows])
 
 
+def waited_for(user_id: str) -> bool:
+    """Is a chat here by now that something came for before it?"""
+    return db.connect().execute("SELECT 1 FROM sync_records s WHERE s.user_id = ? AND s.how = 'waits' AND EXISTS"
+                                " (SELECT 1 FROM conversations c WHERE c.id = s.conversation_id) LIMIT 1", (user_id,)).fetchone() is not None
+
+
+def wait_no_more(user_id: str) -> None:
+    """Everything was read, and these weren't in it: they were deleted there since."""
+    with db.tx() as c:
+        c.execute("DELETE FROM sync_records WHERE user_id = ? AND how = 'waits' AND EXISTS (SELECT 1 FROM conversations c WHERE c.id = sync_records.conversation_id)", (user_id,))
+
+
 def drop_turns(user_id: str, conversation_ids: "list[str]") -> None:
     """The server drops a deleted chat's replies by itself."""
     with db.tx() as c:

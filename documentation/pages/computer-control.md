@@ -20,6 +20,8 @@ In the open Excel window, sort the table by date and tell me the newest row.
 4. When it's done it lets the window go.
 :::
 
+An app that isn't open yet takes one question instead of two: Primnox asks to start it and to control the window it opens. A window you already had open is always asked for by itself.
+
 **Hold <kbd>Esc</kbd>** to stop it at any time.
 
 ## What always asks

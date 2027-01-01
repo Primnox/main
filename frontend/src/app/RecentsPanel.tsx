@@ -25,8 +25,8 @@ import {
   tokens,
 } from '@fluentui/react-components';
 import { Dialog } from './Dialog';
-import { PnxArchive, PnxArchive20, PnxBoard, PnxChevronRight, PnxDelete, PnxEyeOff, PnxEyeOff20, PnxFolder, PnxFolderAdd20, PnxList, PnxMore, PnxPin, PnxPinFilled, PnxPinOff, PnxRefresh, PnxRename, RailListSkeleton } from '@primnox/ui';
-import { knownColour, onColours } from './desk/colours';
+import { PnxArchive, PnxArchive20, PnxBoard, PnxChevronRight, PnxDelete, PnxEyeOff, PnxEyeOff20, PnxFolder, PnxFolderAdd20, PnxList, PnxMore, PnxPin, PnxPinFilled, PnxPinOff, PnxPrimnox, PnxRefresh, PnxRename, RailListSkeleton } from '@primnox/ui';
+import { listColour, onColours } from './desk/colours';
 import { PLACES, placeOf, putOnDesk, takeOffDesk, useDeskPins } from './desk/pins';
 import { useWaitingChats } from './data/waitingChats';
 import { useReplyMarks } from './data/replyMarks';
@@ -37,6 +37,7 @@ import { RANGE_LABEL, readRecentsRange, withinRange, writeRecentsRange, type Rec
 import type { ChatApi } from './data/useChat';
 import { ArchivedChatsDialog } from './ArchivedChatsDialog';
 import { offerUndo } from './undo';
+import { autoRename, ChatName } from './chatNames';
 import { NameDialog } from './NameDialog';
 import { ProjectMenu } from './ProjectMenu';
 import { OverflowText } from './OverflowTooltip';
@@ -84,38 +85,50 @@ const useStyles = makeStyles({
     fontWeight: tokens.fontWeightRegular,
     color: tokens.colorNeutralForeground3,
   },
-  /* Bottom-aligned: the label keeps the group labels' 16 px top padding, so
-     centring put the … button 7 px above the word. */
+  /* The space above is the row's and not the word's, so the … is level with the word whatever its size: on a phone it is larger, and stood
+     8 px above. */
   header: {
     display: 'flex',
-    alignItems: 'flex-end',
+    alignItems: 'center',
+    paddingTop: tokens.spacingVerticalM,
     justifyContent: 'space-between',
-    paddingRight: tokens.spacingHorizontalXS,
+    // As a chat's row has, so that every … stands on one line (FluentRail `toggle`).
+    paddingRight: tokens.spacingHorizontalXXS,
     // "Chats" then "Today" 44px apart read as two empty headings.
     '& + * > :first-child, & + div': { paddingTop: tokens.spacingVerticalXS },
   },
-  headerMore: { marginBottom: '2px' },
+  headerLabel: { padding: `0 ${tokens.spacingHorizontalMNudge}` },
   folder: { borderRadius: tokens.borderRadiusXLarge, transition: 'background-color 160ms, box-shadow 160ms' },
   folderOver: { backgroundColor: 'color-mix(in srgb, var(--pnx-main, #8e95e1) 12%, transparent)', boxShadow: 'inset 0 0 0 1.5px var(--pnx-main, #8e95e1)' },
-  folderRow: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalXXS },
+  /* Lit as a whole, its … too, as a chat's row is. */
+  folderRow: {
+    display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalXXS, paddingRight: tokens.spacingHorizontalXXS,
+    borderRadius: tokens.borderRadiusLarge, transition: 'background-color 160ms var(--pnx-ease-out)',
+    ':hover': { backgroundColor: tokens.colorNeutralBackground1Hover },
+  },
   folderToggle: {
     display: 'flex',
     alignItems: 'center',
     gap: tokens.spacingHorizontalS,
-    width: '100%',
+    // What is left beside the …, and never more: a long name pushed the … out of the sidebar (2027-01-01).
+    flex: 1,
+    minWidth: 0,
     minHeight: '38px',
-    padding: `0 ${tokens.spacingHorizontalMNudge}`,
-    borderRadius: tokens.borderRadiusMedium,
+    padding: `0 0 0 ${tokens.spacingHorizontalMNudge}`,
+    borderRadius: tokens.borderRadiusLarge,
     textAlign: 'left',
     fontSize: tokens.fontSizeBase300,
     color: tokens.colorNeutralForeground2,
-    ':hover': { backgroundColor: tokens.colorNeutralBackground1Hover },
   },
   folderName: { flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
   chevron: { flexShrink: 0, transition: 'transform 0.28s var(--pnx-ease-spring)' },
   chevronOpen: { transform: 'rotate(90deg)' },
   folderCount: { color: tokens.colorNeutralForeground3, fontSize: tokens.fontSizeBase200 },
-  nested: { paddingLeft: tokens.spacingHorizontalM },
+  /* A project's chats stand under it: their squares under its folder, their names under its name. */
+  nested: { paddingLeft: '24px' },
+  nestedEmpty: { paddingLeft: '30px' },
+  // So that the row pointed at and the open one beside it are two.
+  list: { display: 'flex', flexDirection: 'column', rowGap: '1px' },
   convoRow: {
     display: 'flex',
     alignItems: 'center',
@@ -166,7 +179,8 @@ const useStyles = makeStyles({
   dialogText: { overflowWrap: 'anywhere' },
   listError: { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: tokens.spacingVerticalXXS },
   empty: {
-    padding: tokens.spacingHorizontalS,
+    // Its words begin where the names of the rows around it do.
+    padding: `${tokens.spacingVerticalS} ${tokens.spacingHorizontalMNudge}`,
     color: tokens.colorNeutralForeground3,
     fontSize: tokens.fontSizeBase200,
   },
@@ -216,11 +230,11 @@ interface Folder {
 }
 
 /* The chat's tile on the desk, very small, before its name: a thing keeps its colour wherever it is
-   shown. A square, not a dot: the round drop at the row's end already means a reply. Grey until the
-   chat has been on the desk or opened, which is when it is given a colour. */
+   shown. A square, not a dot: the round drop at the row's end already means a reply. Every chat has one: grey until it had
+   been opened, a list was mostly rows of what looked like empty tick boxes (2027-01-01). */
 function ChatTile({ id }: { id: string }) {
-  const colour = useSyncExternalStore(onColours, () => knownColour(id));
-  return <i className="pnx-mini-tile" aria-hidden="true" style={colour ? { backgroundColor: colour } : undefined} />;
+  const colour = useSyncExternalStore(onColours, () => listColour(id));
+  return <i className="pnx-mini-tile" aria-hidden="true" style={{ backgroundColor: colour }} />;
 }
 
 /* The open chat's plate: one plate that slides to the chat you pick, as the rail's
@@ -244,6 +258,7 @@ function OpenPlate({ className }: { className: string }) {
 type RowActions = {
   folders: Folder[];
   onRename: (c: Conversation) => void;
+  onAutoRename: (c: Conversation) => void;
   onPin: (c: Conversation) => void;
   onMove: (c: Conversation, folderId: string | null) => void;
   onArchive: (c: Conversation) => void;
@@ -315,6 +330,7 @@ export function RecentsPanel({
   const actions: RowActions = {
     folders,
     onRename: setRenaming,
+    onAutoRename: (c) => void autoRename(c.id, chat.refreshList),
     onPin: (c) => chat.setPinned(c.id, !c.pinned_at).catch(failed(c.pinned_at ? 'Could not unpin that chat.' : 'Could not pin that chat.')),
     onMove: (c, folderId) => chat.moveToFolder(c.id, folderId).catch(failed('Could not move that chat.')),
     onArchive: (c) => {
@@ -377,10 +393,10 @@ export function RecentsPanel({
           actions live one click away rather than as three permanent rows above
           it; searching chats is the rail's Search, which covers them. */}
       <div className={styles.header}>
-        <Text className={styles.groupLabel}>Chats</Text>
+        <Text className={mergeClasses(styles.groupLabel, styles.headerLabel)}>Chats</Text>
         <Menu>
           <MenuTrigger disableButtonEnhancement>
-            <Button appearance="subtle" size="small" icon={<PnxMore />} aria-label="Chat list options" className={styles.headerMore} />
+            <Button appearance="subtle" size="small" icon={<PnxMore />} aria-label="Chat list options" />
           </MenuTrigger>
           <MenuPopover>
             <MenuList
@@ -484,7 +500,7 @@ export function RecentsPanel({
             {open && (
               <div className={styles.nested}>
                 {rows.length === 0 ? (
-                  <Text className={styles.empty}>Empty</Text>
+                  <Text className={mergeClasses(styles.empty, styles.nestedEmpty)}>No chats yet</Text>
                 ) : (
                   <ConvoList rows={rows} activeConversationId={activeConversationId} onOpen={onOpen} actions={actions} />
                 )}
@@ -625,7 +641,7 @@ function ConvoList({
   const waiting = useWaitingChats();
   const replies = useReplyMarks();
   return (
-    <List navigationMode="composite">
+    <List navigationMode="composite" className={styles.list}>
       {rows.map((c) => (
         <ListItem
           key={c.id}
@@ -652,14 +668,14 @@ function ConvoList({
             const fromKey = e.clientX === 0 && e.clientY === 0;
             setMenuAt({ id: c.id, x: fromKey ? r.left : e.clientX, y: fromKey ? r.bottom : e.clientY });
           }}
-          className={mergeClasses('pnx-nudge-row', styles.convoRow, c.id === activeConversationId && styles.convoRowActive)}
+          className={mergeClasses(styles.convoRow, c.id === activeConversationId && styles.convoRowActive)}
         >
           {c.id === activeConversationId && <OpenPlate className={styles.plate} />}
           {/* A composite List is a grid, and a grid row holds cells. Without
               them Fluent logged a warning per row on every render (82+) and a
               screen reader heard rows with nothing in them. */}
           <OverflowText role="gridcell" className={styles.convoTitle} dir="auto" text={shownTitle(c.title)} positioning={ROW_TIP} suppressed={menuAt?.id === c.id}>
-            {c.incognito ? <PnxEyeOff fontSize={12} /> : <ChatTile id={c.id} />} {shownTitle(c.title)}
+            {c.incognito ? <PnxEyeOff fontSize={12} /> : <ChatTile id={c.id} />} <ChatName id={c.id} text={shownTitle(c.title)} />
           </OverflowText>
           {/* Waiting on you here, a permission or a question, while you
               were in another chat. Said in words, not only a dot. */}
@@ -752,6 +768,11 @@ function RowMenu({
           <MenuItem icon={<PnxRename />} onClick={() => actions.onRename(c)}>
             Rename
           </MenuItem>
+          {!c.incognito && (c.turn_count ?? 0) > 0 && (
+            <MenuItem icon={<PnxPrimnox />} onClick={() => actions.onAutoRename(c)}>
+              Auto rename
+            </MenuItem>
+          )}
           <MenuItem icon={c.pinned_at ? <PnxPinOff /> : <PnxPin />} onClick={() => actions.onPin(c)}>
             {c.pinned_at ? 'Unpin' : 'Pin'}
           </MenuItem>

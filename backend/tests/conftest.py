@@ -241,7 +241,7 @@ def no_beta_network():
     """
     import httpx
 
-    from primnox2.account import checkin, rest
+    from primnox2.account import checkin, controls, rest
 
     def refuse(request: httpx.Request) -> httpx.Response:
         raise AssertionError(f"a test tried to reach the network: {request.url}")
@@ -249,6 +249,7 @@ def no_beta_network():
     with pytest.MonkeyPatch.context() as mp:
         mp.setattr(rest, "_transport", httpx.MockTransport(refuse))
         mp.setattr(checkin, "start", lambda *_a, **_kw: None)
+        mp.setattr(controls, "start", lambda: None)
         yield
 
 
@@ -298,6 +299,12 @@ class EventRecorder:
 
     def of_kind(self, kind: str, turn_id: str | None = None) -> list[dict]:
         return [e for e in self.for_turn(turn_id) if e["kind"] == kind]
+
+    def ended(self, turn_id: str, kind: str = "turn.completed") -> dict:
+        """What was said of a turn when it ended. The row says so a moment before the bus does, so after wait_for_turn it may still be on
+        its way (a Windows run, 2027-01-01)."""
+        wait_until(lambda: self.of_kind(kind, turn_id), timeout=5, what=f"{kind} of {turn_id}")
+        return self.of_kind(kind, turn_id)[0]["payload"]
 
     def text(self, turn_id: str | None = None) -> str:
         return "".join(e["payload"]["text"] for e in self.of_kind("token", turn_id))

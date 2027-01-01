@@ -80,6 +80,14 @@ CREATE TABLE IF NOT EXISTS conversation_memory_off (
     conversation_id TEXT PRIMARY KEY
 );
 
+-- Who gave a chat its name (chat/titles.py): 'model' or 'person'; none, its first words or a name from before. And how many replies it had
+-- when the model last looked at it. A side table for the same reason as above.
+CREATE TABLE IF NOT EXISTS conversation_names (
+    conversation_id TEXT    PRIMARY KEY,
+    given_by        TEXT    NOT NULL,
+    looked_at       INTEGER NOT NULL DEFAULT 0
+);
+
 -- A chat's tile on the desk, designed by the model (chat/tiles.py): JSON of a
 -- few short strings. A side table for the same reason as above.
 CREATE TABLE IF NOT EXISTS conversation_tiles (
@@ -1287,7 +1295,7 @@ CREATE TABLE IF NOT EXISTS sync_records (
     conversation_id TEXT,
     ts              INTEGER NOT NULL,             -- the account's time of it
     says            TEXT    NOT NULL,             -- a keyed hash of what it said when both sides agreed
-    how             TEXT    NOT NULL,             -- sent | gone | stays | large | refused
+    how             TEXT    NOT NULL,             -- sent | gone | stays | large | refused | waits (for its chat, which isn't here)
     theirs          INTEGER NOT NULL DEFAULT 0,   -- 1: written in a browser, or on another PC
     PRIMARY KEY (user_id, id)
 );
@@ -1377,4 +1385,19 @@ BEGIN INSERT INTO sync_log (id, at) VALUES ('set_' || OLD.artifact_id, CAST((jul
 CREATE TABLE IF NOT EXISTS sync_files (
     turn_id TEXT PRIMARY KEY REFERENCES turns(id) ON DELETE CASCADE,
     files   TEXT NOT NULL                          -- JSON: [{id, name, kind}]
+);
+
+-- What goes with a node when it goes. Without these every node taken out read each of the three tables from end to end: a project of
+-- 20,000 of them took 51 seconds, and nothing else could be written meanwhile (measured 2026-12-31).
+CREATE INDEX IF NOT EXISTS idx_knodes_parent ON knowledge_nodes(parent_id);
+CREATE INDEX IF NOT EXISTS idx_kaliases_node ON node_aliases(node_id);
+CREATE INDEX IF NOT EXISTS idx_kmembers_node ON cluster_members(node_id);
+
+-- What opens a chat this person shared by a link (account/shares.py): the key is in the link and here, and never goes to Primnox's server.
+CREATE TABLE IF NOT EXISTS share_keys (
+    id              TEXT PRIMARY KEY,           -- the link's number
+    conversation_id TEXT NOT NULL,
+    key             TEXT NOT NULL,
+    what            TEXT NOT NULL DEFAULT 'all' CHECK (what IN ('all', 'last')),
+    created_at      INTEGER NOT NULL
 );

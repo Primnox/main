@@ -32,6 +32,7 @@ Open Settings with <kbd>Ctrl</kbd> <kbd>,</kbd> or from your name at the foot of
 | **Python libraries** | Whether the libraries for PDFs, Word and Excel files, charts, data and video are there. **Install** downloads them once, about 330 MB, into Primnox's own folder, not your Python. |
 | **Database** | The database's version. |
 | **Instructions for every chat** | What Primnox reads with every message: how you like answers, what you work on. |
+| **Name chats automatically** | A chat gets a short name soon after it begins, and a new one if it turns to something else. A name you gave it stays. Off, a chat keeps the first words you wrote. |
 | **Your commands** | Your own `/` commands: a name, and the words it puts in the box. |
 | **Fix broken pages** | When a page Primnox just made breaks as it opens, or its Start button starts nothing, ask the model for one fix. |
 | **Notifications** | Tells you when a reply is ready, fails or needs you while Primnox is in the background. It shows the chat's title and never the reply. |
@@ -88,6 +89,9 @@ Open Settings with <kbd>Ctrl</kbd> <kbd>,</kbd> or from your name at the foot of
 |---|---|
 | **Privacy Mirror** | Swaps personal details for placeholders before anything goes to a hosted model. See [Privacy](privacy.html#the-privacy-mirror). |
 | **Detection model** | The small model that finds names and addresses, about 370 MB. **Continue without it** leaves only the patterns, and **Download** fetches it. See [Privacy](privacy.html#the-privacy-mirror). |
+| **Count incognito replies** | Whether a reply in an incognito chat is added to a day's totals: that it came, from which model and how fast. Never a word of it, and not whose it was. |
+| **Files that chats make** | On Primnox Web: whether a file you ask for is made on Primnox’s computer, which is quicker, or in your browser, which nothing leaves. |
+| **Shared chats** | The chats you made a link for, how long each link works, and a button that stops it. |
 | **Export your chats** | Saves every chat as one Markdown file. |
 | **Encrypted database** | Encrypts everything Primnox keeps with a key made from 12 words. Takes effect when Primnox next starts. |
 | **What leaves this device** | A short guide to what is sent, and when. |
@@ -119,5 +123,5 @@ Open Settings with <kbd>Ctrl</kbd> <kbd>,</kbd> or from your name at the foot of
 
 | Setting | What it does |
 |---|---|
-| **Check for updates automatically** | Looks when Primnox starts and every six hours. Nothing installs by itself. |
+| **Check for updates automatically** | Looks when Primnox starts, every hour, and when you come back to it. Nothing installs by itself. |
 | **Primnox** | The version, and looking for an update. |

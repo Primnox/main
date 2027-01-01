@@ -181,6 +181,38 @@ describe('the full dashboard', () => {
     expect(JSON.stringify(stats)).not.toContain('private');
   });
 
+  /* An incognito reply on AI credits went up with the account it was from, as any other did (2026-12-31). */
+  it('counts an incognito reply apart, with nothing of whose it was, and not at all once that is off', async () => {
+    const stats: unknown[] = [];
+    const counted: unknown[] = [];
+    const router = {
+      async *stream() {
+        yield { type: 'token' as const, text: 'hello' };
+        yield { type: 'usage' as const, inputTokens: 12, outputTokens: 3 };
+        yield { type: 'done' as const, finishReason: 'stop' };
+      },
+    };
+    const b = new WebBackend({ kv: memoryKV(), router: router as never, flushMs: 1, reportTurn: (s) => stats.push(s), countIncognito: (c) => counted.push(c) });
+    await call(b, 'POST', '/models', { name: 'Mine', base_url: 'https://x.test/v1', api_type: 'openai', model: 'my-own-name', api_key: 'k2' });
+    await call(b, 'POST', '/models', { name: TESTER_PROFILE_NAME, base_url: 'https://openrouter.ai/api/v1', api_type: 'openai', model: 'deepseek/flash', api_key: 'k' });
+    const cid = ((await call(b, 'POST', '/conversations', { title: 'Incognito', incognito: true })).json as any).id;
+    const say = async (text: string, model_profile: string, n: number) => {
+      await call(b, 'POST', `/conversations/${cid}/turns`, { text, model_profile });
+      for (let i = 0; i < 100 && counted.length < n; i++) await new Promise((r) => setTimeout(r, 5));
+      await new Promise((r) => setTimeout(r, 20));
+    };
+    await say('a private question', TESTER_PROFILE_NAME, 1);
+    await say('another', 'Mine', 2);
+    expect(counted).toEqual([
+      { place: 'web', model: 'deepseek/flash', status: 'completed', first_reply: true, first_token_ms: expect.any(Number), total_ms: expect.any(Number) },
+      { place: 'web', model: 'other', status: 'completed', first_reply: false, first_token_ms: expect.any(Number), total_ms: expect.any(Number) },
+    ]);
+    await call(b, 'PATCH', '/settings', { settings: { 'privacy.count_incognito': 'off' } });
+    await say('a third', TESTER_PROFILE_NAME, 3);
+    expect(counted).toHaveLength(2);
+    expect(stats).toEqual([]);
+  });
+
   it('opens the docs through a one-use ticket from Primnox’s server', async () => {
     const seen: { url: string; method: string; auth: string | null }[] = [];
     const f = (async (url: string, init?: RequestInit) => {

@@ -29,6 +29,7 @@ import { ColourDrops } from '../settings/ColourDrops';
 import { StyleSection } from '../settings/StyleSection';
 import { FirstStepsSection } from '../settings/FirstStepsSection';
 import { InstructionsSection } from '../settings/InstructionsSection';
+import { NamesSection } from '../settings/NamesSection';
 import { PagesSection } from '../settings/PagesSection';
 import { WellbeingSection } from '../settings/WellbeingSection';
 import { LibrariesSection } from '../settings/LibrariesSection';
@@ -543,6 +544,7 @@ export function SettingsView({
               <FirstStepsSection />
               <InstructionsSection />
               <CommandsSection />
+              <NamesSection />
               <PagesSection />
               <NotificationsSection />
               <WellbeingSection />

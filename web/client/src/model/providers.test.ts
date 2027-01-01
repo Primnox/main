@@ -53,6 +53,36 @@ describe('openai-compat provider', () => {
     expect(events).toContainEqual({ type: 'usage', inputTokens: 900, outputTokens: 40, webSearches: 2 });
   });
 
+  describe('a model that reads words only', () => {
+    const picture = { type: 'image' as const, mime: 'image/png', data: 'AAAA' };
+    const refusal = '{"error":{"message":"No endpoints found that support image input","code":404}}';
+    const bodies = () => vi.mocked(globalThis.fetch).mock.calls.map((c) => JSON.parse(String(c[1]!.body)));
+
+    it('is said as that when the picture came just now, not as a model that is gone', async () => {
+      mockFetch([refusal], { status: 404 });
+      const events = await drain(p.stream(req({ messages: [{ role: 'user', content: 'what is this?', attachments: [picture] }] })));
+      expect(events).toEqual([expect.objectContaining({ type: 'error', code: 'no_pictures', retryable: false })]);
+      expect(bodies()).toHaveLength(1);
+    });
+
+    it('goes on without one from earlier, and is told that it was there', async () => {
+      const answers = [new Response(refusal, { status: 404 }), new Response(streamOf(['data: {"choices":[{"delta":{"content":"Yes"},"finish_reason":"stop"}]}\n\n', 'data: [DONE]\n\n']))];
+      globalThis.fetch = vi.fn(async () => answers.shift()!) as typeof fetch;
+      const events = await drain(p.stream(req({ messages: [{ role: 'user', content: 'what is this?', attachments: [picture] }, { role: 'assistant', content: 'A cat.' }, { role: 'user', content: 'sure?' }] })));
+      expect(text(events)).toBe('Yes');
+      const again = bodies()[1].messages;
+      expect(JSON.stringify(again)).not.toContain('image_url');
+      expect(JSON.stringify(again)).toContain('reads words only');
+      expect(again.at(-1)).toEqual({ role: 'user', content: 'sure?' });
+    });
+
+    it('is not what every other refusal is taken for', async () => {
+      mockFetch(['{"error":{"message":"No such model"}}'], { status: 404 });
+      const events = await drain(p.stream(req({ messages: [{ role: 'user', content: 'hi', attachments: [picture] }] })));
+      expect(events).toEqual([expect.objectContaining({ code: 'model_unavailable' })]);
+    });
+  });
+
   it('maps a 401 to provider_auth, not retryable', async () => {
     mockFetch(['nope'], { status: 401 });
     const events = await drain(p.stream(req()));

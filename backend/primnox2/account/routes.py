@@ -133,6 +133,19 @@ def signup_password(payload: dict = Body(...)) -> dict:
     return {**account_view(), "notice": notice}
 
 
+@router.post("/account/signin/forgot")
+def signin_forgot(payload: dict = Body(...)) -> dict:
+    """Mail a link to choose a new password. Says the same whether or not there is an account for that address."""
+    email = payload.get("email")
+    if not isinstance(email, str):
+        _fail("invalid_input", "Enter your email address.", 422)
+    try:
+        notice = identity.forgot_password(email)
+    except identity.IdentityError as exc:
+        _fail(exc.code, exc.message, exc.status)
+    return {**account_view(), "notice": notice}
+
+
 @router.post("/account/signin/github")
 def signin_github() -> dict:
     return _call(identity.start_github)

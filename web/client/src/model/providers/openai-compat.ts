@@ -21,6 +21,16 @@ interface Options {
   extraHeaders?: (req: ModelRequest) => Record<string, string>;
 }
 
+type Message = ModelRequest['messages'][number];
+const hasPicture = (m: Message | undefined) => !!m?.attachments?.some((a) => a.type === 'image');
+const withoutPictures = (m: Message): Message =>
+  hasPicture(m)
+    ? { ...m, content: `${m.content}\n\n[A picture was attached here. This model reads words only, so it isn't included: never say what it shows.]`, attachments: m.attachments!.filter((a) => a.type !== 'image') }
+    : m;
+/** OpenRouter: "No endpoints found that support image input". Groq: "content must be a string". */
+const refusesPictures = (status: number, why: string) =>
+  [400, 404, 415, 422].includes(status) && /image[_ ]?(?:input|url)|support\w*\b[^.]{0,30}(?:image|vision)|(?:image|vision)[^.]{0,40}not support|content must be a string/i.test(why);
+
 export function makeOpenAICompatProvider(opts: Options): Provider {
   return {
     id: opts.id,
@@ -28,7 +38,7 @@ export function makeOpenAICompatProvider(opts: Options): Provider {
     async *stream(req: ModelRequest): AsyncGenerator<StreamEvent> {
       const base = req.profile.baseUrl ?? opts.defaultBaseUrl;
       // Pictures as image_url parts; PDFs as OpenRouter's `file` part.
-      const wire = req.messages.map((m) =>
+      const toWire = (from: ModelRequest['messages']) => from.map((m) =>
         m.attachments?.length
           ? {
               role: m.role,
@@ -45,10 +55,14 @@ export function makeOpenAICompatProvider(opts: Options): Provider {
       );
       const onOpenRouter = isOpenRouter(base);
       const forNow = req.systemForNow ?? '';
-      const kept = onOpenRouter && needsCacheMarkers(req.profile.model)
-        ? markForCache<Wire>(req.system ?? '', forNow, wire)
-        : { system: (req.system ?? '') + forNow, conversation: wire };
-      const messages = kept.system.length ? [{ role: 'system', content: kept.system }, ...kept.conversation] : kept.conversation;
+      const asked = (from: ModelRequest['messages']) => {
+        const wire = toWire(from);
+        const kept = onOpenRouter && needsCacheMarkers(req.profile.model)
+          ? markForCache<Wire>(req.system ?? '', forNow, wire)
+          : { system: (req.system ?? '') + forNow, conversation: wire };
+        return kept.system.length ? [{ role: 'system', content: kept.system }, ...kept.conversation] : kept.conversation;
+      };
+      let messages = asked(req.messages);
       const session = onOpenRouter && req.conversationId ? await sessionKey(req.conversationId) : undefined;
       const skip = onOpenRouter ? suppliersToSkip(req.profile.model) : [];
       const send = (ignore: string[]) =>
@@ -81,6 +95,23 @@ export function makeOpenAICompatProvider(opts: Options): Provider {
         res = await send(skip);
         // Passing suppliers over left the model with none: better one of them than no answer.
         if (res.status === 404 && skip.length) res = await send([]);
+        if (!res.ok && req.messages.some(hasPicture)) {
+          const why = await safeText(res);
+          if (refusesPictures(res.status, why)) {
+            /* "That model isn't available" was what the person read, and every later message in the chat ended the same way, for the picture
+               goes with each (2027-01-01). One sent just now is what is asked about, so that is said. An older one is left out. */
+            if (hasPicture(req.messages.filter((m) => m.role === 'user').pop())) {
+              yield { type: 'error', code: 'no_pictures', message: why, retryable: false };
+              return;
+            }
+            messages = asked(req.messages.map(withoutPictures));
+            res = await send(skip);
+          } else {
+            const { code, retryable } = codeForStatus(res.status);
+            yield { type: 'error', code, message: why, retryable };
+            return;
+          }
+        }
       } catch (e) {
         if ((e as Error).name === 'AbortError') {
           yield { type: 'error', code: 'cancelled_by_user', message: 'cancelled', retryable: false };

@@ -107,4 +107,4 @@ Adding a folder outside the session asks every time too, in every mode. See [Wor
 
 ## Commands from a chat
 
-Outside a Code session, Primnox runs code in a [sandbox](security.html#the-sandbox) that can't see your files. How much it asks there is in **Settings › Advanced › Permissions**.
+A Code session has no sandbox: its commands run in your project, and the modes and rules on this page are what stands before them. Outside a Code session, Primnox runs code in a [sandbox](security.html#the-sandbox) that can't see your files. How much it asks there is in **Settings › Advanced › Permissions**.

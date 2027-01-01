@@ -102,7 +102,7 @@ install folders, `C:\` paths or `bubblewrap`. Anything else failing is real.
   takes an order for good (`memory/leave_alone.py`) and is listed on the Memory screen.
 - **Whose words** (`chat/guest.py`, `memory/whose_words.py`, `memory/at_work.py`): who says that they aren't the owner is a guest, from
   whom nothing is learned and to whom nothing remembered is shown. What stands only in a file, on a page or in a tool's result is kept
-  only when the person asks or says that it is theirs. A Code session goes out unscrubbed, so its prompt gets what bears on the work,
+  only when the person asks, says that it is theirs, or says yes to a reply that offered to remember just that (`whose_words.answered`). A Code session goes out unscrubbed, so its prompt gets what bears on the work,
   never the life around it.
 - **Over, renamed, forgotten**: a thing ends only by name (`cognition/over.py`), and a wish ends nothing. Somebody with a new name is one
   person (`memory/renamed.py`). "Forget X" takes all of it and nothing else (`memory/forgetting.py`), and after 30 days no word of it
@@ -116,8 +116,9 @@ install folders, `C:\` paths or `bubblewrap`. Anything else failing is real.
   project `ask` rules. What it doesn't stop for by the owner's decision of 2026-12-29 (`coding/command_plain.py`): what harms nothing, what
   Rewind can bring back because a copy is kept first, a package npm says is widely used, a push of a branch of its own to the project's own
   remote (never `main`, never by force there), and what the person asked for in that request. Keys, what others see unasked, what can't be
-  taken back and code that came in unasked always ask. Auto is never a default, and nothing but the person switches it on. Model code runs only in the sandbox,
-  or is refused unless `PRIMNOX2_ALLOW_UNSANDBOXED=1`.
+  taken back and code that came in unasked always ask. Auto is never a default, and nothing but the person switches it on. Outside a Code session model code runs only in the sandbox,
+  or is refused unless `PRIMNOX2_ALLOW_UNSANDBOXED=1`. A Code session has none (the owner's wish of 2027-01-01, `coding/own_python.py`): what runs there is a command
+  in the project, asked about as any other.
 - **The browser beside a Code session** (`coding/browser.py`): a throwaway profile, never the person's own. On a site that isn't on this
   computer every click, key or word asks, in Auto too (`ToolSpec.asks`); passwords and cards there are typed by the person only. Primnox's own
   address is never opened, and a site can't send the browser to this computer or its network, but back to an app opened here.
@@ -140,15 +141,37 @@ install folders, `C:\` paths or `bubblewrap`. Anything else failing is real.
   before the first byte. What a tool brought back is held in memory for its turn (`tools/results.py`), in every chat; a long one kept
   as a file goes with its chat (`assets.drop_scratch`). There is one database, `primnox.db`: a second file would be outside the
   encryption and what "forget" and "delete" reach.
+- **What is counted of incognito** (`account/reply_stats.py`, `web/server/src/admin.ts` `/telemetry/incognito`, the owner's decision of 2026-12-31): that a
+  reply came, the model's public name, its times and how it ended, added to a day's totals. Never a word, an account, a chat, a time of day or a line in the
+  server's log. The chat's first screen and the terminal say so before anything is written, with the way to stop it.
+- **What Primnox's team can do to every copy** (`web/server/src/controls.ts`, `account/controls.py`, `app/teamSaid.ts`, the owner's wish of 2026-12-31): show a
+  sentence, without an address in it, and let "sync" or "credits" rest. Nothing else is ever read from there: no setting, command, link or text for the model. A part
+  that rests loses nothing. Admins only, each change in the log. `health.ts` keeps an error by its route in the code and never somebody's words.
+- **A shared chat's key never goes to the server** (`lib/shareChat.ts`, `web/server/src/shares.ts`, the owner's wish of 2026-12-31): it is in the link after the "#", in
+  `share_keys` on the PC and in the web's sealed settings. `admin_proxy.py` and `web/backend.ts` name each thing they pass on. Only a report hands a key over, and says so.
+  Only what was said is in a copy: no file, file's name, step, thinking, memory or account. The server keeps only what looks sealed, or it would host anybody's page. The
+  page others see (`web/SharedChat.tsx`) starts before sign-in and draws a stranger's words: nothing in it may run, load by itself or ask for anything.
+- **The terminal gets words only** (`said_safely.py`, the owner's CLI of 2026-12-31): whatever isn't the client's own goes through `clean` before it is shown, in `cli.py`
+  (`escape`, `Term.text`) and in `tui/`: a reply, a tool's result, a title, a path. A permission is never answered by a key meant for the message box
+  (`tui/parts.py` `Ask`), and only http(s) links open. `cli.py`, `tui/` and `on_path.py` import nothing of the engine (`test_cli_is_small.py`). The `PATH` is changed by
+  `on_path.py` and never by NSIS, which cuts long ones off.
 - **No backup of its own**: the one to GitHub was taken out by the owner's decision of 2026-12-30. `account/former_backup.py` tells who had it
   where their copy is, once. The web server's went the same day: what is kept on the web is on Primnox's server only. The database
   itself is never uploaded, sealed or not.
-- **The same chats on the web** (`backend/primnox2/sync/`, the owner's decision of 2026-12-30): chats, projects, artifacts and facts go to the
-  person's own store on Primnox Web, record by record, sealed as a browser seals them. Only after their own yes (`sync/choice.py`), asked once
-  with who could open it said. `sync/shape.py` decides what goes: never incognito, a chat a model on this PC answered in or what was learned
-  there, a Code session, or a file's bytes. What arrives passes memory's gates like anything else (`sync/arrive.py`). The later change stands,
+- **The same chats on the web** (`backend/primnox2/sync/`, the owner's decisions of 2026-12-30 and 31): chats, projects, artifacts and facts are in the
+  person's own store on Primnox Web, record by record, sealed as a browser seals them, and on the PC. It is told once, with who could open it, before
+  anything goes, and nothing goes until they go on from there (`OnTheWeb.tsx`, `sync/choice.py`); keeping them on the PC stays possible, and an earlier no is a no. `sync/shape.py` decides what goes: never incognito, a chat a model on this PC answered in or what was learned
+  there, a Code session, or a file's bytes. What arrives passes memory's gates like anything else (`sync/arrive.py`), and counts as taken
+  only once it is written down. The later change stands,
   a deletion goes both ways, but not over words the other side never saw, and many chats gone at once are asked about. A new table that holds
   something of a chat needs its trigger in `schema.sql`.
+- **A model's Python on the web** (`frontend/src/web/python/`, the owner's wish of 2026-12-31) only makes files, and only in the box: a frame with `allow-scripts` and
+  never `allow-same-origin`, a policy of `default-src 'none'`, a worker in it. This site's origin holds the vault's key, so nothing a model wrote runs on it. The
+  script gets the chat's files it names and no others. `frontend/tests/python-box.mjs` tries to get out: run it when `box.ts` changes (`docs/ARCHITECTURE_WEB.md` §13).
+  On Lambda (`web/machine/lambda`, 2027-01-01) the same, for whoever chose it: nothing goes before they were asked (`python/where.ts`), the function keeps its tenant
+  isolation, no way out, a role that may do nothing and no log, and the server signs for a fingerprint and never sees the script. `test_handler.py` tries its walls.
+- **The vault is never written over by a new one** (`web/client/src/vault/remote.ts`, `POST /vault`): it holds the key of all an account's chats. Only the
+  server's own `null` means there is none, never an error or an odd answer; a first one says `create`, and is refused where there is one.
 - **Remote control** (`backend/primnox2/remote/`, `web/server/src/relay.ts`): a browser reaches a PC only on
   the same account and while the PC's switch is on; the relay carries only sealed frames; `remote/policy.py` keeps
   the account, vault, key export and the switch itself on the PC (`docs/remote-control.md`).

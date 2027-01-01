@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { PrimnoxFluentProvider } from '@primnox/ui';
 import { api } from '../src/lib/crs';
 import { AccountGate } from '../src/app/account/AccountGate';
-import { AUTO_CHECK_KEY, CHECK_EVERY_MS, FIRST_CHECK_MS, UpdateProvider } from '../src/app/updates/UpdateContext';
+import { AUTO_CHECK_KEY, CHECK_EVERY_MS, CHECK_ON_RETURN_MS, DOWNLOAD_AGAIN_MS, FIRST_CHECK_MS, UpdateProvider } from '../src/app/updates/UpdateContext';
 import { UpdatesSection } from '../src/app/updates/UpdatesSection';
 import { signedOut } from './account-helpers';
 
@@ -173,6 +173,49 @@ describe('updates', () => {
     await user.click(screen.getByRole('button', { name: 'Check for updates' }));
     expect(await screen.findByText(/Primnox is up to date/)).toBeInTheDocument();
     expect(count('update_check')).toBe(1);
+  });
+
+  it('are looked for every hour, and when the person comes back or the internet does', async () => {
+    shellWith({ update_check: () => null });
+    renderSection();
+    window.dispatchEvent(new Event('focus'));
+    await launched();
+    expect(count('update_check')).toBe(0);
+    await pass(FIRST_CHECK_MS);
+    expect(count('update_check')).toBe(1);
+
+    window.dispatchEvent(new Event('focus'));
+    await pass(0);
+    expect(count('update_check')).toBe(1); // asked a moment ago
+
+    await pass(CHECK_ON_RETURN_MS);
+    window.dispatchEvent(new Event('focus'));
+    await pass(0);
+    expect(count('update_check')).toBe(2);
+    await pass(CHECK_ON_RETURN_MS);
+    window.dispatchEvent(new Event('online'));
+    await pass(0);
+    expect(count('update_check')).toBe(3);
+
+    await pass(CHECK_EVERY_MS);
+    expect(count('update_check')).toBe(4);
+  });
+
+  it('do not download the whole thing again every hour when that failed', async () => {
+    shellWith({
+      update_download: () => {
+        throw 'The downloaded update didn\'t pass its signature check, so it was not installed.';
+      },
+    });
+    renderSection();
+    await launched();
+    await pass(FIRST_CHECK_MS);
+    await pass(CHECK_EVERY_MS * 2);
+    window.dispatchEvent(new Event('focus'));
+    await pass(0);
+    expect(count('update_download')).toBe(1);
+    await pass(DOWNLOAD_AGAIN_MS);
+    expect(count('update_download')).toBe(2);
   });
 
   it('do not exist in a browser tab', async () => {

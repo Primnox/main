@@ -26,10 +26,11 @@ from pathlib import Path
 
 log = logging.getLogger("primnox2.context")
 
-# Anthropic's guidance: past ~1.15 megapixels (1568 px on the long side) an image
-# is scaled down anyway, and only costs more tokens and upload. Most providers
-# take 4 to 20 images; four is plenty for one message and bounds the request.
-MAX_SIDE = 1568
+# It was 1568, past which some providers scale a picture down themselves. A screenshot of a whole screen has words 12 px high, and at 1568 they
+# couldn't all be read. DeepSeek V4.1 Flash, the whole of a 2560 x 1440 and a 3840 x 2160 one right: 13 of 14 times at 2048, 0 of 16 at 2000
+# (it read 41B for 418), for 16% more tokens than at 1568 (2027-01-01). Most providers take 4 to 20 images;
+# four is plenty for one message and bounds the request.
+MAX_SIDE = 2048
 MAX_IMAGES = 4
 MAX_SOURCE_BYTES = 30 * 1024 * 1024
 # Sent as they are when Pillow is missing and they are small enough already.
@@ -87,6 +88,16 @@ def _shrunk(Image, source, smallest: int = 0) -> "dict | None":  # noqa: N803 - 
     return {"mime": mime, "data": base64.b64encode(out.getvalue()).decode()}
 
 
+def of_bytes(data: bytes, name: str) -> "dict | None":
+    """A picture that isn't a file of the chat (a page somebody looks at), ready to send."""
+    try:
+        from PIL import Image
+        return {**got, "name": name} if (got := _shrunk(Image, io.BytesIO(data))) else None
+    except Exception as exc:                                  # noqa: BLE001 - as _encode: a damaged one is just not sent
+        log.debug("picture %s not sent to the model: %s", name, exc)
+        return None
+
+
 def for_assets(attached: list[dict]) -> list[dict]:
     """The pictures among a message's attachments, ready to send, at most MAX_IMAGES."""
     out = []
@@ -111,7 +122,7 @@ def may_look(provider, model: str, conversation_id: "str | None") -> bool:
     from ..models import gateway
     from ..settings import service as settings
     try:
-        if not gateway._can_see(getattr(provider, "base_url", "") or "", model or ""):
+        if not gateway._can_see(getattr(provider, "base_url", "") or "", model or "", wait_s=gateway.LIST_WAIT_S):
             return False
         return bool(getattr(provider, "is_local", False)) or not settings.mirror_on() or sessions.folder_for(conversation_id) is not None
     except Exception:                                         # noqa: BLE001 - then its words are what it gets, as before

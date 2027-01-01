@@ -21,7 +21,7 @@ from urllib.parse import urlsplit
 from ..chat import ephemeral
 from ..settings import models as settings_store
 from ..tools.registry import LOW, ToolContext, ToolSpec, register
-from . import catalog, net, reach, store
+from . import blood, catalog, net, reach, store
 from .text import cap, html_to_text, is_bot_check
 
 log = logging.getLogger("primnox2.integrations.web")
@@ -241,7 +241,8 @@ def _fetch_url(args: dict, ctx: ToolContext) -> dict:
         link[0]["title"] = title
         if not text:
             return {"status": "success", "summary": "no readable text", "links": link,
-                    "output": f"{final} loaded, but has no readable text — it is probably built by JavaScript."}
+                    "output": f"{final} loaded, but has no readable text — it is probably built by JavaScript."
+                              + (" look_at_page opens it in a browser." if blood.can() else "")}
         text = _focus(text, page, url, args.get("find"))
         return {"status": "success", "summary": title or final, "links": link,
                 "output": _capped(f"# {title}\n{final}\n\n{text}" if title else f"{final}\n\n{text}")}
@@ -388,4 +389,60 @@ register(ToolSpec(
                 "find": {"type": "string", "required": False,
                          "description": "A word or phrase: return the parts of a long page around it, "
                                         "instead of the start of the page."}},
+))
+
+
+# ── look ─────────────────────────────────────────────────────────────────────
+def _look_at_page(args: dict, ctx: ToolContext) -> dict:
+    """The page in a browser (blood.py): its picture for the model and the chat, and its words once its scripts have run."""
+    if not enabled():
+        return _off()
+    url = str(args["url"]).strip()
+    if "://" not in url:
+        url = "https://" + url
+    try:
+        net._check_public(url)
+        part = int(args.get("part") or 1)
+    except net.IntegrationError as exc:
+        return catalog.failure(exc)
+    except (TypeError, ValueError):
+        part = 1
+    try:
+        seen = blood.look(url, part, ctx.should_cancel)
+    except blood.CantLook as exc:
+        return {"status": "error", "summary": "the page couldn't be shown", "output": f"{exc} fetch_url may still read its words."}
+    if is_bot_check(seen.title, seen.words[:20_000], {}):
+        return _bot_check(seen.url)
+
+    from ..chat import turns
+    from ..context import images, service as context
+    name = (re.sub(r'[\\/:*?"<>|\x00-\x1f]+', " ", seen.title).strip()[:80] or urlsplit(seen.url).hostname or "page") + ".jpg"
+    ref = None
+    if not ephemeral.is_incognito(ctx.conversation_id):
+        from ..assets import service as assets
+        try:
+            ref = assets.ingest_bytes(seen.picture, name, source="screenshot", conversation_id=ctx.conversation_id, turn_id=ctx.turn_id)["id"]
+        except assets.NotKept as exc:
+            log.info("the picture of a page wasn't kept: %s", exc)
+    profile = turns.model_profile_of_turn(ctx.turn_id) if ctx.turn_id else None
+    looks = images.may_look(*context.provider_for(profile or turns.model_profile_of(ctx.conversation_id)), ctx.conversation_id)
+    picture = images.of_bytes(seen.picture, name) if looks else None
+    where = f"part {seen.part} of {seen.parts}" if seen.parts > 1 else "all of it"
+    says = f"{seen.title or seen.url}, {where}"
+    about = (f"A picture of the page ({where}) follows, for you to look at." if picture else
+             "You can't be shown the picture of it: this model reads words only, or the Privacy Mirror keeps pictures on this computer. Never say how the page looks.")
+    about += (" The user sees the picture in the chat." if ref else "")
+    about += (f" For what is further down, call look_at_page again with part {seen.part + 1}." if seen.part < seen.parts else "")
+    return {"status": "success", "summary": seen.title or seen.url, "links": [{"title": seen.title, "url": seen.url}], "result_ref": ref,
+            "output": f"# {seen.title}\n{seen.url}\n\n{about}\n\nIts words:\n\n" + cap(_focus(seen.words, "", url, args.get("find")) or "(none)"),
+            **({"pictures": [[says, picture]]} if picture else {})}
+
+
+register(ToolSpec(
+    name="look_at_page", group=ID, available=lambda: _available() and blood.can(), danger=LOW, handler=_look_at_page,
+    description=("Open a web page in a browser and look at it: a picture of the page as a person sees it, which the user gets too, and its words once its "
+                 "scripts have run. For how a page looks, a screenshot of it, or one where fetch_url found no text. To only read, use fetch_url."),
+    parameters={"url": {"type": "string", "required": True, "description": "The full address."},
+                "part": {"type": "integer", "required": False, "description": "Which part of a long page to see, 1 at the top."},
+                "find": {"type": "string", "required": False, "description": "A word or phrase: return the words around it instead of the start of the page."}},
 ))

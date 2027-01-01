@@ -52,6 +52,7 @@ def test_git_does_not_get_it(tmp_path):
 STARTS = re.compile(r"subprocess\.(?:Popen|run)\(|PtyProcess\.spawn\(")
 FINE = {
     "cli.py": "the terminal client: a process of its own, started by the person from their shell",
+    "tui/app.py": "the same client on the whole screen",
     "benchmark/service.py": "this backend again, which needs the key to call the model",
     "skills/pptx/scripts/office/soffice.py": "runs inside the sandbox, which starts from an empty environment",
     "skills/pptx/scripts/thumbnail.py": "the same",

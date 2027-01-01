@@ -44,6 +44,7 @@ export const SETTINGS_INDEX: SettingEntry[] = [
   { tab: 'Appearance', label: 'Response font', words: 'serif typeface georgia replies reading' },
   { tab: 'Appearance', label: 'Motion', words: 'reduce motion animation vestibular accessibility' },
   { tab: 'General', label: 'Instructions for every chat', words: 'custom instructions preferences tone style how to answer personal prompt about me' },
+  { tab: 'General', label: 'Name chats automatically', words: 'title rename auto name conversation label heading' },
   { tab: 'General', label: 'Your commands', words: 'slash command shortcut prompt template saved snippets reuse' },
   { tab: 'General', label: 'Fix broken pages', words: 'artifact error auto fix repair automatically crash blank' },
   { tab: 'General', label: 'Notifications', words: 'notify alert reply ready finished banner sound' },
@@ -65,6 +66,9 @@ export const SETTINGS_INDEX: SettingEntry[] = [
   // Privacy & Security
   { tab: 'Privacy & Security', label: 'Privacy Mirror', words: 'scrub redact personal data pii' },
   { tab: 'Privacy & Security', label: 'Detection model', words: 'pii detector' },
+  { tab: 'Privacy & Security', label: 'Count incognito replies', words: 'usage numbers statistics telemetry private anonymous' },
+  { tab: 'Privacy & Security', label: 'Files that chats make', words: 'pdf word excel powerpoint make files primnox computer amazon aws lambda browser where' },
+  { tab: 'Privacy & Security', label: 'Shared chats', words: 'share link public stop sharing revoke send' },
   { tab: 'Privacy & Security', label: 'Export your chats', words: 'export download save backup markdown history data' },
   { tab: 'Privacy & Security', label: 'Encrypted database', words: 'encryption password vault lock your 12 recovery words phrase seed lost' },
   { tab: 'Privacy & Security', label: 'What leaves this device', words: 'cloud data sent online' },
@@ -92,7 +96,7 @@ const DESKTOP_ONLY = new Set([
   'Remote control', 'Chats on the web too', 'Calendar reminders', 'Your AI subscriptions',
 ]);
 /* And what only the web build has: a PC lists the browsers' way in under its own name. */
-const WEB_ONLY = new Set(['Your PCs']);
+const WEB_ONLY = new Set(['Your PCs', 'Files that chats make']);
 const DESKTOP_TABS = new Set<SettingsTab>(['Integrations', 'Tuning', 'Benchmark', 'Tools', 'Advanced', 'Help']);
 export const WEB_SETTINGS = SETTINGS_INDEX.filter((e) => !DESKTOP_ONLY.has(e.label) && !DESKTOP_TABS.has(e.tab));
 export const DESKTOP_SETTINGS = SETTINGS_INDEX.filter((e) => !WEB_ONLY.has(e.label));

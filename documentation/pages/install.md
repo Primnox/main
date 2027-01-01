@@ -15,7 +15,7 @@ lead: Get the app, sign in once, and keep it up to date.
 :::steps
 1. Download [Primnox Setup 2.0.0-alpha.7.3](https://downloads.primnox.workers.dev/releases/v2.0.0-alpha.7.3/Primnox-Setup.exe) and run it. Windows doesn't know it yet: choose **More info**, then **Run anyway**.
 2. Choose the parts you want and press **Install**. Setup downloads the newest Primnox, about 110 MB, and the parts, and checks each. Then press **Open Primnox**.
-3. Sign in with your email address or with GitHub. You do this once.
+3. Sign in with your email address or with GitHub. You do this once. If you don't know your password any more, type your email and press **Forgot your password?**: a link comes by mail, and you choose a new one in your browser, for the app and Primnox Web alike.
 4. Go through the [first steps](#the-first-steps), or press **Skip the rest**.
 :::
 
@@ -40,7 +40,7 @@ Setup asks whether you want them and downloads them. What it didn't get, Primnox
 
 ## Keep it up to date
 
-Primnox looks for a new version when it starts and every six hours. When there is one, **Update ready** shows in the title bar. It comes from Primnox's downloads on Cloudflare, or from GitHub when those don't answer. A connection that crawls or breaks off is changed for another, and the download carries on from there. Nothing is installed until you say so, and an installer that isn't signed with Primnox's key is refused.
+Primnox looks for a new version when it starts, every hour, and when you come back to it. When there is one, **Update ready** shows in the title bar. It comes from Primnox's downloads on Cloudflare, or from GitHub when those don't answer. A connection that crawls or breaks off is changed for another, and the download carries on from there. Nothing is installed until you say so, and an installer that isn't signed with Primnox's key is refused.
 
 Turn the checking off in **Settings › About**.
 

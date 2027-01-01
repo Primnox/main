@@ -74,11 +74,11 @@ In a [Code session](code-permissions.html) the session's mode and the project's 
 | Tool | What it does | Takes | Asks |
 |---|---|---|---|
 | `list_apps` | Finds installed programs | `query`? | no |
-| `launch_app` | Starts one | `name` | every time |
+| `launch_app` | Starts one, and can ask for its window in the same question | `name`, `control`?, `reason`? | every time |
 | `list_windows` | Lists the open windows | `query`? | no |
-| `control_window` | Asks to read or control one window; nothing below works until you say yes | `window`, `reason`, `mode`? | every time |
+| `control_window` | Asks to read or control one window; nothing below works until you say yes. The window then comes up right behind Primnox, so you can watch | `window`, `reason`, `mode`? | every time |
 | `end_control` | Lets go of a window | `window`?, `all`?, `reason`? | no |
-| `read_window` | Reads a window's controls and text | `window`?, `only_actionable`?, `full`?, `find`?, `screenshot`? | no |
+| `read_window` | Reads a window's controls and text. With `screenshot` the model sees a picture of it too, if it can see, and you find it in the chat | `window`?, `only_actionable`?, `full`?, `find`?, `screenshot`? | no |
 | `read_page` | Reads the web page in a controlled browser window | `window`?, `full`?, `find`? | no |
 | `click_element` | Uses a control it read | `window`?, `ref`, `button`?, `action`? | no |
 | `click_at` | Clicks a point | `window`?, `x`, `y`, `button`?, `double`? | no |
@@ -133,6 +133,7 @@ In a [Code session](code-permissions.html) the session's mode and the project's 
 |---|---|---|---|
 | `web_search` | Searches the web | `query`, `limit`? | no |
 | `fetch_url` | Reads a page, a PDF or a feed | `url`, `find`? | no |
+| `look_at_page` | Opens a page in a small browser and shows a picture of it, in the chat and to the model | `url`, `part`?, `find`? | no |
 | `github_search` | Searches GitHub | `query`, `kind`?, `limit`? | no |
 | `github_repo` | Reads a repository, a folder or a file | `repo`, `path`?, `ref`? | no |
 | `github_issue` | Reads an issue or a pull request | `repo`, `number` | no |

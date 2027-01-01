@@ -91,6 +91,16 @@ describe('ToolCallRow', () => {
     expect(screen.getByText('NameError: x')).toBeInTheDocument();
   });
 
+  it('is calm about what memory left to the person, and red only when something broke', () => {
+    const { container, unmount } = wrap(<ToolCallRow call={{ name: 'remember', status: 'error', code: 'ask_first', summary: 'you haven’t told Primnox this yourself' }} />);
+    expect(screen.getByText('Not saved to memory')).toBeInTheDocument();
+    expect(screen.getByText('you haven’t told Primnox this yourself')).toBeInTheDocument();
+    const calm = container.querySelector('svg')!.outerHTML;
+    unmount();
+    const broke = wrap(<ToolCallRow call={{ name: 'remember', status: 'error', summary: 'x' }} />).container.querySelector('svg')!.outerHTML;
+    expect(calm).not.toBe(broke);
+  });
+
   it('leaves a made artifact to its card', () => {
     const { container } = wrap(<ToolCallRow call={{ name: 'artifact_create', status: 'completed' }} />);
     expect(container.textContent).toBe('');

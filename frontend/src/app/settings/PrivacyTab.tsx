@@ -27,6 +27,9 @@ import { inTauri, restartApp } from '../../lib/updates';
 import { RecoveryWords } from '../account/RecoveryWords';
 import { GuideInline } from './GuideInline';
 import { PartRow } from './PartRow';
+import { CountedSwitch } from '../IncognitoCounted';
+import { WhereFilesSection } from '../../web/WhereFiles';
+import { SharedChatsSection } from './SharedChatsSection';
 import { Section, useSettingsStyles } from './shared';
 import { IS_REMOTE, IS_WEB } from '../../lib/platform';
 import { EncryptionSection } from '../../web/EncryptionSection';
@@ -248,6 +251,15 @@ export function PrivacyTab() {
         <GuideInline slug="what-leaves-your-device" label="What leaves this device" />
       </Section>
       )}
+
+      <Section
+        title="Count incognito replies"
+        lead="That a reply came in an incognito chat, from which model, how long it took and whether it failed, added to a day’s totals of everybody’s together. Never a word of it, and not whose it was."
+        control={<CountedSwitch />}
+      />
+
+      {IS_WEB && <WhereFilesSection />}
+      <SharedChatsSection />
 
       <Section title="Export your chats" lead="Everything you and Primnox said, in one Markdown file you can keep. Incognito chats were never saved, so they are not in it."
         control={

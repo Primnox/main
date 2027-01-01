@@ -407,6 +407,12 @@ class Scheduler:
         if not self._await_assets(job, turn_id, conversation_id, assets):
             return
 
+        # Switched off for everybody by Primnox's team (account/controls.py): said at once, not after a try that can't work.
+        if _credits_rest(payload.get("model_profile")):
+            from ..account import controls
+            turns.fail(turn_id, "credits_rest", controls.CREDITS_REST, retryable=True)
+            return
+
         # A Code session where another agent does the work (coding/engines.py): from here on it is that one's turn.
         from ..coding import engines
         if engines.run(conversation_id, self, job, payload):
@@ -567,6 +573,8 @@ class Scheduler:
         edited_since_check = False
         auto_checks = 0
         check_beaten = False            # the last time it ran it failed, and not for the first time
+        broken: "tuple[str, str] | None" = None     # the script that failed when it was last run, and its error
+        told_to_mend = 0
         stop_hooks = 0
         # Why the loop ended early, when it did. Decides whether the model gets
         # one last call to answer from what it has, and what the turn says
@@ -796,6 +804,20 @@ class Scheduler:
                                      "they did not see it. Answer them in your own words, from what the note says."
                                      + "\n\nThe request is still: " + payload["text"]})
                     continue
+            if call is None and broken and told_to_mend < _MEND_TIMES and step < max_steps and _gives_up(broken[0], reply):
+                # Measured 2026-12-31 (GPT-5.4 mini): of ten presentations asked for, six ended without a file, on "the script failed because
+                # `pptx` was never defined. I'll fix the code and rerun it." It knew what to do, and a reply with no call ends the turn.
+                told_to_mend += 1
+                _take_back(visible_total, shown_before, conversation_id, turn_id)
+                step_prose.pop()
+                messages.append({"role": "assistant", "content": reply})
+                messages.append({"role": "user", "content":
+                                 f"[check] The last thing you ran failed{f' ({broken[1]})' if broken[1] else ''}, so what was asked for isn't there, and a "
+                                 "reply with no tool call ends the turn. Put the script right and run it again now. Only if it can't be done here, "
+                                 "tell the user plainly that it wasn't, without saying you will. The user did not see your reply above, so do not "
+                                 "refer to it." + "\n\nThe request is still: " + payload["text"]})
+                _routing_log.info("turn %s was ending on a script that failed; sent back (%d)", turn_id, told_to_mend)
+                continue
             if call is None:
                 claim = (None if claim_challenged or step >= max_steps
                          else _unbacked_claim(reply, conversation_id,
@@ -844,7 +866,7 @@ class Scheduler:
                          else _unmet_request(wordless.own_words(payload["text"]), reply, incognito=incognito,
                                              saved_memory=saved_memory, changed_agenda=changed_agenda,
                                              changed_document=changed_document, made_file=bool(sandbox_made),
-                                             made_sheet=made_sheet, changed_todos=changed_todos))
+                                             made_sheet=made_sheet, changed_todos=changed_todos, in_code=in_code))
                 if unmet:
                     claim_challenged = True
                     _take_back(visible_total, shown_before, conversation_id, turn_id)
@@ -1163,6 +1185,8 @@ class Scheduler:
                     seen["streak"] = 0
             elif call["name"] == "code_check":
                 edited_since_check = False      # it just ran; the model saw how it went
+            if call["name"] in _CODE_TOOLS or call["name"] == "run_workspace_script":
+                broken = (call["name"], tools.error_line(str(result.get("output") or ""))) if result.get("status") == "error" else None
             if call["name"] in _CODE_TOOLS:
                 sandbox_made += (result.get("changes") or {}).get("created") or []
 
@@ -1518,7 +1542,7 @@ class Scheduler:
             logging.getLogger(__name__).warning("could not start summarising %s", conversation_id, exc_info=True)
         # Named the same way: after the reply, never before it (chat/titles.py).
         try:
-            titles.schedule(conversation_id, payload["text"], final, incognito=incognito)
+            titles.schedule(conversation_id, incognito=incognito)
         except Exception:
             logging.getLogger(__name__).warning("could not start naming %s", conversation_id, exc_info=True)
         bus.emit("job.completed", {"job_id": job["id"], "status": "completed"},
@@ -1711,6 +1735,7 @@ class Scheduler:
                         # it is writing.
                         turns.set_status(turn_id, "streaming")
                         streaming = True
+                        titles.begun(conversation_id)       # its name may be there before the reply is
                     buf.append(shown)
                     visible_total.append(shown)
                 if time.time() - last_flush > FLUSH_INTERVAL_S or len(buf) >= FLUSH_TOKENS:
@@ -1976,7 +2001,7 @@ SKILL_SHARE = 0.45                  # of the window, that the instructions of a 
 _BATCHABLE = frozenset({
     "read_file", "search_files", "list_folder", "search_assets", "read_asset", "read_result",
     "read_workspace", "read_skill", "artifact_read", "recall_memory", "recall_conversation",
-    "search_past_chats", "graph_query", "fetch_url", "web_search", "system_info",
+    "search_past_chats", "graph_query", "fetch_url", "look_at_page", "web_search", "system_info",
     "code_read", "code_list", "code_search", "code_map",
 })
 
@@ -2358,7 +2383,7 @@ _QUESTION_LEAD = re.compile(
 
 def _unmet_request(user_text: str, reply: str, *, incognito: bool, saved_memory: bool,
                    changed_agenda: bool, changed_document: bool, made_file: bool = False,
-                   made_sheet: bool = False, changed_todos: bool = False) -> "str | None":
+                   made_sheet: bool = False, changed_todos: bool = False, in_code: bool = False) -> "str | None":
     """The tool for something the person plainly asked for, when no tool of that kind
     succeeded this turn. None in incognito (those tools are not offered) and when the
     reply ends by asking the person something, which is a fair answer to any of them."""
@@ -2377,6 +2402,9 @@ def _unmet_request(user_text: str, reply: str, *, incognito: bool, saved_memory:
     by_itself = doing.SENT in (user_text or "")
     for tool, asked in _ASKED_FOR:
         if by_itself and tool in ("calendar_add", "schedule_task"):
+            continue
+        # A Code session has no sandbox, and a file it made with a command of its own isn't counted here.
+        if in_code and tool == "run_python":
             continue
         if not done[tool] and asked.search(user_text or "") and get_tool(tool) is not None:
             return tool
@@ -2472,6 +2500,18 @@ def _promised_next(reply: str) -> "str | None":
         return None
     m = _PROMISE.search(text[-_PROMISE_TAIL:])
     return m.group(0).strip(" .!\n") if m else None
+
+
+_MEND_TIMES = 2
+_TROUBLE = re.compile(r"\b(?:fail(?:ed|s|ing|ure)?|errors?|undefined|isn'?t defined|not defined|missing|broke|broken|blocked|crash(?:ed|es)?|fix(?:ing)?|"
+                      r"re-?run(?:ning)?|try again|couldn'?t|could not|wasn'?t able|unable|didn'?t work)\b", re.I)
+
+
+def _gives_up(tool: str, reply: str) -> bool:
+    """A reply that leaves a failed script as it is. A document's script always makes what was asked for; another run may have been
+    a try, with the answer found without it. One that ends by asking the person something is a fair place to stop."""
+    text = (reply or "").replace("’", "'").strip()
+    return not text.endswith("?") and (tool == "run_workspace_script" or bool(_TROUBLE.search(text)))
 
 
 # "I'll add it to your calendar as a tentative event.", and nothing was: a real model, twice in fourteen (2026-12-25).
@@ -2635,6 +2675,11 @@ def _on_ai_credits() -> bool:
         return models.active_name() == admin_proxy.CREDIT_PROFILE
     except Exception:                                         # noqa: BLE001 - no database yet
         return False
+
+
+def _credits_rest(asked_of: "str | None") -> bool:
+    from ..account import admin_proxy, controls
+    return controls.rests("credits") and (asked_of == admin_proxy.CREDIT_PROFILE or not asked_of and _on_ai_credits())
 
 
 def _served_locally() -> bool:

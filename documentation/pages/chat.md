@@ -27,6 +27,17 @@ Home shows five tiles: your newest chats, files, Code sessions and notes, and wh
 
 Only what you pin stays put; newer things go on filling the other places. The next event can be pinned too: its place then shows whichever event is next. Your places are kept on this device.
 
+## Share a chat
+
+Press the chat's name at the top and choose **Share**. You get a link, and anybody who has it can read the chat in a browser, without an account. They can't write in it.
+
+- **It is a copy.** What you write later isn't in it until you open **Share** again and press **Update link**. The link stays the same.
+- **What is in it:** your messages and the answers, or only the last ones if you choose that. Not your files or their names, artifacts, memory, or whose chat it is. So look through the chat first: a name you wrote in it is in it.
+- **How long:** 30 days, unless you choose otherwise. **Stop sharing** ends it at once, and deleting the chat does too. **Settings › Privacy & Security › Shared chats** lists every link that works.
+- **Who else can read it:** nobody. It is locked before it leaves your device, with a key that is only in the link and in your own app. Primnox's team can read it only if somebody with the link reports it.
+
+The link can be copied and updated where you made it: on that PC, or in Primnox Web. Everywhere else you can stop it. You need to be signed in, and an incognito chat can't be shared.
+
 ## Mark what matters
 
 Select words in a reply and press **Mark**. A marker goes over them in the chat's own colour and stays there. Press a mark to take it off. In a long chat, replies with marks stand out in the map at the side. Marks are kept on this device, as places and not as words, and there are none in an incognito chat.
@@ -45,7 +56,7 @@ Each file shows as a small picture of what is in it, with its name and size: the
 
 While you read a long reply, what you asked stays on one line at the top. Click that line to go back to it.
 
-A model that can see (Claude, GPT, Gemini, DeepSeek V4.1 and others; through OpenRouter, its own list says which) gets the picture itself, up to four in a message, so it can tell what's wrong in a screenshot or read a chart. Others get the text Primnox found in it. Of a document it gets the [pages with charts and photos](files-and-library.html#pages-charts-and-pictures-in-a-file) too. With the [Privacy Mirror](privacy.html#the-privacy-mirror) on, a message with a picture isn't sent to a hosted model, and Primnox tells you what to do.
+A model that can see (Claude, GPT, Gemini, DeepSeek V4.1 and others; through OpenRouter, its own list says which) gets the picture itself, up to four in a message, so it can tell what's wrong in a screenshot or read a chart. Others get the text Primnox found in it; on the web there is none to send, so Primnox asks you to pick a model that can see. Of a document it gets the [pages with charts and photos](files-and-library.html#pages-charts-and-pictures-in-a-file) too. With the [Privacy Mirror](privacy.html#the-privacy-mirror) on, a message with a picture isn't sent to a hosted model, and Primnox tells you what to do.
 
 ## Change your mind
 
@@ -89,6 +100,8 @@ It is the same app with the same words, and you can go back at any time. A compu
 
 ## Keep chats in order
 
+A chat gets a short name by itself, a second or two after you begin. If it turns to something else later, the name follows. Rename it yourself and that name stays. **Auto rename** in its **…** menu asks for a new one on the spot, and **Settings › General › Name chats automatically** turns the rest off. The chat's own model gives the name, so a chat on a local model stays on your computer. An incognito chat isn't named.
+
 Rename, pin, archive or delete a chat from its **…** menu, or put it in a folder. A **project** groups chats, notes and files about one thing; Primnox then looks for past chats inside the project first.
 
 <kbd>Ctrl</kbd> <kbd>K</kbd> searches everything: chats, Code sessions, files, notes, your calendar, your to-do list and settings. It finds every word you type, in any order, also inside files; put words in "quotes" to find exactly those. <kbd>Ctrl</kbd> <kbd>F</kbd> searches the conversation you are in.
@@ -113,7 +126,7 @@ Narrow it down with the buttons under the box, or type the filters yourself, as 
 
 ## Chat without keeping anything
 
-An **incognito** chat is never written to disk: no messages, no files, no memory. It can't read your memory either. When Primnox closes, it is gone. So it can read a page, a PDF or a mail for you, but not save a file, run code or show a picture of a window.
+An **incognito** chat is never written to disk: no messages, no files, no memory. It can't read your memory either. When Primnox closes, it is gone. All that is counted is that a reply came, from which model and how fast, in a total that has [nobody's name in it](privacy.html); **Don't count mine** in the chat stops that. It can read a page, a PDF or a mail for you, but not save a file, run code or show a picture of a window.
 
 ## Instructions for every chat
 

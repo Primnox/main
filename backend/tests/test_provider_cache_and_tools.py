@@ -265,7 +265,7 @@ def test_a_model_that_sees_gets_the_picture(sent):
 
 def test_a_model_that_cannot_see_gets_the_text_only(sent):
     bodies, _ = sent
-    list(_openrouter("deepseek/deepseek-v4.1-flash").stream(_with_picture()))
+    list(_openrouter("deepseek/deepseek-v4-pro").stream(_with_picture()))
     last = bodies[0]["messages"][-1]
     assert last == {"role": "user", "content": "what is wrong here? [OCR: Error 404]"}
 
@@ -339,6 +339,49 @@ def test_openrouters_list_decides_who_sees_pictures(sent, monkeypatch):
     assert "tools" not in bodies[1]                       # no 404 round trip
     assert or_catalogue.takes_images("deepseek/deepseek-v4.1-flash-1214:free") is True
     assert or_catalogue.takes_images("unknown/model") is None
+
+
+def test_a_picture_waits_for_the_list_and_words_do_not(monkeypatch):
+    """2027-01-01: the first message after an install was answered without its screenshot, for the list was still on its way."""
+    import threading
+    import time as clock
+
+    from primnox2.models import or_catalogue
+    monkeypatch.setattr(or_catalogue, "_ensure", lambda: None)
+    monkeypatch.setattr(or_catalogue, "_models", {})
+    monkeypatch.setattr(or_catalogue, "_fetching", True)
+    base, model = "https://openrouter.ai/api/v1", "somebody/new-model"
+    began = clock.monotonic()
+    assert gateway._can_see(base, model, gateway._wait_for([{"role": "user", "content": "hi"}])) is False
+    assert clock.monotonic() - began < 0.2
+
+    def arrives():
+        or_catalogue._models = or_catalogue._absorb([{"id": model, "architecture": {"input_modalities": ["text", "image"]}}])
+        or_catalogue._fetching = False
+    threading.Timer(0.3, arrives).start()
+    assert gateway._can_see(base, model, gateway._wait_for(_with_picture())) is True
+    # It couldn't be had: no waiting for what isn't coming, and the table knows the credits' model.
+    or_catalogue._models = {}
+    began = clock.monotonic()
+    assert gateway._can_see(base, model, 5.0) is False
+    assert gateway._can_see(base, "deepseek/deepseek-v4.1-flash-1214", 5.0) is True
+    assert gateway._can_see(base, "deepseek/deepseek-v4-pro", 5.0) is False
+    assert clock.monotonic() - began < 0.5
+
+
+def test_a_whole_screen_stays_large_enough_to_read(tmp_path):
+    """At 1568 the small words of a 2560 x 1440 screenshot were misread."""
+    import base64
+    import io as _io
+
+    from PIL import Image
+
+    from primnox2.context import images
+    at = tmp_path / "screen.png"
+    Image.new("RGB", (1920, 1080), "white").save(at)
+    [got] = images.for_assets([{"kind": "image", "path": str(at), "original_name": at.name}])
+    with Image.open(_io.BytesIO(base64.b64decode(got["data"]))) as im:
+        assert im.size == (1920, 1080)
 
 
 def test_the_window_comes_from_openrouters_list(monkeypatch):

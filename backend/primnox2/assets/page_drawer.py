@@ -22,7 +22,7 @@ from typing import NamedTuple
 log = logging.getLogger("primnox2.assets.page_drawer")
 
 FLAG = "--draw"
-SIDE = 1568                 # context/images.py MAX_SIDE: a larger one is scaled down by whoever reads it
+SIDE = 1568                 # a page's words are large enough at this; a whole screen's aren't (context/images.py MAX_SIDE)
 SECONDS = 25.0              # for all of it; starting it takes one or two on a slow PC
 LOOK_SECONDS = 6.0          # looking for pages worth drawing: 1,000 pages of a book take three
 # A picture is worth showing from this share of the page on: below it is a logo or an icon.

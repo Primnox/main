@@ -33,6 +33,8 @@ import { DeleteAccountDialog } from './DeleteAccountSection';
 /** What went wrong opening or saving the vault, as something to act on. */
 export function vaultError(e: unknown): string {
   const m = e instanceof Error ? `${e.name} ${e.message}` : String(e);
+  // Said in sentences already (web/client/src/vault/remote.ts, web/server/src/routes.ts).
+  if (e instanceof Error && /^(Primnox’s server didn’t answer|This account is set up already)\b/.test(e.message)) return e.message;
   if (/failed to fetch|networkerror|load failed/i.test(m))
     return 'Primnox couldn’t reach its server. Check your connection, then try again. Nothing was changed.';
   if (/\b401\b|invalid token|expired|not authenticated/i.test(m)) return 'Your sign-in expired. Reload the page and sign in again.';

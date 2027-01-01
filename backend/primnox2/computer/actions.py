@@ -69,6 +69,7 @@ does nothing instead of typing garbage into the document.
 from __future__ import annotations
 
 import ctypes
+import inspect
 import time
 
 import win32api
@@ -85,6 +86,8 @@ _u32 = ctypes.windll.user32
 # therefore observes the state from before the action. This is the settle
 # time before a caller may believe what it reads.
 SETTLE_S = 0.12
+# And how long an app gets to show what was done to it, looked at all the while, before it is said not to have taken.
+TAKES_S = 0.6
 
 # Typing through WM_CHAR is one message per character. A paragraph posted at
 # full speed overruns the input queue of some apps and drops characters, and
@@ -190,7 +193,7 @@ def select(element: tree.Element) -> str:
         raise ActionFailed(
             f"{element.role} {element.name!r} can't be selected on its own — it supports "
             f"{', '.join(element.patterns) or 'no actions'}. Click it normally instead.")
-    _run(element, lambda c: c.GetSelectionItemPattern().Select())
+    _run(element, lambda c: at_once(c.GetSelectionItemPattern().Select))
     _confirm_selected(element)
     return f"selected {element.role} {element.name!r}"
 
@@ -208,7 +211,7 @@ def _confirm_selected(element: tree.Element) -> None:
     click on its tab strip, and the driver still reports the click as delivered —
     which is how "selected 'Gmail'" was reported while the window kept showing
     another tab."""
-    if _is_selected(element) is False:
+    if until(lambda: _is_selected(element), lambda on: on is not False) is False:
         raise ActionFailed(
             f"The select reached {element.role} {element.name!r}, but it is still not "
             "selected — the application ignored it. Nothing changed. For a browser "
@@ -230,24 +233,24 @@ def invoke(element: tree.Element) -> str:
             "change first.")
 
     if "invoke" in element.patterns:
-        _run(element, lambda c: c.GetInvokePattern().Invoke())
+        _run(element, lambda c: at_once(c.GetInvokePattern().Invoke))
         return f"invoked {element.role} {element.name!r}"
 
     if "toggle" in element.patterns:
         before = _toggle_state(element)
-        _run(element, lambda c: c.GetTogglePattern().Toggle())
-        after = _toggle_state(element)
+        _run(element, lambda c: at_once(c.GetTogglePattern().Toggle))
+        after = until(lambda: _toggle_state(element), lambda state: state != before)
         return (f"toggled {element.name!r} from {before} to {after}"
                 if before != after else
                 f"toggled {element.name!r} but its state stayed {after}")
 
     if "select" in element.patterns:
-        _run(element, lambda c: c.GetSelectionItemPattern().Select())
+        _run(element, lambda c: at_once(c.GetSelectionItemPattern().Select))
         _confirm_selected(element)
         return f"selected {element.name!r}"
 
     if "expand" in element.patterns:
-        _run(element, lambda c: c.GetExpandCollapsePattern().Expand())
+        _run(element, lambda c: at_once(c.GetExpandCollapsePattern().Expand))
         return f"expanded {element.name!r}"
 
     # No pattern: fall through to a posted click at the element's centre, but
@@ -279,7 +282,7 @@ def set_value(element: tree.Element, text: str) -> str:
     if not element.enabled:
         raise ActionFailed(f"{element.name!r} is read-only or disabled.")
 
-    _run(element, lambda c: c.GetValuePattern().SetValue(text))
+    _run(element, lambda c: at_once(c.GetValuePattern().SetValue, text))
     shown = text if len(text) <= 60 else text[:60] + "…"
     return f"set {element.name or element.role} to {shown!r}"
 
@@ -447,6 +450,28 @@ def _toggle_state(element: tree.Element) -> str:
             element.control.GetTogglePattern().ToggleState, "unknown")
     except Exception:
         return "unknown"
+
+
+def at_once(method, *args):
+    """`method` without the half second the UI Automation library sleeps after everything it does (its OPERATION_WAIT_TIME). Nobody had
+    asked it not to, so every press and every field took that long on top of Primnox's own wait (found 2027-01-01). The other routes'
+    versions of these methods have no such argument."""
+    try:
+        waits = "waitTime" in inspect.signature(method).parameters
+    except (TypeError, ValueError):
+        waits = False
+    return method(*args, waitTime=0) if waits else method(*args)
+
+
+def until(look, good, within: float = TAKES_S):
+    """What `look()` says once it is `good`, or what it last said. An app may take a moment to show what was done to it, and being
+    told "it did not take" because the look came too soon is worse than the wait."""
+    ends = time.monotonic() + within
+    while True:
+        seen = look()
+        if good(seen) or time.monotonic() >= ends:
+            return seen
+        time.sleep(0.06)
 
 
 def _run(element: tree.Element, operation) -> None:

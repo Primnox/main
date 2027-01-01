@@ -19,8 +19,9 @@ import {
 } from '@fluentui/react-components';
 import { Dialog } from './Dialog';
 import { PnxChevronDown20,
-  PnxMore20, PnxDelete20, PnxDownload20, PnxEyeOff20, PnxPanelLeft20, PnxPanelRight20, PnxPrint20, PnxRename20, PnxSearch20 } from '@primnox/ui';
+  PnxMore20, PnxDelete20, PnxDownload20, PnxEyeOff20, PnxPanelLeft20, PnxPanelRight20, PnxPrimnox20, PnxPrint20, PnxRename20, PnxShare20, PnxSearch20 } from '@primnox/ui';
 import { IS_WEB } from '../lib/platform';
+import { ChatName } from './chatNames';
 import { NameDialog } from './NameDialog';
 import { useOverflowTooltip } from './OverflowTooltip';
 import { useElementWidth } from './useWidth';
@@ -107,9 +108,12 @@ export function TopBar({
   memoryOff = false,
   onEndIncognito,
   onRename,
+  onAutoRename,
+  chatId,
   onStartIncognito,
   onDelete,
   onExport,
+  onShare,
   onFind,
   onPrint,
   railCollapsed = false,
@@ -127,10 +131,15 @@ export function TopBar({
   memoryOff?: boolean;
   onEndIncognito?: () => void;
   onRename?: (title: string) => Promise<unknown>;
+  /** Its model names the chat now (chatNames.tsx). */
+  onAutoRename?: () => void;
+  chatId?: string | null;
   onStartIncognito?: () => void;
   onDelete?: () => void;
   /** Save the chat as a file. */
   onExport?: () => void;
+  /** A link others can read this chat at (ShareChat.tsx). */
+  onShare?: () => void;
   /** Find words in this chat. */
   onFind?: () => void;
   /** Print it, or save it as a PDF from the print window. */
@@ -169,7 +178,7 @@ export function TopBar({
           <Tooltip content={title && title !== 'New Chat' ? title : 'New chat'} positioning="below-start" {...titleTip.tooltipProps}>
             <Button appearance="subtle" icon={said ? <PnxMore20 /> : <PnxChevronDown20 />} iconPosition="after" className={styles.title} data-said={said || undefined}>
               <span ref={titleTip.ref} className={mergeClasses('pnx-bar-title', styles.titleText)} data-said={said || undefined}>
-                {title && title !== 'New Chat' ? title : 'New chat'}
+                <ChatName id={chatId} text={title && title !== 'New Chat' ? title : 'New chat'} />
               </span>
             </Button>
           </Tooltip>
@@ -181,9 +190,19 @@ export function TopBar({
                 Rename
               </MenuItem>
             )}
+            {onAutoRename && !incognito && (
+              <MenuItem icon={<PnxPrimnox20 />} onClick={onAutoRename}>
+                Auto rename
+              </MenuItem>
+            )}
             {onFind && (
               <MenuItem icon={<PnxSearch20 />} onClick={onFind}>
                 Find in chat
+              </MenuItem>
+            )}
+            {onShare && !incognito && (
+              <MenuItem icon={<PnxShare20 />} onClick={onShare}>
+                Share
               </MenuItem>
             )}
             {onExport && !incognito && (

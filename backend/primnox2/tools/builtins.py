@@ -370,9 +370,10 @@ def _read_asset(args: dict, ctx: ToolContext) -> dict:
         if (seen := _looked_at(asset, text, args, ctx)) is not None:
             return seen
     if not text:
-        why = assets.why_no_text(asset["metadata"], asset["kind"])
+        # A picture here is one the model doesn't get: _looked_at showed it otherwise.
+        why = assets.UNSEEN if asset["kind"] in ("image", "screenshot") else assets.why_no_text(asset["metadata"], asset["kind"])
         return {"status": "error", "summary": why.split(":")[0],
-                "output": f'"{asset["original_name"]}" has no text ({why}).'}
+                "output": f'"{asset["original_name"]}" ' + (f"is {why}." if why is assets.UNSEEN else f"has no text ({why}).")}
     return _document_page(text, asset["original_name"], args)
 
 
@@ -668,8 +669,13 @@ def _remember(args: dict, ctx: ToolContext) -> dict:
             pass
 
     from ..memory import whose_words
-    if whose_words.not_theirs(text, ctx):
-        return {"status": "error", "summary": "not said by them", "output": whose_words.REFUSED}
+    answer = whose_words.answered(text, ctx)
+    if answer:
+        asked = True                                 # they said yes to it, which is asking
+    elif answer is False:                            # "nahi" is no English, and what isn't gets the benefit of the doubt below
+        return {"status": "error", "code": whose_words.ASK_FIRST, "summary": "you said no", "output": whose_words.SAID_NO}
+    elif whose_words.not_theirs(text, ctx):
+        return {"status": "error", "code": whose_words.ASK_FIRST, "summary": "you haven't told Primnox this yourself", "output": whose_words.REFUSED}
     try:
         result = memory.remember(
             text,
@@ -1982,7 +1988,7 @@ def _read_skill(args: dict, ctx: ToolContext) -> dict:
                                else "This skill has no supporting files.")}
         return {"status": "success",
                 "summary": f"{skill.name}/{wanted} ({len(content)} chars)",
-                "output": content}
+                "output": _no_sandbox_note(content, ctx) + content}
 
     if skill.code:
         from ..coding import rea, sessions as code_sessions
@@ -2004,7 +2010,15 @@ def _read_skill(args: dict, ctx: ToolContext) -> dict:
         if len(assets) > len(shown):
             listing += f"\n… and {len(assets) - len(shown)} more"
     return {"status": "success", "summary": f"loaded {skill.name}",
-            "output": skill.body + listing + brought}
+            "output": (_no_sandbox_note(skill.body, ctx) if not skill.source else "") + skill.body + listing + brought}
+
+
+def _no_sandbox_note(text: str, ctx: ToolContext) -> str:
+    """Above what Primnox's own skills say about run_python, in a Code session, which has none."""
+    from ..coding import own_python, sessions as code_sessions
+    if not any(name in text for name in own_python.SANDBOX_TOOLS) or code_sessions.folder_for(ctx.conversation_id) is None:
+        return ""
+    return f"[{own_python.recipe()}]\n\n"
 
 
 register(ToolSpec(

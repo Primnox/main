@@ -25,6 +25,7 @@ const WHY: Record<string, string> = {
   provider_rate_limited: 'too many requests',
   provider_unreachable: 'no connection to the model',
   model_unavailable: 'model not available',
+  no_pictures: 'the model can’t see pictures',
   usage_limit: 'limit reached, or paused',
   context_overflow: 'chat too long',
   empty_reply: 'the model sent nothing',
@@ -102,6 +103,14 @@ export function didWhat(l: Pick<LogEntry, 'action' | 'detail'>): string {
       return d.kind === 'more' ? 'said no to more AI credits' : 'said no to AI credits';
     case 'invited':
       return `invited as ${role(d.role)}`;
+    case 'share.taken_down':
+      return 'took down a shared chat';
+    case 'share.left':
+      return 'looked at a reported chat and left it';
+    case 'controls.changed': {
+      const off = Array.isArray(d.off) ? (d.off as string[]) : [];
+      return [typeof d.notice === 'string' ? `showed everybody “${d.notice}”` : 'showed no message', off.length ? `and paused ${off.map((p) => ({ sync: 'sync', credits: 'AI credits', files: 'making files on Primnox’s computer', pages: 'looking at web pages in web chats' })[p] ?? p).join(' and ')}` : 'and paused nothing'].join(', ');
+    }
     case 'chats.opened':
       return 'opened their chats';
     default:

@@ -41,6 +41,7 @@ import { WellbeingReminder } from './WellbeingReminder';
 import { EventReminder } from './EventReminder';
 import { TodoView } from './views/TodoView';
 import { BetaNotice } from '../web/BetaNotice';
+import { WhereFilesDialog } from '../web/WhereFiles';
 import { openedAt, usePlace, type Place } from '../web/place';
 import { useStaff } from './useStaff';
 import { SavingNotice } from '../web/SavingNotice';
@@ -133,6 +134,7 @@ const VIEW_TITLES: Record<RailView, string> = {
   admin: 'Admin',
 };
 import { AccountGate } from './account/AccountGate';
+import { autoRename } from './chatNames';
 import { UpdateButton } from './updates/UpdateButton';
 import { NoticeHost } from './NoticeHost';
 import { failed } from '../lib/notice';
@@ -763,6 +765,7 @@ function Shell() {
       )}
       {IS_REMOTE && <RemoteBar />}
       {IS_WEB && <SavingNotice />}
+      {IS_WEB && <WhereFilesDialog />}
       {/* Not in a browser using this PC: the account stays at the PC (remote/policy.py). */}
       {!IS_REMOTE && (
         <BetaNotice
@@ -923,6 +926,7 @@ function Shell() {
                     setSettingsOpen(true);
                   }}
                   onRenameConversation={(title) => (state.id ? chat.renameConversation(state.id, title) : Promise.resolve())}
+                  onAutoRename={() => state.id && void autoRename(state.id, chat.refreshList)}
                   onStartIncognito={() => {
                     navigate('chats');
                     newChat(true);

@@ -329,7 +329,7 @@ def test_scope_miss_reads_natively_and_its_refs_resolve(monkeypatch, live_sessio
     snapshot, via_cua = computer_tools._read_for(live_session)
 
     assert via_cua is False
-    assert "read via native UIA: the Cua driver cap missed the active tab" in live_session.route_note
+    assert "read the first way: the second missed the active tab" in live_session.route_note
     ref = next(e.ref for e in snapshot.elements if e.ref.startswith("e") and e.actionable())
     # What click_element / type_into / run_steps do with the ref the model quotes back.
     assert live_session.snapshot_for(ref) is live_session.snapshot

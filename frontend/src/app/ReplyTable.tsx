@@ -47,7 +47,9 @@ const tsvCell = (text: string) => (/^[=+\-@]/.test(text) && cellNumber(text) ===
 const useStyles = makeStyles({
   root: {
     position: 'relative',
-    margin: '0 0 16px',
+    // Room for the two buttons, which stood on the words of the next line.
+    margin: '4px 0 28px',
+    ':last-child': { marginBottom: '4px' },
     '& .pnx-table-tools': { opacity: 0 },
     ':hover .pnx-table-tools': { opacity: 1 },
     ':focus-within .pnx-table-tools': { opacity: 1 },

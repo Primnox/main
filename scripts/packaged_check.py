@@ -131,6 +131,18 @@ def main(exe: Path) -> int:
         history = lambda: ask(f"{base}/conversations/{chat_id}/history", **mine)[1]                 # noqa: E731
         check(until(lambda: "OK from the stand-in" in history(), 60), "a message is answered by it", history())
         check(mirror().get("status") == "ready", "and the Privacy Mirror had its model for it", mirror())
+        # `primnox`, the terminal client: a program of its own beside this one, with its own idea of what it needs.
+        client = exe.with_name("primnox.exe" if os.name == "nt" else "primnox")
+        version = json.loads((Path(__file__).resolve().parents[1] / "frontend/package.json").read_text(encoding="utf-8"))["version"]
+
+        def terminal(*words: str, **more: str) -> "tuple[int, str]":
+            r = subprocess.run([str(client), *words], env=env | more, cwd=home, timeout=120, stdin=subprocess.DEVNULL, capture_output=True, text=True, encoding="utf-8", errors="replace")
+            return r.returncode, r.stdout + r.stderr[-600:]
+        check(terminal("--version") == (0, f"primnox {version}\n"), "the terminal client is there, and says its version", terminal("--version"))
+        code, said = terminal("ask", "Say hello to the terminal")
+        check(code == 0 and "OK from the stand-in" in said, "it finds Primnox by itself and gets an answer", (code, said))
+        code, said = terminal(PRIMNOX_SCREEN_CHECK="Say hello to the screen")
+        check(code == 0 and "OK from the stand-in" in said and "New chat" in said, "and so does its whole screen", (code, said[-1500:]))
         status, said = ask(f"{base}/search/messages?q=zeppelin&who=me", **mine)
         check(status == 200 and json.loads(said).get("total") == 1, "Search finds the message", said)
         status, said = ask(f"{base}/code/engines", timeout=90, **mine)

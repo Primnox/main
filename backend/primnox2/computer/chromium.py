@@ -35,6 +35,7 @@ from __future__ import annotations
 
 import json
 import threading
+import time
 import urllib.error
 import urllib.request
 
@@ -97,7 +98,25 @@ def _http(endpoint: str, path: str):
         return json.loads(response.read())
 
 
+_ports: "dict[tuple[int, float], int | None]" = {}
+
+
 def _debug_port(pid: int) -> "int | None":
+    """What `_look_for_port` found. Kept: a browser can't be given a port while it runs, and reading the command lines of five programs
+    was done again for every look at a page."""
+    import psutil
+    try:
+        which = (pid, psutil.Process(pid).create_time())
+    except Exception:                                       # noqa: BLE001 — gone, or not ours to ask about
+        return None
+    if which not in _ports:
+        if len(_ports) > 100:
+            _ports.clear()
+        _ports[which] = _look_for_port(pid)
+    return _ports[which]
+
+
+def _look_for_port(pid: int) -> "int | None":
     """The debugging port a process was started with, if any.
 
     Walked up the process tree as well as checked directly, because a browser
@@ -220,6 +239,22 @@ class Page:
                         f"{method} failed: {message['error'].get('message')}")
                 return message.get("result", {})
 
+    def send_all(self, method: str, every: "list[dict]") -> "list[dict | None]":
+        """The same question about many things, all asked before the first answer is waited for. None where it was refused."""
+        with self._lock:
+            waiting = {}
+            for n, params in enumerate(every):
+                self._id += 1
+                waiting[self._id] = n
+                self._ws.send(json.dumps({"id": self._id, "method": method, "params": params}))
+            answers: "list[dict | None]" = [None] * len(every)
+            while waiting:
+                message = json.loads(self._ws.recv())
+                n = waiting.pop(message.get("id"), None)
+                if n is not None:
+                    answers[n] = message.get("result")
+            return answers
+
     def close(self) -> None:
         try:
             self._ws.close()
@@ -270,6 +305,17 @@ class Link:
                     if final:
                         raise
         raise Unavailable("the page could not be reached")   # pragma: no cover
+
+    def send_all(self, method: str, every: "list[dict]") -> "list[dict | None]":
+        """Page.send_all, on a connection that is open already. One that breaks here says nothing of any of them."""
+        with self._lock:
+            try:
+                if self._page is None:
+                    self._page = Page(self._url)
+                return self._page.send_all(method, every)
+            except Exception:                               # noqa: BLE001
+                self.close_locked()
+                return [None] * len(every)
 
     def close_locked(self) -> None:
         if self._page is not None:
@@ -342,13 +388,18 @@ class _Node:
 
     def bounds(self) -> "tuple[int, int, int, int]":
         try:
-            model = self._link.send("DOM.getBoxModel",
-                                    {"backendNodeId": self._backend_id})
-            quad = model["model"]["border"]
+            return _box(self._link.send("DOM.getBoxModel", {"backendNodeId": self._backend_id}))
         except Exception:
             return (0, 0, 0, 0)
-        xs, ys = quad[0::2], quad[1::2]
-        return (int(min(xs)), int(min(ys)), int(max(xs)), int(max(ys)))
+
+
+def _box(model: "dict | None") -> "tuple[int, int, int, int]":
+    try:
+        quad = model["model"]["border"]
+    except (KeyError, TypeError):
+        return (0, 0, 0, 0)
+    xs, ys = quad[0::2], quad[1::2]
+    return (int(min(xs)), int(min(ys)), int(max(xs)), int(max(ys)))
 
 
 class _Invoke:
@@ -577,6 +628,9 @@ def drag(source: "_Node", target: "_Node") -> None:
 
 # ── Reading ─────────────────────────────────────────────────────────────────
 
+EMPTY_PAGE_S = (0.05, 0.1, 0.2, 0.3)
+
+
 def read(target: targets.Target) -> tree.Snapshot:
     """The page as a Snapshot, in the same shape a UIA read produces.
 
@@ -595,12 +649,12 @@ def read(target: targets.Target) -> tree.Snapshot:
     link = Link(page_info["webSocketDebuggerUrl"])
     try:
         link.send("Accessibility.enable")
-        nodes = link.send("Accessibility.getFullAXTree").get("nodes", [])
+        nodes = _nodes(link)
 
         elements: list[tree.Element] = []
         named_already: set[str] = set()
         depths = _depths(nodes)
-        bounds_left = MAX_BOUNDS_LOOKUPS
+        placed: "list[tuple[int, int]]" = []                # (which element, which node) of those whose place is wanted
 
         for node in nodes:
             role = (node.get("role") or {}).get("value") or ""
@@ -628,10 +682,8 @@ def read(target: targets.Target) -> tree.Snapshot:
 
             handle = _Node(link, backend_id)
             value = ((node.get("value") or {}).get("value") or "")
-            box = (0, 0, 0, 0)
-            if patterns and bounds_left > 0:
-                box = handle.bounds()
-                bounds_left -= 1
+            if patterns and len(placed) < MAX_BOUNDS_LOOKUPS:
+                placed.append((len(elements), backend_id))
 
             elements.append(tree.Element(
                 state=_state(node),
@@ -640,12 +692,15 @@ def read(target: targets.Target) -> tree.Snapshot:
                 name=name,
                 value=str(value)[:400],
                 patterns=list(patterns),
-                bounds=box,
+                bounds=(0, 0, 0, 0),
                 enabled=not _disabled(node),
                 depth=depths.get(node.get("nodeId"), 0),
                 hwnd=target.hwnd,
                 control=handle,
             ))
+
+        for (n, _), model in zip(placed, link.send_all("DOM.getBoxModel", [{"backendNodeId": b} for _, b in placed])):
+            elements[n].bounds = _box(model)
 
         return tree.Snapshot(handle=target.handle, title=target.title,
                              elements=elements)
@@ -655,6 +710,16 @@ def read(target: targets.Target) -> tree.Snapshot:
         # reopens, so a ref stays usable across the turn boundary in exactly
         # the way a UIA element does.
         link.close()
+
+
+def _nodes(link) -> list:
+    """What is on the page. Just opened, it has a title and nothing in it yet (the Windows tests, 2027-01-01): then again, for a moment."""
+    for wait in (*EMPTY_PAGE_S, None):
+        nodes = link.send("Accessibility.getFullAXTree").get("nodes", [])
+        if wait is None or sum(not n.get("ignored") for n in nodes) > 1:
+            return nodes
+        time.sleep(wait)
+    return []
 
 
 def _depths(nodes: list) -> dict:

@@ -478,3 +478,11 @@ def test_a_session_ended_elsewhere_signs_this_pc_out(monkeypatch):
     monkeypatch.setattr(identity.supabase, "refresh", offline)
     assert identity.access_token() == ""
     assert signed_out == []
+
+
+def test_the_days_asked_for_are_one_of_three(server):
+    seen, _ = server
+    c = TestClient(app)
+    for asked, sent in (("7", 7), ("90", 90), ("12", 30)):
+        c.get(f"/web/admin/trends?days={asked}")
+        assert "/admin/trends" in seen[-1][1] and (f"days={sent}" in seen[-1][1] or seen[-1][1].endswith("/trends"))

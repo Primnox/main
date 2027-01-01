@@ -40,6 +40,7 @@ import unicodedata
 from dataclasses import dataclass, field
 
 import uiautomation as auto
+import win32gui
 from comtypes import COMError
 
 from . import targets
@@ -64,10 +65,14 @@ MAX_ELEMENTS = 400
 BROWSER_MAX_DEPTH = 24
 BROWSER_MAX_ELEMENTS = 800
 
-# How long to let a browser build its accessibility tree before reading again.
-# Chromium enables accessibility on demand and populates it in the renderer,
-# so the first read is the request rather than the answer.
-BROWSER_ACTIVATION_S = 1.2
+# How long at most to let a browser build its accessibility tree before it is
+# read. Chromium enables accessibility on demand and populates it in the
+# renderer. Only a window without any page is given all of it (_wait_for_page).
+BROWSER_ACTIVATION_S = 2.0
+ACTIVATION_LOOK_S = 0.2
+PAGE_LOOK_S = 0.05
+PAGE_QUIET_S = 0.4
+NAMED_ENOUGH = 8
 
 # Patterns worth reporting, in the order a model should prefer them. Invoke
 # before Toggle before Value is not arbitrary: it is cheapest-and-most-direct
@@ -241,12 +246,14 @@ class Element:
         """
         return self.ref if generation is None else f"{self.ref}@{generation}"
 
-    def describe(self, generation: "int | None" = None, *, indent_from: int = 0) -> str:
+    def describe(self, generation: "int | None" = None, *, indent_from: int = 0, short: bool = False) -> str:
         """One line, written to be read by a model choosing what to click.
 
         Indented by depth below `indent_from`, the shallowest row being shown:
         measured on File Explorer, indenting from the window root spent eight to
         twelve spaces on every line before any of them said anything.
+        `short`: without where a link with a name leads, which is the longest
+        thing on most lines of a web page.
         """
         name, value = _visible(self.name), _visible(self.value)
         label = name or value or "(unlabelled)"
@@ -257,7 +264,7 @@ class Element:
         # a File Explorer row read as `Edit 'Size'` with the size itself — the
         # single thing the question was about — nowhere in the output, and the
         # same for every named text box holding text.
-        if value and value != name:
+        if value and value != name and not (short and self.role == "Hyperlink"):
             content = value if len(value) <= 70 else value[:70] + "…"
             parts.append("= " + repr(content))
         if self.state:
@@ -357,8 +364,10 @@ class Snapshot:
         return text
 
     def _lines(self, rows: list[Element], stamp: "int | None", *,
-               keep: "tuple[int, int] | None") -> str:
-        hidden, summaries = _collapse(rows, *keep) if keep is not None else (set(), {})
+               keep: "tuple[int, int, int] | None") -> str:
+        if keep is not None:
+            rows = _telling(rows, self.elements)
+        hidden, summaries = _collapse(rows, *keep, everything=self.elements) if keep is not None else (set(), {})
         base = min((e.depth for e in rows), default=0)
         # The note goes first: a read that still overruns is cut at the end,
         # and the note is the part that says how to reach what was left out.
@@ -367,7 +376,7 @@ class Snapshot:
             if index in summaries:
                 lines.append(summaries[index])
             if index not in hidden:
-                lines.append(element.describe(stamp, indent_from=base))
+                lines.append(element.describe(stamp, indent_from=base, short=keep is not None))
         if self.truncated:
             lines.append(
                 f"… tree truncated at {len(self.elements)} elements. Narrow the read "
@@ -383,58 +392,86 @@ class Snapshot:
 # three of those and one of everything else. Measured on a real Explorer
 # window, keeping three of everything was still 3,120 characters, and the
 # navigation pane, breadcrumb and toolbars were most of it.
-SIBLINGS_KEPT = ((10, 10), (6, 6), (3, 3), (3, 1))
+# The last number is for what is around a web page (tabs, toolbar, favourites): of that little is wanted, and it used to take all the room.
+# Of a page with many short runs the first step that fits shows one of each, so there are more steps than a window needs.
+SIBLINGS_KEPT = ((10, 10, 6), (6, 6, 6), (5, 5, 4), (4, 4, 4), (3, 3, 4), (3, 2, 2), (3, 1, 1))
 ITEM_ROLES = frozenset({"ListItem", "DataItem"})
 SHORTENED_NOTE = ("(Shortened to fit: '… more' lines stand for rows not listed. "
                   "read_window with find='<words from a name>' lists the matching "
                   "elements and what is inside them.)")
 
 
-def _collapse(rows: list[Element], keep_items: int,
-              keep_other: int) -> "tuple[set[int], dict[int, str]]":
+def _places(rows: list[Element], everything: "list[Element]") -> "list[tuple[int, int]]":
+    """Of each row (the row it is really inside, the page it is on), each -1 for none.
+
+    From the whole read and not from the rows: what a row is inside is often not listed itself. By the rows alone everything deeper after a
+    button was inside that button, and in a browser the last button of the toolbar is followed by the page: it was left out with the
+    button, without a line to say so, and the AI was shown Back, Refresh and Home (an Edge, 2027-01-01)."""
+    at = {id(element): index for index, element in enumerate(rows)}
+    places = [(-1, -1)] * len(rows)
+    stack: "list[tuple[int, int, int]]" = []                # depth, the row it is or is in, its page
+    for index, element in enumerate(everything):
+        while stack and stack[-1][0] >= element.depth:
+            stack.pop()
+        above, inside, page = stack[-1] if stack else (element.depth - 1, -1, -1)
+        if above != element.depth - 1:
+            inside = -1                                     # what it is in was left out of the read: not the last thing before it, then
+        row = at.get(id(element))
+        if row is not None:
+            places[row] = (inside, page)
+        stack.append((element.depth, inside if row is None else row, index if element.role == "Document" else page))
+    return places
+
+
+def _telling(rows: list[Element], everything: "list[Element]") -> list[Element]:
+    """Without the rows that say nothing: a text that repeats the link or button it is in, and a group without a name. On a web page that
+    is half of them, and where room is short each is a link that isn't shown."""
+    places = _places(rows, everything)
+    return [e for e, (inside, _) in zip(rows, places)
+            if not (e.role == "Text" and inside != -1 and (e.name or "").strip() in (rows[inside].name or ""))
+            and not (e.role in ("Group", "Pane") and not (e.name or "").strip() and not (e.value or "").strip())]
+
+
+def _collapse(rows: list[Element], keep_items: int, keep_other: int, keep_around: int,
+              everything: "list[Element] | None" = None) -> "tuple[set[int], dict[int, str]]":
     """Which rows to leave out, and the line that stands in for each run.
 
-    Siblings are rows under the same parent (the nearest earlier row that is
-    shallower) with the same role: the navigation pane's folders, a toolbar's
-    buttons, a list's items. Each run keeps its first few; the rest, and
-    everything nested under them, become one line saying how many.
+    A run is rows of one role, equally deep, in the same row and on the same page: the navigation pane's folders, a toolbar's buttons, a
+    list's items. Each keeps its first few; the rest, and everything inside them, become one line saying how many.
     """
-    parents: list[int] = []
-    stack: list[int] = []
+    places = _places(rows, everything or rows)
+    a_page = any(page != -1 for _, page in places)
+    around = [a_page and page == -1 for _, page in places]
+    runs: dict[tuple, list[int]] = {}
     for index, element in enumerate(rows):
-        while stack and rows[stack[-1]].depth >= element.depth:
-            stack.pop()
-        parents.append(stack[-1] if stack else -1)
-        stack.append(index)
-
-    runs: dict[tuple[int, str], list[int]] = {}
-    for index, element in enumerate(rows):
-        runs.setdefault((parents[index], element.role), []).append(index)
+        # What is around a page is a dozen short runs, each at a depth of its own: one of each kind of control, then, not of each depth.
+        runs.setdefault((-1, -1, -1, element.role) if around[index] else (*places[index], element.depth, element.role), []).append(index)
 
     hidden: set[int] = set()
     first_left_out: dict[int, int] = {}
     base = min((e.depth for e in rows), default=0)
-    for (_, role), members in runs.items():
-        left_out = members[keep_items if role in ITEM_ROLES else keep_other:]
+    for (*_, role), members in runs.items():
+        if around[members[0]]:
+            kept = 0 if role == "Text" else keep_around
+        else:
+            kept = keep_items if role in ITEM_ROLES else keep_other
+        left_out = members[kept:]
         # One summary line costs about what one row does, so a run only a row
-        # or two over is shown whole.
-        if len(left_out) < 2:
+        # or two over is shown whole, except around a page.
+        if not left_out or (len(left_out) == 1 and kept):
             continue
         first_left_out[left_out[0]] = len(left_out)
-        for index in left_out:
+        hidden.update(left_out)
+    for index, (inside, _) in enumerate(places):            # in reading order, so what a row is inside was decided before it
+        if inside in hidden:
             hidden.add(index)
-            depth = rows[index].depth
-            nested = index + 1
-            while nested < len(rows) and rows[nested].depth > depth:
-                hidden.add(nested)
-                nested += 1
 
     # A run inside something already left out is covered by that one's line.
     summaries = {
         index: "  " * min(max(rows[index].depth - base, 0), 8)
         + f"… {count} more {rows[index].role} not listed"
         for index, count in first_left_out.items()
-        if parents[index] not in hidden
+        if places[index][0] not in hidden
     }
     return hidden, summaries
 
@@ -567,6 +604,9 @@ VALUE_VALUE_PROPERTY = 30045          # UIA_ValueValuePropertyId
 IS_OFFSCREEN_PROPERTY = 30022         # UIA_IsOffscreenPropertyId
 TREE_SCOPE_ELEMENT = 1                # TreeScope_Element
 TREE_SCOPE_CHILDREN = 2               # TreeScope_Children
+TREE_SCOPE_DESCENDANTS = 4            # TreeScope_Descendants
+TREE_SCOPE_SUBTREE = 7                # all three
+CONTROL_TYPE_PROPERTY = 30003         # UIA_ControlTypePropertyId
 
 _CACHED_PROPERTIES = (
     auto.PropertyId.NameProperty,
@@ -670,6 +710,14 @@ class _Cached:
         return [_Cached(found.GetElement(i), self._request, self._client)
                 for i in range(count)]
 
+    def whole(self) -> "_Cached":
+        """This node with everything under it in hand, in one call. For a web page known to be of a modest size (`_sizes`): level by level
+        is one call for each of its elements, 0.35 s for an ordinary page, and one call is quicker by far. Not for what may hold
+        thousands, as GetChildren says."""
+        request = self._request.Clone()
+        request.TreeScope = TREE_SCOPE_SUBTREE
+        return _Fetched(self._element.BuildUpdatedCache(request), self._request, self._client)
+
     def cached_patterns(self) -> list[str]:
         """What this element can do, answered from the cache.
 
@@ -705,6 +753,75 @@ class _Cached:
             return auto.CreatePattern(pattern_id, raw) if raw else None
 
         return getter
+
+
+class _Fetched(_Cached):
+    """A node whose children came with it."""
+    __slots__ = ()
+
+    def GetChildren(self) -> list:
+        try:
+            found = self._element.GetCachedChildren()
+            count = found.Length
+        except (ValueError, AttributeError, COMError):
+            return []                                       # a leaf: see _Cached.GetChildren
+        return [_Fetched(found.GetElement(i), self._request, self._client) for i in range(count)]
+
+
+# How many elements a window had when it was last read to its end. What is missing has not been read, or was too big to be.
+_sizes: "dict[int, int]" = {}
+
+
+def _page_so_far(hwnd: int) -> "int | None":
+    """How many named things there are in the page a window shows, counted up to NAMED_ENOUGH. None when it has no page yet.
+
+    The page that is on screen: an Edge has a hidden one of its own, and other tabs keep theirs. Every one of a minimised window is hidden."""
+    try:
+        client = _uia_client()
+        which = client.CreatePropertyCondition(CONTROL_TYPE_PROPERTY, auto.ControlType.DocumentControl)
+        if not win32gui.IsIconic(hwnd):
+            which = client.CreateAndCondition(which, client.CreatePropertyCondition(IS_OFFSCREEN_PROPERTY, False))
+        level, named, seen = [client.ElementFromHandle(hwnd).FindFirst(TREE_SCOPE_DESCENDANTS, which)], 0, 0
+        if not level[0]:
+            return None
+        every = client.CreateTrueCondition()
+        while level and seen < 80:                          # not the whole of it: that takes half a second for a long article
+            under = []
+            for node in level:
+                found = node.FindAll(TREE_SCOPE_CHILDREN, every)
+                for k in range(found.Length if found else 0):
+                    child = found.GetElement(k)
+                    seen += 1
+                    named += bool((child.CurrentName or "").strip())
+                    if named >= NAMED_ENOUGH:
+                        return named
+                    if seen >= 80:
+                        return named
+                    under.append(child)
+            level = under
+        return named
+    except Exception:                                       # noqa: BLE001 — a page can go while it is looked at
+        return None
+
+
+def _wait_for_page(hwnd: int) -> None:
+    """Ask a Chromium window for its page and wait until that is there. It builds it when it is first asked, after its toolbar.
+
+    An Edge had a short page 0.1 s after the question and a Wikipedia article after 0.4, with no sign of a page until then (2027-01-01). What
+    was waited for was something in the first page of the whole window, read again and again: two seconds for a short page, since the first
+    one is Edge's own, and no wait at all when there was none yet, so a long article was missing from the first read."""
+    began = since = time.monotonic()
+    last = None
+    while True:
+        so_far = _page_so_far(hwnd)
+        now = time.monotonic()
+        if so_far != last:
+            last, since = so_far, now
+        if so_far is not None and (so_far >= NAMED_ENOUGH or now - since >= PAGE_QUIET_S):
+            return                                          # or it is a blank tab, or a page of three words
+        if now - began >= BROWSER_ACTIVATION_S:
+            return
+        time.sleep(PAGE_LOOK_S)
 
 
 def _cached_root(hwnd: int) -> "_Cached | None":
@@ -781,6 +898,7 @@ def read(target: targets.Target, *, max_depth: "int | None" = None,
     # that left no page at all (a minimised window reports every page offscreen).
     prune_hidden = _is_browser_target(target)
     pruned = 0
+    at_once = target.is_chromium and 0 < _sizes.get(target.hwnd, 0) < max_elements
 
     def walk() -> None:
         nonlocal elements, truncated, pruned
@@ -834,12 +952,12 @@ def read(target: targets.Target, *, max_depth: "int | None" = None,
             except Exception:
                 continue
             elements.append(element)
+            if at_once and role == "Document" and type(child) is _Cached:
+                try:
+                    child = child.whole()
+                except Exception:                           # noqa: BLE001 — then level by level, as ever
+                    pass
             visit(child, depth + 1)
-
-    walk()
-    if pruned and not any(e.role == "Document" for e in elements):
-        prune_hidden = False
-        walk()
 
     # Chromium ships an accessibility STUB until a client asks for the real
     # thing, and then builds it asynchronously in the renderer. Measured on a
@@ -847,27 +965,26 @@ def read(target: targets.Target, *, max_depth: "int | None" = None,
     # nothing operable, which `blind` correctly reported and which was
     # nonetheless wrong about the window — the page was full of links.
     #
-    # The first walk is itself the request that switches it on, so the fix is
-    # to give the renderer a moment and ask again. Done only for browsers, and
-    # only when the first answer was a stub, so a genuinely tree-less window
-    # (a game) still costs one read rather than two.
-    #
-    # Paid ONCE per window, not once per read, and that distinction was
-    # invisible until the KPI harness measured it: a browser window whose page
-    # genuinely has nothing actionable — a blank tab, a background window —
-    # never stops looking like a stub, so it re-earned the grace period on
-    # every single read. Measured at 1,216 ms per read of a seven-element
-    # Opera window, forever.
-    #
-    # Once is also the correct number on the merits. The sleep exists to let
-    # the renderer answer a request that the first walk itself made, and
-    # accessibility STAYS on once switched on. A page that loads content later
-    # is read normally on the next pass, with no waiting needed.
-    if (target.is_chromium and (not any(e.actionable() for e in elements) or _stub_document(elements))
-            and _claim_activation(target.hwnd)):
-        time.sleep(BROWSER_ACTIVATION_S)
+    # Waited for ONCE per window, not once per read: a blank tab or a
+    # background window never stops looking like a stub, and paid for it at
+    # every read (1,216 ms per read of a seven-element Opera window, forever).
+    # Once is also the correct number on the merits: accessibility STAYS on
+    # once switched on, and a page that loads content later is read normally
+    # on the next pass.
+    if target.is_chromium and _claim_activation(target.hwnd):
+        _wait_for_page(target.hwnd)
+
+    walk()
+    if pruned and not any(e.role == "Document" for e in elements):
+        prune_hidden = False
         walk()
 
+    if truncated:
+        _sizes.pop(target.hwnd, None)
+    else:
+        if len(_sizes) > 200:
+            _sizes.clear()
+        _sizes[target.hwnd] = len(elements)
     elements = _scope_browser(target, elements)
     return Snapshot(handle=target.handle, title=target.title,
                     elements=elements, truncated=truncated)

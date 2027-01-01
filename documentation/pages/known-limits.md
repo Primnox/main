@@ -37,7 +37,7 @@ Letting Primnox work a window is experimental. It does best with ordinary apps a
 ## The workspace
 
 - Charts don't travel: they are left out of a saved Excel file, and left behind when you open one.
-- Two people can't edit one file together, and there are no share links.
+- Two people can't edit one file together. A [chat can be shared](chat.html#share-a-chat) by a link, to read; files, artifacts and Code sessions can't.
 
 ## Linux and macOS
 

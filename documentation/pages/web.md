@@ -10,6 +10,8 @@ Primnox Web is in testing. It is the desktop app's own screens, with an engine t
 | | Desktop | Web |
 |---|---|---|
 | Chat, files, artifacts and the workspace | Yes | Yes |
+| Making Word, Excel, PowerPoint and PDF files | Yes | [Yes](#files-it-makes) |
+| [Looking at web pages](#pages-it-looks-at) | Yes | Yes |
 | Design, backend and diagram skills | Yes | Yes |
 | Primnox Code and the terminal | Yes | Through your PC |
 | Desktop control, files on your computer | Yes | No |
@@ -21,15 +23,41 @@ That last line matters: on the web, what you type goes to the model as you typed
 
 With [remote control](remote-control.html) the browser can instead become the Primnox on your PC, with everything the desktop has.
 
+## Files it makes
+
+Ask for a file and it comes under the reply: a PDF, a Word letter, an Excel sheet, a PowerPoint, a chart as a picture, a ZIP. Attach a file and ask for it in another form, or ask for a change to one it made: "make it blue", "add a total".
+
+A document in the panel beside the chat can be saved as Word or PowerPoint, from its download menu.
+
+The first time, Primnox asks where your files should be made:
+
+- **On Primnox's computer**, at Amazon in India. Quicker, and the same on any phone or PC. What the file is made from goes there: the request, and the files of that chat it uses. They are deleted when it's done, nothing is written down, and each chat has a machine of its own there.
+- **In your browser.** Nothing is sent anywhere for it. Your browser fetches what it needs the first time, 15 to 25 MB, and keeps it; after that a file takes a few seconds, or up to half a minute on a slow computer.
+
+Either way, the part that makes it can't see your other chats or the internet. Change your answer in **Settings › Privacy & Security › Files that chats make**. If Primnox's computer is busy or switched off, your browser makes the file.
+
+- A file can be up to 20 MB, and up to 20 can come at once.
+- Chinese, Japanese and Korean work in Word, not in a PDF.
+- Not in an incognito chat: nothing of it is kept, so there would be nowhere for the file to be.
+- If a file can't be made, Primnox tries once more by itself and then tells you why.
+
+## Pages it looks at
+
+Give it an address, or ask for a screenshot of a page: Primnox opens the page in a browser of its own, looks at it, and puts the picture in the chat. It can go further down a long page, and looks at up to four for one answer.
+
+- Public pages only. It is signed in to nothing, can't click, and doesn't get past a site's check for people.
+- The address goes to the browser Primnox keeps for this, which isn't told who you are and writes nothing down. The site sees that browser, not yours.
+- In an incognito chat the model still sees the page, and no picture is kept.
+
 ## The same chats as on your PC
 
-The desktop app asks once whether you want your chats in Primnox Web too. Say yes, and chats, projects, artifacts and memory are the same in both. Go on with a chat in either; the other has it within moments, or when it is next open. What you delete in one place is deleted in the other.
+Your chats, projects, artifacts and memory are in your Primnox account, so they are the same in the desktop app and in Primnox Web. The desktop app tells you so once, before anything goes, and you can keep them only on that PC instead: press **Keep them only on this PC**. If you had said no before, it stays a no. Go on with a chat in either; the other has it within moments, or when it is next open. What you delete in one place is deleted in the other.
 
 You can change your mind in the desktop app, in **Settings › Account › Chats on the web too**. Switched off, nothing more goes or comes, and what is on the web already stays there until you delete it.
 
 **What stays on the PC:**
 
-- Incognito chats, and Code sessions.
+- Code sessions. Incognito chats aren't kept anywhere.
 - Any chat that a [model on your PC](local-models.html) has answered in, and what Primnox learned in it.
 - Files. The web shows their names; to use one there, attach it again. It's the same the other way round.
 - What is going on lately, likes in an answer, and settings.

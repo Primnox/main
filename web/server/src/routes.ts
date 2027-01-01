@@ -16,7 +16,12 @@ import { costOf, inFlightHook, limits } from './inflight.js';
 import { config } from './config.js';
 import { issueTesterKey, openRouterKeys, testerKeyStatus, type TesterKeyDeps, placeOf } from './tester-keys.js';
 import { creditIsOff, nudge, usageFor, usageWithoutKey } from './tester-limits-db.js';
-import { registerAdmin, roleOf } from './admin.js';
+import { ControlsStore } from './controls.js';
+import { Slips, machineFromEnv, registerMachine } from './machine.js';
+import { Looks, pagesFromEnv, registerPages } from './pages.js';
+import { Shares, registerOpenShares, registerShares } from './shares.js';
+import type { Health } from './health.js';
+import { registerAdmin, registerOperations, roleOf } from './admin.js';
 import { registerCredits } from './credits.js';
 import { DocsGate, registerDocsSite, registerDocsTicket } from './docs.js';
 import { pgDevicesDb, registerDevices, watchSessions } from './devices.js';
@@ -139,8 +144,16 @@ function testerKeyDeps(): TesterKeyDeps {
   };
 }
 
-export function registerRoutes(app: FastifyInstance): void {
+export function registerRoutes(app: FastifyInstance, health?: Health): void {
   app.get('/health', async () => ({ ok: true, ts: Date.now() }));
+  // For everybody, signed in or not: a sentence to show, and which parts rest (controls.ts).
+  const controls = new ControlsStore((sql, args) => pool.query(sql, args));
+  app.get('/controls', async (_req, reply) => {
+    reply.header('cache-control', 'public, max-age=30');
+    return controls.read();
+  });
+  const shares = new Shares({ query: (sql, args) => pool.query(sql, args) });
+  registerOpenShares(app, shares);
 
   const limiter = new RateLimiter(config.rateLimitPerMin);
   const saves = new Saves();
@@ -150,6 +163,10 @@ export function registerRoutes(app: FastifyInstance): void {
   const room = new Room(config.accountRoomMb * 1024 * 1024, measureIn(pool));
   // Attachments on Cloudflare R2 (r2.ts): off, and Supabase Storage used, until its four settings are there.
   const r2 = r2FromEnv();
+  // Where web chats' files are made (machine.ts): off, and made in the person's own browser, until its four settings are there.
+  const machine = machineFromEnv();
+  // What opens web pages for web chats (pages.ts): off until its two settings are there.
+  const pages = pagesFromEnv();
   const devices = pgDevicesDb(pool);
   watchSessions((id) => devices.exists(id));
   app.register(async (r) => {
@@ -160,6 +177,11 @@ export function registerRoutes(app: FastifyInstance): void {
     r.addHook('preHandler', roomHook(room));
     r.addHook('preHandler', emptyBody);
     registerAdmin(r);
+    const slips = new Slips((sql, args) => pool.query(sql, args), { person: config.filesPersonDay, all: config.filesAllDay });
+    registerOperations(r, controls, health, shares, async () => (machine ? { on: !(await controls.read()).off.includes('files'), ...(await slips.today()) } : null));
+    registerShares(r, shares);
+    registerMachine(r, machine, controls, slips);
+    registerPages(r, pages, controls, new Looks({ person: config.pagesPersonDay, all: config.pagesAllDay }));
     registerCredits(r);
     registerDevices(r, devices);
     registerDocsTicket(r, docs);
@@ -322,6 +344,8 @@ export function registerRoutes(app: FastifyInstance): void {
         recovery_salt_b64?: string | null;
         keys_ct?: unknown;
         key_version: number;
+        /** The account's first: never over one that is there. */
+        create?: boolean;
       };
     }>('/vault', async (req, reply) => {
       const userId = req.principal!.userId;
@@ -329,17 +353,19 @@ export function registerRoutes(app: FastifyInstance): void {
       if (!b.kdf || !b.wrapped_dek || !Number.isSafeInteger(b.key_version)) {
         return reply.code(400).send({ error: 'incomplete vault blob' });
       }
-      await pool.query(
+      // A vault holds the key of all the account's chats: written over by a new one, none of them can be opened again. A browser that had
+      // got an error for an answer did that (web/client/src/vault/remote.ts, 2026-12-31).
+      const saved = await pool.query(
         `INSERT INTO vault (user_id, kdf, wrapped_dek, wrapped_dek_recovery, recovery_salt_b64, keys_ct, key_version, updated_at)
          VALUES ($1, $2, $3, $4, $5, $6, $7, now())
-         ON CONFLICT (user_id) DO UPDATE
+         ON CONFLICT (user_id) ${b.create === true ? 'DO NOTHING' : `DO UPDATE
            SET kdf = EXCLUDED.kdf,
                wrapped_dek = EXCLUDED.wrapped_dek,
                wrapped_dek_recovery = EXCLUDED.wrapped_dek_recovery,
                recovery_salt_b64 = EXCLUDED.recovery_salt_b64,
                keys_ct = COALESCE(EXCLUDED.keys_ct, vault.keys_ct),
                key_version = EXCLUDED.key_version,
-               updated_at = now()`,
+               updated_at = now()`}`,
         [
           userId,
           JSON.stringify(b.kdf),
@@ -350,6 +376,7 @@ export function registerRoutes(app: FastifyInstance): void {
           b.key_version,
         ],
       );
+      if (b.create === true && !saved.rowCount) return reply.code(409).send({ error: 'This account is set up already. Reload the page to open it.' });
       return reply.send({ ok: true });
     });
 
@@ -366,6 +393,8 @@ export function registerRoutes(app: FastifyInstance): void {
       const saved = saves.run(userId, () => tx((c) => putRecords(c, userId, batch)));
       if (!saved) return reply.code(409).send({ error: 'Your data is being deleted, so nothing is saved right now. Try again in a minute.' });
       const { head } = await saved;
+      // A chat deleted anywhere takes its shared links with it.
+      await shares.stopOf(userId, batch.filter((x) => x.kind === 'conv' && x.deleted).map((x) => x.id)).catch((e: unknown) => req.log.error({ err: e }, 'a deleted chat’s links are still there'));
       // A turn just ended, so a tester's spend just moved: check their windows soon.
       nudge(userId);
       return reply.send({ head });

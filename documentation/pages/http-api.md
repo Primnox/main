@@ -22,6 +22,7 @@ Errors come back as `{"detail": "a sentence for a person"}`. Replies stream over
 | `POST` `/account/former-backup/open` | Open one of two GitHub pages in the user's own browser, where they are signed in to GitHub. |
 | `GET` `/account/oauth/callback` | Where the browser lands after GitHub, via Supabase. |
 | `POST` `/account/signin/cancel` | Signin cancel. |
+| `POST` `/account/signin/forgot` | Mail a link to choose a new password. |
 | `POST` `/account/signin/github` | Signin github. |
 | `POST` `/account/signin/password` | Signin password. |
 | `POST` `/account/signout` | Signout. |
@@ -224,6 +225,7 @@ Errors come back as `{"detail": "a sentence for a person"}`. Replies stream over
 | `GET` `/conversations/{conversation_id}/history` | History. |
 | `GET` `/conversations/{conversation_id}/margin-notes` | What the person wrote beside the replies of a chat, in reading order. |
 | `GET` `/conversations/{conversation_id}/remembered` | What was saved to memory from a chat and is still there, with the reply it came from. |
+| `POST` `/conversations/{conversation_id}/name` | "Auto rename": the chat's model gives it a name, whoever gave the one it has, and keeps it up from then on. |
 | `POST` `/conversations/{conversation_id}/tile` | The chat's desk tile, designed by the model now if it has none yet (chat/tiles.py): the desk asks for one for a chat from before tiles were designed. |
 | `POST` `/conversations/{conversation_id}/turns` | Create turn. |
 | `POST` `/conversations/{conversation_id}/writing` | Somebody has begun a message in this chat. |
@@ -504,11 +506,13 @@ Errors come back as `{"detail": "a sentence for a person"}`. Replies stream over
 
 | Route | What it does |
 |---|---|
+| `PUT` `/web/admin/controls` | Show everybody a sentence, and let sync or AI credits rest. |
 | `POST` `/web/admin/docs` | Admin docs. |
 | `POST` `/web/admin/invite` | Admin invite. |
 | `GET` `/web/admin/log` | Admin log. |
 | `GET` `/web/admin/me` | Admin me. |
 | `GET` `/web/admin/overview` | Admin overview. |
+| `GET` `/web/admin/trends` | How it goes day by day over `days` (7, 30 or 90), and over as many days before. |
 | `GET` `/web/admin/people` | Admin people. |
 | `GET` `/web/admin/people/{email}` | Admin person. |
 | `PUT` `/web/admin/people/{email}` | Admin set role. |
@@ -517,14 +521,22 @@ Errors come back as `{"detail": "a sentence for a person"}`. Replies stream over
 | `POST` `/web/admin/people/{email}/fresh-key` | Admin fresh key. |
 | `GET` `/web/admin/requests` | Admin requests. |
 | `POST` `/web/admin/requests/{request_id}` | Admin answer. |
+| `GET` `/web/admin/server` | How Primnox's server is: each time it started, its memory, and what went wrong in it. |
+| `PUT` `/web/admin/shares/{share_id}` | A shared chat somebody reported: taken down, or left. |
 | `GET` `/web/beta-credit` | Whether this account has AI credits, when a break ends, and what became of a request for them. |
 | `POST` `/web/beta-credit/request` | Ask for credit. |
 | `POST` `/web/beta-credit/use` | A key of this PC's own, kept in its keychain like any other, and never handed to a screen. |
 | `GET` `/web/beta/notice` | Whether to say what is noted about replies on AI credits (reply_stats.py, BetaNotice.tsx). |
 | `POST` `/web/beta/notice` | Beta notice seen. |
+| `GET` `/web/controls` | What the people who run Primnox say to everybody: a sentence to show, and which parts rest for now. |
 | `GET` `/web/devices` | Devices. |
 | `POST` `/web/devices/sign-out-others` | Devices sign out others. |
 | `DELETE` `/web/devices/{session_id}` | Device sign out. |
+| `GET` `/web/shares` | The links that work now, each with its key if this PC made it. |
+| `POST` `/web/shares` | Keep a sealed copy of a chat for whoever has the link. |
+| `DELETE` `/web/shares/of/{conversation_id}` | Stop every link of one chat. |
+| `DELETE` `/web/shares/{share_id}` | Stop a link. |
+| `PUT` `/web/shares/{share_id}` | Put a newer copy of the chat behind the same link. |
 
 ## workspaces
 

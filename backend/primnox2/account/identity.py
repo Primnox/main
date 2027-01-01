@@ -122,10 +122,15 @@ def _from(exc: supabase.AuthError) -> IdentityError:
     return IdentityError(exc.code, exc.message, exc.status)
 
 
-def _check(email: str, password: str) -> str:
+def _check_email(email: str) -> str:
     email = (email or "").strip()
     if not _EMAIL.match(email):
         raise IdentityError("invalid_input", "Enter a valid email address.", 422)
+    return email
+
+
+def _check(email: str, password: str) -> str:
+    email = _check_email(email)
     if not password:
         raise IdentityError("invalid_input", "Enter your password.", 422)
     return email
@@ -156,6 +161,17 @@ def sign_up_password(email: str, password: str, home: Path | None = None) -> str
         cancel_github()
         return None
     return "Account created. Check your email to confirm it, then sign in here."
+
+
+def forgot_password(email: str) -> str:
+    """Mails a link to choose a new password, in the browser. Returns what to tell the person."""
+    email = _check_email(email)
+    try:
+        supabase.request_reset(email)
+    except supabase.AuthError as exc:
+        raise _from(exc) from None
+    return (f"If there’s a Primnox account for {email}, a link to choose a new password is on its way. It can take a minute, and it may be in spam. "
+            "It opens in your browser. Then sign in here with the new password.")
 
 
 # ── Continue with GitHub (Supabase's GitHub sign-in, in the browser) ─────────

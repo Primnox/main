@@ -18,3 +18,5 @@ Other Primnox files that use material from this skill:
   the skill's guidance.
 - `backend/primnox2/sandbox/node_vendor/` — `pptxgenjs` and its dependencies,
   each under its own licence (see each package's LICENSE file).
+  `pptxgenjs/primnox.js`, and the line in its package.json that names it, are
+  Primnox's own.

@@ -220,10 +220,11 @@ html[data-pnx-trade]::view-transition-old(pnx-trade-1), html[data-pnx-trade]::vi
 }
 
 /* ── A chat: what you asked is its head ─────────────────────────────────── */
-.pnx-cover { position: relative; isolation: isolate; overflow: hidden; width: 100%; box-sizing: border-box; min-height: 190px; padding: 26px 30px; border-radius: 24px; color: var(--pnx-ink); display: flex; align-items: flex-start; }
-.pnx-cover .pnx-cover-words { max-width: 78%; font-weight: 700; font-size: clamp(30px, 5cqi, 50px); line-height: 1.02; letter-spacing: -0.05em; white-space: pre-wrap; overflow-wrap: anywhere; text-wrap: balance; padding-bottom: 0.08em; }
-.pnx-cover[data-words='some'] .pnx-cover-words { font-size: 26px; line-height: 1.18; letter-spacing: -0.035em; text-wrap: pretty; }
-.pnx-cover .pnx-tile-art { color: inherit; inset: 0 0 0 auto; width: 46%; height: 100%; }
+.pnx-cover { position: relative; isolation: isolate; overflow: hidden; width: 100%; box-sizing: border-box; min-height: 132px; padding: 24px 28px; border-radius: 24px; color: var(--pnx-ink); display: flex; align-items: flex-start; }
+/* The drawing has the right third to itself: it ran through the end of a long question. */
+.pnx-cover .pnx-cover-words { max-width: 66%; font-weight: 700; font-size: clamp(27px, 4.4cqi, 42px); line-height: 1.08; letter-spacing: -0.038em; white-space: pre-wrap; overflow-wrap: anywhere; text-wrap: balance; padding-bottom: 0.08em; }
+.pnx-cover[data-words='some'] .pnx-cover-words { font-size: 24px; line-height: 1.24; letter-spacing: -0.025em; text-wrap: pretty; }
+.pnx-cover .pnx-tile-art { color: inherit; inset: 0 0 0 auto; width: 33%; height: 100%; }
 /* Scrolled away, its drawing goes a little slower than its words: the one is behind the other. The
    timeline is the cover's own; its `overflow` would make it the scroller if the drawing asked. */
 @supports (animation-timeline: view()) {
@@ -237,7 +238,11 @@ html[data-pnx-trade]::view-transition-old(pnx-trade-1), html[data-pnx-trade]::vi
 .pnx-user-row:has(> .pnx-cover) > .fui-Button { position: absolute; right: 12px; bottom: 12px; z-index: 2; background: var(--pnx-ink); color: #fff; border-radius: 99px; }
 .pnx-user-row:has(> .pnx-cover) > .fui-Button + .fui-Button { right: 48px; }
 /* Touch makes them 40 px wide (fluid-surfaces.css), so they need that much more between them. */
-@media (pointer: coarse) { .pnx-user-row:has(> .pnx-cover) > .fui-Button + .fui-Button { right: 60px; } }
+@media (pointer: coarse) {
+  .pnx-user-row:has(> .pnx-cover) > .fui-Button + .fui-Button { right: 60px; }
+  /* They are always there on touch, and stood on the last line of a long question. */
+  @container pnx-chat (max-width: 520px) { .pnx-cover.pnx-cover { padding-bottom: 60px; } }
+}
 .pnx-you { background: none !important; box-shadow: none !important; padding: 0 !important; border-radius: 0 !important; max-width: 100% !important; }
 .pnx-you .pnx-you-words { font-weight: 700; font-size: calc(24px * var(--pnx-text, 1)); line-height: 1.25; letter-spacing: -0.032em; }
 .pnx-you[data-words='many'] { background: var(--pnx-desk) !important; padding: 16px 20px !important; border-radius: 16px !important; }
@@ -249,8 +254,10 @@ html[data-pnx-trade]::view-transition-old(pnx-trade-1), html[data-pnx-trade]::vi
 .pnx-cover + .pnx-you { margin-top: 10px; }
 .pnx-turn:not(:first-child) { margin-top: 20px; }
 @container pnx-chat (max-width: 520px) {
-  .pnx-cover { min-height: 150px; padding: 20px 22px; }
-  .pnx-cover .pnx-cover-words { max-width: 92%; }
+  /* No room for a drawing beside the words: it stood behind their end, and behind the buttons. */
+  .pnx-cover { min-height: 84px; padding: 20px 22px; }
+  .pnx-cover .pnx-cover-words { max-width: 100%; }
+  .pnx-cover .pnx-tile-art { display: none; }
 }
 
 .pnx-bar-title { transition: opacity 220ms, transform 320ms var(--pnx-ease-out); }
@@ -447,6 +454,11 @@ main h1:is(.fui-Title1, .fui-Title2, .fui-Title3) { font-size: 40px; line-height
 .pnx-card-bars li > i > i { display: block; height: 100%; border-radius: 9px; background: var(--pnx-accent); transform-origin: 0 50%; animation: pnx-bar-in 800ms 200ms var(--pnx-ease-out) both; }
 @keyframes pnx-bar-in { from { transform: scaleX(0); } }
 .pnx-card-bars b { font-variant-numeric: tabular-nums; }
+/* One column of bars for all of them. Each began where its own label ended, so two of the same amount were drawn in two lengths (2027-01-01). */
+@supports (grid-template-columns: subgrid) {
+  .pnx-card-bars { grid-template-columns: fit-content(48%) minmax(48px, 1fr) auto; column-gap: 12px; }
+  .pnx-card-bars li { grid-column: 1 / -1; grid-template-columns: subgrid; }
+}
 .pnx-card-do { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 10px; }
 .pnx-card-do button { border: 0; border-radius: 99px; min-height: 38px; padding: 8px 16px; font: inherit; font-size: calc(15px * var(--pnx-text, 1)); line-height: 1.25; font-weight: 600; text-align: start; cursor: pointer; background: var(--pnx-accent); color: var(--pnx-on-accent); transition: background-color 160ms, transform 300ms var(--pnx-ease-spring); }
 .pnx-card-do button:hover:not(:disabled) { background: color-mix(in srgb, var(--pnx-accent) 88%, var(--pnx-card)); }
@@ -548,7 +560,7 @@ main h1:is(.fui-Title1, .fui-Title2, .fui-Title3) { font-size: 40px; line-height
 /* Rows that are sentences. */
 .pnx-cards[data-many] > .pnx-card[data-wide] { flex-basis: 100%; }
 .pnx-card-rows[data-long] > div { justify-content: flex-start; }
-.pnx-card-rows[data-long] dt { flex: none; width: calc(88px * var(--pnx-text, 1)); font-weight: 700; overflow-wrap: anywhere; }
+.pnx-card-rows[data-long] dt { flex: none; width: clamp(calc(88px * var(--pnx-text, 1)), 26%, calc(150px * var(--pnx-text, 1))); font-weight: 700; overflow-wrap: break-word; }
 .pnx-card-rows[data-long] dd { text-align: start; font-weight: 500; }
 
 /* Memory's box is the card itself: a field's own edge inside it was a box in a box. */

@@ -19,7 +19,7 @@ from urllib.parse import quote
 import httpx
 from fastapi import APIRouter, Body, HTTPException, Request
 
-from . import identity, state, supabase
+from . import identity, shares, state, supabase
 
 router = APIRouter()
 
@@ -346,6 +346,33 @@ def admin_answer(request_id: str, payload: dict = Body(...)) -> dict:
     return {"ok": True}
 
 
+@router.get("/web/controls")
+def controls_now() -> dict:
+    """What the people who run Primnox say to everybody: a sentence to show, and which parts rest for now."""
+    from . import controls
+    return controls.now()
+
+
+@router.get("/web/admin/trends")
+def admin_trends(days: int = 30) -> dict:
+    return _call("GET", f"/admin/trends?days={days if days in (7, 30, 90) else 30}")
+
+
+@router.get("/web/admin/server")
+def admin_server() -> dict:
+    """How Primnox's server is: each time it started, its memory, and what went wrong in it. For admins and managers."""
+    return _call("GET", "/admin/server")
+
+
+@router.put("/web/admin/controls")
+def admin_controls(body: dict = Body(...)) -> dict:
+    """Show everybody a sentence, and let sync or AI credits rest. For admins."""
+    said = _call("PUT", "/admin/controls", {"notice": body.get("notice"), "off": body.get("off")})
+    from . import controls
+    controls.ask()                              # seen here at once by whoever did it
+    return said
+
+
 @router.get("/web/admin/log")
 def admin_log(request: Request) -> dict:
     before = request.query_params.get("before")
@@ -406,6 +433,60 @@ def device_sign_out(session_id: str) -> dict:
         raise HTTPException(400, "That isn’t a device of this account.")
     _call("DELETE", f"/account/devices/{session_id}")
     return {"ok": True}
+
+
+# ── chats shared by a link (frontend/src/lib/shareChat.ts, shares.py) ────────
+# The window seals the copy. Its key stays on this PC: what goes on is named, one by one.
+@router.get("/web/shares")
+def shares_now() -> dict:
+    """The links that work now, each with its key if this PC made it."""
+    return {"shares": shares.with_keys(_call("GET", "/shares").get("shares") or [])}
+
+
+@router.post("/web/shares")
+def share(body: dict = Body(...)) -> dict:
+    """Keep a sealed copy of a chat for whoever has the link."""
+    made = _call("POST", "/shares", {k: body.get(k) for k in ("id", "conversation_id", "body", "days")})
+    shares.keep(str(body.get("id")), str(body.get("conversation_id")), body.get("key"), body.get("what"))
+    return made
+
+
+@router.put("/web/shares/{share_id}")
+def share_renew(share_id: str, body: dict = Body(...)) -> dict:
+    """Put a newer copy of the chat behind the same link."""
+    said = _call("PUT", f"/shares/{_share(share_id)}", {"body": body.get("body")})
+    shares.renewed(share_id, body.get("what"))
+    return said
+
+
+@router.delete("/web/shares/of/{conversation_id}")
+def share_stop_of(conversation_id: str) -> dict:
+    """Stop every link of one chat."""
+    if not shares.CHAT.fullmatch(conversation_id):
+        raise HTTPException(400, "That isn’t a chat.")
+    said = _call("DELETE", f"/shares/of/{conversation_id}")
+    shares.forget(conversation_id=conversation_id)
+    return said
+
+
+@router.delete("/web/shares/{share_id}")
+def share_stop(share_id: str) -> dict:
+    """Stop a link."""
+    said = _call("DELETE", f"/shares/{_share(share_id)}")
+    shares.forget(share_id)
+    return said
+
+
+def _share(share_id: str) -> str:
+    if not shares.ID.fullmatch(share_id):
+        raise HTTPException(400, "That isn’t a shared chat.")
+    return share_id
+
+
+@router.put("/web/admin/shares/{share_id}")
+def admin_share(share_id: str, body: dict = Body(...)) -> dict:
+    """A shared chat somebody reported: taken down, or left."""
+    return _call("PUT", f"/admin/shares/{_share(share_id)}", {"down": body.get("down") is True})
 
 
 @router.post("/web/devices/sign-out-others")

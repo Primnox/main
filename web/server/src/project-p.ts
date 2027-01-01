@@ -75,7 +75,7 @@ export interface ProjectPOptions {
 const MAX_GUESS = 200;
 const MAX_WORDS = 5;
 
-function clientIp(req: FastifyRequest): string {
+export function clientIp(req: FastifyRequest): string {
   // Cloudflare, in front of Render, writes True-Client-IP itself. X-Forwarded-For is only added to, by most
   // reports, so its first address may be whatever the visitor typed: a person is told apart by it, but it
   // stops nobody who means to get round it. perMinuteAll does.

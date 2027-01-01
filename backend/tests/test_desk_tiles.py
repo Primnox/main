@@ -1,13 +1,14 @@
 """A chat's desk tile is designed by the model (chat/tiles.py).
 
-Asked in the same call that names the chat, so it costs nothing extra; asked
-on its own for a chat from before tiles (POST /conversations/{id}/tile). Data
+Asked right after the chat is named; asked from the desk for a chat from before
+tiles (POST /conversations/{id}/tile). Data
 only and read again before it is kept: a headline, a colour and a drawing off
 fixed lists, a short figure. Never for an incognito chat, never raising.
 """
 from __future__ import annotations
 
 import json
+import time
 from types import SimpleNamespace
 
 from fastapi.testclient import TestClient
@@ -71,35 +72,52 @@ def test_the_model_is_asked_to_picture_the_topic():
     assert "topic" in tiles.PROMPT and "not look alike" in tiles.PROMPT
 
 
-def test_the_naming_call_also_designs_the_tile(scripted, monkeypatch):
-    monkeypatch.setattr(titles, "schedule", lambda *a, **k: False)
+def _later(condition, within=5.0):
+    ends = time.monotonic() + within
+    while not condition() and time.monotonic() < ends:
+        time.sleep(0.02)
+    return condition()
+
+
+def test_it_is_designed_once_the_chat_has_a_name(scripted, monkeypatch):
+    monkeypatch.setattr(titles, "wanted", lambda: True)
+    monkeypatch.setattr(titles, "begun", lambda cid: False)
+    order = []
+    monkeypatch.setattr(titles, "_ask", lambda cid, words: order.append("name") or "Paris trip plan")
+    monkeypatch.setattr("primnox2.models.oneshot.complete_json_any", lambda *a, **k: order.append("tile") or SimpleNamespace(data={"tile": TILE}))
     cid = first_turn(scripted)
-    assert row_of(cid)["tile"] is None
-    asked = []
-    assert titles.name_conversation(cid, "q", "r", call=answer({"title": "Paris trip plan", "tile": TILE}, asked)) == "Paris trip plan"
-    # One call asked for both.
-    (messages, schema, kw), = asked
-    assert set(schema["required"]) == {"title", "tile"}
-    assert "tile" in messages[0]["content"] and "headline" in messages[0]["content"]
-    assert row_of(cid)["tile"] == TILE
-    assert row_of(cid)["title"] == "Paris trip plan"
+    assert _later(lambda: row_of(cid)["tile"] == TILE)
+    assert row_of(cid)["title"] == "Paris trip plan" and order == ["name", "tile"]
 
 
 def test_a_chat_the_person_named_still_gets_a_tile(scripted, monkeypatch):
+    real = titles.schedule
     monkeypatch.setattr(titles, "schedule", lambda *a, **k: False)
     cid = first_turn(scripted)
     turns.rename_conversation(cid, "May")
+    monkeypatch.setattr(titles, "wanted", lambda: True)
+    monkeypatch.setattr(titles, "_ask", lambda *a: pytest.fail("it has a name"))
+    monkeypatch.setattr("primnox2.models.oneshot.complete_json_any", answer({"tile": TILE}))
     seen = []
     sid = bus.subscribe(lambda e: seen.append(e) if e.get("kind") == "conversation.titled" else None)
     try:
-        asked = []
-        assert titles.name_conversation(cid, "q", "r", call=answer({"tile": TILE}, asked)) is None
+        assert real(cid) is True
+        assert _later(lambda: row_of(cid)["tile"] == TILE)
     finally:
         bus.unsubscribe(sid)
-    assert asked[0][1]["required"] == ["tile"]           # no name asked for
     assert row_of(cid)["title"] == "May"
-    assert row_of(cid)["tile"] == TILE
     assert [e["payload"] for e in seen] == [{"tile": True}]
+
+
+def test_a_greeting_gets_no_tile_and_what_follows_it_does(scripted, monkeypatch):
+    monkeypatch.setattr(titles, "schedule", lambda *a, **k: False)
+    cid = first_turn(scripted, "hi")
+    asked = []
+    assert tiles.design(cid, call=answer({"tile": TILE}, asked)) is None and asked == []
+    scripted("Here is a plan.")
+    assert wait_for_turn(run_turn(cid, "a cheap trip to paris")) == "completed"
+    assert tiles.design(cid, call=answer({"tile": TILE}, asked)) == TILE
+    assert "a cheap trip to paris" in asked[0][0][1]["content"] and "User: hi" not in asked[0][0][1]["content"]
 
 
 def test_a_tile_is_designed_once(scripted, monkeypatch):

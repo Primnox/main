@@ -16,7 +16,8 @@
  * model gets the words, tables and numbers in them. */
 import { randomBytes } from '../../../web/client/src/crypto';
 
-export type FileKind = 'image' | 'pdf' | 'text' | 'docx' | 'xlsx' | 'pptx';
+/** 'other' is one a reply made that no model reads: a ZIP, say. Nobody can attach one. */
+export type FileKind = 'image' | 'pdf' | 'text' | 'docx' | 'xlsx' | 'pptx' | 'other';
 
 export type FileMeta = {
   id: string;
@@ -28,6 +29,8 @@ export type FileMeta = {
   conversation_id: string | null;
   /** Sent with a message: then it stays with that chat (deleting it from the Library is refused). */
   sent: boolean;
+  /** A reply made it (python/index.ts). */
+  made?: boolean;
   /** Where the bytes are, once it has been changed by hand: each version is sealed on its own. */
   blob?: string;
   /** The versions before this one, oldest first. */
@@ -73,6 +76,12 @@ export function kindOf(name: string, mime: string): { kind: FileKind; mime: stri
   if (m.startsWith('text/') || m === 'application/json' || m === 'application/xml' || TEXT_EXT.test(name))
     return { kind: 'text', mime: m.startsWith('text/') ? m : 'text/plain' };
   return null;
+}
+
+/** What a file a script made is (python/index.ts), by its name: there is nothing else to go by. */
+export function madeKind(name: string): { kind: FileKind; mime: string } {
+  const image = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp' }[name.split('.').pop()!.toLowerCase()];
+  return kindOf(name, image ?? '') ?? { kind: 'other', mime: /\.zip$/i.test(name) ? 'application/zip' : 'application/octet-stream' };
 }
 
 const fileAad = (id: string) => new TextEncoder().encode(`pnx/file/v1|${id}`);

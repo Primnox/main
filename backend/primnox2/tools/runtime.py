@@ -540,6 +540,33 @@ def _memory_tools_if_off(conversation_id: "str | None") -> "frozenset[str] | Non
     return MEMORY_TOOLS if chat_turns.memory_is_off(conversation_id) else None
 
 
+# How a call is written. A Code session has nothing that takes code as it is, and no run_python (coding/own_python.py).
+_FORMS = (
+        "For run_python and run_shell, put the code straight in the block with "
+        "NO JSON and no escaping — this is the reliable form for anything "
+        "longer than one line:\n\n"
+        '<tool name="run_python">\n```python\n'
+        'print("quotes, \'apostrophes\' and newlines are all fine here")\n'
+        "```\n</tool>\n\n"
+        "Other tools take a JSON object:\n\n"
+        '<tool name="create_workspace">\n'
+        '{"kind": "python", "title": "Demo", "files": {"main.py": "print(1)"}}\n'
+        "</tool>\n\n"
+        "The wrapper is literally `<tool name=\"...\">`. These do NOT work and "
+        "will be ignored: `run_python({...})`, `<run_python>...</run_python>`, "
+        "`run_python{...}`.\n\n"
+)
+_FORMS_IN_CODE = (
+        "The arguments are one JSON object:\n\n"
+        '<tool name="code_run">\n'
+        '{"command": "npm test", "description": "Run the tests"}\n'
+        "</tool>\n\n"
+        "The wrapper is literally `<tool name=\"...\">`. These do NOT work and "
+        "will be ignored: `code_run({...})`, `<code_run>...</code_run>`, "
+        "`code_run{...}`.\n\n"
+)
+
+
 def _system_prompt(*, incognito: bool = False,
                    conversation_id: "str | None" = None,
                    request: "str | None" = None,
@@ -600,19 +627,7 @@ def _system_prompt(*, incognito: bool = False,
     prompt = mode + (
         "You can use tools. To call one, reply with exactly this block and nothing else:\n\n"
         '<tool name="TOOL_NAME">\n{"argument": "value"}\n</tool>\n\n'
-        "For run_python and run_shell, put the code straight in the block with "
-        "NO JSON and no escaping — this is the reliable form for anything "
-        "longer than one line:\n\n"
-        '<tool name="run_python">\n```python\n'
-        'print("quotes, \'apostrophes\' and newlines are all fine here")\n'
-        "```\n</tool>\n\n"
-        "Other tools take a JSON object:\n\n"
-        '<tool name="create_workspace">\n'
-        '{"kind": "python", "title": "Demo", "files": {"main.py": "print(1)"}}\n'
-        "</tool>\n\n"
-        "The wrapper is literally `<tool name=\"...\">`. These do NOT work and "
-        "will be ignored: `run_python({...})`, `<run_python>...</run_python>`, "
-        "`run_python{...}`.\n\n"
+        + (_FORMS_IN_CODE if code_folder else _FORMS) +
         "Rules:\n"
         "- Calls that only read (read a file, list, search, recall), and changes to the calendar and the to-do list, may go several in one reply, "
         "each in its own block: they run together. Anything that changes something, runs code "
@@ -651,7 +666,7 @@ def _system_prompt(*, incognito: bool = False,
             exclude_persistent=incognito, focus=focus,
             only=only, exclude=(_memory_tools_if_off(conversation_id) or frozenset()) | left_out_names | hidden)
         + (named_only(left_out, exclude_persistent=incognito, others=rare,
-                      exclude=ALWAYS_IN_CODE if code_folder and left_out_names else None) if only is None or code_folder else "")
+                      exclude=(ALWAYS_IN_CODE | hidden) if code_folder else None) if only is None or code_folder else "")
     )
 
     # The desktop tools get a shape as well as a description, and only they do.
@@ -754,8 +769,12 @@ def _system_prompt(*, incognito: bool = False,
             "whole job — or in File Explorer.\n"
             # Only when launch_app is advertised: naming a tool the catalogue
             # does not contain is the bug the no_desktop branch above fixes.
-            + ("If it is not open, start it with launch_app.\n"
+            + ('An app that is not open yet takes one call for all of that: launch_app {"name": "<its name>", "control": true, "reason": "<why>"} '
+               "starts it, asks the user once, and gives you its controls.\n"
                if _advertised("launch_app") else "")
+            # A press says what came of it, and a read after each one doubled the calls of a task (2027-01-01).
+            + "After a click or a key, the result says what changed, with refs that work: go on from there, and read the window again only when that "
+              "doesn't show what you need. Control ends by itself when your reply does.\n"
             # Measured with Ornith-1.5 9B: "search youtube for lofi hip hop"
             # went to fetch_url, which cannot see a page the browser builds.
             + ("To show the user a web page, a search, a folder or a document, open it with "
@@ -1680,6 +1699,12 @@ def execute(name: str, arguments: dict, ctx: ToolContext) -> dict:
                       f"Use one of these or answer without a tool — do not "
                       f"invent another name.")
 
+    from ..coding import own_python
+    if name in own_python.SANDBOX_TOOLS:
+        from ..coding.sessions import folder_for
+        if folder_for(ctx.conversation_id) is not None:
+            return _error(name, "no_sandbox_here", own_python.REFUSED)
+
     if name in guest.OWNERS_TOOLS and guest.typing(ctx.conversation_id, ctx.turn_id):
         return _error(name, "somebody_else", guest.REFUSED)
 
@@ -1768,10 +1793,6 @@ def execute(name: str, arguments: dict, ctx: ToolContext) -> dict:
             bus.emit("tool.result", {**said, "status": "error", "code": auto_later.CODE, "summary": auto_later.summary(auto_stop)},
                      conversation_id=ctx.conversation_id, turn_id=ctx.turn_id)
             return _error(name, auto_later.CODE, left)
-    # Code that is shut in, without the network or the project, asks nothing there either: it was put to the person while
-    # the project's own commands ran freely.
-    elif name in _SHUT_IN and _reusable(spec) and not gate.approved and not gate.must_ask and _in_auto(ctx):
-        gate.approved = "Auto mode"
     # What this one call has to ask about, if anything (a click on somebody's site).
     asked, site = None, None
     if spec.asks is not None:
@@ -1892,6 +1913,8 @@ def execute(name: str, arguments: dict, ctx: ToolContext) -> dict:
         "status": result.get("status", "success"),
         "summary": result.get("summary", ""),
     }
+    if result.get("code") == whose_words.ASK_FIRST:
+        payload["code"] = whose_words.ASK_FIRST                 # drawn as left to them, not as something that broke
     # `diff`, `path`, `exit_code`: what a Code session's screen draws for an
     # edit or a command (primnox2/coding/tools.py), and `steps` the task list as it now stands.
     for key in ("result_ref", "workspace_id", "artifact_id", "execution_id", "changes", "links",
@@ -1924,18 +1947,6 @@ def _auto_downloaded(conversation_id: str) -> bool:
     rows = db.connect().execute("SELECT payload FROM events WHERE conversation_id = ? AND kind = 'permission.request'", (conversation_id,))
     seen = (json.loads(r["payload"]) for r in rows)
     return any(p.get("auto") and command_risk.went_to_the_web(p.get("code") or "") for p in seen)
-
-
-# Run and forgotten. `save_tool` is shut in as well, but what it saves stays.
-_SHUT_IN = frozenset({"run_python", "run_node", "run_workspace_script"})
-
-
-def _in_auto(ctx) -> bool:
-    from ..coding import sessions as code_sessions
-    try:
-        return code_sessions.mode_for(ctx.conversation_id) == "auto"
-    except Exception:  # pragma: no cover - never let this grant more
-        return False
 
 
 def _said_now(ctx, all_of_it: bool = False) -> str:
@@ -2072,10 +2083,11 @@ _CODE_TOOLS = {"run_python", "run_node", "run_shell", "run_workspace_script"}
 _NO_NUDGE = {"web_search", "fetch_url", "ask_user", "read_result", "read_asset"}
 _failures: dict[str, int] = {}
 _ERRORISH = re.compile(r"Error|Exception|error:|failed|Failed")
+_OWN_SLIP = re.compile(r"\b(?:ReferenceError|NameError|SyntaxError|IndentationError|UnboundLocalError)\b")
 _FRAME = re.compile(r"\s*(at |File \"|Traceback|\^)")
 
 
-def _error_line(output: str) -> str:
+def error_line(output: str) -> str:
     """The line that names the error: Python puts it last, Node first, and both
     surround it with stack frames, which are no use as a search query."""
     lines = [l.strip() for l in output.strip().splitlines()[-60:]]
@@ -2085,7 +2097,7 @@ def _error_line(output: str) -> str:
 
 
 def _when_stuck(name: str, result: dict, ctx: ToolContext) -> dict:
-    if result.get("status") != "error" or name in _NO_NUDGE or not _advertised("web_search"):
+    if result.get("status") != "error" or name in _NO_NUDGE or result.get("code") == whose_words.ASK_FIRST or not _advertised("web_search"):
         return result
     key = ctx.turn_id or ctx.conversation_id or ""
     count = _failures[key] = _failures.get(key, 0) + 1
@@ -2095,8 +2107,11 @@ def _when_stuck(name: str, result: dict, ctx: ToolContext) -> dict:
 
     hint = ""
     output = str(result.get("output") or "")
-    line = _error_line(output) if name in _CODE_TOOLS else ""
-    if line and count == 1:
+    line = error_line(output) if name in _CODE_TOOLS else ""
+    if _OWN_SLIP.search(line):
+        # Searched for, "pptx is not defined" cost three steps and found nothing: it is this script's variable (2026-12-31).
+        hint = "That is a slip in the script itself: no search will explain it. Put that line right, and every other like it, and run it again now."
+    elif line and count == 1:
         hint = (f"If you cannot explain this error from what you know, search it before "
                 f"changing the code again: web_search \"{line}\" with the library or program "
                 "name, then read a result with fetch_url.")
@@ -2143,6 +2158,9 @@ def format_result(result: dict, *, reading: bool = False, request: str | None = 
             lines.append(f"The request is: {request}")
         lines.append("Content:\n" + output)
         return "\n".join(lines)
+    if result.get("code") == whose_words.ASK_FIRST:
+        # "failed" and "to retry, send another" made the reply say that memory had refused, and there was nothing to retry.
+        return f'Tool {result.get("tool")} saved nothing: that is for the person to say.\n{output}'
     lines = [
         f'Tool {result.get("tool")} {"completed successfully" if status == "success" else "failed"}.',
         f'Summary: {result.get("summary", "")}',

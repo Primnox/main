@@ -53,6 +53,7 @@ import { Remembered, useRemembered } from '../Remembered';
 import { knownColour } from '../desk/colours';
 import { replyTitle } from '../../lib/replyTitle';
 import { chatAsMarkdown } from '../../lib/exportChat';
+import { ShareChat } from '../ShareChat';
 import { saveArtifact } from '../artifactMeta';
 import { CanvasBlock } from '../CanvasBlock';
 import { ChatHome } from '../ChatHome';
@@ -72,6 +73,7 @@ import { fixesPages, worthFixing } from '../../lib/autoFix';
 import { madeByScript, madeFiles, newFilesToOpen } from '../../lib/autoOpenFiles';
 import { SaveAsArtifactContext } from '../saveAsArtifact';
 import { MarkdownMessage } from '../MarkdownMessage';
+import { MadePictures, PICTURE } from '../MadePictures';
 import { SayContext } from '../ReplyCards';
 import { cardsInWords } from '../cards';
 import { lastPrompt, wantsRecall } from '../promptRecall';
@@ -188,7 +190,7 @@ function PendingStatus({
   const waits = behindReply || waitingAhead > 0 || status === 'queued';
   return (
     <div className={styles.pending}>
-      {!waits && <ThinkStage used={toolCalls.map((c, i) => ({ key: `${c.name}-${i}`, words: toolWords(c.name, c.status, c.arguments).text, done: c.status !== 'running' }))} />}
+      {!waits && <ThinkStage used={toolCalls.map((c, i) => ({ key: `${c.name}-${i}`, words: toolWords(c.name, c.status, c.arguments, c.code).text, done: c.status !== 'running' }))} />}
       <WorkLine
         mark={<WorkMark kind={kind} />}
         label={label}
@@ -513,6 +515,7 @@ export function ChatView({
   onEndIncognito,
   onManageModels,
   onRenameConversation,
+  onAutoRename,
   toTry,
   onTried,
   onStartIncognito,
@@ -554,6 +557,7 @@ export function ChatView({
   onEndIncognito: () => void;
   onManageModels: () => void;
   onRenameConversation: (title: string) => Promise<unknown>;
+  onAutoRename: () => void;
   onStartIncognito: () => void;
   toTry?: string | null;
   onTried?: () => void;
@@ -865,7 +869,7 @@ export function ChatView({
     for (const t of [...state.turns].reverse()) {
       for (const c of [...t.toolCalls].reverse()) {
         for (const l of c.links ?? []) {
-          const opened = c.name === 'fetch_url';
+          const opened = c.name === 'fetch_url' || c.name === 'look_at_page';
           const prev = seen.get(l.url);
           // Merged both ways: a page opened after it was found by a search
           // has no title or snippet of its own and keeps the search's (the
@@ -1794,7 +1798,9 @@ export function ChatView({
     </div>
   );
 
-  const topBar = (
+  const [sharing, setSharing] = useState(false);
+  const shown = useMemo(() => state.turns.filter((t) => !otherVersions.has(t.id)), [state.turns, otherVersions]);
+  const topBar = (<>
     <TopBar
       title={conversationTitle}
       home={isHome}
@@ -1806,12 +1812,15 @@ export function ChatView({
       memoryOff={state.memoryOff}
       onEndIncognito={onEndIncognito}
       onRename={state.id ? onRenameConversation : undefined}
+      onAutoRename={state.id && state.turns.length > 0 ? onAutoRename : undefined}
+      chatId={state.id}
       onStartIncognito={onStartIncognito}
       onDelete={state.id ? onDeleteConversation : undefined}
       onExport={() => saveArtifact(
         conversationTitle, 'markdown', null,
         chatAsMarkdown(conversationTitle, state.turns.filter((t) => !otherVersions.has(t.id))),
       )}
+      onShare={state.id && state.turns.length ? () => setSharing(true) : undefined}
       onFind={() => openFind()}
       onPrint={() => printChat(
         conversationTitle || 'Chat',
@@ -1821,7 +1830,10 @@ export function ChatView({
       railCollapsed={railCollapsed}
       onExpandRail={onExpandRail}
     />
-  );
+    {state.id && !state.incognito && (
+      <ShareChat open={sharing} onClose={() => setSharing(false)} conversationId={state.id} title={conversationTitle} turns={shown} />
+    )}
+  </>);
   const days = useMemo(() => dayMarks(state.turns.filter((t) => !otherVersions.has(t.id))), [state.turns, otherVersions]);
   const marks = useMarks();
   const mapItems = useMemo(
@@ -2093,14 +2105,20 @@ export function ChatView({
                     </Caption1>
                   ))}
                   {/* The files you sent sit with your message, above. */}
-                  <AssetChips
-                    assets={madeFiles(t.assets.filter((a) => !wasSent(a)))}
-                    onOpen={(id, name) => {
+                  {(() => {
+                    const made = madeFiles(t.assets.filter((a) => !wasSent(a)));
+                    const open = (id: string, name: string) => {
                       filesShown.current.add(id);
                       setArtifactId(null);
                       setDockedFile({ id, name });
-                    }}
-                  />
+                    };
+                    return (
+                      <>
+                        <MadePictures files={made.filter((a) => PICTURE.test(a.name))} onOpen={open} />
+                        <AssetChips assets={made.filter((a) => !PICTURE.test(a.name))} onOpen={open} />
+                      </>
+                    );
+                  })()}
                   {(t.artifacts ?? []).map((a) => (
                     <ArtifactCard
                       key={a.id}

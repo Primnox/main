@@ -84,6 +84,8 @@ def _record(event: dict) -> None:
                                  "arguments": _clip(p.get("arguments"), _ARG_CHARS)})
         elif kind == "tool.result" and rec["tools"]:
             rec["tools"][-1].update(status=p.get("status") or "done", summary=p.get("summary", ""))
+            if p.get("code") == "ask_first":                # memory/whose_words.py: a step that left it to them, not a failed one
+                rec["tools"][-1]["code"] = p["code"]
             # The pages a web tool found or opened, so a reopened chat keeps
             # its sources and their previews (tracker 1.15). Bounded.
             links = [l for l in (p.get("links") or []) if isinstance(l, dict) and l.get("url")][:10]
@@ -507,11 +509,13 @@ def rename_conversation(conversation_id: str, title: str) -> dict:
             raise KeyError(conversation_id)
         ephemeral.rename_conversation(conversation_id, title)
         return {"id": conversation_id, "title": title}
+    from . import titles
     with db.tx() as c:
         cur = c.execute("UPDATE conversations SET title = ? WHERE id = ?",
                         (title, conversation_id))
         if cur.rowcount == 0:
             raise KeyError(conversation_id)
+        titles.write(c, conversation_id, "person")          # theirs, and no model's to change
     return {"id": conversation_id, "title": title}
 
 
@@ -573,6 +577,7 @@ def delete_conversation(conversation_id: str) -> dict:
             raise KeyError(conversation_id)
         c.execute("DELETE FROM conversation_memory_off WHERE conversation_id = ?", (conversation_id,))
         c.execute("DELETE FROM conversation_tiles WHERE conversation_id = ?", (conversation_id,))
+        c.execute("DELETE FROM conversation_names WHERE conversation_id = ?", (conversation_id,))
     assets.drop_scratch(scratch)
     return {"id": conversation_id, "deleted": True}
 

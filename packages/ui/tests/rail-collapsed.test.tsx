@@ -3,7 +3,7 @@
  * and in the icon-only rail the icon is most of the button. jsdom does no hit
  * testing, so this checks the rule that sends the click past the icon; the
  * click itself was checked in Chromium. */
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { FluentRail, PrimnoxFluentProvider } from '../src';
 
@@ -33,16 +33,34 @@ describe('rail places', () => {
 /* In Settings the strip has a list right beside it. The sidebar slid out over that list on the way there from the
  * account button, and a press on "Models" landed on "New chat" (2026-12-22). */
 describe('the sidebar that slides out of the strip', () => {
-  it.each([[false, true], [true, false]])('still=%s: opens on hover %s', (still, opens) => {
-    vi.useFakeTimers();
+  const strip = (still: boolean) =>
     render(
       <PrimnoxFluentProvider>
         <FluentRail activeView="chats" collapsed still={still} onNavigate={vi.fn()} onNewChat={vi.fn()} connected onSettings={vi.fn()} onToggleCollapsed={vi.fn()} />
       </PrimnoxFluentProvider>,
     );
+  const rest = () => {
     fireEvent.mouseEnter(screen.getByTestId('rail-strip'));
     act(() => { vi.advanceTimersByTime(600); });
-    expect(!!screen.queryByTestId('rail-peek')).toBe(opens);
-    vi.useRealTimers();
+    return !!screen.queryByTestId('rail-peek');
+  };
+  afterEach(() => vi.useRealTimers());
+
+  it('opens when the pointer rests on it', () => {
+    vi.useFakeTimers();
+    strip(false);
+    expect(rest()).toBe(true);
+  });
+  /* Never, until 2027-01-01: then there was no way to the chats from Settings with a mouse. */
+  it('in Settings, not under a pointer that was there already, and then as everywhere', () => {
+    vi.useFakeTimers();
+    strip(true);
+    expect(rest()).toBe(false);
+    fireEvent.pointerMove(screen.getByTestId('rail-strip'));
+    fireEvent.mouseLeave(screen.getByTestId('rail-strip'));
+    expect(rest()).toBe(false);
+    fireEvent.mouseLeave(screen.getByTestId('rail-strip'));
+    fireEvent.pointerMove(document.body);
+    expect(rest()).toBe(true);
   });
 });

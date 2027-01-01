@@ -13,6 +13,7 @@ from test_memory_lately import Model, Reads, chat, facts, fresh, note  # noqa: F
 
 
 MONTH = f"{date.today():%B %Y}"
+YESTERDAYS = f"{date.today() - timedelta(days=1):%B %Y}"     # another one on the first of a month
 
 
 def lines():
@@ -305,7 +306,7 @@ def test_monday_is_a_monday():
 
 @pytest.mark.parametrize("known, said, now, left", [
     (["Father's 60th birthday is on 10 January."], "నాన్న చనిపోయారు ఈరోజు ఉదయం", "Father died.", [f"Father died in {MONTH}."]), (["Has a girlfriend named Riya."], "me n riya brok up yestrday. dont evn kno wat to say", "Not in a relationship.", ["Was with Riya; they broke up in"]),
-    (["Works at Zoho as a designer."], "me despidieron hoy, no lo puedo creer", "Was a designer at Zoho.", [f"Was a designer at Zoho until {MONTH}."]), (["Has a dog named Taro."], "昨日タロウが死んだ。寂しい", "Had a dog named Taro, who died.", [f"Had a dog named Taro, who died in {MONTH}."])])
+    (["Works at Zoho as a designer."], "me despidieron hoy, no lo puedo creer", "Was a designer at Zoho.", [f"Was a designer at Zoho until {MONTH}."]), (["Has a dog named Taro."], "昨日タロウが死んだ。寂しい", "Had a dog named Taro, who died.", [f"Had a dog named Taro, who died in {YESTERDAYS}."])])
 def test_it_gives_the_fact_back_instead_of_their_words(known, said, now, left):
     """The model saw the change, and one of their messages plainly says it."""
     for f in known:

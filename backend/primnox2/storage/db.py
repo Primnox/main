@@ -71,7 +71,8 @@ MAX_INT = 2**63 - 1
 # reply. A pure table addition, so no migration function.
 # v18 adds `artifacts` and `artifact_versions` (artifacts/service.py) — pure table
 # additions again.
-SCHEMA_VERSION = 19
+# v20 has everything on the account read once more (sync/arrive.py): what a busy database had kept out was never asked for again.
+SCHEMA_VERSION = 20
 
 _local = threading.local()
 _db_path: Path | None = None
@@ -719,6 +720,13 @@ def _m019_keep_the_mirror_on(conn: sqlite3.Connection) -> None:
                  (int(time.time() * 1000),))
 
 
+def _m020_read_the_account_again(conn: sqlite3.Connection) -> None:
+    """v19 -> v20: chats and replies from Primnox Web that this PC couldn't write down were counted as taken. They are still on the
+    account: read once from the beginning, they come, and what is here already is passed over."""
+    if _has_table(conn, "sync_accounts"):
+        conn.execute("UPDATE sync_accounts SET cursor = 0")
+
+
 _MIGRATIONS = [
     (2, "split_thinking_and_namespace_jobs", _m002_split_thinking_and_namespace_jobs),
     (4, "record_the_code_that_ran", _m004_record_the_code_that_ran),
@@ -730,6 +738,7 @@ _MIGRATIONS = [
     (15, "study_evidence_and_state", _m015_study_evidence_and_state),
     (17, "workspace_node_kind", _m017_workspace_node_kind),
     (19, "keep_the_mirror_on", _m019_keep_the_mirror_on),
+    (20, "read_the_account_again", _m020_read_the_account_again),
 ]
 
 

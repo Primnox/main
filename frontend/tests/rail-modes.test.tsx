@@ -34,6 +34,17 @@ function rail(opts: { view?: RailView; collapsed?: boolean; onNavigate?: (v: Rai
   );
 }
 
+/* A bubble with a plus in it was too full to read at this size (2026-12-31). */
+it('New chat and New session are a plain plus, on the strip as in the open sidebar', () => {
+  for (const [view, name] of [['chats', 'New chat'], ['code', 'New session']] as const) {
+    for (const collapsed of [false, true]) {
+      const { unmount } = render(rail({ view, collapsed, onNewSession: () => {} }));
+      expect(screen.getByRole('button', { name: new RegExp(`^${name}`) }).querySelector('svg')?.getAttribute('data-pnx')).toBe('Add');
+      unmount();
+    }
+  }
+});
+
 describe('the Chat / Code switch', () => {
   it('has a radio per mode, the current one checked', () => {
     render(rail({ view: 'chats' }));

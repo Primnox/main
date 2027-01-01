@@ -64,6 +64,32 @@ const count = (x: unknown, max: number): number | null =>
   typeof x === 'number' && Number.isFinite(x) && x >= 0 ? Math.min(Math.round(x), max) : null;
 
 /** How one reply went, with no text in it. Null when the body isn't one. */
+/** How one incognito reply went. Nothing in it says whose: the row it is added to is a day's total (0018_incognito_counts.sql). */
+export interface IncognitoCount {
+  place: 'pc' | 'web';
+  model: string;
+  status: 'completed' | 'failed' | 'cancelled';
+  first_reply: boolean;
+  first_token_ms: number | null;
+  total_ms: number;
+}
+
+export function parseIncognito(b: unknown): IncognitoCount | null {
+  const o = (b ?? {}) as Record<string, unknown>;
+  if (o.place !== 'pc' && o.place !== 'web') return null;
+  if (o.status !== 'completed' && o.status !== 'failed' && o.status !== 'cancelled') return null;
+  // A model's public name, and not whatever somebody called theirs.
+  const model = typeof o.model === 'string' && /^[a-z0-9][a-z0-9._:/-]{0,99}$/i.test(o.model) ? o.model : 'other';
+  return {
+    place: o.place,
+    model,
+    status: o.status,
+    first_reply: o.first_reply === true,
+    first_token_ms: count(o.first_token_ms, 3_600_000),
+    total_ms: count(o.total_ms, 3_600_000) ?? 0,
+  };
+}
+
 export function parseTurnStat(b: unknown): TurnStat | null {
   const o = (b ?? {}) as Record<string, unknown>;
   const model = typeof o.model === 'string' ? o.model.trim().slice(0, 200) : '';

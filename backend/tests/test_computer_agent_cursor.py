@@ -25,8 +25,10 @@ def test_with_the_driver_running_primnox_draws_no_arrow_of_its_own(monkeypatch):
     moved, painted = [], []
     monkeypatch.setattr(cua_driver, "available", lambda: True)
     monkeypatch.setattr(cua_driver, "call", lambda tool, **args: moved.append((tool, args)) or {})
+    monkeypatch.setattr(cursor, "_newer", lambda: False)
     monkeypatch.setattr(pointer, "acquire", lambda: painted.append(True))
     cursor.show(100, 200)
+    assert cursor.settled()
     moves = [args for tool, args in moved if tool == "move_cursor"]
     assert moves and moves[0]["x"] == 100
     assert painted == []
@@ -77,6 +79,7 @@ def test_the_cursor_is_kept_on_screen_between_steps(monkeypatch):
     monkeypatch.setattr(cua_driver, "available", lambda: True)
     monkeypatch.setattr(cua_driver, "call", lambda tool, **args: calls.append((tool, args)) or {})
     monkeypatch.setattr(cursor, "KEEPALIVE_S", 0.05)
+    monkeypatch.setattr(cursor, "_newer", lambda: False)
     cursor.hide()
     cursor.point(300, 400)
     time.sleep(0.3)
@@ -96,7 +99,8 @@ def test_the_cursor_stays_while_primnox_works_and_goes_when_it_is_done():
     assert cursor.point(640, 360) is True
     state = cua_driver.call("get_agent_cursor_state")
     assert state["enabled"] is True
-    assert state["motion"]["idle_hide_ms"] == cursor.LINGER_MS
+    if not cursor._newer():                 # the newer one can't be told, and is nudged more often instead
+        assert state["motion"]["idle_hide_ms"] == cursor.LINGER_MS
     cursor.hide()
     assert cua_driver.call("get_agent_cursor_state")["enabled"] is False
 
@@ -113,4 +117,5 @@ def test_without_the_driver_the_arrow_stands_in(monkeypatch):
     monkeypatch.setattr(cua_driver, "available", lambda: False)
     monkeypatch.setattr(pointer, "acquire", lambda: arrow)
     cursor.show(100, 200)
+    assert cursor.settled()
     assert arrow.at == (100, 200)

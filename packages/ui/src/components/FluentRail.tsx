@@ -17,7 +17,7 @@ import {
   mergeClasses,
   tokens,
 } from '@fluentui/react-components';
-import { PnxShield24, PnxShieldFilled24, PnxBook24, PnxBookFilled24, PnxChat20, PnxChatAdd24, PnxChatFilled20, PnxChevronDown20, PnxCode20, PnxKeyboard, PnxMemory24, PnxMemoryFilled24, PnxPanelLeft20, PnxPanelLeftClose20, PnxSearch24, PnxSettings } from '../icons';
+import { PnxShield24, PnxShieldFilled24, PnxBook24, PnxBookFilled24, PnxChat20, PnxAdd24, PnxChatFilled20, PnxChevronDown20, PnxCode20, PnxKeyboard, PnxMemory24, PnxMemoryFilled24, PnxPanelLeft20, PnxPanelLeftClose20, PnxSearch24, PnxSettings } from '../icons';
 import { bundleIcon } from '@fluentui/react-icons';
 import { useEffect, useRef, useState } from 'react';
 import { LiquidSelection } from './LiquidSelection';
@@ -119,6 +119,9 @@ const useStyles = makeStyles({
     padding: `${tokens.spacingVerticalXL} ${tokens.spacingHorizontalM} ${tokens.spacingVerticalL} ${tokens.spacingHorizontalL}`,
   },
   headerWrap: { flexWrap: 'wrap', rowGap: tokens.spacingVerticalM },
+  /* Everything at the right edge has its middle 25px from it: this, the list's …, a project's, a chat's, and the account's
+     arrow. They stood on four lines, 23 to 29px in (2026-12-31). */
+  toggle: { marginRight: `calc(-1 * ${tokens.spacingHorizontalXS})` },
   // No box of its own: the open sidebar's header is drawn as it was.
   top: { display: 'contents' },
   /* The Chat / Code switch: one pill, two equal segments. The mode you are in
@@ -140,7 +143,9 @@ const useStyles = makeStyles({
   modePeek: { flex: 'none', width: '100%', height: '40px', minHeight: '40px', justifyContent: 'flex-start', paddingLeft: `calc(${tokens.spacingHorizontalMNudge} - ${tokens.strokeWidthThin})`, '& .fui-Button__icon': { marginRight: tokens.spacingHorizontalS, width: '20px', height: '20px' }, '& .fui-Button__icon svg': { width: '20px', height: '20px' } },
   headerPeek: { padding: `${tokens.spacingVerticalXL} ${tokens.spacingHorizontalMNudge} ${tokens.spacingVerticalXS} ${tokens.spacingHorizontalSNudge}` },
   topPeek: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalM, flexBasis: '100%', height: '32px', boxSizing: 'border-box', paddingLeft: tokens.spacingHorizontalS },
-  actionsPeek: { gap: tokens.spacingVerticalXS, marginBottom: tokens.spacingVerticalXS },
+  actionsPeek: { gap: tokens.spacingVerticalXS, marginBottom: tokens.spacingVerticalXXS },
+  // As the strip has it: every row stays where its icon was.
+  drawerPeek: { '& .fui-NavItem + .fui-NavItem': { marginTop: '2px' } },
   markStrip: { display: 'flex', alignItems: 'center', height: '32px' },
   modeSwitchCollapsed: { flexDirection: 'column', gap: tokens.spacingVerticalXS, flexBasis: 'auto', alignItems: 'center', padding: 0, border: 'none', backgroundColor: 'transparent' },
   mode: {
@@ -221,10 +226,10 @@ const useStyles = makeStyles({
     '@media (prefers-reduced-motion: reduce)': { transitionDuration: '0ms' },
   },
   actionWithHint: { ':hover .pnx-hint': { opacity: 1 }, ':focus-visible .pnx-hint': { opacity: 1 } },
-  actions: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXXS, marginBottom: tokens.spacingVerticalXXS },
+  actions: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXXS },
   peekHost: { position: 'relative', display: 'flex', height: '100%', flexShrink: 0 },
   peek: { position: 'absolute', top: 0, left: 0, bottom: 0, zIndex: 40, display: 'flex' },
-  collapsedActions: { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: tokens.spacingVerticalXS, marginBottom: tokens.spacingVerticalXS },
+  collapsedActions: { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: tokens.spacingVerticalXS, marginBottom: tokens.spacingVerticalXXS },
   /* At least ~5 rows tall. With minHeight 0 the fixed destinations above took
      the height first: at 375×812 the chat list got one row, at 320×640 none,
      so chats could not be reached at all. Now a short rail scrolls as a whole
@@ -234,6 +239,12 @@ const useStyles = makeStyles({
     minHeight: '240px',
     overflowY: 'auto',
     marginTop: tokens.spacingVerticalXS,
+    // Where there is more above or below, the list fades out instead of cutting a name in half.
+    '--pnx-above': '0px',
+    '--pnx-below': '0px',
+    maskImage: 'linear-gradient(to bottom, transparent, #000 var(--pnx-above), #000 calc(100% - var(--pnx-below)), transparent)',
+    '&[data-above]': { '--pnx-above': '20px' },
+    '&[data-below]': { '--pnx-below': '28px' },
   },
   /* Fluent 9.74's NavDrawerFooter sets a five-value `padding` shorthand
      (`2px 4px 2px 4px  10px`), which browsers drop as invalid — the footer
@@ -245,7 +256,7 @@ const useStyles = makeStyles({
     paddingTop: tokens.spacingVerticalS,
     paddingBottom: tokens.spacingVerticalM,
     paddingLeft: tokens.spacingHorizontalMNudge,
-    paddingRight: tokens.spacingHorizontalS,
+    paddingRight: tokens.spacingHorizontalMNudge,
   },
   account: {
     display: 'flex',
@@ -270,6 +281,31 @@ const useStyles = makeStyles({
   personaText: { display: 'block', minWidth: 0, maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
   footerCollapsed: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalS, alignItems: 'center', paddingLeft: 0, paddingRight: 0 },
 });
+
+/** The list under the places. It says whether there is more above and below it, for the fade. */
+function Recents({ className, children }: { className: string; children?: React.ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const look = () => {
+    const el = ref.current;
+    if (!el) return;
+    el.toggleAttribute('data-above', el.scrollTop > 2);
+    el.toggleAttribute('data-below', el.scrollHeight - el.clientHeight - el.scrollTop > 2);
+  };
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    look();
+    const seen = new ResizeObserver(look);
+    seen.observe(el);
+    if (el.firstElementChild) seen.observe(el.firstElementChild);
+    return () => seen.disconnect();
+  }, []);
+  return (
+    <div ref={ref} className={className} onScroll={look}>
+      {children}
+    </div>
+  );
+}
 
 /** A tablet or phone: nothing can rest on the strip to slide the sidebar out. */
 const NO_HOVER = typeof window !== 'undefined' && !!window.matchMedia?.('(hover: none)').matches;
@@ -328,8 +364,8 @@ export function FluentRail({
   /** Show Admin (Primnox Web, for admins and managers). */
   admin?: boolean;
   onToggleCollapsed?: () => void;
-  /** The page beside the strip has a list of its own at this edge (Settings): the sidebar doesn't slide
-   *  out over it. Reaching for "Models" from the account button, the hand landed on "New chat". */
+  /** The page beside the strip has a list of its own at this edge (Settings): the sidebar doesn't slide out over it until the pointer has
+   *  been there once. Reaching for "Models" from the account button, the hand landed on "New chat". */
   still?: boolean;
   /** Small buttons beside the sidebar toggle: where the app-wide ones (usage)
       go when there is no title bar to hold them. */
@@ -425,8 +461,18 @@ export function FluentRail({
   const host = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = host.current;
-    if (!el || still) return;
+    if (!el) return;
+    /* In Settings, only once the pointer has been somewhere else. It is on the strip when the account menu there opens Settings, and on its way to
+       "Models" the sidebar slid out under it. Never sliding out at all left no way to the chats with a mouse (2027-01-01). */
+    let ready = !still;
+    const elsewhere = (e: PointerEvent) => {
+      if (el.contains(e.target as Node | null)) return;
+      ready = true;
+      document.removeEventListener('pointermove', elsewhere);
+    };
+    if (still) document.addEventListener('pointermove', elsewhere);
     const peekSoon = () => {
+      if (!ready) return;
       clear();
       timer.current = window.setTimeout(() => setPeek(true), PEEK_OPEN_MS);
     };
@@ -452,6 +498,7 @@ export function FluentRail({
     el.addEventListener('mouseenter', peekSoon);
     el.addEventListener('mouseleave', unpeekSoon);
     return () => {
+      document.removeEventListener('pointermove', elsewhere);
       el.removeEventListener('mouseenter', peekSoon);
       el.removeEventListener('mouseleave', unpeekSoon);
       clear();
@@ -530,7 +577,7 @@ export function FluentRail({
           <LiquidSelection selector={SELECTED} watch={activeView} />
           <div className={styles.collapsedActions}>
             <Tooltip content={`${newLabel} (${KEYS.newChat})`} relationship="description">
-              <Button appearance="subtle" size="large" className="pnx-ripple" icon={<PnxChatAdd24 />} onClick={onNew} aria-label={newLabel} aria-keyshortcuts={KEYS.aria.newChat} />
+              <Button appearance="subtle" size="large" className="pnx-ripple" icon={<PnxAdd24 />} onClick={onNew} aria-label={newLabel} aria-keyshortcuts={KEYS.aria.newChat} />
             </Tooltip>
             {onSearch && (
               <Tooltip content={`Search (${KEYS.search})`} relationship="description">
@@ -588,7 +635,7 @@ export function FluentRail({
       type="inline"
       open
       aria-label={peeking ? 'Whole sidebar' : 'Sidebar'}
-      className={mergeClasses('pnx-rail', styles.drawer)}
+      className={mergeClasses('pnx-rail', styles.drawer, peeking && styles.drawerPeek)}
       selectedValue={railValue(activeView)}
       onNavItemSelect={(_, data) => onNavigate(data.value as RailView)}
     >
@@ -602,6 +649,7 @@ export function FluentRail({
             <Tooltip content="Keep sidebar open" relationship="label">
               <Button
                 appearance="subtle"
+                className={styles.toggle}
                 icon={<PnxPanelLeft20 />}
                 onClick={() => {
                   setPeek(false);
@@ -612,7 +660,7 @@ export function FluentRail({
             </Tooltip>
           ) : (
             <Tooltip content="Collapse sidebar" relationship="label">
-              <Button appearance="subtle" icon={<PnxPanelLeftClose20 />} onClick={onToggleCollapsed} aria-label="Collapse sidebar" />
+              <Button appearance="subtle" className={styles.toggle} icon={<PnxPanelLeftClose20 />} onClick={onToggleCollapsed} aria-label="Collapse sidebar" />
             </Tooltip>
           ))}
         </div>
@@ -625,7 +673,7 @@ export function FluentRail({
         <div className={mergeClasses(styles.actions, peeking && styles.actionsPeek)}>
           <Button
             appearance="subtle"
-            icon={<PnxChatAdd24 className={styles.newChatIcon} />}
+            icon={<PnxAdd24 className={styles.newChatIcon} />}
             onClick={onNew}
             className={mergeClasses('pnx-jelly', 'pnx-ripple', styles.action, styles.actionWithHint, styles.newChat)}
             aria-keyshortcuts={KEYS.aria.newChat}
@@ -653,7 +701,7 @@ export function FluentRail({
           </NavItem>
         ))}
 
-        <div className={styles.recents}>{children}</div>
+        <Recents className={styles.recents}>{children}</Recents>
       </NavDrawerBody>
 
       <NavDrawerFooter className={styles.footer}>

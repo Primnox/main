@@ -28,6 +28,7 @@ Claude's own computer use as the picture: a compact Primnox panel floats on top 
      - it becomes always-on-top;
      - it shrinks to a compact panel (about 400×620) in the corner of the target's monitor that overlaps the target least.
    - When the last session ends (finished, Stop, Esc, take back, turn end), the window goes back to exactly where it was and stops being on top.
+   - The window under control comes up right behind the panel, out of the taskbar if need be, without the keyboard (2027-01-01: "primnox on top and behind the controlling like an overlay so i can see whats goin on"). Once when control begins and when the work moves to another window, never at every step.
 2. **The panel shows, live:**
    - which window is under control, and the time left;
    - every step as it happens (running / done / failed, with the failure reason);

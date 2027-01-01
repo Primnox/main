@@ -139,3 +139,7 @@ Primnox starts it with rules of its own that make it ask first, in a small file 
 - [Keep going until it's done](goals.html): Goals, schedules and races.
 - [Primnox in a terminal](cli.html): The same thing from a prompt, or from a script.
 :::
+
+## Documents and charts
+
+Ask for a PDF, a Word, Excel or PowerPoint file or a chart and it is made in your project folder. Primnox writes a small script there and runs it with `primnox-python`, its own Python with the libraries that takes, so nothing is installed into yours. The command asks first, as any other does in the session's mode.

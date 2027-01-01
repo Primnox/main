@@ -52,6 +52,7 @@ from .account import checkin as account_checkin
 from .account import escrow as account_escrow
 from .account import former_backup
 from .account import reply_stats as account_reply_stats
+from .account import controls as account_controls
 from .account import routes as account_routes
 from .study import routes as study_routes
 from .artifacts import routes as artifact_routes
@@ -307,6 +308,7 @@ async def _startup() -> None:
     account_checkin.start(APPDATA)
     # How replies on AI credits went, in Admin like the web's. Nothing before the person was told.
     account_reply_stats.start()
+    account_controls.start()
 
     # Provisioning shells out to icacls across the interpreter tree and takes
     # over a minute on a cold machine. Warming it on a background thread keeps
@@ -379,6 +381,7 @@ async def _shutdown() -> None:
     """
     local_key.forget(APPDATA)
     account_reply_stats.stop()
+    account_controls.stop()
     try:
         from .mcp import manager as _mcp_servers
         _mcp_servers.close_all()
@@ -850,6 +853,18 @@ async def update_conversation(conversation_id: str, request: Request) -> dict:
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
     return result
+
+
+@app.post("/conversations/{conversation_id}/name")
+def name_conversation(conversation_id: str) -> dict:
+    """ "Auto rename": the chat's model gives it a name, whoever gave the one it has, and keeps it up from then on."""
+    from .chat import titles
+    try:
+        return titles.now(conversation_id)
+    except KeyError:
+        raise HTTPException(status_code=404, detail="That chat no longer exists. It may have been deleted.")
+    except titles.NoName as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
 
 
 @app.post("/conversations/{conversation_id}/tile")
