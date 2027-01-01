@@ -346,6 +346,9 @@ Superseded 2026-12-17: the app is set in **DM Sans** (variable, SIL Open Font Li
 `frontend/src/styles/type.css`, so no font host is contacted), with Segoe UI and Nirmala UI behind it for scripts it
 lacks. Headings are bold and tight: 40px page titles, up to 84px on the desk.
 
+Answers in a chat (2027-01-01, `MarkdownMessage.tsx`): words 17/27, headings 27, 22 and 18.5, tables 15, code 13.5/21, all times the person's text size. A line of
+words is at most 672px, some 80 letters; tables, code, pictures and cards take the column's 760. Words are 88% of the full ink, which bold and headings keep.
+
 ## Accessibility
 
 **WCAG 2.1 AA**, per `PRODUCT.md`, treated as a defect line rather than a polish

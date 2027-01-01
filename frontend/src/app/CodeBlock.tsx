@@ -10,6 +10,9 @@ import { LANGUAGE_ALIASES } from '../lib/prism-languages';
 export const FOLD_AT = 24;
 const FOLD_TO = FOLD_AT;
 
+/** A line of code. At the text's own 27px a function of twenty lines filled the window. */
+const LINE = 'calc(21px * var(--pnx-text, 1))';
+
 const useStyles = makeStyles({
   // The reference renders code as a titled panel with a Copy affordance and a
   // line-number gutter, not as a bare <pre>.
@@ -38,8 +41,8 @@ const useStyles = makeStyles({
     padding: `${tokens.spacingVerticalM} 0`,
     overflowX: 'auto',
     fontFamily: tokens.fontFamilyMonospace,
-    fontSize: tokens.fontSizeBase200,
-    lineHeight: tokens.lineHeightBase300,
+    fontSize: 'calc(13.5px * var(--pnx-text, 1))',
+    lineHeight: LINE,
     backgroundColor: 'transparent',
     ':focus-visible': { outline: `2px solid ${tokens.colorBrandStroke1}`, outlineOffset: '-2px' },
   },
@@ -68,7 +71,7 @@ const useStyles = makeStyles({
     transitionTimingFunction: 'var(--pnx-ease-out)',
     '@media (prefers-reduced-motion: reduce)': { transitionDuration: '0ms' },
   },
-  folded: { maxHeight: `calc(${FOLD_TO} * ${tokens.lineHeightBase300} + 2 * ${tokens.spacingVerticalM})`, overflowY: 'hidden' },
+  folded: { maxHeight: `calc(${FOLD_TO} * ${LINE} + 2 * ${tokens.spacingVerticalM})`, overflowY: 'hidden' },
   fade: {
     position: 'absolute',
     left: 0,

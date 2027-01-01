@@ -51,6 +51,7 @@ import {
   type ArtifactKind,
   type ArtifactRec, BY_HAND, SITTING_MS } from './artifacts';
 import { cardsPrompt } from './cardsPrompt';
+import { LAYOUT, SENT, SIZE } from './writingPrompt';
 import { cardsInWords } from '../app/cards';
 import { skillPrompt } from './skills';
 import { sameHost } from '../lib/sameHost';
@@ -2202,8 +2203,7 @@ export class WebBackend {
   }
 }
 
-const SYSTEM_PROMPT =
-  'You are Primnox, a helpful assistant. Answer clearly and directly. Use Markdown when it helps.';
+const SYSTEM_PROMPT = `You are Primnox, a helpful assistant. ${SIZE} ${SENT}\n\n${LAYOUT}`;
 
 /** What the model is given as the message: the person's words, or that there were none (desktop: chat/wordless.py).
  *  Providers refuse a message with nothing in it. */

@@ -26,6 +26,11 @@
   slip the server signs (`web/machine/lambda`, `web/server/src/machine.ts`, migration `0021_file_slips.sql`). At most 60 a day each and 600 in all, and an admin can
   pause it. Off until its four settings are on the server.
 - **A document saves as Word or PowerPoint on the web too**, by the desktop's own code for it, in the same box. The buttons were there and said to use the app.
+- **Answers are easier to read.** Headings are three sizes (27, 22, 18.5 px) where they were the size of the words beside them; lines stop at some 80 letters; words are a little under white on
+  black, and what is bold stands out; tables have room in them, and code is a fifth closer together (`MarkdownMessage.tsx`, `CodeBlock.tsx`, `ReplyTable.tsx`). And the model is told how to
+  lay an answer out: the answer first, short paragraphs, steps as a numbered list, little bold, no summary (`context/writing.py`). On the web it had been told one line about writing, and has
+  the desktop's rules now (`web/writingPrompt.ts`). The same four questions came back about half as long.
+- **Bars on a card are true to scale.** Each began where its label ended, so two of ₹2,500 were drawn in two lengths (`desk.css`).
 - **Chats can look at web pages.** "Take a screenshot of react.dev", "what colour are its buttons": the page opens in Blood Browser
   (https://github.com/context-dot-dev/blood-browser, MIT, its version and hash fixed), and its picture comes into the chat and to the model, with the words its scripts wrote. On a PC the
   tool is `look_at_page`; the browser is fetched when first needed and runs in an AppContainer of its own with the public internet and nothing else
