@@ -400,15 +400,15 @@ def test_changes_git_throws_away_come_back_and_a_later_one_is_a_conflict(project
     assert (project / "src/changed.ts").read_text() == "work in progress"
 
 
-@pytest.mark.parametrize("mode, asks", [("auto", False), ("edits", True)])
-def test_shut_in_code_asks_nothing_in_auto(tmp_path, monkeypatch, mode, asks):
-    """`run_python` has no network and not the project, and was put to the person where `code_run` ran freely."""
+@pytest.mark.parametrize("mode", ["auto", "edits", "ask"])
+def test_the_sandbox_is_not_there_in_any_mode(tmp_path, monkeypatch, mode):
+    """It was put to the person where `code_run` ran freely, then ran freely too; since 2027-01-01 a Code session has none."""
     asked = []
     monkeypatch.setattr(broker, "request", lambda **kw: asked.append(kw["action"]) or DENY)
     monkeypatch.setattr(runtime.get("run_python"), "handler", lambda args, ctx: {"status": "success", "summary": "ran"})
     ctx = ToolContext(job_id="j", turn_id=None, conversation_id=sessions.create(str(tmp_path), mode)["id"])
     result = runtime.execute("run_python", {"code": "print(1)"}, ctx)
-    assert (asked == ["run_python"]) is asks and (result["status"] == "success") is not asks
+    assert asked == [] and result["status"] == "error" and "code_run" in str(result)
 
 
 def test_the_model_is_told_how_auto_works_and_not_that_everything_is_approved(tmp_path):

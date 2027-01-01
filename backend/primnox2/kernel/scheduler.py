@@ -850,7 +850,7 @@ class Scheduler:
                          else _unmet_request(wordless.own_words(payload["text"]), reply, incognito=incognito,
                                              saved_memory=saved_memory, changed_agenda=changed_agenda,
                                              changed_document=changed_document, made_file=bool(sandbox_made),
-                                             made_sheet=made_sheet, changed_todos=changed_todos))
+                                             made_sheet=made_sheet, changed_todos=changed_todos, in_code=in_code))
                 if unmet:
                     claim_challenged = True
                     _take_back(visible_total, shown_before, conversation_id, turn_id)
@@ -2364,7 +2364,7 @@ _QUESTION_LEAD = re.compile(
 
 def _unmet_request(user_text: str, reply: str, *, incognito: bool, saved_memory: bool,
                    changed_agenda: bool, changed_document: bool, made_file: bool = False,
-                   made_sheet: bool = False, changed_todos: bool = False) -> "str | None":
+                   made_sheet: bool = False, changed_todos: bool = False, in_code: bool = False) -> "str | None":
     """The tool for something the person plainly asked for, when no tool of that kind
     succeeded this turn. None in incognito (those tools are not offered) and when the
     reply ends by asking the person something, which is a fair answer to any of them."""
@@ -2383,6 +2383,9 @@ def _unmet_request(user_text: str, reply: str, *, incognito: bool, saved_memory:
     by_itself = doing.SENT in (user_text or "")
     for tool, asked in _ASKED_FOR:
         if by_itself and tool in ("calendar_add", "schedule_task"):
+            continue
+        # A Code session has no sandbox, and a file it made with a command of its own isn't counted here.
+        if in_code and tool == "run_python":
             continue
         if not done[tool] and asked.search(user_text or "") and get_tool(tool) is not None:
             return tool

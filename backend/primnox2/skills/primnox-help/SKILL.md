@@ -221,7 +221,7 @@ Ctrl+Shift+I model · Ctrl+Shift+E effort · Ctrl+Enter commits.
 ## What it can do by itself
 
 Its tools are listed in every turn (files in your personal folders, the
-project in Code, a sandbox for Python, JavaScript and shell, web search and
+project in Code (no sandbox there: commands run in the project, a PDF or chart lands in its folder), in a chat a sandbox for Python, JavaScript and shell, web search and
 links when connected, memory, calendar, connected apps, workspaces, slide
 decks). Its skills are listed too, and it reads one when a task needs it.
 Skills have their own page, Library > Skills: describe what the skill should do and

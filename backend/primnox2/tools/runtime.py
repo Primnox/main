@@ -540,6 +540,33 @@ def _memory_tools_if_off(conversation_id: "str | None") -> "frozenset[str] | Non
     return MEMORY_TOOLS if chat_turns.memory_is_off(conversation_id) else None
 
 
+# How a call is written. A Code session has nothing that takes code as it is, and no run_python (coding/own_python.py).
+_FORMS = (
+        "For run_python and run_shell, put the code straight in the block with "
+        "NO JSON and no escaping — this is the reliable form for anything "
+        "longer than one line:\n\n"
+        '<tool name="run_python">\n```python\n'
+        'print("quotes, \'apostrophes\' and newlines are all fine here")\n'
+        "```\n</tool>\n\n"
+        "Other tools take a JSON object:\n\n"
+        '<tool name="create_workspace">\n'
+        '{"kind": "python", "title": "Demo", "files": {"main.py": "print(1)"}}\n'
+        "</tool>\n\n"
+        "The wrapper is literally `<tool name=\"...\">`. These do NOT work and "
+        "will be ignored: `run_python({...})`, `<run_python>...</run_python>`, "
+        "`run_python{...}`.\n\n"
+)
+_FORMS_IN_CODE = (
+        "The arguments are one JSON object:\n\n"
+        '<tool name="code_run">\n'
+        '{"command": "npm test", "description": "Run the tests"}\n'
+        "</tool>\n\n"
+        "The wrapper is literally `<tool name=\"...\">`. These do NOT work and "
+        "will be ignored: `code_run({...})`, `<code_run>...</code_run>`, "
+        "`code_run{...}`.\n\n"
+)
+
+
 def _system_prompt(*, incognito: bool = False,
                    conversation_id: "str | None" = None,
                    request: "str | None" = None,
@@ -600,19 +627,7 @@ def _system_prompt(*, incognito: bool = False,
     prompt = mode + (
         "You can use tools. To call one, reply with exactly this block and nothing else:\n\n"
         '<tool name="TOOL_NAME">\n{"argument": "value"}\n</tool>\n\n'
-        "For run_python and run_shell, put the code straight in the block with "
-        "NO JSON and no escaping — this is the reliable form for anything "
-        "longer than one line:\n\n"
-        '<tool name="run_python">\n```python\n'
-        'print("quotes, \'apostrophes\' and newlines are all fine here")\n'
-        "```\n</tool>\n\n"
-        "Other tools take a JSON object:\n\n"
-        '<tool name="create_workspace">\n'
-        '{"kind": "python", "title": "Demo", "files": {"main.py": "print(1)"}}\n'
-        "</tool>\n\n"
-        "The wrapper is literally `<tool name=\"...\">`. These do NOT work and "
-        "will be ignored: `run_python({...})`, `<run_python>...</run_python>`, "
-        "`run_python{...}`.\n\n"
+        + (_FORMS_IN_CODE if code_folder else _FORMS) +
         "Rules:\n"
         "- Calls that only read (read a file, list, search, recall), and changes to the calendar and the to-do list, may go several in one reply, "
         "each in its own block: they run together. Anything that changes something, runs code "
@@ -651,7 +666,7 @@ def _system_prompt(*, incognito: bool = False,
             exclude_persistent=incognito, focus=focus,
             only=only, exclude=(_memory_tools_if_off(conversation_id) or frozenset()) | left_out_names | hidden)
         + (named_only(left_out, exclude_persistent=incognito, others=rare,
-                      exclude=ALWAYS_IN_CODE if code_folder and left_out_names else None) if only is None or code_folder else "")
+                      exclude=(ALWAYS_IN_CODE | hidden) if code_folder else None) if only is None or code_folder else "")
     )
 
     # The desktop tools get a shape as well as a description, and only they do.
@@ -1680,6 +1695,12 @@ def execute(name: str, arguments: dict, ctx: ToolContext) -> dict:
                       f"Use one of these or answer without a tool — do not "
                       f"invent another name.")
 
+    from ..coding import own_python
+    if name in own_python.SANDBOX_TOOLS:
+        from ..coding.sessions import folder_for
+        if folder_for(ctx.conversation_id) is not None:
+            return _error(name, "no_sandbox_here", own_python.REFUSED)
+
     if name in guest.OWNERS_TOOLS and guest.typing(ctx.conversation_id, ctx.turn_id):
         return _error(name, "somebody_else", guest.REFUSED)
 
@@ -1768,10 +1789,6 @@ def execute(name: str, arguments: dict, ctx: ToolContext) -> dict:
             bus.emit("tool.result", {**said, "status": "error", "code": auto_later.CODE, "summary": auto_later.summary(auto_stop)},
                      conversation_id=ctx.conversation_id, turn_id=ctx.turn_id)
             return _error(name, auto_later.CODE, left)
-    # Code that is shut in, without the network or the project, asks nothing there either: it was put to the person while
-    # the project's own commands ran freely.
-    elif name in _SHUT_IN and _reusable(spec) and not gate.approved and not gate.must_ask and _in_auto(ctx):
-        gate.approved = "Auto mode"
     # What this one call has to ask about, if anything (a click on somebody's site).
     asked, site = None, None
     if spec.asks is not None:
@@ -1926,18 +1943,6 @@ def _auto_downloaded(conversation_id: str) -> bool:
     rows = db.connect().execute("SELECT payload FROM events WHERE conversation_id = ? AND kind = 'permission.request'", (conversation_id,))
     seen = (json.loads(r["payload"]) for r in rows)
     return any(p.get("auto") and command_risk.went_to_the_web(p.get("code") or "") for p in seen)
-
-
-# Run and forgotten. `save_tool` is shut in as well, but what it saves stays.
-_SHUT_IN = frozenset({"run_python", "run_node", "run_workspace_script"})
-
-
-def _in_auto(ctx) -> bool:
-    from ..coding import sessions as code_sessions
-    try:
-        return code_sessions.mode_for(ctx.conversation_id) == "auto"
-    except Exception:  # pragma: no cover - never let this grant more
-        return False
 
 
 def _said_now(ctx, all_of_it: bool = False) -> str:

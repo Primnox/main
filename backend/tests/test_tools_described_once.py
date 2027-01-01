@@ -139,12 +139,12 @@ def test_a_model_on_this_computer_reads_them_in_the_prompt(server, tmp_path):
 
 
 @pytest.mark.parametrize("text,described", [
-    ("fix the bug", set()), ("plot sales.csv", {"run_python"}), ("what does the attached pdf ask for?", {"read_asset"}),
+    ("fix the bug", set()), ("how full is the disk", {"system_info"}), ("plot sales.csv", set()), ("what does the attached pdf ask for?", {"read_asset"}),
     ("keep running the tests every 15 minutes", {"code_schedule", "code_add_folder"}), ("look in the other project too", {"code_schedule", "code_add_folder"}),
     ("is there a skill for this", {"find_skill"})])
 def test_what_code_seldom_needs_is_named_until_it_is_asked_about(tmp_path, text, described):
     found = prompt(tmp_path, text)
-    for name in ("run_python", "read_asset", "code_schedule", "code_add_folder", "find_skill"):
+    for name in ("system_info", "read_asset", "code_schedule", "code_add_folder", "find_skill"):
         assert (f'\n<tool name="{name}">{{' in found) is (name in described), name
         assert name in found                                    # by name at least, always
 

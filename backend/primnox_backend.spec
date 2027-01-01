@@ -63,7 +63,7 @@ datas += collect_data_files("primnox2", include_py_files=False)
 # run there from the pptx skill's folder. Left out until 2026-12-30: `from primnox_docs import Report` failed in the installed
 # app, where nothing said why, and worked wherever it was tested.
 datas += collect_data_files("primnox2", include_py_files=True, includes=[
-    "sandbox/doc_themes.py", "sandbox/doc_changes.py", "skills/pptx/scripts/**/*.py", "skills/others/**/*.py"])
+    "sandbox/doc_themes.py", "sandbox/doc_changes.py", "coding/for_scripts/*.py", "coding/for_scripts/bin/*", "skills/pptx/scripts/**/*.py", "skills/others/**/*.py"])
 
 # ── Third-party collection ─────────────────────────────────────────────────
 hiddenimports = []

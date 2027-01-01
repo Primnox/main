@@ -99,7 +99,8 @@ def test_a_code_session_can_make_an_artifact_and_call_every_tool_however_it_bega
     assert "opens it beside this session" in prompt
     named = prompt[prompt.index("More tools, by name only"):]
     assert "artifact_create" not in named.split("\n\n")[0], "described, so not said to be only named"
-    for name in ("create_workspace", "calendar_add", "code_schedule", "read_asset", "run_python"):
+    assert not {"run_python", "run_node", "run_shell"} & set(offered), "there is no sandbox there (coding/own_python.py)"
+    for name in ("create_workspace", "calendar_add", "code_schedule", "read_asset", "search_assets"):
         assert offered[name]["parameters"]["properties"] == {} and "with {} first" in offered[name]["description"], name
         assert len(offered[name]["description"]) < 230, name
         said = runtime.execute(name, {}, ToolContext(conversation_id=c, turn_id=None))

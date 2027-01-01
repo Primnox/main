@@ -16,7 +16,7 @@ Where neither exists, the code isn't run. `PRIMNOX2_ALLOW_UNSANDBOXED=1` overrid
 
 Tools that reach your real computer ask every time, whatever the settings say, because no sandbox stands behind them: working a window, starting an app, changing your files, opening something. See [which tools ask](tools.html).
 
-A Code session works on your real files without a sandbox. There the safety is [modes, rules](code-permissions.html), files that always ask, and [going back](code-rewind.html).
+A Code session works on your real files and has no sandbox at all: what runs there runs in your project, as you. There the safety is [modes, rules](code-permissions.html), files that always ask, and [going back](code-rewind.html).
 
 ## Pages Primnox makes
 

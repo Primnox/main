@@ -983,9 +983,17 @@ def _files_block(conversation_id: str, shown: set[str], looks: bool = False) -> 
         return again
     shows = {n: pictures.of_asset(a) for n, a in files.items()}
     named = ", ".join(n + (f" ({shows[n]} picture{'s' if shows[n] != 1 else ''})" if shows[n] else "") for n in files)
+    from ..coding import sessions as code_sessions
     lines = ["Documents in this chat: " + named + ". In run_python or run_node, each is in the "
              "folder the code starts in: open it by that name, change what was asked and save it under the same name. "
              "Don't write a document again from the beginning when only part of it changes."]
+    if code_sessions.folder_for(conversation_id) is not None:
+        # There is no sandbox there to find them in (coding/own_python.py).
+        lines = ["Documents in this chat, which are not in the project: " + "; ".join(f"{n}{f' ({shows[n]} pictures)' if shows[n] else ''} at {a['path']}" for n, a in files.items())
+                 + ". To work on one, copy it into the project under its own name and change the copy. Don't write a document again from the beginning when only "
+                 "part of it changes."]
+        from ..coding import own_python
+        lines.append(own_python.recipe())
     # What a model has of a file is its words. Made again from them, a PDF has lost its pictures (four of four, 2026-12-30).
     if any(a["given"] and n.lower().endswith((".pdf", ".docx")) for n, a in files.items()):
         lines[0] += (" A PDF or Word file the user gave is changed with `from primnox_change import Change; c = Change(name); "

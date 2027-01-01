@@ -26,6 +26,10 @@
   slip the server signs (`web/machine/lambda`, `web/server/src/machine.ts`, migration `0021_file_slips.sql`). At most 60 a day each and 600 in all, and an admin can
   pause it. Off until its four settings are on the server.
 - **A document saves as Word or PowerPoint on the web too**, by the desktop's own code for it, in the same box. The buttons were there and said to use the app.
+- **Code sessions have no sandbox.** Commands always ran in the project, but `run_python`, `run_node` and `run_shell` stood beside them and saw an empty folder:
+  what they made wasn't in the project. They are gone from Code, and a document or a chart asked for there is made in the project by `primnox-python`, Primnox's own
+  Python with the libraries it takes, without installing anything into the person's (`coding/own_python.py`). A file attached to a session is given by where it is.
+  A chat keeps its sandbox.
 - **No word in a PDF's table is cut in two.** Columns went by how much was in them, and a timetable had "Monda" over "y" (`sandbox/doc_themes.py`).
 - **₹ in a PDF is a ₹.** Every one was a black square, on every computer: the PDF's usual font hasn't got it, and nothing noticed. Hindi, Telugu, Tamil, Kannada,
   Bengali and Gujarati have their letters joined now, and a sentence that mixes them with English has a font for each, down to the

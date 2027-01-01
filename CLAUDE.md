@@ -116,8 +116,9 @@ install folders, `C:\` paths or `bubblewrap`. Anything else failing is real.
   project `ask` rules. What it doesn't stop for by the owner's decision of 2026-12-29 (`coding/command_plain.py`): what harms nothing, what
   Rewind can bring back because a copy is kept first, a package npm says is widely used, a push of a branch of its own to the project's own
   remote (never `main`, never by force there), and what the person asked for in that request. Keys, what others see unasked, what can't be
-  taken back and code that came in unasked always ask. Auto is never a default, and nothing but the person switches it on. Model code runs only in the sandbox,
-  or is refused unless `PRIMNOX2_ALLOW_UNSANDBOXED=1`.
+  taken back and code that came in unasked always ask. Auto is never a default, and nothing but the person switches it on. Outside a Code session model code runs only in the sandbox,
+  or is refused unless `PRIMNOX2_ALLOW_UNSANDBOXED=1`. A Code session has none (the owner's wish of 2027-01-01, `coding/own_python.py`): what runs there is a command
+  in the project, asked about as any other.
 - **The browser beside a Code session** (`coding/browser.py`): a throwaway profile, never the person's own. On a site that isn't on this
   computer every click, key or word asks, in Auto too (`ToolSpec.asks`); passwords and cards there are typed by the person only. Primnox's own
   address is never opened, and a site can't send the browser to this computer or its network, but back to an app opened here.

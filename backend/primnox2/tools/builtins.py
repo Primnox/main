@@ -1987,7 +1987,7 @@ def _read_skill(args: dict, ctx: ToolContext) -> dict:
                                else "This skill has no supporting files.")}
         return {"status": "success",
                 "summary": f"{skill.name}/{wanted} ({len(content)} chars)",
-                "output": content}
+                "output": _no_sandbox_note(content, ctx) + content}
 
     if skill.code:
         from ..coding import rea, sessions as code_sessions
@@ -2009,7 +2009,15 @@ def _read_skill(args: dict, ctx: ToolContext) -> dict:
         if len(assets) > len(shown):
             listing += f"\n… and {len(assets) - len(shown)} more"
     return {"status": "success", "summary": f"loaded {skill.name}",
-            "output": skill.body + listing + brought}
+            "output": (_no_sandbox_note(skill.body, ctx) if not skill.source else "") + skill.body + listing + brought}
+
+
+def _no_sandbox_note(text: str, ctx: ToolContext) -> str:
+    """Above what Primnox's own skills say about run_python, in a Code session, which has none."""
+    from ..coding import own_python, sessions as code_sessions
+    if not any(name in text for name in own_python.SANDBOX_TOOLS) or code_sessions.folder_for(ctx.conversation_id) is None:
+        return ""
+    return f"[{own_python.recipe()}]\n\n"
 
 
 register(ToolSpec(
