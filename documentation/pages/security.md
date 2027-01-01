@@ -10,6 +10,8 @@ Code the model writes in a chat runs shut in by the operating system: an **AppCo
 
 What a run leaves in its folder is all that comes back from it; a link to a file somewhere else isn't followed.
 
+The browser that looks at web pages for a chat (`look_at_page`) is shut in the same way on Windows, in a container of its own. It reaches the public internet and nothing else: not your files, not this computer's other programs, not your network. Each page is opened afresh and nothing of it stays.
+
 Where neither exists, the code isn't run. `PRIMNOX2_ALLOW_UNSANDBOXED=1` overrides that, and you shouldn't need it.
 
 ## Asking

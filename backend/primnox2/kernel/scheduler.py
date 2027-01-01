@@ -1982,7 +1982,7 @@ SKILL_SHARE = 0.45                  # of the window, that the instructions of a 
 _BATCHABLE = frozenset({
     "read_file", "search_files", "list_folder", "search_assets", "read_asset", "read_result",
     "read_workspace", "read_skill", "artifact_read", "recall_memory", "recall_conversation",
-    "search_past_chats", "graph_query", "fetch_url", "web_search", "system_info",
+    "search_past_chats", "graph_query", "fetch_url", "look_at_page", "web_search", "system_info",
     "code_read", "code_list", "code_search", "code_map",
 })
 

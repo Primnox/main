@@ -11,6 +11,7 @@ Primnox Web is in testing. It is the desktop app's own screens, with an engine t
 |---|---|---|
 | Chat, files, artifacts and the workspace | Yes | Yes |
 | Making Word, Excel, PowerPoint and PDF files | Yes | [Yes](#files-it-makes) |
+| [Looking at web pages](#pages-it-looks-at) | Yes | Yes |
 | Design, backend and diagram skills | Yes | Yes |
 | Primnox Code and the terminal | Yes | Through your PC |
 | Desktop control, files on your computer | Yes | No |
@@ -39,6 +40,14 @@ Either way, the part that makes it can't see your other chats or the internet. C
 - Chinese, Japanese and Korean work in Word, not in a PDF.
 - Not in an incognito chat: nothing of it is kept, so there would be nowhere for the file to be.
 - If a file can't be made, Primnox tries once more by itself and then tells you why.
+
+## Pages it looks at
+
+Give it an address, or ask for a screenshot of a page: Primnox opens the page in a browser of its own, looks at it, and puts the picture in the chat. It can go further down a long page, and looks at up to four for one answer.
+
+- Public pages only. It is signed in to nothing, can't click, and doesn't get past a site's check for people.
+- The address goes to the browser Primnox keeps for this, which isn't told who you are and writes nothing down. The site sees that browser, not yours.
+- In an incognito chat the model still sees the page, and no picture is kept.
 
 ## The same chats as on your PC
 

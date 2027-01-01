@@ -82,7 +82,8 @@ def test_a_minimised_one_comes_out_of_the_taskbar(windows):
     win32gui.ShowWindow(work, win32con.SW_SHOWMINNOACTIVE)
     assert win32gui.IsIconic(work)
     presence.into_view(work, again=True).join(5)
-    assert not win32gui.IsIconic(work) and win32gui.GetForegroundWindow() != work
+    assert not win32gui.IsIconic(work)
+    assert win32gui.GetForegroundWindow() != work, "it took the keyboard"
 
 
 def test_the_full_primnox_window_is_not_covered(windows):

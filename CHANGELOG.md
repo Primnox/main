@@ -26,6 +26,11 @@
   slip the server signs (`web/machine/lambda`, `web/server/src/machine.ts`, migration `0021_file_slips.sql`). At most 60 a day each and 600 in all, and an admin can
   pause it. Off until its four settings are on the server.
 - **A document saves as Word or PowerPoint on the web too**, by the desktop's own code for it, in the same box. The buttons were there and said to use the app.
+- **Chats can look at web pages.** "Take a screenshot of react.dev", "what colour are its buttons": the page opens in Blood Browser
+  (https://github.com/context-dot-dev/blood-browser, MIT, its version and hash fixed), and its picture comes into the chat and to the model, with the words its scripts wrote. On a PC the
+  tool is `look_at_page`; the browser is fetched when first needed and runs in an AppContainer of its own with the public internet and nothing else
+  (`integrations/blood.py`, `sandbox/appcontainer.py`). On the web a service of its own opens them (`web/pages`), which needs setting up once: the person's browser asks it with a slip
+  from Primnox's server, which isn't told the page (`web/server/src/pages.ts`, `frontend/src/web/pages/look.ts`). Admin › Server can pause it.
 - **Screenshots can be read, by you and by the model.** A picture goes to the model at 2048 px instead of 1568: of a whole screen, DeepSeek V4.1 Flash got
   every word at that size in 13 of 14 tries. The first message after an install went without its picture, because the list of which models can see hadn't
   arrived; a message with a picture waits for it now (`models/or_catalogue.py`). A screenshot Primnox takes of a window reaches the model too, which was only told that

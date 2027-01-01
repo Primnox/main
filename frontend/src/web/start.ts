@@ -25,6 +25,7 @@ import { Files, memoryBlobs, r2Blobs, supabaseBlobs } from './files';
 import { httpAdminApi, memoryAdminApi } from './admin';
 import { httpDevicesApi, memoryDevicesApi } from './devices';
 import { httpMachineApi } from './python/machine';
+import { httpPagesApi } from './pages/look';
 import { httpSharesApi, memorySharesApi } from './shares';
 import { readShareLink } from '../lib/shareChat';
 import { eraseAccount, forgetThem, httpAccountDeletion, memoryAccountDeletion, sayDeleted, wasDeleted } from './deleteAccount';
@@ -213,6 +214,7 @@ export async function bootWeb(render: (node: ReactNode) => void, app: ReactNode)
       devices: mock ? memoryDevicesApi() : httpDevicesApi(config.renderApiBase, auth.accessToken),
       // The mock has one only when it is told where (`VITE_TRY_MACHINE`), to try this with.
       machine: mock && !import.meta.env.VITE_TRY_MACHINE ? undefined : httpMachineApi(import.meta.env.VITE_TRY_MACHINE || config.renderApiBase, auth.accessToken),
+      pages: mock && !import.meta.env.VITE_TRY_PAGES ? undefined : httpPagesApi(import.meta.env.VITE_TRY_PAGES || config.renderApiBase, auth.accessToken),
       shares: mock ? memorySharesApi() : httpSharesApi(config.renderApiBase, auth.accessToken),
       sendSignInLink: (email) => auth.sendSignInLink(email, `${window.location.origin}/?invite=1`),
       betaNotice: mock ? memoryNotice() : httpNotice(config.renderApiBase, auth.accessToken),

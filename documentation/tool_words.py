@@ -96,6 +96,7 @@ TOOLS = {
     "Web and connected apps": {
         "web_search": "Searches the web",
         "fetch_url": "Reads a page, a PDF or a feed",
+        "look_at_page": "Opens a page in a small browser and shows a picture of it, in the chat and to the model",
         "github_search": "Searches GitHub",
         "github_repo": "Reads a repository, a folder or a file",
         "github_issue": "Reads an issue or a pull request",

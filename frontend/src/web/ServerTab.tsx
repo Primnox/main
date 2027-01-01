@@ -33,6 +33,7 @@ const RESTS: Record<string, [string, string]> = {
   sync: ['Chats stop going between PCs and the web, and catch up later.', 'Chats go between PCs and the web again.'],
   credits: ['Nobody gets replies on AI credits.', 'AI credits work again.'],
   files: ['Files that web chats ask for are made in each person’s browser.', 'Files that web chats ask for are made on Primnox’s computer again.'],
+  pages: ['Web chats can’t open web pages.', 'Web chats can open web pages again.'],
 };
 const HOURS: [number, string][] = [[1, '1 hour'], [6, '6 hours'], [24, '1 day'], [72, '3 days'], [168, '1 week']];
 
@@ -196,6 +197,7 @@ function ForEverybody({ now, may, call, onDone }: { now: Controls; may: boolean;
         <Switch disabled={!may} checked={off.includes('sync')} onChange={(_, v) => rest('sync', v.checked)} label="Pause chats going between PCs and the web" />
         <Switch disabled={!may} checked={off.includes('credits')} onChange={(_, v) => rest('credits', v.checked)} label="Pause AI credits" />
         <Switch disabled={!may} checked={off.includes('files')} onChange={(_, v) => rest('files', v.checked)} label="Pause making files on Primnox’s computer" />
+        <Switch disabled={!may} checked={off.includes('pages')} onChange={(_, v) => rest('pages', v.checked)} label="Pause looking at web pages in web chats" />
         <div><Button appearance="primary" disabled={!may || busy || same} onClick={() => setAsk(true)}>Change it for everybody</Button></div>
         {!may && <Caption1 className={s.dim}>Only admins can change this.</Caption1>}
       </div>

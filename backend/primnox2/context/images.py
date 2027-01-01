@@ -88,6 +88,16 @@ def _shrunk(Image, source, smallest: int = 0) -> "dict | None":  # noqa: N803 - 
     return {"mime": mime, "data": base64.b64encode(out.getvalue()).decode()}
 
 
+def of_bytes(data: bytes, name: str) -> "dict | None":
+    """A picture that isn't a file of the chat (a page somebody looks at), ready to send."""
+    try:
+        from PIL import Image
+        return {**got, "name": name} if (got := _shrunk(Image, io.BytesIO(data))) else None
+    except Exception as exc:                                  # noqa: BLE001 - as _encode: a damaged one is just not sent
+        log.debug("picture %s not sent to the model: %s", name, exc)
+        return None
+
+
 def for_assets(attached: list[dict]) -> list[dict]:
     """The pictures among a message's attachments, ready to send, at most MAX_IMAGES."""
     out = []

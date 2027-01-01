@@ -14,7 +14,7 @@ MODES = {"ask": ("Asks first", "Every change to a file is shown and approved fir
 
 # What it does, what it did. {x} is that argument.
 _WORDS = {
-    "web_search": ("Searching the web for “{query}”", "Searched the web for “{query}”"), "fetch_url": ("Reading {url}", "Read {url}"),
+    "web_search": ("Searching the web for “{query}”", "Searched the web for “{query}”"), "fetch_url": ("Reading {url}", "Read {url}"), "look_at_page": ("Looking at {url}", "Looked at {url}"),
     "run_python": ("Running Python", "Ran Python"), "run_node": ("Running JavaScript", "Ran JavaScript"), "run_shell": ("Running a command", "Ran a command"),
     "read_file": ("Reading {path}", "Read {path}"), "read_asset": ("Reading a file", "Read a file"), "search_files": ("Searching your files", "Searched your files"),
     "search_assets": ("Searching your files", "Searched your files"), "list_folder": ("Looking in {path}", "Looked in {path}"), "change_files": ("Changing files", "Changed files"),

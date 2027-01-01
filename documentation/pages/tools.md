@@ -133,6 +133,7 @@ In a [Code session](code-permissions.html) the session's mode and the project's 
 |---|---|---|---|
 | `web_search` | Searches the web | `query`, `limit`? | no |
 | `fetch_url` | Reads a page, a PDF or a feed | `url`, `find`? | no |
+| `look_at_page` | Opens a page in a small browser and shows a picture of it, in the chat and to the model | `url`, `part`?, `find`? | no |
 | `github_search` | Searches GitHub | `query`, `kind`?, `limit`? | no |
 | `github_repo` | Reads a repository, a folder or a file | `repo`, `path`?, `ref`? | no |
 | `github_issue` | Reads an issue or a pull request | `repo`, `number` | no |

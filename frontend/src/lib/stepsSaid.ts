@@ -7,7 +7,7 @@ const some = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
 
 const GROUPS: { names: string[]; say: (n: number) => string }[] = [
   { names: ['web_search'], say: (n) => `searched the web${times(n)}` },
-  { names: ['fetch_url', 'read_page'], say: (n) => `read ${some(n, 'page')}` },
+  { names: ['fetch_url', 'look_at_page', 'read_page'], say: (n) => `read ${some(n, 'page')}` },
   { names: ['read_file', 'read_asset'], say: (n) => `read ${some(n, 'file')}` },
   { names: ['search_files', 'search_assets'], say: (n) => `searched your files${times(n)}` },
   { names: ['run_python', 'run_node', 'run_shell'], say: (n) => `ran code${times(n)}` },

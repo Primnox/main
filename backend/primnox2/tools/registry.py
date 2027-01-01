@@ -243,7 +243,7 @@ SIGHT_TOOLS = frozenset({
 # transcript, a thread. Their results are always sent whole (see
 # observations.Ledger.record): compacting them withholds the answer itself.
 READING_TOOLS = frozenset({
-    "fetch_url", "read_asset", "read_result", "read_workspace", "read_skill", "artifact_read",
+    "fetch_url", "look_at_page", "read_asset", "read_result", "read_workspace", "read_skill", "artifact_read",
     "recall_conversation", "search_past_chats", "github_repo", "github_issue", "gmail_read",
     "drive_read", "notion_read", "slack_read",
 })
@@ -293,6 +293,7 @@ ALWAYS_ADVERTISED = frozenset({
     # so they add no confusion; and only listed while web access is on.
     "web_search",
     "fetch_url",
+    "look_at_page",
 })
 
 

@@ -64,6 +64,7 @@ WRAPPER_JS = "__ac_wrapper.js"
 PLUMBING = {STDOUT_NAME, STDERR_NAME, WRAPPER_PY, WRAPPER_JS, "package.json"}
 
 _IS_WINDOWS = os.name == "nt"
+_INTERNET_CLIENT, _SE_GROUP_ENABLED = "S-1-15-3-1", 0x4
 
 if _IS_WINDOWS:
     _userenv = ctypes.WinDLL("userenv", use_last_error=True)
@@ -116,6 +117,10 @@ class SandboxUnavailable(RuntimeError):
 class _SecurityCapabilities(ctypes.Structure):
     _fields_ = [("AppContainerSid", ctypes.c_void_p), ("Capabilities", ctypes.c_void_p),
                 ("CapabilityCount", wt.DWORD), ("Reserved", wt.DWORD)]
+
+
+class _SidAndAttributes(ctypes.Structure):
+    _fields_ = [("Sid", ctypes.c_void_p), ("Attributes", wt.DWORD)]
 
 
 class _StartupInfoW(ctypes.Structure):
@@ -185,27 +190,28 @@ def sid_string() -> str:
     SIDs are deterministic from the name, so this is stable across runs.
     """
     global _sid_cache
-    if _sid_cache:
-        return _sid_cache
+    if not _sid_cache:
+        _sid_cache = sid_of(APPCONTAINER_NAME, DISPLAY_NAME, "Sandboxed code execution")
+    return _sid_cache
+
+
+def sid_of(name: str, display: str, about: str) -> str:
+    """The SID of a container of that name. Each name is a container of its own, which can't read what another was granted: the browser
+    that opens web pages (integrations/blood.py) has the internet, and must not find a script's files."""
     if not _IS_WINDOWS:
         raise SandboxUnavailable("AppContainer is Windows-only")
 
     sid_ptr = ctypes.c_void_p()
-    hr = _userenv.CreateAppContainerProfile(
-        APPCONTAINER_NAME, DISPLAY_NAME, "Sandboxed code execution",
-        None, 0, ctypes.byref(sid_ptr),
-    )
+    hr = _userenv.CreateAppContainerProfile(name, display, about, None, 0, ctypes.byref(sid_ptr))
     if (hr & 0xFFFFFFFF) == _ERROR_ALREADY_EXISTS:
-        hr = _userenv.DeriveAppContainerSidFromAppContainerName(
-            APPCONTAINER_NAME, ctypes.byref(sid_ptr))
+        hr = _userenv.DeriveAppContainerSidFromAppContainerName(name, ctypes.byref(sid_ptr))
     if hr != _S_OK:
         raise SandboxUnavailable(f"could not obtain AppContainer SID (HRESULT 0x{hr & 0xFFFFFFFF:08x})")
 
     out = wt.LPWSTR()
     if not _advapi32.ConvertSidToStringSidW(sid_ptr, ctypes.byref(out)):
         raise SandboxUnavailable("ConvertSidToStringSidW failed")
-    _sid_cache = out.value
-    return _sid_cache
+    return out.value
 
 
 def _marker_path() -> Path:
@@ -298,6 +304,17 @@ def _icacls_grant(path: Path, sid: str, *, read_only: bool) -> None:
                    capture_output=True, timeout=120, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     subprocess.run(["icacls", str(path), "/grant", f"*{sid}:{rights}", "/T", "/C"],
                    capture_output=True, timeout=300, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+
+
+def grant(path: Path, sid: str, *, read_only: bool) -> bool:
+    """A folder for a container of its own (`run` with `command`). False: don't run."""
+    if not _IS_WINDOWS:
+        return False
+    try:
+        _icacls_grant(path, sid, read_only=read_only)
+        return True
+    except (OSError, subprocess.SubprocessError):
+        return False
 
 
 def grant_session_dir(path: Path) -> bool:
@@ -673,18 +690,29 @@ def _environment_block(env: dict) -> ctypes.Array:
 # ── Launch ───────────────────────────────────────────────────────────────────
 def run(session_dir: Path, runtime: str, code: str, *, timeout_s: float,
         memory_mb: int = 1024, disk_mb: int | None = None, cpu_cores: int | None = None,
-        should_cancel=None) -> dict:
-    """Launch inside the AppContainer and wait. Returns a plain result dict."""
+        should_cancel=None, command: "str | None" = None, sid: "str | None" = None, internet: bool = False) -> dict:
+    """Launch inside the AppContainer and wait. Returns a plain result dict.
+
+    `command` with `sid`: a program of Primnox's own in a container of its own (sid_of), whose folders the caller granted to it.
+    `internet`: it may connect out, to the public internet only. Not to this computer or its network, which are other capabilities."""
     if not _IS_WINDOWS:
         raise SandboxUnavailable("AppContainer is Windows-only")
-    if not configured() and not ensure_provisioned():
-        raise SandboxUnavailable("AppContainer profile is not provisioned")
-
-    command = build_command(runtime, code, session_dir)
+    if (command is None) != (sid is None) or (internet and sid is None):
+        raise ValueError("a command needs a container of its own, and only such a one may have the internet")
+    if command is None:
+        if not configured() and not ensure_provisioned():
+            raise SandboxUnavailable("AppContainer profile is not provisioned")
+        command, sid = build_command(runtime, code, session_dir), sid_string()
 
     sid_ptr = ctypes.c_void_p()
-    if not _advapi32.ConvertStringSidToSidW(sid_string(), ctypes.byref(sid_ptr)):
+    if not _advapi32.ConvertStringSidToSidW(sid, ctypes.byref(sid_ptr)):
         raise SandboxUnavailable("could not resolve the AppContainer SID")
+    allowed = (_SidAndAttributes * 1)()
+    if internet:
+        internet_sid = ctypes.c_void_p()
+        if not _advapi32.ConvertStringSidToSidW(_INTERNET_CLIENT, ctypes.byref(internet_sid)):
+            raise SandboxUnavailable("could not resolve the internet capability")
+        allowed[0].Sid, allowed[0].Attributes = internet_sid, _SE_GROUP_ENABLED
 
     _k32.InitializeProcThreadAttributeList.argtypes = [
         ctypes.c_void_p, wt.DWORD, wt.DWORD, ctypes.POINTER(ctypes.c_size_t)]
@@ -699,8 +727,8 @@ def run(session_dir: Path, runtime: str, code: str, *, timeout_s: float,
         ctypes.POINTER(_ProcessInformation)]
     _k32.CreateProcessW.restype = wt.BOOL
 
-    caps = _SecurityCapabilities(AppContainerSid=sid_ptr, Capabilities=None,
-                                 CapabilityCount=0, Reserved=0)
+    caps = _SecurityCapabilities(AppContainerSid=sid_ptr, Capabilities=ctypes.cast(allowed, ctypes.c_void_p) if internet else None,
+                                 CapabilityCount=1 if internet else 0, Reserved=0)
     size = ctypes.c_size_t(0)
     _k32.InitializeProcThreadAttributeList(None, 1, 0, ctypes.byref(size))
     buf = ctypes.create_string_buffer(size.value)

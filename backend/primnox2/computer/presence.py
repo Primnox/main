@@ -162,7 +162,11 @@ def into_view(target: int, again: bool = False) -> "threading.Thread | None":
         return None
     try:
         if win32gui.IsIconic(target):
+            typing_in = win32gui.GetForegroundWindow()
             win32gui.ShowWindow(target, win32con.SW_SHOWNOACTIVATE)
+            # It is asked not to take the keyboard, and did all the same where no other window had it (on Windows, 2027-01-01).
+            if typing_in != target and win32gui.GetForegroundWindow() == target:
+                give_back(typing_in, target)
     except Exception:                                   # noqa: BLE001 — another user's, or an administrator's: it stays
         logger.info("into_view: the window couldn't be taken out of the taskbar", exc_info=True)
     moving = threading.Thread(target=_raise_behind, args=(panel, target), name="primnox2-into-view", daemon=True)

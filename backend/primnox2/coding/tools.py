@@ -50,7 +50,7 @@ ACTIVE: "contextvars.ContextVar[Path | None]" = contextvars.ContextVar("primnox_
 # measured on a real repo, the first call of the first turn was read_file on
 # README.md, which failed, then the model corrected itself to code_read.
 # And everything that runs in the sandbox, which a Code session hasn't got (own_python.py).
-HIDDEN_IN_CODE = frozenset({"list_folder", "read_file", "search_files", "change_files", "open_study"}) | own_python.SANDBOX_TOOLS
+HIDDEN_IN_CODE = frozenset({"list_folder", "read_file", "search_files", "change_files", "open_study", "look_at_page"}) | own_python.SANDBOX_TOOLS
 
 # Tools a Code session seldom needs: named, not described, until the session has been about them. A tool
 # named only is still called by its name (tools/registry.py named_only).

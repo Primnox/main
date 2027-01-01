@@ -18,6 +18,7 @@ import { issueTesterKey, openRouterKeys, testerKeyStatus, type TesterKeyDeps, pl
 import { creditIsOff, nudge, usageFor, usageWithoutKey } from './tester-limits-db.js';
 import { ControlsStore } from './controls.js';
 import { Slips, machineFromEnv, registerMachine } from './machine.js';
+import { Looks, pagesFromEnv, registerPages } from './pages.js';
 import { Shares, registerOpenShares, registerShares } from './shares.js';
 import type { Health } from './health.js';
 import { registerAdmin, registerOperations, roleOf } from './admin.js';
@@ -164,6 +165,8 @@ export function registerRoutes(app: FastifyInstance, health?: Health): void {
   const r2 = r2FromEnv();
   // Where web chats' files are made (machine.ts): off, and made in the person's own browser, until its four settings are there.
   const machine = machineFromEnv();
+  // What opens web pages for web chats (pages.ts): off until its two settings are there.
+  const pages = pagesFromEnv();
   const devices = pgDevicesDb(pool);
   watchSessions((id) => devices.exists(id));
   app.register(async (r) => {
@@ -178,6 +181,7 @@ export function registerRoutes(app: FastifyInstance, health?: Health): void {
     registerOperations(r, controls, health, shares, async () => (machine ? { on: !(await controls.read()).off.includes('files'), ...(await slips.today()) } : null));
     registerShares(r, shares);
     registerMachine(r, machine, controls, slips);
+    registerPages(r, pages, controls, new Looks({ person: config.pagesPersonDay, all: config.pagesAllDay }));
     registerCredits(r);
     registerDevices(r, devices);
     registerDocsTicket(r, docs);

@@ -867,7 +867,7 @@ export function ChatView({
     for (const t of [...state.turns].reverse()) {
       for (const c of [...t.toolCalls].reverse()) {
         for (const l of c.links ?? []) {
-          const opened = c.name === 'fetch_url';
+          const opened = c.name === 'fetch_url' || c.name === 'look_at_page';
           const prev = seen.get(l.url);
           // Merged both ways: a page opened after it was found by a search
           // has no title or snippet of its own and keeps the search's (the

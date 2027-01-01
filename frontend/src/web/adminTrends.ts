@@ -56,7 +56,7 @@ export function needs(d: { asked: AdminRequest[] | null; overview: Overview | nu
   if (waiting) out.push({ id: 'requests', words: `${many(waiting, 'person', 'people')} ${waiting === 1 ? 'is' : 'are'} waiting for AI credits.`, go: 'Answer', to: 'requests' });
   if (broke) out.push({ id: 'broke', words: `The server broke off ${broke === 1 ? 'once' : `${broke} times`} this week.`, go: 'See why', to: 'server' });
   const off = d.server?.controls.off ?? [];
-  const PART: Record<string, string> = { sync: 'chats going between PCs and the web', credits: 'AI credits', files: 'making files on Primnox’s computer' };
+  const PART: Record<string, string> = { sync: 'chats going between PCs and the web', credits: 'AI credits', files: 'making files on Primnox’s computer', pages: 'looking at web pages in web chats' };
   if (off.length) out.push({ id: 'off', words: `Paused for everybody: ${off.map((p) => PART[p] ?? p).join(', ')}.`, go: 'Change it', to: 'server' });
   const paused = d.overview?.people.paused_now ?? 0;
   if (paused) out.push({ id: 'paused', words: `${many(paused, 'person', 'people')} can’t use AI credits now: limit reached, or paused.`, go: 'See who', to: 'people', filter: 'paused' });

@@ -63,5 +63,8 @@ export const config = {
   // Files made on AWS Lambda for web chats (machine.ts), in 24 hours. Past either, the person's own browser makes them.
   filesPersonDay: num('FILES_PERSON_DAY', 60),
   filesAllDay: num('FILES_ALL_DAY', 600),
+  // Web pages that web chats look at (pages.ts), in 24 hours.
+  pagesPersonDay: num('PAGES_PERSON_DAY', 60),
+  pagesAllDay: num('PAGES_ALL_DAY', 1000),
   testerUsageCheckMs: num('TESTER_USAGE_CHECK_MS', 120_000),
 } as const;

@@ -9,7 +9,7 @@ lead: What leaves your computer, when, and what never does.
 | Your chats, memory, files and settings | No |
 | What you send to a **local** model | No |
 | What you send to a **hosted** model | Yes, to that service, as you write it. With the [Privacy Mirror](#the-privacy-mirror) switched on, personal details are swapped out first where they are found |
-| Web searches and pages you ask for | Yes, to the search service and that site |
+| Web searches and pages you ask for | Yes, to the search service and that site. The browser that takes pictures of pages is fetched from npm the first time, 18 MB |
 | Looking for updates, and fetching the models for the Privacy Mirror, memory search and hearing videos, once | Only what any download shows: your IP address and that it is Primnox. To Cloudflare; to GitHub or Hugging Face when it doesn't answer |
 | Whether Primnox's team has a message for everybody, or has paused a part | Only what any request shows: your IP address. Asked every few minutes while Primnox is open, without saying who asks. The answer is a sentence and the names of parts, never a command. To Primnox's server |
 | Signing in | Yes, your email address, to Primnox's account service |

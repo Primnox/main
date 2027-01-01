@@ -32,6 +32,7 @@ function words(name: string, a: Record<string, unknown>): Words {
     case 'web_search': return w('web', `Searching the web${sought(a.query)}`, `Searched the web${sought(a.query)}`);
     case 'fetch_url':
     case 'read_page': return w('page', `Reading ${host(a.url)}`, `Read ${host(a.url)}`);
+    case 'look_at_page': return w('page', `Looking at ${host(a.url)}`, `Looked at ${host(a.url)}`);
     case 'run_python': return w('code', 'Running Python', 'Ran Python');
     case 'run_node': return w('code', 'Running JavaScript', 'Ran JavaScript');
     case 'run_shell': return w('code', 'Running a command', 'Ran a command');

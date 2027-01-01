@@ -809,7 +809,7 @@ register(ToolSpec(
 
 # ── Reading ──────────────────────────────────────────────────────────────────
 
-def _shown(stored: dict, image, target: targets.Target, ctx: ToolContext, blind: bool) -> "tuple[list, str]":
+def _shown(drawn: bytes, image, target: targets.Target, ctx: ToolContext, blind: bool) -> "tuple[list, str]":
     """The screenshot for the model itself, where it may look, and what to say of it.
 
     Until 2027-01-01 it was kept and shown to the person only: a model that can see was told that there was a screenshot, never
@@ -820,7 +820,7 @@ def _shown(stored: dict, image, target: targets.Target, ctx: ToolContext, blind:
     taken = f"\nA screenshot ({image.width}×{image.height}) was captured and is shown to the user."
     profile = turns.model_profile_of_turn(ctx.turn_id) if ctx.turn_id else None
     looks = images.may_look(*context.provider_for(profile or turns.model_profile_of(ctx.conversation_id)), ctx.conversation_id)
-    picture = next(iter(images.for_assets([stored])), None) if looks else None
+    picture = images.of_bytes(drawn, f"{target.title or 'window'}.png") if looks else None
     if picture is None:
         return [], taken + (" You can't be shown it: this model reads words only, or the Privacy Mirror keeps pictures on this computer. "
                             "Don't guess what is in the window or where; tell the user that it takes a model that can see pictures."
@@ -1059,8 +1059,9 @@ def _read_window(args: dict, ctx: ToolContext) -> dict:
         if wants_image:
             try:
                 image = active.capture()
+                drawn = vision.to_png(image)
                 stored = assets.ingest_bytes(
-                    vision.to_png(image),
+                    drawn,
                     f"{snapshot.title or 'window'}.png",
                     # `screenshot`, not a new `computer_use` source: the assets
                     # table CHECKs this column against a fixed vocabulary, and
@@ -1069,7 +1070,7 @@ def _read_window(args: dict, ctx: ToolContext) -> dict:
                     source="screenshot",
                     conversation_id=ctx.conversation_id, turn_id=ctx.turn_id)
                 ref = stored["id"]
-                pictures, said = _shown(stored, image, active.target, ctx, blind=snapshot.blind)
+                pictures, said = _shown(drawn, image, active.target, ctx, blind=snapshot.blind)
                 body.append(said)
             except (vision.CaptureError, assets.NotKept) as exc:
                 # The capture failing is not the read failing — the tree is

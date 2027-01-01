@@ -24,7 +24,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2, 3, 4, knowledge graph, the real REA]
+        part: [1, 2, 3, 4, knowledge graph, the real REA, the real page browser]
     defaults:
       run:
         shell: bash
@@ -46,6 +46,9 @@ jobs:
           elif [ "$PART" = 'the real REA' ]; then
             export PRIMNOX2_REAL_REA=1               # fetched, started and used, as on somebody's computer (coding/rea.py)
             ls tests/test_rea.py > part.txt
+          elif [ "$PART" = 'the real page browser' ]; then
+            export PRIMNOX2_REAL_BLOOD=1             # fetched and run in its container (integrations/blood.py)
+            ls tests/test_blood.py > part.txt
           else
             ls tests/test_*.py | grep -v -e test_code_race.py -e test_sandbox_bubblewrap.py -e test_knowledge_graph.py \
               | awk -v part="$PART" 'NR % 4 == part - 1' > part.txt

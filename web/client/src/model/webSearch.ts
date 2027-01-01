@@ -31,8 +31,8 @@ export function withWebSearch(extra?: Record<string, unknown>): Record<string, u
   return { ...(extra ?? {}), tools: [...tools, WEB_SEARCH_TOOL] };
 }
 
-/** Added to the system prompt when search is on. */
-export function webSearchPrompt(now: Date): string {
+/** Added to the system prompt when search is on. `opensPages`: the chat can look at a page itself (frontend/src/web/pages/look.ts). */
+export function webSearchPrompt(now: Date, opensPages = false): string {
   const day = now.toISOString().slice(0, 10);
-  return `\n\nToday is ${day}. You can search the web: do it for anything recent or time-sensitive, for facts you are unsure of, and when the person pastes a link (search for that page; you cannot open links directly). Do not search for things you already know well. When you use search results, cite them as Markdown links named by the site, like [bbc.com](https://www.bbc.com/...).`;
+  return `\n\nToday is ${day}. You can search the web: do it for anything recent or time-sensitive, for facts you are unsure of${opensPages ? '. A link the person gives you is opened, not searched for' : ', and when the person pastes a link (search for that page; you cannot open links directly)'}. Do not search for things you already know well. When you use search results, cite them as Markdown links named by the site, like [bbc.com](https://www.bbc.com/...).`;
 }

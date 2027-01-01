@@ -21,6 +21,7 @@ import type { Job, Made, MadeFile } from './python';
 import { onMachine, type MachineApi } from './python/machine';
 import { WHERE, askWhere } from './python/where';
 import { FILES_PROMPT, ScriptStream, namedIn } from './python/script';
+import { LOOK_PROMPT, LookStream, MOST_LOOKS, aboutPage, inWords, pictureName, type PagesApi } from './pages/look';
 import { SharesError, type SharesApi } from './shares';
 import { applyEdits, editsIn } from '../lib/patchText';
 import { FileMissing, Files, FilesFull, KEEP_VERSIONS, MAX_FILE_BYTES, isOffice, kindOf, madeKind, readBytes, toBase64, type FileMeta } from './files';
@@ -172,6 +173,8 @@ export type BackendOptions = {
   maker?: (job: Job) => Promise<Made>;
   /** Primnox's own computer for it (python/machine.ts), asked first by whoever chose it. */
   machine?: MachineApi;
+  /** What opens web pages for a chat (pages/look.ts). */
+  pages?: PagesApi;
   /** Chats shared by a link (shares.ts). */
   shares?: SharesApi;
   /** Email someone a link that signs them in (an invitation). */
@@ -219,6 +222,7 @@ export class WebBackend {
   private devices: DevicesApi | undefined;
   private maker: BackendOptions['maker'];
   private machine: MachineApi | undefined;
+  private pages: PagesApi | undefined;
   private shares: SharesApi | undefined;
   private sendSignInLink: BackendOptions['sendSignInLink'];
   private betaNotice: BackendOptions['betaNotice'];
@@ -233,6 +237,7 @@ export class WebBackend {
     this.devices = opts.devices;
     this.maker = opts.maker;
     this.machine = opts.machine;
+    this.pages = opts.pages;
     this.shares = opts.shares;
     this.sendSignInLink = opts.sendSignInLink;
     this.betaNotice = opts.betaNotice;
@@ -1786,11 +1791,14 @@ export class WebBackend {
     const makes = keeps && !!this.files && typeof WebAssembly === 'object' && typeof document === 'object';
     // OpenRouter can search the web for the model (webSearch.ts); other providers can't.
     const searches = isOpenRouter(profile.base_url);
+    // Known from before, or said at once: no reply waits for it.
+    const looking = !!this.pages && (await Promise.race([this.pages.on(), new Promise<boolean>((r) => setTimeout(() => r(false), 1500))]));
     const system =
       (keeps
         ? SYSTEM_PROMPT + cardsPrompt(this.store.settings['chat.cards'], this.store.settings['look.style']) + (makes ? FILES_PROMPT : '') + ARTIFACT_PROMPT + artifactContext([...this.store.artifacts.values()].filter((a) => a.conversation_id === cid))
         : SYSTEM_PROMPT + cardsPrompt(this.store.settings['chat.cards'], this.store.settings['look.style'])) +
-      (searches ? webSearchPrompt(new Date()) : '') +
+      (searches ? webSearchPrompt(new Date(), looking) : '') +
+      (looking ? LOOK_PROMPT : '') +
       (conv?.incognito ? '' : called(this.store.settings['person.name'])) +
       this.memory.prompt(conv, list) +
       personal(this.store.settings['chat.instructions']) +
@@ -1954,7 +1962,14 @@ export class WebBackend {
           this.bus.emit(cid, tid, 'tool.call', { name: 'make_files', arguments: {} });
         })
       : null;
-    const read = (piece: string) => {
+    // A page it asks to look at (pages/look.ts): opened when it has stopped, and then it goes on.
+    const looks = looking ? new LookStream() : null;
+    let looked = 0;
+    /** Where in `text` this go began. */
+    let goFrom = 0;
+    const pagesShown: ChatMessage[] = [];
+    const read = (given: string) => {
+      const piece = looks ? looks.push(given) : given;
       const shown = arts ? arts.push(piece) : piece;
       if (!shown || mending) return;
       // A reply that begins with its script begins, for the person, with a few empty lines.
@@ -1965,6 +1980,11 @@ export class WebBackend {
     };
     const finishArtifacts = async () => {
       if (scripts) read(scripts.end());
+      if (looks) {
+        const held = looks.end();
+        looks.take();
+        if (held) read(held);
+      }
       if (making && ac.signal.aborted) made('error', 'stopped');
       if (!arts) return;
       const tail = arts.end();
@@ -2014,6 +2034,16 @@ export class WebBackend {
           finish = ev.finishReason;
         } else if (ev.type === 'error') {
           if (ev.code === 'cancelled_by_user' || ac.signal.aborted) break;
+          // The picture of a page was for a model that reads words only. It has the words.
+          if (ev.code === 'no_pictures' && pagesShown.some((m) => m.attachments)) {
+            for (const m of pagesShown) {
+              if (!m.attachments) continue;
+              delete m.attachments;
+              m.content += '\n[You can’t be shown the picture: this model reads words only. Never say how the page looks.]';
+            }
+            source = open();
+            continue attempts;
+          }
           // A paused or spent beta key looks like a refused key to OpenRouter's caller:
           // say which limit it was and when it frees up, not "check your key".
           const onCredits = profile.name === TESTER_PROFILE_NAME && (ev.code === 'provider_auth' || ev.code === 'provider_quota');
@@ -2048,6 +2078,44 @@ export class WebBackend {
           }
           return;
         }
+      }
+      const wanted = looks && !ac.signal.aborted ? looks.take() : null;
+      if (wanted) {
+        flush();
+        const more = looked < MOST_LOOKS;
+        this.bus.emit(cid, tid, 'tool.call', { name: 'look_at_page', arguments: { url: wanted.url } });
+        setStatus('tool_running');
+        const page = more ? await this.pages!.look(wanted, ac.signal).catch(() => null) : ({ ok: false, why: 'enough' } as const);
+        if (!page || ac.signal.aborted) {
+          this.bus.emit(cid, tid, 'tool.result', { name: 'look_at_page', status: 'error', summary: 'stopped' });
+          break;
+        }
+        this.bus.emit(cid, tid, 'tool.result', page.ok
+          ? { name: 'look_at_page', status: 'success', summary: page.title || page.url, links: [{ title: page.title, url: page.url }] }
+          : { name: 'look_at_page', status: 'error', summary: page.why === 'enough' ? 'enough pages for one answer' : inWords(page.why) });
+        if (page.ok && keeps && this.files) {
+          const data = Uint8Array.from(atob(page.picture), (c) => c.charCodeAt(0));
+          const what = await this.keepMade(turn, { name: pictureName(page.title, page.url), data }).catch(() => 'The picture of the page couldn’t be kept.');
+          if (what) notes.push(what);
+        }
+        // One more than it may have: told once, and after that what it asks for is left alone.
+        if (looked > MOST_LOOKS) break;
+        looked++;
+        const told: ChatMessage = page.ok
+          ? { role: 'user', content: aboutPage(page, looked < MOST_LOOKS), attachments: [{ type: 'image', mime: 'image/jpeg', data: page.picture }] }
+          : { role: 'user', content: `[Primnox] ${wanted.url} wasn’t opened. ${page.why === 'enough' ? 'That were enough pages for one answer.' : inWords(page.why)} Go on with your answer without it, and say so if it matters. Don’t repeat what you said before.` };
+        pagesShown.push(told);
+        clean.push({ role: 'assistant', content: `${text.slice(goFrom).trim()}\n<look-at>${wanted.url}</look-at>`.trim() }, told);
+        if (text.trim() && !text.endsWith('\n\n')) {
+          text = `${text.trimEnd()}\n\n`;
+          pending = '\n\n';
+        }
+        goFrom = text.length;
+        replied = false;
+        spentIn = tokensIn ?? 0;
+        spentOut = tokensOut ?? 0;
+        source = open();
+        continue attempts;
       }
       if (!replied && !askedAgain && !ac.signal.aborted) {
         askedAgain = true;
