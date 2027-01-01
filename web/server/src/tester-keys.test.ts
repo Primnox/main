@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { issueTesterKey, openRouterKeys, testerKeyStatus, type IssuedRow, type TesterKeyDeps } from './tester-keys.js';
+import { deviceOf, issueTesterKey, openRouterKeys, testerKeyStatus, type IssuedRow, type TesterKeyDeps } from './tester-keys.js';
 
 const NOW = new Date('2026-12-10T12:00:00Z');
 const USER = '11111111-2222-3333-4444-555555555555';
@@ -16,10 +16,14 @@ function makeDeps(over: Partial<TesterKeyDeps> = {}) {
     reissuesPer30d: 2,
     now: () => NOW,
     isTester: async (email) => email.toLowerCase() === 'tester@example.com',
-    activeKey: async (userId, place) => rows.find((r) => r.userId === userId && r.place === place && !r.disabledAt) ?? null,
-    issuedSince: async (userId, since, place) => rows.filter((r) => r.userId === userId && r.place === place && r.createdAt >= since).length,
+    maxPcs: 3,
+    activeKeys: async (userId, place) => rows.filter((r) => r.userId === userId && r.place === place && !r.disabledAt),
+    issuedSince: async (userId, since, place, device) => {
+      const all = rows.filter((r) => r.userId === userId && r.place === place && r.createdAt >= since);
+      return { all: all.length, here: all.filter((r) => r.device === device).length };
+    },
     saveKey: async (row) => {
-      if (rows.some((r) => r.userId === row.userId && r.place === row.place && !r.disabledAt)) throw new Error('unique violation');
+      if (rows.some((r) => r.userId === row.userId && r.place === row.place && r.device === row.device && !r.disabledAt)) throw new Error('unique violation');
       rows.push({ ...row, id: `row${rows.length + 1}`, createdAt: NOW, disabledAt: null });
     },
     markDisabled: async (id) => {
@@ -83,10 +87,52 @@ describe('giving a tester their own capped key', () => {
     expect((await issueTesterKey(deps, me, { replace: false, place: 'desktop' })).ok).toBe(true);
     expect(disabled).toEqual([]);
     expect(rows.filter((r) => !r.disabledAt).map((r) => r.place)).toEqual(['web', 'desktop']);
-    // A second PC: the first one's key goes, and the web's still doesn't.
+    // A second one that doesn't say which PC it is (apps older than 7.5): the first one's key goes, and the web's still doesn't.
     expect(await issueTesterKey(deps, me, { replace: false, place: 'desktop' })).toEqual({ ok: false, code: 'already_issued' });
     expect((await issueTesterKey(deps, me, { replace: true, place: 'desktop' })).ok).toBe(true);
     expect(disabled).toEqual(['hash2']);
+  });
+
+  const PC = 'aaaaaaaa-0000-5000-8000-00000000000';
+  const pc = (n: number) => ({ place: 'desktop' as const, device: `${PC}${n}` });
+
+  it('each PC gets one of its own, and the others go on working', async () => {
+    const { deps, rows, disabled } = makeDeps();
+    for (const n of [1, 2, 3]) expect((await issueTesterKey(deps, me, { replace: false, ...pc(n) })).ok).toBe(true);
+    expect(disabled).toEqual([]);
+    expect(rows.filter((r) => !r.disabledAt)).toHaveLength(3);
+    // The same PC asking again has one: a key it lost is changed only when it says so.
+    expect(await issueTesterKey(deps, me, { replace: false, ...pc(2) })).toEqual({ ok: false, code: 'already_here' });
+    expect((await issueTesterKey(deps, me, { replace: true, ...pc(2) })).ok).toBe(true);
+    expect(disabled).toEqual(['hash2']);
+  });
+
+  it('one PC more than there may be takes the place of the first, and only when asked to', async () => {
+    const { deps, disabled } = makeDeps();
+    for (const n of [1, 2, 3]) await issueTesterKey(deps, me, { replace: false, ...pc(n) });
+    expect(await issueTesterKey(deps, me, { replace: false, ...pc(4) })).toEqual({ ok: false, code: 'too_many_pcs' });
+    expect(disabled).toEqual([]);
+    expect((await issueTesterKey(deps, me, { replace: true, ...pc(4) })).ok).toBe(true);
+    expect(disabled).toEqual(['hash1']);
+  });
+
+  it('a PC that calls itself another each time runs out of keys', async () => {
+    const { deps, created, rows } = makeDeps();
+    for (let n = 0; n < 30; n += 1) await issueTesterKey(deps, me, { replace: true, place: 'desktop', device: `${PC}${n}` });
+    expect(created.length).toBe(9); // three PCs, each with its first key and two changes
+    expect(rows.filter((r) => !r.disabledAt).length).toBeLessThanOrEqual(3);
+  });
+
+  it('asked for by many at the same moment, no more than three can spend', async () => {
+    const { deps, rows } = makeDeps();
+    await Promise.all(Array.from({ length: 12 }, (_, n) => issueTesterKey(deps, me, { replace: false, place: 'desktop', device: `${PC}${n}` })));
+    expect(rows.filter((r) => !r.disabledAt).length).toBeLessThanOrEqual(3);
+  });
+
+  it('what a PC calls itself is held to what one looks like, and the web has no PC', () => {
+    expect(deviceOf(`${PC}1`, 'desktop')).toBe(`${PC}1`);
+    for (const x of ['', 'my laptop', "'; drop table", 'a'.repeat(65), 7, null]) expect(deviceOf(x, 'desktop')).toBe('');
+    expect(deviceOf(`${PC}1`, 'web')).toBe('');
   });
 
   it('no replacement key while a 5-hour or weekly window is spent', async () => {

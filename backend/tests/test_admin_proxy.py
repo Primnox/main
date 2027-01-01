@@ -93,7 +93,7 @@ def test_using_ai_credits_here_keeps_the_key_in_the_keychain_and_shows_it_to_nob
         answers[("POST", "/model-key")] = (200, {"key": "sk-or-secret", "limit_usd": 1})
         r = c.post("/web/beta-credit/use", json={"replace": True})
         assert r.json()["in_use"] is True and "sk-or-secret" not in r.text
-        assert ("POST", "/model-key", "Bearer tok", {"place": "desktop", "replace": True}) in seen
+        assert any(s[:2] == ("POST", "/model-key") and s[3]["place"] == "desktop" and s[3]["replace"] is True for s in seen)
         assert kept[admin_proxy.CREDIT_PROFILE] == "sk-or-secret"
         assert "sk-or-secret" not in json.dumps(models.profiles())
     finally:
@@ -221,7 +221,7 @@ def test_a_fresh_key_from_an_admin_reaches_this_pc_with_the_next_message(on_this
     said, route = ask(openrouter, other)
     assert said == "hello" and openrouter.asked_with == ["sk-or-first", "sk-or-fresh"]
     assert other.asked_with == [] and gateway.failover_notice(route) is None             # nobody else answered for it
-    assert seen[-1] == ("POST", "/model-key", "Bearer tok", {"place": "desktop", "replace": False})
+    assert seen[-1][:2] == ("POST", "/model-key") and seen[-1][3]["place"] == "desktop" and seen[-1][3]["replace"] is False
     assert models.get_key(admin_proxy.CREDIT_PROFILE) == "sk-or-fresh" and os.environ["PRIMNOX_API_KEY"] == "sk-or-fresh"
     assert c.get("/web/beta-credit").json()["in_use"] is True
     # A reply that was on its way with the old key takes the new one, and doesn't ask for a third.
@@ -486,3 +486,43 @@ def test_the_days_asked_for_are_one_of_three(server):
     for asked, sent in (("7", 7), ("90", 90), ("12", 30)):
         c.get(f"/web/admin/trends?days={asked}")
         assert "/admin/trends" in seen[-1][1] and (f"days={sent}" in seen[-1][1] or seen[-1][1].endswith("/trends"))
+
+
+def test_each_pc_has_a_key_of_its_own(on_this_pc):
+    """Setting the credits up on a second PC switched them off on the first (until 2027-01-02)."""
+    from primnox2.account import checkin
+    c, seen, answers, who = on_this_pc
+    asked = [s[3] for s in seen if s[:2] == ("POST", "/model-key")]
+    assert asked and all(a["device"] == checkin.row_id("", "u1") and a["replace"] is False for a in asked)
+    who["device_id"] = "b" * 32                                                          # another PC of the same person
+    answers[("GET", "/api/v1/key")] = (401, {})
+    c.post("/web/beta-credit/use", json={})
+    other = [s[3] for s in seen if s[:2] == ("POST", "/model-key")][-1]
+    assert other["device"] != asked[0]["device"] and "b" * 32 not in other["device"]     # which PC, and not its own number
+
+
+def test_one_pc_too_many_is_asked_before_another_stops(on_this_pc):
+    c, seen, answers, _who = on_this_pc
+    answers[("GET", "/api/v1/key")] = (401, {})
+    answers[("POST", "/model-key")] = (409, {"error": "too_many_pcs"})
+    r = c.post("/web/beta-credit/use", json={})
+    assert r.status_code == 409 and "as many PCs as they can be" in r.json()["detail"] and "Use them here instead" in r.json()["detail"]
+    assert [s[3]["replace"] for s in seen if s[:2] == ("POST", "/model-key")][-1] is False
+
+
+def test_a_key_this_pc_lost_is_changed_without_stopping_another(on_this_pc, monkeypatch):
+    c, seen, answers, _who = on_this_pc
+    answers[("GET", "/api/v1/key")] = (401, {})
+    real, asked = admin_proxy._call, []
+
+    def server(method, path, body=None):
+        if path != "/model-key":
+            return real(method, path, body)
+        asked.append(body["replace"])
+        if body["replace"]:
+            return {"key": "sk-or-again"}
+        answers[("POST", "/model-key")] = (409, {"error": "already_here"})
+        return real(method, path, body)
+    monkeypatch.setattr(admin_proxy, "_call", server)
+    assert c.post("/web/beta-credit/use", json={}).json()["in_use"] is True
+    assert asked == [False, True]

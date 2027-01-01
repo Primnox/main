@@ -70,7 +70,7 @@ export function useAiCredits(everyMs: number | null = 60_000, on = true) {
     look,
     forgetError: useCallback(() => setError(null), []),
     ask: (note: string) => act('ask', () => post('request', { note })),
-    /** `instead`: another PC has them; it stops, and this one goes on. */
+    /** `instead`: as many PCs as may have them do; the first of them stops, and this one goes on. */
     use: (instead = false) =>
       act('use', () => post('use', { replace: instead })).then((ok) => {
         if (ok) window.dispatchEvent(new Event(CREDITS_USED));
@@ -79,5 +79,5 @@ export function useAiCredits(everyMs: number | null = 60_000, on = true) {
   };
 }
 
-/** The two things a second PC may be told: said by the backend, and asked about here. */
-export const onAnotherPc = (error: string | null) => !!error && error.includes('another PC');
+/** What one PC too many is told (backend account/admin_proxy.py): said there, and asked about here. */
+export const onAnotherPc = (error: string | null) => !!error && /another PC|use them here instead/i.test(error);

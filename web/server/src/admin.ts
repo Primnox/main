@@ -475,7 +475,7 @@ export function registerAdmin(r: FastifyInstance): void {
     if (off || !left) await writeLog(me.email, 'credit.fresh_key', email, { retired: off });
     if (left)
       return refuse(reply, 502, off
-        ? 'One of their two keys is off, and OpenRouter didn’t switch the other one off. Try again in a minute.'
+        ? `${off} of their ${off + left} keys ${off === 1 ? 'is' : 'are'} off, and OpenRouter didn’t switch off the rest. Try again in a minute.`
         : 'OpenRouter didn’t switch the old key off. Try again in a minute.');
     return { ok: true, retired: off };
   });

@@ -87,25 +87,32 @@ export interface IssuedRow {
   userId: string;
   keyHash: string;
   limitUsd: number;
+  device: string;
   createdAt: Date;
   disabledAt: Date | null;
 }
 
-/** Where a key is used. One each: the web's is in a vault the desktop app can't open (migration 0014). Both spend from
- *  the same person's limits (tester-limits-db.ts). */
+/** Where a key is used. The web has one: it is in a vault the desktop app can't open (migration 0014). Each PC has its own
+ *  (0022). All of them spend from the same person's limits (tester-limits-db.ts). */
 export type Place = 'web' | 'desktop';
 export const placeOf = (x: unknown): Place => (x === 'desktop' ? 'desktop' : 'web');
+/** Which PC, or '' for the web and for desktop apps that don't say. Theirs to choose, so it is held to what one looks like. */
+export const deviceOf = (x: unknown, place: Place): string => (place === 'desktop' && typeof x === 'string' && /^[0-9a-f-]{8,64}$/i.test(x) ? x.toLowerCase() : '');
 
 export interface TesterKeyDeps {
   managementKey: string;
   monthlyLimitUsd: number;
   reissuesPer30d: number;
+  /** On how many PCs at once. Each key could spend a month's credits by itself before the next sweep sees it, so not many. */
+  maxPcs: number;
   now(): Date;
   isTester(email: string): Promise<boolean>;
-  activeKey(userId: string, place: Place): Promise<IssuedRow | null>;
-  issuedSince(userId: string, since: Date, place: Place): Promise<number>;
-  /** Throws if the person already has an active key in that place (a unique index). */
-  saveKey(row: { userId: string; keyHash: string; limitUsd: number; place: Place }): Promise<void>;
+  /** The keys that can spend in that place, the oldest first. */
+  activeKeys(userId: string, place: Place): Promise<IssuedRow[]>;
+  /** How many were made in that place since then, and how many of them for this device. */
+  issuedSince(userId: string, since: Date, place: Place, device: string): Promise<{ all: number; here: number }>;
+  /** Throws if the person already has an active key for that device (a unique index). */
+  saveKey(row: { userId: string; keyHash: string; limitUsd: number; place: Place; device: string }): Promise<void>;
   /** `usd`: all the key ever spent, read once it was off; null when that couldn't be read. */
   markDisabled(id: string, usd: number | null): Promise<void>;
   /** This person's monthly cap, where an admin raised it (roles.month_usd); default otherwise. */
@@ -125,7 +132,8 @@ export type IssueResult =
   | { ok: true; key: string; limitUsd: number }
   | {
       ok: false;
-      code: 'not_configured' | 'not_a_tester' | 'already_issued' | 'too_many_replacements' | 'limit_reached' | 'openrouter_failed';
+      /** `already_here`: this PC has one. `too_many_pcs`: others have as many as there may be, and one has to give way. */
+      code: 'not_configured' | 'not_a_tester' | 'already_issued' | 'already_here' | 'too_many_pcs' | 'too_many_replacements' | 'limit_reached' | 'openrouter_failed';
       /** What OpenRouter said, for the server log only. */
       detail?: string;
     };
@@ -143,17 +151,24 @@ export async function testerKeyStatus(
   place: Place = 'web',
 ): Promise<{ eligible: boolean; issued: boolean; limitUsd: number }> {
   const ok = await eligible(deps, who);
-  const issued = ok ? !!(await deps.activeKey(who.userId, place)) : false;
+  const issued = ok ? (await deps.activeKeys(who.userId, place)).length > 0 : false;
   return { eligible: ok, issued, limitUsd: deps.monthlyLimitUsd };
 }
 
-export async function issueTesterKey(deps: TesterKeyDeps, who: Who, opts: { replace: boolean; place?: Place }): Promise<IssueResult> {
+export async function issueTesterKey(deps: TesterKeyDeps, who: Who, opts: { replace: boolean; place?: Place; device?: string }): Promise<IssueResult> {
   const place = opts.place ?? 'web';
+  const device = opts.device ?? '';
+  const most = place === 'desktop' ? Math.max(1, deps.maxPcs) : 1;
   if (!deps.managementKey) return { ok: false, code: 'not_configured' };
   if (!(await eligible(deps, who))) return { ok: false, code: 'not_a_tester' };
 
-  const active = await deps.activeKey(who.userId, place);
-  if (active && !opts.replace) return { ok: false, code: 'already_issued' };
+  const spending = await deps.activeKeys(who.userId, place);
+  const own = spending.find((k) => k.device === device);
+  if (own && !opts.replace) return { ok: false, code: device ? 'already_here' : 'already_issued' };
+  const full = !own && spending.length >= most;
+  if (full && !opts.replace) return { ok: false, code: 'too_many_pcs' };
+  // The one that goes off for this one: this PC's own, or with no room left the one that has been there longest.
+  const active = own ?? (full ? spending[0] : undefined);
   // A new key would otherwise be a way round a spent window or an admin's pause. Whichever place it is for: only a
   // replacement was asked about, so somebody paused on the web got a key for the desktop that worked (2026-12-28).
   try {
@@ -166,8 +181,10 @@ export async function issueTesterKey(deps: TesterKeyDeps, who: Who, opts: { repl
   // theirs to replace: it is their first, or an admin took the last one back (admin.ts retireKey), and an admin's third
   // fresh key in a month never arrived (2026-12-29).
   const since = new Date(deps.now().getTime() - REPLACEMENT_WINDOW_DAYS * DAY_MS);
-  if (active && (await deps.issuedSince(who.userId, since, place)) >= 1 + deps.reissuesPer30d) {
-    return { ok: false, code: 'too_many_replacements' };
+  // Counted for this PC, and for all of them together: a PC names itself, and could be a new one each time.
+  if (active) {
+    const made = await deps.issuedSince(who.userId, since, place, device);
+    if (made.here >= 1 + deps.reissuesPer30d || made.all >= most * (1 + deps.reissuesPer30d)) return { ok: false, code: 'too_many_replacements' };
   }
 
   // The old key goes off before a new one exists, so two never spend at once.
@@ -191,18 +208,26 @@ export async function issueTesterKey(deps: TesterKeyDeps, who: Who, opts: { repl
   }
 
   try {
-    await deps.saveKey({ userId: who.userId, keyHash: made.hash, limitUsd: cap, place });
+    await deps.saveKey({ userId: who.userId, keyHash: made.hash, limitUsd: cap, place, device });
   } catch {
     // Another request won the race; don't leave a second key able to spend.
     await deps.openrouter.disable(made.hash).catch(() => undefined);
-    return { ok: false, code: 'already_issued' };
+    return { ok: false, code: device ? 'already_here' : 'already_issued' };
+  }
+  const takeBack = async () => {
+    const mine = (await deps.activeKeys(who.userId, place)).find((k) => k.keyHash === made.hash);
+    const off = await deps.openrouter.disable(made.hash).then(() => true, () => false);
+    if (off && mine) await deps.markDisabled(mine.id, await spentBy(deps.openrouter, made.hash));
+  };
+  // Several PCs asking in the same second all found room. Each looks again once its key is saved, and gives it back.
+  if ((await deps.activeKeys(who.userId, place)).length > most) {
+    await takeBack();
+    return { ok: false, code: 'too_many_pcs' };
   }
   // Making a key takes a second or so. Somebody whose role went in the meantime had no key yet to switch off, and
   // kept this one. Asked after it is saved: from here on, whoever removes the role finds it (admin.ts retireKey).
   if (!(await eligible(deps, who))) {
-    const mine = await deps.activeKey(who.userId, place);
-    const off = await deps.openrouter.disable(made.hash).then(() => true, () => false);
-    if (off && mine?.keyHash === made.hash) await deps.markDisabled(mine.id, await spentBy(deps.openrouter, made.hash));
+    await takeBack();
     return { ok: false, code: 'not_a_tester' };
   }
   return { ok: true, key: made.key, limitUsd: cap };

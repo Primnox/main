@@ -14,7 +14,7 @@ import { pool, tx } from './db.js';
 import { BadBatch, putRecords, Saves, syncAfter, validateBatch } from './records.js';
 import { costOf, inFlightHook, limits } from './inflight.js';
 import { config } from './config.js';
-import { issueTesterKey, openRouterKeys, testerKeyStatus, type TesterKeyDeps, placeOf } from './tester-keys.js';
+import { issueTesterKey, openRouterKeys, testerKeyStatus, type TesterKeyDeps, deviceOf, placeOf } from './tester-keys.js';
 import { creditIsOff, nudge, usageFor, usageWithoutKey } from './tester-limits-db.js';
 import { ControlsStore } from './controls.js';
 import { Slips, machineFromEnv, registerMachine } from './machine.js';
@@ -84,49 +84,50 @@ const TESTER_KEY_STATUS: Record<string, number> = {
   not_configured: 503,
   not_a_tester: 403,
   already_issued: 409,
+  already_here: 409,
+  too_many_pcs: 409,
   too_many_replacements: 429,
   limit_reached: 429,
   openrouter_failed: 502,
 };
 
-function testerKeyDeps(): TesterKeyDeps {
+/** Exported for its test against a real database (tester-pcs.test.ts). */
+export function testerKeyDeps(): TesterKeyDeps {
   return {
     managementKey: config.openrouterManagementKey,
     monthlyLimitUsd: config.testerMonthlyLimitUsd,
     reissuesPer30d: config.testerKeyReissuesPer30d,
+    maxPcs: config.testerMaxPcs,
     now: () => new Date(),
     isTester: async (email) => {
       // Any role gets beta credit (migration 0008; admin.ts).
       const { rowCount } = await pool.query(`SELECT 1 FROM roles WHERE email = $1`, [email]);
       return (rowCount ?? 0) > 0;
     },
-    activeKey: async (userId, place) => {
-      const { rows } = await pool.query<{ id: string; key_hash: string; limit_usd: string; created_at: Date }>(
-        `SELECT id, key_hash, limit_usd, created_at FROM tester_model_keys
-          WHERE user_id = $1 AND place = $2 AND disabled_at IS NULL`,
+    activeKeys: async (userId, place) => {
+      const { rows } = await pool.query<{ id: string; key_hash: string; limit_usd: string; device: string; created_at: Date }>(
+        `SELECT id, key_hash, limit_usd, device, created_at FROM tester_model_keys
+          WHERE user_id = $1 AND place = $2 AND disabled_at IS NULL ORDER BY created_at, id`,
         [userId, place],
       );
-      const r = rows[0];
-      return r
-        ? { id: r.id, userId, keyHash: r.key_hash, limitUsd: Number(r.limit_usd), createdAt: r.created_at, disabledAt: null }
-        : null;
+      return rows.map((r) => ({ id: r.id, userId, keyHash: r.key_hash, limitUsd: Number(r.limit_usd), device: r.device, createdAt: r.created_at, disabledAt: null }));
     },
-    issuedSince: async (userId, since, place) => {
-      const { rows } = await pool.query<{ n: string }>(
-        `SELECT count(*) AS n FROM tester_model_keys WHERE user_id = $1 AND created_at >= $2 AND place = $3`,
-        [userId, since, place],
+    issuedSince: async (userId, since, place, device) => {
+      const { rows } = await pool.query<{ n: string; here: string }>(
+        `SELECT count(*) AS n, count(*) FILTER (WHERE device = $4) AS here FROM tester_model_keys WHERE user_id = $1 AND created_at >= $2 AND place = $3`,
+        [userId, since, place, device],
       );
-      return Number(rows[0]?.n ?? 0);
+      return { all: Number(rows[0]?.n ?? 0), here: Number(rows[0]?.here ?? 0) };
     },
     saveKey: async (row) => {
       // With where the counting starts. Spend is the difference between two readings, so what went before a key's first
       // one, up to two minutes after it was made, was never counted.
       await pool.query(
-        `WITH made AS (INSERT INTO tester_model_keys (user_id, key_hash, limit_usd, place) VALUES ($1, $2, $3, $4))
+        `WITH made AS (INSERT INTO tester_model_keys (user_id, key_hash, limit_usd, place, device) VALUES ($1, $2, $3, $4, $5))
          INSERT INTO tester_usage_samples (user_id, at, usage_usd)
          SELECT $1, now(), coalesce(sum(usage_usd), 0) FROM tester_model_keys WHERE user_id = $1
          ON CONFLICT DO NOTHING`,
-        [row.userId, row.keyHash, row.limitUsd, row.place],
+        [row.userId, row.keyHash, row.limitUsd, row.place, row.device],
       );
     },
     markDisabled: async (id, usd) => {
@@ -441,8 +442,9 @@ export function registerRoutes(app: FastifyInstance, health?: Health): void {
     });
 
     // Give a listed tester their own capped OpenRouter key, returned once.
-    r.post<{ Body: { replace?: boolean; place?: string } }>('/model-key', async (req, reply) => {
-      const out = await issueTesterKey(testerKeyDeps(), req.principal!, { replace: req.body?.replace === true, place: placeOf(req.body?.place) });
+    r.post<{ Body: { replace?: boolean; place?: string; device?: string } }>('/model-key', async (req, reply) => {
+      const place = placeOf(req.body?.place);
+      const out = await issueTesterKey(testerKeyDeps(), req.principal!, { replace: req.body?.replace === true, place, device: deviceOf(req.body?.device, place) });
       if (!out.ok) {
         req.log.warn({ code: out.code, detail: out.detail }, 'tester model key not issued');
         return reply.code(TESTER_KEY_STATUS[out.code] ?? 400).send({ error: out.code });

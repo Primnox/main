@@ -134,7 +134,7 @@ describe('a fresh key', () => {
     keys.push({ id: 'k2', key_hash: 'h2', disabled: false });
     stuck = ['h2'];
     const half = await fresh();
-    expect([half.statusCode, half.json().error]).toEqual([502, expect.stringMatching(/^One of their two keys is off.*Try again in a minute\.$/)]);
+    expect([half.statusCode, half.json().error]).toEqual([502, expect.stringMatching(/^1 of their 2 keys is off.*Try again in a minute\.$/)]);
     expect([keys.map((k) => k.disabled), logged]).toEqual([[true, false], ['credit.fresh_key']]);
 
     stuck = [];

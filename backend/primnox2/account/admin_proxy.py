@@ -82,7 +82,9 @@ def _call(method: str, path: str, body: dict | None = None) -> dict:
             raise HTTPException(r.status_code, said.strip())
         if r.status_code in (502, 503, 504):            # what stands before it answers while it starts again: a page, not words
             raise HTTPException(503, "Primnox’s server is starting again. Try again in a minute.")
-        raise HTTPException(r.status_code, "Primnox’s server didn’t take that. Try again.")
+        exc = HTTPException(r.status_code, "Primnox’s server didn’t take that. Try again.")
+        exc.code = said                                     # one of its few codes, for who asked
+        raise exc
     return data if isinstance(data, dict) else {}
 
 
@@ -130,6 +132,14 @@ def _here() -> dict:
     return kept if isinstance(kept, dict) else {}
 
 
+def _new_key(replace: bool) -> "str | None":
+    """One for this PC (web/server/src/tester-keys.ts). Each has its own, and all of them spend from the same limits. It was
+    one for all: setting the credits up on a laptop switched them off on the PC at home (2027-01-02)."""
+    from . import checkin
+    device = checkin.row_id(str(state.load().get("device_id") or ""), _user_id() or "")
+    return _call("POST", "/model-key", {"place": "desktop", "device": device, "replace": replace}).get("key")
+
+
 def _keep_here(moved: bool) -> None:
     from ..settings import models
     models._write(_HERE, {"user_id": _user_id(), "moved": moved})
@@ -171,7 +181,7 @@ def key_after_refusal(base_url: str, refused: str) -> str:
         if own != refused:                  # another reply was here first, or it is no key of the credits'
             return own if refused == _replaced.get("key") else ""
         try:
-            key = _call("POST", "/model-key", {"place": "desktop", "replace": False}).get("key")
+            key = _new_key(replace=False)
         except HTTPException:
             return ""
         if not isinstance(key, str) or not key:
@@ -208,6 +218,7 @@ def ask_for_credit(payload: dict = Body(default={})) -> dict:
 _CREDIT_REFUSED = {
     403: "This account has no AI credits. Ask for them first.",
     409: "Your AI credits are set up on another PC, or were on this one before. Use them here instead, and any other PC stops.",
+    "too_many_pcs": "Your AI credits are on as many PCs as they can be. Use them here instead, and the PC that has had them longest stops.",
     429: "Your AI credits can't be set up here just now. If they are paused, wait until they are back. Otherwise try again tomorrow.",
 }
 
@@ -226,10 +237,15 @@ def use_credit(payload: dict = Body(default={})) -> dict:
         models.activate(CREDIT_PROFILE)
         return beta_credit()
     try:
-        made = _call("POST", "/model-key", {"place": "desktop", "replace": payload.get("replace") is True})
+        try:
+            key = _new_key(replace=payload.get("replace") is True)
+        except HTTPException as exc:
+            # The server has one for this very PC, and it isn't here or is off (see above): a new one, and no other PC stops.
+            if getattr(exc, "code", None) != "already_here":
+                raise
+            key = _new_key(replace=True)
     except HTTPException as exc:
-        raise HTTPException(exc.status_code, _CREDIT_REFUSED.get(exc.status_code, exc.detail))
-    key = made.get("key")
+        raise HTTPException(exc.status_code, _CREDIT_REFUSED.get(getattr(exc, "code", None)) or _CREDIT_REFUSED.get(exc.status_code, exc.detail))
     if not isinstance(key, str) or not key:
         raise HTTPException(502, "Primnox’s server sent no key. Try again in a minute.")
     models.save({"name": CREDIT_PROFILE, "base_url": _CREDIT_URL, "api_type": "openai", "kind": "cloud",

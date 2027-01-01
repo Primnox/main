@@ -57,6 +57,8 @@ export const config = {
   // OpenRouter's free models, shared by every tester on the operator's account:
   // 20 a minute, and 50 a day (1000 once $10 of credit has ever been bought).
   testerKeyReissuesPer30d: num('TESTER_KEY_REISSUES_PER_30D', 2),
+  // On how many PCs one person's credits work at once. All of them together have one person's limits.
+  testerMaxPcs: num('TESTER_MAX_PCS', 3),
   // Rolling windows on top of the monthly cap (tester-limits.ts). 0 turns one off.
   testerFiveHourLimitUsd: num('TESTER_5H_LIMIT_USD', 0.15),
   testerWeekLimitUsd: num('TESTER_WEEK_LIMIT_USD', 0.4),
