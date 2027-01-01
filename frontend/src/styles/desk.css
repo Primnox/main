@@ -243,10 +243,13 @@ html[data-pnx-trade]::view-transition-old(pnx-trade-1), html[data-pnx-trade]::vi
   /* They are always there on touch, and stood on the last line of a long question. */
   @container pnx-chat (max-width: 520px) { .pnx-cover.pnx-cover { padding-bottom: 60px; } }
 }
-.pnx-you { background: none !important; box-shadow: none !important; padding: 0 !important; border-radius: 0 !important; max-width: 100% !important; }
-.pnx-you .pnx-you-words { font-weight: 700; font-size: calc(24px * var(--pnx-text, 1)); line-height: 1.25; letter-spacing: -0.032em; }
-.pnx-you[data-words='many'] { background: var(--pnx-desk) !important; padding: 16px 20px !important; border-radius: 16px !important; }
-.pnx-you[data-words='many'] .pnx-you-words { font-weight: 500; font-size: calc(17px * var(--pnx-text, 1)); line-height: 1.5; letter-spacing: 0; }
+/* What you say after that stands on a tile, a breath of the chat's own colour in it, so that it is neither a code block nor a table. It was
+   set in 24px bold with nothing round it, two pixels from a heading of the answer above: "What to do first" was Primnox, "What does it cost
+   again?" was you, and nothing told them apart. "ok" was a title (2027-01-01). */
+.pnx-you { box-shadow: none !important; max-width: min(100%, calc(672px * var(--pnx-text, 1))) !important; padding: 11px 18px 12px !important; border-radius: 16px !important; background: color-mix(in oklab, var(--pnx-marker-given, var(--pnx-desk)) 20%, var(--pnx-desk)) !important; }
+.pnx-you .pnx-you-words { font-weight: 600; font-size: calc(17px * var(--pnx-text, 1)); line-height: calc(26px * var(--pnx-text, 1)); letter-spacing: -0.005em; }
+.pnx-you[data-words='many'] { padding: 16px 20px !important; }
+.pnx-you[data-words='many'] .pnx-you-words { font-weight: 450; letter-spacing: 0; }
 .pnx-user-row { justify-content: flex-start !important; }
 .pnx-user-row > .fui-Button { order: 2; }
 .pnx-user-row > .pnx-cover { order: 0; }
@@ -287,7 +290,7 @@ html:is([data-pnx-open], [data-pnx-fold])::view-transition-new(pnx-morph) { anim
   .pnx-bead { display: none; }
   .pnx-roll, .pnx-hello { animation: none; }
 }
-@media (forced-colors: active) { .pnx-tile, .pnx-cover, .pnx-empty { border: 2px solid ButtonText; } }
+@media (forced-colors: active) { .pnx-tile, .pnx-cover, .pnx-you, .pnx-empty { border: 2px solid ButtonText; } }
 
 main h1:is(.fui-Title1, .fui-Title2, .fui-Title3) { font-size: 40px; line-height: 1.06; letter-spacing: -0.042em; font-weight: 700; }
 @media (max-width: 640px) { main h1:is(.fui-Title1, .fui-Title2, .fui-Title3) { font-size: 32px; } }

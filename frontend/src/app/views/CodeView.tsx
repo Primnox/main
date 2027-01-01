@@ -1,6 +1,7 @@
 import { createPortal } from 'react-dom';
 import { Cover, wordCount } from '../desk/Cover';
 import { HiddenNote, HiddenWords } from '../HiddenWords';
+import { useFold } from '../useFold';
 import { WorkLine, StepsDone } from '../WorkLine';
 import { useDressed } from '../liquid/Painted';
 import { ThinkStage, type Used } from '../liquid/ThinkStage';
@@ -2457,25 +2458,20 @@ const REQUEST_FOLD_PX = 240;
 
 function LongRequest({ text, hidden }: { text: string; hidden?: CodeTurn['hidden'] }) {
   const styles = useStyles();
-  const [full, setFull] = useState(false);
-  const [folds, setFolds] = useState(false);
   // As it was typed, with its bars, in place of the page it is set out as.
   const [exact, setExact] = useState(false);
   const body = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    const el = body.current;
-    if (el) setFolds(el.scrollHeight > REQUEST_FOLD_PX + 48);
-  }, [text]);
-  const folded = folds && !full && !exact;
+  const fold = useFold(body, text, () => REQUEST_FOLD_PX);
+  const folded = fold.folded && !exact;
   return (
     <div className={mergeClasses('pnx-you', styles.request)} data-words="many">
       <div ref={body} className={mergeClasses(styles.requestBody, folded && styles.requestFolded)}>
         {exact ? <Body1 block style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}><HiddenWords text={text} hidden={hidden} /></Body1> : <MarkdownMessage text={text} />}
       </div>
       <HiddenNote hidden={hidden} open={exact} onToggle={() => setExact((x) => !x)} />
-      {folds && !exact && (
-        <Button appearance="transparent" size="small" className={styles.requestMore} aria-expanded={full} onClick={() => setFull((f) => !f)}>
-          {full ? 'Show less' : 'Show the whole request'}
+      {fold.folds && !exact && (
+        <Button appearance="transparent" size="small" className={styles.requestMore} aria-expanded={!fold.folded} onClick={fold.toggle}>
+          {fold.folded ? 'Show the whole request' : 'Show less'}
         </Button>
       )}
     </div>

@@ -112,7 +112,8 @@ const useStyles = makeStyles({
     },
     // A list inside an item kept its own bottom margin, so four levels of
     // nesting left ~50px of empty space before whatever followed the list.
-    '& ul, & ol': { marginTop: '6px', marginBottom: 0 },
+    // Closer together than the items around it, so that it reads as part of its own.
+    '& ul, & ol': { marginTop: '6px', marginBottom: 0, gap: '4px' },
   },
   quote: {
     margin: '0 0 16px',
@@ -120,8 +121,8 @@ const useStyles = makeStyles({
     boxSizing: 'border-box',
     paddingLeft: tokens.spacingHorizontalL,
     '& > :last-child': { marginBottom: 0 },
-    borderLeft: `${tokens.strokeWidthThick} solid ${tokens.colorNeutralStroke2}`,
-    color: tokens.colorNeutralForeground2,
+    // The line was a hairline's grey, 1.2 to 1 on black: what was quoted looked like a paragraph that had slipped.
+    borderLeft: `3px solid color-mix(in srgb, var(--pnx-main, #8e95e1) 70%, ${tokens.colorNeutralBackground3})`,
   },
   inlineCode: {
     fontFamily: tokens.fontFamilyMonospace,
@@ -130,9 +131,13 @@ const useStyles = makeStyles({
     padding: '2px 5px',
     borderRadius: '5px',
     color: tokens.colorNeutralForeground1,
-    // Background3 is the canvas the transcript sits on, so the chip was
-    // invisible. The raised plane lifts it by one step, as DESIGN.md's planes do.
-    backgroundColor: tokens.colorNeutralBackground4,
+    // Its own font's line was taller than the sentence's, and each line with code in it stood 2px further from the next.
+    lineHeight: 1,
+    // One that goes on in the next line is a whole chip on both.
+    boxDecorationBreak: 'clone',
+    WebkitBoxDecorationBreak: 'clone',
+    // A share of the ink, not a plane: in light mode the raised plane is the canvas to within 2%, and there was no chip.
+    backgroundColor: `color-mix(in srgb, ${tokens.colorNeutralForeground1} 11%, transparent)`,
   },
   // 15px in a table: a step down from the text, not the two the control size gave.
   tableWrap: { overflowX: 'auto', borderRadius: tokens.borderRadiusXLarge, border: `1px solid ${tokens.colorNeutralStroke2}`, '--fontSizeBase300': 'calc(15px * var(--pnx-text, 1))', '--fontSizeBase200': 'calc(14px * var(--pnx-text, 1))' },

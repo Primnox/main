@@ -63,6 +63,7 @@ import { SmoothTextarea } from '../SmoothTextarea';
 import { ComposerActions } from '../ComposerActions';
 import { ChatDrop } from '../ChatDrop';
 import { HiddenWords } from '../HiddenWords';
+import { LongMessage } from '../LongMessage';
 import { askInWords } from '../askInWords';
 import { byItself } from '../../lib/byItself';
 import { StepsDone, WorkLine } from '../WorkLine';
@@ -291,8 +292,7 @@ const useStyles = makeStyles({
     gap: tokens.spacingVerticalXL,
   },
   dropRow: { gap: 0, marginTop: '-8px' },
-  /* What you asked heads its reply, in large letters with nothing round them; a long message sits on a
-     tile (.pnx-you, desk.css). pre-wrap keeps your line breaks. */
+  /* What you said stands on a tile in the chat's colour (.pnx-you, desk.css). pre-wrap keeps your line breaks. */
   userRow: { display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: tokens.spacingHorizontalXS },
   userBubble: {
     '--fontSizeBase300': 'calc(16px * var(--pnx-text, 1))',
@@ -2018,9 +2018,13 @@ export function ChatView({
                 ) : (
                 <div data-jump="prompt" data-words={wordCount(byItself(t.userText).words)} className={mergeClasses('pnx-you', styles.userBubble, isFresh(t.createdAt) && 'pnx-bubble-in')}>
                   <span className={styles.speaker}>You:</span>
-                  <Body1 className={mergeClasses('pnx-you-words', styles.userText)} dir="auto">
-                    {t.userText.trim() ? <HiddenWords text={byItself(t.userText).words} hidden={t.hidden} /> : 'A file that has since been deleted.'}
-                  </Body1>
+                  {wordCount(byItself(t.userText).words) === 'many' ? (
+                    <LongMessage text={byItself(t.userText).words} hidden={t.hidden} className={styles.userText} />
+                  ) : (
+                    <Body1 className={mergeClasses('pnx-you-words', styles.userText)} dir="auto">
+                      {t.userText.trim() ? <HiddenWords text={byItself(t.userText).words} hidden={t.hidden} /> : 'A file that has since been deleted.'}
+                    </Body1>
+                  )}
                   {byItself(t.userText).when && <Caption1 className={styles.byItself}>Asked by your calendar, {byItself(t.userText).when}</Caption1>}
                 </div>
                 )}

@@ -3,6 +3,7 @@ import { Button, Caption1, Input, Tooltip, makeStyles, mergeClasses, tokens } fr
 import { PnxChevronDown16, PnxChevronUp16, PnxDismiss16, PnxSearch16 } from '@primnox/ui';
 import { keyHint } from './shortcuts';
 import { isComposing } from '../lib/keys';
+import { reveal } from './useFold';
 
 /* Find in the conversation (tracker 1.18): Ctrl+F over the Chat or Code
  * transcript, in the app itself, so it works the same in the desktop window
@@ -186,6 +187,7 @@ export function FindBar({ scroller, onMove }: { scroller: RefObject<HTMLElement>
     const cur = all[i] ?? null;
     paint(all.slice(0, MAX_MATCHES), cur);
     if (!cur || !scroll) return;
+    reveal(cur.startContainer);
     const box = scroller.current;
     const rect = cur.getBoundingClientRect?.();
     if (box && rect && (rect.width || rect.height)) {
