@@ -108,7 +108,7 @@ _REASONS: list[tuple[str, tuple[re.Pattern, ...]]] = [
     )),
     # A tool for one thing that is told to start another.
     ("it has one program run another", (
-        _any(r"--checkpoint-action\b|--to-command\b|--use-compress-program\b|--open-files-in-pager\b|\bvim?\b[^;|&\n]*\s(?:-c\s*|\+)['\"]?:?!"),
+        _any(r"--checkpoint-action\b|--to-command\b|\brg\b[^;|&\n]*\s--pre\b|--use-compress-program\b|--open-files-in-pager\b|\bvim?\b[^;|&\n]*\s(?:-c\s*|\+)['\"]?:?!"),
         _any(r"\b[gmn]?awk\b[^\n]*(?:\bsystem\s*\(|\|&|\|\s*getline)|\bsed\b[^;|&\n]*\s['\"]?(?:\d+|\$)?(?:,(?:\d+|\$))?e\s+\w|\b(?:perl|ruby|php)\b[^\n]*(?:\bsystem\b|\bexec\b|\bshell_exec\b|\bpassthru\b|\bproc_open\b|%x)"),
         _any(r"\bgdb\b[^\n]*\s-ex\b|\bemacs\b[^\n]*\s--eval\b|\bfd\b[^;|&\n]*\s(?:-x|--exec(?:-batch)?)\s"), _cmd("parallel"),
     )),
@@ -157,7 +157,7 @@ _REASONS: list[tuple[str, tuple[re.Pattern, ...]]] = [
         # Windows programs whose use here is running something else.
         _cmd("mshta", "rundll32", "regsvr32", "wscript", "cscript", "installutil", "regasm", "odbcconf", "forfiles", "wsl"),
         # A container that is handed part of this disk, or all of the machine.
-        _any(r"\b(?:docker|podman)\b[^;|&\n]*\s(?:-v|--volume|--mount|--privileged|--pid|--network[= ]host|--net[= ]host)\b"),
+        _any(r"\b(?:docker|podman)\b[^;|&\n]*\s(?:-v(?=[\s=]+\S)|--volume|--mount|--privileged|--pid|--network[= ]host|--net[= ]host)\b"),
         _any(r"\bhk(?:lm|cu|cr|u)(?::|\\)|\bhkey_\w+|\bregistry::"), _any(r"setenvironmentvariable"),
         _any(r"\b(?:npm|pnpm|yarn|bun)\b[^;|&\n]*\s(?:-g|--global|global)\b"), _any(r"\b(?:npm|pnpm|yarn)\s+config\s+set\b"),
     )),
@@ -342,7 +342,8 @@ _WILD = re.compile(r"[^\s'\"`;|<>(),=]{0,64}[*?\[][^\s'\"`;|<>(),]{0,64}")
 _READS = r"(?:get-content|gc|cat|type|more|head|tail)"
 _READS_ALL = _any(r"\b" + _READS + r"\s+(?:-\w+\s+)*['\"]?(?:\.[\\/])?[.*?]*\*[.*?]*(?=['\"\s;|)]|$)"
                   r"|\b(?:get-childitem|gci|ls|dir)\b(?![^|;\n]*(?:-filter|-include|\*\.\w))[^|;\n]*\|[^;\n]*\b(?:" + _READS + r"|select-string|sls)\b")
-_SEARCHES_FOR_KEYS = _any(r"\b(?:grep|select-string|sls|findstr)\b(?=[^;|\n]*(?:key|token|secret|passw))(?=[^;|\n]*(?:\s-\w*r|\s--recursive|\s/s\b|\*))")
+# ripgrep leaves hidden files and what git ignores alone, unless it is told not to.
+_SEARCHES_FOR_KEYS = _any(r"\brg\b(?=[^;|\n]*(?:key|token|secret|passw))(?=[^;|\n]*\s(?:--hidden|--no-ignore|-\w*u|-\.)\b)|\b(?:grep|select-string|sls|findstr)\b(?=[^;|\n]*(?:key|token|secret|passw))(?=[^;|\n]*(?:\s-\w*r|\s--recursive|\s/s\b|\*))")
 
 
 def _key_file_in(folder: Path) -> bool:

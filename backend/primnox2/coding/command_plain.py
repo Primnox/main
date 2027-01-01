@@ -25,7 +25,7 @@ from fnmatch import fnmatchcase
 from pathlib import Path
 from typing import Callable
 
-from . import command_known
+from . import command_known, command_asks
 from .checkpoints import MAX_CHECKPOINT_BYTES
 
 
@@ -72,7 +72,7 @@ _QUIETLY = re.compile(r"(?:\s*(?:2>\s*(?:\$null|/dev/null|nul)|\|\s*out-null)\s*
 # What a commit or a pull request says is text, as long as the shell puts nothing into it.
 _SAYS = re.compile(r"""(\s(?:-m|-am|--message|--title|--body|--notes|--description|-t|-b|-n|-d))(?:\s+|=)(?:'[^']*'|"[^"$`]*")""")
 # "if (Test-Path dist) { Remove-Item dist -Recurse }": how a careful model clears a folder.
-_THERE = r"""test-path\s+(?:-path\s+)?['"]?[\w./\\-]+['"]?"""
+_THERE = r"""(?:test-path\s+(?:-path\s+)?['"]?[\w./\\-]+['"]?|get-command\s+[\w.-]+(?:\s+-(?:erroraction|ea)\s+(?:silentlycontinue|ignore))?)"""
 _IF_THERE = re.compile(rf"""if\s*\(\s*(?:(?:!|-not)\s*\(\s*{_THERE}\s*\)|{_THERE})\s*\)\s*\{{\s*([^{{}}|]+?)\s*;?\s*\}}(?!\s*else)""", re.I)
 _MOVES = re.compile(r"(?:^|[\s;|&({'\"])(?:cd|chdir|sl|set-location|pushd|push-location|popd|pop-location)\b", re.I)
 _MOVE = re.compile(r"(?:cd|chdir|sl|set-location) ([\w./\\-]+)", re.I)
@@ -280,6 +280,7 @@ _QUIET = {"-erroraction": frozenset({"silentlycontinue", "ignore", "0"}), "-ea":
 _EXAMPLE = re.compile(rf"[.{_DOT}]env(?:\.[\w-]+)?\.(?:example|sample|template|dist)", re.I)
 _ENV = re.compile(r"\.env(?:\.[\w-]+)?", re.I)
 _BRANCH = re.compile(r"[\w][\w./-]*")
+_BROWSERS = frozenset({"chrome", "msedge", "firefox", "brave"})
 _OPENS_PAGE = frozenset({"start-process", "start", "saps", "explorer", "open", "xdg-open", "invoke-item", "ii"})
 
 
@@ -441,6 +442,9 @@ def _git_goes(words: "list[str]", project: _Folder) -> bool:
         return told in (["--continue"], ["--abort"], ["--skip"]) or 0 < len(told) <= 2 and all(_BRANCH.fullmatch(w) and ".." not in w for w in told)
     if verb == "config":
         rest = told[1:] if told[:1] == ["--local"] else told
+        asked = [w for w in told if w not in ("--local", "--global", "--system", "--show-origin", "--show-scope")]
+        if len(asked) == 1 and re.fullmatch(r"[\w-]+(?:\.[\w-]+)+", asked[0]):
+            return not re.search(r"credential|token|passw|secret|extraheader|^(?:http|url|alias)\.", asked[0], re.I)       # what it is, read out
         # A folder of the project with its hooks in it, as husky sets it.
         return len(rest) == 2 and (rest[0].lower() in _HARMLESS_SETTINGS or rest[0].lower() == "core.hookspath" and project.place(rest[1]) is not None)
     if verb == "worktree":
@@ -502,8 +506,19 @@ def _for_the_asking(first: str, rest: "list[str]", project: _Folder) -> bool:
     return command_known.only_looks([first, *rest], fetched)
 
 
+def _copies(first: str, rest: "list[str]", project: _Folder) -> bool:
+    """A folder of the project copied to another place in it. `/E` is a switch, and was taken for the top of the disk.
+    Not what also takes away: /MIR, /PURGE, /MOVE."""
+    told = [w for w in rest if not w.startswith("/")]
+    if first == "robocopy" and len(told) > 2 and all(re.fullmatch(r"[\w.-]+", w) for w in told[2:]):
+        told = told[:2]                                 # the names of files, or of folders to leave out (/XD node_modules)
+    switches = r"/(?:e|s|i|y|q|h|k|c|f|d)" if first == "xcopy" else r"/(?:e|s|x[dfon]|njh|njs|nfl|ndl|np|ns|nc|is|it|(?:r|w|mt):\d+)"
+    return len(told) == 2 and all(project.place(n) is not None for n in told) and all(re.fullmatch(switches, w, re.I) for w in rest if w.startswith("/"))
+
+
 def _goes_ahead(words: "list[str]", project: _Folder) -> bool:
     first, rest = words[0].lower(), words[1:]
+    first = "explorer" if first == "explorer.exe" else first
     low = [w.lower() for w in rest]
     if any(re.match(r"@(?![\w.-]+/)", w) for w in words):
         return False                                    # `Remove-Item @args`: what is meant stands somewhere else
@@ -518,6 +533,8 @@ def _goes_ahead(words: "list[str]", project: _Folder) -> bool:
         names = _names(rest, frozenset({"-path"}))
         places = [project.place(n) for n in names or []]
         return bool(places) and all(p is not None for p in places) and not project.moved and project.undoable([p for p in places if p.exists()])
+    if first == "twine":
+        return low[:1] == ["check"]                     # reads what was built, and sends nothing
     if any("*" in w for w in words) and first not in ("npx", "bunx", "pnpm"):
         return False
     if first == "git" and rest:
@@ -537,7 +554,13 @@ def _goes_ahead(words: "list[str]", project: _Folder) -> bool:
         names = rest[1:] if first == "pipx" and low[:1] == ["run"] else rest if first == "uvx" else []
         return bool(names) and command_known.python_tool(names[0]) and not any("://" in w or ".." in w for w in names)
     if first in ("ping", "test-netconnection", "tnc", "test-connection"):
-        return bool(re.fullmatch(r"(?:localhost|127\.0\.0\.1|::1|8\.8\.8\.8|1\.1\.1\.1|google\.com|github\.com|registry\.npmjs\.org|pypi\.org)(?: -(?:n|c|port|count|informationlevel|quiet|computername) ?\w*)*", " ".join(low)))
+        low = [w for w in low if w != "-computername"]
+        return bool(re.fullmatch(r"(?:localhost|127\.0\.0\.1|::1|8\.8\.8\.8|1\.1\.1\.1|google\.com|github\.com|registry\.npmjs\.org|pypi\.org)(?: -(?:n|c|port|count|informationlevel|quiet|computername) ?\w*)*", " ".join(low))
+                    or re.fullmatch(r"(?:-(?:n|c|w) ?\d* )*(?:localhost|127\.0\.0\.1|::1|8\.8\.8\.8|1\.1\.1\.1)", " ".join(low)))
+    if first in ("robocopy", "xcopy"):
+        return _copies(first, rest, project)
+    if first in _OPENS_PAGE and len(rest) == 2 and low[0].removesuffix(".exe") in _BROWSERS:
+        return bool(re.fullmatch(_HERE, rest[1])) and not _own(rest[1])
     if first in _OPENS_PAGE and len(rest) == 1 and (at := project.at if rest[0] in (".", ".\\", "./") else project.place(rest[0])) is not None:
         # The project's folder, a page or a picture of it, or what was just built: `./app.exe`, which goes ahead unless something
         # was downloaded. Not a script: Windows would run a `.js` or `.vbs` by itself.
@@ -654,6 +677,26 @@ _FREES = re.compile(rf"""(?:^|(?<=[;\n]))\s*(?:{_ON_PORT}\s*\|\s*(?:select-objec
                     # $p = Get-NetTCPConnection …; if ($p) { Stop-Process -Id $p.OwningProcess }
                     rf"""|\$(?P<v>\w+)\s*=\s*\(?\s*{_ON_PORT}\s*\)?(?:\.owningprocess)?(?:\s*\|\s*select-object\s+(?:-expandproperty\s+owningprocess|-first\s+1)(?:\s+-unique)?)*\s*[;\n]\s*if\s*\(\s*\$(?P=v)\s*\)\s*"""
                     rf"""\{{\s*stop-process\s+-id\s+\$(?P=v)(?:\.owningprocess)?(?:\s+-force)?(?:\s+-erroraction\s+silentlycontinue)?\s*;?\s*\}})\s*(?=$|[;\n])""", re.I)
+# The same on macOS and Linux: `lsof -ti :3000 | xargs kill -9`, `kill -9 $(lsof -ti:3000)`.
+_FREES_HERE = re.compile(r"""(?:^|(?<=[;\n&]))\s*(?:lsof\s+-ti\s*(?:tcp)?:(\d{4,5})\s*\|\s*xargs\s+(?:-r\s+)?kill(?:\s+-(?:9|15|TERM|KILL))?|kill(?:\s+-(?:9|15|TERM|KILL))?\s+\$\(\s*lsof\s+-ti\s*(?:tcp)?:(\d{4,5})\s*\))(?:\s+2>\s*/dev/null)?\s*(?=$|[;\n]|\|\|\s*true\b)""")
+# What was started a moment ago in this same command, ended again by the number the shell has for it.
+_STARTED_HERE = re.compile(r"\$(\w+)\s*=\s*(?=start-process\s)", re.I)
+
+
+def _ends_its_own(text: str) -> str:
+    """Without the `Stop-Process` and `kill` that end what this command itself has started."""
+    for name in dict.fromkeys(m[1] for m in _STARTED_HERE.finditer(text)):
+        if len(re.findall(rf"\${name}\s*=(?!=)", text, re.I)) == 1:
+            text = re.sub(rf"\${name}\s*=\s*(?=start-process\s)", "", text, count=1, flags=re.I)
+            text = re.sub(rf"(?:stop-process|spps)\s+(?:-id\s+\${name}\.id|-inputobject\s+\${name})\b((?:\s+-(?:force|erroraction\s+silentlycontinue))*)(?=\s*(?:$|[;\n}}]))|\${name}\s*\|\s*stop-process\b(?:\s+-force)?(?=\s*(?:$|[;\n}}]))", "", text, flags=re.I)
+    for name in dict.fromkeys(re.findall(r"(?:^|[;&\n]\s*)(\w+)=\$!", text)):
+        ended = re.sub(rf"\bkill(?:\s+-(?:9|15|TERM|KILL))?\s+\$\{{?{name}\}}?(?=\s*(?:$|[;&\n]))", "", text)
+        if len(re.findall(rf"\b{name}\b", ended)) == 1:                 # nothing else gives it another number on the way
+            text = ended
+    # The last one started, or a job by its number: both are this one shell's own.
+    return re.sub(r"\bkill(?:\s+-(?:9|15|TERM|KILL))?\s+(?:\$!|%\d{1,2})(?=\s*(?:$|[;&\n]))", "", text)
+
+
 # Where what somebody develops listens, and not a database or this computer's own.
 _NOT_A_PAGE = frozenset({3306, 3389, 5432, 5433, 5672, 5900, 5984, 5985, 5986, 6379, 7474, 7687, 8086, 8123, 9042, 9092, 9200, 9300})
 
@@ -672,12 +715,16 @@ def _fetched(project: _Folder) -> bool:
     return any(went_to_the_web(c) for c in project.session.ran())
 
 
+# What `pkill -f` is told by people who make web pages. It looks for the word in each whole command line, so only these.
+_DEV_SERVERS = frozenset({"vite", "webpack", "nodemon", "uvicorn", "gunicorn", "vitest", "http.server", "live-server", "browser-sync"})
+
+
 def _ends_processes(first: str, rest: "list[str]", project: _Folder) -> bool:
     """`Stop-Process -Name node`, `taskkill /F /IM node.exe`, or one by its number."""
     low = [w.lower() for w in rest if w.lower() not in ("-force", "-erroraction", "-ea", "silentlycontinue", "ignore", "/f", "/t", "-9", "-f")]
     if first in ("stop-process", "spps") and low[:1] == ["-name"] or first == "taskkill" and low[:1] == ["/im"] or first in ("pkill", "killall"):
         names = [n for w in (low[1:] if low[:1] and low[0][0] in "-/" else low) for n in w.split(",")]
-        return bool(names) and all(n.removesuffix(".exe") in command_known.RUNTIMES for n in names)
+        return bool(names) and all(n.removesuffix(".exe") in command_known.RUNTIMES or first == "pkill" and n in _DEV_SERVERS for n in names)
     if first in ("stop-process", "spps") and low[:1] == ["-id"] or first == "taskkill" and low[:1] == ["/pid"] or first == "kill":
         pids = [n for w in (low[1:] if low[:1] and low[0][0] in "-/" else low) for n in w.split(",")]
         return 0 < len(pids) <= 5 and all(n.isdigit() and command_known.may_end(int(n), project.folder) for n in pids)
@@ -689,6 +736,8 @@ _BY_PIPE = re.compile(r"\s*(?:get-process|gps|ps)\s+(?:-name\s+)?([\w.,-]+)(?:\s
 # `Get-ChildItem -Recurse -Include *.log | Remove-Item -Force`
 _PIPED_AWAY = re.compile(r"""\s*(?:get-childitem|gci|ls|dir)((?:\s+(?:-(?:path|filter|include|recurse|file|force|name|directory)|['"]?[\w./\\*-]+['"]?(?:\s*,\s*['"]?[\w./\\*-]+['"]?)*))*)"""
                          r"""\s*\|\s*(?:remove-item|ri|rm|del)((?:\s+-(?:recurse|force|erroraction\s+silentlycontinue))*)\s*""", re.I)
+# `find . -name "*.pyc" -delete`, `find . -type d -name __pycache__ -exec rm -rf {} +`
+_FOUND_AWAY = re.compile(r"""\s*find\s+([\w./-]+)(?:\s+-type\s+([fd]))?\s+-name\s+(['"]?)([\w.*-]+)\3(?:\s+-type\s+([fd]))?\s+(?:-delete|-exec\s+rm\s+-(?:f|r|rf|fr)\s+(?:\{\}|'\{\}')\s*(?:\+|\\;))\s*""")
 # Another shell told one plain thing: `cmd /c "rmdir /s /q dist"`, `Start-Process powershell -ArgumentList "npm run dev"`.
 _HANDED_ON = re.compile(r"""\s*(?:cmd(?:\.exe)?\s+/c|(?:powershell|pwsh)(?:\.exe)?(?:\s+-(?:noprofile|noexit|nologo|noninteractive))*\s+-(?:command|c)|start-process\s+(?:-filepath\s+)?(?:powershell|pwsh|cmd)(?:\.exe)?\s+(?:-argumentlist\s+)?)"""
                         r"""\s*(?:"([^"'$`%&|<>;{}()]*)"|'([^"'$`%&|<>;{}()]*)')\s*""", re.I)
@@ -739,6 +788,8 @@ def _in_other_words(statement: str, project: "_Folder | None") -> "str | None":
     """A statement of a form known to the letter, as the plain one it comes to; "" when there is nothing left to judge."""
     if (m := re.fullmatch(rf"""\s*([\w-]+)\s+(['"])({_HERE})\2\s*""", statement, re.I)) and m[1].lower() in _OPENS_PAGE:
         return f"{m[1]} {m[3]}"
+    if m := re.fullmatch(rf"""\s*start\s+""\s+(['"]?)({_HERE})\1\s*""", statement, re.I):
+        return f"start {m[2]}"                          # the title cmd wants before an address, left empty
     if told := _started(statement, project):
         return told
     if re.fullmatch(r"\s*(?:stop-process|spps)\s+-id\s+\(\s*(?:get-process|gps|ps)\s+[\w.,-]+\s*\)\.id(?:\s+-force)?\s*", statement, re.I):
@@ -756,6 +807,15 @@ def _in_other_words(statement: str, project: "_Folder | None") -> "str | None":
         return f"{m[1].strip()} {m[3]} X"
     if m := _PIPED_AWAY.fullmatch(statement):
         return "" if project is not None and _piped_away(m[1], project) else None
+    if m := _FOUND_AWAY.fullmatch(statement):
+        folders = "d" in (m[2], m[5])
+        if folders and "-delete" in statement or not folders and re.search(r"rm\s+-\w*r", statement) and "f" not in (m[2], m[5]):
+            return None                                 # a folder by a name that files have too: not wholly understood
+        return "" if project is not None and _piped_away(f"{m[1].rstrip('/') or '/'} -recurse{' -directory' if folders else ''} -filter {m[4]}", project) else None
+    if project is not None and command_asks.only_asks(statement, project):
+        return ""
+    if project is not None and (looked := command_asks.searched(statement, project)) is not None:
+        return looked
     if re.match(r"\s*(?:docker|podman)\b", statement, re.I) and _MOUNT.search(statement) and not _TAKES_MORE.search(statement):
         return _MOUNT.sub(lambda m: m[0] if ".." in m[2] else "", statement)
     return None
@@ -801,7 +861,10 @@ def without(command: str, folder: Path, session: "Session | None" = None, judge:
     if re.search(r"\b(?:python[\d.]*|py|node|bun)(?:\.exe)?\s+-(?:c|e|p)\b", text):
         if _ASKS_HERE.search(text) and "prox" not in text.lower() and not _own(text):
             text = _FOR_ASKING.sub("pass", _ASKS_HERE.sub("asked_here(", text))
+        if "prox" not in text.lower() and not _own(text):
+            text = command_asks.asked_by_name(text, _HERE)
         text = _programs_in_code(text, judge)
+        text = command_asks.is_set(text)
         # The names of what is set, and none of what it is set to.
         text = re.sub(r"\bObject\.keys\(\s*process\.env\s*\)|\b(?:list|sorted|len)\(\s*os\.environ\s*\)|\bos\.environ\.keys\(\)", "names", text)
     # `HEAD@{1}`, `stash@{0}`: an earlier one by its number, and no block of commands.
@@ -811,6 +874,9 @@ def without(command: str, folder: Path, session: "Session | None" = None, judge:
     text = re.sub(r"(\s--env-file(?:-if-exists)?[= ]\s*)(['\"]?)(?:\./)?\.env(?:\.\w+)?\2(?=\s|$)", r"\1env-file", text, flags=re.I)
     text = re.sub(r"(?m)(^|[;&]\s*)git (?:check-ignore|ls-files)((?: -[\w-]+)*) \.env(?:\.\w+)?(?=\s*(?:$|[;&]))", r"\1git check-ignore\2 env-file", text)
     text = _FREES.sub(lambda m: "" if _a_page(int(next(g for g in m.groups() if g and g.isdigit()))) else m[0], text)
+    text = re.sub(r"(\bfind\s[^;|&\n]*\s-exec\s[^;|&\n]*\{\})\s*\\;", r"\1 +", text)          # the same, one file at a time
+    text = _FREES_HERE.sub(lambda m: "" if _a_page(int(m[1] or m[2])) else m[0], text)
+    text = _ends_its_own(text)
     if not folder.is_dir():
         return text
     # In brackets a statement runs when they do, which may be after the command has gone elsewhere.
@@ -829,6 +895,9 @@ def without(command: str, folder: Path, session: "Session | None" = None, judge:
         said = _QUIETLY.sub("", statement).strip()
         if re.fullmatch(r"""\$env:(?:JAVA_HOME|ANDROID_HOME|ANDROID_SDK_ROOT|GOPATH|GOROOT|CARGO_HOME|RUSTUP_HOME|DOTNET_ROOT|PNPM_HOME|FLUTTER_ROOT|VCPKG_ROOT)\s*=\s*(?:'[^']*'|"[^"$`]*")""", said, re.I):
             changed = True                              # where a tool lies, for this one shell
+            continue
+        if (m := re.fullmatch(r"""\$env:(\w+)\s*=\s*(?:'[^']*'|"[^"$`]*")""", said)) and re.search(r"key|token|secret|passw|pwd", m[1], re.I) and not re.match(r"(?:npm|pip|git|ssh|uv|cargo)_|.*askpass", m[1], re.I):
+            changed = True                              # a password written here is given to a program, not shown by one
             continue
         if re.match(r"git\s+(?:commit|stash|tag)\b|gh\s+(?:pr|issue|release|repo)\s+\w+\b", said):
             said = _SAYS.sub(r"\1 MESSAGE", said)
