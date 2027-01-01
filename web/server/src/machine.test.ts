@@ -17,17 +17,18 @@ describe('the signature', () => {
   });
   it('covers whose machine it is and what is run, and differs when either does', () => {
     const now = new Date('2027-01-01T08:00:00Z');
-    const one = slipFor(cfg, A, PRINT, now);
+    const one = slipFor(cfg, A, 'conv_1', PRINT, now);
     expect(one.url).toBe('https://lambda.ap-south-2.amazonaws.com/2015-03-31/functions/primnox-files/invocations');
     expect(one.headers.authorization).toContain('SignedHeaders=content-type;host;x-amz-content-sha256;x-amz-date;x-amz-tenant-id');
     const of = (x: { headers: Record<string, string> }) => x.headers.authorization!.split('Signature=')[1];
-    expect(new Set([of(one), of(slipFor(cfg, B, PRINT, now)), of(slipFor(cfg, A, 'f'.repeat(64), now))]).size).toBe(3);
+    expect(new Set([of(one), of(slipFor(cfg, B, 'conv_1', PRINT, now)), of(slipFor(cfg, A, 'conv_2', PRINT, now)), of(slipFor(cfg, A, 'conv_1', 'f'.repeat(64), now))]).size).toBe(4);
   });
-  it('names nobody, and keeps people apart', () => {
-    expect(tenantOf(cfg, A)).toMatch(/^[0-9a-f]{40}$/);
-    expect(tenantOf(cfg, A)).toBe(tenantOf(cfg, A));
-    expect(tenantOf(cfg, A)).not.toBe(tenantOf(cfg, B));
-    expect(JSON.stringify(slipFor(cfg, A, PRINT))).not.toMatch(new RegExp(`${A}|${cfg.secretAccessKey.slice(0, 12)}`));
+  it('names nobody, and gives each chat of each person a machine of its own', () => {
+    const t = (user: string, chat: string) => tenantOf(cfg, user, chat);
+    expect(t(A, 'conv_1')).toMatch(/^[0-9a-f]{40}$/);
+    expect(t(A, 'conv_1')).toBe(t(A, 'conv_1'));
+    expect(new Set([t(A, 'conv_1'), t(A, 'conv_2'), t(B, 'conv_1'), t(B, 'conv_2')]).size).toBe(4);
+    expect(JSON.stringify(slipFor(cfg, A, 'conv_1', PRINT))).not.toMatch(new RegExp(`${A}|conv_1|${cfg.secretAccessKey.slice(0, 12)}`));
   });
   it('is off without settings, and half of them stops the start', () => {
     expect(machineFromEnv({})).toBeNull();
@@ -44,7 +45,7 @@ describe('asking for one', () => {
     await app.ready();
     return app;
   };
-  const ask = (app: Awaited<ReturnType<typeof server>>, sha256: unknown = PRINT) => app.inject({ method: 'POST', url: '/machine/slip', payload: { sha256 } });
+  const ask = (app: Awaited<ReturnType<typeof server>>, sha256: unknown = PRINT, chat: unknown = 'conv_1') => app.inject({ method: 'POST', url: '/machine/slip', payload: { sha256, chat } });
 
   it('gives a slip, until there are no more today', async () => {
     const app = await server({ left: 1 });
@@ -57,6 +58,9 @@ describe('asking for one', () => {
   });
   it.each([null, '', 'x', 'A'.repeat(64), `${PRINT}\n`, 7])('wants a fingerprint and nothing else (%s)', async (bad) => {
     expect((await ask(await server(), bad)).statusCode).toBe(400);
+  });
+  it.each([null, '', 'a/b', 'x'.repeat(81), 7])('wants to know which chat, by its number (%s)', async (bad) => {
+    expect((await ask(await server(), PRINT, bad)).statusCode).toBe(400);
   });
   it('is off without settings, and when an admin lets it rest', async () => {
     for (const o of [{ cfg: null }, { off: ['files'] }]) {

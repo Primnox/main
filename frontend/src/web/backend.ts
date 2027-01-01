@@ -1516,7 +1516,7 @@ export class WebBackend {
         const turns = await this.store.turnsOf(cid);
         const mine = this.store.files.filter((f) => f.conversation_id === cid || turns.some((t) => t.assets?.some((a) => a.id === f.id)));
         const files = await Promise.all(namedIn(code, mine, safeName).slice(0, 20).map(async (f) => ({ name: f.name, data: await this.files!.get(f.blob ?? f.id) })));
-        r = await this.makeFiles({ code, files, signal, onStep: (step) => this.bus.emit(cid, turn.turn_id, 'tool.step', { step }) });
+        r = await this.makeFiles(cid, { code, files, signal, onStep: (step) => this.bus.emit(cid, turn.turn_id, 'tool.step', { step }) });
       } catch (e) {
         if (signal.aborted) return null;
         console.warn('[files]', e);
@@ -1543,7 +1543,7 @@ export class WebBackend {
   }
 
   /** On Primnox's computer for whoever chose that, and in the browser for everybody else and whenever that one can't. */
-  private async makeFiles(job: Job): Promise<Made> {
+  private async makeFiles(chat: string, job: Job): Promise<Made> {
     const { makeFiles, safeName } = await import('./python');
     if (this.machine && this.store.settings[WHERE] !== 'browser' && (await this.machine.on())) {
       let where = this.store.settings[WHERE] as string | undefined;
@@ -1555,7 +1555,7 @@ export class WebBackend {
           await this.store.saveSettings();
         }
       }
-      const there = where === 'primnox' ? await onMachine(job, this.machine, safeName) : null;
+      const there = where === 'primnox' ? await onMachine(job, chat, this.machine, safeName) : null;
       if (there) return there;
     }
     return (this.maker ?? makeFiles)(job);

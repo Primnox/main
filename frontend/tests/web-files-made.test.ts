@@ -234,7 +234,8 @@ describe('on Primnox’s computer', () => {
   const b64 = (t: string) => btoa(t);
   const answer = (over: object = {}) => ({ ok: true, why: '', out: '', files: [{ name: 'water.pdf', data: b64('from Lambda') }], left_out: 0, too_large: false, ...over });
   const slips: string[] = [];
-  const machine = (on = true): MachineApi => ({ on: async () => on, slip: async (sha256) => (slips.push(sha256), { url: 'https://lambda.test/x', headers: { authorization: 'AWS4 x', 'x-amz-tenant-id': 't' } }) });
+  const chats: string[] = [];
+  const machine = (on = true): MachineApi => ({ on: async () => on, slip: async (sha256, chat) => (slips.push(sha256), chats.push(chat), { url: 'https://lambda.test/x', headers: { authorization: 'AWS4 x', 'x-amz-tenant-id': 't' } }) });
   const lambda = (reply: () => Response | Promise<Response>) => {
     const sent: { url: string; init: RequestInit }[] = [];
     const real = globalThis.fetch;
@@ -266,6 +267,10 @@ describe('on Primnox’s computer', () => {
     expect(slips.at(-2)).toBe(print);
     expect(JSON.parse(new TextDecoder().decode(sent[0]!.init.body as unknown as Uint8Array))).toEqual({ code: SCRIPT, files: [] });
     expect(await c.call('GET', '/web/files/where')).toEqual({ on: true, where: 'primnox' });
+    // Each chat has a machine of its own, and keeps it.
+    const other = (await c.call('POST', '/conversations', { title: 'y' })).id as string;
+    await c.say(other, 'A PDF');
+    expect(chats.slice(-3)).toEqual([cid, cid, other]);
   });
 
   it('sends nothing for somebody who chose the browser, or who nobody asked', async () => {
@@ -311,16 +316,16 @@ describe('on Primnox’s computer', () => {
   it('isn’t asked for what Lambda can’t take, and stops when the person does', async () => {
     const api = machine();
     const before = slips.length;
-    expect(await onMachine({ code: 'x', files: [{ name: 'a', data: new Uint8Array(4_500_000) }] }, api, safeName)).toBeNull();
+    expect(await onMachine({ code: 'x', files: [{ name: 'a', data: new Uint8Array(4_500_000) }] }, 'c', api, safeName)).toBeNull();
     expect(slips.length).toBe(before);
     const a = new AbortController();
-    const going = onMachine({ code: 'x', files: [], signal: a.signal }, api, safeName, ((_u: string, i: RequestInit) => new Promise((_d, no) => i.signal!.addEventListener('abort', () => no(new Error('x'))))) as typeof fetch);
+    const going = onMachine({ code: 'x', files: [], signal: a.signal }, 'c', api, safeName, ((_u: string, i: RequestInit) => new Promise((_d, no) => i.signal!.addEventListener('abort', () => no(new Error('x'))))) as typeof fetch);
     await new Promise((d) => setTimeout(d, 30));
     a.abort();
     await expect(going).rejects.toMatchObject({ name: 'AbortError' });
     // Stopped before it went: then it doesn't go.
     const gone = vi.fn();
-    await expect(onMachine({ code: 'x', files: [], signal: a.signal }, api, safeName, gone as unknown as typeof fetch)).rejects.toMatchObject({ name: 'AbortError' });
+    await expect(onMachine({ code: 'x', files: [], signal: a.signal }, 'c', api, safeName, gone as unknown as typeof fetch)).rejects.toMatchObject({ name: 'AbortError' });
     expect(gone).not.toHaveBeenCalled();
   });
 

@@ -4,8 +4,9 @@
  * asking, as it does for attachments (r2.ts): for this person, for exactly the script and files whose fingerprint they sent, for five minutes. So
  * nothing of a chat comes by here, and a slip can't be used for another script or by another person.
  *
- * `X-Amz-Tenant-Id` is what keeps people apart: Lambda never lets a machine that served one person serve another (its tenant isolation). It is made
- * here, out of the verified token, and is signed with the rest. Lambda is told a fingerprint and not who somebody is.
+ * `X-Amz-Tenant-Id` is what keeps chats apart: each has a machine of its own, and Lambda never lets one that served a chat serve another (its tenant
+ * isolation; each chat a new one is the owner's wish of 2027-01-01). It is made here, out of the verified token and the chat's number, and is signed with
+ * the rest: whatever number somebody sends, it is never another person's. Lambda is told a fingerprint, and not who or which chat.
  *
  * It costs money each time, little, so there is a most for a person and for everybody in a day, and an admin can let it rest (controls.ts). Without
  * it nothing is lost: the browser makes the file itself (frontend/src/web/python). */
@@ -61,15 +62,15 @@ export function signed(o: {
   return { ...sent, authorization: `AWS4-HMAC-SHA256 Credential=${o.accessKeyId}/${scope}, SignedHeaders=${names}, Signature=${hmac(key, toSign).toString('hex')}` };
 }
 
-/** Whose machine: the same for a person each time, and nothing anybody could read a person out of. */
-export const tenantOf = (cfg: MachineConfig, userId: string): string => createHmac('sha256', cfg.secretAccessKey).update(`primnox/files/${userId}`).digest('hex').slice(0, 40);
+/** Which machine: the same for a chat each time, and nothing anybody could read a person out of. */
+export const tenantOf = (cfg: MachineConfig, userId: string, chat: string): string => createHmac('sha256', cfg.secretAccessKey).update(`primnox/files/${userId}/${chat}`).digest('hex').slice(0, 40);
 
-export function slipFor(cfg: MachineConfig, userId: string, bodySha256: string, now = new Date()): { url: string; headers: Record<string, string> } {
+export function slipFor(cfg: MachineConfig, userId: string, chat: string, bodySha256: string, now = new Date()): { url: string; headers: Record<string, string> } {
   const host = `lambda.${cfg.region}.amazonaws.com`;
   const path = `/2015-03-31/functions/${cfg.fn}/invocations`;
   const headers = signed({
     method: 'POST', host, path, service: 'lambda', region: cfg.region, accessKeyId: cfg.accessKeyId, secretAccessKey: cfg.secretAccessKey, now, sha256: bodySha256,
-    headers: { 'content-type': 'application/json', 'x-amz-content-sha256': bodySha256, 'x-amz-tenant-id': tenantOf(cfg, userId) },
+    headers: { 'content-type': 'application/json', 'x-amz-content-sha256': bodySha256, 'x-amz-tenant-id': tenantOf(cfg, userId, chat) },
   });
   return { url: `https://${host}${path}`, headers };
 }
@@ -103,12 +104,12 @@ export function registerMachine(r: FastifyInstance, cfg: MachineConfig | null, c
   const on = async () => !!cfg && !(await controls.read()).off.includes('files');
   /** Whether there is one. Asked before the person is, so that nobody is asked about what isn't there. */
   r.get('/machine', async () => ({ on: await on() }));
-  r.post<{ Body: { sha256?: unknown } }>('/machine/slip', { bodyLimit: 1000 }, async (req, reply) => {
-    const print = req.body?.sha256;
-    if (typeof print !== 'string' || !/^[0-9a-f]{64}$/.test(print)) return refuse(reply, 400, 'That didn’t work. Try again.');
+  r.post<{ Body: { sha256?: unknown; chat?: unknown } }>('/machine/slip', { bodyLimit: 1000 }, async (req, reply) => {
+    const { sha256: print, chat } = req.body ?? {};
+    if (typeof print !== 'string' || !/^[0-9a-f]{64}$/.test(print) || typeof chat !== 'string' || !/^[\w-]{1,80}$/.test(chat)) return refuse(reply, 400, 'That didn’t work. Try again.');
     if (!cfg || !(await on())) return refuse(reply, 503, 'Files are made in your browser for now.');
     if (!(await slips.take(req.principal!.userId))) return refuse(reply, 429, 'That was the last one on Primnox’s computer today. Your browser makes the next ones.');
     reply.header('cache-control', 'no-store');
-    return slipFor(cfg, req.principal!.userId, print);
+    return slipFor(cfg, req.principal!.userId, chat, print);
   });
 }

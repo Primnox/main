@@ -11,7 +11,8 @@ export type Slip = { url: string; headers: Record<string, string> };
 export interface MachineApi {
   /** Whether there is one now. */
   on(): Promise<boolean>;
-  slip(sha256: string): Promise<Slip>;
+  /** `chat`: each has a machine of its own there. */
+  slip(sha256: string, chat: string): Promise<Slip>;
 }
 
 /** Lambda takes 6 MB. */
@@ -37,14 +38,14 @@ export function httpMachineApi(base: string, accessToken: () => Promise<string>,
       known = { on, at: Date.now() };
       return on;
     },
-    slip: (sha256) => call('/slip', { sha256 }),
+    slip: (sha256, chat) => call('/slip', { sha256, chat }),
   };
 }
 
 type Answer = { ok?: unknown; why?: unknown; out?: unknown; files?: unknown; left_out?: unknown; too_large?: unknown };
 
 /** Runs it there. Null: it has to be done here. Throws only when the person stopped it. */
-export async function onMachine({ code, files, signal, onStep }: Job, api: MachineApi, safeName: (name: string) => string, f: typeof fetch = (...a) => fetch(...a)): Promise<Made | null> {
+export async function onMachine({ code, files, signal, onStep }: Job, chat: string, api: MachineApi, safeName: (name: string) => string, f: typeof fetch = (...a) => fetch(...a)): Promise<Made | null> {
   // A third more as text, and the script.
   if (files.reduce((n, x) => n + x.data.length * 1.34, code.length * 2) > MOST_IN) return null;
   const body = new TextEncoder().encode(JSON.stringify({ code, files: files.map((x) => ({ name: x.name, data: toBase64(x.data) })) }));
@@ -56,7 +57,7 @@ export async function onMachine({ code, files, signal, onStep }: Job, api: Machi
   const late = setTimeout(stop, SECONDS * 1000);
   signal?.addEventListener('abort', stop, { once: true });
   try {
-    const slip = await api.slip(hex(await crypto.subtle.digest('SHA-256', body)));
+    const slip = await api.slip(hex(await crypto.subtle.digest('SHA-256', body)), chat);
     if (signal?.aborted) throw new Error('stopped');
     const r = await f(slip.url, { method: 'POST', headers: slip.headers, body, signal: end.signal });
     if (!r.ok || r.headers.get('x-amz-function-error')) throw new Error(`Lambda answered ${r.status} ${r.headers.get('x-amzn-errortype') ?? r.headers.get('x-amz-function-error') ?? ''}`);

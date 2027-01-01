@@ -1,6 +1,6 @@
-"""Runs what a model wrote to make a file, for one person in Primnox Web, and gives back what it made: on AWS Lambda.
+"""Runs what a model wrote to make a file, for one chat in Primnox Web, and gives back what it made: on AWS Lambda.
 
-The function has Lambda's tenant isolation: a machine serves one person and nobody else, ever, and the person is named in a request that Primnox's
+The function has Lambda's tenant isolation: a machine serves one chat and no other, ever, and the chat is named in a request that Primnox's
 server signed (web/server/src/machine.ts). The browser asks Lambda itself, so what goes in and what comes out never passes Primnox's server.
 
 The code is a stranger's. Where it runs there is no internet and no names to look up (stack.yaml: a network with no way out), the function's role may do

@@ -1,5 +1,5 @@
 AWSTemplateFormatVersion: '2010-09-09'
-Description: Makes the files web chats ask for. One function with a machine for each person, no way out to the internet, and a user that may only ask it. (Primnox, web/machine/lambda)
+Description: Makes the files web chats ask for. One function with a machine for each chat, no way out to the internet, and a user that may only ask it. (Primnox, web/machine/lambda)
 
 Parameters:
   Bucket: {Type: String, Description: Where files.zip is}
@@ -52,7 +52,7 @@ Resources:
     Type: AWS::Lambda::Function
     Properties:
       FunctionName: primnox-files
-      Description: Runs a script that makes files, for one person
+      Description: Runs a script that makes files, for one chat
       Runtime: python3.13
       Architectures: [x86_64]
       Handler: handler.handle
@@ -61,7 +61,7 @@ Resources:
       MemorySize: 2048
       # The script has 100 seconds (handler.py).
       Timeout: 115
-      # A machine never serves two people. It can't be switched on later, or off.
+      # A machine never serves two chats (web/server/src/machine.ts). It can't be switched on later, or off.
       TenancyConfig: {TenantIsolationMode: PER_TENANT}
       VpcConfig: {SubnetIds: [!Ref PartA, !Ref PartB], SecurityGroupIds: [!Ref Nothing]}
 

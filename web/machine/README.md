@@ -15,7 +15,8 @@ that script (`web/server/src/machine.ts`), so nothing of a chat passes the serve
 | `lambda/stack.yaml`, `deploy.sh` | All there is on AWS, and how it gets there |
 | `lambda/test_handler.py` | What a stranger's script can do in there |
 
-**What keeps a script in.** Lambda's tenant isolation: a machine serves one person and never another. Its network has no way out and looks up no
+**What keeps a script in.** Lambda's tenant isolation: each chat has a machine of its own, and it never serves another, not
+even one of the same person. Its network has no way out and looks up no
 names. Its role may do nothing, not even write a log, and the script can't read its key. What a script leaves behind goes when it is done.
 
 **What it costs**, by AWS's prices for Hyderabad in January 2027: $0.0000166667 a GB-second after the first 400,000 each month, and $0.00033 for a new
