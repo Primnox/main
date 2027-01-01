@@ -511,6 +511,7 @@ Errors come back as `{"detail": "a sentence for a person"}`. Replies stream over
 | `GET` `/web/admin/log` | Admin log. |
 | `GET` `/web/admin/me` | Admin me. |
 | `GET` `/web/admin/overview` | Admin overview. |
+| `GET` `/web/admin/trends` | How it goes day by day over `days` (7, 30 or 90), and over as many days before. |
 | `GET` `/web/admin/people` | Admin people. |
 | `GET` `/web/admin/people/{email}` | Admin person. |
 | `PUT` `/web/admin/people/{email}` | Admin set role. |

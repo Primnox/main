@@ -26,6 +26,14 @@
   slip the server signs (`web/machine/lambda`, `web/server/src/machine.ts`, migration `0021_file_slips.sql`). At most 60 a day each and 600 in all, and an admin can
   pause it. Off until its four settings are on the server.
 - **A document saves as Word or PowerPoint on the web too**, by the desktop's own code for it, in the same box. The buttons were there and said to use the app.
+- **Admin opens on what needs you.** Requests that wait, shared chats that were reported, people who ran into a limit and a server that isn't well stand at the top of
+  Overview, each one press away. Under it, how it goes over 7, 30 or 90 days against as many before: people, replies, failures and spending, as charts or as tables
+  (`web/server/src/trends.ts`, `frontend/src/web/AdminOverview.tsx`). Counted from what was kept already. People can be filtered and put in order, Activity is searched
+  and stands under its days, and Server says how many files were made on Lambda.
+- **Admin scrolls.** It stood in no frame that did, so whatever didn't fit the window couldn't be reached; on a phone the Activity tab was off the screen.
+- **The sidebar is in order.** A project with a long name had lost its … button; most chats had an empty grey square that looked like an unticked box, and each has its colour
+  now; rows moved under the pointer; a project's chats stand under its name; the list fades where it goes on instead of cutting a name in half
+  (`RecentsPanel.tsx`, `FluentRail.tsx`, `desk/colours.ts`).
 - **Code sessions have no sandbox.** Commands always ran in the project, but `run_python`, `run_node` and `run_shell` stood beside them and saw an empty folder:
   what they made wasn't in the project. They are gone from Code, and a document or a chart asked for there is made in the project by `primnox-python`, Primnox's own
   Python with the libraries it takes, without installing anything into the person's (`coding/own_python.py`). A file attached to a session is given by where it is.

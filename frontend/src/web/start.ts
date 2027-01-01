@@ -208,7 +208,7 @@ export async function bootWeb(render: (node: ReactNode) => void, app: ReactNode)
       onSignedOut: startAgain,
       testerUsage: () => fetchTesterUsage({ base: mock ? '' : config.renderApiBase, accessToken: auth.accessToken }),
       admin: mock
-        ? memoryAdminApi(() => auth.getSnapshot().session?.email ?? null)
+        ? memoryAdminApi(() => auth.getSnapshot().session?.email ?? null, true)
         : httpAdminApi(config.renderApiBase, auth.accessToken),
       devices: mock ? memoryDevicesApi() : httpDevicesApi(config.renderApiBase, auth.accessToken),
       // The mock has one only when it is told where (`VITE_TRY_MACHINE`), to try this with.

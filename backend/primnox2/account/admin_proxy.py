@@ -353,6 +353,11 @@ def controls_now() -> dict:
     return controls.now()
 
 
+@router.get("/web/admin/trends")
+def admin_trends(days: int = 30) -> dict:
+    return _call("GET", f"/admin/trends?days={days if days in (7, 30, 90) else 30}")
+
+
 @router.get("/web/admin/server")
 def admin_server() -> dict:
     """How Primnox's server is: each time it started, its memory, and what went wrong in it. For admins and managers."""

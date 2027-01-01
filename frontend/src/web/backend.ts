@@ -15,6 +15,7 @@ import { ModelRouter, type ChatMessage } from '../../../web/client/src/model';
 import type { Attachment } from '../../../web/client/src/model/types';
 import { AdminError, type AdminApi, type Limits, type Role } from './admin';
 import { openChats } from './adminChats';
+import { RANGES } from './adminTrends';
 import { DevicesError, type DevicesApi } from './devices';
 import type { Job, Made, MadeFile } from './python';
 import { onMachine, type MachineApi } from './python/machine';
@@ -443,6 +444,7 @@ export class WebBackend {
     }));
     this.on('GET', '/web/admin/overview', () => admin((a) => a.overview()));
     this.on('GET', '/web/admin/server', () => admin((a) => a.server()));
+    this.on('GET', '/web/admin/trends', ({ query }) => admin((a) => a.trends(RANGES.find((d) => String(d) === query.get('days')) ?? 30)));
     this.on('PUT', '/web/admin/controls', async ({ body }) => {
       const said = await admin((a) => a.setControls({ notice: body?.notice ?? null, off: Array.isArray(body?.off) ? body.off : [] }));
       void hear();

@@ -30,6 +30,7 @@ import { usageFor } from './tester-limits-db.js';
 import { parseControls, type ControlsStore } from './controls.js';
 import type { Health } from './health.js';
 import type { Shares } from './shares.js';
+import { rangeOf, trends } from './trends.js';
 import { isAdmin, isRole, isStaff, mayChange, normEmail, parseIncognito, parseLimit, parseTurnStat, type Role } from './admin-rules.js';
 export { mayChange, normEmail, type Role };
 
@@ -344,6 +345,12 @@ export function registerAdmin(r: FastifyInstance): void {
     return overview();
   });
 
+  r.get<{ Querystring: { days?: string } }>('/admin/trends', async (req, reply) => {
+    if (!isStaff((await who(req)).role)) return refuse(reply, 403, 'Only admins and managers can see this.');
+    reply.header('cache-control', 'no-store');
+    return trends((sql, args) => pool.query(sql, args), rangeOf(req.query.days));
+  });
+
   r.get('/admin/people', async (req, reply) => {
     const me = await who(req);
     if (!isStaff(me.role)) return refuse(reply, 403, 'Only admins and managers can see this.');
@@ -599,7 +606,9 @@ export function registerAdmin(r: FastifyInstance): void {
 }
 
 /** Admin › Server: how the server is, and what every copy of Primnox is told. */
-export function registerOperations(r: FastifyInstance, controls: ControlsStore, health?: Health, shares?: Shares): void {
+/** `files`: what was made on AWS Lambda in the last day, and the most there may be (machine.ts). */
+export type FilesToday = () => Promise<{ on: boolean; today: number; most: number } | null>;
+export function registerOperations(r: FastifyInstance, controls: ControlsStore, health?: Health, shares?: Shares, files?: FilesToday): void {
   r.get('/admin/server', async (req, reply) => {
     if (!isStaff((await who(req)).role)) return refuse(reply, 403, 'Only admins and managers can see this.');
     reply.header('cache-control', 'no-store');
@@ -607,7 +616,7 @@ export function registerOperations(r: FastifyInstance, controls: ControlsStore, 
       if (e.code !== '42P01') throw e;
       return [];
     });
-    return { health: health ? await health.view() : null, controls: await controls.read(), reported: reported ?? [] };
+    return { health: health ? await health.view() : null, controls: await controls.read(), reported: reported ?? [], files: (await files?.().catch(() => null)) ?? null };
   });
 
   // Shared chats that somebody who has the link reported, and what became of each: taken down, or left.

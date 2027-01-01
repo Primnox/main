@@ -3,7 +3,7 @@
  * (backend/primnox2/account/admin_proxy.py); both ask Primnox's server (web/server/src/admin.ts), which checks every
  * permission again and counts the web and the PCs together. This page only hides what someone can't use.
  *
- *   Overview   people, AI credits spent, how replies went (no text), what the PCs run
+ *   Overview   what needs somebody, how it goes day by day, models, what the PCs run (AdminOverview.tsx)
  *   People     roles, invitations, and a panel per person: where they use it,
  *              AI credits (pause, limits, a fresh key), recent replies, history, and
  *              (admins, for people shown the beta condition) their chats on the web
@@ -45,24 +45,28 @@ import {
   TableHeader,
   TableHeaderCell,
   TableRow,
-  Title2,
   makeStyles,
-  mergeClasses,
   tokens,
 } from '@fluentui/react-components';
 import { GooSpinner, PnxAdd, PnxBook, PnxDelete, PnxDismiss, PnxSearch, PnxSync } from '@primnox/ui';
 import { Dialog } from '../app/Dialog';
 import { API, errorText } from '../lib/crs';
 import { openChats, type OpenedChat } from './adminChats';
-import type { AdminRequest, LogEntry, Overview, Person, PersonDetail, Role, SealedChats } from './admin';
+import type { AdminRequest, LogEntry, Person, PersonDetail, Role, SealedChats } from './admin';
+import { OverviewTab } from './AdminOverview';
 import { ServerTab } from './ServerTab';
-import { amount, didWhat, everyDay, howItEnded, lastUsed, ROLE_NAME as LABEL, shortModel, usd, when } from './adminWords';
+import { KINDS, PEOPLE_FILTERS, byDay, inFilter, kindOfAction, sorted, type Kind, type PeopleFilter, type SortBy } from './adminTrends';
+import { Page, PageHeader } from '../app/PageChrome';
+import { amount, didWhat, howItEnded, lastUsed, ROLE_NAME as LABEL, shortModel, usd, when } from './adminWords';
 
 const useStyles = makeStyles({
-  page: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalL, padding: '24px 28px 48px', maxWidth: '1200px', width: '100%', boxSizing: 'border-box', margin: '0 auto' },
+  /* Inside the frame every screen has (PageChrome.tsx), which is what scrolls. This one had none: whatever didn't fit the window couldn't be reached
+     (2027-01-01). */
+  page: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalL },
+  // More than fits a phone: they go sideways. "Activity" was off the screen.
+  tabs: { overflowX: 'auto', scrollbarWidth: 'none', marginLeft: `calc(-1 * ${tokens.spacingHorizontalXS})`, '& .fui-Tab': { flexShrink: 0 } },
   head: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalM, flexWrap: 'wrap' },
   grow: { flex: 1 },
-  tiles: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: tokens.spacingHorizontalM },
   tile: {
     display: 'flex',
     flexDirection: 'column',
@@ -72,18 +76,17 @@ const useStyles = makeStyles({
     backgroundColor: tokens.colorNeutralBackground2,
     border: `1px solid ${tokens.colorNeutralStroke2}`,
   },
-  tileValue: { fontSize: '26px', lineHeight: '32px', fontWeight: tokens.fontWeightSemibold },
   dim: { color: tokens.colorNeutralForeground3 },
   section: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalS },
-  chart: { display: 'flex', alignItems: 'flex-end', gap: '6px', height: '120px', padding: '8px 0' },
-  barCol: { flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', height: '100%', justifyContent: 'flex-end' },
-  bar: { width: '100%', maxWidth: '28px', borderRadius: '4px 4px 0 0', backgroundColor: tokens.colorBrandBackground, minHeight: '2px' },
-  barFail: { backgroundColor: tokens.colorPaletteRedBackground3 },
   tableWrap: { overflowX: 'auto', borderRadius: tokens.borderRadiusXLarge, border: `1px solid ${tokens.colorNeutralStroke2}` },
   row: { cursor: 'pointer' },
   /* Wide enough that the role menu never sits on the next column; narrower windows scroll sideways. */
   peopleTable: { minWidth: '1040px' },
   roleMenu: { minWidth: '140px' },
+  which: { minWidth: '210px' },
+  day: { padding: '16px 0 4px' },
+  logRow: { display: 'grid', gridTemplateColumns: '72px minmax(0, 1fr)', gap: tokens.spacingHorizontalM, padding: '8px 16px', alignItems: 'baseline', ':not(:first-child)': { borderTop: `1px solid ${tokens.colorNeutralStroke2}` } },
+  strong: { fontWeight: tokens.fontWeightSemibold },
   name: { color: tokens.colorNeutralForeground1, textAlign: 'left', wordBreak: 'break-word' },
   form: { display: 'flex', gap: tokens.spacingHorizontalS, flexWrap: 'wrap', alignItems: 'flex-end' },
   email: { minWidth: '240px', flex: '1 1 240px' },
@@ -102,7 +105,6 @@ const useStyles = makeStyles({
   account: { width: '12%' },
   used: { width: '14%' },
   narrow: { width: '11%' },
-  buildName: { width: '75%' },
   words: { overflowWrap: 'anywhere' },
   actions: { display: 'flex', gap: tokens.spacingHorizontalS, flexWrap: 'wrap', alignItems: 'center' },
   chatList: { display: 'flex', flexDirection: 'column', gap: '4px' },
@@ -135,9 +137,6 @@ async function call<T>(method: string, path: string, body?: unknown): Promise<T>
 const who = (email: string) => `/people/${encodeURIComponent(email)}`;
 
 const secs = (ms: number | null | undefined) => (ms === null || ms === undefined ? '—' : `${(ms / 1000).toFixed(1)} s`);
-const big = (n: number) => (n >= 1_000_000 ? `${short(n / 1_000_000)}M` : n >= 1000 ? `${short(n / 1000)}k` : String(n));
-const short = (n: number) => n.toFixed(n < 100 ? 1 : 0).replace(/\.0$/, '');
-const many = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
 
 /** Read again when the window is come back to, and once a minute while it is looked at: an admin's page left open said
  *  what had been true that morning. */
@@ -199,180 +198,12 @@ function TakeRole({ email, onYes, onClose }: { email: string | null; onYes: (ema
   );
 }
 
-function Tile({ label, value, note }: { label: string; value: string; note?: string }) {
-  const s = useStyles();
-  return (
-    <div className={s.tile}>
-      <Caption1 className={s.dim}>{label}</Caption1>
-      <span className={s.tileValue}>{value}</span>
-      {note && <Caption1 className={s.dim}>{note}</Caption1>}
-    </div>
-  );
-}
-
 function Problem({ text }: { text: string | null }) {
   return text ? (
     <MessageBar intent="error" layout="multiline">
       <MessageBarBody>{text}</MessageBarBody>
     </MessageBar>
   ) : null;
-}
-
-// ── Overview ────────────────────────────────────────────────────────────────
-
-function OverviewTab() {
-  const s = useStyles();
-  const [o, setO] = useState<Overview | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const load = useCallback(() => {
-    setError(null);
-    call<Overview>('GET', '/overview').then(setO, (e: Error) => setError(e.message));
-  }, []);
-  useFresh(load);
-  if (error && !o) return <Problem text={error} />;
-  if (!o) return <Caption1 className={s.dim}>Loading…</Caption1>;
-  const r = o.replies_7d;
-  const daily = everyDay(o.daily);
-  const peak = Math.max(1, ...daily.map((d) => d.turns));
-  return (
-    <>
-      <Problem text={error} />
-      <div className={s.head}>
-        <Subtitle1>People</Subtitle1>
-        <span className={s.grow} />
-        <Button appearance="subtle" icon={<PnxSync />} onClick={load}>
-          Refresh
-        </Button>
-      </div>
-      <div className={s.tiles}>
-        <Tile label="Accounts" value={String(o.people.accounts)} note={`${o.people.confirmed} confirmed`} />
-        {o.people.used_7d === undefined ? (
-          <Tile label="Signed in this week" value={String(o.people.signed_in_7d)} />
-        ) : (
-          <Tile label="Used it this week" value={String(o.people.used_7d)} note={`${o.people.web_7d ?? 0} on the web · ${o.people.pc_7d ?? 0} on a PC`} />
-        )}
-        <Tile label="Chatting this week" value={String(o.people.chatting_7d)} note="on AI credits" />
-        <Tile label="With a role" value={String(o.people.testers + o.people.managers + o.people.admins)} note={[many(o.people.testers, 'tester'), many(o.people.managers, 'manager'), many(o.people.admins, 'admin')].join(' · ')} />
-        <Tile label="Waiting to sign up" value={String(o.people.waiting)} />
-        <Tile label="Paused now" note="limit reached, or by an admin" value={String(o.people.paused_now)} />
-      </div>
-
-      <Subtitle1>AI credits spent</Subtitle1>
-      <div className={s.tiles}>
-        <Tile label="Today (UTC)" value={usd(o.spend.today_usd)} />
-        <Tile label="Last 7 days" value={usd(o.spend.week_usd)} />
-        <Tile label="This month" value={usd(o.spend.month_usd)} />
-      </div>
-
-      <Subtitle1>Replies, last 7 days</Subtitle1>
-      <div className={s.tiles}>
-        <Tile label="Replies" value={big(r.turns)} note={r.turns ? `${Math.round((100 * r.failed) / r.turns)}% failed` : undefined} />
-        <Tile label="First word after" value={secs(r.first_token_ms)} note="on average" />
-        <Tile label="Whole reply" value={secs(r.total_ms)} note="on average" />
-        <Tile label="Tokens" value={`${big(r.input_tokens)} in`} note={`${big(r.output_tokens)} out`} />
-      </div>
-
-      {o.daily.length > 0 && (
-        <div className={s.section}>
-          <Caption1 className={s.dim}>Replies a day, last 14 days (red: failed)</Caption1>
-          <div className={s.chart} role="img" aria-label="Replies a day for the last 14 days">
-            {daily.map((d) => (
-              <div key={d.day} className={s.barCol} title={`${d.day}: ${d.turns} replies, ${d.failed} failed`}>
-                {d.failed > 0 && <div className={mergeClasses(s.bar, s.barFail)} style={{ height: `${(100 * d.failed) / peak}%` }} />}
-                {d.turns > d.failed && <div className={s.bar} style={{ height: `${(100 * (d.turns - d.failed)) / peak}%` }} />}
-                <Caption1 className={s.dim}>{d.day.slice(8)}</Caption1>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {o.models.length > 0 && (
-        <div className={s.tableWrap}>
-          <Table size="small" aria-label="Models used">
-            <TableHeader>
-              <TableRow>
-                <TableHeaderCell className={s.wide}>Model</TableHeaderCell>
-                <TableHeaderCell>Replies</TableHeaderCell>
-                <TableHeaderCell>Failed</TableHeaderCell>
-                <TableHeaderCell>First word after</TableHeaderCell>
-                <TableHeaderCell>Tokens out</TableHeaderCell>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {o.models.map((m) => (
-                <TableRow key={m.model}>
-                  <TableCell className={s.words} title={m.model}>{shortModel(m.model)}</TableCell>
-                  <TableCell>{m.turns}</TableCell>
-                  <TableCell>{m.failed}</TableCell>
-                  <TableCell>{secs(m.first_token_ms)}</TableCell>
-                  <TableCell>{big(m.output_tokens)}</TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
-      )}
-      {r.turns === 0 && <Body1 className={s.dim}>No replies on AI credits this week yet.</Body1>}
-
-      {!!o.incognito_7d?.length && (
-        <div className={s.section}>
-          <Subtitle1>Incognito, last 7 days</Subtitle1>
-          <Caption1 className={s.dim}>Added up over everybody. No account, chat or word is kept with it.</Caption1>
-          <div className={s.tableWrap}>
-            <Table size="small" aria-label="Incognito replies by model">
-              <TableHeader>
-                <TableRow>
-                  <TableHeaderCell className={s.wide}>Model</TableHeaderCell>
-                  <TableHeaderCell>Chats</TableHeaderCell>
-                  <TableHeaderCell>Replies</TableHeaderCell>
-                  <TableHeaderCell>Failed</TableHeaderCell>
-                  <TableHeaderCell>First word after</TableHeaderCell>
-                  <TableHeaderCell>Whole reply</TableHeaderCell>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {o.incognito_7d.map((m) => (
-                  <TableRow key={m.model}>
-                    <TableCell className={s.words} title={m.model}>{m.model === 'local' ? 'On their own PC' : m.model === 'other' ? 'Somewhere of their own' : shortModel(m.model)}</TableCell>
-                    <TableCell>{m.chats}</TableCell>
-                    <TableCell>{m.replies}</TableCell>
-                    <TableCell>{m.failed}</TableCell>
-                    <TableCell>{secs(m.first_token_ms)}</TableCell>
-                    <TableCell>{secs(m.total_ms)}</TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
-        </div>
-      )}
-
-      {!!o.builds?.length && (
-        <div className={s.section}>
-          <Subtitle1>On people&rsquo;s PCs, last 30 days</Subtitle1>
-          <div className={s.tableWrap}>
-            <Table size="small" aria-label="Versions on people’s PCs">
-              <TableHeader>
-                <TableRow>
-                  <TableHeaderCell className={s.buildName}>Version</TableHeaderCell>
-                  <TableHeaderCell>PCs</TableHeaderCell>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {o.builds.map((b) => (
-                  <TableRow key={b.label}>
-                    <TableCell>{b.label}</TableCell>
-                    <TableCell>{b.pcs}</TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
-        </div>
-      )}
-    </>
-  );
 }
 
 // ── Requests ─────────────────────────────────────────────────────────────────
@@ -438,12 +269,14 @@ function RequestsTab({ me, asked, error, reload }: { me: Role; asked: AdminReque
 
 // ── People ──────────────────────────────────────────────────────────────────
 
-function PeopleTab({ me, myEmail }: { me: Role; myEmail: string | null }) {
+function PeopleTab({ me, myEmail, first }: { me: Role; myEmail: string | null; first: PeopleFilter }) {
   const s = useStyles();
   const [people, setPeople] = useState<Person[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [q, setQ] = useState('');
+  const [only, setOnly] = useState<PeopleFilter>(first);
+  const [by, setBy] = useState<{ by: SortBy; back: boolean }>({ by: 'used', back: false });
   const [email, setEmail] = useState('');
   const [role, setRole] = useState<Role>('beta_tester');
   const [sendLink, setSendLink] = useState(true);
@@ -506,7 +339,12 @@ function PeopleTab({ me, myEmail }: { me: Role; myEmail: string | null }) {
     load();
   };
 
-  const shown = useMemo(() => (people ?? []).filter((p) => !q.trim() || p.email.includes(q.trim().toLowerCase())), [people, q]);
+  const shown = useMemo(() => sorted((people ?? []).filter((p) => inFilter(p, only) && (!q.trim() || p.email.includes(q.trim().toLowerCase()))), by.by, by.back), [people, q, only, by]);
+  const head = (name: string, key: SortBy, className?: string) => (
+    <TableHeaderCell className={className} sortable sortDirection={by.by === key ? (by.back === (key === 'email') ? 'descending' : 'ascending') : undefined} onClick={() => setBy((was) => ({ by: key, back: was.by === key && !was.back }))}>
+      {name}
+    </TableHeaderCell>
+  );
 
   return (
     <>
@@ -541,6 +379,14 @@ function PeopleTab({ me, myEmail }: { me: Role; myEmail: string | null }) {
 
       <div className={s.head}>
         <Input contentBefore={<PnxSearch />} placeholder="Find by email" value={q} onChange={(_, d) => setQ(d.value)} aria-label="Find a person by email" />
+        <Dropdown aria-label="Which people" className={s.which} value={PEOPLE_FILTERS.find(([k]) => k === only)![1]} selectedOptions={[only]} onOptionSelect={(_, d) => d.optionValue && setOnly(d.optionValue as PeopleFilter)}>
+          {PEOPLE_FILTERS.map(([k, name]) => (
+            <Option key={k} value={k} text={name}>
+              {`${name} (${(people ?? []).filter((p) => inFilter(p, k)).length})`}
+            </Option>
+          ))}
+        </Dropdown>
+        {people && <Caption1 className={s.dim} role="status">{shown.length === people.length ? `${people.length} in all` : `${shown.length} of ${people.length}`}</Caption1>}
         <span className={s.grow} />
         <Button appearance="subtle" icon={<PnxSync />} onClick={load}>
           Refresh
@@ -551,18 +397,18 @@ function PeopleTab({ me, myEmail }: { me: Role; myEmail: string | null }) {
       {!people ? (
         !unread && <Caption1 className={s.dim}>Loading…</Caption1>
       ) : shown.length === 0 ? (
-        <Body1 className={s.dim}>Nobody has that in their email address.</Body1>
+        <Body1 className={s.dim}>{q.trim() ? 'Nobody here has that in their email address.' : 'Nobody here now.'}</Body1>
       ) : (
         <div className={s.tableWrap}>
           <Table size="small" aria-label="People" className={s.peopleTable}>
             <TableHeader>
               <TableRow>
-                <TableHeaderCell className={s.emails}>Email</TableHeaderCell>
+                {head('Email', 'email', s.emails)}
                 <TableHeaderCell className={s.roles}>Role</TableHeaderCell>
-                <TableHeaderCell className={s.account}>Account</TableHeaderCell>
-                <TableHeaderCell className={s.used}>Last used</TableHeaderCell>
-                <TableHeaderCell className={s.account}>This month</TableHeaderCell>
-                <TableHeaderCell className={s.narrow}>Replies (7 days)</TableHeaderCell>
+                {head('Account', 'joined', s.account)}
+                {head('Last used', 'used', s.used)}
+                {head('Spent this month', 'spent', s.account)}
+                {head('Replies, 7 days', 'replies', s.narrow)}
                 <TableHeaderCell>AI credits</TableHeaderCell>
               </TableRow>
             </TableHeader>
@@ -1057,33 +903,47 @@ function ActivityTab() {
     );
   }, []);
   useFresh(load);
+  const [kind, setKind] = useState<Kind>('all');
+  const [q, setQ] = useState('');
+  const days = useMemo(() => {
+    const wanted = q.trim().toLowerCase();
+    return byDay((log ?? []).filter((l) => (kind === 'all' || kindOfAction(l.action) === kind) && (!wanted || `${l.actor} ${l.target ?? ''} ${didWhat(l)}`.toLowerCase().includes(wanted))));
+  }, [log, kind, q]);
   if (!log) return error ? <Problem text={error} /> : <Caption1 className={s.dim}>Loading…</Caption1>;
   if (!log.length) return <Body1 className={s.dim}>Nothing yet. Role changes, AI credits, invitations and opened chats appear here.</Body1>;
   return (
     <>
       <Problem text={error} />
-      <div className={s.tableWrap}>
-        <Table size="small" aria-label="Activity">
-          <TableHeader>
-            <TableRow>
-              <TableHeaderCell>When</TableHeaderCell>
-              <TableHeaderCell>Who</TableHeaderCell>
-              <TableHeaderCell>What</TableHeaderCell>
-              <TableHeaderCell>Whom</TableHeaderCell>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {log.map((l) => (
-              <TableRow key={l.id}>
-                <TableCell>{new Date(l.at).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}</TableCell>
-                <TableCell>{l.actor}</TableCell>
-                <TableCell>{didWhat(l)}</TableCell>
-                <TableCell>{l.target ?? '—'}</TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+      <div className={s.head}>
+        <Input contentBefore={<PnxSearch />} placeholder="Find by person or words" value={q} onChange={(_, d) => setQ(d.value)} aria-label="Find in the activity" />
+        <Dropdown aria-label="What kind" className={s.which} value={KINDS.find(([k]) => k === kind)![1]} selectedOptions={[kind]} onOptionSelect={(_, d) => d.optionValue && setKind(d.optionValue as Kind)}>
+          {KINDS.map(([k, name]) => (
+            <Option key={k} value={k}>
+              {name}
+            </Option>
+          ))}
+        </Dropdown>
       </div>
+      {days.length === 0 && <Body1 className={s.dim}>Nothing like that{more ? ' so far. There may be some further back.' : '.'}</Body1>}
+      {days.map(([name, list]) => (
+        <section key={name} aria-label={name}>
+          <Subtitle2 as="h3" block className={s.day}>
+            {name}
+          </Subtitle2>
+          <div className={s.tableWrap} role="list">
+            {list.map((l) => (
+              <div key={l.id} role="listitem" className={s.logRow}>
+                <Caption1 className={s.dim}>{new Date(l.at).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}</Caption1>
+                <span className={s.words}>
+                  <span className={s.strong}>{l.actor}</span> {didWhat(l)}
+                  {/* What is done to everybody has nobody beside it, and a shared chat only its number. */}
+                  {l.target && l.target.includes('@') && <span className={s.dim}> · <span>{l.target}</span></span>}
+                </span>
+              </div>
+            ))}
+          </div>
+        </section>
+      ))}
       {more && (
         <div>
           <Button onClick={() => load(log[log.length - 1]?.id)}>Older</Button>
@@ -1120,6 +980,8 @@ export function AdminView() {
   const s = useStyles();
   const [tab, setTab] = useState<'overview' | 'requests' | 'people' | 'server' | 'activity'>('overview');
   const [docsError, setDocsError] = useState<string | null>(null);
+  /** Which people are shown first, when something on Overview leads there. */
+  const [only, setOnly] = useState<PeopleFilter>('all');
   const [me, setMe] = useState<{ role: Role | null; email: string | null } | null>(null);
   /** Why it isn't known who this is. That was said as "Only admins and managers can open this", to admins too. */
   const [unknown, setUnknown] = useState<string | null>(null);
@@ -1151,46 +1013,50 @@ export function AdminView() {
   const waiting = asked?.filter((q) => q.state === 'pending').length ?? 0;
   if (!me)
     return unknown ? (
-      <div className={s.page}>
-        <Title2>Admin</Title2>
-        <Problem text={unknown} />
-        <div>
-          <Button onClick={askMe}>Try again</Button>
+      <Page>
+        <PageHeader title="Admin" />
+        <div className={s.page}>
+          <Problem text={unknown} />
+          <div>
+            <Button onClick={askMe}>Try again</Button>
+          </div>
         </div>
-      </div>
+      </Page>
     ) : null;
   if (me.role !== 'admin' && me.role !== 'manager')
     return (
-      <div className={s.page}>
-        <Title2>Admin</Title2>
-        <Body1>Only admins and managers can open this.</Body1>
-      </div>
+      <Page>
+        <PageHeader title="Admin" description="Only admins and managers can open this." />
+      </Page>
     );
   return (
-    <div className={s.page}>
-      <div className={s.head}>
-        <Title2>Admin</Title2>
-        <Badge appearance="tint" color={me.role === 'admin' ? 'brand' : 'informative'}>
-          {LABEL[me.role]}
-        </Badge>
-        <span className={s.grow} />
-        <Button appearance="subtle" icon={<PnxBook />} onClick={() => void openDocs().then(setDocsError)}>
-          Docs
-        </Button>
-      </div>
+    <Page>
+      <PageHeader
+        title="Admin"
+        meta={me.role === 'admin' ? 'You’re an admin' : 'You’re a manager'}
+        actions={
+          <Button appearance="subtle" icon={<PnxBook />} onClick={() => void openDocs().then(setDocsError)}>
+            Docs
+          </Button>
+        }
+      />
+      <div className={s.page}>
       <Problem text={docsError} />
-      <TabList selectedValue={tab} onTabSelect={(_, d) => setTab(d.value as typeof tab)} aria-label="Admin">
+      <div className={s.tabs}>
+      <TabList selectedValue={tab} onTabSelect={(_, d) => (setOnly('all'), setTab(d.value as typeof tab))} aria-label="Admin">
         <Tab value="overview">Overview</Tab>
         <Tab value="requests">{waiting ? `Requests (${waiting})` : 'Requests'}</Tab>
         <Tab value="people">People</Tab>
         <Tab value="server">Server</Tab>
         <Tab value="activity">Activity</Tab>
       </TabList>
-      {tab === 'overview' && <OverviewTab />}
+      </div>
+      {tab === 'overview' && <OverviewTab call={call} asked={asked} go={(n) => (setOnly(n.filter ?? 'all'), setTab(n.to))} />}
       {tab === 'requests' && <RequestsTab me={me.role} asked={asked} error={askedError} reload={loadAsked} />}
-      {tab === 'people' && <PeopleTab me={me.role} myEmail={me.email} />}
+      {tab === 'people' && <PeopleTab me={me.role} myEmail={me.email} first={only} />}
       {tab === 'server' && <ServerTab role={me.role} call={call} />}
       {tab === 'activity' && <ActivityTab />}
-    </div>
+      </div>
+    </Page>
   );
 }

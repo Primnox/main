@@ -143,7 +143,9 @@ const useStyles = makeStyles({
   modePeek: { flex: 'none', width: '100%', height: '40px', minHeight: '40px', justifyContent: 'flex-start', paddingLeft: `calc(${tokens.spacingHorizontalMNudge} - ${tokens.strokeWidthThin})`, '& .fui-Button__icon': { marginRight: tokens.spacingHorizontalS, width: '20px', height: '20px' }, '& .fui-Button__icon svg': { width: '20px', height: '20px' } },
   headerPeek: { padding: `${tokens.spacingVerticalXL} ${tokens.spacingHorizontalMNudge} ${tokens.spacingVerticalXS} ${tokens.spacingHorizontalSNudge}` },
   topPeek: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalM, flexBasis: '100%', height: '32px', boxSizing: 'border-box', paddingLeft: tokens.spacingHorizontalS },
-  actionsPeek: { gap: tokens.spacingVerticalXS, marginBottom: tokens.spacingVerticalXS },
+  actionsPeek: { gap: tokens.spacingVerticalXS, marginBottom: tokens.spacingVerticalXXS },
+  // As the strip has it: every row stays where its icon was.
+  drawerPeek: { '& .fui-NavItem + .fui-NavItem': { marginTop: '2px' } },
   markStrip: { display: 'flex', alignItems: 'center', height: '32px' },
   modeSwitchCollapsed: { flexDirection: 'column', gap: tokens.spacingVerticalXS, flexBasis: 'auto', alignItems: 'center', padding: 0, border: 'none', backgroundColor: 'transparent' },
   mode: {
@@ -227,7 +229,7 @@ const useStyles = makeStyles({
   actions: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXXS },
   peekHost: { position: 'relative', display: 'flex', height: '100%', flexShrink: 0 },
   peek: { position: 'absolute', top: 0, left: 0, bottom: 0, zIndex: 40, display: 'flex' },
-  collapsedActions: { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: tokens.spacingVerticalXS, marginBottom: tokens.spacingVerticalXS },
+  collapsedActions: { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: tokens.spacingVerticalXS, marginBottom: tokens.spacingVerticalXXS },
   /* At least ~5 rows tall. With minHeight 0 the fixed destinations above took
      the height first: at 375×812 the chat list got one row, at 320×640 none,
      so chats could not be reached at all. Now a short rail scrolls as a whole
@@ -237,6 +239,12 @@ const useStyles = makeStyles({
     minHeight: '240px',
     overflowY: 'auto',
     marginTop: tokens.spacingVerticalXS,
+    // Where there is more above or below, the list fades out instead of cutting a name in half.
+    '--pnx-above': '0px',
+    '--pnx-below': '0px',
+    maskImage: 'linear-gradient(to bottom, transparent, #000 var(--pnx-above), #000 calc(100% - var(--pnx-below)), transparent)',
+    '&[data-above]': { '--pnx-above': '20px' },
+    '&[data-below]': { '--pnx-below': '28px' },
   },
   /* Fluent 9.74's NavDrawerFooter sets a five-value `padding` shorthand
      (`2px 4px 2px 4px  10px`), which browsers drop as invalid — the footer
@@ -273,6 +281,31 @@ const useStyles = makeStyles({
   personaText: { display: 'block', minWidth: 0, maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
   footerCollapsed: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalS, alignItems: 'center', paddingLeft: 0, paddingRight: 0 },
 });
+
+/** The list under the places. It says whether there is more above and below it, for the fade. */
+function Recents({ className, children }: { className: string; children?: React.ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const look = () => {
+    const el = ref.current;
+    if (!el) return;
+    el.toggleAttribute('data-above', el.scrollTop > 2);
+    el.toggleAttribute('data-below', el.scrollHeight - el.clientHeight - el.scrollTop > 2);
+  };
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    look();
+    const seen = new ResizeObserver(look);
+    seen.observe(el);
+    if (el.firstElementChild) seen.observe(el.firstElementChild);
+    return () => seen.disconnect();
+  }, []);
+  return (
+    <div ref={ref} className={className} onScroll={look}>
+      {children}
+    </div>
+  );
+}
 
 /** A tablet or phone: nothing can rest on the strip to slide the sidebar out. */
 const NO_HOVER = typeof window !== 'undefined' && !!window.matchMedia?.('(hover: none)').matches;
@@ -591,7 +624,7 @@ export function FluentRail({
       type="inline"
       open
       aria-label={peeking ? 'Whole sidebar' : 'Sidebar'}
-      className={mergeClasses('pnx-rail', styles.drawer)}
+      className={mergeClasses('pnx-rail', styles.drawer, peeking && styles.drawerPeek)}
       selectedValue={railValue(activeView)}
       onNavItemSelect={(_, data) => onNavigate(data.value as RailView)}
     >
@@ -657,7 +690,7 @@ export function FluentRail({
           </NavItem>
         ))}
 
-        <div className={styles.recents}>{children}</div>
+        <Recents className={styles.recents}>{children}</Recents>
       </NavDrawerBody>
 
       <NavDrawerFooter className={styles.footer}>

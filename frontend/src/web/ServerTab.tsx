@@ -7,7 +7,7 @@ import {
 import { PnxSync } from '@primnox/ui';
 import { Dialog } from '../app/Dialog';
 import { WEB_APP } from '../lib/shareChat';
-import type { Controls, NewControls, ReportedShare, Role, ServerHealth } from './admin';
+import type { Controls, FilesToday, NewControls, ReportedShare, Role, ServerHealth } from './admin';
 
 const useStyles = makeStyles({
   head: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalM },
@@ -45,10 +45,10 @@ export function howItEnded(r: ServerHealth['runs'][number]): string {
 
 export function ServerTab({ role, call }: { role: Role; call: <T>(method: string, path: string, body?: unknown) => Promise<T> }) {
   const s = useStyles();
-  const [d, setD] = useState<{ health: ServerHealth | null; controls: Controls; reported?: ReportedShare[] } | null>(null);
+  const [d, setD] = useState<{ health: ServerHealth | null; controls: Controls; reported?: ReportedShare[]; files?: FilesToday | null } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const load = useCallback(() => {
-    call<{ health: ServerHealth | null; controls: Controls; reported?: ReportedShare[] }>('GET', '/server').then((r) => (setD(r), setError(null)), (e: Error) => setError(e.message));
+    call<{ health: ServerHealth | null; controls: Controls; reported?: ReportedShare[]; files?: FilesToday | null }>('GET', '/server').then((r) => (setD(r), setError(null)), (e: Error) => setError(e.message));
   }, [call]);
   useEffect(load, [load]);
   const settle = (id: string, down: boolean) => void call('PUT', `/shares/${id}`, { down }).then(load, (e: Error) => setError(e.message));
@@ -72,6 +72,7 @@ export function ServerTab({ role, call }: { role: Role; call: <T>(method: string
             <Tile label="Database answers in" value={h.database_ms === null ? 'No answer' : `${h.database_ms} ms`} bad={h.database_ms === null || h.database_ms > 1000} />
             <Tile label="Longest hold-up" value={`${h.waits_ms} ms`} note="since the last look" bad={h.waits_ms > 1000} />
             <Tile label={`Requests, last ${h.last_minutes.minutes} min`} value={String(h.last_minutes.requests)} note={`${h.last_minutes.failed} failed · ${h.last_minutes.slow} over 3 s`} bad={h.last_minutes.failed > 0} />
+            {d.files && <Tile label="Files made on Lambda" value={d.files.today.toLocaleString()} note={d.files.on ? `in 24 hours, of ${d.files.most} at most` : 'paused'} />}
           </div>
           {h.runs.length > 0 && (
             <div className={s.section}>

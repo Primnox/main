@@ -108,7 +108,7 @@ export function didWhat(l: Pick<LogEntry, 'action' | 'detail'>): string {
       return 'looked at a reported chat and left it';
     case 'controls.changed': {
       const off = Array.isArray(d.off) ? (d.off as string[]) : [];
-      return [typeof d.notice === 'string' ? `showed everybody “${d.notice}”` : 'showed no message', off.length ? `and paused ${off.map((p) => (p === 'sync' ? 'sync' : 'AI credits')).join(' and ')}` : 'and paused nothing'].join(', ');
+      return [typeof d.notice === 'string' ? `showed everybody “${d.notice}”` : 'showed no message', off.length ? `and paused ${off.map((p) => ({ sync: 'sync', credits: 'AI credits', files: 'making files on Primnox’s computer' })[p] ?? p).join(' and ')}` : 'and paused nothing'].join(', ');
     }
     case 'chats.opened':
       return 'opened their chats';

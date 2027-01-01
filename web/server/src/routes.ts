@@ -174,9 +174,10 @@ export function registerRoutes(app: FastifyInstance, health?: Health): void {
     r.addHook('preHandler', roomHook(room));
     r.addHook('preHandler', emptyBody);
     registerAdmin(r);
-    registerOperations(r, controls, health, shares);
+    const slips = new Slips((sql, args) => pool.query(sql, args), { person: config.filesPersonDay, all: config.filesAllDay });
+    registerOperations(r, controls, health, shares, async () => (machine ? { on: !(await controls.read()).off.includes('files'), ...(await slips.today()) } : null));
     registerShares(r, shares);
-    registerMachine(r, machine, controls, new Slips((sql, args) => pool.query(sql, args), { person: config.filesPersonDay, all: config.filesAllDay }));
+    registerMachine(r, machine, controls, slips);
     registerCredits(r);
     registerDevices(r, devices);
     registerDocsTicket(r, docs);

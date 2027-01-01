@@ -2,7 +2,7 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Button } from '@fluentui/react-components';
 import { PnxAdd, PnxArrowLeft } from '@primnox/ui';
-import { INK, knownColour } from '../desk/colours';
+import { INK, listColour } from '../desk/colours';
 import { seedOf, TileSkin } from '../liquid/Skin';
 import { shownTitle } from '../RecentsPanel';
 import { ago } from '../../lib/ago';
@@ -55,7 +55,7 @@ export function ProjectPage({ project: p, colour, menu, onDrop, onBack, onOpenCo
           {p.chats.slice(0, shown).map((c) => (
             <li key={c.id}>
               <button type="button" onClick={() => onOpenConversation(c.id)}>
-                <i className="pnx-mini-tile" aria-hidden="true" style={knownColour(c.id) ? { backgroundColor: knownColour(c.id) } : undefined} />
+                <i className="pnx-mini-tile" aria-hidden="true" style={{ backgroundColor: listColour(c.id) }} />
                 <b dir="auto">{shownTitle(c.title)}</b>
                 <small>{ago(c.updated_at, now)}</small>
               </button>

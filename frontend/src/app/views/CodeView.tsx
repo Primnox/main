@@ -814,7 +814,7 @@ export function CodeView({
           <div key={s.id} className={styles.rowWrap}>
             <button
               type="button"
-              className={mergeClasses('pnx-nudge-row', styles.row, s.id === activeId && !showStart && styles.rowActive)}
+              className={mergeClasses(styles.row, s.id === activeId && !showStart && styles.rowActive)}
               aria-current={s.id === activeId && !showStart ? 'true' : undefined}
               title={[titleOf(s), s.engine && s.engine !== 'primnox' ? ENGINE_NAMES[s.engine] : '', baseName(s.folder), ago(s.updated_at)].filter(Boolean).join(' · ')}
               onClick={() => open(s.id)}

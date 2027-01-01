@@ -75,7 +75,7 @@ export function slipFor(cfg: MachineConfig, userId: string, chat: string, bodySh
   return { url: `https://${host}${path}`, headers };
 }
 
-type Query = (sql: string, args?: unknown[]) => Promise<{ rowCount?: number | null }>;
+type Query = (sql: string, args?: unknown[]) => Promise<{ rowCount?: number | null; rows?: Record<string, unknown>[] }>;
 
 /** How many each person, and everybody, had in the last 24 hours (migration 0021). When, and nothing of what. */
 export class Slips {
@@ -83,6 +83,12 @@ export class Slips {
     private query: Query,
     private most: { person: number; all: number },
   ) {}
+
+  /** For Admin › Server. */
+  async today(): Promise<{ today: number; most: number }> {
+    const r = await this.query(`SELECT count(*) AS n FROM file_slips WHERE at > now() - interval '1 day'`);
+    return { today: Number(r.rows?.[0]?.n ?? 0), most: this.most.all };
+  }
 
   /** Counts one, or says that there are no more today. */
   async take(userId: string): Promise<boolean> {
