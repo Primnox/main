@@ -85,6 +85,7 @@ import { markdownFileName, sessionMarkdown } from '../code/sessionMarkdown';
 import { AsideDialog, ContextDialog, GoalBar, useGoal } from '../code/Aside';
 import { useTranscriptJumps } from '../transcriptJump';
 import { FindBar } from '../findInTranscript';
+import { AskAboutSelection } from '../AskAboutSelection';
 import { keyHint, pressed } from '../shortcuts';
 import { lastPrompt } from '../promptRecall';
 import { usePersistedDraft } from '../data/draftStore';
@@ -2083,6 +2084,14 @@ function Session({
         />
 
         <FindBar scroller={scroller} />
+        <AskAboutSelection
+          scroller={scroller}
+          onQuote={(quote) => {
+            // In front of what is being typed, as in Chat.
+            setDraft(quote + draftNow.current);
+            composer.current?.focus();
+          }}
+        />
         <AskedLine scroller={scroller} asked={askedLines} />
         <div className={mergeClasses('pnx-fade-edges', styles.scroller)} ref={scroller} onScroll={onScroll}>
           <div className={mergeClasses(styles.column, narrow && styles.columnNarrow)}>
