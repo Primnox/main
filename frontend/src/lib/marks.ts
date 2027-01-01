@@ -126,6 +126,29 @@ export function placeOfPoint(reply: Element, caret: Range): { at: number; of: nu
   return at < 0 ? null : { at, of: count };
 }
 
+const PIECE = 'p,li,pre,h1,h2,h3,h4,h5,h6,td,th,blockquote,div';
+/** The words at a place, as they are read: two cells of a table, or two paragraphs, don't run into one word. Null when the
+ *  reply isn't the text the mark was made in. */
+export function wordsAt(reply: Element, m: Mark): string | null {
+  const all = texts(reply);
+  if (all.reduce((n, t) => n + t.data.length, 0) !== m.of) return null;
+  let count = 0;
+  let words = '';
+  let before: Element | null = null;
+  for (const t of all) {
+    const from = Math.max(0, m.at - count);
+    const to = Math.min(t.data.length, m.at + m.size - count);
+    if (to > from) {
+      const piece = t.parentElement?.closest(PIECE) ?? null;
+      if (before && piece !== before) words += ' ';
+      words += t.data.slice(from, to);
+      before = piece;
+    }
+    count += t.data.length;
+  }
+  return words.replace(/\s+/g, ' ').trim() || null;
+}
+
 /** A place as a range to draw, or null when the reply isn't the text it was made in. */
 export function rangeOfPlace(reply: Element, m: Mark): Range | null {
   const all = texts(reply);

@@ -28,7 +28,7 @@ from fastapi.responses import HTMLResponse, JSONResponse
 from . import paths
 from .assets import preview
 from .assets import service as assets
-from .chat import turns, wordless
+from .chat import marked, turns, wordless
 # At startup, not on first use: "since Primnox started" counts from its import.
 from .chat import usage as usage_stats
 from .cognition import session as session_context
@@ -1134,7 +1134,7 @@ async def create_turn(conversation_id: str, request: Request) -> dict:
         hears.person(conversation_id, turn["turn_id"], text)
     scheduler.enqueue(turn["turn_id"], "chat.reply",
                       {"conversation_id": conversation_id, "text": wordless.for_model(text, [a["original_name"] for a in sent]),
-                       "person": True, "model_profile": model_profile})
+                       "person": True, "model_profile": model_profile, "marked": marked.clean(body.get("marked"))})
     if key:
         _accepted_messages[key] = turn
         while len(_accepted_messages) > ACCEPTED_MESSAGES_KEPT:
@@ -1315,7 +1315,8 @@ async def retry_turn(turn_id: str, request: Request = None) -> dict:
                        "text": wordless.for_model(turn["text"], wordless.names(turn_id)),
                        "model_profile": model_profile,
                        # "shorter", "longer" or "simpler"; anything else is no change.
-                       "adjust": body.get("adjust") if isinstance(body, dict) else None})
+                       "adjust": body.get("adjust") if isinstance(body, dict) else None,
+                       "marked": marked.clean(body.get("marked") if isinstance(body, dict) else None)})
     return turn
 
 

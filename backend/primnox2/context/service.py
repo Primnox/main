@@ -23,7 +23,7 @@ import time
 from dataclasses import dataclass, field
 
 from ..assets import service as assets
-from ..chat import ephemeral, guest, told, wordless
+from ..chat import ephemeral, guest, marked as marked_words, told, wordless
 from ..cognition import moment
 from ..memory import lately, likes, mentions
 from ..models import gateway
@@ -327,9 +327,10 @@ def build(
     history_limit: int | None = None,
     model_profile: str | None = None,
     read_moment: bool = False,
+    marked: "list[str] | tuple" = (),
 ) -> ContextBundle:
     """Assemble everything the model will see for this turn. `read_moment`: a person wrote this just now, so
-    how they are doing counts (cognition/moment.py)."""
+    how they are doing counts (cognition/moment.py). `marked`: what they marked in the replies so far (chat/marked.py)."""
     bundle = ContextBundle(budget=budget or budget_for_model(model_profile))
     spent = 0
 
@@ -481,6 +482,11 @@ def build(
     if sent_at:                       # this message too begins a sitting: it is another day, or hours later
         user_text = f"{sent_at}\n{user_text}"
         spent += estimate_tokens(sent_at)
+    # Beside their message and not in it: nothing that looks for what they said may take a reply's words for theirs.
+    marks = marked_words.aside(list(marked))
+    if marks and estimate_tokens(marks) > max(0, bundle.budget - spent) // 4:       # a small window has better uses
+        marks = ""
+    spent += estimate_tokens(marks) if marks else 0
     bundle.room = max(0, bundle.budget - spent)
     # Room for the line that says what isn't shown, when not everything will be: the history takes all there is.
     held = UNSEEN_TOKENS if bundle.room >= 8 * UNSEEN_TOKENS and sum(estimate_tokens(r["text"]) for r in rows) > bundle.room else 0
@@ -626,7 +632,7 @@ def build(
     aside = moment.note(unmarked, said_before) if read_moment else ""
     # The lines that were looked up go there too: what was read of the history stays read, and a local model's
     # template may take no other system message once the talk has begun.
-    messages.append({"role": "user", "content": user_text + (FOUND.format(found) if found else "") + (moment.FROM_PRIMNOX.format(aside) if aside else ""),
+    messages.append({"role": "user", "content": user_text + marks + (FOUND.format(found) if found else "") + (moment.FROM_PRIMNOX.format(aside) if aside else ""),
                      **({"images": pictures} if pictures else {})})
 
     bundle.messages = messages

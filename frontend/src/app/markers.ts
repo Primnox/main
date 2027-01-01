@@ -3,7 +3,7 @@
 import { useEffect, type RefObject } from 'react';
 import type { MarginNote } from '../lib/crs';
 import { prefersReducedMotion } from '../lib/motionPrefs';
-import { marksOf, rangeOfPlace, useMarks } from '../lib/marks';
+import { marksOf, rangeOfPlace, useMarks, wordsAt } from '../lib/marks';
 
 type Registry = { set: (name: string, h: unknown) => void; delete: (name: string) => void };
 const NAME = 'pnx-marker';
@@ -18,9 +18,31 @@ export const canMark = (): boolean => !!registry();
 
 const replyOf = (turn: Element) => turn.querySelector('[data-reply]');
 
+/** The chat on the page, while there is one (useMarkers). */
+let here: { chatId: string; box: RefObject<HTMLElement> } | null = null;
+/** What is marked in a chat, in the order it is read: it goes along with the next message, for the model to know what "explain
+ *  what I marked" is about (backend chat/marked.py). Read off the page, because a mark is a place and has no words. */
+export function markedNow(chatId: string): string[] {
+  const box = here?.chatId === chatId ? here.box.current : null;
+  if (!box) return [];
+  return [...box.querySelectorAll<HTMLElement>('[data-turn]')].flatMap((turn) => {
+    const marks = marksOf(turn.dataset.turn ?? '');
+    const reply = marks.length ? replyOf(turn) : null;
+    return reply ? marks.flatMap((m) => wordsAt(reply, m) ?? []) : [];
+  });
+}
+
 /** `shown`: the chat's messages are on the page (Home has none). */
 export function useMarkers(scroller: RefObject<HTMLElement>, chatId: string | null, shown: boolean, colour: string | undefined, notes: readonly MarginNote[] = []): void {
   const all = useMarks();
+  useEffect(() => {
+    if (!chatId || !shown) return undefined;
+    const mine = { chatId, box: scroller };
+    here = mine;
+    return () => {
+      if (here === mine) here = null;
+    };
+  }, [scroller, chatId, shown]);
   useEffect(() => {
     const root = document.documentElement;
     if (colour) root.style.setProperty('--pnx-marker-given', colour);

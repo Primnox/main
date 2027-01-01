@@ -3,6 +3,7 @@ import { chatHasFiles } from '../workspace/tabs';
 import { happened } from '../dropMood';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { CrsSocket, api, emptyState, friendlyError, reduce, turnsFromHistory, type Adjust, type ConversationState } from '../../lib/crs';
+import { markedNow } from '../markers';
 
 import { IS_REMOTE, IS_WEB } from '../../lib/platform';
 import { noteReplyEvent, seenReply } from './replyMarks';
@@ -158,7 +159,7 @@ export function useChat() {
     async (text: string, assetIds: string[] = []) => {
       const id = stateRef.current.id;
       if (!id || (!text.trim() && !assetIds.length)) return;
-      await api.send(id, text.trim(), assetIds);
+      await api.send(id, text.trim(), assetIds, undefined, markedNow(id));
       refreshList().catch(() => undefined);
     },
     [refreshList],
@@ -173,7 +174,10 @@ export function useChat() {
   }, []);
 
   const cancelTurn = useCallback((turnId: string) => api.cancel(turnId), []);
-  const retryTurn = useCallback((turnId: string, text?: string, modelProfile?: string, adjust?: Adjust) => api.retry(turnId, text, modelProfile, adjust), []);
+  const retryTurn = useCallback(
+    (turnId: string, text?: string, modelProfile?: string, adjust?: Adjust) => api.retry(turnId, text, modelProfile, adjust, stateRef.current.id ? markedNow(stateRef.current.id) : []),
+    [],
+  );
   const retryFocusedTurn = useCallback((turnId: string) => api.retryFocused(turnId), []);
 
   /* After the open conversation goes away (deleted, archived, or an incognito

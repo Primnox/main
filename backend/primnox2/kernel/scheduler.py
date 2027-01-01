@@ -465,7 +465,7 @@ class Scheduler:
         bundle = context.build(conversation_id, payload["text"],
                                turn_id=turn_id, extra_system=preamble,
                                model_profile=payload.get("model_profile"),
-                               read_moment=bool(payload.get("person")))
+                               read_moment=bool(payload.get("person")), marked=payload.get("marked") or [])
         messages = list(bundle.messages)
         if not incognito:
             mirror_kept.put_back(bundle.earlier)

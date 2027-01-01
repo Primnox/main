@@ -1314,8 +1314,8 @@ export const api = {
     read.catch(() => prefetched.delete(id));
     prefetched.set(id, { at: Date.now(), read });
   },
-  /** `modelProfile`: this message only, on another saved model. */
-  send: (conversationId: string, text: string, assetIds: string[] = [], modelProfile?: string) => {
+  /** `modelProfile`: this message only, on another saved model. `marked`: the words marked in the replies so far (app/markers.ts). */
+  send: (conversationId: string, text: string, assetIds: string[] = [], modelProfile?: string, marked: string[] = []) => {
     // The same id is used until a send is answered, so pressing Send again
     // after a lost response cannot ask the model twice.
     const key = JSON.stringify([conversationId, text, assetIds, modelProfile]);
@@ -1323,7 +1323,7 @@ export const api = {
     unanswered.set(key, id);
     return fetch(`${API}/conversations/${conversationId}/turns`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text, asset_ids: assetIds, client_message_id: id, ...(modelProfile ? { model_profile: modelProfile } : {}) }),
+      body: JSON.stringify({ text, asset_ids: assetIds, client_message_id: id, ...(modelProfile ? { model_profile: modelProfile } : {}), ...(marked.length ? { marked } : {}) }),
     }).then(json).then((turn) => {
       unanswered.delete(key);
       return turn;
@@ -1361,10 +1361,10 @@ export const api = {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text }),
     }).then(json),
   /** `text` is an edit of the message; without it the same words are asked again. */
-  retry: (turnId: string, text?: string, modelProfile?: string, adjust?: Adjust) =>
-    fetch(`${API}/turns/${turnId}/retry`, text === undefined && modelProfile === undefined && adjust === undefined ? { method: 'POST' } : {
+  retry: (turnId: string, text?: string, modelProfile?: string, adjust?: Adjust, marked: string[] = []) =>
+    fetch(`${API}/turns/${turnId}/retry`, text === undefined && modelProfile === undefined && adjust === undefined && !marked.length ? { method: 'POST' } : {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...(text !== undefined && { text }), ...(modelProfile !== undefined && { model_profile: modelProfile }), ...(adjust !== undefined && { adjust }) }),
+      body: JSON.stringify({ ...(text !== undefined && { text }), ...(modelProfile !== undefined && { model_profile: modelProfile }), ...(adjust !== undefined && { adjust }), ...(marked.length > 0 && { marked }) }),
     }).then(json),
   /** Same question again, held to what was asked. A new turn, like retry. */
   /* Thumbs on a finished reply, kept on this machine (tracker 1.10). */

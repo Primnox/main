@@ -29,6 +29,7 @@ import { EventBus, FakeSocket } from './bus';
 import { toModelProfile } from './profiles';
 import { CreditsError, type CreditsApi } from './beta';
 import { unanswered } from './said';
+import { markedAside } from './marked';
 import { DeleteError } from './deleteAccount';
 import { TESTER_PROFILE_NAME, limitMessage, type TesterUsage } from '../../../web/client/src/model/testerCredit';
 import {
@@ -860,7 +861,7 @@ export class WebBackend {
       return { conversation_id: c.id };
     });
     this.on('POST', '/conversations/{id}/turns', ({ body }, { id }) =>
-      this.createTurn(id, String(body?.text ?? ''), null, body?.model_profile, Array.isArray(body?.asset_ids) ? body.asset_ids : []),
+      this.createTurn(id, String(body?.text ?? ''), null, body?.model_profile, Array.isArray(body?.asset_ids) ? body.asset_ids : [], '', body?.marked),
     );
     this.on('DELETE', '/turns/{id}', async (_r, { id }) => {
       const ac = this.running.get(id);
@@ -883,6 +884,7 @@ export class WebBackend {
         body?.model_profile,
         (found.turn.assets ?? []).map((a) => a.id),
         Object.keys(ADJUST_NOTES).includes(String(body?.adjust)) ? ADJUST_NOTES[body.adjust as keyof typeof ADJUST_NOTES] : '',
+        body?.marked,
       );
     });
 
@@ -1679,7 +1681,7 @@ export class WebBackend {
     return cut ? 'The artifact was cut off before the end; ask to finish it.' : null;
   }
 
-  private async createTurn(cid: string, rawText: string, retryOf: string | null, profileName?: unknown, assetIds: unknown[] = [], note = '') {
+  private async createTurn(cid: string, rawText: string, retryOf: string | null, profileName?: unknown, assetIds: unknown[] = [], note = '', marked?: unknown) {
     const text = rawText.trim();
     if (new TextEncoder().encode(text).length > MAX_MESSAGE_BYTES)
       throw new HttpError(400, 'That message is too long to keep. Save it as a text file and attach that instead.');
@@ -1733,7 +1735,7 @@ export class WebBackend {
     const profile = typeof profileName === 'string' ? profileName : null;
     // What it asks of memory ("forget my job") is done before the reply is written, and the model told.
     const heard = retryOf ? '' : this.memory.heard(c, turn, list);
-    void this.runTurn(turn, list, profile, [heard, note].filter(Boolean).join('\n\n')).finally(() => this.memory.ended(turn, profile));
+    void this.runTurn(turn, list, profile, [heard, note].filter(Boolean).join('\n\n'), markedAside(marked)).finally(() => this.memory.ended(turn, profile));
     return answer;
   }
 
@@ -1767,7 +1769,7 @@ export class WebBackend {
   }
 
   /** The model call for one turn: stream, batch, persist, and say how it ended. */
-  private async runTurn(turn: TurnRow, list: TurnRow[], profileName: string | null, note = ''): Promise<void> {
+  private async runTurn(turn: TurnRow, list: TurnRow[], profileName: string | null, note = '', marks = ''): Promise<void> {
     const cid = turn.conversation_id;
     const tid = turn.turn_id;
     const setStatus = (status: string) => {
@@ -1850,7 +1852,7 @@ export class WebBackend {
       if (said) clean.push({ role: 'assistant', content: said });
     }
     asked.push(turn);
-    clean.push({ role: 'user', content: messageOf(turn) });
+    clean.push({ role: 'user', content: messageOf(turn) + marks });
     await this.attachFiles(asked, clean);
 
     const howTo = await skillPrompt(turn.user_message.text);
