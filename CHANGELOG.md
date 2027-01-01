@@ -43,8 +43,8 @@
   (`artifacts/review.py`): six slides for eight were handed over as done. GPT, Gemini and DeepSeek, five decks each: fifteen files, fourteen of the right length.
 - **A model that can't see pictures says so.** Sent a photo, DeepSeek made letters out of it with Python, 47 times in seven minutes, and another time wrote "I can see the
   image is a boarding pass", from its name. It says in three seconds that it can't see it and where to choose a model that can (`assets/service.py`, `UNSEEN`).
-- **The same questions for real models before every release** (`scripts/real_models`): eleven things people do most, with four models, and the files and numbers checked. It
-  found the two above on its first day.
+- **The same questions for real models before every release** (`scripts/real_models`): eleven things people do most, and the files and numbers checked. With the
+  model behind Primnox's AI credits, and with Claude, GPT and Gemini when asked (`--all`). It found the two above on its first day.
 - **Updates are found sooner.** Primnox asked ten seconds after it opened and then every six hours. It asks after three seconds, every hour, and when somebody comes back
   to it or the internet does; asking takes a third of a second. When the first place doesn't answer, the second is asked after two seconds, not after twenty
   (`app/updates/UpdateContext.tsx`, `src-tauri/src/updater.rs`). A download that failed still waits six hours.

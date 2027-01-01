@@ -1,10 +1,11 @@
 """Primnox with real models, on what people do most: run it before a release.
 
-    OPENROUTER_API_KEY=… python -m scripts.real_models --yes                        # four models, all of it: 5 to 10 minutes
-    OPENROUTER_API_KEY=… python -m scripts.real_models --yes --models deepseek/deepseek-v4-flash --only deck,pdf
+    OPENROUTER_API_KEY=… python -m scripts.real_models --yes                        # with the model behind Primnox's AI credits
+    OPENROUTER_API_KEY=… python -m scripts.real_models --yes --only deck,pdf
+    OPENROUTER_API_KEY=… python -m scripts.real_models --yes --all                  # and Claude, GPT and Gemini: some 15 times the price
 
 A real engine in a data folder of its own for each model, asked what a person would ask. What counts is what is there at the end: the file
-opened and looked into, the number that is in the answer, never how the model went about it. Costs money (about ten cents for all of it), so it
+opened and looked into, the number that is in the answer, never how the model went about it. Costs money (what it came to is the last line), so it
 wants --yes, and starts nothing more once --most dollars are spent. Ends with 1 when something failed."""
 from __future__ import annotations
 
@@ -26,7 +27,8 @@ from ..agent_bench.__main__ import KEY
 from ..engine_bench.engine import Engine
 from .checks import CHECKS, Failed, Skipped
 
-MODELS = ("deepseek/deepseek-v4-flash", "anthropic/claude-haiku-5.5", "openai/gpt-5.4-mini", "google/gemini-3.5-flash-lite")
+OURS = "deepseek/deepseek-v4.1-flash-1214"         # what people with AI credits get (backend/primnox2/account/admin_proxy.py)
+OTHERS = ("anthropic/claude-haiku-5.5", "openai/gpt-5.4-mini", "google/gemini-3.5-flash-lite")
 LONGEST_S = 420
 AT_ONCE = 4
 
@@ -152,7 +154,8 @@ def run(model: str, port: int, only: "set[str]", most: float) -> list[dict]:
 def main() -> int:
     p = argparse.ArgumentParser(prog="python -m scripts.real_models", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--yes", action="store_true", help="really run: it costs money")
-    p.add_argument("--models", default=",".join(MODELS))
+    p.add_argument("--models", default=OURS)
+    p.add_argument("--all", action="store_true", help="with " + ", ".join(OTHERS) + " as well")
     p.add_argument("--only", default="", help="of " + ", ".join(CHECKS))
     p.add_argument("--most", type=float, default=0.5, help="dollars a model may cost")
     p.add_argument("--port", type=int, default=4190)
@@ -163,7 +166,7 @@ def main() -> int:
         p.error(f"there is no check called {', '.join(sorted(only - set(CHECKS)))}")
     if not a.yes:
         p.error("this asks real models and costs money: add --yes")
-    models = [m for m in a.models.split(",") if m]
+    models = list(dict.fromkeys([m for m in a.models.split(",") if m] + (list(OTHERS) if a.all else [])))
     with ThreadPoolExecutor(len(models)) as pool:
         rows = [r for got in pool.map(lambda x: run(x[1], a.port + x[0], only, a.most), enumerate(models)) for r in got]
     print()
