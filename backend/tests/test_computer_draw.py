@@ -100,7 +100,7 @@ def _draw_in_paint(paint, shapes_to_draw, tmp_path, name):
         target = targets.resolve(paint.handle)
         picture = vision.capture(target)
         picture.save(tmp_path / f"{name}.png")
-        rect = win32gui.GetWindowRect(target.hwnd)
+        rect = win32gui.ClientToScreen(target.hwnd, (0, 0))
         scale = picture.width / max(1, win32gui.GetClientRect(target.hwnd)[2])
     finally:
         session = sessions.current(ctx.conversation_id)

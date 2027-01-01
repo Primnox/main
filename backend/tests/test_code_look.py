@@ -152,7 +152,7 @@ def seen(monkeypatch, tmp_path):
     Image.new("RGB", (40, 30), "teal").save(at)
     monkeypatch.setattr(look, "browser", lambda: "a browser")
     monkeypatch.setattr(look, "look", lambda url: {"pictures": [("desktop, 1360 px wide", str(at))], "wide": ["Text too faint: <p>"], "phone": [], "errors": []})
-    monkeypatch.setattr(gateway, "_can_see", lambda base, model: True)
+    monkeypatch.setattr(gateway, "_can_see", lambda *a, **k: True)
     yield
     os.unlink(at)
 
@@ -174,7 +174,7 @@ def test_the_model_is_shown_the_page_after_the_tools_answer(seen, monkeypatch, t
 def test_a_model_that_cannot_see_is_told_so_and_not_that_pictures_follow_alone(seen, monkeypatch, tmp_path, own_calls):
     """It was told "pictures of it follow", got none, and could make up what they showed."""
     from primnox2.models import gateway
-    monkeypatch.setattr(gateway, "_can_see", lambda base, model: False)
+    monkeypatch.setattr(gateway, "_can_see", lambda *a, **k: False)
     if not own_calls:
         monkeypatch.setattr(gateway, "_takes_tools", lambda *a: False)
     (tmp_path / "index.html").write_text(FINE)

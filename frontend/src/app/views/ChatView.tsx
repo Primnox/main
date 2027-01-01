@@ -73,6 +73,7 @@ import { fixesPages, worthFixing } from '../../lib/autoFix';
 import { madeByScript, madeFiles, newFilesToOpen } from '../../lib/autoOpenFiles';
 import { SaveAsArtifactContext } from '../saveAsArtifact';
 import { MarkdownMessage } from '../MarkdownMessage';
+import { MadePictures, PICTURE } from '../MadePictures';
 import { SayContext } from '../ReplyCards';
 import { cardsInWords } from '../cards';
 import { lastPrompt, wantsRecall } from '../promptRecall';
@@ -2100,14 +2101,20 @@ export function ChatView({
                     </Caption1>
                   ))}
                   {/* The files you sent sit with your message, above. */}
-                  <AssetChips
-                    assets={madeFiles(t.assets.filter((a) => !wasSent(a)))}
-                    onOpen={(id, name) => {
+                  {(() => {
+                    const made = madeFiles(t.assets.filter((a) => !wasSent(a)));
+                    const open = (id: string, name: string) => {
                       filesShown.current.add(id);
                       setArtifactId(null);
                       setDockedFile({ id, name });
-                    }}
-                  />
+                    };
+                    return (
+                      <>
+                        <MadePictures files={made.filter((a) => PICTURE.test(a.name))} onOpen={open} />
+                        <AssetChips assets={made.filter((a) => !PICTURE.test(a.name))} onOpen={open} />
+                      </>
+                    );
+                  })()}
                   {(t.artifacts ?? []).map((a) => (
                     <ArtifactCard
                       key={a.id}

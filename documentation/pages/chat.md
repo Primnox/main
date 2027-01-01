@@ -56,7 +56,7 @@ Each file shows as a small picture of what is in it, with its name and size: the
 
 While you read a long reply, what you asked stays on one line at the top. Click that line to go back to it.
 
-A model that can see (Claude, GPT, Gemini, DeepSeek V4.1 and others; through OpenRouter, its own list says which) gets the picture itself, up to four in a message, so it can tell what's wrong in a screenshot or read a chart. Others get the text Primnox found in it. Of a document it gets the [pages with charts and photos](files-and-library.html#pages-charts-and-pictures-in-a-file) too. With the [Privacy Mirror](privacy.html#the-privacy-mirror) on, a message with a picture isn't sent to a hosted model, and Primnox tells you what to do.
+A model that can see (Claude, GPT, Gemini, DeepSeek V4.1 and others; through OpenRouter, its own list says which) gets the picture itself, up to four in a message, so it can tell what's wrong in a screenshot or read a chart. Others get the text Primnox found in it; on the web there is none to send, so Primnox asks you to pick a model that can see. Of a document it gets the [pages with charts and photos](files-and-library.html#pages-charts-and-pictures-in-a-file) too. With the [Privacy Mirror](privacy.html#the-privacy-mirror) on, a message with a picture isn't sent to a hosted model, and Primnox tells you what to do.
 
 ## Change your mind
 

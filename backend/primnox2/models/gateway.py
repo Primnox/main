@@ -551,6 +551,8 @@ _REGISTRY: list[tuple[str, Capabilities]] = [
     ("llama",     Capabilities("native", "none", True, True, 128_000, 8_192, False)),
     ("qwen",      Capabilities("emulated", "none", True, True, 32_768, 8_192, False)),
     # 64,000 until 2026-12-23. The smallest DeepSeek still served holds 131,072.
+    # OpenRouter lists V4.1 Flash as taking pictures. This is what answers while that list can't be had.
+    ("deepseek-v4.1-flash", Capabilities("emulated", "native", True, True, 128_000, 8_192, False)),
     ("deepseek",  Capabilities("emulated", "none", True, True, 128_000, 8_192, False)),
     ("glm",       Capabilities("native", "none", True, True, 200_000, 32_768, False)),
     ("kimi",      Capabilities("emulated", "none", True, True, 128_000, 16_384, False)),
@@ -1052,14 +1054,22 @@ def _with_images(messages: list[dict], can_see: bool, style: str) -> list[dict]:
     return out
 
 
-def _can_see(base_url: str, model: str) -> bool:
-    """OpenRouter's own word when it has one (models/or_catalogue.py), else the table."""
+LIST_WAIT_S = 5.0
+
+
+def _can_see(base_url: str, model: str, wait_s: float = 0.0) -> bool:
+    """OpenRouter's own word when it has one (models/or_catalogue.py), else the table. `wait_s`: how long it may take to come, for what has a
+    picture with it."""
     if suppliers.is_openrouter(base_url):
         from . import or_catalogue
-        said = or_catalogue.takes_images(model)
+        said = or_catalogue.takes_images(model, wait_s)
         if said is not None:
             return said
     return capabilities_for(base_url, model).vision != "none"
+
+
+def _wait_for(messages: list[dict]) -> float:
+    return LIST_WAIT_S if any(m.get("images") for m in messages) else 0.0
 
 
 def _takes_tools(base_url: str, model: str) -> bool:
@@ -1186,7 +1196,7 @@ class OpenAICompatProvider:
         # Not where the fixed part is marked to be kept by itself: together, what is on somebody's list would be in it.
         if not (suppliers.is_openrouter(self.base_url) and needs_cache_markers(model or self.model)):
             messages = _one_system(messages)
-        sees = _can_see(self.base_url, model or self.model)
+        sees = _can_see(self.base_url, model or self.model, _wait_for(messages))
         steps = messages = messages if sees else _said_unseen(messages)
         messages = _with_images(_with_thinking(messages, self.base_url), sees, "openai")
         if self.is_ollama and all(isinstance(m.get("content"), str) for m in messages):
@@ -1699,7 +1709,7 @@ class AnthropicProvider:
         import urllib.request
 
         # Anthropic takes the system prompt as a top-level field, not a message.
-        sees = _can_see(self.base_url, model or self.model)
+        sees = _can_see(self.base_url, model or self.model, _wait_for(messages))
         messages = _with_images(_with_thinking(messages if sees else _said_unseen(messages), ""), sees, "anthropic")
         system = [m["content"] for m in messages if m["role"] == "system"]
         convo = [m for m in messages if m["role"] != "system"]
@@ -2532,7 +2542,7 @@ def _refuse_pictures(messages: list[dict], base_url: str, model: str) -> None:
     aren't drawn with the Mirror on (context/images.py may_look)."""
     from ..settings import service as settings_service
     if (any(not p.get("says") for m in messages if not m.get("pictured") for p in m.get("images") or ()) and settings_service.mirror_on()
-            and _can_see(base_url, model)):
+            and _can_see(base_url, model, LIST_WAIT_S)):
         raise MirrorHidesPictures("Your message wasn't sent. The Privacy Mirror is on, and it can't hide personal details in a picture. "
                                   "Switch it off in Settings \u203a Privacy & Security and try again, send the message without the "
                                   "picture, or choose a model on this computer.")

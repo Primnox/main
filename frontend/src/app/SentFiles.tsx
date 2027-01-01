@@ -1,8 +1,7 @@
 import { makeStyles, mergeClasses, tokens } from '@fluentui/react-components';
 import { AssetImage } from '../lib/assetUrl';
+import { PICTURE } from './MadePictures';
 import { FileTile } from './files/FileTiles';
-
-const PICTURE = /\.(png|jpe?g|gif|webp|avif|bmp)$/i;
 
 const useStyles = makeStyles({
   row: { display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', gap: tokens.spacingHorizontalS, marginTop: `calc(-1 * ${tokens.spacingVerticalM})` },
@@ -11,13 +10,15 @@ const useStyles = makeStyles({
   /* A picture is shown as itself; anything else as a small picture of what is in it, with its name. */
   picture: {
     display: 'block',
+    maxWidth: 'min(100%, 380px)',
     padding: 0,
     border: '1px solid var(--pnx-edge, rgba(255,255,255,.07))',
     borderRadius: tokens.borderRadiusXLarge,
     overflow: 'hidden',
     backgroundColor: tokens.colorNeutralBackground1,
     cursor: 'pointer',
-    '& img': { display: 'block', height: '120px', minWidth: '80px', maxWidth: '240px', objectFit: 'cover' },
+    /* All of it: cut to a strip 120 px high, a screenshot was its middle and nothing in it could be read. */
+    '& img': { display: 'block', width: 'auto', height: 'auto', minWidth: '48px', maxWidth: '100%', maxHeight: '240px' },
     ':focus-visible': { outline: `2px solid ${tokens.colorStrokeFocus2}` },
   },
 });

@@ -8,7 +8,8 @@ public model list (no key needed) says per model; this reads it once a day.
 
 Never in the way of a reply: the list is fetched in the background, and until
 it has arrived (or when it can't be fetched) the answer is None, meaning "go by
-the table".
+the table". Only a message with a picture waits for it, a few seconds at most:
+the first one after an install was answered without its screenshot (2027-01-01).
 """
 from __future__ import annotations
 
@@ -115,8 +116,12 @@ def _entry(model: str) -> "dict | None":
     return _models.get(base)
 
 
-def takes_images(model: str) -> "bool | None":
+def takes_images(model: str, wait_s: float = 0.0) -> "bool | None":
     e = _entry(model)
+    ends = time.monotonic() + wait_s
+    while e is None and _fetching and time.monotonic() < ends:
+        time.sleep(0.05)
+        e = _entry(model)
     return None if e is None else bool(e["images"])
 
 

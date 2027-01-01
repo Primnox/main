@@ -25,6 +25,7 @@ const WHY: Record<string, string> = {
   provider_rate_limited: 'too many requests',
   provider_unreachable: 'no connection to the model',
   model_unavailable: 'model not available',
+  no_pictures: 'the model can’t see pictures',
   usage_limit: 'limit reached, or paused',
   context_overflow: 'chat too long',
   empty_reply: 'the model sent nothing',

@@ -19,6 +19,11 @@ use tauri::{PhysicalPosition, PhysicalSize, State, WebviewWindow};
 /// composer, tall enough for a dozen steps.
 const PANEL_W: f64 = 400.0;
 const PANEL_H: f64 = 640.0;
+/// Room for the window's name, Stop, a few steps and the line to type in.
+const PANEL_LEAST: f64 = 400.0;
+/// And never more than this much of the screen's height: on a small laptop it hid most of what
+/// it is there to show.
+const PANEL_MOST: f64 = 0.6;
 /// Gap between the panel and the screen's edge. `computer/presence.py` keeps
 /// the same one when it moves the panel out of a gesture's way.
 const MARGIN: f64 = 16.0;
@@ -185,7 +190,10 @@ pub fn control_mode(
     let (ww, wh) = (work.size.width as i32, work.size.height as i32);
     let margin = (MARGIN * scale).round() as i32;
     let width = ((PANEL_W * scale).round() as i32).min(ww - 2 * margin);
-    let height = ((PANEL_H * scale).round() as i32).min(wh - 2 * margin);
+    let height = ((PANEL_H * scale).round() as i32)
+        .min((wh as f64 * PANEL_MOST).round() as i32)
+        .max((PANEL_LEAST * scale).round() as i32)
+        .min(wh - 2 * margin);
 
     let right = wx + ww - margin - width;
     let bottom = wy + wh - margin - height;

@@ -60,6 +60,8 @@ export type ErrorCode =
   | 'provider_auth'
   | 'provider_quota'
   | 'model_unavailable'
+  /** There is a picture with the message, and the model reads words only. */
+  | 'no_pictures'
   | 'context_overflow'
   | 'cancelled_by_user'
   | 'internal';

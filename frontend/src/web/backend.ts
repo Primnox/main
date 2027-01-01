@@ -2236,6 +2236,8 @@ function friendlyModelError(code: string, raw: string, started = false): string 
       return 'The provider is limiting requests right now. Wait a moment, then try again.';
     case 'model_unavailable':
       return 'That model isn’t available from the provider. Pick another one in the model menu.';
+    case 'no_pictures':
+      return 'This model can’t look at pictures, so your message wasn’t answered. Pick another model in the model menu, then try again.';
     case 'provider_unreachable':
       return started
         ? 'The connection to the model dropped, so this reply was cut off. Try again to get all of it.'

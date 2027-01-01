@@ -5,7 +5,12 @@ that floats on top (frontend `useControlMode`, shell `control_mode`), so the
 user watches each step land in the application behind it and can stop or
 correct it. Spec: .planning/specs/agent-presence-panel.md.
 
-This module is the backend's half of that, and has two jobs.
+This module is the backend's half of that, and has three jobs.
+
+  into_view — the window being worked in is brought up behind the panel, and
+  out of the taskbar. Until 2027-01-01 it stayed where it was: minimised, or
+  under whatever else was open, so the panel listed steps in a window nobody
+  could see. The keyboard stays where it is.
 
   give_back — some actions need the target in the foreground for an instant:
   a key combination on a window that drops posted ones, typing into a field
@@ -51,8 +56,13 @@ MARGIN = 16
 LAUNCH_WATCH_S = 0.5
 POLL_S = 0.1
 
+# How long the page may take to turn the Primnox window into the panel, which
+# it does once it hears that control began.
+PANEL_WAIT_S = 1.5
+
 _lock = threading.Lock()
 _shell: int = 0
+_in_view: int = 0
 
 
 class _MonitorInfo(ctypes.Structure):
@@ -134,6 +144,58 @@ def _activate(hwnd: int) -> bool:
         if win32gui.GetForegroundWindow() == hwnd:
             return True
     return False
+
+
+def into_view(target: int, again: bool = False) -> "threading.Thread | None":
+    """Show the window Primnox works in: right behind the panel, in front of everything else, never with the keyboard.
+
+    Once when control begins (`again`), and when the work moves to another window. Not at every step: whoever put something
+    else over it since did so on purpose. Without a Primnox window of its own (a browser tab) nothing moves, for that would
+    cover the tab."""
+    global _in_view
+    with _lock:
+        if target == _in_view and not again:
+            return None
+        _in_view = target
+    panel = shell()
+    if not panel or panel == target or not win32gui.IsWindow(target):
+        return None
+    try:
+        if win32gui.IsIconic(target):
+            win32gui.ShowWindow(target, win32con.SW_SHOWNOACTIVATE)
+    except Exception:                                   # noqa: BLE001 — another user's, or an administrator's: it stays
+        logger.info("into_view: the window couldn't be taken out of the taskbar", exc_info=True)
+    moving = threading.Thread(target=_raise_behind, args=(panel, target), name="primnox2-into-view", daemon=True)
+    moving.start()
+    return moving
+
+
+def _raise_behind(panel: int, target: int) -> None:
+    flags = win32con.SWP_NOMOVE | win32con.SWP_NOSIZE | win32con.SWP_NOACTIVATE
+    ends = time.monotonic() + PANEL_WAIT_S
+    try:
+        while not _on_top(panel) and time.monotonic() < ends:
+            time.sleep(0.05)
+        if not _on_top(panel):
+            # The full window, or another chat is open in it. It stays in front, and a minimised one is left alone.
+            if not win32gui.IsIconic(panel):
+                win32gui.SetWindowPos(target, panel, 0, 0, 0, 0, flags)
+            return
+        if not _on_top(target):
+            # Windows lets only the program in front put a window on top of the others, but any may make one topmost, and
+            # one that stops being so stands before all that aren't.
+            win32gui.SetWindowPos(target, win32con.HWND_TOPMOST, 0, 0, 0, 0, flags)
+            win32gui.SetWindowPos(target, win32con.HWND_NOTOPMOST, 0, 0, 0, 0, flags)
+        win32gui.SetWindowPos(panel, win32con.HWND_TOPMOST, 0, 0, 0, 0, flags)
+    except Exception:                                   # noqa: BLE001 — closed meanwhile, or an administrator's
+        logger.info("into_view: the window couldn't be brought up", exc_info=True)
+
+
+def out_of_view() -> None:
+    """Nothing is under control any more: the next time begins afresh."""
+    global _in_view
+    with _lock:
+        _in_view = 0
 
 
 def give_back(previous: int, target: int) -> bool:

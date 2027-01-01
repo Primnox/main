@@ -26,6 +26,14 @@
   slip the server signs (`web/machine/lambda`, `web/server/src/machine.ts`, migration `0021_file_slips.sql`). At most 60 a day each and 600 in all, and an admin can
   pause it. Off until its four settings are on the server.
 - **A document saves as Word or PowerPoint on the web too**, by the desktop's own code for it, in the same box. The buttons were there and said to use the app.
+- **Screenshots can be read, by you and by the model.** A picture goes to the model at 2048 px instead of 1568: of a whole screen, DeepSeek V4.1 Flash got
+  every word at that size in 13 of 14 tries. The first message after an install went without its picture, because the list of which models can see hadn't
+  arrived; a message with a picture waits for it now (`models/or_catalogue.py`). A screenshot Primnox takes of a window reaches the model too, which was only told that
+  there was one, and has all of the window in it: its bottom was missing, and points in it were a title bar off (`computer/vision.py`). In a chat, pictures are shown whole:
+  one in a reply was a link, one you sent a strip out of its middle (`MadePictures.tsx`, `SentFiles.tsx`). On the web, a model that reads words only is said to be that
+  instead of "not available", and an older picture no longer ends every later message in the chat (`openai-compat.ts`).
+- **You see the window Primnox works in.** It comes up right behind Primnox's panel, out of the taskbar if it was there, and the keyboard stays where it is; until now it stayed
+  under whatever else was open (`computer/presence.py` `into_view`). The panel takes at most 60% of the screen's height.
 - **Admin opens on what needs you.** Requests that wait, shared chats that were reported, people who ran into a limit and a server that isn't well stand at the top of
   Overview, each one press away. Under it, how it goes over 7, 30 or 90 days against as many before: people, replies, failures and spending, as charts or as tables
   (`web/server/src/trends.ts`, `frontend/src/web/AdminOverview.tsx`). Counted from what was kept already. People can be filtered and put in order, Activity is searched

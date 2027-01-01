@@ -181,6 +181,42 @@ def test_capture_of_a_background_window_is_not_blank(window):
     assert (high - low) >= vision.MIN_LUMINANCE_SPREAD
 
 
+def test_a_point_in_a_capture_is_the_same_point_in_the_window(window):
+    """The picture was the size of the window's inside, drawn from the corner of its frame: the bottom was missing, and the
+    button stood a title bar lower in it than where click_at finds it (until 2027-01-01)."""
+    import win32gui
+    image = vision.capture(window).convert("L")
+    assert image.size == win32gui.GetClientRect(window.hwnd)[2:]
+    # _testwindow.py puts its button at 16, 312 on a white ground, 160 by 40.
+    left = next(x for x in range(image.width) if image.getpixel((x, 332)) < 250)
+    column = [y for y in range(300, 360) if image.getpixel((96, y)) < 250]
+    assert abs(left - 16) <= 1 and abs(column[0] - 312) <= 1 and abs(column[-1] - 351) <= 1, (left, column[:1], column[-1:])
+    assert vision.capture(window, whole=True).height > image.height
+
+
+@pytest.mark.parametrize("looks", [True, False])
+def test_the_model_is_given_the_screenshot_it_asked_for(window, monkeypatch, looks):
+    """It was told that there was one and never got it."""
+    from primnox2.context import images
+    from primnox2.tools import computer as computer_tools
+    from primnox2.tools.registry import ToolContext
+    monkeypatch.setattr(images, "may_look", lambda *a: looks)
+    ctx = ToolContext(conversation_id=f"conv_shot_{time.time_ns()}")
+    computer_tools._control_window({"window": window.handle, "reason": "a screenshot"}, ctx)
+    try:
+        got = computer_tools._read_window({"screenshot": True}, ctx)
+        assert got["status"] == "success" and got["result_ref"], got
+        if looks:
+            [[says, picture]] = got["pictures"]
+            assert window.title in says and picture["data"]
+            assert "It follows" in got["output"] and "the same point for click_at" in got["output"]
+            assert "do not claim" not in got["output"]
+        else:
+            assert "pictures" not in got and "do not claim" in got["output"]
+    finally:
+        sessions.current(ctx.conversation_id).close("test finished")
+
+
 # ── The gate ─────────────────────────────────────────────────────────────────
 
 def test_no_grant_means_no_action(window):

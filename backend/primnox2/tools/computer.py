@@ -809,6 +809,35 @@ register(ToolSpec(
 
 # ── Reading ──────────────────────────────────────────────────────────────────
 
+def _shown(stored: dict, image, target: targets.Target, ctx: ToolContext, blind: bool) -> "tuple[list, str]":
+    """The screenshot for the model itself, where it may look, and what to say of it.
+
+    Until 2027-01-01 it was kept and shown to the person only: a model that can see was told that there was a screenshot, never
+    got it, and of a window without elements it was told to work from it all the same."""
+    from ..chat import turns
+    from ..context import images, service as context
+
+    taken = f"\nA screenshot ({image.width}×{image.height}) was captured and is shown to the user."
+    profile = turns.model_profile_of_turn(ctx.turn_id) if ctx.turn_id else None
+    looks = images.may_look(*context.provider_for(profile or turns.model_profile_of(ctx.conversation_id)), ctx.conversation_id)
+    picture = next(iter(images.for_assets([stored])), None) if looks else None
+    if picture is None:
+        return [], taken + (" You can't be shown it: this model reads words only, or the Privacy Mirror keeps pictures on this computer. "
+                            "Don't guess what is in the window or where; tell the user that it takes a model that can see pictures."
+                            if blind else
+                            " Describe the window from the element list above — do not claim to have seen anything in the image that the "
+                            "list does not support.")
+    times = win32gui.GetClientRect(target.hwnd)[2] / max(1, image.width)
+    points = ("A point in it is the same point for click_at." if abs(times - 1) < 0.01 else
+              f"It is smaller than the window: for click_at, multiply what you measure in it by {times:.2f}.")
+    # drag_at counts from the corner of the frame, which isn't in the picture.
+    corner, inside = win32gui.GetWindowRect(target.hwnd), win32gui.ClientToScreen(target.hwnd, (0, 0))
+    if (frame := (inside[0] - corner[0], inside[1] - corner[1])) != (0, 0):
+        points += f" For drag_at, then add {frame[0]} to x and {frame[1]} to y."
+    says = f"{target.title or 'The window'}, as it looks now"
+    return [[says, picture]], f"{taken} It follows, for you to look at: {says}. {points}"
+
+
 def _blind_advice(target: targets.Target) -> str:
     """What to say about a window with no usable accessibility tree.
 
@@ -1026,6 +1055,7 @@ def _read_window(args: dict, ctx: ToolContext) -> dict:
                 body.append(hint)
 
         ref = None
+        pictures: list = []
         if wants_image:
             try:
                 image = active.capture()
@@ -1039,13 +1069,8 @@ def _read_window(args: dict, ctx: ToolContext) -> dict:
                     source="screenshot",
                     conversation_id=ctx.conversation_id, turn_id=ctx.turn_id)
                 ref = stored["id"]
-                body.append(
-                    f"\nA screenshot ({image.width}×{image.height}) was "
-                    "captured and is shown to the user."
-                    + ("" if snapshot.blind else
-                       " Describe the window from the element list above — do "
-                       "not claim to have seen anything in the image that the "
-                       "list does not support."))
+                pictures, said = _shown(stored, image, active.target, ctx, blind=snapshot.blind)
+                body.append(said)
             except (vision.CaptureError, assets.NotKept) as exc:
                 # The capture failing is not the read failing — the tree is
                 # the reliable half and is already in hand. Unless there is no
@@ -1091,7 +1116,7 @@ def _read_window(args: dict, ctx: ToolContext) -> dict:
         return _ok(summary,
                    _bounded("\n".join(body),
                             "read_window-output.txt", ctx),
-                   result_ref=ref)
+                   result_ref=ref, **({"pictures": pictures} if pictures else {}))
 
     return _guard(run, verb='read', ctx=ctx, args=args)
 

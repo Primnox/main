@@ -26,7 +26,7 @@ from ..child_env import child_env
 log = logging.getLogger("primnox2.coding.look")
 
 WIDE, PHONE = (1360, 900), (390, 844)
-SLICE = 1500                # what a model is shown without it being scaled down (context/images.py MAX_SIDE)
+SLICE = 1500                # what a model is shown without it being scaled down (some providers do past 1568)
 WIDE_SLICES, PHONE_SLICES = 2, 3
 STOPS, STOP_S = 4, 1.1          # of a page that plays as it is scrolled, and how long each scene gets to settle
 LOAD_S, SETTLE_S, ALL_S = 12.0, 0.9, 40.0
