@@ -32,6 +32,7 @@ Open Settings with <kbd>Ctrl</kbd> <kbd>,</kbd> or from your name at the foot of
 | **Python libraries** | Whether the libraries for PDFs, Word and Excel files, charts, data and video are there. **Install** downloads them once, about 330 MB, into Primnox's own folder, not your Python. |
 | **Database** | The database's version. |
 | **Instructions for every chat** | What Primnox reads with every message: how you like answers, what you work on. |
+| **Name chats automatically** | A chat gets a short name soon after it begins, and a new one if it turns to something else. A name you gave it stays. Off, a chat keeps the first words you wrote. |
 | **Your commands** | Your own `/` commands: a name, and the words it puts in the box. |
 | **Fix broken pages** | When a page Primnox just made breaks as it opens, or its Start button starts nothing, ask the model for one fix. |
 | **Notifications** | Tells you when a reply is ready, fails or needs you while Primnox is in the background. It shows the chat's title and never the reply. |

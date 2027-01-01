@@ -1524,7 +1524,7 @@ class Scheduler:
             logging.getLogger(__name__).warning("could not start summarising %s", conversation_id, exc_info=True)
         # Named the same way: after the reply, never before it (chat/titles.py).
         try:
-            titles.schedule(conversation_id, payload["text"], final, incognito=incognito)
+            titles.schedule(conversation_id, incognito=incognito)
         except Exception:
             logging.getLogger(__name__).warning("could not start naming %s", conversation_id, exc_info=True)
         bus.emit("job.completed", {"job_id": job["id"], "status": "completed"},
@@ -1717,6 +1717,7 @@ class Scheduler:
                         # it is writing.
                         turns.set_status(turn_id, "streaming")
                         streaming = True
+                        titles.begun(conversation_id)       # its name may be there before the reply is
                     buf.append(shown)
                     visible_total.append(shown)
                 if time.time() - last_flush > FLUSH_INTERVAL_S or len(buf) >= FLUSH_TOKENS:

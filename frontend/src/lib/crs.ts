@@ -1264,6 +1264,8 @@ export const api = {
     method: 'PATCH', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(patch),
   }).then(json),
+  /** "Auto rename": its model gives the chat a name, and keeps it up from then on (backend chat/titles.py, web/naming.ts). */
+  nameConversation: (id: string): Promise<{ id: string; title: string }> => fetch(`${API}/conversations/${id}/name`, { method: 'POST' }).then(json),
   /** The chat's desk tile, designed by the model now if it has none (backend chat/tiles.py). */
   designTile: (id: string): Promise<{ id: string; tile: unknown }> =>
     fetch(`${API}/conversations/${id}/tile`, { method: 'POST' }).then(json),

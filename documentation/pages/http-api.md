@@ -225,6 +225,7 @@ Errors come back as `{"detail": "a sentence for a person"}`. Replies stream over
 | `GET` `/conversations/{conversation_id}/history` | History. |
 | `GET` `/conversations/{conversation_id}/margin-notes` | What the person wrote beside the replies of a chat, in reading order. |
 | `GET` `/conversations/{conversation_id}/remembered` | What was saved to memory from a chat and is still there, with the reply it came from. |
+| `POST` `/conversations/{conversation_id}/name` | "Auto rename": the chat's model gives it a name, whoever gave the one it has, and keeps it up from then on. |
 | `POST` `/conversations/{conversation_id}/tile` | The chat's desk tile, designed by the model now if it has none yet (chat/tiles.py): the desk asks for one for a chat from before tiles were designed. |
 | `POST` `/conversations/{conversation_id}/turns` | Create turn. |
 | `POST` `/conversations/{conversation_id}/writing` | Somebody has begun a message in this chat. |

@@ -509,11 +509,13 @@ def rename_conversation(conversation_id: str, title: str) -> dict:
             raise KeyError(conversation_id)
         ephemeral.rename_conversation(conversation_id, title)
         return {"id": conversation_id, "title": title}
+    from . import titles
     with db.tx() as c:
         cur = c.execute("UPDATE conversations SET title = ? WHERE id = ?",
                         (title, conversation_id))
         if cur.rowcount == 0:
             raise KeyError(conversation_id)
+        titles.write(c, conversation_id, "person")          # theirs, and no model's to change
     return {"id": conversation_id, "title": title}
 
 
@@ -575,6 +577,7 @@ def delete_conversation(conversation_id: str) -> dict:
             raise KeyError(conversation_id)
         c.execute("DELETE FROM conversation_memory_off WHERE conversation_id = ?", (conversation_id,))
         c.execute("DELETE FROM conversation_tiles WHERE conversation_id = ?", (conversation_id,))
+        c.execute("DELETE FROM conversation_names WHERE conversation_id = ?", (conversation_id,))
     assets.drop_scratch(scratch)
     return {"id": conversation_id, "deleted": True}
 

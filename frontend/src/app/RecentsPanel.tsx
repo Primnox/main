@@ -25,7 +25,7 @@ import {
   tokens,
 } from '@fluentui/react-components';
 import { Dialog } from './Dialog';
-import { PnxArchive, PnxArchive20, PnxBoard, PnxChevronRight, PnxDelete, PnxEyeOff, PnxEyeOff20, PnxFolder, PnxFolderAdd20, PnxList, PnxMore, PnxPin, PnxPinFilled, PnxPinOff, PnxRefresh, PnxRename, RailListSkeleton } from '@primnox/ui';
+import { PnxArchive, PnxArchive20, PnxBoard, PnxChevronRight, PnxDelete, PnxEyeOff, PnxEyeOff20, PnxFolder, PnxFolderAdd20, PnxList, PnxMore, PnxPin, PnxPinFilled, PnxPinOff, PnxPrimnox, PnxRefresh, PnxRename, RailListSkeleton } from '@primnox/ui';
 import { listColour, onColours } from './desk/colours';
 import { PLACES, placeOf, putOnDesk, takeOffDesk, useDeskPins } from './desk/pins';
 import { useWaitingChats } from './data/waitingChats';
@@ -37,6 +37,7 @@ import { RANGE_LABEL, readRecentsRange, withinRange, writeRecentsRange, type Rec
 import type { ChatApi } from './data/useChat';
 import { ArchivedChatsDialog } from './ArchivedChatsDialog';
 import { offerUndo } from './undo';
+import { autoRename, ChatName } from './chatNames';
 import { NameDialog } from './NameDialog';
 import { ProjectMenu } from './ProjectMenu';
 import { OverflowText } from './OverflowTooltip';
@@ -257,6 +258,7 @@ function OpenPlate({ className }: { className: string }) {
 type RowActions = {
   folders: Folder[];
   onRename: (c: Conversation) => void;
+  onAutoRename: (c: Conversation) => void;
   onPin: (c: Conversation) => void;
   onMove: (c: Conversation, folderId: string | null) => void;
   onArchive: (c: Conversation) => void;
@@ -328,6 +330,7 @@ export function RecentsPanel({
   const actions: RowActions = {
     folders,
     onRename: setRenaming,
+    onAutoRename: (c) => void autoRename(c.id, chat.refreshList),
     onPin: (c) => chat.setPinned(c.id, !c.pinned_at).catch(failed(c.pinned_at ? 'Could not unpin that chat.' : 'Could not pin that chat.')),
     onMove: (c, folderId) => chat.moveToFolder(c.id, folderId).catch(failed('Could not move that chat.')),
     onArchive: (c) => {
@@ -672,7 +675,7 @@ function ConvoList({
               them Fluent logged a warning per row on every render (82+) and a
               screen reader heard rows with nothing in them. */}
           <OverflowText role="gridcell" className={styles.convoTitle} dir="auto" text={shownTitle(c.title)} positioning={ROW_TIP} suppressed={menuAt?.id === c.id}>
-            {c.incognito ? <PnxEyeOff fontSize={12} /> : <ChatTile id={c.id} />} {shownTitle(c.title)}
+            {c.incognito ? <PnxEyeOff fontSize={12} /> : <ChatTile id={c.id} />} <ChatName id={c.id} text={shownTitle(c.title)} />
           </OverflowText>
           {/* Waiting on you here, a permission or a question, while you
               were in another chat. Said in words, not only a dot. */}
@@ -765,6 +768,11 @@ function RowMenu({
           <MenuItem icon={<PnxRename />} onClick={() => actions.onRename(c)}>
             Rename
           </MenuItem>
+          {!c.incognito && (c.turn_count ?? 0) > 0 && (
+            <MenuItem icon={<PnxPrimnox />} onClick={() => actions.onAutoRename(c)}>
+              Auto rename
+            </MenuItem>
+          )}
           <MenuItem icon={c.pinned_at ? <PnxPinOff /> : <PnxPin />} onClick={() => actions.onPin(c)}>
             {c.pinned_at ? 'Unpin' : 'Pin'}
           </MenuItem>

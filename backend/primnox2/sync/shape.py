@@ -129,7 +129,10 @@ def _conversation(user_id: str, cid: str) -> "dict | None":
         return None
     if not goes(user_id, cid):
         raise Stays
-    return {**dict(row), "memory_off": bool(turns.memory_is_off(cid))}
+    # Who gave the name, so that the other side neither renames what the person named nor leaves alone what a model did. Not said where
+    # it isn't known: the chat is the same as before for both.
+    named = db.connect().execute("SELECT given_by, looked_at FROM conversation_names WHERE conversation_id = ?", (cid,)).fetchone()
+    return {**dict(row), "memory_off": bool(turns.memory_is_off(cid)), **({"named": named["given_by"], "looked_at": named["looked_at"]} if named else {})}
 
 
 def _message(r) -> dict:

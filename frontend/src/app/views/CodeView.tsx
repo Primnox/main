@@ -43,7 +43,7 @@ import {
 } from '@fluentui/react-components';
 import { ago } from '../../lib/ago';
 import { Dialog } from '../Dialog';
-import { CODE_MOOD_LABEL, codeMoodFor, CodeReadLoader, ConversationSkeleton, PnxAdd16, PnxAdd20, PnxArchive16, PnxArrowDown, PnxBranch16, PnxCheckCircleFilled16, PnxChevronDown16, PnxChevronRight12, PnxChevronRight16, PnxCollapse16, PnxCopy16, PnxDelete16, PnxDismissCircleFilled16, PnxDocument16, PnxDocumentEdit16, PnxDocumentSearch16, PnxDownload16, PnxFolder16, PnxGlobe16, PnxHistory20, PnxMemory16, PnxMore16, PnxOpen16, PnxPeople16, PnxPin16, PnxPinOff16, PnxRefresh16, PnxRename16, PnxSearch16, PnxShield16, PnxTaskList16, PnxTerminal20, PnxUndo16, PnxWarning16, QuestionPrompt, QueuedLoader, RailListSkeleton, StepBlocked, StepDone, StepFailed, StepGlyph } from '@primnox/ui';
+import { CODE_MOOD_LABEL, codeMoodFor, CodeReadLoader, ConversationSkeleton, PnxAdd16, PnxAdd20, PnxArchive16, PnxArrowDown, PnxBranch16, PnxCheckCircleFilled16, PnxChevronDown16, PnxChevronRight12, PnxChevronRight16, PnxCollapse16, PnxCopy16, PnxDelete16, PnxDismissCircleFilled16, PnxDocument16, PnxDocumentEdit16, PnxDocumentSearch16, PnxDownload16, PnxFolder16, PnxGlobe16, PnxHistory20, PnxMemory16, PnxMore16, PnxOpen16, PnxPeople16, PnxPin16, PnxPinOff16, PnxPrimnox16, PnxRefresh16, PnxRename16, PnxSearch16, PnxShield16, PnxTaskList16, PnxTerminal20, PnxUndo16, PnxWarning16, QuestionPrompt, QueuedLoader, RailListSkeleton, StepBlocked, StepDone, StepFailed, StepGlyph } from '@primnox/ui';
 import { ArtifactCard } from '../ArtifactCard';
 import { ArtifactPanel } from '../artifactScreen';
 import { askToNotify, useNotifyFromList } from '../notifyAway';
@@ -121,6 +121,7 @@ import {
   parseSteps,
   type TermEntry,
 } from '../code/SessionPanes';
+import { autoRename } from '../chatNames';
 import { NameDialog } from '../NameDialog';
 import { MarkdownMessage } from '../MarkdownMessage';
 import { PlainTurn, SafetyNet } from '../SafetyNet';
@@ -849,6 +850,9 @@ export function CodeView({
                 <MenuList>
                   <MenuItem icon={<PnxRename16 />} onClick={() => setRenaming(s)}>
                     Rename
+                  </MenuItem>
+                  <MenuItem icon={<PnxPrimnox16 />} onClick={() => void autoRename(s.id, list.refresh)}>
+                    Auto rename
                   </MenuItem>
                   <MenuItem
                     icon={s.pinned_at ? <PnxPinOff16 /> : <PnxPin16 />}

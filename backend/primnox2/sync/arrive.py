@@ -212,7 +212,10 @@ def _conversation(user_id: str, key: bytes, r: dict, said: dict, out: Arrived) -
         raise OSError("its project couldn't be written down")           # with it, the next time: else it would stay outside of it
     title = _text(said.get("title"), _TITLE).strip() or turns.DEFAULT_TITLE
     pinned, archived = _int(said.get("pinned_at")), _int(said.get("archived_at"))
+    from ..chat import titles
     with db.tx() as c:
+        before = c.execute("SELECT title FROM conversations WHERE id = ?", (cid,)).fetchone()
+        had = before["title"] if before else None
         folder = said.get("folder_id") if _exists(c, "folders", said.get("folder_id")) else None
         if _exists(c, "conversations", cid):
             # As the row's own setters do, `updated_at` stays: a new name is no new message.
@@ -221,6 +224,10 @@ def _conversation(user_id: str, key: bytes, r: dict, said: dict, out: Arrived) -
             made = _int(said.get("created_at")) or ts
             c.execute("INSERT INTO conversations (id, title, folder_id, incognito, created_at, updated_at, archived_at, pinned_at) VALUES (?,?,?,0,?,?,?,?)",
                       (cid, title, folder, made, max(made, ts), archived, pinned))
+        if said.get("named") in titles.GIVERS:
+            titles.write(c, cid, said["named"], _int(said.get("looked_at")) or 0)
+        elif c.execute("SELECT 1 FROM conversation_names WHERE conversation_id = ?", (cid,)).fetchone() and title != had:
+            c.execute("DELETE FROM conversation_names WHERE conversation_id = ?", (cid,))     # renamed by an app that doesn't say by whom
         if said.get("memory_off") is True and not turns.memory_is_off(cid):
             # What is off stays off: a browser can switch it off, not on. Not where it is off by its project already: moved out
             # of that, it would be off for a reason of its own that nobody gave.

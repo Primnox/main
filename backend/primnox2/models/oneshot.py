@@ -264,6 +264,38 @@ def for_conversation(conversation_id: str | None) -> Callable[..., JsonResult]:
     return partial(complete_json_for, turns.model_profile_of(conversation_id))
 
 
+def on_this_pc(conversation_id: str | None) -> bool:
+    """Whether the model this conversation's replies use runs here, and so does one thing at a time."""
+    from ..chat import turns
+    from . import routing
+    profile = turns.model_profile_of(conversation_id)
+    head = routing.head_candidate_for(profile) if profile else None
+    provider = head.provider if head is not None else gateway.active_provider()[0]
+    return bool(getattr(provider, "is_local", False)) or gateway.is_local_url(getattr(provider, "base_url", "") or "")
+
+
+def words_for_conversation(conversation_id: str, system: str, asked: str, *, max_tokens: int) -> str | None:
+    """A few words from the model this conversation's replies use, asked in the background. None: there was no answer.
+
+    Not as JSON from one in the cloud: the schema and its instructions are longer than the answer. One on this PC is held to a schema,
+    without which a small one explains itself."""
+    from ..chat import turns
+    if stays_here(conversation_id):
+        return None                                 # held with a model on this PC: not shown to one in the cloud
+    messages = [{"role": "system", "content": system}, {"role": "user", "content": asked}]
+    if on_this_pc(conversation_id):
+        got = for_conversation(conversation_id)(messages, {"type": "object", "properties": {"name": {"type": "string"}}, "required": ["name"]},
+                                                max_tokens=max_tokens, timeout_s=60.0, background=True)
+        said = (got.data or {}).get("name")
+        return said if isinstance(said, str) else None
+    profile = turns.model_profile_of(conversation_id)
+    try:
+        return "".join(gateway.stream_completion(messages, override_profile=profile) if profile else gateway.stream_completion(messages)).strip() or None
+    except Exception as e:                          # noqa: BLE001 — said by the reply, if it is the same trouble
+        log.info("a short question went unanswered: %s", e)
+        return None
+
+
 def complete_json(messages: list[dict], schema: dict, *, model: str | None = None,
                   base_url: str | None = None, max_tokens: int = 1024,
                   timeout_s: float = 180.0,

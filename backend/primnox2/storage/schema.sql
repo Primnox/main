@@ -80,6 +80,14 @@ CREATE TABLE IF NOT EXISTS conversation_memory_off (
     conversation_id TEXT PRIMARY KEY
 );
 
+-- Who gave a chat its name (chat/titles.py): 'model' or 'person'; none, its first words or a name from before. And how many replies it had
+-- when the model last looked at it. A side table for the same reason as above.
+CREATE TABLE IF NOT EXISTS conversation_names (
+    conversation_id TEXT    PRIMARY KEY,
+    given_by        TEXT    NOT NULL,
+    looked_at       INTEGER NOT NULL DEFAULT 0
+);
+
 -- A chat's tile on the desk, designed by the model (chat/tiles.py): JSON of a
 -- few short strings. A side table for the same reason as above.
 CREATE TABLE IF NOT EXISTS conversation_tiles (

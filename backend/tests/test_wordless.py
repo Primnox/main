@@ -85,7 +85,7 @@ def test_the_chat_is_called_after_the_file_until_a_model_names_it(heard, monkeyp
     monkeypatch.setattr(titles, "schedule", lambda *a, **k: None)
     chat, file = _chat_with_file()
     _send(chat, text="", asset_ids=[file])
-    assert titles.still_derived(chat) == "Trip to Goa"
+    assert titles.given(chat) == ("Trip to Goa", "words", 0)
 
 
 def test_nothing_at_all_is_still_refused():

@@ -44,6 +44,7 @@ export const SETTINGS_INDEX: SettingEntry[] = [
   { tab: 'Appearance', label: 'Response font', words: 'serif typeface georgia replies reading' },
   { tab: 'Appearance', label: 'Motion', words: 'reduce motion animation vestibular accessibility' },
   { tab: 'General', label: 'Instructions for every chat', words: 'custom instructions preferences tone style how to answer personal prompt about me' },
+  { tab: 'General', label: 'Name chats automatically', words: 'title rename auto name conversation label heading' },
   { tab: 'General', label: 'Your commands', words: 'slash command shortcut prompt template saved snippets reuse' },
   { tab: 'General', label: 'Fix broken pages', words: 'artifact error auto fix repair automatically crash blank' },
   { tab: 'General', label: 'Notifications', words: 'notify alert reply ready finished banner sound' },

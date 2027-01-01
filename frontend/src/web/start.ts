@@ -56,7 +56,7 @@ function accountKV(kv: KV, uid: string): KV {
 }
 
 export function startWebBackend(): WebBackend {
-  const backend = new WebBackend({ kv: browserKV() });
+  const backend = new WebBackend({ kv: browserKV(), names: true });
   install(backend);
   return backend;
 }
@@ -199,6 +199,7 @@ export async function bootWeb(render: (node: ReactNode) => void, app: ReactNode)
       void engine.persist().finally(() => window.location.reload());
     });
     const backend = new WebBackend({
+      names: true,
       store: engine,
       account: { email: () => auth.getSnapshot().session?.email ?? null, signOut: async () => {
         leaving = true;

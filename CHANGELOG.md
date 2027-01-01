@@ -9,6 +9,12 @@
 
 ## 2.0.0-alpha.7.5 — not out yet
 
+- **Chats are named anew, on the PC and on the web.** On the web a chat was only ever the first words of its first message, cut short. On the PC its model named it once: one
+  that began with "hi" was "Casual greeting exchange" for good. Now a name comes from the question alone, a second or two after it is sent and while the reply is still
+  being written (after it, with a model on this PC). A greeting isn't asked about, and gets its name when there is something to name. The name is looked at again at the
+  4th, 10th, 25th and 60th reply and changed only when the chat has become about something else. One the person gave is never touched, and who gave it goes along
+  between the PC and the web. **Auto rename** in a chat's menu names it on the spot, and **Name chats automatically** in Settings switches the rest off. Tuned on 26
+  chats that are hard to name, with four models from 4B up (`chat/titles.py`, `web/naming.ts`). A chat's tile on Home is designed in a question of its own.
 - **Diagrams are drawn right, and can be saved as a picture.** Since Mermaid 12, which changed what it does when nothing is said, the first step of a flowchart could be at
   the bottom with arrows all the way round, words were cut off, and "Copy as image" did nothing, because HTML had got into the picture. Labels are text again, a
   saved file carries its font, size and background, and Share on a diagram artifact has PNG and SVG beside its source. It fills its panel, where it was a card in a

@@ -50,6 +50,7 @@ import {
   type ArtifactBlock,
   type ArtifactKind,
   type ArtifactRec, BY_HAND, SITTING_MS } from './artifacts';
+import { cleanName, due, firstWordsOf, type Giver, MOST_ASKED, nothingYet, ROOM, RULES, type Said, script } from './naming';
 import { cardsPrompt } from './cardsPrompt';
 import { LAYOUT, SENT, SIZE } from './writingPrompt';
 import { cardsInWords } from '../app/cards';
@@ -158,6 +159,8 @@ export type BackendOptions = {
   router?: Pick<ModelRouter, 'stream'>;
   /** How long a chat has to be quiet before it is read for memory. */
   quietMs?: number;
+  /** Whether chats are named by their model (naming.ts). The app says so (start.ts); a test that counts what a model is asked doesn't. */
+  names?: boolean;
   /** Token batching for live delivery, as web/client's turn driver. */
   flushMs?: number;
   /** After sign-out; the page reloads to the sign-in screen. */
@@ -235,6 +238,7 @@ export class WebBackend {
 
   constructor(opts: BackendOptions) {
     this.admin = opts.admin;
+    this.names = !!opts.names;
     this.devices = opts.devices;
     this.maker = opts.maker;
     this.machine = opts.machine;
@@ -706,7 +710,10 @@ export class WebBackend {
     });
     this.on('PATCH', '/conversations/{id}', async ({ body }, { id }) => {
       const c = this.conversation(id);
-      if (typeof body?.title === 'string') c.title = body.title.trim().slice(0, TITLE_MAX) || DEFAULT_TITLE;
+      if (typeof body?.title === 'string') {
+        c.title = body.title.trim().slice(0, TITLE_MAX) || DEFAULT_TITLE;
+        c.named = 'person'; // theirs, and no model's to change
+      }
       if ('pinned' in (body ?? {})) c.pinned_at = body.pinned ? Date.now() : null;
       if ('archived' in (body ?? {})) c.archived_at = body.archived ? Date.now() : null;
       if ('memory_off' in (body ?? {})) c.memory_off = !!body.memory_off;
@@ -716,6 +723,18 @@ export class WebBackend {
       }
       await this.store.saveConversation(c);
       return { ...c };
+    });
+    this.on('POST', '/conversations/{id}/name', async (_r, { id }) => {
+      const c = this.conversation(id);
+      if (c.incognito) throw new HttpError(409, 'An incognito chat isn’t named by a model: nothing about it goes anywhere.');
+      const said = this.saidIn(await this.store.turnsOf(id));
+      if (!said.some((s) => s.who === 'person')) throw new HttpError(409, 'There is nothing in this chat to name it by yet.');
+      const answer = await this.oneAnswer(this.ranOn.get(id) ?? null, RULES, script(said), ROOM);
+      if (answer === null) throw new HttpError(409, 'The model didn’t answer, so the name stays as it is. Try again in a moment.');
+      const name = cleanName(answer);
+      if (!name) throw new HttpError(409, 'The model found nothing to name this chat by yet.');
+      await this.nameTo(c, name);
+      return { id, title: c.title };
     });
     this.on('DELETE', '/conversations/{id}', async (_r, { id }) => {
       for (const t of await this.store.turnsOf(id)) this.running.get(t.turn_id)?.abort();
@@ -1195,7 +1214,7 @@ export class WebBackend {
       remembered: [...this.store.memories.values()].filter((f) => f.conversation_id === id && f.turn_id && !f.deleted_at).map((f) => ({ id: f.id, text: f.text, turn_id: f.turn_id })),
     }));
     // Only the switches the web has: kept with the other settings.
-    const SWITCHES: Record<string, number> = { 'memory.paused': 0, 'memory.notice': 1, 'memory.sensitive': 0 };
+    const SWITCHES: Record<string, number> = { 'chat.smart_titles': 1, 'memory.paused': 0, 'memory.notice': 1, 'memory.sensitive': 0 };
     const switches = () => ({ tunables: Object.entries(SWITCHES).map(([key, otherwise]) => ({ key, value: Number(this.store.settings[key] ?? otherwise), default: otherwise })) });
     this.on('GET', '/tunables', switches);
     this.on('PATCH', '/tunables', async ({ body }) => {
@@ -1695,6 +1714,7 @@ export class WebBackend {
     }
     // A "New Chat" takes its name from its first message, as on desktop.
     const titled = c.title === DEFAULT_TITLE && list.length === 1;
+    if (titled) c.named = 'words';
     if (titled) c.title = titleFrom(text || (assets[0]?.name ?? '').replace(/(.)\.[^.]*$/, '$1'));
     c.turn_count = list.length;
     c.updated_at = now;
@@ -2028,6 +2048,7 @@ export class WebBackend {
             streaming = true;
             firstAt = performance.now();
             setStatus('streaming');
+            this.nameSoon(cid, profileName); // the name may be there before the reply is
           }
           if (ev.text.trim()) replied = true;
           read(scripts ? scripts.push(ev.text) : ev.text);
@@ -2200,6 +2221,61 @@ export class WebBackend {
     await this.store.saveTurn(turn).catch(() => undefined);
     this.bus.emit(cid, tid, 'turn.completed', { assistant_message: { text } });
     report('completed');
+    this.nameSoon(cid, profileName, true);
+  }
+
+  // ── names ──────────────────────────────────────────────────────────────
+  private readonly names: boolean;
+  /** The model each chat's last reply was asked of; null, or none: the one in use. */
+  private ranOn = new Map<string, string | null>();
+  /** The chats being asked about, and whether that is to be done again: a quick reply ends while its beginning is still being dealt with. */
+  private naming = new Map<string, boolean>();
+
+  private saidIn(list: readonly TurnRow[]): Said[] {
+    const again = new Set(list.map((t) => t.retry_of).filter(Boolean));
+    return list.filter((t) => !again.has(t.turn_id)).flatMap((t) => [
+      { who: 'person' as const, words: t.user_message.text || (t.assets ?? []).map((a) => a.name).join(', ') },
+      ...(t.assistant_message?.text ? [{ who: 'primnox' as const, words: t.assistant_message.text }] : []),
+    ]).filter((s) => s.words.trim());
+  }
+
+  private async nameTo(c: ConversationRow, name: string | null): Promise<void> {
+    const other = !!name && name !== c.title;
+    if (name) { c.title = name; c.named = 'model'; }
+    c.looked_at = c.turn_count;
+    await this.store.saveConversation(c);
+    if (other) this.bus.emit(c.id, null, 'conversation.titled', { title: name });
+  }
+
+  /** In the background: a chat with no name yet gets one (when a reply begins, or has `ended`), and one that has grown is looked at again. */
+  private nameSoon(cid: string, profile: string | null, ended = false): void {
+    this.ranOn.set(cid, profile);
+    if (this.naming.has(cid)) { if (ended) this.naming.set(cid, true); return; }
+    this.naming.set(cid, false);
+    void this.nameNow(cid, ended).catch(() => undefined).finally(() => {
+      const more = this.naming.get(cid);
+      this.naming.delete(cid);
+      if (more) this.nameSoon(cid, this.ranOn.get(cid) ?? null, true);
+    });
+  }
+
+  private async nameNow(cid: string, ended: boolean): Promise<void> {
+    const c = this.store.conversations.get(cid);
+    if (!this.names || !c || c.incognito || Number(this.store.settings['chat.smart_titles'] ?? 1) !== 1) return;
+    const list = await this.store.turnsOf(cid);
+    const said = this.saidIn(list);
+    const theirs = said.filter((s) => s.who === 'person').map((s) => s.words);
+    /* One from before this was written down has its first message's words, or else a name that may be the person's own. */
+    const by: Giver = c.named ?? (c.title === DEFAULT_TITLE || firstWordsOf(c.title, theirs[0] ?? '') ? 'words' : 'person');
+    const replies = c.turn_count;
+    if (!due(by, c.looked_at ?? 0, replies) || (by !== 'words' && !ended) || nothingYet(theirs)) return;
+    const { title, named } = c;
+    const answer = await this.oneAnswer(this.ranOn.get(cid) ?? null, RULES, script(said, by === 'model' ? title : null), ROOM);
+    const now = this.store.conversations.get(cid);
+    // Not asked, really; or renamed or deleted while it was: theirs stands.
+    if (answer === null || !now || now.title !== title || now.named !== named) return;
+    const name = cleanName(answer);
+    if (name || by === 'model' || replies > MOST_ASKED) await this.nameTo(now, name);
   }
 }
 

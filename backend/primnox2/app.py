@@ -855,6 +855,18 @@ async def update_conversation(conversation_id: str, request: Request) -> dict:
     return result
 
 
+@app.post("/conversations/{conversation_id}/name")
+def name_conversation(conversation_id: str) -> dict:
+    """ "Auto rename": the chat's model gives it a name, whoever gave the one it has, and keeps it up from then on."""
+    from .chat import titles
+    try:
+        return titles.now(conversation_id)
+    except KeyError:
+        raise HTTPException(status_code=404, detail="That chat no longer exists. It may have been deleted.")
+    except titles.NoName as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+
 @app.post("/conversations/{conversation_id}/tile")
 def design_conversation_tile(conversation_id: str) -> dict:
     """The chat's desk tile, designed by the model now if it has none yet

@@ -25,7 +25,7 @@ import type { FileMeta } from '../files';
 import { noMark, type Fact, type ReadMark } from '../memory/store';
 import { openLive, openRecord, sealLive, sealRecord, type Kind } from './seal';
 
-type ConvBody = Pick<ConversationRow, 'title' | 'created_at' | 'pinned_at' | 'archived_at' | 'folder_id' | 'memory_off'>;
+type ConvBody = Pick<ConversationRow, 'title' | 'created_at' | 'pinned_at' | 'archived_at' | 'folder_id' | 'memory_off' | 'named' | 'looked_at'>;
 
 /** Streaming text for one turn, as broadcast between devices. */
 type LiveMsg =
@@ -301,6 +301,7 @@ export class Engine implements ChatStore {
       archived_at: c.archived_at,
       folder_id: c.folder_id,
       memory_off: c.memory_off,
+      ...(c.named && { named: c.named, looked_at: c.looked_at ?? 0 }),
     };
     return this.write('conv', c.id, c.id, body);
   }
@@ -736,6 +737,9 @@ export class Engine implements ChatStore {
       incognito: false,
       memory_off: !!b.memory_off,
       turn_count: had?.turn_count ?? 0,
+      // Put in also when it isn't said: whoever renamed it there knows nothing of this, and what was known here is over.
+      named: b.named === 'words' || b.named === 'model' || b.named === 'person' ? b.named : undefined,
+      looked_at: Number(b.looked_at) || 0,
     };
     // The interface may hold this object: update it in place.
     if (had) Object.assign(had, row);

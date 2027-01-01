@@ -100,6 +100,8 @@ It is the same app with the same words, and you can go back at any time. A compu
 
 ## Keep chats in order
 
+A chat gets a short name by itself, a second or two after you begin. If it turns to something else later, the name follows. Rename it yourself and that name stays. **Auto rename** in its **…** menu asks for a new one on the spot, and **Settings › General › Name chats automatically** turns the rest off. The chat's own model gives the name, so a chat on a local model stays on your computer. An incognito chat isn't named.
+
 Rename, pin, archive or delete a chat from its **…** menu, or put it in a folder. A **project** groups chats, notes and files about one thing; Primnox then looks for past chats inside the project first.
 
 <kbd>Ctrl</kbd> <kbd>K</kbd> searches everything: chats, Code sessions, files, notes, your calendar, your to-do list and settings. It finds every word you type, in any order, also inside files; put words in "quotes" to find exactly those. <kbd>Ctrl</kbd> <kbd>F</kbd> searches the conversation you are in.

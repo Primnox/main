@@ -134,6 +134,7 @@ const VIEW_TITLES: Record<RailView, string> = {
   admin: 'Admin',
 };
 import { AccountGate } from './account/AccountGate';
+import { autoRename } from './chatNames';
 import { UpdateButton } from './updates/UpdateButton';
 import { NoticeHost } from './NoticeHost';
 import { failed } from '../lib/notice';
@@ -925,6 +926,7 @@ function Shell() {
                     setSettingsOpen(true);
                   }}
                   onRenameConversation={(title) => (state.id ? chat.renameConversation(state.id, title) : Promise.resolve())}
+                  onAutoRename={() => state.id && void autoRename(state.id, chat.refreshList)}
                   onStartIncognito={() => {
                     navigate('chats');
                     newChat(true);

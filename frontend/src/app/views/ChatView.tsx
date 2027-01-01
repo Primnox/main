@@ -515,6 +515,7 @@ export function ChatView({
   onEndIncognito,
   onManageModels,
   onRenameConversation,
+  onAutoRename,
   toTry,
   onTried,
   onStartIncognito,
@@ -556,6 +557,7 @@ export function ChatView({
   onEndIncognito: () => void;
   onManageModels: () => void;
   onRenameConversation: (title: string) => Promise<unknown>;
+  onAutoRename: () => void;
   onStartIncognito: () => void;
   toTry?: string | null;
   onTried?: () => void;
@@ -1810,6 +1812,8 @@ export function ChatView({
       memoryOff={state.memoryOff}
       onEndIncognito={onEndIncognito}
       onRename={state.id ? onRenameConversation : undefined}
+      onAutoRename={state.id && state.turns.length > 0 ? onAutoRename : undefined}
+      chatId={state.id}
       onStartIncognito={onStartIncognito}
       onDelete={state.id ? onDeleteConversation : undefined}
       onExport={() => saveArtifact(
