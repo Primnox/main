@@ -17,6 +17,8 @@ import { AdminError, type AdminApi, type Limits, type Role } from './admin';
 import { openChats } from './adminChats';
 import { DevicesError, type DevicesApi } from './devices';
 import type { Job, Made, MadeFile } from './python';
+import { onMachine, type MachineApi } from './python/machine';
+import { WHERE, askWhere } from './python/where';
 import { FILES_PROMPT, ScriptStream, namedIn } from './python/script';
 import { SharesError, type SharesApi } from './shares';
 import { applyEdits, editsIn } from '../lib/patchText';
@@ -167,6 +169,8 @@ export type BackendOptions = {
   devices?: DevicesApi;
   /** What runs a reply's script (python/index.ts), for tests, where there is no browser to run it in. */
   maker?: (job: Job) => Promise<Made>;
+  /** Primnox's own computer for it (python/machine.ts), asked first by whoever chose it. */
+  machine?: MachineApi;
   /** Chats shared by a link (shares.ts). */
   shares?: SharesApi;
   /** Email someone a link that signs them in (an invitation). */
@@ -213,6 +217,7 @@ export class WebBackend {
   private admin: AdminApi | undefined;
   private devices: DevicesApi | undefined;
   private maker: BackendOptions['maker'];
+  private machine: MachineApi | undefined;
   private shares: SharesApi | undefined;
   private sendSignInLink: BackendOptions['sendSignInLink'];
   private betaNotice: BackendOptions['betaNotice'];
@@ -226,6 +231,7 @@ export class WebBackend {
     this.admin = opts.admin;
     this.devices = opts.devices;
     this.maker = opts.maker;
+    this.machine = opts.machine;
     this.shares = opts.shares;
     this.sendSignInLink = opts.sendSignInLink;
     this.betaNotice = opts.betaNotice;
@@ -960,6 +966,13 @@ export class WebBackend {
       await this.store.saveArtifact({ ...a, data });
       return { bytes };
     });
+    this.on('GET', '/web/files/where', async () => ({ on: !!this.machine && (await this.machine.on()), where: this.store.settings[WHERE] ?? null }));
+    this.on('PUT', '/web/files/where', async ({ body }) => {
+      if (body?.where !== 'primnox' && body?.where !== 'browser') throw new HttpError(400, 'Choose where files are made.');
+      this.store.settings[WHERE] = body.where;
+      await this.store.saveSettings();
+      return { where: body.where };
+    });
     // By the same Python as on the desktop, in the page's box (python/index.ts).
     this.on('GET', '/artifacts/{id}/export', async ({ query }, { id }) => {
       const a = art(id);
@@ -1499,11 +1512,11 @@ export class WebBackend {
     for (const code of scripts) {
       let r: Made;
       try {
-        const { makeFiles, safeName } = await import('./python');
+        const { safeName } = await import('./python');
         const turns = await this.store.turnsOf(cid);
         const mine = this.store.files.filter((f) => f.conversation_id === cid || turns.some((t) => t.assets?.some((a) => a.id === f.id)));
         const files = await Promise.all(namedIn(code, mine, safeName).slice(0, 20).map(async (f) => ({ name: f.name, data: await this.files!.get(f.blob ?? f.id) })));
-        r = await (this.maker ?? makeFiles)({ code, files, signal, onStep: (step) => this.bus.emit(cid, turn.turn_id, 'tool.step', { step }) });
+        r = await this.makeFiles({ code, files, signal, onStep: (step) => this.bus.emit(cid, turn.turn_id, 'tool.step', { step }) });
       } catch (e) {
         if (signal.aborted) return null;
         console.warn('[files]', e);
@@ -1527,6 +1540,25 @@ export class WebBackend {
     if (wrong && mayRetry) this.bus.emit(cid, turn.turn_id, 'tool.step', { step: 'Trying once more' });
     else made(wrong ? 'error' : 'success', wrong ? 'the script had an error' : count === 1 ? 'one file' : `${count} files`);
     return wrong;
+  }
+
+  /** On Primnox's computer for whoever chose that, and in the browser for everybody else and whenever that one can't. */
+  private async makeFiles(job: Job): Promise<Made> {
+    const { makeFiles, safeName } = await import('./python');
+    if (this.machine && this.store.settings[WHERE] !== 'browser' && (await this.machine.on())) {
+      let where = this.store.settings[WHERE] as string | undefined;
+      if (where !== 'primnox') {
+        job.onStep?.('Waiting for your answer');
+        where = (await askWhere(job.signal)) ?? undefined;
+        if (where) {
+          this.store.settings[WHERE] = where;
+          await this.store.saveSettings();
+        }
+      }
+      const there = where === 'primnox' ? await onMachine(job, this.machine, safeName) : null;
+      if (there) return there;
+    }
+    return (this.maker ?? makeFiles)(job);
   }
 
   /** One file a script made: sealed like an attachment, and under the reply. A sentence when it can't be. */

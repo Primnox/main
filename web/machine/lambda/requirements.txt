@@ -1,0 +1,11 @@
+# For Lambda's Python 3.13 (build.sh). The versions are those the trial of 2027-01-01 ran with.
+python-docx==1.2.0
+python-pptx==1.0.2
+openpyxl==3.1.5
+xlsxwriter==3.3.8
+reportlab==5.2.0
+uharfbuzz==0.57.0
+pypdf==7.4.2
+matplotlib
+pandas
+pillow

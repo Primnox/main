@@ -41,6 +41,7 @@
   "Tools/Tools": "The [skills](skills.html) and [tools](tools.html) Primnox has, and adding more skills.",
   "Privacy & Security/Privacy Mirror": "Swaps personal details for placeholders before anything goes to a hosted model. See [Privacy](privacy.html#the-privacy-mirror).",
   "Privacy & Security/Detection model": "The small model that finds names and addresses, about 370 MB. **Continue without it** leaves only the patterns, and **Download** fetches it. See [Privacy](privacy.html#the-privacy-mirror).",
+  "Privacy & Security/Files that chats make": "On Primnox Web: whether a file you ask for is made on Primnox’s computer, which is quicker, or in your browser, which nothing leaves.",
   "Privacy & Security/Shared chats": "The chats you made a link for, how long each link works, and a button that stops it.",
   "Privacy & Security/Count incognito replies": "Whether a reply in an incognito chat is added to a day's totals: that it came, from which model and how fast. Never a word of it, and not whose it was.",
   "Privacy & Security/Export your chats": "Saves every chat as one Markdown file.",

@@ -167,6 +167,8 @@ install folders, `C:\` paths or `bubblewrap`. Anything else failing is real.
 - **A model's Python on the web** (`frontend/src/web/python/`, the owner's wish of 2026-12-31) only makes files, and only in the box: a frame with `allow-scripts` and
   never `allow-same-origin`, a policy of `default-src 'none'`, a worker in it. This site's origin holds the vault's key, so nothing a model wrote runs on it. The
   script gets the chat's files it names and no others. `frontend/tests/python-box.mjs` tries to get out: run it when `box.ts` changes (`docs/ARCHITECTURE_WEB.md` §13).
+  On Lambda (`web/machine/lambda`, 2027-01-01) the same, for whoever chose it: nothing goes before they were asked (`python/where.ts`), the function keeps its tenant
+  isolation, no way out, a role that may do nothing and no log, and the server signs for a fingerprint and never sees the script. `test_handler.py` tries its walls.
 - **The vault is never written over by a new one** (`web/client/src/vault/remote.ts`, `POST /vault`): it holds the key of all an account's chats. Only the
   server's own `null` means there is none, never an error or an odd answer; a first one says `create`, and is refused where there is one.
 - **Remote control** (`backend/primnox2/remote/`, `web/server/src/relay.ts`): a browser reaches a PC only on

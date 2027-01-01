@@ -5,7 +5,7 @@
 
 import { randomUUID } from 'node:crypto';
 
-export const PARTS = ['sync', 'credits'] as const;
+export const PARTS = ['sync', 'credits', 'files'] as const;
 export type Part = (typeof PARTS)[number];
 export interface Notice {
   id: string;

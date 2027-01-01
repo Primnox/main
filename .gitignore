@@ -197,3 +197,6 @@ web/client/.vite/
 frontend/dist-web/
 documentation/site/
 website-dist/
+
+# What goes to Lambda, put together by build.sh.
+web/machine/lambda/build/

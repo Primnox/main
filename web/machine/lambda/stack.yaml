@@ -1,0 +1,81 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Makes the files web chats ask for. One function with a machine for each person, no way out to the internet, and a user that may only ask it. (Primnox, web/machine/lambda)
+
+Parameters:
+  Bucket: {Type: String, Description: Where files.zip is}
+  Key: {Type: String, Description: Its name there}
+
+Resources:
+  # A network with no way out: no gateway, no route, and no names to look up, since a question about a name can carry something out too.
+  Network:
+    Type: AWS::EC2::VPC
+    Properties:
+      CidrBlock: 10.90.0.0/24
+      EnableDnsSupport: false
+      EnableDnsHostnames: false
+      Tags: [{Key: Name, Value: primnox-files-no-way-out}]
+  PartA:
+    Type: AWS::EC2::Subnet
+    Properties: {VpcId: !Ref Network, CidrBlock: 10.90.0.0/26, AvailabilityZone: !Select [0, !GetAZs '']}
+  PartB:
+    Type: AWS::EC2::Subnet
+    Properties: {VpcId: !Ref Network, CidrBlock: 10.90.0.64/26, AvailabilityZone: !Select [1, !GetAZs '']}
+  Nothing:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Nothing in and nothing out
+      VpcId: !Ref Network
+      # Without a rule AWS adds one that lets everything out. This one leads to the function itself.
+      SecurityGroupEgress: [{IpProtocol: icmp, FromPort: 0, ToPort: 0, CidrIp: 127.0.0.1/32, Description: nowhere}]
+
+  # Lambda needs these four to put the function in that network. The function's own code is refused them, and may do nothing else: not even write a log.
+  Role:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement: [{Effect: Allow, Principal: {Service: lambda.amazonaws.com}, Action: 'sts:AssumeRole'}]
+      Policies:
+        - PolicyName: only-what-lambda-needs
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: ['ec2:CreateNetworkInterface', 'ec2:DescribeNetworkInterfaces', 'ec2:DescribeSubnets', 'ec2:DeleteNetworkInterface', 'ec2:AssignPrivateIpAddresses', 'ec2:UnassignPrivateIpAddresses']
+                Resource: '*'
+              - Effect: Deny
+                Action: '*'
+                Resource: '*'
+                Condition: {ArnLike: {'lambda:SourceFunctionArn': !Sub 'arn:${AWS::Partition}:lambda:${AWS::Region}:${AWS::AccountId}:function:*'}}
+
+  Files:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: primnox-files
+      Description: Runs a script that makes files, for one person
+      Runtime: python3.13
+      Architectures: [x86_64]
+      Handler: handler.handle
+      Code: {S3Bucket: !Ref Bucket, S3Key: !Ref Key}
+      Role: !GetAtt Role.Arn
+      MemorySize: 2048
+      # The script has 100 seconds (handler.py).
+      Timeout: 115
+      # A machine never serves two people. It can't be switched on later, or off.
+      TenancyConfig: {TenantIsolationMode: PER_TENANT}
+      VpcConfig: {SubnetIds: [!Ref PartA, !Ref PartB], SecurityGroupIds: [!Ref Nothing]}
+
+  # Who Primnox's server is to AWS. Its key is made by hand, in AWS's own pages, and goes into Render's settings and nowhere else.
+  Asker:
+    Type: AWS::IAM::User
+    Properties:
+      UserName: primnox-files-asker
+      Policies:
+        - PolicyName: only-ask-for-files
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement: [{Effect: Allow, Action: 'lambda:InvokeFunction', Resource: !GetAtt Files.Arn}]
+
+Outputs:
+  Function: {Value: !Ref Files}
+  Region: {Value: !Ref 'AWS::Region'}

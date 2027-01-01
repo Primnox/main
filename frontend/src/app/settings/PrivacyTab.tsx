@@ -28,6 +28,7 @@ import { RecoveryWords } from '../account/RecoveryWords';
 import { GuideInline } from './GuideInline';
 import { PartRow } from './PartRow';
 import { CountedSwitch } from '../IncognitoCounted';
+import { WhereFilesSection } from '../../web/WhereFiles';
 import { SharedChatsSection } from './SharedChatsSection';
 import { Section, useSettingsStyles } from './shared';
 import { IS_REMOTE, IS_WEB } from '../../lib/platform';
@@ -257,6 +258,7 @@ export function PrivacyTab() {
         control={<CountedSwitch />}
       />
 
+      {IS_WEB && <WhereFilesSection />}
       <SharedChatsSection />
 
       <Section title="Export your chats" lead="Everything you and Primnox said, in one Markdown file you can keep. Incognito chats were never saved, so they are not in it."

@@ -40,6 +40,7 @@ export const ACCOUNT = [
   'tester_model_keys',
   'credit_requests',
   'chat_shares',
+  'file_slips',
   'beta_notice',
   'beta_key_escrow',
   'github_connection', // the same

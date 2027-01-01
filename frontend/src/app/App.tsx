@@ -41,6 +41,7 @@ import { WellbeingReminder } from './WellbeingReminder';
 import { EventReminder } from './EventReminder';
 import { TodoView } from './views/TodoView';
 import { BetaNotice } from '../web/BetaNotice';
+import { WhereFilesDialog } from '../web/WhereFiles';
 import { openedAt, usePlace, type Place } from '../web/place';
 import { useStaff } from './useStaff';
 import { SavingNotice } from '../web/SavingNotice';
@@ -763,6 +764,7 @@ function Shell() {
       )}
       {IS_REMOTE && <RemoteBar />}
       {IS_WEB && <SavingNotice />}
+      {IS_WEB && <WhereFilesDialog />}
       {/* Not in a browser using this PC: the account stays at the PC (remote/policy.py). */}
       {!IS_REMOTE && (
         <BetaNotice

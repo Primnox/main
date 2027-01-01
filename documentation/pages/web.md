@@ -28,7 +28,12 @@ Ask for a file and it comes under the reply: a PDF, a Word letter, an Excel shee
 
 A document in the panel beside the chat can be saved as Word or PowerPoint, from its download menu.
 
-Your own browser makes it. Nothing is sent anywhere for that, and the part that does it can't see your other chats or the internet. The first time, your browser fetches what it needs, 15 to 25 MB, and keeps it; after that a file takes a few seconds, or up to half a minute on a slow computer.
+The first time, Primnox asks where your files should be made:
+
+- **On Primnox's computer**, at Amazon in India. Quicker, and the same on any phone or PC. What the file is made from goes there: the request, and the files of that chat it uses. They are deleted when it's done, nothing is written down, and no machine there ever serves two people.
+- **In your browser.** Nothing is sent anywhere for it. Your browser fetches what it needs the first time, 15 to 25 MB, and keeps it; after that a file takes a few seconds, or up to half a minute on a slow computer.
+
+Either way, the part that makes it can't see your other chats or the internet. Change your answer in **Settings › Privacy & Security › Files that chats make**. If Primnox's computer is busy or switched off, your browser makes the file.
 
 - A file can be up to 20 MB, and up to 20 can come at once.
 - Chinese, Japanese and Korean work in Word, not in a PDF.

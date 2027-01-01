@@ -16,6 +16,7 @@ matches the interface that produced it.
 """
 from __future__ import annotations
 
+import os
 import re
 
 # Lifted from frontend/src/styles/themes.css. Same names, same values — a
@@ -1112,7 +1113,8 @@ _PDF_FONTS = (
 _FONT_DIRS = ("C:/Windows/Fonts", "/usr/share/fonts/truetype/dejavu", "/usr/share/fonts/dejavu",
               "/usr/share/fonts/truetype/wqy", "/usr/share/fonts/wqy-zenhei", "/usr/share/fonts/wqy-microhei",
               "/usr/share/fonts/opentype/ipafont-gothic", "/usr/share/fonts/truetype/nanum", "/usr/share/fonts/truetype/noto",
-              "/Library/Fonts", "/System/Library/Fonts/Supplemental")
+              "/Library/Fonts", "/System/Library/Fonts/Supplemental",
+              *filter(None, [os.environ.get("PRIMNOX_FONTS")]))         # where there is no system's folder to put them in (web/machine/lambda)
 _registered: dict[str, str] = {}
 
 

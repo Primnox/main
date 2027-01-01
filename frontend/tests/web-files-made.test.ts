@@ -1,9 +1,11 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { StreamEvent } from '../../web/client/src/model';
 import { WEB_API, WebBackend } from '../src/web/backend';
 import { Files, madeKind, memoryBlobs } from '../src/web/files';
 import { partsFor, safeName, type Job, type Made } from '../src/web/python';
 import { FILES_PROMPT, ScriptStream, namedIn } from '../src/web/python/script';
+import { httpMachineApi, onMachine, type MachineApi } from '../src/web/python/machine';
+import { askWhere, hearAsking, nowAsking } from '../src/web/python/where';
 import { memoryKV } from '../src/web/store';
 
 /* Files a reply makes on Primnox Web: the script in it, what is run, what is kept, and what is said when it goes wrong. What runs it for real is
@@ -225,5 +227,121 @@ describe('what is fetched for a script', () => {
   });
   it('and its name is only a name', () => {
     expect(['../../x.pdf', 'a\u0000b.txt', '  ', '..', 'प्रगति.csv'].map(safeName)).toEqual(['x.pdf', 'ab.txt', 'file', 'file', 'प्रगति.csv']);
+  });
+});
+
+describe('on Primnox’s computer', () => {
+  const b64 = (t: string) => btoa(t);
+  const answer = (over: object = {}) => ({ ok: true, why: '', out: '', files: [{ name: 'water.pdf', data: b64('from Lambda') }], left_out: 0, too_large: false, ...over });
+  const slips: string[] = [];
+  const machine = (on = true): MachineApi => ({ on: async () => on, slip: async (sha256) => (slips.push(sha256), { url: 'https://lambda.test/x', headers: { authorization: 'AWS4 x', 'x-amz-tenant-id': 't' } }) });
+  const lambda = (reply: () => Response | Promise<Response>) => {
+    const sent: { url: string; init: RequestInit }[] = [];
+    const real = globalThis.fetch;
+    vi.stubGlobal('fetch', async (url: string, init: RequestInit) => (String(url).startsWith('https://lambda.test') ? (sent.push({ url: String(url), init }), reply()) : real(url, init)));
+    return sent;
+  };
+  const quiet = () => vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+  const text = async (c: ReturnType<typeof chat>, t: any) => (await c.b.handle('GET', new URL(`${WEB_API}/assets/${t.assets[0].id}/download`), undefined)).raw!.text();
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('asks once before anything goes there, keeps the answer, and sends exactly what was signed', async () => {
+    const sent = lambda(() => Response.json(answer()));
+    const c = chat([reply()], async () => ok('browser.pdf'), { machine: machine() });
+    let asked = 0;
+    const stop = hearAsking(() => {
+      if (!nowAsking()) return;
+      asked++;
+      expect(sent).toHaveLength(0);
+      nowAsking()!.answer('primnox');
+    });
+    const cid = await c.start();
+    const t = await c.say(cid, 'A PDF');
+    expect(await text(c, t)).toBe('from Lambda');
+    await c.say(cid, 'Another');
+    stop();
+    expect([asked, sent.length, c.jobs.length]).toEqual([1, 2, 0]);
+    expect(sent[0]!.init.headers).toEqual({ authorization: 'AWS4 x', 'x-amz-tenant-id': 't' });
+    const print = [...new Uint8Array(await crypto.subtle.digest('SHA-256', sent[0]!.init.body as unknown as BufferSource))].map((x) => x.toString(16).padStart(2, '0')).join('');
+    expect(slips.at(-2)).toBe(print);
+    expect(JSON.parse(new TextDecoder().decode(sent[0]!.init.body as unknown as Uint8Array))).toEqual({ code: SCRIPT, files: [] });
+    expect(await c.call('GET', '/web/files/where')).toEqual({ on: true, where: 'primnox' });
+  });
+
+  it('sends nothing for somebody who chose the browser, or who nobody asked', async () => {
+    const sent = lambda(() => Response.json(answer()));
+    const c = chat([reply()], async () => ok('water.pdf'), { machine: machine() });
+    const cid = await c.start();
+    await c.say(cid, 'A PDF');                                     // no dialog there to ask
+    expect(await c.call('GET', '/web/files/where')).toEqual({ on: true, where: null });
+    await c.call('PUT', '/web/files/where', { where: 'browser' });
+    await c.say(cid, 'A PDF');
+    expect([sent.length, c.jobs.length]).toEqual([0, 2]);
+  });
+
+  it.each([
+    ['Lambda is full', () => new Response('{}', { status: 429 })],
+    ['it broke there', () => Response.json({ errorMessage: 'x' }, { headers: { 'x-amz-function-error': 'Unhandled' } })],
+    ['the line is down', () => Promise.reject(new TypeError('Failed to fetch'))],
+    ['the files are too large for it', () => Response.json(answer({ ok: false, files: [], too_large: true }))],
+    ['it answers nonsense', () => new Response('<html>')],
+  ])('the browser makes them when %s', async (_n, r) => {
+    const warned = quiet();
+    lambda(r as () => Response);
+    const c = chat([reply()], async () => ok('water.pdf'), { machine: machine() });
+    const cid = await c.start();
+    await c.call('PUT', '/web/files/where', { where: 'primnox' });
+    const t = await c.say(cid, 'A PDF');
+    expect(await text(c, t)).toBe('water.pdf');
+    expect(c.jobs).toHaveLength(1);
+    warned.mockRestore();
+  });
+
+  it('an error in the script is the script’s: it is written again, and not run in the browser too', async () => {
+    let n = 0;
+    lambda(() => Response.json(n++ ? answer() : answer({ ok: false, why: 'The script ended with an error.', out: 'NameError: x', files: [] })));
+    const c = chat([reply('raise 1'), reply()], async () => ok('browser.pdf'), { machine: machine() });
+    const cid = await c.start();
+    await c.call('PUT', '/web/files/where', { where: 'primnox' });
+    const t = await c.say(cid, 'A PDF');
+    expect([await text(c, t), c.jobs.length]).toEqual(['from Lambda', 0]);
+    expect(c.asked[1]!.messages.at(-1)!.content).toContain('NameError: x');
+  });
+
+  it('isn’t asked for what Lambda can’t take, and stops when the person does', async () => {
+    const api = machine();
+    const before = slips.length;
+    expect(await onMachine({ code: 'x', files: [{ name: 'a', data: new Uint8Array(4_500_000) }] }, api, safeName)).toBeNull();
+    expect(slips.length).toBe(before);
+    const a = new AbortController();
+    const going = onMachine({ code: 'x', files: [], signal: a.signal }, api, safeName, ((_u: string, i: RequestInit) => new Promise((_d, no) => i.signal!.addEventListener('abort', () => no(new Error('x'))))) as typeof fetch);
+    await new Promise((d) => setTimeout(d, 30));
+    a.abort();
+    await expect(going).rejects.toMatchObject({ name: 'AbortError' });
+    // Stopped before it went: then it doesn't go.
+    const gone = vi.fn();
+    await expect(onMachine({ code: 'x', files: [], signal: a.signal }, api, safeName, gone as unknown as typeof fetch)).rejects.toMatchObject({ name: 'AbortError' });
+    expect(gone).not.toHaveBeenCalled();
+  });
+
+  it('whether there is one is asked now and then, and no answer means no', async () => {
+    let n = 0;
+    const api = httpMachineApi('https://s', async () => 't', (async () => (n++, Response.json({ on: true }))) as typeof fetch);
+    expect([await api.on(), await api.on(), n]).toEqual([true, true, 1]);
+    expect(await httpMachineApi('https://s', async () => 't', (async () => new Response('', { status: 404 })) as typeof fetch).on()).toBe(false);
+  });
+
+  it('two replies at once are one question, and a stopped one leaves it to the other', async () => {
+    let shows = 0;
+    const stop = hearAsking(() => void (nowAsking() && shows++));
+    const a = new AbortController();
+    const one = askWhere(a.signal);
+    const two = askWhere();
+    a.abort();
+    expect(await one).toBeNull();
+    expect(nowAsking()).not.toBeNull();
+    nowAsking()!.answer('browser');
+    expect([await two, nowAsking(), shows]).toEqual(['browser', null, 1]);
+    stop();
   });
 });

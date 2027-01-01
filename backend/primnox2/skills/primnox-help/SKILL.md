@@ -256,8 +256,9 @@ the foot of Memory turns the first off. It learns two more things, both shown th
   Primnox's server; Primnox could open it unless they set their own passphrase in Primnox Web. That passphrase and the 24 recovery words both lost: on the web's
   passphrase screen, Use your recovery words > I've lost both empties the account to begin again; a PC keeps its chats. Deleting in one place deletes in the
   other. Never sent: incognito chats, chats a model on this PC answered in, Code sessions, files (their names only).
-- **Files on the web**: ask in a chat there for a PDF, Word, Excel, PowerPoint, chart or ZIP and it is under the reply. Their own browser makes it (15 to 25 MB are
-  fetched the first time); not in an incognito chat.
+- **Files on the web**: ask in a chat there for a PDF, Word, Excel, PowerPoint, chart or ZIP and it is under the reply. Made on
+  Primnox's computer at Amazon or in their own browser (15 to 25 MB are fetched the first time): asked before the first, changed in Settings > Privacy & Security.
+  Not in an incognito chat.
 - Somebody else types and says so ("hi, this is his sister"): nothing is learned from it and nothing about the owner is shown (memory, to-do list, calendar),
   until "it's me again", an hour later, or in another chat. What only a file or a web page says (their own site too) is not remembered by itself:
   the step says "Not saved to memory", the reply asks, and a "yes" keeps what it asked about.

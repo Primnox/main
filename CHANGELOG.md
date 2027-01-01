@@ -21,6 +21,10 @@
   is changed. It was the desktop's alone. The person's own browser makes it, with a Python that is fetched the first time (15 to 25 MB) and kept, in a frame that
   has no internet and can't reach the chats or their key (`frontend/src/web/python`, tried by `frontend/tests/python-box.mjs`). This changes the decision that the
   web runs no code (`docs/ARCHITECTURE_WEB.md` D10): for files, and nothing else.
+- **Web files can be made on Primnox's own computer**, AWS Lambda in Hyderabad: quicker, and the same on a weak phone. Asked once, before anything goes there; the
+  browser makes them otherwise, and whenever Lambda can't. A machine there serves one person, has no internet, writes no log, and is asked by the browser itself with a
+  slip the server signs (`web/machine/lambda`, `web/server/src/machine.ts`, migration `0021_file_slips.sql`). At most 60 a day each and 600 in all, and an admin can
+  pause it. Off until its four settings are on the server.
 - **A document saves as Word or PowerPoint on the web too**, by the desktop's own code for it, in the same box. The buttons were there and said to use the app.
 - **No word in a PDF's table is cut in two.** Columns went by how much was in them, and a timetable had "Monda" over "y" (`sandbox/doc_themes.py`).
 - **₹ in a PDF is a ₹.** Every one was a black square, on every computer: the PDF's usual font hasn't got it, and nothing noticed. Hindi, Telugu, Tamil, Kannada,

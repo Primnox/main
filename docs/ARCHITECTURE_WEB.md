@@ -822,7 +822,8 @@ sessions are desktop-only.
   the browser. On a quarter of one processor core and 20 Mbit/s: a PDF 16 s the first time and 8 s after, a chart with an
   Excel file 33 s and 20 s, 300 to 560 MB of memory while it works, and the page never stood still longer than 0.15 s.
 - **Its parts** come from our own site, pinned by checksum (`frontend/python/lock.json`).
-- `web/machine` is the same on a small computer at AWS, for what a browser can't do. Not connected.
+- **Or on AWS Lambda**, for whoever chose that when asked (2027-01-01, `web/machine/README.md`). That gives up a part of D1 by consent: the script and the
+  files it names are open to that machine while it runs, as they are to the model's provider. Primnox's server still sees none of it.
 
 The design below is from before, and kept for reference only.
 

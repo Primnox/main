@@ -1,4 +1,35 @@
-# The machine that makes files
+# Where web chats' files are made
+
+On AWS Lambda for whoever chose that (`lambda/`), and in the person's own browser for everybody else and whenever Lambda can't
+(`frontend/src/web/python`). The same script runs in both.
+
+## On Lambda
+
+The owner's wish of 2027-01-01. One function in Hyderabad, asked by the browser itself with a slip that Primnox's server signs for that person and
+that script (`web/server/src/machine.ts`), so nothing of a chat passes the server.
+
+| File | What it is |
+|---|---|
+| `lambda/handler.py` | What runs there |
+| `lambda/build.sh`, `requirements.txt`, `fonts.py` | Puts it together: 232 MB of the 250 that Lambda takes |
+| `lambda/stack.yaml`, `deploy.sh` | All there is on AWS, and how it gets there |
+| `lambda/test_handler.py` | What a stranger's script can do in there |
+
+**What keeps a script in.** Lambda's tenant isolation: a machine serves one person and never another. Its network has no way out and looks up no
+names. Its role may do nothing, not even write a log, and the script can't read its key. What a script leaves behind goes when it is done.
+
+**What it costs**, by AWS's prices for Hyderabad in January 2027: $0.0000166667 a GB-second after the first 400,000 each month, and $0.00033 for a new
+machine of 2 GB. So 0.03 to 0.08 US cents for a file. At most 60 files a person and 600 in all a day (`FILES_PERSON_DAY`, `FILES_ALL_DAY`): about $2.40 a
+day if every one of them ran until it was stopped. Admin › Server can pause it.
+
+**To switch it on:** `build.sh`, `deploy.sh`; in AWS's pages, IAM › Users › primnox-files-asker › Create access key; the four `FILES_…` settings on
+Render; migration 0021. To switch it off, take the settings away.
+
+**It ends with the account.** AWS closes an account on its Free plan when the plan ends (2027-02-24 for this one) unless it is upgraded, which can't be
+undone. Files are then made in the browser again, by themselves.
+
+## MicroVMs, for later
+
 
 The files a chat in Primnox Web asks for are made by the person's own browser (`frontend/src/web/python`). This is the same on a small machine on
 AWS Lambda MicroVMs, one for each chat and gone afterwards, for what a browser can't do: long work, more libraries, one day a Code session.

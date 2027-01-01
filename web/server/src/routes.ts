@@ -17,6 +17,7 @@ import { config } from './config.js';
 import { issueTesterKey, openRouterKeys, testerKeyStatus, type TesterKeyDeps, placeOf } from './tester-keys.js';
 import { creditIsOff, nudge, usageFor, usageWithoutKey } from './tester-limits-db.js';
 import { ControlsStore } from './controls.js';
+import { Slips, machineFromEnv, registerMachine } from './machine.js';
 import { Shares, registerOpenShares, registerShares } from './shares.js';
 import type { Health } from './health.js';
 import { registerAdmin, registerOperations, roleOf } from './admin.js';
@@ -161,6 +162,8 @@ export function registerRoutes(app: FastifyInstance, health?: Health): void {
   const room = new Room(config.accountRoomMb * 1024 * 1024, measureIn(pool));
   // Attachments on Cloudflare R2 (r2.ts): off, and Supabase Storage used, until its four settings are there.
   const r2 = r2FromEnv();
+  // Where web chats' files are made (machine.ts): off, and made in the person's own browser, until its four settings are there.
+  const machine = machineFromEnv();
   const devices = pgDevicesDb(pool);
   watchSessions((id) => devices.exists(id));
   app.register(async (r) => {
@@ -173,6 +176,7 @@ export function registerRoutes(app: FastifyInstance, health?: Health): void {
     registerAdmin(r);
     registerOperations(r, controls, health, shares);
     registerShares(r, shares);
+    registerMachine(r, machine, controls, new Slips((sql, args) => pool.query(sql, args), { person: config.filesPersonDay, all: config.filesAllDay }));
     registerCredits(r);
     registerDevices(r, devices);
     registerDocsTicket(r, docs);

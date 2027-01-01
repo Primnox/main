@@ -28,6 +28,12 @@ export const lasted = (s: number): string => (s < 90 ? `${Math.round(s)} s` : s 
 const at = (iso: string) => new Date(iso).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 /** Render's Starter has 512 MB; past this it is close. */
 const FULL_MB = 430;
+/** What is said before a part is paused, and before it goes on. */
+const RESTS: Record<string, [string, string]> = {
+  sync: ['Chats stop going between PCs and the web, and catch up later.', 'Chats go between PCs and the web again.'],
+  credits: ['Nobody gets replies on AI credits.', 'AI credits work again.'],
+  files: ['Files that web chats ask for are made in each person’s browser.', 'Files that web chats ask for are made on Primnox’s computer again.'],
+};
 const HOURS: [number, string][] = [[1, '1 hour'], [6, '6 hours'], [24, '1 day'], [72, '3 days'], [168, '1 week']];
 
 /** How a start ended, and why that is likely. */
@@ -163,7 +169,7 @@ function ForEverybody({ now, may, call, onDone }: { now: Controls; may: boolean;
     setBusy(false);
     setAsk(false);
   };
-  const doing = [said ? `Everybody sees: “${said}”` : now.notice ? 'The message is taken away.' : '', ...off.map((p) => (p === 'sync' ? 'Chats stop going between PCs and the web, and catch up later.' : 'Nobody gets replies on AI credits.')), ...now.off.filter((p) => !off.includes(p)).map((p) => (p === 'sync' ? 'Chats go between PCs and the web again.' : 'AI credits work again.'))].filter(Boolean);
+  const doing = [said ? `Everybody sees: “${said}”` : now.notice ? 'The message is taken away.' : '', ...off.map((p) => RESTS[p]?.[0] ?? p), ...now.off.filter((p) => !off.includes(p)).map((p) => RESTS[p]?.[1] ?? p)].filter(Boolean);
   return (
     <div className={s.section}>
       <Subtitle1>For everybody</Subtitle1>
@@ -188,6 +194,7 @@ function ForEverybody({ now, may, call, onDone }: { now: Controls; may: boolean;
         </div>
         <Switch disabled={!may} checked={off.includes('sync')} onChange={(_, v) => rest('sync', v.checked)} label="Pause chats going between PCs and the web" />
         <Switch disabled={!may} checked={off.includes('credits')} onChange={(_, v) => rest('credits', v.checked)} label="Pause AI credits" />
+        <Switch disabled={!may} checked={off.includes('files')} onChange={(_, v) => rest('files', v.checked)} label="Pause making files on Primnox’s computer" />
         <div><Button appearance="primary" disabled={!may || busy || same} onClick={() => setAsk(true)}>Change it for everybody</Button></div>
         {!may && <Caption1 className={s.dim}>Only admins can change this.</Caption1>}
       </div>

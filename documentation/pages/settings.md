@@ -89,6 +89,7 @@ Open Settings with <kbd>Ctrl</kbd> <kbd>,</kbd> or from your name at the foot of
 | **Privacy Mirror** | Swaps personal details for placeholders before anything goes to a hosted model. See [Privacy](privacy.html#the-privacy-mirror). |
 | **Detection model** | The small model that finds names and addresses, about 370 MB. **Continue without it** leaves only the patterns, and **Download** fetches it. See [Privacy](privacy.html#the-privacy-mirror). |
 | **Count incognito replies** | Whether a reply in an incognito chat is added to a day's totals: that it came, from which model and how fast. Never a word of it, and not whose it was. |
+| **Files that chats make** | On Primnox Web: whether a file you ask for is made on Primnox’s computer, which is quicker, or in your browser, which nothing leaves. |
 | **Shared chats** | The chats you made a link for, how long each link works, and a button that stops it. |
 | **Export your chats** | Saves every chat as one Markdown file. |
 | **Encrypted database** | Encrypts everything Primnox keeps with a key made from 12 words. Takes effect when Primnox next starts. |
