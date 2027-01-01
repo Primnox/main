@@ -776,12 +776,9 @@ def _control_window(args: dict, ctx: ToolContext) -> dict:
         else:
             heading = "\nElements you can act on:\n"
             advice = (
-                "\nAct on these with click_element and type_into, using the "
-                "whole ref in brackets, including the part after @, "
-                "which says which read it came from. Quote it back "
-                "exactly: if the window has moved on, a stamped ref is "
-                "matched to the same control in the current read rather "
-                "than to whatever now sits in its place."
+                "\nAct on these with click_element and type_into. Quote the "
+                "whole ref, with the part after @ (the read it is from): "
+                "then it finds the same control when the window has moved on."
                 if scope == grants.ACT else
                 "\nThis session is read-only; nothing here can be clicked.")
             hint = _app_hint(target) or ""

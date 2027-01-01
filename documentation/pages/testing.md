@@ -21,6 +21,8 @@ On Windows, leave out two files that need Linux or a long race:
 python -m pytest -q --ignore=tests/test_code_race.py --ignore=tests/test_sandbox_bubblewrap.py
 ```
 
+The Windows tests on GitHub also install the real Cua Driver, at a version named in `.github/workflows/windows-tests.yml`. Raise it there when a new one is out. Without the driver, the tests that use it skip themselves.
+
 On Linux a handful fail on purpose: they need PowerShell, Windows folders or bubblewrap. Any other failure is real.
 
 The tests that hold the small models against PyTorch are skipped without it. To run them too: `pip install -r requirements-models.txt` in `backend/`.

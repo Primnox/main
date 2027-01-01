@@ -57,6 +57,44 @@ jobs:
         env:
           PART: ${{ matrix.part }}
 
+  # Without it, the tests that use the Cua Driver skip themselves, and Primnox read every window through a newer one as empty
+  # without a test saying so (2027-01-01). Raise the version here when it has moved on.
+  driver:
+    name: the real Cua Driver
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      CUA_DRIVER_RS_VERSION: 0.91.1
+      CUA_DRIVER_RS_TELEMETRY_ENABLED: '0'
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - run: python -m pip install -r backend/requirements.txt pytest
+      - name: install it, and start it
+        shell: pwsh
+        run: |
+          # The tests look for files by their whole names.
+          Set-ItemProperty -Path HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced -Name HideFileExt -Value 0
+          irm "https://raw.githubusercontent.com/trycua/cua/cua-driver-rs-v$env:CUA_DRIVER_RS_VERSION/libs/cua-driver/scripts/install.ps1" -OutFile "$env:RUNNER_TEMP\install.ps1"
+          & "$env:RUNNER_TEMP\install.ps1"
+          $exe = "$env:LOCALAPPDATA\Programs\Cua\cua-driver\bin\cua-driver.exe"
+          & $exe autostart kick
+          Start-Sleep 5
+          if ("$(& $exe status)" -notmatch 'daemon is running') { throw 'the driver is not running' }
+      - name: the tests that use it
+        shell: bash
+        working-directory: backend
+        run: |
+          bad=0
+          for t in cua cua_defects cua_gaps harness_reads repeat_reads attention agent_cursor take_back speed; do
+            timeout 300 python -m pytest -q -m computer "tests/test_computer_$t.py" || bad=1
+          done
+          exit $bad
+
   desktop:
     name: working real windows
     runs-on: windows-latest
