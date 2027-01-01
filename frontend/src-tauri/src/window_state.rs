@@ -123,8 +123,8 @@ fn screens(window: &WebviewWindow) -> Vec<Rect> {
         .collect()
 }
 
-/// At start: put the window where it was. Shows it either way.
-pub fn restore(window: &WebviewWindow) {
+/// At start: put the window where it was, and with `show` bring it up.
+pub fn restore(window: &WebviewWindow, show: bool) {
     if let Some(stored) = read(window.app_handle()) {
         if let Some(r) = place(stored.rect, &screens(window)) {
             let _ = window.set_size(PhysicalSize::new(r.w, r.h));
@@ -139,7 +139,9 @@ pub fn restore(window: &WebviewWindow) {
             }
         }
     }
-    let _ = window.show();
+    if show {
+        let _ = window.show();
+    }
 }
 
 /// On every move and resize: keep the geometry if it is a normal one.

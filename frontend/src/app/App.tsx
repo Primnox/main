@@ -38,6 +38,7 @@ import { ChatView } from './views/ChatView';
 import { richMarkdown } from './richMarkdown';
 import type { SettingsTab } from './views/SettingsView';
 import { WellbeingReminder } from './WellbeingReminder';
+import { CloseChoice } from './CloseChoice';
 import { EventReminder } from './EventReminder';
 import { TodoView } from './views/TodoView';
 import { BetaNotice } from '../web/BetaNotice';
@@ -754,6 +755,7 @@ function Shell() {
     <div className={styles.frame}>
       <NoticeHost />
       <WellbeingReminder />
+      <CloseChoice />
       {!IS_WEB && (
         <EventReminder
           onOpenCalendar={() => navigate('calendar')}

@@ -48,6 +48,8 @@ export const SETTINGS_INDEX: SettingEntry[] = [
   { tab: 'General', label: 'Your commands', words: 'slash command shortcut prompt template saved snippets reuse' },
   { tab: 'General', label: 'Fix broken pages', words: 'artifact error auto fix repair automatically crash blank' },
   { tab: 'General', label: 'Notifications', words: 'notify alert reply ready finished banner sound' },
+  { tab: 'General', label: 'Keep running when closed', words: 'background tray close window quit exit minimize icon clock' },
+  { tab: 'General', label: 'Open with Windows', words: 'startup start autostart login sign in boot launch' },
   { tab: 'General', label: 'Calendar reminders', words: 'remind alarm alert event notify before meeting appointment sound pop up' },
   { tab: 'General', label: 'Break reminders', words: 'wellbeing rest time focus screen' },
   { tab: 'General', label: 'Quiet hours', words: 'wellbeing night sleep schedule do not disturb' },
@@ -94,6 +96,7 @@ const DESKTOP_ONLY = new Set([
   'Beta', 'Service', 'Current model', 'Code sandbox', 'Python libraries', 'Memory search models', 'Database', 'Compare', 'Routing',
   'Privacy Mirror', 'Detection model', 'Encrypted database', 'What leaves this device', 'Check for updates automatically', 'Stronger model for hard questions',
   'Remote control', 'Chats on the web too', 'Calendar reminders', 'Your AI subscriptions',
+  'Keep running when closed', 'Open with Windows',
 ]);
 /* And what only the web build has: a PC lists the browsers' way in under its own name. */
 const WEB_ONLY = new Set(['Your PCs', 'Files that chats make']);

@@ -22,6 +22,7 @@ import { DENSITIES, useDensity, type Density } from '../density';
 import { TEXT_SCALE, TEXT_SIZES, useTextSize, type TextSize } from '../textSize';
 import { EASY_FONTS, readEasyFont, readEasyReading, setEasyFont, setEasyReading, type EasyFont } from '../easyReading';
 import { NotificationsSection } from '../settings/NotificationsSection';
+import { BackgroundSection } from '../settings/BackgroundSection';
 import { InstallSection } from '../../web/InstallSection';
 import { CommandsSection } from '../settings/CommandsSection';
 import { CardsSection } from '../settings/CardsSection';
@@ -547,6 +548,7 @@ export function SettingsView({
               <NamesSection />
               <PagesSection />
               <NotificationsSection />
+              <BackgroundSection />
               <WellbeingSection />
               {/* The service, its model and its database are this computer's: on the
                   web the address was a made-up one and "Current model" was blank. */}

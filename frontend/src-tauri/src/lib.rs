@@ -11,14 +11,14 @@
 //! backend over plain HTTP and WebSocket, the same as it would in a browser
 //! tab — the window is a shell around that, not a bridge to it.
 //!
-//! Closing the window quits the app and kills the backend, rather than
-//! folding to a tray — the simplest, most predictable behaviour, and the
-//! right default for a first release with no tray UI of its own yet.
+//! Closing the window quits the app and kills the backend, unless the person
+//! said that it is to go on without one (`background.rs`, on Windows).
 //!
 //! The one thing the React side does call into is the updater (`updater.rs`):
 //! installing has to stop the backend first, which only this side can do.
 
 pub mod backend;
+pub mod background;
 pub mod browser;
 mod carry;
 pub mod closing;
@@ -37,14 +37,13 @@ pub fn run() {
         // days of the fixed port it killed the running one, with every turn in
         // flight in the first window. Instead the existing window is brought
         // forward.
-        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+        .plugin(tauri_plugin_single_instance::init(|app, args, _cwd| {
             if closing::opened() {
                 return;
             }
-            if let Some(window) = app.get_webview_window("main") {
-                let _ = window.unminimize();
-                let _ = window.show();
-                let _ = window.set_focus();
+            // Windows opening it as it starts is nobody asking for the window.
+            if !background::quietly(&args) {
+                background::open(app);
             }
         }))
         .plugin(tauri_plugin_updater::Builder::new().build())
@@ -60,6 +59,9 @@ pub fn run() {
             presence::shell_window,
             presence::control_mode,
             presence::attention,
+            background::background_info,
+            background::background_set,
+            background::background_answer,
             browser::browser_open,
             browser::browser_bounds,
             browser::browser_go,
@@ -95,8 +97,18 @@ pub fn run() {
             }
             let window = builder.build()?;
             // Where it was left (window_state.rs). The window starts hidden
-            // (tauri.conf.json) so it doesn't jump from the centre; this shows it.
-            window_state::restore(&window);
+            // (tauri.conf.json) so it doesn't jump from the centre; this shows it,
+            // unless Windows opened Primnox as it started.
+            let quietly = background::started_quietly();
+            if let Err(e) = background::icon(
+                handle,
+                quietly || background::read(handle).keep == Some(true),
+            ) {
+                eprintln!("No icon by the clock: {e}");
+                window_state::restore(&window, true);
+            } else {
+                window_state::restore(&window, !quietly);
+            }
             Ok(())
         })
         .on_window_event(|window, event| {
@@ -110,13 +122,21 @@ pub fn run() {
                         window_state::track(w, panel.is_some());
                     }
                 }
+                WindowEvent::Focused(true) => {
+                    if let Some(w) = &webview {
+                        background::seen(w);
+                    }
+                }
                 WindowEvent::CloseRequested { api, .. } => {
                     if let Some(w) = &webview {
                         window_state::remember(w, panel);
                     }
                     // Kept until the engine has stopped, out of sight: with its last window the app would end first.
                     api.prevent_close();
-                    closing::begin(window.app_handle(), false);
+                    // While it works another program's window, × stops it, as ever: that isn't to go on unseen.
+                    if panel.is_some() || !webview.as_ref().is_some_and(background::closed) {
+                        closing::begin(window.app_handle(), false);
+                    }
                 }
                 _ => {}
             }

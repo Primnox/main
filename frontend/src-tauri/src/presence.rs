@@ -113,6 +113,7 @@ fn overlap(a: (i32, i32, i32, i32), b: (i32, i32, i32, i32)) -> i64 {
 /// else is in front (frontend/src/lib/callOver.ts). Nothing is brought forward, so no typing goes astray.
 #[tauri::command]
 pub fn attention(window: WebviewWindow) -> Result<(), String> {
+    crate::background::in_the_taskbar(&window);
     window
         .request_user_attention(Some(tauri::UserAttentionType::Informational))
         .map_err(fail)
