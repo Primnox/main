@@ -35,7 +35,8 @@ undone. Files are then made in the browser again, by themselves.
 The files a chat in Primnox Web asks for are made by the person's own browser (`frontend/src/web/python`). This is the same on a small machine on
 AWS Lambda MicroVMs, one for each chat and gone afterwards, for what a browser can't do: long work, more libraries, one day a Code session.
 **Not connected.** The machine is built and its walls are tested, but AWS refused to start one on 2026-12-31 ("Account is not eligible for MicroVm
-launch"): the account is on AWS's Free plan. `prompt.txt` is in use: the browser's part tells models the same.
+launch"). It had limited the account ten minutes before, over a sign-in it didn't know, and all of Lambda with it; whether the Free plan allows
+MicroVMs is not known. `prompt.txt` is in use: the browser's part tells models the same.
 
 | File | What it is |
 |---|---|
