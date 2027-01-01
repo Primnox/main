@@ -4,13 +4,10 @@ lead: What's being built next, in order. None of it is in a download yet.
 ---
 ## Next
 
-- **A real-model test set.** The checks run against DeepSeek, Claude, GPT and Gemini before 2.0.0-alpha.4 (a deck, a CSV, an 84-slide deck, a picture, a PDF, data, an app, memory, the web, a Code fix, a `!` command), made into one script that can be run again before every release.
-
-- **Downloads from two places.** The installer can be downloaded from Cloudflare, but updates still come from GitHub alone. They will come from Cloudflare first, and from GitHub when that can't be reached.
+- **What a task really cost.** Primnox records whether a turn worked (tests passed, you corrected it, it was retried), so Usage can show the cost of each finished task, and retries and tool descriptions apart.
 
 ## Then
 
-- **What a task really cost.** Primnox records whether a turn worked (tests passed, you corrected it, it was retried), so Usage can show the cost of each finished task, and retries and tool descriptions apart.
 - **Long chats that keep the thread.** When older messages are summarised, the goal, the decisions, the files changed and what's left are kept as a list beside the summary.
 - **Primnox says when it fails.** A weekly look at stopped and failed replies on your own computer, with the reason for each.
 - **Tools that say what they touch.** Each tool names its effects (reads files, writes files, uses the network, sends something), and permission rules can match on them.

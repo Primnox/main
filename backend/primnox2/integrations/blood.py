@@ -41,6 +41,9 @@ CONTAINER = ("PrimnoxPageBrowser", "Primnox page browser", "Opens web pages for 
 
 WIDTH, HEIGHT = 1280, 1600          # a tall window: twice what a laptop shows, and still read without being scaled down
 PAGE_S, RUN_S = 30, 45
+# Page time that passes after loading, without anybody waiting for it: an intro is over by then. Without it a picture of primnox.tech was of
+# its opening, two words on black (2027-01-01). The same on the web: web/pages/server.mjs.
+ADVANCE_MS = 6000
 AT_ONCE = threading.BoundedSemaphore(2)
 _PF_AVX2 = 40
 
@@ -150,7 +153,7 @@ def look(url: str, part: int = 1, should_cancel=None) -> Seen:
         (work / "url.txt").write_text(url + "\n", encoding="utf-8")
         (work / "about.js").write_text(_ABOUT, encoding="utf-8")
         arguments = ["render", "--urls-file", "url.txt", "--outputs", "markdown,screenshot,data", "--script", "@about.js", "--no-links", "--no-images",
-                     "--format", "jpeg", "--quality", "85", "--viewport", f"{WIDTH}x{HEIGHT}", "--timeout", str(PAGE_S * 1000),
+                     "--format", "jpeg", "--quality", "85", "--viewport", f"{WIDTH}x{HEIGHT}", "--timeout", str(PAGE_S * 1000), "--advance-ms", str(ADVANCE_MS),
                      "--block-private-networks", "-o", "page.json"]
         if part > 1:
             (work / "scroll.json").write_text(json.dumps([{"evaluate": f"window.scrollTo(0, {(part - 1) * HEIGHT})"}, {"delay_ms": 400}]), encoding="utf-8")

@@ -409,3 +409,160 @@ def test_a_big_window_is_read_once_after_a_press(looks):
     looks.shown.append(_snapshot(BUTTON, *many, _element("e999", "Button", "Extra", can=["invoke"]), generation=2))
     (summary, _), _ = _press(before)
     assert summary == "it opened 1 control(s): Extra" and len(looks.times) == 1
+
+
+# ── Reading a browser ───────────────────────────────────────────────────────
+
+def _waited(monkeypatch, looks):
+    """How long a window is waited for whose page has as many named things, at each look, as `looks` says."""
+    clock, left = [0.0], list(looks)
+    monkeypatch.setattr(tree.time, "monotonic", lambda: clock[0])
+    monkeypatch.setattr(tree.time, "sleep", lambda s: clock.__setitem__(0, clock[0] + s))
+    monkeypatch.setattr(tree, "_page_so_far", lambda hwnd: left.pop(0) if len(left) > 1 else left[0])
+    tree._wait_for_page(1)
+    return clock[0]
+
+
+def test_a_browsers_page_is_waited_for_and_no_longer(monkeypatch):
+    enough = tree.NAMED_ENOUGH
+    assert _waited(monkeypatch, [enough]) == 0, "it was asked for before"
+    assert _waited(monkeypatch, [None, None, enough]) == pytest.approx(0.1)
+    # No page at all yet is not a window without one: a long article took 0.4 s to show up, and was missing from the first read.
+    assert _waited(monkeypatch, [None] * 12 + [enough]) == pytest.approx(0.6)
+    assert _waited(monkeypatch, [None]) == pytest.approx(tree.BROWSER_ACTIVATION_S, abs=0.06)
+    # A blank tab, a page of three words: once nothing more comes.
+    assert _waited(monkeypatch, [0]) == pytest.approx(tree.PAGE_QUIET_S, abs=0.06)
+    assert _waited(monkeypatch, [None, 0, 3]) == pytest.approx(0.1 + tree.PAGE_QUIET_S, abs=0.06)
+
+
+def test_a_page_comes_in_one_go_only_when_it_was_modest_before(monkeypatch):
+    """Everything under a page with thousands of elements takes longer in one call than what is wanted of it does level by level."""
+    went = []
+
+    class Node(tree._Cached):
+        __slots__ = ("role", "under")
+
+        def __init__(self, role, under=()):
+            self.role, self.under = role, list(under)
+
+        ControlTypeName = property(lambda self: self.role + "Control")
+        Name = property(lambda self: "a name")
+        BoundingRectangle = property(lambda self: SimpleNamespace(left=0, top=0, right=9, bottom=9))
+        IsEnabled = property(lambda self: True)
+        NativeWindowHandle = property(lambda self: 0)
+        IsOffscreen = property(lambda self: False)
+
+        def cached_patterns(self):
+            return ["invoke"] if self.role == "Button" else []
+
+        def GetChildren(self):
+            return self.under
+
+        def whole(self):
+            went.append(self.role)
+            return self
+
+    page = Node("Document", [Node("Button") for _ in range(12)])
+    monkeypatch.setattr(tree, "_Cached", Node)
+    monkeypatch.setattr(tree, "_ensure_uia", lambda: None)
+    monkeypatch.setattr(tree, "_cached_root", lambda hwnd: Node("Window", [Node("Button"), page]))
+    monkeypatch.setattr(tree, "_read_state", lambda *a: "")
+    monkeypatch.setattr(tree, "_scope_browser", lambda target, elements, **k: elements)
+    monkeypatch.setattr(tree, "_sizes", {})
+    monkeypatch.setattr(tree, "_claim_activation", lambda hwnd: False)
+    browser = SimpleNamespace(hwnd=5, handle="w", title="t", is_chromium=True, is_browser=True, window_class="Chrome_WidgetWin_1", process="msedge.exe",
+                              label=lambda: "t")
+    first = tree.read(browser)
+    assert went == [] and tree._sizes == {5: 14}
+    assert [e.role for e in tree.read(browser).elements] == [e.role for e in first.elements] and went == ["Document"]
+    tree.read(browser, max_elements=5)
+    assert went == ["Document"] and tree._sizes == {}, "cut short: next time it is read level by level again"
+
+
+def _browser(rows=62, whole=True):
+    """An Edge as it was read on 2027-01-01: the toolbar, and after it, deeper, the page. `whole`: with everything in between."""
+    made = []
+
+    def add(depth, role, name, can=("invoke",)):
+        e = _element(f"e{len(made) + 1}", role, name, can=list(can))
+        e.depth = depth
+        made.append(e)
+    for name in ("Minimize", "Maximize", "Close"):
+        add(1, "Button", name)
+    for depth in (1, 2, 3) if whole else ():
+        add(depth, "Pane", "", can=())
+    for name in ("Workspace", "Back", "Refresh", "Home", "Favorites", "Profile", "Settings and more", "Split", "Collections", "Copilot", "Share", "Save"):
+        add(4, "Button", name)
+    for depth in (4, 5) if whole else ():
+        add(depth, "Pane", "", can=())
+    add(6, "Edit", "Address and search bar", can=("set_value",))
+    add(6, "Text", "Put your favourites here", can=("read_text",))
+    for depth in (4, 5, 6, 7, 8) if whole else ():
+        add(depth, "Pane", "", can=())
+    add(9, "Document", "Page", can=())
+    add(10, "Button", "Show more")
+    for n in range(rows):
+        add(10, "ListItem", "", can=())
+        add(11, "Hyperlink", f"File {n}")
+        add(11, "Button", f"Open {n}")
+    return tree.Snapshot(handle="w", title="t", elements=made, truncated=False)
+
+
+@pytest.mark.parametrize("whole", [True, False])
+def test_the_page_is_in_what_the_ai_is_shown_of_a_browser(whole):
+    """It was left out with the last buttons of the toolbar, with no line to say so."""
+    shown = _browser(whole=whole).render(only_actionable=True, budget=1400)
+    assert len(shown) <= 1400
+    assert "Show more" in shown and "File 0" in shown and "Open 0" in shown and "Address and search bar" in shown
+    assert "more Hyperlink not listed" in shown
+    assert shown.count("File ") >= 3 and "favourites here" not in shown
+
+
+def test_every_row_left_out_is_in_the_number_that_is_given():
+    import re
+    snapshot = _browser()
+    shown = snapshot.render(only_actionable=True, budget=1400)
+    listed = shown.count("can=")
+    assert listed + sum(int(n) for n in re.findall(r"… (\d+) more", shown)) == len(snapshot.actionable())
+
+
+def test_what_is_inside_a_row_left_out_goes_with_it():
+    made = []
+    for n in range(40):
+        for depth, role, name in ((2, "ListItem", f"Song {n}"), (3, "Button", f"Play {n}")):
+            e = _element(f"e{len(made) + 1}", role, name, can=["invoke"])
+            e.depth = depth
+            made.append(e)
+    shown = tree.Snapshot(handle="w", title="t", elements=made, truncated=False).render(budget=900)
+    assert "Play 0" in shown and "Play 39" not in shown and "more Button" not in shown and "more ListItem not listed" in shown
+
+
+def test_of_a_link_the_address_goes_first_when_room_is_short():
+    links = [_element(f"e{n}", "Hyperlink", f"Story {n}", can=["invoke"], value="https://example.com/a/long/address/that/says/nothing/more") for n in range(1, 40)]
+    snapshot = tree.Snapshot(handle="w", title="t", elements=links, truncated=False)
+    assert "https://" in snapshot.render(budget=90_000) and "https://" not in snapshot.render(budget=900)
+    assert "= 'hello'" in _element("e1", "Edit", "Search", value="hello").describe(short=True), "what a field holds stays"
+
+
+def test_a_short_list_has_no_line_that_says_nothing():
+    made = []
+    for n in range(40):
+        for depth, role, name, can in ((2, "Group", "", ["invoke"]), (3, "Hyperlink", f"Story {n}", ["invoke"]), (4, "Text", f"Story {n}", ["read_text"]), (3, "Text", f"{n} points", ["read_text"])):
+            e = _element(f"e{len(made) + 1}", role, name, can=can)
+            e.depth = depth
+            made.append(e)
+    snapshot = tree.Snapshot(handle="w", title="t", elements=made, truncated=False)
+    shown = snapshot.render(budget=900)
+    assert "Group" not in shown and shown.count("Story 0") == 1 and "0 points" in shown
+    assert snapshot.render().count("Story 0'") == 2, "with room for it, everything is there"
+
+
+def test_a_page_that_has_just_opened_is_asked_again(monkeypatch):
+    from primnox2.computer import chromium
+    root, button = {"nodeId": "1", "role": {"value": "RootWebArea"}}, {"nodeId": "2", "role": {"value": "button"}}
+    answers, slept = [[root], [root, {"nodeId": "3", "ignored": True}], [root, button]], []
+    monkeypatch.setattr(chromium.time, "sleep", slept.append)
+    link = SimpleNamespace(send=lambda what: {"nodes": answers.pop(0) if len(answers) > 1 else answers[0]})
+    assert chromium._nodes(link) == [root, button] and len(slept) == 2
+    answers[:] = [[root]]
+    assert chromium._nodes(link) == [root], "a blank page is a page"

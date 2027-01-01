@@ -650,6 +650,48 @@ def _pictures_lost(folder: str, names: list[str], brought: dict[str, str], turn_
     return out
 
 
+_WORDS = {w: n for n, w in enumerate("one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen".split(), 1)}
+_COUNT = rf"(\d{{1,3}}|{'|'.join(_WORDS)})"
+_SLIDES = re.compile(rf"(?:\b(at least|minimum(?: of)?|min|up to|at most|max(?:imum)?(?: of)?|no more than|under|about|around|roughly|approx(?:imately)?|some|~)\s*)?"
+                     rf"(?<![\d.])\b{_COUNT}(?:\s*(?:-|–|to|or)\s*{_COUNT})?[\s-]*(?:(?:short|simple|powerpoint|ppt|pptx|content)\s+)?(?:slides?|slider)\b(?!\s*(?:\d|deck\s+\d))", re.I)
+# "add 3 slides", "the first 5 slides", "5 slides plus a title slide": a number that isn't how long the deck is to be, or not surely.
+_NOT_ALL = re.compile(r"\b(?:add|insert|delete|remove|drop|cut|more|extra|additional|another|first|last|next|these|those|which|per|each|every|plus|besides|"
+                      r"excluding|without|not counting|not including|apart from|except|existing)\b", re.I)
+
+
+def slides_asked(words: str) -> "tuple[int, int] | None":
+    """The least and the most slides a request names for a deck, or None when it names none, or two different numbers."""
+    found = [m for m in _SLIDES.finditer(words or "")]
+    if len(found) != 1 or _NOT_ALL.search(words[max(0, found[0].start() - 40):found[0].start()] + " " + words[found[0].end():found[0].end() + 40]):
+        return None
+    how, a, b = found[0].groups()
+    least = _WORDS.get(a.lower()) or int(a)
+    most = (_WORDS.get(b.lower()) or int(b)) if b else least
+    if not 1 <= least <= most <= 100:
+        return None
+    how = (how or "").lower()
+    if how.startswith(("at least", "min")):
+        return least, 999
+    if how.startswith(("up to", "at most", "max", "no more", "under")):
+        return 1, most
+    if how:
+        return least - max(1, least // 5), most + max(1, most // 5)
+    return least, most
+
+
+def _wrong_length(path: Path, turn_id: "str | None", conversation_id: "str | None") -> list[str]:
+    """Asked for eight slides, a model made six and said the deck was ready (GPT-5.4 mini, two decks of five, 2027-01-01)."""
+    asked = slides_asked(_asked_for(turn_id, conversation_id))
+    if asked is None:
+        return []
+    from pptx import Presentation
+    has = len(Presentation(str(path)).slides)
+    if asked[0] <= has <= asked[1]:
+        return []
+    wanted = str(asked[0]) if asked[0] == asked[1] else f"{asked[0]} or more" if asked[1] == 999 else f"{asked[0]} to {asked[1]}"
+    return [f"The user asked for {wanted} slides, counting the first and the last, and this has {has}."]
+
+
 def of_files(folder: str | None, names: list[str], brought: dict[str, str] | None = None,
              turn_id: str | None = None, conversation_id: str | None = None) -> str:
     """The same for the files a script wrote in `folder`. `brought`: those it was given, and the asset each came from."""
@@ -667,6 +709,8 @@ def of_files(folder: str | None, names: list[str], brought: dict[str, str] | Non
             if not path.is_file() or path.stat().st_size > MAX_BYTES:
                 continue
             notes = {".pptx": review_pptx, ".xlsx": review_xlsx, ".docx": review_docx}[path.suffix.lower()](path)
+            if path.suffix.lower() == ".pptx" and name not in (brought or {}):
+                notes = _wrong_length(path, turn_id, conversation_id) + notes
         except Exception:                                         # noqa: BLE001
             log.exception("could not review %s", path.suffix)
             continue

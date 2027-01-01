@@ -25,10 +25,26 @@
   changed. What a press changes in words ("Display is 9,396") was left out, so the AI went looking for the answer. Keys say what they opened, a new window is told with
   its name, several steps in one call look once at the end, and starting an app and controlling it is one question that says both (`tools/computer.py`,
   `computer/actions.py`). A window that was open before is still asked for by itself.
-- **A click on a web page takes half as long**: 1.13 s in an ordinary Edge, and 0.55 now. A big window is read once after a press, not twice. In a browser with its debug port
+- **A click on a web page takes a third of the time**: 1.13 s in an ordinary Edge, and 0.38 now. A big window is read once after a press, not twice, and the page
+  in it in one go instead of level by level (0.39 s and 0.23 for 559 controls). In a browser with its debug port
   open the page is read again and not the whole window, which also told the AI that Minimize and Close had "opened" (0.98 s and 0.51). A list of the open windows took
   0.4 s while the cursor was on screen, since Primnox's own windows were asked their titles too; it takes a thousandth of that (`computer/targets.py`,
   `computer/chromium.py`).
+- **The AI sees the web page in a browser it works, from the first look.** Of an Edge it was shown Back, Refresh, Home and the rest of the toolbar, and not a word of the
+  page: the page comes after the toolbar and deeper, so when the last buttons were left out to save room, it went with them, and it could be reached only by searching for
+  a name. What is inside what is taken from the whole window now, the toolbar gets a few lines and the page the rest, and a link isn't followed by a line with the same
+  words (`computer/tree.py`). A long article wasn't there at all at the first look, since a browser builds its page only when asked; it is waited for, and only until it
+  is there: taking over a browser window takes 0.3 s, and took 2 (Wikipedia: 1 s).
+- **A picture of a web page is of the page, not of its opening.** One of primnox.tech was two words on black. Six seconds of the page's own time pass before it is taken,
+  without anybody waiting for them (`web/pages/server.mjs`, `integrations/blood.py`).
+- **Presentations arrive, with as many slides as were asked for.** Of five that GPT-5.4 mini was asked for, three ended without a file. It wrote `pptxgen.ShapeType`, which the
+  library had under another name only, and now has under both (`sandbox/node_vendor/.../primnox.js`); after an error it said "I'll fix the code and rerun it" and stopped there,
+  and is now sent back to do it, twice at most (`kernel/scheduler.py`, `_gives_up`); a slip in its own script is no longer something to search the web for. And a deck is counted
+  (`artifacts/review.py`): six slides for eight were handed over as done. GPT, Gemini and DeepSeek, five decks each: fifteen files, fourteen of the right length.
+- **A model that can't see pictures says so.** Sent a photo, DeepSeek made letters out of it with Python, 47 times in seven minutes, and another time wrote "I can see the
+  image is a boarding pass", from its name. It says in three seconds that it can't see it and where to choose a model that can (`assets/service.py`, `UNSEEN`).
+- **The same questions for real models before every release** (`scripts/real_models`): eleven things people do most, with four models, and the files and numbers checked. It
+  found the two above on its first day.
 - **Updates are found sooner.** Primnox asked ten seconds after it opened and then every six hours. It asks after three seconds, every hour, and when somebody comes back
   to it or the internet does; asking takes a third of a second. When the first place doesn't answer, the second is asked after two seconds, not after twenty
   (`app/updates/UpdateContext.tsx`, `src-tauri/src/updater.rs`). A download that failed still waits six hours.

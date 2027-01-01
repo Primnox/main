@@ -184,6 +184,14 @@ _SCAN = {"incognito": "reading those takes a file on the disk, which an incognit
          "unread": "Primnox can read those only on Windows"}
 
 
+# For a model that gets no pictures, of one without words in it. Told "no words were read from this picture", one went on to turn the photo into
+# letters with Python, 47 times in 7 minutes and at the person's cost, and another said it could see it was a boarding pass (2027-01-01).
+UNSEEN = ("a picture, and you can't see pictures in this chat; no words could be read from it either. Asked what is on it, say so in a sentence or two, "
+          "and that a model that can see pictures can be chosen in the menu under the message. Don't say or guess what is on it, from its name either, and "
+          "don't try to find out with code: that can't be done. What needs no eyes, do with run_python as asked: make it black and white, smaller, "
+          "another format, turned or cropped to a size")
+
+
 def why_no_text(meta: "dict | str | None", kind: str = "") -> str:
     """Why a file has no text, said to a model. "needs OCR" let it make a scan's words up, or send the person to a program."""
     meta = json.loads(meta or "{}") if not isinstance(meta, dict) else meta

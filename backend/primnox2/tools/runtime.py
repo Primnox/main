@@ -2083,10 +2083,11 @@ _CODE_TOOLS = {"run_python", "run_node", "run_shell", "run_workspace_script"}
 _NO_NUDGE = {"web_search", "fetch_url", "ask_user", "read_result", "read_asset"}
 _failures: dict[str, int] = {}
 _ERRORISH = re.compile(r"Error|Exception|error:|failed|Failed")
+_OWN_SLIP = re.compile(r"\b(?:ReferenceError|NameError|SyntaxError|IndentationError|UnboundLocalError)\b")
 _FRAME = re.compile(r"\s*(at |File \"|Traceback|\^)")
 
 
-def _error_line(output: str) -> str:
+def error_line(output: str) -> str:
     """The line that names the error: Python puts it last, Node first, and both
     surround it with stack frames, which are no use as a search query."""
     lines = [l.strip() for l in output.strip().splitlines()[-60:]]
@@ -2106,8 +2107,11 @@ def _when_stuck(name: str, result: dict, ctx: ToolContext) -> dict:
 
     hint = ""
     output = str(result.get("output") or "")
-    line = _error_line(output) if name in _CODE_TOOLS else ""
-    if line and count == 1:
+    line = error_line(output) if name in _CODE_TOOLS else ""
+    if _OWN_SLIP.search(line):
+        # Searched for, "pptx is not defined" cost three steps and found nothing: it is this script's variable (2026-12-31).
+        hint = "That is a slip in the script itself: no search will explain it. Put that line right, and every other like it, and run it again now."
+    elif line and count == 1:
         hint = (f"If you cannot explain this error from what you know, search it before "
                 f"changing the code again: web_search \"{line}\" with the library or program "
                 "name, then read a result with fetch_url.")

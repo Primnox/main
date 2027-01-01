@@ -446,7 +446,7 @@ def build(
             bundle.retrieved.append(f"assets_via_graph:{len(indexed)}")
         if unindexed:
             allowance = int((bundle.budget - spent) * _tune("context.asset_share"))
-            asset_block, used, truncated = _render_assets(unindexed, allowance, conversation_id, seen_in)
+            asset_block, used, truncated = _render_assets(unindexed, allowance, conversation_id, seen_in, _looks(conversation_id, model_profile))
             bundle.truncated_assets = truncated
             spent += used
 
@@ -921,8 +921,9 @@ def _clip(text: str, token_budget: int) -> str:
 
 
 def _render_assets(attached: list[dict], allowance: int, conversation_id: str | None = None,
-                   seen_in: "dict[str, str] | None" = None) -> tuple[str, int, list[str]]:
-    """Render asset text into one system block, fairly divided. `seen_in`: what to say of the pictures out of each (images.py)."""
+                   seen_in: "dict[str, str] | None" = None, looks: bool = True) -> tuple[str, int, list[str]]:
+    """Render asset text into one system block, fairly divided. `seen_in`: what to say of the pictures out of each (images.py).
+    `looks`: the model gets the pictures themselves."""
     if allowance <= 0 or not attached:
         return "", 0, []
 
@@ -941,7 +942,8 @@ def _render_assets(attached: list[dict], allowance: int, conversation_id: str | 
             # The reference stays in the bundle even with no text, so the model
             # is told the file exists and why it cannot read it — rather than
             # being handed silence and inventing an answer.
-            why = (seen_in or {}).get(a["id"]) or f'[{assets.why_no_text(a.get("metadata"), a.get("kind") or "")}]'
+            unseen = not looks and a.get("kind") in ("image", "screenshot")
+            why = (seen_in or {}).get(a["id"]) or f'[{assets.UNSEEN if unseen else assets.why_no_text(a.get("metadata"), a.get("kind") or "")}]'
             parts.append(f"{header}\n{why}")
             used += estimate_tokens(header) + estimate_tokens(why)
             continue

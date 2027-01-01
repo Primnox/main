@@ -1,11 +1,11 @@
 /* node --test web/pages. With BLOOD_BROWSER set to the program, real pages are opened too. */
 import assert from 'node:assert/strict';
 import { createHash, createHmac } from 'node:crypto';
-import { chmodSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { chmodSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
-import { address, allowed, service, turns, why } from './server.mjs';
+import { ADVANCE_MS, address, allowed, service, turns, why } from './server.mjs';
 
 const KEY = 'k'.repeat(40);
 const slipOf = (body, until = Math.floor(Date.now() / 1000) + 120, key = KEY) => `${until}.${createHmac('sha256', key).update(`${until}.${createHash('sha256').update(body).digest('hex')}`).digest('hex')}`;
@@ -39,6 +39,12 @@ it('lets so many in, so many wait, and the rest know', async () => {
   open('first');
   assert.deepEqual([await first, await second], ['first', 'second']);
   assert.equal(await inTurn(async () => 'later'), 'later');
+});
+
+it('lets an intro pass, as long as on the PC', () => {
+  const pc = readFileSync(new URL('../../backend/primnox2/integrations/blood.py', import.meta.url), 'utf8');
+  assert.equal(Number(/^ADVANCE_MS = (\d+)/m.exec(pc)[1]), ADVANCE_MS);
+  assert.ok(ADVANCE_MS >= 5000);
 });
 
 it('says what went wrong in a word', () => {

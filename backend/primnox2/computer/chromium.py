@@ -35,6 +35,7 @@ from __future__ import annotations
 
 import json
 import threading
+import time
 import urllib.error
 import urllib.request
 
@@ -627,6 +628,9 @@ def drag(source: "_Node", target: "_Node") -> None:
 
 # ── Reading ─────────────────────────────────────────────────────────────────
 
+EMPTY_PAGE_S = (0.05, 0.1, 0.2, 0.3)
+
+
 def read(target: targets.Target) -> tree.Snapshot:
     """The page as a Snapshot, in the same shape a UIA read produces.
 
@@ -645,7 +649,7 @@ def read(target: targets.Target) -> tree.Snapshot:
     link = Link(page_info["webSocketDebuggerUrl"])
     try:
         link.send("Accessibility.enable")
-        nodes = link.send("Accessibility.getFullAXTree").get("nodes", [])
+        nodes = _nodes(link)
 
         elements: list[tree.Element] = []
         named_already: set[str] = set()
@@ -706,6 +710,16 @@ def read(target: targets.Target) -> tree.Snapshot:
         # reopens, so a ref stays usable across the turn boundary in exactly
         # the way a UIA element does.
         link.close()
+
+
+def _nodes(link) -> list:
+    """What is on the page. Just opened, it has a title and nothing in it yet (the Windows tests, 2027-01-01): then again, for a moment."""
+    for wait in (*EMPTY_PAGE_S, None):
+        nodes = link.send("Accessibility.getFullAXTree").get("nodes", [])
+        if wait is None or sum(not n.get("ignored") for n in nodes) > 1:
+            return nodes
+        time.sleep(wait)
+    return []
 
 
 def _depths(nodes: list) -> dict:

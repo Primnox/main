@@ -18,6 +18,9 @@ export const HEIGHT = 1600;
 const PAGE_MS = 25_000;
 const MOST_WORDS = 400_000;
 const MOST_OUT = 12 * 1024 * 1024;
+/** Page time that passes after loading, without anybody waiting for it: an intro is over by then. Without it a picture of primnox.tech was of its
+ *  opening, two words on black (2027-01-01). The same on the PC: backend/primnox2/integrations/blood.py. */
+export const ADVANCE_MS = 6000;
 const ABOUT = '({title: document.title, url: location.href, height: Math.max(document.documentElement.scrollHeight, document.body ? document.body.scrollHeight : 0)})';
 
 /** Whether Primnox's server allowed this very request, lately. `slip`: "<until, in seconds>.<hex>". */
@@ -60,7 +63,7 @@ export async function look(program, url, part, signal) {
     await writeFile(join(dir, 'url.txt'), `${url}\n`);
     await writeFile(join(dir, 'about.js'), ABOUT);
     const args = ['render', '--urls-file', 'url.txt', '--outputs', 'markdown,screenshot,data', '--script', '@about.js', '--no-links', '--no-images', '--format', 'jpeg', '--quality', '82',
-      '--viewport', `${WIDTH}x${HEIGHT}`, '--timeout', String(PAGE_MS), '--block-private-networks', '-o', 'page.json'];
+      '--viewport', `${WIDTH}x${HEIGHT}`, '--timeout', String(PAGE_MS), '--advance-ms', String(ADVANCE_MS), '--block-private-networks', '-o', 'page.json'];
     if (part > 1) {
       await writeFile(join(dir, 'scroll.json'), JSON.stringify([{ evaluate: `window.scrollTo(0, ${(part - 1) * HEIGHT})` }, { delay_ms: 400 }]));
       args.push('--actions', '@scroll.json');

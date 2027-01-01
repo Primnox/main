@@ -31,4 +31,7 @@ It checks what a person would notice, and it fails without the change. Many carr
 
 A few conversations are compared with a recording of what they stored. When a change means them to differ, record them again: `PRIMNOX2_UPDATE_GOLDEN=1 python -m pytest tests/test_golden.py`.
 
-No test uses a real model or a key. Anything that asks one is given a scripted answer. The one thing that does is `python -m scripts.agent_bench --yes`, which runs Primnox and Claude Code on the same small projects and the same model, and costs a few cents; what it and the engine bench found is in `docs/engineering-audit.md`.
+No test uses a real model or a key. Anything that asks one is given a scripted answer. Two things do, by hand, with an OpenRouter key and for money:
+
+- `python -m scripts.real_models --yes`, before a release: a deck, a CSV, one fact in an 84-slide lecture, a picture, a PDF, a chart, a small app, memory, the web, a fault in a project and a `!` command, with four models from four makers. It opens the files that were made and looks for the number in the answer, takes one to five minutes, costs about 20 cents, and ends with an error when something failed. `--only deck,pdf` and `--models` make it shorter.
+- `python -m scripts.agent_bench --yes` runs Primnox and Claude Code on the same small projects and the same model, for a few cents; what it and the engine bench found is in `docs/engineering-audit.md`.

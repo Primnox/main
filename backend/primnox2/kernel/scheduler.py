@@ -573,6 +573,8 @@ class Scheduler:
         edited_since_check = False
         auto_checks = 0
         check_beaten = False            # the last time it ran it failed, and not for the first time
+        broken: "tuple[str, str] | None" = None     # the script that failed when it was last run, and its error
+        told_to_mend = 0
         stop_hooks = 0
         # Why the loop ended early, when it did. Decides whether the model gets
         # one last call to answer from what it has, and what the turn says
@@ -802,6 +804,20 @@ class Scheduler:
                                      "they did not see it. Answer them in your own words, from what the note says."
                                      + "\n\nThe request is still: " + payload["text"]})
                     continue
+            if call is None and broken and told_to_mend < _MEND_TIMES and step < max_steps and _gives_up(broken[0], reply):
+                # Measured 2026-12-31 (GPT-5.4 mini): of ten presentations asked for, six ended without a file, on "the script failed because
+                # `pptx` was never defined. I'll fix the code and rerun it." It knew what to do, and a reply with no call ends the turn.
+                told_to_mend += 1
+                _take_back(visible_total, shown_before, conversation_id, turn_id)
+                step_prose.pop()
+                messages.append({"role": "assistant", "content": reply})
+                messages.append({"role": "user", "content":
+                                 f"[check] The last thing you ran failed{f' ({broken[1]})' if broken[1] else ''}, so what was asked for isn't there, and a "
+                                 "reply with no tool call ends the turn. Put the script right and run it again now. Only if it can't be done here, "
+                                 "tell the user plainly that it wasn't, without saying you will. The user did not see your reply above, so do not "
+                                 "refer to it." + "\n\nThe request is still: " + payload["text"]})
+                _routing_log.info("turn %s was ending on a script that failed; sent back (%d)", turn_id, told_to_mend)
+                continue
             if call is None:
                 claim = (None if claim_challenged or step >= max_steps
                          else _unbacked_claim(reply, conversation_id,
@@ -1169,6 +1185,8 @@ class Scheduler:
                     seen["streak"] = 0
             elif call["name"] == "code_check":
                 edited_since_check = False      # it just ran; the model saw how it went
+            if call["name"] in _CODE_TOOLS or call["name"] == "run_workspace_script":
+                broken = (call["name"], tools.error_line(str(result.get("output") or ""))) if result.get("status") == "error" else None
             if call["name"] in _CODE_TOOLS:
                 sandbox_made += (result.get("changes") or {}).get("created") or []
 
@@ -2482,6 +2500,18 @@ def _promised_next(reply: str) -> "str | None":
         return None
     m = _PROMISE.search(text[-_PROMISE_TAIL:])
     return m.group(0).strip(" .!\n") if m else None
+
+
+_MEND_TIMES = 2
+_TROUBLE = re.compile(r"\b(?:fail(?:ed|s|ing|ure)?|errors?|undefined|isn'?t defined|not defined|missing|broke|broken|blocked|crash(?:ed|es)?|fix(?:ing)?|"
+                      r"re-?run(?:ning)?|try again|couldn'?t|could not|wasn'?t able|unable|didn'?t work)\b", re.I)
+
+
+def _gives_up(tool: str, reply: str) -> bool:
+    """A reply that leaves a failed script as it is. A document's script always makes what was asked for; another run may have been
+    a try, with the answer found without it. One that ends by asking the person something is a fair place to stop."""
+    text = (reply or "").replace("’", "'").strip()
+    return not text.endswith("?") and (tool == "run_workspace_script" or bool(_TROUBLE.search(text)))
 
 
 # "I'll add it to your calendar as a tentative event.", and nothing was: a real model, twice in fourteen (2026-12-25).

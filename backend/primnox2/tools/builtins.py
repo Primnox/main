@@ -370,9 +370,10 @@ def _read_asset(args: dict, ctx: ToolContext) -> dict:
         if (seen := _looked_at(asset, text, args, ctx)) is not None:
             return seen
     if not text:
-        why = assets.why_no_text(asset["metadata"], asset["kind"])
+        # A picture here is one the model doesn't get: _looked_at showed it otherwise.
+        why = assets.UNSEEN if asset["kind"] in ("image", "screenshot") else assets.why_no_text(asset["metadata"], asset["kind"])
         return {"status": "error", "summary": why.split(":")[0],
-                "output": f'"{asset["original_name"]}" has no text ({why}).'}
+                "output": f'"{asset["original_name"]}" ' + (f"is {why}." if why is assets.UNSEEN else f"has no text ({why}).")}
     return _document_page(text, asset["original_name"], args)
 
 
