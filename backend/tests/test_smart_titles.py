@@ -98,6 +98,10 @@ def test_a_finished_turn_starts_the_naming(scripted, monkeypatch):
     started = []
     monkeypatch.setattr(titles, "schedule", lambda cid, q, r, **k: started.append((cid, r)) or True)
     cid = first_turn(scripted)
+    # It starts once the reply is finished, which is when the line above goes on: on a slow computer that was too early (Windows, 2027-01-01).
+    deadline = time.time() + 10
+    while not started and time.time() < deadline:
+        time.sleep(0.02)
     assert started and started[0][0] == cid and "submit handler" in started[0][1]
 
 
