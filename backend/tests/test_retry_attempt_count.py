@@ -39,8 +39,8 @@ def test_failure_event_carries_the_real_attempt(conversation, events):
     second = turns.retry_turn(first)["turn_id"]
     turns.fail(second, "provider_error", "boom", True)
 
-    assert events.of_kind("turn.failed", first)[0]["payload"]["attempt"] == 1
-    assert events.of_kind("turn.failed", second)[0]["payload"]["attempt"] == 2
+    assert events.ended(first, "turn.failed")["attempt"] == 1
+    assert events.ended(second, "turn.failed")["attempt"] == 2
 
 
 def test_no_max_attempts_is_reported(conversation):

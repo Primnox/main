@@ -391,7 +391,7 @@ class TestUsageAccounting:
         tid = run_turn(conversation, "search for something")
         assert wait_for_turn(tid) == "completed"
 
-        usage = events.of_kind("turn.completed", tid)[0]["payload"]["usage"]
+        usage = events.ended(tid)["usage"]
         assert usage["model_calls"] == 2, "usage did not cover every model call"
         assert usage["tool_calls"] == 1
 
