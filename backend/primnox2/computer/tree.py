@@ -68,6 +68,7 @@ BROWSER_MAX_ELEMENTS = 800
 # Chromium enables accessibility on demand and populates it in the renderer,
 # so the first read is the request rather than the answer.
 BROWSER_ACTIVATION_S = 1.2
+ACTIVATION_LOOK_S = 0.2
 
 # Patterns worth reporting, in the order a model should prefer them. Invoke
 # before Toggle before Value is not arbitrary: it is cheapest-and-most-direct
@@ -865,8 +866,16 @@ def read(target: targets.Target, *, max_depth: "int | None" = None,
     # is read normally on the next pass, with no waiting needed.
     if (target.is_chromium and (not any(e.actionable() for e in elements) or _stub_document(elements))
             and _claim_activation(target.hwnd)):
-        time.sleep(BROWSER_ACTIVATION_S)
-        walk()
+        # As soon as it is there, and no later than that: it was always the whole wait.
+        # It comes in pieces, so until two looks have found as much.
+        ends, found = time.monotonic() + BROWSER_ACTIVATION_S, -1
+        while True:
+            time.sleep(ACTIVATION_LOOK_S)
+            walk()
+            there = any(e.actionable() for e in elements) and not _stub_document(elements)
+            if time.monotonic() >= ends or (there and len(elements) == found):
+                break
+            found = len(elements)
 
     elements = _scope_browser(target, elements)
     return Snapshot(handle=target.handle, title=target.title,

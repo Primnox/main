@@ -9,6 +9,13 @@
 
 ## 2.0.0-alpha.7.5 — not out yet
 
+- **Primnox works your apps several times faster.** A sum in Calculator took 38 to 62 seconds and 23 or more questions to the AI; it takes about 5 and three. Every press
+  waited twice: a fixed time of Primnox's, and half a second inside the library that presses, which nobody had asked not to. Now the window is looked at until it has
+  changed. What a press changes in words ("Display is 9,396") was left out, so the AI went looking for the answer. Keys say what they opened, a new window is told with
+  its name, several steps in one call look once at the end, and starting an app and controlling it is one question that says both (`tools/computer.py`,
+  `computer/actions.py`). A window that was open before is still asked for by itself.
+- **Works with the newest Cua Driver** (0.91), and with the old ones. Primnox read every window as empty through it and had lost its cursor. What a driver can do is asked
+  of the driver, and again when it has been updated (`computer/cua_driver.py`). The cursor no longer holds up what it shows: with driver 0.21 each move took 1.8 seconds.
 - **Primnox in the terminal is a whole screen, and comes with the app.** `primnox` in any terminal has your chats and projects on the left, replies drawn as they are
   written, each step of the work, and changes shown before you say yes to them with a key. `primnox code` does it in a project, with its modes, its own commands and what
   has changed file by file (`backend/primnox2/tui`). Until now it came with the source code only and printed line by line; that is `--plain` now, and what a pipe or a

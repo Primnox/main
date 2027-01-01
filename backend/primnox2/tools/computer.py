@@ -33,6 +33,7 @@ guess would eventually click Send in the wrong application.
 from __future__ import annotations
 
 import difflib
+import json
 import re
 import time
 
@@ -399,7 +400,7 @@ def _list_windows(args: dict, ctx: ToolContext) -> dict:
         return _ok(
             f"no windows match {query!r}" if query else "no windows found",
             f"Nothing matched {query!r}. Call this again with no query to see "
-            "every open window." if query else "No open windows were found.")
+            "every open window." + _how_to_open(query) if query else "No open windows were found.")
 
     lines = []
     for target in found[:40]:
@@ -444,6 +445,14 @@ register(ToolSpec(
 APPS_LISTED = 40
 
 
+def _how_to_open(query: str) -> str:
+    """What starts it, when no window has that name: looking it up among the programs first was another call."""
+    if not _driver_ready():
+        return ""
+    return (f' If it isn\'t open yet, start it and take control in one call: launch_app {{"name": {json.dumps(query)}, "control": true, '
+            '"reason": "<why>"}.')
+
+
 def _list_apps(args: dict, ctx: ToolContext) -> dict:
     query = (args.get("query") or "").strip()
     try:
@@ -467,8 +476,10 @@ def _list_apps(args: dict, ctx: ToolContext) -> dict:
 def _launch_app(args: dict, ctx: ToolContext) -> dict:
     name = (args.get("name") or "").strip()
     previous = presence.foreground()
+    take = _truthy(args.get("control"))
     try:
         app = apps.resolve(name)
+        open_before = {w.hwnd for w in targets.enumerate_windows()} if take else set()
         windows = apps.launch(app)
         # Measured: from a dev shell nothing launched took the foreground. From
         # the desktop app the backend is the foreground process's child, which
@@ -486,6 +497,16 @@ def _launch_app(args: dict, ctx: ToolContext) -> dict:
                    f"Started {app.name}, but its window has not appeared yet. "
                    "Call list_windows in a moment to find it.")
     listed = "\n".join(f"{w.handle}  {w.label()}" for w in windows)
+    if take:
+        # Only a window that wasn't there. The person said yes to the one this opens, not to one with their own work in it, which a
+        # program that runs once brings up instead.
+        opened = next((w for w in windows if w.hwnd not in open_before), None)
+        if opened is not None:
+            held = _control_window({"window": opened.handle, "reason": args.get("reason") or ""}, ctx)
+            if held.get("status") != "error":
+                return {**held, "summary": f"started {app.name}, {held['summary']}"}
+        return _ok(f"started {app.name}, not controlled yet",
+                   f"Started {app.name}, and it showed a window that was open before:\n{listed}\n\nAsk for that one with control_window.")
     return _ok(f"started {app.name}",
                f"Started {app.name}. It opened without taking the user's focus.\n"
                f"{listed}\n\nTo work in it, call control_window with that handle.")
@@ -503,6 +524,12 @@ def _describe_launch(args: dict) -> str:
         return (f"Start a program called {name!r}? Primnox could not match that to an "
                 "installed program, so it will fail even if you allow it.")
     again = " It is already running; this opens another window of it." if app.running else ""
+    if _truthy(args.get("control")):
+        # One question for both, and it says both: they were two cards, one after the other, for "open Calculator and…".
+        reason = (args.get("reason") or "").strip()
+        grant = grants.Grant(handle="", label=f"the window it opens ({app.name})", scope=grants.ACT)
+        return ((f"Primnox says it needs this in order to: {reason}\n\n" if reason else "")
+                + f"Start {app.name} on this computer, and then:\n\n{grant.describe()}{again}")
     return (f"Start {app.name} on this computer? It opens without taking your focus, "
             f"and Primnox will still ask before it controls the window.{again}")
 
@@ -525,11 +552,12 @@ register(ToolSpec(
 
 register(ToolSpec(
     name="launch_app",
-    description=("Start a program installed on this computer, by the name "
-                 "list_apps shows. It opens without taking the user's focus."),
-    parameters={"name": {
-        "type": "string", "required": True,
-        "description": "The program's name as list_apps shows it, e.g. 'Paint'."}},
+    description=("Start a program installed on this computer, by its name. It opens without taking the user's focus. To work in it, "
+                 "pass control: true: the user is asked once for both, and you get its window's controls back, as from control_window."),
+    parameters={
+        "name": {"type": "string", "required": True, "description": "The program's name, e.g. 'Paint'. list_apps finds one you aren't sure of."},
+        "control": {"type": "boolean", "required": False, "description": "Also control the window it opens."},
+        "reason": {"type": "string", "required": False, "description": "With control: what you intend to do, in one plain sentence. The user reads it."}},
     # Outside any window grant, so nothing else would ask. Starting a program
     # is visible, can do things of its own on launch, and the catalogue it
     # comes from holds more than apps — hence asking every time, like
@@ -739,8 +767,9 @@ def _control_window(args: dict, ctx: ToolContext) -> dict:
         # backend halfway through the turn.
         snapshot, _ = _read_for(active)
         verb = "controlling" if scope == grants.ACT else "reading"
+        # With its handle: launch_app gives no list to take it from, and an AI that wanted one made it up.
         body = [f"Session open on {target.label()} "
-                f"({active.grant.remaining_s()}s remaining)."]
+                f"({active.grant.remaining_s()}s remaining), window {target.handle}."]
 
         if snapshot.blind:
             body.append(_blind_advice(target))
@@ -755,8 +784,10 @@ def _control_window(args: dict, ctx: ToolContext) -> dict:
                 "than to whatever now sits in its place."
                 if scope == grants.ACT else
                 "\nThis session is read-only; nothing here can be clicked.")
+            hint = _app_hint(target) or ""
+            # The joins as well, and a little over: what is appended below was not counted, and the end of it was cut off.
             listing = snapshot.render(only_actionable=True,
-                                      budget=_tree_room(*body, heading, advice))
+                                      budget=_tree_room(*body, heading, advice, hint, " " * 120))
             body.append(heading + listing)
             body.append(advice)
 
@@ -1177,7 +1208,9 @@ def _same_text(wanted: str, got: str) -> bool:
 def _verify_value(element, expected: str):
     """Confirm a write by asking the control what it now holds."""
     def check() -> sessions.Verification:
-        got = tree.live_value(element)
+        # Looked at for a moment: an app may not have it on show the instant it is written.
+        got = actions.until(lambda: tree.live_value(element), lambda now: now is None or _same_text(expected, now)
+                            or bool(expected and expected.strip() in now))
         if got is None:
             return sessions.Verification.unavailable(
                 f"{element.role} {element.name!r} did not report a value back")
@@ -1214,7 +1247,7 @@ def _verify_toggle(element, before: "str | None"):
             return sessions.Verification.unavailable(
                 "a button press has no state of its own to re-read; confirm it "
                 "by reading the window and looking at what changed")
-        after = tree.live_toggle(element)
+        after = actions.until(lambda: tree.live_toggle(element), lambda now: now != before)
         if after is None:
             return sessions.Verification.unavailable(
                 "the toggle state could not be read back")
@@ -1247,13 +1280,16 @@ def _click_element(args: dict, ctx: ToolContext) -> dict:
         step = workflows.step_for("click", tree.selector_for(before, element), {})
         # Read BEFORE the click, or there is nothing to compare against.
         toggled_from = tree.live_toggle(element)
+        beside = _windows_beside(active.target) if toggled_from is None and not args.get(_BRIEF) else None
         result = active.act(
             "click", f"click {element.role} {element.name or element.ref!r}",
             lambda: actions.invoke(element), reversal=reversal, step=step,
             at=_centre(element.bounds), route=actions.ROUTE_PATTERN,
             verify=_verify_toggle(element, toggled_from))
+        if args.get(_BRIEF):
+            return _ok(result.split(" — NOT VERIFIED")[0])
         if toggled_from is None:
-            pressed = _after_press(active, element, before)
+            pressed = _after_press(active, element.ref, before, beside)
             if pressed is not None:
                 return _ok(f"{result.split(' — NOT VERIFIED')[0]} — {pressed[0]}", pressed[1])
         return _ok(result, f"{result}. Read the window again to see what "
@@ -1261,17 +1297,52 @@ def _click_element(args: dict, ctx: ToolContext) -> dict:
     return _guard(run, verb='click', ctx=ctx, args=args)
 
 
-# How long a press is given to show its effect: Paint's Tools flyout was in
-# the tree within a second of the press (measured 2026-09-25).
-PRESS_SETTLE_S = (0.4, 0.8)
+# When to look for what a press did: soon, then less often, for about as long as
+# before (Paint's Tools flyout was in the tree within a second of the press,
+# measured 2026-09-25). It always waited 0.4 s before the first look, and on a page
+# that answers in 50 ms that was most of what a click took (0.80 s, 2027-01-01).
+LOOK_S = (0.06, 0.1, 0.16, 0.28, 0.5, 0.5)
+# Fewer for keys: many of them, Ctrl+A or an arrow, never change anything a read shows.
+KEY_LOOK_S = LOOK_S[:5]
+# What comes in pieces is looked at until two looks agree, but not before the first of these (a button looks pressed before what it opens is
+# there), and not for longer than the second.
+SETTLED_S = (0.25, 0.6)
 # How many new controls a press's summary names; the rest are in its output.
 PRESS_NAMES = 8
+# And how many of the words that now read differently.
+PRESS_READS = 4
 # Controls that take typed text.
 TEXT_FIELDS = ("Edit", "ComboBox")
 
 
-def _after_press(active, element: tree.Element, before) -> "tuple[str, str] | None":
-    """What a plain button press changed in its window, read on the route its
+NO_CHANGE = "the window did not change"
+
+
+def _telling(before, after) -> list:
+    """The changes worth saying: controls that came, went or changed, and words that now read differently."""
+    return [c for c in tree.diff(before, after)
+            if c.kind != "changed" or (c.element is not None and (c.element.actionable() or c.element.value))]
+
+
+def _windows_beside(target) -> "set[int]":
+    """The other windows of this program, for telling a dialog it opens from one that was there."""
+    try:
+        return targets.windows_of(target.pid) - {target.hwnd}
+    except Exception:                                       # noqa: BLE001 — without it, the press says less
+        return set()
+
+
+def _named(hwnds: "set[int]") -> str:
+    """Those windows by title and handle. Worked out only once there is a new one: the whole list takes 0.4 s on a slow PC, and asking for
+    it at every look made a press that changed nothing take 4 s (measured on Windows, 2027-01-01)."""
+    try:
+        return "; ".join(f"{w.title!r} ({w.handle})" for w in targets.enumerate_windows() if w.hwnd in hwnds)
+    except Exception:                                       # noqa: BLE001
+        return ""
+
+
+def _after_press(active, ref: str, before, beside: "set[int] | None" = None, looks: tuple = ()) -> "tuple[str, str] | None":
+    """What a plain button press (or a key) changed in its window, read on the route its
     ref came from. A press has no state of its own to read back, and "NOT
     VERIFIED — read the window again" was all it said: measured on 2026-09-25,
     a 9B pressed Paint's folded Tools and Toolbar options buttons and then
@@ -1281,10 +1352,11 @@ def _after_press(active, element: tree.Element, before) -> "tuple[str, str] | No
     None when there is nothing to compare against, or the read fails."""
     if before is None:
         return None
-    prefer = "cua" if element.ref.startswith("c") else "native"
+    prefer = "cua" if ref.startswith("c") else "native"
     changes: list = []
     after = None
-    for wait in PRESS_SETTLE_S:
+    pressed = time.monotonic()
+    for wait in looks or LOOK_S:
         time.sleep(wait)
         try:
             after, _ = _read_for(active, prefer=prefer)
@@ -1292,12 +1364,24 @@ def _after_press(active, element: tree.Element, before) -> "tuple[str, str] | No
             return None
         if after.blind:
             return None
-        changes = [c for c in tree.diff(before, after)
-                   if c.kind != "changed" or (c.element is not None and c.element.actionable())]
-        if changes:
+        found = _telling(before, after)
+        same = bool(found) and [(c.kind, c.describe()) for c in found] == [(c.kind, c.describe()) for c in changes]
+        changes = found
+        since = time.monotonic() - pressed
+        if beside is not None and since >= SETTLED_S[0] and (new := _windows_beside(active.target) - beside) and (named := _named(new)):
+            # It was "the window did not change", then list_windows to find what had opened.
+            summary, output = _said_of(changes, before, after) if changes else ("", "")
+            return ("; ".join(x for x in (f"it opened another window: {named}", summary) if x),
+                    f"It opened another window of this program: {named}. To work in that one, ask for it with control_window.\n\n{output}".strip())
+        if changes and (since >= SETTLED_S[1] or (same and since >= SETTLED_S[0])):
             break
+    return _said_of(changes, before, after)
+
+
+def _said_of(changes: list, before, after) -> "tuple[str, str]":
+    """(in a line, in full) what is different in the window."""
     if not changes:
-        return ("the window did not change",
+        return (NO_CHANGE,
                 "Nothing in this window changed after the press. If it opened something, it "
                 "is a separate window: list_windows shows it.")
     added = [c.element for c in changes if c.kind == "added" and c.element.actionable()]
@@ -1305,13 +1389,19 @@ def _after_press(active, element: tree.Element, before) -> "tuple[str, str] | No
     # dozens of results, and the box is the next thing to use.
     added.sort(key=lambda e: e.role not in TEXT_FIELDS)
     gone = sum(1 for c in changes if c.kind == "gone")
+    # A result is words and not a control: "Display is 9,396". Left out, the model went looking for it: 27 calls and a minute for one sum
+    # in Calculator (2027-01-01).
+    reads = [w for c in changes if c.element is not None and not c.element.actionable()
+             and (w := (c.element.name or c.element.value or "").strip())]
     parts = []
     if added:
         named = [e.name for e in added if e.name][:PRESS_NAMES]
         parts.append(f"it opened {len(added)} control(s)"
                      + (f": {', '.join(named)}" if named else ""))
-    if gone:
-        parts.append(f"{gone} went away")
+    if reads:
+        parts.append("it now says " + "; ".join(repr(w[:120]) for w in reads[:PRESS_READS]))
+    if gone > len(reads):
+        parts.append(f"{gone - len(reads)} went away")
     summary = "; ".join(parts) or "the window changed"
     shown = changes[:40]
     output = tree.render_diff(shown, generation=after.generation, against=before.generation)
@@ -1395,7 +1485,7 @@ def _reversal_for(element: tree.Element) -> "sessions.Reversal | None":
     def restore() -> str:
         try:
             if element.control.GetTogglePattern().ToggleState != before:
-                element.control.GetTogglePattern().Toggle()
+                actions.at_once(element.control.GetTogglePattern().Toggle)
         except Exception as exc:
             raise actions.ActionFailed(
                 f"could not put {element.name!r} back ({exc})")
@@ -2059,11 +2149,18 @@ def _press_keys(args: dict, ctx: ToolContext) -> dict:
             finally:
                 link.close()
 
+        # What to compare the window with, when it has been read. Not a browser's: a key there changes the page, whose title and tabs
+        # the check below already watches, and reading all of one is slow.
+        before = None if browser_tabs.is_browser(target) else active.snapshot
+        looks = before is not None and not before.blind
+        beside = _windows_beside(target) if looks else None
+        titled = browser_tabs.observe(target)
+
         def press():
             return actions.press_keys(target, keys, take_focus=take_focus)
 
         verifier = browser_tabs.key_verifier(
-            target, browser_tabs.observe(target), take_focus=take_focus)
+            target, titled, take_focus=take_focus, **({"tries": 1} if looks else {}))
 
         # Only the background form is recorded. A replay that quietly seizes
         # focus is not something to build by accident.
@@ -2081,6 +2178,15 @@ def _press_keys(args: dict, ctx: ToolContext) -> dict:
         outcome = verifier.last
         if outcome is not None and outcome.effect == "confirmed":
             result = f"{result} — {outcome.detail}"
+        elif looks and (pressed := _after_press(
+                active, before.elements[0].ref if before.elements else "e", before, beside, KEY_LOOK_S)) is not None:
+            # A dialog that Ctrl+S opened took a read of its own to be found. Nothing to see keeps what the check said, which is
+            # what to try next.
+            changed = browser_tabs.describe_change(titled, browser_tabs.observe(target))
+            if changed or pressed[0] != NO_CHANGE:
+                short = result.split(" — NOT VERIFIED")[0].split(" — read the window")[0]
+                said = "; ".join(x for x in (changed, pressed[0] if pressed[0] != NO_CHANGE else "") if x)
+                return _ok(f"{short} — {said}", pressed[1].replace("after the press", "after the keys"))
         return _ok(result, verified=bool(outcome and outcome.effect == "confirmed"))
     return _guard(run, verb='keys', ctx=ctx, args=args)
 
@@ -2154,6 +2260,14 @@ _BATCH_STEPS = {
 _BATCH_ALIASES = {"read_window": "read", "click_element": "click", "type_into": "type",
                   "scroll_window": "scroll", "press_keys": "keys", "wait_for": "wait"}
 
+# In a batch, a press before the last one: what it changed isn't looked at, for the next step is already decided and the whole batch says at its end
+# what the window has become. Eight presses in Calculator took 6 s, nearly all of it looking.
+_BRIEF = "_brief"
+BRIEF_S = 0.05
+# A step that couldn't begin right after such a press gets this long, once: a field may take a moment to be there.
+CATCH_UP_S = 0.45
+_DID_NOT_BEGIN = frozenset({failures.TARGET_NOT_FOUND, failures.PRECONDITION_FAILED, failures.UI_NOT_READY, failures.WINDOW_CHANGED})
+
 # The action budget. Not a technical limit — it is the structural answer to a
 # small model that emits forty steps because it has lost track of what it is
 # doing. Eight is more than any single UI interaction needs and few enough
@@ -2216,12 +2330,22 @@ def _run_steps(args: dict, ctx: ToolContext) -> dict:
             status="running", provenance=active.provenance(None))
 
         lines = [f"{len(parsed)} steps, worst case {severity}:"]
+        began = active.snapshot
+        brief = False
         for index, (verb, step) in enumerate(parsed, 1):
             name, arguments = _BATCH_STEPS[verb]
             payload = {k: v for k, v in arguments(step).items() if v is not None}
             if window:
                 payload["window"] = window
+            was_brief, brief = brief, verb == "click" and index < len(parsed) and parsed[index][0] in ("click", "type")
+            if brief:
+                payload[_BRIEF] = True
             result = globals()[name](payload, ctx)
+            if result.get("status") == "error" and was_brief and result.get("code") in _DID_NOT_BEGIN:
+                time.sleep(CATCH_UP_S)
+                result = globals()[name](payload, ctx)
+            if brief and result.get("status") != "error":
+                time.sleep(BRIEF_S)
             if result.get("status") == "error":
                 lines.append(f"  {index}. {verb}: STOPPED — {result['summary']}")
                 lines.append(
@@ -2239,8 +2363,13 @@ def _run_steps(args: dict, ctx: ToolContext) -> dict:
                         "completed_steps": index - 1}
             lines.append(f"  {index}. {verb}: {result['summary']}")
 
-        lines.append(f"\nAll {len(parsed)} steps completed. Read the window to "
-                     "see where it ended up.")
+        ended = active.snapshot
+        if began is not None and ended is not None and ended is not began and (told := _telling(began, ended)):
+            summary, output = _said_of(told, began, ended)
+            lines.append(f"\nAll {len(parsed)} steps completed, and {summary}.\n{output}")
+        else:
+            lines.append(f"\nAll {len(parsed)} steps completed. Read the window to "
+                         "see where it ended up.")
         active.settle(announced, "done", announced["description"],
                       f"all {len(parsed)} steps ran")
         return _ok(f"ran {len(parsed)} steps on {active.target.title}",
@@ -2474,9 +2603,10 @@ def _end_control(args: dict, ctx: ToolContext) -> dict:
 
 register(ToolSpec(
     name="end_control",
-    description=("Release a controlled window. Do this as soon as the task is "
-                 "done — a session the user forgot about is authority nobody "
-                 "is watching."),
+    # "Do this as soon as the task is done" cost a call at the end of every task, for what the end of the reply does anyway (session.py TURN_ENDS).
+    description=("Release a controlled window in the middle of a reply, when the "
+                 "rest of it doesn't need that window. Not at the end: control "
+                 "ends by itself when your reply does."),
     parameters={
         **_window_argument(),
         "all": {"type": "boolean", "required": False,

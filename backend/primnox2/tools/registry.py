@@ -237,6 +237,9 @@ def shown_risk(spec: "ToolSpec") -> tuple[str, str | None]:
 SIGHT_TOOLS = frozenset({
     "list_windows", "control_window", "read_window", "read_page", "wait_for",
     "list_apps", "launch_app", "list_folder", "open_item",
+    # These say what they changed, with the refs to go on from. As a reference, the dialog Ctrl+S had opened was fetched with read_result
+    # in the very next call, every time (2027-01-01).
+    "click_element", "click_at", "press_keys", "run_steps",
 })
 
 # Tools whose output is the thing the model asked to read — a page, a file, a

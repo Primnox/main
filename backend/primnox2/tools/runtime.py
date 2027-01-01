@@ -769,8 +769,12 @@ def _system_prompt(*, incognito: bool = False,
             "whole job — or in File Explorer.\n"
             # Only when launch_app is advertised: naming a tool the catalogue
             # does not contain is the bug the no_desktop branch above fixes.
-            + ("If it is not open, start it with launch_app.\n"
+            + ('An app that is not open yet takes one call for all of that: launch_app {"name": "<its name>", "control": true, "reason": "<why>"} '
+               "starts it, asks the user once, and gives you its controls.\n"
                if _advertised("launch_app") else "")
+            # A press says what came of it, and a read after each one doubled the calls of a task (2027-01-01).
+            + "After a click or a key, the result says what changed, with refs that work: go on from there, and read the window again only when that "
+              "doesn't show what you need. Control ends by itself when your reply does.\n"
             # Measured with Ornith-1.5 9B: "search youtube for lofi hip hop"
             # went to fetch_url, which cannot see a page the browser builds.
             + ("To show the user a web page, a search, a folder or a document, open it with "

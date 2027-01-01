@@ -157,12 +157,14 @@ def describe_change(before: Observed, after: Observed) -> "str | None":
 
 
 def key_verifier(target: targets.Target, before: Observed, *, take_focus: bool,
-                 observer=None):
+                 observer=None, tries: int = SETTLE_TRIES):
     """A verifier for press_keys: did the window's title or tabs change?
 
     Changed is evidence the keys did something (confirmed at moderate
     confidence: the change could in principle have another cause). Unchanged
     is NOT a failure and never a success — it is unconfirmed, and says why.
+
+    `tries` is how many looks it gets. Few for a caller that reads the whole window after, where waiting here first is waiting twice.
     """
     look = observer or observe
 
@@ -175,7 +177,7 @@ def key_verifier(target: targets.Target, before: Observed, *, take_focus: bool,
 
     def _decide() -> sessions.Verification:
         after = before
-        for _ in range(SETTLE_TRIES):
+        for _ in range(tries):
             after = look(target)
             if describe_change(before, after):
                 break

@@ -200,7 +200,7 @@ def invalidate() -> None:
 # schema refuses the field fails outright (checked with `cua-driver describe`).
 SESSION = "primnox"
 SESSIONED = frozenset({
-    "move_cursor", "drag", "click", "set_value", "get_window_state", "type_text",
+    "move_cursor", "hover", "set_agent_cursor", "drag", "click", "set_value", "get_window_state", "type_text",
     "press_key", "hotkey", "scroll", "get_agent_cursor_state",
     "set_agent_cursor_motion", "set_agent_cursor_enabled", "set_agent_cursor_theme",
 })
@@ -234,7 +234,11 @@ def call(tool: str, **args) -> dict:
     except DriverError as exc:
         if args.get("session") != SESSION or "has ended" not in str(exc):
             raise
-    _call("start_session", {"session": SESSION, "cursor_theme": {"theme_id": THEME}})
+    try:
+        _call("start_session", {"session": SESSION, "cursor_theme": {"theme_id": THEME}})
+    except DriverError:
+        # The newer driver has one cursor and refuses to be told which.
+        _call("start_session", {"session": SESSION})
     revivals += 1
     return _call(tool, args)
 
@@ -267,16 +271,53 @@ def _call(tool: str, args: dict) -> dict:
 
 
 _tools: "list[str] | None" = None
+_fields: "dict[str, frozenset[str]]" = {}
+_build: "tuple | None" = None
+
+
+def _same_build() -> bool:
+    """Forgets what was learnt about the driver once it has been updated, which happens while Primnox runs."""
+    global _tools, _build
+    exe = binary()
+    try:
+        at = os.stat(exe) if exe else None
+    except OSError:
+        at = None
+    now = (exe, at.st_mtime_ns, at.st_size) if at else (exe,)
+    if now != _build:
+        _build, _tools = now, None
+        _fields.clear()
+    return at is not None
+
+
+def takes(tool: str, field: str) -> bool:
+    """Whether this driver's `tool` knows `field`. It refuses a call with one it doesn't know, and what it knows differs between versions:
+    0.91 leaves a window's elements out of a read unless asked for `full_output`, which 0.21 has never heard of (both measured on
+    Windows, 2027-01-01). So it is asked, once for each tool, rather than told its version."""
+    if not _same_build():
+        return False
+    if tool not in _fields:
+        try:
+            said = _run(["describe", tool])
+        except (Unavailable, DriverError):
+            return False
+        try:
+            schema = json.loads(said[said.index("{", said.index("input_schema:")):])
+        except ValueError:
+            schema = {}
+        _fields[tool] = frozenset((schema.get("properties") or {}) if isinstance(schema, dict) else ())
+    return field in _fields[tool]
 
 
 def tools() -> list[str]:
-    """Every tool this driver build exposes, cached for the process lifetime.
+    """Every tool this driver build exposes, kept until the driver is updated.
 
     Used to answer "can this driver do X" without a failed call, since the
     surface grows between releases and a missing tool is a capability question
     rather than an error.
     """
     global _tools
+    _same_build()
     if _tools is None:
         try:
             out = _run(["list-tools"])

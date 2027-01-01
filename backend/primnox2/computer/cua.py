@@ -89,6 +89,11 @@ BROWSER_FETCH_ELEMENTS = 5000
 MAX_DEPTH = 25
 
 
+# What a newer driver has to be asked for. Its answer to a plain read is a text for a model to read, with no elements in it, so a window
+# came back empty. It also takes a picture of the window unless told not to, and Primnox takes its own when it needs one.
+WHOLE_READ = {"full_output": True, "include_screenshot": False, "timeout_ms": 5000}
+
+
 def available_for(target: targets.Target) -> bool:
     """Whether this route can be used for this window at all.
 
@@ -124,9 +129,10 @@ class Link:
     def snapshot(self, *, refresh: bool = False, limit: int = MAX_ELEMENTS) -> dict:
         with self._lock:
             if self._snapshot is None or refresh:
+                asked = {k: v for k, v in WHOLE_READ.items() if cua_driver.takes("get_window_state", k)}
                 self._snapshot = cua_driver.call(
                     "get_window_state", pid=self.pid, window_id=self.window_id,
-                    max_elements=limit, max_depth=MAX_DEPTH)
+                    max_elements=limit, max_depth=MAX_DEPTH, **asked)
             return self._snapshot
 
     def elements(self, *, refresh: bool = False, limit: int = MAX_ELEMENTS) -> list[dict]:
@@ -412,9 +418,15 @@ def read(target: targets.Target) -> tree.Snapshot:
     if (target.is_chromium and (not any(e.actionable() for e in snapshot.elements)
                                 or tree._stub_document(snapshot.elements))
             and tree._claim_activation(target.hwnd)):
-        time.sleep(tree.BROWSER_ACTIVATION_S)
-        # A fresh read: the link keeps its last answer, which is the stub.
-        snapshot = _snapshot(target, link, limit, refresh=True)
+        # As soon as it is there. A fresh read each time: the link keeps its last answer, which is the stub.
+        ends, found = time.monotonic() + tree.BROWSER_ACTIVATION_S, -1
+        while True:
+            time.sleep(tree.ACTIVATION_LOOK_S)
+            snapshot = _snapshot(target, link, limit, refresh=True)
+            there = any(e.actionable() for e in snapshot.elements) and not tree._stub_document(snapshot.elements)
+            if time.monotonic() >= ends or (there and len(snapshot.elements) == found):
+                break
+            found = len(snapshot.elements)
     return snapshot
 
 

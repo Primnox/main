@@ -195,6 +195,20 @@ def _describe(hwnd: int, foreground: int) -> "Target | None":
 UWP_CORE_CLASS = "Windows.UI.Core.CoreWindow"
 
 
+def windows_of(pid: int) -> "set[int]":
+    """The titled windows of one program that are on show. Only that: what each of them is takes far longer to find out."""
+    found: set[int] = set()
+
+    def visit(hwnd: int, _) -> bool:
+        if (win32process.GetWindowThreadProcessId(hwnd)[1] == pid and win32gui.IsWindowVisible(hwnd)
+                and win32gui.GetWindowText(hwnd)):
+            found.add(hwnd)
+        return True
+
+    win32gui.EnumWindows(visit, None)
+    return found
+
+
 def enumerate_windows(*, include_minimized: bool = True) -> list[Target]:
     """Every window a user could plausibly point at, best candidates first."""
     found: list[Target] = []

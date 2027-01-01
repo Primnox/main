@@ -49,7 +49,7 @@ TOOLS = {
     },
     "Your apps": {
         "list_apps": "Finds installed programs",
-        "launch_app": "Starts one",
+        "launch_app": "Starts one, and can ask for its window in the same question",
         "list_windows": "Lists the open windows",
         "control_window": "Asks to read or control one window; nothing below works until you say yes",
         "end_control": "Lets go of a window",

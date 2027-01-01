@@ -74,7 +74,7 @@ In a [Code session](code-permissions.html) the session's mode and the project's 
 | Tool | What it does | Takes | Asks |
 |---|---|---|---|
 | `list_apps` | Finds installed programs | `query`? | no |
-| `launch_app` | Starts one | `name` | every time |
+| `launch_app` | Starts one, and can ask for its window in the same question | `name`, `control`?, `reason`? | every time |
 | `list_windows` | Lists the open windows | `query`? | no |
 | `control_window` | Asks to read or control one window; nothing below works until you say yes. The window then comes up right behind Primnox, so you can watch | `window`, `reason`, `mode`? | every time |
 | `end_control` | Lets go of a window | `window`?, `all`?, `reason`? | no |
