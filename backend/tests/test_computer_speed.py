@@ -93,6 +93,56 @@ def test_another_window_is_told_with_its_handle(looks, monkeypatch):
     assert summary == C.NO_CHANGE, "a window that was there before isn't what the press opened"
 
 
+def test_a_press_in_a_web_page_is_compared_with_the_page(monkeypatch):
+    """It was compared with the whole browser window, so that every press "opened Minimize, Maximize, Close", after a second of reading it."""
+    before = _snapshot(_element("p1", "Button", "Show more", can=["invoke"]))
+    after = _snapshot(before.elements[0], _element("p2", "Button", "Extra", can=["invoke"]), generation=2)
+    monkeypatch.setattr(C, "_read_for", lambda *a, **k: pytest.fail("the whole window was read"))
+    monkeypatch.setattr(C, "_windows_beside", lambda target: set())
+    active = SimpleNamespace(target=None, read_page=lambda: after)
+    summary, _ = C._after_press(active, "p1", before, set())
+    assert summary == "it opened 1 control(s): Extra"
+
+
+def test_a_browsers_port_is_looked_for_once(monkeypatch):
+    import psutil
+
+    from primnox2.computer import chromium
+    looked = []
+    monkeypatch.setattr(chromium, "_ports", {})
+    monkeypatch.setattr(chromium, "_look_for_port", lambda pid: looked.append(pid) or 9222)
+    monkeypatch.setattr(psutil, "Process", lambda pid: SimpleNamespace(create_time=lambda: born[0]))
+    born = [1.0]
+    assert [chromium._debug_port(5) for _ in range(3)] == [9222] * 3 and looked == [5]
+    born[0] = 2.0                       # another program with the same number
+    chromium._debug_port(5)
+    assert looked == [5, 5]
+
+
+def test_where_everything_is_on_a_page_is_asked_at_once():
+    from primnox2.computer import chromium
+
+    class Socket:
+        def __init__(self):
+            self.sent, self.back = [], [json.dumps({"method": "DOM.event"})]
+
+        def send(self, text):
+            m = json.loads(text)
+            self.sent.append(m)
+            n = m["params"]["backendNodeId"]
+            # Answered in another order than asked, with an event between, and one refused.
+            self.back.insert(0, json.dumps({"id": m["id"], **({"error": {"message": "no box"}} if n == 2 else {"result": {"model": {"border": [n, 0, n + 5, 0, n + 5, 9, n, 9]}}})}))
+
+        def recv(self):
+            assert len(self.sent) == 3, "waited for an answer before everything was asked"
+            return self.back.pop(0)
+
+    page = chromium.Page.__new__(chromium.Page)
+    page._ws, page._id, page._lock = Socket(), 0, threading.Lock()
+    boxes = [chromium._box(m) for m in page.send_all("DOM.getBoxModel", [{"backendNodeId": n} for n in (1, 2, 3)])]
+    assert boxes == [(1, 0, 6, 9), (0, 0, 0, 0), (3, 0, 8, 9)]
+
+
 # ── The waits that were nobody's ────────────────────────────────────────────
 
 def test_the_library_is_told_not_to_sleep():
@@ -333,7 +383,29 @@ def test_the_window_its_cursor_is_drawn_in_is_not_listed(monkeypatch):
     monkeypatch.setattr(targets.win32gui, "IsWindowVisible", lambda h: True)
     monkeypatch.setattr(targets.win32gui, "GetWindowText", titles.get)
     monkeypatch.setattr(targets.win32gui, "GetClassName", lambda h: "Window")
+    monkeypatch.setattr(targets.win32process, "GetWindowThreadProcessId", lambda h: (1, 77))
     monkeypatch.setattr(targets, "_cloaked", lambda h: False)
     monkeypatch.setattr(targets, "_describe", lambda h, f: seen.append(h))
     targets.enumerate_windows()
     assert seen == [2]
+
+
+def test_primnoxs_own_windows_are_not_asked_their_titles(monkeypatch):
+    """Each answers at its next redraw: a list of three windows took 0.4 s while the cursor was on screen."""
+    asked = []
+    monkeypatch.setattr(targets.win32gui, "EnumWindows", lambda visit, _: [visit(h, None) for h in (1, 2)])
+    monkeypatch.setattr(targets.win32gui, "GetForegroundWindow", lambda: 0)
+    monkeypatch.setattr(targets.win32gui, "IsWindowVisible", lambda h: True)
+    monkeypatch.setattr(targets.win32process, "GetWindowThreadProcessId", lambda h: (1, targets.OWN_PID if h == 1 else 77))
+    monkeypatch.setattr(targets.win32gui, "GetWindowText", lambda h: asked.append(h) or "")
+    targets.enumerate_windows()
+    assert asked == [2]
+
+
+def test_a_big_window_is_read_once_after_a_press(looks):
+    """A browser's takes 0.45 s to read. Read twice, to see that the two agree, a click took 1.1 s."""
+    many = [_element(f"e{n}", "Text", f"Row {n}") for n in range(C.MANY + 1)]
+    before = _snapshot(BUTTON, *many)
+    looks.shown.append(_snapshot(BUTTON, *many, _element("e999", "Button", "Extra", can=["invoke"]), generation=2))
+    (summary, _), _ = _press(before)
+    assert summary == "it opened 1 control(s): Extra" and len(looks.times) == 1

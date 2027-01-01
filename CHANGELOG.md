@@ -25,6 +25,10 @@
   changed. What a press changes in words ("Display is 9,396") was left out, so the AI went looking for the answer. Keys say what they opened, a new window is told with
   its name, several steps in one call look once at the end, and starting an app and controlling it is one question that says both (`tools/computer.py`,
   `computer/actions.py`). A window that was open before is still asked for by itself.
+- **A click on a web page takes half as long**: 1.13 s in an ordinary Edge, and 0.55 now. A big window is read once after a press, not twice. In a browser with its debug port
+  open the page is read again and not the whole window, which also told the AI that Minimize and Close had "opened" (0.98 s and 0.51). A list of the open windows took
+  0.4 s while the cursor was on screen, since Primnox's own windows were asked their titles too; it takes a thousandth of that (`computer/targets.py`,
+  `computer/chromium.py`).
 - **Updates are found sooner.** Primnox asked ten seconds after it opened and then every six hours. It asks after three seconds, every hour, and when somebody comes back
   to it or the internet does; asking takes a third of a second. When the first place doesn't answer, the second is asked after two seconds, not after twenty
   (`app/updates/UpdateContext.tsx`, `src-tauri/src/updater.rs`). A download that failed still waits six hours.

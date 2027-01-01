@@ -1296,12 +1296,12 @@ def _click_element(args: dict, ctx: ToolContext) -> dict:
 # before (Paint's Tools flyout was in the tree within a second of the press,
 # measured 2026-09-25). It always waited 0.4 s before the first look, and on a page
 # that answers in 50 ms that was most of what a click took (0.80 s, 2027-01-01).
-LOOK_S = (0.06, 0.1, 0.16, 0.28, 0.5, 0.5)
+LOOK_S = (0.03, 0.08, 0.16, 0.28, 0.5, 0.5)
 # Fewer for keys: many of them, Ctrl+A or an arrow, never change anything a read shows.
 KEY_LOOK_S = LOOK_S[:5]
 # What comes in pieces is looked at until two looks agree, but not before the first of these (a button looks pressed before what it opens is
 # there), and not for longer than the second.
-SETTLED_S = (0.25, 0.6)
+SETTLED_S = (0.15, 0.6)     # with the 0.12 s that every press waits before this
 # How many new controls a press's summary names; the rest are in its output.
 PRESS_NAMES = 8
 # And how many of the words that now read differently.
@@ -1310,6 +1310,10 @@ PRESS_READS = 4
 TEXT_FIELDS = ("Edit", "ComboBox")
 
 
+# A browser's window takes 0.45 s to read, as an app's takes 0.03, so it is read once, a little later, and not twice to see that the two
+# agree: by then an ordinary page has answered (an Edge with 561 things in it: 1.1 s a click, 2027-01-01).
+MANY = 300
+LOOK_LATER_S = (0.1, 0.3, 0.5, 0.5)
 NO_CHANGE = "the window did not change"
 
 
@@ -1347,14 +1351,18 @@ def _after_press(active, ref: str, before, beside: "set[int] | None" = None, loo
     None when there is nothing to compare against, or the read fails."""
     if before is None:
         return None
+    # A page's element is compared with the page. It was with the whole browser window, which a page has nothing in common with, so every
+    # press in one "opened Minimize, Maximize, Close", after reading that window over and over (a second each time, until 2027-01-01).
     prefer = "cua" if ref.startswith("c") else "native"
+    look = active.read_page if ref.startswith("p") else lambda: _read_for(active, prefer=prefer)[0]
     changes: list = []
     after = None
+    many = len(before.elements) > MANY
     pressed = time.monotonic()
-    for wait in looks or LOOK_S:
+    for wait in LOOK_LATER_S if many else looks or LOOK_S:
         time.sleep(wait)
         try:
-            after, _ = _read_for(active, prefer=prefer)
+            after = look()
         except Exception:                                   # noqa: BLE001 — the press itself worked
             return None
         if after.blind:
@@ -1368,7 +1376,7 @@ def _after_press(active, ref: str, before, beside: "set[int] | None" = None, loo
             summary, output = _said_of(changes, before, after) if changes else ("", "")
             return ("; ".join(x for x in (f"it opened another window: {named}", summary) if x),
                     f"It opened another window of this program: {named}. To work in that one, ask for it with control_window.\n\n{output}".strip())
-        if changes and (since >= SETTLED_S[1] or (same and since >= SETTLED_S[0])):
+        if changes and (many or since >= SETTLED_S[1] or (same and since >= SETTLED_S[0])):
             break
     return _said_of(changes, before, after)
 

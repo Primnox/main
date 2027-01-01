@@ -16,6 +16,7 @@ aggressive and its reasons are written down next to each rule.
 """
 from __future__ import annotations
 
+import os
 import re
 
 import ctypes
@@ -55,6 +56,8 @@ SHELL_CLASSES = frozenset({
     "Progman", "WorkerW", "Shell_TrayWnd", "Shell_SecondaryTrayWnd",
     "NotifyIconOverflowWindow",
 })
+
+OWN_PID = os.getpid()
 
 # The see-through window the moving cursor is drawn in. It was listed with the person's own windows (seen on Windows, 2027-01-01).
 CURSOR_TITLE = "Cua.AgentCursorOverlay"
@@ -219,6 +222,10 @@ def enumerate_windows(*, include_minimized: bool = True) -> list[Target]:
 
     def visit(hwnd: int, _) -> bool:
         if not win32gui.IsWindowVisible(hwnd):
+            return True
+        # Primnox's own (the cursor, the glow at the edges) before it is asked its title: a window of the same program answers that
+        # itself, at its next redraw, and with some twenty of them a list of three windows took 0.4 s (2027-01-01).
+        if win32process.GetWindowThreadProcessId(hwnd)[1] == OWN_PID:
             return True
         if not win32gui.GetWindowText(hwnd):
             # An untitled top-level window is machinery. Naming it in a
