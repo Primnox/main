@@ -35,6 +35,10 @@ Files you attach show as small pictures of what is in them, in the box and under
 
 For longer work Primnox keeps a task list, and a step leaves it in two ways only: **done**, or **dropped, with the reason**. It can't finish with steps open and say "Done": it is asked, once, what becomes of each. What has to wait stays under the reply as **Still to do**, and **Carry on** goes on with it. It is still there in your next request, and after a restart.
 
+## Ask about something it wrote
+
+Select words in an answer, in what a command said or in a change, and press **Ask about this**. They go into the box as a quote, and you write your question under it. Chat has the same.
+
 ## The rest of the screen
 
 What the session has to offer beyond that is under **⋯**, at the top right. **Changes** and **Preview** stand beside it once there is something to see.

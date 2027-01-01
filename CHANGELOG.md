@@ -9,6 +9,25 @@
 
 ## 2.0.0-alpha.7.5 — not out yet
 
+- **What you said can be told from the answer.** Your later messages were 24px bold with nothing round them, two pixels from a heading of the answer above: "What to do first"
+  was Primnox, "What does it cost again?" was you, and "ok" was a title. Each stands on a tile now, with a breath of the chat's colour in it, in Code as well. A long message
+  folds to ten lines, with **Show all**, and Ctrl+F opens the fold a match is in, which it didn't in Code (`LongMessage.tsx`, `useFold.ts`). Code in a sentence no longer
+  pushes its lines apart and can be seen in light mode; lists in lists are closer together, and a quote has a line that shows.
+- **The model knows what you marked.** "Explain what I marked" was answered with "I can't see any marks". What is marked in a chat goes along with each message you send there,
+  on the PC and on the web, as something Primnox says and not as your words, so that memory can't take a reply's words for yours (`chat/marked.py`, `app/markers.ts`).
+  Margin notes stay unread.
+- **Select words in a Code session and ask about them**, as in a chat: what it wrote, what a command said, a change (`AskAboutSelection.tsx`).
+- **AI credits work on up to three PCs of one account at once.** Setting them up on a second one switched them off on the first. Each PC has a key of its own, and all of them
+  spend from the same person's limits. A fourth asks whether the one that has had them longest should stop (`web/server/src/tester-keys.ts`, `account/admin_proxy.py`,
+  migration `0022_credits_on_each_pc.sql`, to be run before the server goes out).
+- **Primnox can go on without its window, on Windows.** Closing it ended everything: a reminder for ten o'clock, a schedule, a Code session an hour into its work. The first
+  time you press × Primnox asks whether to keep running; then it is next to the clock, where its icon opens or quits it. A reminder brings the taskbar button back, lit.
+  Settings › General has this, and **Open with Windows** (`src-tauri/src/background.rs`). While Primnox works another program's window, × stops it as before.
+- **Auto mode doesn't ask about looking for a word, a version or its own server.** On three new lists of what an agent runs in ordinary projects, 700 commands, it stopped for
+  99, and for 44 now. Searching for "token" asked because it might show a key: now it is judged by where it looks, and still asks where a file with keys lies in the way. So are
+  `python -c "import flask; print(flask.__version__)"`, `Stop-Process -Id $p.Id` of what the same command started, `git config user.name`, `robocopy … /E` and more
+  (`coding/command_asks.py`). Two it let by ask now: `rg --pre`, which runs a program, and `rg --hidden` for keys.
+- **The cream square before a chat's name** is one on a light sidebar too. It was the sidebar's own grey with a line round it, and looked like an empty tick box.
 - **Chats are named anew, on the PC and on the web.** On the web a chat was only ever the first words of its first message, cut short. On the PC its model named it once: one
   that began with "hi" was "Casual greeting exchange" for good. Now a name comes from the question alone, a second or two after it is sent and while the reply is still
   being written (after it, with a model on this PC). A greeting isn't asked about, and gets its name when there is something to name. The name is looked at again at the

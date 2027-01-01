@@ -219,7 +219,7 @@ tokens, so it follows light and dark mode with no colours of its own.
 | Settings tabs (narrow) | `fadeEnd` / `fadeStart` / `fadeBoth` in `SettingsView.tsx` | The sideways tab row hides its scrollbar, so the edge with more tabs past it fades out (40 px). The chosen tab is scrolled to the middle, so one opened from elsewhere is never left off the edge |
 | Code sessions button | `StartScreen.tsx`, `CodeView.tsx` | At phone width Code’s own bar showed the same sidebar icon and the word Code under the app bar that already had both. It is now a History icon with the word Sessions, since it opens Code’s session list |
 | Composer | `.pnx-composer` | Corner radius 26, and focus spreads a soft ring. Chat and Code share it; `data-plan` gives Code's plan mode a brand edge, `data-dropping` lights it when files are held over it |
-| Your message | `.pnx-you` | A bubble tinted from the brand colour |
+| Your message | `.pnx-you` | A tile with a breath of the chat's own colour in it (20%), text size, at most a line's width. It was 24px bold on nothing, two pixels from a heading of the answer above, and nobody could tell the two apart (2027-01-01). The first message of a chat is its cover. Over ten lines it folds (`LongMessage.tsx`); Ctrl+F opens the fold a match is in (`useFold.ts`) |
 | The thread | `.pnx-thread` | A reply's steps hang on a thin liquid thread |
 | A question | `.pnx-ask` | A question the model asked, lit from its corner |
 | The Primnox drop | `.pnx-pdrop` | The living drop on Home, three colours, morphing |

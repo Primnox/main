@@ -24,6 +24,7 @@ Primnox works through the task by itself, to its end, and asks only where it mat
 It looks at files and folders anywhere on the PC and downloads files without asking. These go ahead too:
 
 - **What a build makes again.** `dist`, `node_modules` and the like, a file Primnox made in this session, a file git has as it is, a dev server's port freed or the server ended.
+- **Looking for something.** Searching your files for "token" or "password", as long as no file with keys lies where it looks; which version of a library is there; whether a variable is set, yes or no; what a git setting is.
 - **What can be brought back.** When a command deletes files in the project, or has git throw changes away, Primnox keeps a copy first, and [Rewind](code-rewind.html) on that request puts them back. That holds for up to 300 files and 20 MB in one command, none over 2 MB, and never for `.env` files and keys: past that it asks. Commits and branches stay in git's own log.
 - **What everybody uses.** `npx` with a package that is downloaded more than 10,000 times a week (Primnox asks npm; a misspelled or made-up name isn't), developer tools such as Python, Node, Git or ffmpeg with `winget`, `choco`, `scoop` or `brew`, and packages for all your projects.
 - **A branch of its own.** `git push` to your project's remote, as long as it isn't `main` or another branch things are built from, and you haven't said not to push. It can be deleted again.

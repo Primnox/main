@@ -40,13 +40,13 @@ The link can be copied and updated where you made it: on that PC, or in Primnox 
 
 ## Mark what matters
 
-Select words in a reply and press **Mark**. A marker goes over them in the chat's own colour and stays there. Press a mark to take it off. In a long chat, replies with marks stand out in the map at the side. Marks are kept on this device, as places and not as words, and there are none in an incognito chat.
+Select words in a reply and press **Mark**. A marker goes over them in the chat's own colour and stays there. Press a mark to take it off. In a long chat, replies with marks stand out in the map at the side. The model is told what you marked with each message you send there, so "explain what I marked" or "turn my marks into a list" works. Marks are kept on this device, as places and not as words, and there are none in an incognito chat.
 
 ## Write in the margin
 
 Select words in a reply and press **Note**. What you write stands beside them, with a line under the words it is about. <kbd>Enter</kbd> keeps it, <kbd>Shift</kbd> <kbd>Enter</kbd> starts a new line and <kbd>Esc</kbd> leaves it as it was. Press a note to change it. In a narrow window a small pencil stands at the end of the line instead, and opens the note.
 
-Notes are yours: the model never reads them, and exporting a chat leaves them out. They are kept with the chat and deleted with it. An incognito chat has none.
+Notes are yours: the model never reads them, unlike marks, and exporting a chat leaves them out. They are kept with the chat and deleted with it. An incognito chat has none.
 
 ## Attach files
 

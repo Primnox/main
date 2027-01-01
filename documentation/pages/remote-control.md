@@ -15,7 +15,7 @@ With remote control on, a browser signed in to [Primnox Web](web.html) can becom
 
 A bar across the top says which PC you are using, and whether it can be reached. **Back to Primnox Web** returns you to the web app.
 
-The PC has to be on, with Primnox open and signed in. Close it, or turn the switch off, and the bar says it isn't online; it picks up again by itself when the PC is back.
+The PC has to be on, with Primnox running and signed in; on Windows its window may be closed. Quit it, or turn the switch off, and the bar says it isn't online; it picks up again by itself when the PC is back.
 
 ## Who can use it
 

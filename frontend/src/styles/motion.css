@@ -266,6 +266,8 @@ button:not([class*='fui-']):active:not(:disabled):not([aria-disabled='true']),
 
 /* A chat's tile, very small, before its name in the sidebar. The hairline is for bone on a light rail. */
 .pnx-mini-tile { display: inline-block; width: 9px; height: 9px; margin-right: 7px; border-radius: 3px; vertical-align: 0; background: var(--colorNeutralStroke1); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--colorNeutralForeground1) 14%, transparent); transition: background-color 240ms ease-out, scale 220ms var(--pnx-ease-out); }
+/* On a light sidebar the cream one was the sidebar's own grey with a line round it: a tick box nobody had ticked. */
+[data-pnx-mode='light'] .pnx-mini-tile { filter: brightness(0.84) saturate(1.15); }
 
 /* ── The mark's own motion ──────────────────────────────────────────────────
    Primnox's signature: the bowl of the P is hinged on its flat edge and

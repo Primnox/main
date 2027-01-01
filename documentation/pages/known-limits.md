@@ -31,7 +31,7 @@ Letting Primnox work a window is experimental. It does best with ordinary apps a
 ## Code
 
 - Going back to an earlier point restores files Primnox edited, and those a command deleted in Auto without asking you. What else a **command** changed can't be put back.
-- Schedules and goals run only while Primnox is open.
+- Schedules and goals run only while Primnox is running. On Windows that can be [without its window](settings.html#general).
 - A session has one folder. Other folders can't be added to it.
 
 ## The workspace

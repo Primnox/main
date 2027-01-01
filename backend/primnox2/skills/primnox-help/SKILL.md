@@ -71,8 +71,11 @@ task list stay under the reply as "Still to do", with "Carry on".
   back, and their steps show in the "helpers" row.
 - Dev servers and watchers run in the background: they show above the box
   with their address (opens in the Browser pane), how long they've run, the
-  last lines of output and Stop. Deleting the session or closing Primnox
+  last lines of output and Stop. Deleting the session or quitting Primnox
   stops them.
+- Select words in an answer, a command's output or a change, in Code or in
+  a chat, and press "Ask about this": they go into the box as a quote. In a
+  chat "Mark" puts a marker over them; the model is told what is marked.
 - While it works, the line under your request says what it is doing now
   ("Running the tests… 1m 12s · 2/3"); click it for the task list.
 - Panes: Changes (diff, revert a part, commit, push, pull request), Terminal,
@@ -93,7 +96,7 @@ task list stay under the reply as "Still to do", with "Carry on".
   app is theirs until "Let Primnox use this page". Not in normal chats.
 - Another model: the menu under the message, in chat and Code. "All models…" there
   finds one by a part of its name. New services are added in Settings › Models.
-- No model of your own: AI credits, where Primnox pays for replies. Ask in the model menu under a message, or in Settings › Models or › Account; the team answers there. With them, choose "Primnox AI credits" in the model menu (chat and Code). Primnox is told how those replies went (model, times, tokens, failed or not), never a word of them; Settings › Account › Beta turns that off.
+- No model of your own: AI credits, where Primnox pays for replies. Ask in the model menu under a message, or in Settings › Models or › Account; the team answers there. With them, choose "Primnox AI credits" in the model menu (chat and Code), on up to three PCs of the account at once and on the web; they share one limit. Primnox is told how those replies went (model, times, tokens, failed or not), never a word of them; Settings › Account › Beta turns that off.
 - Forgotten password for the Primnox account: signed out, type the email on the sign-in screen and press "Forgot your password?", in the app or on the web. A
   link comes by mail (look in spam too) and opens the page for a new one, which holds for both. At least 8 characters.
 - Deleting the Primnox account: on the web (tester.primnox.tech), Settings › Account › Delete account. It takes all
@@ -185,10 +188,10 @@ kept on this device; unpinned tiles go on arranging themselves, newest largest.
 Tabs: Files (uploads), Notes (Ctrl+S saves), Projects, Calendar (New event
 is one line, "Dinner with Meera Friday 8pm", with every box behind Change the
 details; events can repeat; a reminder pops up 10 minutes before, on this PC, while Primnox is
-open: change it in the event, or switch all off in General; Primnox can also
+running (on Windows also with its window closed: General, "Keep running when closed"): change it in the event, or switch all off in General; Primnox can also
 do something by itself at a time, once or every day: say "every morning at 8,
 tell me the news" in a chat, or fill "Have Primnox do something then" in an
-event; it runs while Primnox is open; Google, Outlook and Apple calendars show
+event; it runs while Primnox is running; Google, Outlook and Apple calendars show
 too, read-only: press "Show that calendar here" and paste the calendar's private
 link), To do (one list across chats: things stay until done or not needed; say
 "put it on my to-do list", or "done with …" in any chat; "Book the van tomorrow

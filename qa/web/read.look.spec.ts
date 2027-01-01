@@ -97,7 +97,6 @@ for (const [name, w, h, tall] of [['desk', 1280, 800, 3600], ['phone', 390, 844,
         await p.getByText('Light', { exact: true }).first().click();
         await p.waitForTimeout(500);
       }
-      if (process.env.CSS) await p.addStyleTag({ content: process.env.CSS });
       await app.newChat();
       for (const q of ['Can I afford to go freelance?', 'What does the health policy cost again?', 'ok', PASTE, 'Why is my pandas loop so slow?', 'Thanks']) await app.ask(q);
       await p.setViewportSize({ width: w, height: h });

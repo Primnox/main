@@ -78,12 +78,15 @@ KV-cache quantization and offloading, speculative decoding, continuous batching 
   Mirror's model (370 MB). Windows not measured.
 - **Primnox Web's server and database**, by hand in their dashboards (checked 2026-12-29): the health check path `/health` on Render
   (`web/README.md`); migration `0016_rights_tidied.sql`; after the next deploy migration
-  `0017_no_github_backup.sql`, before it `0018_incognito_counts.sql` and `0019_health_and_controls.sql` (2026-12-31), with chat sharing `0020_shared_chats.sql`, and the four `GITHUB_APP_*` settings off Render; a mail sender of its own for Supabase, whose built-in one sends a few emails
+  `0017_no_github_backup.sql`, before it `0018_incognito_counts.sql` and `0019_health_and_controls.sql` (2026-12-31), with chat sharing `0020_shared_chats.sql`, for AI credits on several PCs `0022_credits_on_each_pc.sql` (2027-01-02, before the server that needs it), and the four `GITHUB_APP_*` settings off Render; a mail sender of its own for Supabase, whose built-in one sends a few emails
   an hour, so invitations don't arrive; and "Prevent use of leaked passwords" under Supabase's Authentication (paid plans).
 - **The browser a Code session shares** (`coding/browser.py`, 2026-12-29) was tried with Chromium on Linux, on a test shop and on
   YouTube. Still to try by hand in the installed Windows app, with Edge: typing with an input method, a page opened in the pane's own
   view and handed over, and that no window or profile is left when Primnox closes. And watching a video there (`coding/watching.py`): with captions on
   YouTube, and without captions, where `primnox_backend.exe --hear` writes down what is said.
+- **Primnox without its window** (`src-tauri/src/background.rs`, 2027-01-02) was compiled for Windows and its rules tested, and not run there. To try by hand
+  in the installed app: × the first time and after each answer, the icon's menu, a reminder and a Code session that ends while the window is closed, opening with
+  Windows, an update while only the icon is there, and that Quit leaves nothing running.
 - **The model that hears videos on Cloudflare**: it comes from Hugging Face until `scripts/release/copy_models.py` and the upload
   in `docs/releasing.md` have been run once more.
 - **Browser caching for Primnox Web**: the `Cache-Control` header in `web/README.md`, set on Render.

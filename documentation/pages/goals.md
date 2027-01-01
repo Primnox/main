@@ -40,7 +40,7 @@ The second one stops when a reply contains those words. `/schedules` lists what 
 - start when files change (`src/**`), a few seconds after the last save
 - stop after a number of runs
 
-The shortest interval is one minute and the longest a week. A run never starts while the session is busy. Schedules work only while Primnox is open; one that came due while it was closed runs once when you open it.
+The shortest interval is one minute and the longest a week. A run never starts while the session is busy. Schedules work only while Primnox is running, which on Windows can be [without its window](settings.html#general); one that came due while it was closed runs once when you open it.
 
 ## Race a few models
 

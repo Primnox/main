@@ -73,7 +73,7 @@ Dentist on Friday at 4. Remind me an hour before, it's across town.
 An all-day event is said at nine that morning. **Remind me**, in an event, changes when, or turns it off for that one.
 
 :::note
-Reminders show on this computer, while Primnox is open. One that passes while it is closed shows when you next open it, up to twelve hours later. They don't reach your phone, and events from your other calendars are left to those calendars.
+Reminders show on this computer, while Primnox is running; on Windows it can [go on without its window](settings.html#general). One that passes while it is closed shows when you next open it, up to twelve hours later. They don't reach your phone, and events from your other calendars are left to those calendars.
 :::
 
 ### Events that come again
@@ -97,7 +97,7 @@ Primnox shows you what it will do and when, and schedules it once you say yes. A
 It is an event in the calendar, in teal: open it to change the words or the time, skip a day, or delete it. You can also start there, with **Have Primnox do something then** in any event.
 
 :::note
-It runs while Primnox is open on this computer. One that passes while it is closed is done once when you next open it, up to twelve hours later. Each run uses your model, as a message you send does.
+It runs while Primnox is running on this computer, with or without its window. One that passes while it is closed is done once when you next open it, up to twelve hours later. Each run uses your model, as a message you send does.
 :::
 
 ## Projects
