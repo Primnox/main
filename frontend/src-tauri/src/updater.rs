@@ -44,6 +44,7 @@ use std::sync::Mutex;
 use std::time::Duration;
 
 use base64::Engine;
+use futures_util::stream::{FuturesUnordered, StreamExt};
 use serde::Serialize;
 use tauri::ipc::Channel;
 use tauri::{AppHandle, Runtime, State, Url};
@@ -53,6 +54,8 @@ use crate::{backend, carry};
 
 /// How long one place may take over `latest.json`, a kilobyte or two.
 const MANIFEST_TIMEOUT: Duration = Duration::from_secs(20);
+/// How long the first place has to itself. It answers in 0.3 to 0.5 s.
+const HEAD_START: Duration = Duration::from_secs(2);
 /// How long a place may take to pick up when asked what is new. For the
 /// installer see `carry.rs`, where the whole download has no limit: on a slow
 /// line it takes as long as it takes.
@@ -234,23 +237,56 @@ async fn check_at<R: Runtime>(app: &AppHandle<R>, place: &Url) -> Result<Option<
         .await
 }
 
-/// The first place that answers decides. When none does, the last one's fault
-/// is the one to tell: GitHub is up when anything is.
+/// The first place that answers decides. The next one is asked when one fails,
+/// or has said nothing for `HEAD_START`: waiting out a place that is down took
+/// the whole `MANIFEST_TIMEOUT` before the other was asked. When none answers,
+/// the last one's fault is the one to tell: GitHub is up when anything is.
 async fn check_places<R: Runtime>(
     app: &AppHandle<R>,
     places: &[Url],
 ) -> Result<Option<Update>, Error> {
-    let mut fault = Error::EmptyEndpoints;
-    for place in places {
-        match check_at(app, place).await {
-            Ok(found) => return Ok(found),
-            Err(e) => {
-                eprintln!("[updater] {place} did not answer: {e}");
-                fault = e;
+    let mut left = places.iter().enumerate();
+    let mut asked = FuturesUnordered::new();
+    let mut fault = (0, Error::EmptyEndpoints);
+    loop {
+        if asked.is_empty() {
+            match left.next() {
+                Some((n, place)) => asked.push(ask(app, n, place)),
+                None => return Err(fault.1),
             }
         }
+        let answer = if left.len() == 0 {
+            asked.next().await
+        } else {
+            match tokio::time::timeout(HEAD_START, asked.next()).await {
+                Ok(answer) => answer,
+                Err(_) => {
+                    if let Some((n, place)) = left.next() {
+                        asked.push(ask(app, n, place));
+                    }
+                    continue;
+                }
+            }
+        };
+        match answer {
+            Some((_, Ok(found))) => return Ok(found),
+            Some((n, Err(e))) => {
+                eprintln!("[updater] {} did not answer: {e}", places[n]);
+                if n >= fault.0 {
+                    fault = (n, e);
+                }
+            }
+            None => {}
+        }
     }
-    Err(fault)
+}
+
+async fn ask<R: Runtime>(
+    app: &AppHandle<R>,
+    n: usize,
+    place: &Url,
+) -> (usize, Result<Option<Update>, Error>) {
+    (n, check_at(app, place).await)
 }
 
 /// The installer `update` names, verified before anybody gets the bytes.
@@ -564,6 +600,19 @@ Qk9C
 
     /// The same for an app of 2.0.0 with this in its configuration.
     fn update_with(updater: serde_json::Value) -> Result<(Url, Vec<u8>), String> {
+        let app = app_with(updater);
+        tauri::async_runtime::block_on(async {
+            let update = check_places(&app, &super::places(&app))
+                .await
+                .map_err(|e| describe(&e))?
+                .ok_or("no update")?;
+            let (update, bytes) =
+                fetch_somewhere(&app, update, &super::places(&app), &mut |_| {}).await?;
+            Ok((update.download_url, bytes))
+        })
+    }
+
+    fn app_with(updater: serde_json::Value) -> AppHandle<tauri::test::MockRuntime> {
         let mut context = tauri::test::mock_context(tauri::test::noop_assets());
         context.config_mut().version = Some("2.0.0".into());
         context
@@ -575,16 +624,7 @@ Qk9C
             .plugin(tauri_plugin_updater::Builder::new().build())
             .build(context)
             .unwrap();
-        let app = app.handle().clone();
-        tauri::async_runtime::block_on(async {
-            let update = check_places(&app, &super::places(&app))
-                .await
-                .map_err(|e| describe(&e))?
-                .ok_or("no update")?;
-            let (update, bytes) =
-                fetch_somewhere(&app, update, &super::places(&app), &mut |_| {}).await?;
-            Ok((update.download_url, bytes))
-        })
+        app.handle().clone()
     }
 
     fn came_from(got: Result<(Url, Vec<u8>), String>, place: &Place) {
@@ -608,6 +648,19 @@ Qk9C
             let out = serve(|_| vec![("/latest.json", status, b"error".to_vec())]);
             came_from(update_from(&out.at, &github.at), &github);
         }
+    }
+
+    #[test]
+    fn a_place_that_says_nothing_does_not_hold_up_the_check() {
+        // It takes the call and never answers, which used to cost the whole of MANIFEST_TIMEOUT.
+        let silent = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let at = format!("http://{}", silent.local_addr().unwrap());
+        let github = good();
+        let began = std::time::Instant::now();
+        let app = app_with(serde_json::json!({"pubkey": KEY, "endpoints": [format!("{at}/latest.json"), format!("{}/latest.json", github.at)]}));
+        let found = tauri::async_runtime::block_on(check_places(&app, &super::places(&app)));
+        assert_eq!(found.unwrap().unwrap().version, "9.0.0");
+        assert!(began.elapsed() < MANIFEST_TIMEOUT / 2, "{:?}", began.elapsed());
     }
 
     #[test]

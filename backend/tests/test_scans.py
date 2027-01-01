@@ -14,6 +14,7 @@ from conftest import wait_until
 from primnox2.artifacts import review
 from primnox2.assets import ocr, pdf_text
 from primnox2.assets import service as assets
+from primnox2.context import images
 from primnox2.context import service as context
 from primnox2.sandbox import doc_changes
 from primnox2.storage import db
@@ -103,6 +104,8 @@ def test_pages_are_named_in_few_words(numbers, total, said):
 def test_a_scan_that_cannot_be_read_is_called_that(tmp_path, monkeypatch, there, says, why):
     monkeypatch.setattr(ocr, "available", lambda: there)
     monkeypatch.setattr(ocr, "read_pages", lambda *a: says)
+    # For a model that sees no pictures. One that does gets the page itself, and which one this was came from the tests run before.
+    monkeypatch.setattr(images, "may_look", lambda *a: False)
     asset = _kept(_pdf(tmp_path / "a.pdf", [_picture()]), f"letter-{len(why)}.pdf")
     block, *_ = context._render_assets([asset], 1000)
     told = _read_asset({"asset_id": asset["id"]}, SimpleNamespace(conversation_id=None, turn_id=None, should_cancel=lambda: False))

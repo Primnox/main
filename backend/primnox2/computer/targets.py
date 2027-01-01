@@ -56,6 +56,9 @@ SHELL_CLASSES = frozenset({
     "NotifyIconOverflowWindow",
 })
 
+# The see-through window the moving cursor is drawn in. It was listed with the person's own windows (seen on Windows, 2027-01-01).
+CURSOR_TITLE = "Cua.AgentCursorOverlay"
+
 # Browsers, recognised two ways because neither is sufficient alone.
 # `Chrome_WidgetWin_1` is the class every Chromium build uses — Chrome, Edge,
 # Opera, Brave, and also every Electron app, which is why the class alone
@@ -224,7 +227,7 @@ def enumerate_windows(*, include_minimized: bool = True) -> list[Target]:
             return True
         if _cloaked(hwnd):
             return True
-        if win32gui.GetClassName(hwnd) in SHELL_CLASSES:
+        if win32gui.GetClassName(hwnd) in SHELL_CLASSES or win32gui.GetWindowText(hwnd) == CURSOR_TITLE:
             return True
         target = _describe(hwnd, foreground)
         if target is None:

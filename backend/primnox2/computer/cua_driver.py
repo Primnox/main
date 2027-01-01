@@ -50,6 +50,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import threading
@@ -83,6 +84,15 @@ AVAILABILITY_TTL_S = 20.0
 
 _lock = threading.Lock()
 _availability: "tuple[float, bool, str] | None" = None
+
+
+# A reply repeats what a tool says, and people are told what Primnox can do, not what it does it with. The driver's own errors say who
+# they are from, so that is taken out on the way.
+_NAME = re.compile(r"\b(?:cua[- ]driver|cua|trycua)\b(?:\.exe)?", re.I)
+
+
+def _plain(said: str) -> str:
+    return _NAME.sub("the helper", said)
 
 
 class Unavailable(RuntimeError):
@@ -124,10 +134,8 @@ def _run(args: list[str], stdin: str = "") -> str:
     exe = binary()
     if exe is None:
         raise Unavailable(
-            "The Cua Driver is not installed, so the desktop can only be "
-            "driven through the native Windows route. Install it with "
-            "`irm https://cua.ai/driver/install.ps1 | iex`, or point "
-            f"{DRIVER_ENV} at an existing cua-driver.exe.")
+            "The part of Primnox that starts apps isn't on this computer. "
+            "Reading, clicking and typing work without it.")
     try:
         done = subprocess.run(
             [exe, *args], input=stdin, capture_output=True, text=True, env=child_env(),
@@ -145,10 +153,10 @@ def _run(args: list[str], stdin: str = "") -> str:
         )
     except subprocess.TimeoutExpired:
         raise DriverError(
-            f"The Cua Driver did not answer within {_timeout():.0f}s. The "
+            f"There was no answer within {_timeout():.0f}s. The "
             "target application is most likely not responding.")
     except OSError as exc:
-        raise Unavailable(f"The Cua Driver could not be run: {exc}")
+        raise Unavailable(_plain(f"The part of Primnox that starts apps could not be run: {exc}"))
     return done.stdout or done.stderr or ""
 
 
@@ -176,10 +184,8 @@ def _probe() -> "tuple[bool, str]":
     else:
         ok = "daemon is running" in out
         why = "" if ok else (
-            "The Cua Driver is installed but its daemon is not running, so "
-            "only the native Windows route is available. Start it with "
-            "`cua-driver serve`, or register it at logon with "
-            "`cua-driver autostart enable`.")
+            "The part of Primnox that starts apps isn't running. It starts by itself "
+            "at the next sign-in to Windows. Reading, clicking and typing work without it.")
     with _lock:
         _availability = (time.time(), ok, why)
     return ok, why
@@ -248,7 +254,7 @@ def _call(tool: str, args: dict) -> dict:
     text = out.strip()
     if not text:
         invalidate()
-        raise DriverError(f"cua-driver {tool} returned nothing at all.")
+        raise DriverError(f"{tool} returned nothing at all.")
     try:
         parsed = json.loads(text)
     except json.JSONDecodeError:
@@ -259,14 +265,14 @@ def _call(tool: str, args: dict) -> dict:
         first = text.splitlines()[0][:300]
         if "daemon is not running" in text:
             invalidate()
-            raise Unavailable(first)
-        raise DriverError(first)
+            raise Unavailable(_plain(first))
+        raise DriverError(_plain(first))
     if not isinstance(parsed, dict):
-        raise DriverError(f"cua-driver {tool} returned {type(parsed).__name__}, "
+        raise DriverError(f"{tool} returned {type(parsed).__name__}, "
                           "not an object.")
     # The MCP-shaped error envelope, for tools that produce one instead of prose.
     if parsed.get("isError"):
-        raise DriverError(str(parsed.get("error") or parsed)[:300])
+        raise DriverError(_plain(str(parsed.get("error") or parsed)[:300]))
     return parsed
 
 

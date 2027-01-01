@@ -35,6 +35,9 @@ def narrow_paint(paint, cua_route):  # noqa: F811
     win32gui.ShowWindow(paint.hwnd, win32con.SW_RESTORE)
     win32gui.SetWindowPos(paint.hwnd, None, *NARROW, win32con.SWP_NOZORDER | win32con.SWP_NOACTIVATE)
     time.sleep(1.0)
+    from primnox2.computer import cua
+    if any(e.name == "Pencil" for e in cua.read(targets.resolve(paint.handle)).elements):
+        pytest.skip("this Paint keeps its tools on show at this width, so there is no folded group to press")
     return targets.resolve(paint.handle)
 
 

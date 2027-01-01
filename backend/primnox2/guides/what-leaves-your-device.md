@@ -63,7 +63,7 @@ immediately afterward, which is why there is a test that fails if it regresses.
 ## Update checks
 
 The desktop app asks whether a newer Primnox has been published: when it
-starts, then every six hours. The request is a plain download of one small
+starts, every hour, and when you come back to it. The request is a plain download of one small
 public file, `latest.json`, from Primnox's own downloads on Cloudflare
 (`downloads.primnox.workers.dev`), or from `github.com/Primnox/public` when those
 don't answer. It carries nothing about you or your conversations — only what any download carries: your IP

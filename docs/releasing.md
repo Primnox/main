@@ -7,7 +7,7 @@ Every release goes to two places, and installed copies ask them in this order:
 | 1. Cloudflare | `https://downloads.primnox.workers.dev/latest.json` | `/releases/vX/Primnox_X_x64-setup.exe` there |
 | 2. GitHub | [Primnox/public](https://github.com/Primnox/public/releases), `releases/latest/download/latest.json` | in the same release |
 
-Each copy asks when it starts and every six hours, downloads the installer that file
+Each copy asks when it starts, every hour and when somebody comes back to it, downloads the installer that file
 names, checks its signature against the public key built into the app, and offers
 **Update ready** in the title bar. Nothing installs until the person says so. The second
 place is asked when the first doesn't answer, answers with something else, or its

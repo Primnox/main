@@ -15,9 +15,14 @@ import {
  * stops the backend, and with it any reply in progress or window under
  * control, so it waits for the person to say when. */
 
-/* Not in the first seconds of a launch, while the backend is starting. */
-export const FIRST_CHECK_MS = 10_000;
-export const CHECK_EVERY_MS = 6 * 60 * 60 * 1000;
+/* Once the window is drawn. Asking takes a third of a second (measured 2027-01-01), and it was ten seconds and then every six hours, so a
+ * version that came out in the morning was told of in the afternoon. Now every hour, and when the person comes back to Primnox or the
+ * internet does, unless it was asked a moment ago. */
+export const FIRST_CHECK_MS = 3_000;
+export const CHECK_EVERY_MS = 60 * 60 * 1000;
+export const CHECK_ON_RETURN_MS = 15 * 60 * 1000;
+/* A download that failed is over 100 MB to try again, so that is not done every hour. */
+export const DOWNLOAD_AGAIN_MS = 6 * 60 * 60 * 1000;
 export const AUTO_CHECK_KEY = 'primnox.updates.auto';
 
 export type UpdateStatus =
@@ -57,6 +62,7 @@ export function UpdateProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
   /* One check or download at a time, whoever asked. */
   const busy = useRef(false);
+  const asked = useRef(-Infinity);
   const statusRef = useRef(status);
   statusRef.current = status;
 
@@ -82,6 +88,7 @@ export function UpdateProvider({ children }: { children: ReactNode }) {
     const now = statusRef.current;
     if (busy.current || now.kind === 'unsupported' || now.kind === 'off' || now.kind === 'installing') return;
     busy.current = true;
+    asked.current = Date.now();
     setStatus({ kind: 'checking' });
     let found: AvailableUpdate | null = null;
     try {
@@ -110,14 +117,24 @@ export function UpdateProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!ready || !auto) return;
     const due = () => {
-      const kind = statusRef.current.kind;
-      if (kind !== 'ready' && kind !== 'installing') void check();
+      const state = statusRef.current;
+      if (state.kind === 'ready' || state.kind === 'installing') return;
+      if (state.kind === 'failed' && state.update && Date.now() - asked.current < DOWNLOAD_AGAIN_MS) return;
+      void check();
+    };
+    const back = () => {
+      /* Before the first check there is nothing to come back from. */
+      if (Number.isFinite(asked.current) && Date.now() - asked.current >= CHECK_ON_RETURN_MS) due();
     };
     const first = window.setTimeout(due, FIRST_CHECK_MS);
     const every = window.setInterval(due, CHECK_EVERY_MS);
+    window.addEventListener('focus', back);
+    window.addEventListener('online', back);
     return () => {
       window.clearTimeout(first);
       window.clearInterval(every);
+      window.removeEventListener('focus', back);
+      window.removeEventListener('online', back);
     };
   }, [ready, auto, check]);
 

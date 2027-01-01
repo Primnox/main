@@ -39,7 +39,7 @@ def spotify():
                           bounds=(0, 0, 960, 1032), foreground=False, minimized=False)
 
 
-def test_the_driver_route_waits_once_for_a_chromium_tree(spotify, monkeypatch):
+def test_the_driver_route_waits_for_a_chromium_tree_and_no_longer(spotify, monkeypatch):
     stub = snapshot(element(0, "Document", "xpui"),
                     element(1, "Edit", "Address and search bar", frame={"x": 0, "y": 0, "w": 0, "h": 0}))
     full = snapshot(element(0, "Document", "Spotify"),
@@ -50,13 +50,14 @@ def test_the_driver_route_waits_once_for_a_chromium_tree(spotify, monkeypatch):
 
     def call(tool, **args):
         calls.append(tool)
-        return served.pop(0) if tool == "get_window_state" else {"ok": True}
+        return (served.pop(0) if len(served) > 1 else served[0]) if tool == "get_window_state" else {"ok": True}
 
     monkeypatch.setattr(cua_driver, "available", lambda: True)
     monkeypatch.setattr(cua_driver, "call", call)
     monkeypatch.setattr(cua.time, "sleep", lambda s: None)
     read = cua.read(spotify)
-    assert calls.count("get_window_state") == 2
+    # The stub, what came, and once more to see that it is all there. It was one wait of 1.2 s however soon it came.
+    assert calls.count("get_window_state") == 3
     names = [e.name for e in read.actionable()]
     assert "What do you want to play?" in names and "Search" in names
     assert "Address and search bar" not in names

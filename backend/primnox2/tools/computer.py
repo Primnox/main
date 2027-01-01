@@ -89,7 +89,7 @@ def _read_for(active, *, prefer: "str | None" = None):
                     native = active.read_tree()
                     if not native.blind:
                         active.route_note = (
-                            "read via native UIA: the Cua driver cap missed the active tab, "
+                            "read the first way: the second missed the active tab, "
                             "so this is the active page only; refs start with `e`.")
                         return native, False
                 # Only keep it if it actually saw something. A blind read from
@@ -1046,12 +1046,10 @@ def _read_window(args: dict, ctx: ToolContext) -> dict:
                 # told the model the window was unreadable when it plainly was
                 # not.
                 body.append(
-                    "This window was read through the Cua Driver "
-                    + ("because Primnox is configured to use it "
-                       "(PRIMNOX_COMPUTER_BACKEND=cua)."
+                    "This window was read the second way Primnox has "
+                    + ("because it is set to."
                        if _backend() == "cua" else
-                       "because it exposes no accessibility information to Primnox "
-                       "directly.")
+                       "because the first found nothing in it.")
                     + " The elements below are real and can be acted on exactly as "
                     "usual; their refs start with `c`. Use them as printed.")
             # `find` before the route: it is the advice every shortened read

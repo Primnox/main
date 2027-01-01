@@ -299,3 +299,41 @@ def test_an_updated_driver_is_asked_again(driver):
     driver.known.update(NEW)
     driver.exe.write_bytes(b"another build")
     assert cua_driver.takes("get_window_state", "full_output") and "hover" in cua_driver.tools()
+
+
+# ── What it is done with isn't named ────────────────────────────────────────
+
+def test_nothing_a_person_may_read_names_the_driver(driver, monkeypatch):
+    """A reply repeats what a tool says, and the driver's own errors say who they are from."""
+    import re
+    said = []
+    for tool in ("no_such_tool", "get_window_state"):
+        monkeypatch.setattr(cua_driver, "_run", lambda args, stdin="": "Permission denied: Cua Driver refuses operations on cua-driver.exe")
+        with pytest.raises(cua_driver.DriverError) as refused:
+            cua_driver.call(tool)
+        said.append(str(refused.value))
+    monkeypatch.setattr(cua_driver, "_run", lambda args, stdin="": "Cua Driver daemon is not running on \\\\.\\pipe\\cua-driver.")
+    with pytest.raises(cua_driver.Unavailable) as down:
+        cua_driver.call("list_apps")
+    said.append(str(down.value))
+    monkeypatch.undo()
+    monkeypatch.setattr(cua_driver, "binary", lambda: None)
+    cua_driver.invalidate()
+    said.append(cua_driver.unavailable_reason())
+    cua_driver.invalidate()
+    for words in said:
+        assert words and not re.search(r"\bcua\b|trycua", words, re.I), words
+
+
+def test_the_window_its_cursor_is_drawn_in_is_not_listed(monkeypatch):
+    titles = {1: "Cua.AgentCursorOverlay", 2: "Calculator"}
+    seen = []
+    monkeypatch.setattr(targets.win32gui, "EnumWindows", lambda visit, _: [visit(h, None) for h in titles])
+    monkeypatch.setattr(targets.win32gui, "GetForegroundWindow", lambda: 0)
+    monkeypatch.setattr(targets.win32gui, "IsWindowVisible", lambda h: True)
+    monkeypatch.setattr(targets.win32gui, "GetWindowText", titles.get)
+    monkeypatch.setattr(targets.win32gui, "GetClassName", lambda h: "Window")
+    monkeypatch.setattr(targets, "_cloaked", lambda h: False)
+    monkeypatch.setattr(targets, "_describe", lambda h, f: seen.append(h))
+    targets.enumerate_windows()
+    assert seen == [2]

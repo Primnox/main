@@ -122,5 +122,5 @@ Open Settings with <kbd>Ctrl</kbd> <kbd>,</kbd> or from your name at the foot of
 
 | Setting | What it does |
 |---|---|
-| **Check for updates automatically** | Looks when Primnox starts and every six hours. Nothing installs by itself. |
+| **Check for updates automatically** | Looks when Primnox starts, every hour, and when you come back to it. Nothing installs by itself. |
 | **Primnox** | The version, and looking for an update. |

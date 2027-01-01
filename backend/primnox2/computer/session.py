@@ -492,7 +492,7 @@ class Session:
             self.previous_cua = _detached(self.cua)
             self.cua = self._stamp(snapshot)
         self.record("read", f"read {len(snapshot.elements)} elements from "
-                            f"{self.target.title} via the Cua Driver",
+                            f"{self.target.title}",
                     status="done")
         return snapshot
 
@@ -603,7 +603,7 @@ class Session:
             raise LookupError({
                 "page": "This page has not been read yet, so 'p' refs mean "
                         "nothing. Call read_page first.",
-                "cua": "This window has not been read through the Cua Driver "
+                "cua": "This window has not been read that way "
                        "yet, so 'c' refs mean nothing. Read it again — the "
                        "refs you were given belong to whichever read produced "
                        "them.",

@@ -90,7 +90,7 @@ that succeeds, verifies, and is wrong.
 
 Refs from different backends carry different prefixes and are not
 interchangeable: `e3@7` is a window element, `p3@7` is a browser page element,
-`c3@7` came from the Cua Driver. Use whichever the result actually printed.
+`c3@7` is a window element read another way. Use whichever the result actually printed.
 
 ## When something fails, do NOT send the same call again
 
