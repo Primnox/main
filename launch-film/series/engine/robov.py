@@ -251,6 +251,6 @@ for job in TS:
         if gel:put(o.data,'col','FLOAT_COLOR','POINT',np.tile((*GEL,1.),(len(pp_),1)));z_=sizes(pp_,pi_.astype(int));put(o.data,'sw','FLOAT','POINT',.55*z_);put(o.data,'ss','FLOAT','POINT',.55*z_)
         moves(o,T(pp_),T(rd(b_+'v','f4').reshape(-1,3)))
     for (o,e_),k_ in zip(LAMPS,(J.get('light') or [1,1,1,0])):o.data.energy=e_*k_
-    S.frame_set(1);cam.angle=2*math.atan(math.tan(f/2));fo=v.get('foc') or [J['drop'][0],.9,J['drop'][1]];cam.dof.focus_distance=max(1,(Vector((fo[0],-fo[2],fo[1]))-p).length-.5);cam.dof.aperture_fstop=(cam.lens/1000)/(2*D*.0115)
+    S.frame_set(1);cam.angle=2*math.atan(math.tan(f/2));fo=v.get('foc') or [J['drop'][0],.9,J['drop'][1]];cam.dof.focus_distance=max(1,(Vector((fo[0],-fo[2],fo[1]))-p).length-.5);cam.dof.aperture_fstop=(cam.lens/1000)/(2*D*.0115*v.get('dof',1))
     p=v['pool'];aim(KEY,(p[0]-6.5,7.5,11.5),(p[0]+.3,0,0));aim(RIM,(p[0]+10,12,4.5),(p[0],0,.5));aim(KICK,(p[0]+2,-15,3.2),(p[0],0,0));aim(SPOT,(J['drop'][0]+1.,-5.5,15),(J['drop'][0],.3,.6))
     S.render.filepath=os.path.abspath(f'{out}/{E["name"]}.part.jpg');t1=time.time();bpy.ops.render.render(write_still=True);os.replace(f'{out}/{E["name"]}.part.jpg',f'{out}/{E["name"]}.jpg');print('DONE',t,round(time.time()-t0,1),'s, building',round(t1-t0,1),flush=True)

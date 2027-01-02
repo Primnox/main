@@ -137,7 +137,7 @@ const SET={
       track(-.10,[[K(6)+.08,.46,.22,'in'],[K(7)-.03,.2,-.10,'catch'],[CL+.16,.5,.12]])),
      {t:fell2-.19,hit:fell2,to:[OFF+.52,2.44],yaw:-.24,hop:1.25},
      on(K(15.9),track(.52,[]),track(-.38,[[K(16.45),.46,.06]]),track(-.75,[]))]}]})(),
-  cam:CAM({S:11.2,T:[X0+.60,.12,0],pool:[X0+.3,0,14],foc:[X0+OFF,.9,1.4]})}},
+  cam:CAM({S:11.2,T:[X0+.60,.12,0],pool:[X0+.3,0,14],foc:[X0+OFF,.9,.7],dof:.5})}},
 
  // agents. Nine of them, out of itself. They are gone before they did anything
  2:W=>{const P=1.80,R=.205,row=i=>[X0+(i-4)*.475,.02,1.98],burst=[...Array(9)].map((_,i)=>{const a=[-.9,.55,-.35,.95,0,-.75,.4,-.55,.8][i];return {from:[X0+a*.8,1.5+.5*Math.cos(a*2),.9],land:[row(i)[0]+.16*(hash(i,3)-.5),.02,1.98+.34*(hash(i,7)-.5)],T:.34+.11*hash(i,9)}}),
