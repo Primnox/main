@@ -136,6 +136,7 @@ It is animated, not shot, and stands as it is in `cuts/old-1-same-path.mp4` from
 | `photos/act-1` to `act-4` | The key frames, in the order of the film |
 | `photos/not-used` | What was tried: a night desert with a line of people, plaster letters, cards in a hall |
 | `takes/` | Every AI take as it came out of MAGI-2. For the timing, not for the film |
+| `series/` | The ten tiny films before it, "day X of trying to be a normal AI". Start with `series/START-HERE.md` |
 | `cuts/acts-1-and-2.mp4` | The film so far, 41 seconds |
 | `cuts/old-1-same-path.mp4` | The first trailer, 1:48: all animated in code, no AI video. **The first 30 seconds work; from 0:30 it doesn't**, and has to be made again. Also where the ending is |
 | `cuts/old-2-rapid-test.mp4` | 51 shots in 15 seconds. Random pretty pictures: what not to do |
