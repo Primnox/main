@@ -110,6 +110,7 @@ One a day, always at the same time. The text is always just the title, for examp
 | `filmD.js` | a quick preview of a day, drawn in the browser |
 | `exD.js` | writes a day's pictures as shapes for `robov.py`, with their speed for the motion blur |
 | `sound.py` | the small sounds, made from nothing, and when each one comes (`DAYS`) |
+| `words.py` | writes the words of all ten days onto the lettering picture, and the follower number of day 7 |
 | `join.py` | the colours, the pictures and the sound, put together |
 
 Blender as a Python module: `pip install bpy==5.3.1`. Check that it all works with this, from inside `engine/`:
@@ -122,26 +123,34 @@ It makes the three pictures in `look/`, but small and without the final colours.
 
 ## How a day moves (for Claude)
 
-Day 1 moves. The other nine don't yet: each needs its own entry in `SET` in `days.js` and in `DAYS` in `sound.py`.
+All ten move and have their sounds. Each is one entry in `SET` in `days.js` and one in `DAYS` in `sound.py`. If you move something in one, move its sound in the other.
 
 - The drop is a weight on springs. You only write what it wants (`h` how tall, `x` and `z` where its top leans, `bow` bending down) and what hits it (`hits`). The swinging and the wobble come by themselves. Don't draw them.
 - Leaning towards the camera can't be seen from here. Let it lean to a side, or use `bow`, which gives it a foot, a neck and a head.
 - The eyes lie on its skin and slide because of their weight. `slip` says how fast, `to` where on the card they end up. The right half of the card is free, the words are on the left.
 - Before the flip the card in front says what all the others say. That way one can read it once.
+- `turn` says when a card turns over and what it says then, `belt` moves the belt, `at` moves the drop, `parts` are the small things (eyes, little drops, the bubble), `light` turns the lamps down and the spotlight on.
+- In day 5 the cards in the drop's own row are empty: it sits on them, so they can't turn over with the others.
 - The belt stands still at the same spot as in the stills, so the cards lie as in `look/`.
 
-From inside `engine/`, day 1 from nothing to film:
+**Day 7 needs the real number on the day you post it.** It says 11 now. Write the new one with this, then make the day again:
+
+```bash
+python3 words.py 23
+```
+
+From inside `engine/`, day 1 from nothing to film (for another day put its number in place of the 1):
 
 ```bash
 python3 -m http.server 8130 --bind 127.0.0.1 &
 ```
 
 ```bash
-for k in 0 1 2 3; do node filmD.js 1 quick $k 4 & done; wait %2 %3 %4 %5
+(for k in 0 1 2 3; do node filmD.js 1 quick $k 4 & done; wait)
 ```
 
 ```bash
-for k in 0 1 2 3; do node exD.js 1 shapes $k 4 & done; wait %2 %3 %4 %5
+(for k in 0 1 2 3; do node exD.js 1 shapes $k 4 & done; wait)
 ```
 
 ```bash

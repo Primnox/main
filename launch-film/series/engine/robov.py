@@ -69,20 +69,22 @@ def area(name,sz,sy,pw,col):
 from mathutils import Vector
 def aim(o,p,t):o.location=p;o.rotation_euler=(Vector(t)-Vector(p)).to_track_quat('-Z','Y').to_euler()
 KEY=area('key',6.5,5,4300,(1,.945,.87));RIM=area('rim',1.2,12,1500,(.80,.88,1));KICK=area('kick',9,2,260,(1,.90,.80))
+# a day can turn the lamps down, and has a spotlight of its own (days.js, light)
+sp_=bpy.data.lights.new('spot','SPOT');sp_.spot_size=.31;sp_.spot_blend=.22;sp_.shadow_soft_size=.22;sp_.energy=0;sp_.color=(1,.95,.87);SPOT=bpy.data.objects.new('spot',sp_);S.collection.objects.link(SPOT);LAMPS=[(KEY,4300),(RIM,1500),(KICK,260),(SPOT,20000)]
 w=bpy.data.worlds.new('w');S.world=w;w.use_nodes=True;w.node_tree.nodes['Background'].inputs[0].default_value=(.55,.62,.8,1);w.node_tree.nodes['Background'].inputs[1].default_value=.006;lp_=w.node_tree.nodes.new('ShaderNodeLightPath');mm=w.node_tree.nodes.new('ShaderNodeMath');mm.operation='MULTIPLY_ADD';mm.inputs[1].default_value=-.006;mm.inputs[2].default_value=.006;w.node_tree.links.new(lp_.outputs['Is Camera Ray'],mm.inputs[0]);w.node_tree.links.new(mm.outputs[0],w.node_tree.nodes['Background'].inputs[1])
 cam=bpy.data.cameras.new('c');co=bpy.data.objects.new('c',cam);S.collection.objects.link(co);S.camera=co;cam.sensor_fit='VERTICAL';cam.sensor_height=24;cam.dof.use_dof=True;cam.dof.aperture_blades=9
 rd=lambda p,t:np.fromfile(p,t);gp=rd(ex+'/card_p.bin','f4').reshape(-1,3);gi=rd(ex+'/card_i.bin','u4').reshape(-1,3)[:,::-1]
 def put(me,name,typ,dom,data):
     a=me.attributes.new(name,typ,dom);a.data.foreach_set({'FLOAT':'value','FLOAT_VECTOR':'vector','FLOAT_COLOR':'color','FLOAT2':'vector'}[typ],np.asarray(data,'f4').ravel())
 live=[]
-def sizes(p,f):
-    # how big the piece is that every point belongs to: light goes less deep into a small drop
+def sizes(p,f,flat=False):
+    # how big the piece is that every point belongs to: light goes less deep into a small drop. In a day also into a flat one, or it turns white
     lab=np.arange(len(p))
     while 1:
         m=lab[f].min(1);q=lab.copy();np.minimum.at(q,f.ravel(),np.repeat(m,3));q=q[q]
         if (q==lab).all():break
         lab=q
-    lo=np.full((len(p),3),1e9);hi=-lo;np.minimum.at(lo,lab,p);np.maximum.at(hi,lab,p);return ((hi-lo).max(1)[lab]/2.2).clip(.02,1)
+    lo=np.full((len(p),3),1e9);hi=-lo;np.minimum.at(lo,lab,p);np.maximum.at(hi,lab,p);q=hi-lo;q=np.minimum(q.max(1),1.15*q.min(1)) if flat else q.max(1);return (q[lab]/2.2).clip(.02,1)
 bpy.context.preferences.edit.keyframe_new_interpolation_type='LINEAR'
 def moves(o,co,v):
     # where it is a frame earlier and a frame later, so the open shutter sees it travel
@@ -121,7 +123,11 @@ def eyemat(k):
     b.inputs['Base Color'].default_value=(*c,1);b.inputs['Roughness'].default_value=.12 if k=='ink' else .28;b.inputs['Coat Weight'].default_value=1.;b.inputs['Coat Roughness'].default_value=.03
     if k=='white':b.inputs['Emission Color'].default_value=(1,.97,.92,1);b.inputs['Emission Strength'].default_value=.18
     return m
-EM={}
+EM={};GEL=(.27050,.30054,.75294)
+def bubble():
+    # a skin that is hardly there: seen at its edge and where the lamp is in it
+    m=bpy.data.materials.new('bubble');m.use_nodes=True;N=m.node_tree.nodes;K=m.node_tree.links;N.clear();a=N.new('ShaderNodeBsdfTransparent');a.inputs[0].default_value=(.90,.91,1,1);g=N.new('ShaderNodeBsdfGlossy');g.inputs['Color'].default_value=(.92,.93,1,1);g.inputs['Roughness'].default_value=.03;d=N.new('ShaderNodeBsdfDiffuse');d.inputs[0].default_value=(.50,.53,.95,1)
+    f=N.new('ShaderNodeLayerWeight');f.inputs[0].default_value=.30;x=N.new('ShaderNodeMixShader');K.new(f.outputs['Facing'],x.inputs[0]);K.new(a.outputs[0],x.inputs[1]);K.new(d.outputs[0],x.inputs[2]);h=N.new('ShaderNodeFresnel');h.inputs[0].default_value=1.5;y=N.new('ShaderNodeMixShader');K.new(h.outputs[0],y.inputs[0]);K.new(x.outputs[0],y.inputs[1]);K.new(g.outputs[0],y.inputs[2]);o=N.new('ShaderNodeOutputMaterial');K.new(y.outputs[0],o.inputs[0]);return m
 def face(drop,p,J,E):
     """E: size, gap, up, turn (how far it looks along the belt), look (x,y), eyes [(open,width,tilt,lift)]*2, mat"""
     me=drop.data;n=len(me.vertices);co=np.empty(n*3,'f4');me.vertices.foreach_get('co',co);co=co.reshape(-1,3);F=[tuple(q.vertices) for q in me.polygons];T_=BVHTree.FromPolygons([tuple(c) for c in co],F)
@@ -224,7 +230,7 @@ for job in TS:
     put(me,'uvR','FLOAT_VECTOR','POINT',np.c_[uv[:,0],1-uv[:,1],np.zeros(len(uv))]);S4=rep(m[:,8:12]);put(me,'soak','FLOAT','POINT',np.hypot(L[:,0]-S4[:,0],L[:,2]-S4[:,1]));put(me,'rad','FLOAT','POINT',np.where(S4[:,2]>=.999,99,np.where(S4[:,2]>1e-4,S4[:,2]*6.4,-99)));put(me,'wet','FLOAT','POINT',S4[:,3]);put(me,'loc','FLOAT_VECTOR','POINT',np.c_[L[:,0]+rep(m[:,13:14])[:,0]*7.3,L[:,2],L[:,1]])
     moves(o,T(P),VC);lp=rd(f'{ex}/{t}.lp','f4').reshape(-1,3)
     if len(lp):
-        li=rd(f'{ex}/{t}.li','u4').reshape(-1,3);lc=rd(f'{ex}/{t}.lc','f4').reshape(-1,3);ln=rd(f'{ex}/{t}.ln','f4').reshape(-1,3);o=obj('drop',T(lp),li,MG);live.append(o);put(o.data,'col','FLOAT_COLOR','POINT',np.c_[np.nan_to_num(lc),np.ones(len(lc))]);z_=sizes(lp,li.astype(int));put(o.data,'sw','FLOAT','POINT',.55*z_);put(o.data,'ss','FLOAT','POINT',.55*z_);r_=np.linalg.norm(lp-np.array([J['drop'][0],1.,J['drop'][1]]),axis=1);w_=(np.exp(-(r_/2.3)**4) if not J['jy'] else np.ones(len(lp)))[:,None];VL=T((w_*np.array([[J['dv'][0],J['jy'],J['dv'][1]]])+(1-w_)*np.array([[-J['bv'],0,0]]))/24);VL=T(rd(f'{ex}/{t}.lv','f4').reshape(-1,3)) if os.path.exists(f'{ex}/{t}.lv') else VL;o.data.normals_split_custom_set_from_vertices(T(ln).tolist());moves(o,T(lp),VL)
+        li=rd(f'{ex}/{t}.li','u4').reshape(-1,3);lc=rd(f'{ex}/{t}.lc','f4').reshape(-1,3);ln=rd(f'{ex}/{t}.ln','f4').reshape(-1,3);o=obj('drop',T(lp),li,MG);live.append(o);put(o.data,'col','FLOAT_COLOR','POINT',np.c_[np.nan_to_num(lc),np.ones(len(lc))]);z_=sizes(lp,li.astype(int),'parts' in J);put(o.data,'sw','FLOAT','POINT',.55*z_);put(o.data,'ss','FLOAT','POINT',.55*z_);r_=np.linalg.norm(lp-np.array([J['drop'][0],1.,J['drop'][1]]),axis=1);w_=(np.exp(-(r_/2.3)**4) if not J['jy'] else np.ones(len(lp)))[:,None];VL=T((w_*np.array([[J['dv'][0],J['jy'],J['dv'][1]]])+(1-w_)*np.array([[-J['bv'],0,0]]))/24);VL=T(rd(f'{ex}/{t}.lv','f4').reshape(-1,3)) if os.path.exists(f'{ex}/{t}.lv') else VL;o.data.normals_split_custom_set_from_vertices(T(ln).tolist());moves(o,T(lp),VL)
     off=J['bx']%.62;lo=max(-5,int((v['T'][0]-30)//.62))
     for i,o in enumerate(slats):
         d=(lo+i)*.62-off;px,py,a=d,-.50,0
@@ -237,9 +243,14 @@ for job in TS:
     FO=face(live[1],p,J,E) if E.get('eyes') else []
     if E.get('robots'):FO+=robots(P,m,n,nv,J,p,E)
     for w_,h_,cut_,x_,y_,z_,rx,ry,rz in E.get('bars',[]):FO.append(bar(w_,h_,cut_,(J['drop'][0]+x_,-(J['drop'][1]+z_),y_),(rx,ry,rz)))
-    # a day with movement brings its eyes along, already in their place (days.js)
-    for i in range(J.get('eyes',0)):
-        b_=f'{ex}/{t}.e{i}';EM['ink']=EM.get('ink') or eyemat('ink');o=obj('eye',T(rd(b_+'p','f4').reshape(-1,3)),rd(b_+'i','u4').reshape(-1,3),EM['ink']);moves(o,T(rd(b_+'p','f4').reshape(-1,3)),T(rd(b_+'v','f4').reshape(-1,3)));live.append(o)
+    # a day with movement brings its other parts along, already in their place (days.js): eyes, small drops, a bubble
+    for i,k_ in enumerate(J.get('parts',[])):
+        b_=f'{ex}/{t}.e{i}';pp_=rd(b_+'p','f4').reshape(-1,3);pi_=rd(b_+'i','u4').reshape(-1,3);gel=k_=='gel'
+        if not gel:EM[k_]=EM.get(k_) or (bubble() if k_=='bubble' else eyemat(k_))
+        o=obj(k_,T(pp_),pi_,MG if gel else EM[k_]);live.append(o)
+        if gel:put(o.data,'col','FLOAT_COLOR','POINT',np.tile((*GEL,1.),(len(pp_),1)));z_=sizes(pp_,pi_.astype(int));put(o.data,'sw','FLOAT','POINT',.55*z_);put(o.data,'ss','FLOAT','POINT',.55*z_)
+        moves(o,T(pp_),T(rd(b_+'v','f4').reshape(-1,3)))
+    for (o,e_),k_ in zip(LAMPS,(J.get('light') or [1,1,1,0])):o.data.energy=e_*k_
     S.frame_set(1);cam.angle=2*math.atan(math.tan(f/2));fo=v.get('foc') or [J['drop'][0],.9,J['drop'][1]];cam.dof.focus_distance=max(1,(Vector((fo[0],-fo[2],fo[1]))-p).length-.5);cam.dof.aperture_fstop=(cam.lens/1000)/(2*D*.0115)
-    p=v['pool'];aim(KEY,(p[0]-6.5,7.5,11.5),(p[0]+.3,0,0));aim(RIM,(p[0]+10,12,4.5),(p[0],0,.5));aim(KICK,(p[0]+2,-15,3.2),(p[0],0,0))
+    p=v['pool'];aim(KEY,(p[0]-6.5,7.5,11.5),(p[0]+.3,0,0));aim(RIM,(p[0]+10,12,4.5),(p[0],0,.5));aim(KICK,(p[0]+2,-15,3.2),(p[0],0,0));aim(SPOT,(J['drop'][0]+1.,-5.5,15),(J['drop'][0],.3,.6))
     S.render.filepath=os.path.abspath(f'{out}/{E["name"]}.part.jpg');t1=time.time();bpy.ops.render.render(write_still=True);os.replace(f'{out}/{E["name"]}.part.jpg',f'{out}/{E["name"]}.jpg');print('DONE',t,round(time.time()-t0,1),'s, building',round(t1-t0,1),flush=True)
