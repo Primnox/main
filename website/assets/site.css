@@ -84,10 +84,6 @@ h2 { font-size: clamp(42px, 7.4vw, 124px); }
 .bar nav a:hover { background: var(--up); color: var(--text); }
 .bar nav a[aria-current] { color: var(--text); font-weight: 700; }
 
-/* A word to everybody, under the bar (_parts/bar.html). */
-.notice { margin: 0 var(--edge) var(--gap); padding: 14px 20px; border-radius: 16px; background: var(--up); color: var(--text); font-size: 17px; line-height: 1.4; }
-.notice[hidden] { display: none; }
-
 main { padding: 0 var(--edge); }
 
 /* ── Tiles ──────────────────────────────────────────────────────────────── */
