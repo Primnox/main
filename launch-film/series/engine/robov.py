@@ -119,9 +119,10 @@ BAR=[path('M22 8 C22 6.3 20.6 5 18.9 5.4 L15.2 6.3 C13.8 6.6 12.8 7.9 12.8 9.3 L
 def glint():
     m=bpy.data.materials.new('glint');m.use_nodes=True;b=m.node_tree.nodes['Principled BSDF'];b.inputs['Base Color'].default_value=(1,1,1,1);b.inputs['Emission Color'].default_value=(1,1,1,1);b.inputs['Emission Strength'].default_value=1.2;return m
 def eyemat(k):
-    m=bpy.data.materials.new('eye'+k);m.use_nodes=True;b=m.node_tree.nodes['Principled BSDF'];c={'ink':(.010,.010,.022),'white':(.86,.84,.79)}[k]
+    m=bpy.data.materials.new('eye'+k);m.use_nodes=True;b=m.node_tree.nodes['Principled BSDF'];c={'ink':(.010,.010,.022),'white':(.86,.84,.79),'grey':(.115,.115,.122),'glow':(.9,.88,.83)}[k]
     b.inputs['Base Color'].default_value=(*c,1);b.inputs['Roughness'].default_value=.12 if k=='ink' else .28;b.inputs['Coat Weight'].default_value=1.;b.inputs['Coat Roughness'].default_value=.03
-    if k=='white':b.inputs['Emission Color'].default_value=(1,.97,.92,1);b.inputs['Emission Strength'].default_value=.18
+    if k=='grey':b.inputs['Roughness'].default_value=.42;b.inputs['Coat Weight'].default_value=.25;b.inputs['Coat Roughness'].default_value=.25
+    if k in('white','glow'):b.inputs['Emission Color'].default_value=(1,.97,.92,1);b.inputs['Emission Strength'].default_value=.42 if k=='white' else 1.1
     return m
 EM={};GEL=(.27050,.30054,.75294)
 def bubble():

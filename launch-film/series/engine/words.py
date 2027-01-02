@@ -9,11 +9,16 @@ def line(g,x,y,s,z,ls):
     # every letter at its place with the pairs kept, a little closer than the font has it
     f=font(z)
     for i,c in enumerate(s):g.text((x+f.getlength(s[:i+1])-f.getlength(c)+i*ls*z,y),c,font=f,fill=255,anchor='ls')
-def field(L,sizes,lead=.97,x=62):
-    im=Image.new('L',(960,540));g=ImageDraw.Draw(im);k=min([1]+[824/width(font(z),s,-.042*z) for s,z in zip(L,sizes)]);Z=[round(z*k) for z in sizes];cap=.70;h=cap*Z[0]+sum(lead*z for z in Z[1:]);y=(540-h)/2+cap*Z[0]+4
+def field(L,sizes,lead=.97,x=62,up=0):
+    im=Image.new('L',(960,540));g=ImageDraw.Draw(im);k=min([1]+[824/width(font(z),s,-.042*z) for s,z in zip(L,sizes)]);Z=[round(z*k) for z in sizes];cap=.70;h=cap*Z[0]+sum(lead*z for z in Z[1:]);y=(540-h)/2+cap*Z[0]+4-up
     for i,(s,z) in enumerate(zip(L,Z)):
         if i:y+=lead*z
         line(g,x,y,s,z,-.042)
+    return im
+def without(im,boxes):
+    # letters that somebody took
+    im=im.copy();g=ImageDraw.Draw(im)
+    for b in boxes:g.rectangle(b,fill=0)
     return im
 ai=lambda *L,z=160:field(L,[z]*len(L))
 day=lambda n,w:field([f'day {n}:',*w.split('|')],[154]+[214]+[] if '|' not in w else [126,172,172],.93)
@@ -26,7 +31,10 @@ W={ # what the others say                     their answers
  'many':ai(str(N),'followers.' if N!=1 else 'follower.',z=200),'less':ai(str(N-1),'followers.' if N-1!=1 else 'follower.',z=200),'part':ai('took part.',z=200),
  # people. Small letters, no full stop, typed in bed
  'is5':me('is 2 + 2 = 5',z=190),'is6':me('so is it 6',z=200),'sleep':me('cant sleep',z=200),
- 'blink':ai('Now','they','blink.',z=134)}
+ 'blink':ai('Now','they','blink.',z=134),
+ # the long one with the others in it. The drop takes the two round letters for its eyes (days.js knows where they lie)
+ 'too':field(['Me too.'],[235],up=92)}
+W['met']=without(W['too'],[(530,0,798,540)])
 KEEP={'eyes':87,'d1':90,'d2':91,'d3':92,'blank':95}
 if __name__=='__main__':
     if N<1:sys.exit('day 7 needs at least one follower, or nobody can leave')

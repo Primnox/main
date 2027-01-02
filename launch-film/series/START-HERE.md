@@ -140,7 +140,7 @@ All ten move and have their sounds. Each is one entry in `SET` in `days.js` and 
 python3 words.py 23
 ```
 
-**eyes, fifteen seconds** is `eyes` instead of a day's number. Picture, sounds and music count the same beat (.584 s, `K` in all three files), so whatever moves in one has to move in the others. It needs its music first:
+**eyes, fifteen seconds** is `eyes` instead of a day's number. **`metoo`** is the same joke with other agents in it: three grey ones with perfect eyes stand behind the drop, it wants eyes too, and ends up wearing the two round letters of its own card. It never says "day 1": the picture tells why it wants them. Picture, sounds and music count the same beat (.584 s, `K` in all three files), so whatever moves in one has to move in the others. It needs its music first:
 
 ```bash
 python3 music.py eyes music.wav && python3 sound.py eyes eyes.wav music.wav

@@ -58,6 +58,63 @@ def eyes():
     p('bass',22,['C2','C3'],.4,92);p('tuba',22,'C2',.22,76);p('pizz',22,['E4','Bb4'],.2,70)
     p('bass',22.5,['F2','F3'],.7,104);p('tuba',22.5,'F1',.30,88);p('pizz',22.5,['F4','A4','C5','F5'],.5,92);p('bsn',22.5,'F3',.16,84);p('perc',22.5,36,.1,56)
     return 15.0,E,G
+def metoo():
+    """The same little band. The others have a tune too: three short notes, always exactly the same"""
+    E={k:[] for k in BAND};G={k:[] for k in BAND}
+    def p(w,k,n,d,v=80):
+        for q in(n if isinstance(n,(list,tuple)) else [n]):E[w].append((k,nr(q) if isinstance(q,str) else q,d,v))
+    def slide(w,k0,k1,a,b,v=84,up=None):p(w,k0,a,k1-k0+(.10 if up else 0),v);G[w].append((k0,k1,b,up))
+    def oom(k,lo,ch,v=70):p('tuba',k,lo,.38,v);p('bass',k,lo[:-1]+str(int(lo[-1])+1),.4,v+6);p('pizz',k+.5,ch,.3,v-6);p('horn',k+.5,ch[:2],.2,v-26)
+    hit=lambda k,lo,ch,v:(p('pizz',k,ch,.25,v),p('bass',k,lo,.3,v),p('tuba',k,nr(lo)-12,.16,v-14),p('perc',k,38,.1,v-34))
+    they=lambda k,v=84,n=('C5','F5','A5'):(p('pic',k,n,.12,v),p('pizz',k,n,.12,v-10))
+    # the others. Everything they do is right
+    p('bass',-2,'F2',.4,64);they(-1.5);p('bass',-1,'C3',.4,60);p('pizz',-.5,['A4','C5'],.2,62)
+    # it looks up at them, and back at itself
+    slide('bsn',-.1,.9,'C4',7,86);they(1.25,72);p('bass',1.1,'C3',.3,58);p('bsn',1.5,'G3',.2,62);p('bsn',1.75,'Bb3',.2,68)
+    p('pizz',2,['C5','C4'],.4,86);p('pizz',2.5,'G4',.3,52);p('pizz',3,['E5','E4'],.4,92);p('pizz',3.5,['G4','Bb4'],.2,58);p('pizz',3.75,['A4','C5'],.2,64)
+    # me too. A very small parade
+    hit(4,'C3',['E4','Bb4','C5','E5'],104);p('perc',4,36,.2,70)
+    for k,lo,ch in((4.5,'F2',['A4','C5','F5']),):oom(k,lo,ch,76)
+    for w,o in(('clar',0),('bsn',-12)):
+        for k,n,d,v in((4.5,'C5',.40,96),(5,'F5',.22,96),(5.25,'A5',.35,98)):p(w,k,nr(n)+o,d,v-(8 if w=='bsn' else 0))
+    p('perc',4.5,36,.2,58);p('perc',5,38,.1,46);p('perc',5.25,38,.1,40)
+    they(5.75);slide('clar',6,6.32,'A5',-7,88);p('bass',6,'E3',.3,70)
+    # there they go
+    slide('bsn',6.38,6.92,'F4',-8,96,2);hit(7,'F3',['A4','C5','F5'],98)
+    slide('clar',7.14,7.92,'Bb5',-8,98,2);hit(8,'G3',['B4','D5','G5'],102)
+    slide('bsn',8.06,8.42,'G4',-6,100,2);hit(8.5,'Ab3',['C5','Eb5','Ab5'],104)
+    slide('clar',8.56,8.90,'C6',-6,100);slide('bsn',8.56,8.90,'A3',8,98)
+    for i in range(8):p('bass',7+i*.25,nr('G2')+i//2,.12,60+3*i)
+    for i in range(6):p('pizz',8.25+i*.125,nr('A4')+i,.1,70+5*i);p('perc',8.25+i*.125,38,.06,26+5*i)
+    # caught. Nobody moves, and nobody plays
+    p('pizz',9,['E4','Bb4','C5','E5','C6'],.12,118);p('tuba',9,'C2',.14,104);p('bass',9,'C3',.2,112);p('clar',9,'C6',.12,104);p('bsn',9,'C4',.12,100);p('horn',9,['E4','Bb4'],.12,88);p('perc',9,38,.1,76);p('perc',9,36,.1,74)
+    # they blink
+    they(10.25,92)
+    for i in range(4):p('pizz',10.5+i*.115,nr('B4')-i*2,.1,74-4*i)
+    p('bass',11,['Ab2','Ab3'],.4,96);p('bass',11.5,['Db2','Db3'],.5,98);p('tuba',11.5,'Db2',.3,58)
+    # it looks for them. On tiptoe
+    for k,n in((12,'D3'),(13,'A2')):p('bass',k,n,.4,62)
+    for k,ch in((12.5,['F4','A4']),(13.5,['E4','A4'])):p('pizz',k,ch,.25,44)
+    for k,n,d,v in((12,'A3',.40,72),(12.5,'D4',.35,78),(12.87,'E4',.12,66),(13,'F4',.42,84),(13.5,'D4',.3,76)):p('bsn',k,n,d,v)
+    # found something
+    for i,n in enumerate(['C4','D4','E4','F4','G4','A4','Bb4','C5']):p('pizz',13.95+i*.125,n,.12,60+6*i);p('clar',13.95+i*.125,nr(n)+12,.12,48+6*i)
+    for i in range(10):p('perc',14.2+i*.08,38,.05,22+4*i)
+    # never was anybody prouder. The whole band
+    oom(15,'F2',['A4','C5','F5'],90);oom(16,'C2',['A4','C5','F5'],84)
+    for w,o,dv in(('clar',0,0),('bsn',-12,-4),('pic',12,-8),('trb',-12,-12)):
+        for k,n,d,v in((15,'C5',.55,110),(15.75,'C5',.2,98),(16,'F5',.42,112),(16.5,'A5',.30,110)):p(w,k,nr(n)+o,d,v+dv)
+    p('perc',15,36,.2,86);p('perc',15,49,.5,60)
+    for k,v in((15,66),(15.75,46),(16,62),(16.25,44),(16.5,56)):p('perc',k,38,.1,v)
+    # they look at each other
+    p('bass',17,'B2',.25,62);p('pizz',17,['D5','F5'],.10,58);p('pizz',17.5,['Db5','E5'],.10,54);p('bass',17.95,'C3',.25,66)
+    # and now they have them too. Their three notes, a little too low
+    they(18.5,104,('B4','E5','Ab5'));p('horn',18.5,['E4','Ab4'],.3,70);p('tuba',18.5,'E2',.16,70)
+    # one of its own goes
+    slide('clar',19.1,19.95,'C6',-22,102);p('bass',20.25,['C2','C3'],.4,88);p('pizz',20.25,['E4','Bb4'],.2,66)
+    # and so do theirs
+    for w,n,b in(('pic','A5',-14),('clar','F5',-14),('trb','C4',-14)):slide(w,21,21.55,n,b,96)
+    p('bass',21.75,['F2','F3'],.8,108);p('tuba',21.75,'F1',.34,94);p('pizz',21.75,['F4','A4','C5','F5'],.5,96);p('bsn',21.75,'F3',.16,86);p('perc',21.75,36,.1,64)
+    return 15.0,E,G
 def play(w,ev,gl,L):
     # one instrument by itself, dry
     pr,pan,g=BAND[w];ch=9 if w=='perc' else 0;M=[(0,0,mido.Message('program_change',channel=ch,program=pr)),(0,1,mido.Message('control_change',channel=ch,control=101,value=0)),(0,2,mido.Message('control_change',channel=ch,control=100,value=0)),(0,3,mido.Message('control_change',channel=ch,control=6,value=24)),(0,4,mido.Message('control_change',channel=ch,control=7,value=112))]
@@ -85,7 +142,7 @@ def room(y,pan,send):
         X=np.fft.rfft(ir);f=np.fft.rfftfreq(n,1/SR);ir=np.fft.irfft(X/np.sqrt(1+(180/np.maximum(f,1))**4)/np.sqrt(1+(f/3800)**4),n);ir/=np.sqrt((ir**2).sum());m=len(y)+n
         o.append(y*np.sqrt((1+c*pan)/2)*1.2+send*np.fft.irfft(np.fft.rfft(y,m)*np.fft.rfft(ir,m),m)[:len(y)])
     return np.stack(o,1)
-FILMS={'eyes':eyes};QUIET={'eyes':[(10.35,12.3),(21.45,21.9)]}
+FILMS={'eyes':eyes,'metoo':metoo};QUIET={'eyes':[(10.35,12.3),(21.45,21.9)],'metoo':[(9.35,10.2),(17.98,18.45),(20.55,20.95)]}
 if __name__=='__main__':
     L,E,G=FILMS[sys.argv[1]]();mix=0;ST={}
     for w in BAND:

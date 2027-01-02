@@ -64,11 +64,15 @@ function place(E,t){const f=E.free;if(f&&t>=f.t){const q=t-f.t;let p,Q=f.q.clone
   return {free:1,p,Q,loose:cl(q/.10)}}
  const i=cl((t-E.t)*240,0,E.L.length-1),a=Math.floor(i),b=Math.min(E.L.length-1,a+1),k=i-a;return {n:norm([0,1,2].map(j=>lerp(E.L[a].n[j],E.L[b].n[j],k))),ti:lerp(E.L[a].ti,E.L[b].ti,k),loose:0}}
 const RINGS=(()=>{const R=[];for(let i=0;i<=20;i++){const a=(i/20-.5)*Math.PI;R.push([Math.pow(Math.max(0,Math.cos(a)),.42),Math.sin(a)])}return R})();
-function eyeMesh(E,t){const Z=E.out||(E.out=flat(E.w,E.h,E.cut)),N=Z.length,P=new Float32Array(N*RINGS.length*3),a=t-E.t;
+// a round letter: how wide, how high, how thick at the side and at the top. The same as the one on the card
+const TUBE=[...Array(14)].map((_,i)=>{const a=i/14*2*Math.PI,c=Math.cos(a),s=Math.sin(a);return [Math.sign(c)*Math.pow(Math.abs(c),.5),Math.sign(s)*Math.pow(Math.abs(s),.7)]}),letter=([w,h,sw,st])=>TUBE.map(([c])=>[...Array(56)].map((_,j)=>{const b=j/56*2*Math.PI;return [Math.cos(b)*(w/2-sw/2+c*sw/2),Math.sin(b)*(h/2-st/2+c*st/2)]})),O=[.60,.62,.16,.135];
+const ringIdx=(M,N)=>{const I=[];for(let i=0;i<M;i++)for(let j=0;j<N;j++){const a=i*N+j,b=i*N+(j+1)%N,c=((i+1)%M)*N+j,d=((i+1)%M)*N+(j+1)%N;I.push(a,d,b,a,c,d)}return I};
+function eyeMesh(E,t){const Z=E.out||(E.out=E.o?letter(E.o):flat(E.w,E.h,E.cut)),N=Z.length,P=new Float32Array((E.o?14*56:N*RINGS.length)*3),a=t-E.t;
  // pop: it is there at once, too big, and settles
  const z=a<0?0:1-Math.exp(-a*13)*Math.cos(a*31),q=E.life?lifeAt(E,Math.max(t,E.t)):place(E,Math.max(t,E.t)),th=lerp(.034,.078,q.loose)*Math.min(1,z);let at;
  if(q.free){const M=new THREE.Matrix4().compose(new THREE.Vector3(...q.p),q.Q,new THREE.Vector3(1,1,1)),V=new THREE.Vector3();at=(x,y,h)=>{V.set(x,y,h).applyMatrix4(M);return [V.x,V.y,V.z]}}
  else{const o=body(t),p=skin(o,q.n),g=grad(o,p),[r,u]=frame(g,q.ti),memo={};at=(x,y,h,key)=>{const m=memo[key]||(memo[key]=(()=>{const s=press(o,add(add(p,r,x),u,y),g);return [s,grad(o,s)]})());return add(m[0],m[1],h)}}
+ if(E.o){Z.forEach((R,i)=>R.forEach(([x,y],j)=>P.set(at(x*z,y*z,TUBE[i][1]*th*.75,i+'_'+j),(i*56+j)*3)));return P}
  RINGS.forEach(([c,s],i)=>{for(let j=0;j<N;j++){const v=at(Z[j][0]*c*z,Z[j][1]*c*z,s*th,c.toFixed(4)+'_'+j);P.set(v,(i*N+j)*3)}});return P}
 const eyeIdx=N=>{const I=[];for(let i=0;i<RINGS.length-1;i++)for(let j=0;j<N;j++){const a=i*N+j,b=i*N+(j+1)%N;I.push(a,b,b+N,a,b+N,a+N)}return I};
 // [when, how long, where to, how]. in: starts slowly, like sliding. catch: too far and back
@@ -79,7 +83,22 @@ const onSkin=(s,t)=>{const a=s.a(t),e=s.e(t);return {n:[Math.sin(a)*Math.cos(e),
 function lifeAt(E,t){let i=0;E.life.forEach((s,k)=>{if(t>=s.t)i=k});const s=E.life[i];if(s.on)return onSkin(s,t);
  if(!s.f){const q=onSkin(E.life[i-1],s.t),o=body(s.t),p=skin(o,q.n),g=grad(o,p),[r,u]=frame(g,q.ti),y1=.085,T=s.hit-s.t,p0=add(p,g,.02),c=Math.cos(s.yaw),z=Math.sin(s.yaw);s.f={t:s.t,T,p:p0,v:[0,(y1-p0[1])/T+G*T/2,0],q:quat(r,u,g),q1:quat([c,0,-z],[-z,0,-c],[0,1,0]),y1,to:s.to}}
  return place({free:s.f,hop:s.hop,L:[]},t)}
-const eyePart=E=>({m:'ink',at:t=>t>=E.t?{p:eyeMesh(E,t),i:E.ix||(E.ix=eyeIdx(E.out.length))}:null});
+const eyePart=E=>({m:E.o?'white':'ink',at:t=>t>=E.t?{p:eyeMesh(E,t),i:E.ix||(E.ix=E.o?ringIdx(14,56):eyeIdx(E.out.length))}:null});
+/* ---- the others. All three are the same: a grey block, very upright, with eyes that work.
+   one(f): f(t) says where it stands (x,z), how it leans (rx forward, ry to the side), q: squashed, and for each eye where on the face,
+   how far open, whether it is a letter already, and when that lets go ---- */
+const BLOCK=(()=>{const H=[.76,1.62,.46],r=.40,V=[],I=[],M={},ax=h=>{const L=[];for(let i=6;i>=0;i--)L.push(-(h-r)-r*Math.tan(i/6*Math.PI/4));for(let i=1;i<6;i++)L.push((h-r)*(i/3-1));for(let i=0;i<=6;i++)L.push(h-r+r*Math.tan(i/6*Math.PI/4));return L},
+  pt=q=>{const c=q.map((v,i)=>cl(v,-(H[i]-r),H[i]-r)),d=norm(add(q,c,-1)),p=add(c,d,r),k=p.map(v=>v.toFixed(4)).join();return M[k]??(M[k]=V.push(p)-1)};
+ for(const a of[0,1,2])for(const s of[-1,1]){const b=(a+1)%3,c=(a+2)%3,U=ax(H[b]),W=ax(H[c]),g=U.map(u=>W.map(w=>{const q=[0,0,0];q[a]=s*H[a];q[b]=u;q[c]=w;return pt(q)}));for(let i=0;i<U.length-1;i++)for(let j=0;j<W.length-1;j++){const k=[g[i][j],g[i+1][j],g[i+1][j+1],g[i][j+1]];if(s<0)k.reverse();I.push(k[0],k[1],k[2],k[0],k[2],k[3])}}
+ return {V,I,H}})();
+const stands=f=>{const Q=new THREE.Vector3(),M=t=>{const k=f(t),m=new THREE.Matrix4().makeTranslation(X0+k.x,.03,k.z);m.multiply(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(k.rx||0,k.ry||0,k.rz||0)));return [k,m,k.q||1]},put=(L,m)=>{const P=new Float32Array(L.length*3);L.forEach((v,i)=>{Q.set(...v).applyMatrix4(m);P.set([Q.x,Q.y,Q.z],i*3)});return P};
+ const B=flat(.28,.66,0),BI=eyeIdx(B.length),R=letter(O),RI=ringIdx(14,56);
+ return [{m:'grey',at:t=>{const [k,m,q]=M(t);return {p:put(BLOCK.V.map(([x,y,z])=>[x/Math.sqrt(q),(y+BLOCK.H[1])*q,z/Math.sqrt(q)]),m),i:BLOCK.I}}},
+  ...[0,1].map(j=>({m:'glow',at:t=>{const [k,m,q]=M(t),e=k.eyes[j],zf=BLOCK.H[2]/Math.sqrt(q)+.012,L=[];let y=e.y,mm=m;
+   // a letter that fell lies on its back
+   if(e.lies!==undefined){const u=e.lies,w=Math.exp(-u.a*9),Y=u.k<1?lerp(u.y0,.085,u.k*u.k):.085+(u.a<.16?1.35*u.a-G/2*u.a*u.a:0);mm=new THREE.Matrix4().compose(new THREE.Vector3(X0+k.x+e.x,Math.max(.085,Y),lerp(k.z+zf,k.z+zf+.62,Math.min(1,u.k))),new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI/2*Math.pow(Math.min(1,u.k),1.3)+(u.k>=1?.22*w*Math.sin(u.a*30):0),0,.2*u.k)),new THREE.Vector3(1,1,1))}
+   const dx=e.lies!==undefined?0:e.x,dy=e.lies!==undefined?0:y*q,z0=e.lies!==undefined?0:zf;
+   if(e.o)R.forEach((r,i)=>r.forEach(([x,v])=>L.push([dx+x,dy+v*e.open,z0+TUBE[i][1]*.045])));else RINGS.forEach(([c,s])=>B.forEach(([x,v])=>L.push([dx+x*c,dy+v*c*e.open,z0+s*.045])));return {p:put(L,mm),i:e.o?RI:BI}}}))]};
 // a small drop. p: where it touches, r: how big, q: stretched (over 1) or squashed, g: sits (1) or flies (0), l: leans
 const NB=24,NA=16,kidIdx=(()=>{const I=[];for(let i=0;i<NA;i++)for(let j=0;j<NB;j++){const a=i*NB+j,b=i*NB+(j+1)%NB;I.push(a,b,b+NB,a,b+NB,a+NB)}return I})();
 const kid=f=>({m:'gel',at:t=>{const k=f(t);if(!k)return null;const P=new Float32Array((NA+1)*NB*3),q=Math.max(.3,k.q??1),g=k.g??1,ry=k.r*q,rx=k.r/Math.sqrt(q),lo=lerp(1,.42,g),l=k.l||[0,0];for(let i=0;i<=NA;i++){const a=Math.PI*i/NA,y=Math.cos(a),s=Math.sin(a)*(1+.07*g*(y<0?1:0));for(let j=0;j<NB;j++){const b=2*Math.PI*j/NB,Y=(y<0?y*lo:y)*ry+ry*lo,u=Y/(ry*(1+lo));P.set([k.p[0]+Math.cos(b)*s*rx+l[0]*u*u*k.r,k.p[1]+Y,k.p[2]+Math.sin(b)*s*rx+l[1]*u*u*k.r],(i*NB+j)*3)}}return {p:P,i:kidIdx}}});
@@ -88,7 +107,7 @@ const ball=(m,f)=>({m,at:t=>{const k=f(t);if(!k)return null;const A=20,B=32,P=ne
 const hop=(t,a,d,A,B,n,hi)=>{const u=cl((t-a)/d),k=Math.min(n-1e-6,u*n),f=k-Math.floor(k),s=Math.sin(Math.PI*f),e=(Math.floor(k)+f)/n,o=u>=1?1:e;return {p:[lerp(A[0],B[0],o),lerp(A[1],B[1],o)+(u>=1?0:hi*s),lerp(A[2],B[2],o)],q:u>=1?1:lerp(.74,1.16,Math.pow(s,.6)),g:u>=1?1:1-Math.min(1,s*2),l:u>=1?[0,0]:[(B[0]-A[0])/Math.hypot(B[0]-A[0],B[2]-A[2],.01)*.45*s,(B[2]-A[2])/Math.hypot(B[0]-A[0],B[2]-A[2],.01)*.45*s]}};
 // what is left of a landing
 const ringing=(t,a,k=.34)=>t<a?0:-k*Math.exp(-(t-a)*9)*Math.cos((t-a)*27);
-const MM={},look3=m=>MM[m]||(MM[m]=m==='ink'?new THREE.MeshPhysicalMaterial({color:0x08080f,roughness:.14,clearcoat:1,clearcoatRoughness:.03,side:2}):m==='bubble'?new THREE.MeshPhysicalMaterial({color:0xb9befa,roughness:.04,clearcoat:1,transparent:true,opacity:.42,side:2,depthWrite:false}):new THREE.MeshPhysicalMaterial({color:0x8E95E1,roughness:.12,clearcoat:1,clearcoatRoughness:.03,emissive:0x2a2e55,side:2}));
+const MM={},look3=m=>MM[m]||(MM[m]=m==='ink'?new THREE.MeshPhysicalMaterial({color:0x08080f,roughness:.14,clearcoat:1,clearcoatRoughness:.03,side:2}):m==='white'?new THREE.MeshPhysicalMaterial({color:0xefece2,roughness:.3,emissive:0x8a877e,side:2}):m==='glow'?new THREE.MeshBasicMaterial({color:0xf6f3ea,side:2}):m==='grey'?new THREE.MeshPhysicalMaterial({color:0x77777c,roughness:.42,emissive:0x0c0c0e,side:2}):m==='bubble'?new THREE.MeshPhysicalMaterial({color:0xb9befa,roughness:.04,clearcoat:1,transparent:true,opacity:.42,side:2,depthWrite:false}):new THREE.MeshPhysicalMaterial({color:0x8E95E1,roughness:.12,clearcoat:1,clearcoatRoughness:.03,emissive:0x2a2e55,side:2}));
 
 /* ---- the cards. Each has a face, and a list of when it turns over: [when, how long, new face, colour] ---- */
 const turnK=s=>{const k=Math.pow(cl(s),1.45);return k<=0?0:k>=1?1:k<.5?.5*Math.pow(k*2,1/1.5):.5+.5*Math.pow((k-.5)*2,1/1.7)};
@@ -138,6 +157,35 @@ const SET={
      {t:fell2-.19,hit:fell2,to:[OFF+.52,2.44],yaw:-.24,hop:1.25},
      on(K(15.9),track(.52,[]),track(-.38,[[K(16.45),.46,.06]]),track(-.75,[]))]}]})(),
   cam:CAM({S:11.2,T:[X0+.60,.12,0],pool:[X0+.3,0,14],foc:[X0+OFF,.9,.7],dof:.5})}},
+ // the same, with the others in it. Everybody has eyes, and it wants some too
+ metoo:W=>{const b=.584,K=k=>1.334+b*k,OFF=.93,ZF=.35,CARD=K(4),on=(t,a,e,ti)=>({on:1,t,a,e,ti}),fell=K(11),fell2=K(11.5),TAKE=K(13.2),P3=K(20.25),P4=K(21.75),SWAP=K(18.5);
+  const SAVE=[[K(7),-1],[K(8),1],[K(8.5),-1],[K(9),0]];
+  // when they blink, and where they look: [to the side, down]. They do everything together, but for the one moment when they look at each other
+  const BL=[K(-1.5),K(1.25),K(5.75),K(10.25),SWAP],open=t=>{let o=1;for(const a of BL){const q=t-a;if(q>-.05&&q<.13)o=Math.min(o,q<0?1+q/.05*.9:q<.05?.1:lerp(.1,1,(q-.05)/.08))}return Math.max(.1,o)};
+  const other=(x,at,side)=>{const L=[[0,0],[K(-.5),1,.09],[K(2.6),.6,.09],[K(3.4),1,.09],[K(5.5),0,.09],[K(6.25),1,.09],[K(9.5),.0,.09],[K(10.75),1,.09],[K(17),0,.09],[K(20.45),1,.09],[K(21)-.03,0,.09]],dn=wish(L),
+    sx=wish([[0,0],...(side?[[K(17),-side,.09],[K(17.95),0,.09]]:[[K(17),-1,.09],[K(17.5),1,.09],[K(17.95),0,.09]])]),q=t=>1+ringing(t,SWAP+.05,-.035)+ringing(t,P4,.03)+ringing(t,K(-.5),.012);
+   return stands(t=>{const d=dn(t),s=sx(t),lk=at*d*.15+s*.17,ly=-.34*d;return {x,z:-3.15,rx:.10*d,ry:at*d*.10+s*.30,q:q(t),eyes:[-1,1].map(i=>{const o=t>=SWAP+.02,S0=K(20.95),T=P4-.13,e={x:i*(o?.34:.27)+lk,y:2.36+ly,open:open(t),o};
+     if(i===1&&t>S0){const u=cl((t-S0)/(T-S0));e.y=lerp(2.36,.42,u*u*u);if(t>T)e.lies={k:(t-T)/(P4-T),a:Math.max(0,t-P4),y0:.42}}return e})}})};
+  return {len:15.0,face:()=>[W.eyes],turn:(c,r)=>c===C0&&r===1?[[CARD-.30,.30,W.too],[TAKE,1e-6,W.met]]:0,jolt:[[CARD,.075],[fell,.012],[fell2,.012]],at:()=>[OFF,ZF],
+  h:wish([[0,REST],[K(0)-.05,1.10,.16],[K(1),REST,.2],[K(1.5),.99,.1],[K(2)-.11,.87,.12],[K(2)+.01,.99,.04],[K(3)-.10,.89,.10],[K(3)+.03,.99,.04],[CARD-.30,.97,.1],[CARD,.95,.05],[K(4.5)-.20,.83,.14],[K(4.5),1.18,.08],[K(5.6),1.12,.2],
+    [K(6),.80,.14],[K(6.35),1.05,.08],...SAVE.flatMap(([t,w])=>[[t-.13,w?.94:.85,.10],[t,w?1.08:1.13,.07]]),[K(9)+.2,1.05,.15],[fell+.02,1.0,.1],[fell2+.1,.95,.2],[K(14.1),1.0,.25],[K(14.75)-.02,.80,.16],[K(15),1.24,.08],[K(16.8),1.18,.4],[P3+.05,1.04,.2],[P3+.5,.98,.3]]),
+  x:wish([[0,0],[K(0)-.05,-.34,.16],[K(.55),.10,.14],[K(1.1),0,.2],[K(2),.05,.1],[K(3)+.05,0,.1],[K(6.4),-.30,.25],[K(7)-.02,.44,.10],[K(7)+.25,-.30,.2],[K(8)-.02,-.46,.10],[K(8.25),.1,.1],[K(8.5)-.02,.46,.10],[K(8.8),.1,.1],[K(9)-.02,0,.08],[K(11.55),-.2,.12],[K(11.8),.16,.12],[K(12),0,.2],[K(15.7),-.08,.25],[K(16.4),.07,.3],[K(17),0,.3],[P3+.1,-.10,.25]]),
+  z:wish([[0,0],[K(0)-.05,-.62,.16],[K(1.1),.06,.2],[CARD-.28,-.16,.12],[CARD+.02,.20,.12],[K(4.5)-.2,.16,.1],[K(4.5),-.22,.08],[K(6),.14,.12],[K(6.4),0,.1],[fell,.10,.2],[K(14.7)-.02,.16,.14],[K(15),-.26,.08],[K(17),-.08,.4],[P3,.26,.2]]),
+  bow:wish([[0,0],[K(11.9),1,.36],[K(13.85),0,.42]]),bowTo:t=>[track(-.50,[[K(12.45),.34,.44,'io'],[K(13.15),-.24,.34,'io']])(t),2.45],
+  hits:[{t:K(2),h:.7,x:.75,z:-.75,m:[.8,.3,1.2]},{t:K(3),h:.7,x:-.75,z:-.75,m:[-.8,.3,1.2]},{t:CARD,h:.9,m:[0,.5,.9]},...SAVE.map(([t,w])=>({t,h:w?1.1:1.6,x:-w*1.5,m:[-w*.9,.5,.7]})),{t:P3,h:.25,m:[0,.2,.3]}],
+  eyes:(()=>{const A=.354,E=.440,back=t=>[t-.03,.20,E,'catch'],UP=K(13.95);return [
+   {t:K(2),w:.29,h:.70,cut:.16,life:[on(K(2),track(-A,[[K(6.3),.38,-.47],[K(7)-.03,.2,-A,'catch'],[K(10.35),.34,-.42]]),
+      track(E,[[K(6.1),K(7)-K(6.1)-.05,.00,'in'],back(K(7)),[K(8)+.03,K(8.5)-K(8)-.08,.06,'in'],back(K(8.5)),[K(8.5)+.18,K(9)-K(8.5)-.22,.16,'in'],back(K(9)),[K(10.35),.26,-.13,'in']]),
+      track(.27,[[K(6.3),.38,-.12],[K(7)-.03,.2,.27,'catch'],[K(10.35),.26,-.2]])),{t:fell-.19,hit:fell,to:[OFF-.62,3.62],yaw:.20}]},
+   {t:K(3),w:.29,h:.545,cut:-.16,life:[on(K(3),track(A+.03,[[K(7.3),.35,.50],[K(8)-.03,.2,A+.03,'catch'],[K(10.55),.5,.46]]),
+      track(E-.03,[[K(7)+.06,K(8)-K(7)-.10,.00,'in'],back(K(8)),[K(8)+.2,K(9)-K(8)-.24,.10,'in'],back(K(9)),[K(10.4),fell2-.19-K(10.4),-.13,'in']]),
+      track(-.10,[[K(10.5),.4,.18]])),{t:fell2-.19,hit:fell2,to:[OFF+.42,3.70],yaw:-.30,hop:1.2}]},
+   // the letters. One sits well
+   {t:K(13.0),o:O,life:[on(K(13.0),track(-.30,[[UP,.5,-.33]]),track(-.50,[[UP-.06,.50,.50]]),track(.5,[[UP,.5,.10]]))]},
+   {t:K(13.0),o:O,life:[on(K(13.0),track(.34,[[UP,.5,.40],[K(19.3),P3-.19-K(19.3),.36]]),track(-.50,[[UP-.02,.46,.27],[K(19.1),P3-.19-K(19.1),-.13,'in3']]),track(-.7,[[UP,.5,-.34],[K(19.3),.4,-.1]])),{t:P3-.19,hit:P3,to:[1.27,2.58],yaw:-.22,hop:1.2}]}]})(),
+  parts:[...other(-1.66,.9,-1),...other(.35,.25,0),...other(2.36,-.9,1)],
+  cam:CAM({S:11.2,T:[X0+.35,.95,0],pool:[X0+.3,0,14],foc:[X0+OFF,.9,1.0],dof:.5})}},
+
 
  // agents. Nine of them, out of itself. They are gone before they did anything
  2:W=>{const P=1.80,R=.205,row=i=>[X0+(i-4)*.475,.02,1.98],burst=[...Array(9)].map((_,i)=>{const a=[-.9,.55,-.35,.95,0,-.75,.4,-.55,.8][i];return {from:[X0+a*.8,1.5+.5*Math.cos(a*2),.9],land:[row(i)[0]+.16*(hash(i,3)-.5),.02,1.98+.34*(hash(i,7)-.5)],T:.34+.11*hash(i,9)}}),
