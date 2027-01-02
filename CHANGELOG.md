@@ -2,13 +2,12 @@
 
 ## Unreleased
 
+## 2.0.0-alpha.7.5 — not out yet
+
 - **Share a chat by a link.** **Share**, in the menu of the chat's name, makes a link that anybody can read the chat at, without an account. It is a copy: it can be
   updated, copied again and stopped, and is over after 30 days unless you say otherwise. The copy is sealed in the app; the key is in the link, after the "#", and in the
   person's own app, so Primnox's server can't read it (`lib/shareChat.ts`, `web/SharedChat.tsx`, `web/server/src/shares.ts`, migration `0020_shared_chats.sql`). Whoever
   has a link can report it, and Admin › Server has what was reported.
-
-## 2.0.0-alpha.7.5 — not out yet
-
 - **Chats are named anew, on the PC and on the web.** On the web a chat was only ever the first words of its first message, cut short. On the PC its model named it once: one
   that began with "hi" was "Casual greeting exchange" for good. Now a name comes from the question alone, a second or two after it is sent and while the reply is still
   being written (after it, with a model on this PC). A greeting isn't asked about, and gets its name when there is something to name. The name is looked at again at the
@@ -45,6 +44,8 @@
   image is a boarding pass", from its name. It says in three seconds that it can't see it and where to choose a model that can (`assets/service.py`, `UNSEEN`).
 - **The same questions for real models before every release** (`scripts/real_models`): eleven things people do most, and the files and numbers checked. With the
   model behind Primnox's AI credits, and with Claude, GPT and Gemini when asked (`--all`). It found the two above on its first day.
+- **A release is one command** on the PC with the signing key (`scripts/release/publish.ps1`): it signs the installer that was tried, checks it, uploads it to both places
+  and asks before it is public.
 - **Updates are found sooner.** Primnox asked ten seconds after it opened and then every six hours. It asks after three seconds, every hour, and when somebody comes back
   to it or the internet does; asking takes a third of a second. When the first place doesn't answer, the second is asked after two seconds, not after twenty
   (`app/updates/UpdateContext.tsx`, `src-tauri/src/updater.rs`). A download that failed still waits six hours.

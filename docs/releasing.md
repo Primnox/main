@@ -151,6 +151,16 @@ author's licence changed, read it first. Then run `tests/test_outside_skills.py`
 
 ## Each release
 
+**In one command**, when GitHub has built the installer and somebody has tried it, on the PC that has the key:
+
+```
+powershell -ExecutionPolicy Bypass -File scripts\release\publish.ps1 -Run <number of the run> -Sha256 <of the installer>
+```
+
+It takes that run's installer, signs it, checks the signature as installed copies do, and does steps 4 to 7 below. It asks before anything is
+public, and says what is missing when something is (`-CheckOnly` does only that). Steps 1, 8 and 9 stay yours. Tried on Windows on 2027-01-02 with
+a key, storage and releases of its own: another file, another key and a version that is out already are each refused before anything is uploaded.
+
 On a Windows PC. (There was a GitHub workflow for it until 2026-12-11.) Steps 2 and 3, and the manifest of step 4, are one
 command, which checks for everything it needs first and publishes nothing:
 
