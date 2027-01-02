@@ -1,3 +1,4 @@
+$ErrorActionPreference = "Continue"
 $t = Get-Content trial\sign.txt -Raw
 function Paste($what) { Write-Host "R ## $what"; $t | powershell -NoProfile -ExecutionPolicy Restricted -Command - 2>&1 | ForEach-Object { "$_" } | Where-Object { $_ -match 'STOP|DONE|rror|cannot|disabled' } | ForEach-Object { Write-Host "R   $_" } }
 New-Item "$HOME\.tauri", "$HOME\Downloads" -ItemType Directory -Force | Out-Null
