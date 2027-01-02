@@ -1,4 +1,4 @@
-# python3 sound.py DAY out.wav    the small sounds of a day, made from nothing: pop, squeak, plop, clack. No song
+# python3 sound.py DAY out.wav [music.wav]    the small sounds of a day, made from nothing: pop, squeak, plop, clack. No song
 import sys,wave,numpy as np
 SR=48000;R=np.random.default_rng(7);T=lambda d:np.arange(int(d*SR))/SR
 def band(x,lo,hi):
@@ -48,12 +48,21 @@ def day7(N):
     N=min(60,N);st=min(.04,.44/N);K=min(3,N);E=S0+slap(1.48,.50)+[(1.84+i*st+.34,plop(1.5+.06*(i%9)),.17) for i in range(N)]
     for i,a in enumerate([2.66,3.38,4.10][:K]):E+=[(a+.03,squeak(.13,430+40*i,350+40*i,bell(.3,.5)),.055),(a+.25,pop(1.7+.1*i),.09),(a+.48,plop(1.6+.07*i),.13)]
     return E+[(5.20,pop(1.5),.10)]+[(5.40+i*.145,plop(2.0),.13*(1-.14*i)) for i in range(6)]+slap(6.14,.50)
+def eyes():
+    # the long one. The same beat as in days.js and music.py
+    K=lambda k:1.334+.584*k;E=[(K(-1)-.27,whiff(.24),.05),(K(-1),clack(),.62),(K(0)+.004,pop(),.62),(K(1)+.004,pop(1.14),.62),(K(2),squeak(.17,420,640,bell(.3,.5)),.05),(K(4)+.30,squeak(.72,930,640,bell(.45,.2)),.060)]
+    for k,a,b,f in((6.25,6.90,0,760),(7.25,7.90,0,960),(8.15,8.42,0,820),(8.65,8.92,0,1000),(9.3,9.86,0,900)):E.append((K(k),squeak((a-k)*.584,f,f*.72,bell(.4,.2)),.055))
+    for k,g in((6,.9),(7,.95),(8,1),(8.5,1),(9,1.05),(10,1.35)):E+=[(K(k)-.05,whiff(.13),.085*g),(K(k)+.01,plop(1.5),.15*g)]
+    E+=[(K(12)-.29,whiff(.26),.06),(K(12),clack(.94),.78),(K(12)+.10,squeak(.30,820,600,bell(.3,.15)),.07),(K(12.5)+.02,squeak(.30,900,680,bell(.3,.15)),.06),(K(13),plop(),.56),(K(13)+.178,tick(),.06),(K(13.5),plop(1.16),.54),(K(13.5)+.15,tick(1.15),.05)]
+    E+=[(K(14.5),squeak(.26,400,320,bell(.4,.5)),.040),(K(15.12),squeak(.30,330,380,bell(.4,.4)),.045),(K(15.27),plop(1.8),.13),(K(15.75),squeak(.13,420,350,bell(.4,.4)),.045),(K(15.92),plop(2.0),.13),(K(16.6),squeak(.34,340,520,bell(.5,.3)),.045),(K(18.5),squeak(.19,430,720,bell(.3,.45)),.06)]
+    return E+[(K(20.35),squeak(.53,1020,560,bell(.5,.12)),.065),(K(21.5),plop(.94),.62),(K(21.5)+.143,tick(.9),.06)]
 def followers():
     import os,json;return json.load(open(os.path.dirname(os.path.abspath(__file__))+'/days/words.json'))['followers']
 # a day: how long, its sounds (when, which, how loud), and how loud the loudest is
 DAYS={'1':lambda:(7.75,S0+[(1.172,pop(),.60),(1.756,pop(1.14),.60),(2.33,squeak(.17,420,640,bell(.3,.5)),.045),
   (3.205,squeak(.12,760,900,bell(.2,.4)),.075),(3.56,squeak(.50,560,690,bell(.25,.5)),.055),(4.08,squeak(.44,700,980,bell(.3,.25)),.070),
   (4.775,plop(),.52),(4.952,tick(),.06),(4.961,plop(1.16),.50),(5.11,tick(1.15),.05)],.80),
+ 'eyes':lambda:(15.0,eyes(),.80),
  '2':lambda:(7.5,day2(),.80),
  '3':lambda:(7.9,S0+[(1.30,squeak(1.25,360,250,bell(.3,.5),.05),.035)]+slap(3.28,.50)+[(4.52,squeak(.30,300,420,bell(.5,.4)),.020),(4.97,squeak(.50,330,560,bell(.4,.4)),.040),(5.62,squeak(.36,540,330,bell(.3,.5)),.030),(6.08,squeak(.38,340,640,bell(.4,.2)),.045),(6.50,pop(1.35),.50),(6.53,tick(1.3),.05)],.78),
  '4':lambda:(7.4,S0+[(1.38,squeak(.16,380,430,bell(.3,.4)),.05),(1.62,squeak(2.25,520,930,lambda u:np.minimum(1,u/.12)*np.minimum(1,(1-u)/.10)*(1-.35*u),.05),.20),(5.02,far(mix((0,clack(.55),1),(.17,clack(.8),.55),(.27,plop(.6),.5),(.43,clack(1.1),.22),(.52,clack(1.2),.12))),.30)]+slap(6.08,.60),.80),
@@ -70,4 +79,8 @@ if __name__=='__main__':
     for c in(0,1):
         # a small dark room, a little different for each ear
         n=int(.32*SR);ir=band(R.normal(size=n),200,4200)*np.exp(-np.arange(n)/SR/.055);ir/=np.sqrt((ir**2).sum());m=len(x)+n;out.append(x+.11*np.fft.irfft(np.fft.rfft(x,m)*np.fft.rfft(ir,m),m)[:len(x)]+.0007*(1 if TOP>.5 else 2)*band(R.normal(size=len(x)),60,900))
-    y=np.stack(out,1);y*=TOP/abs(y).max();y[-240:]*=np.linspace(1,0,240)[:,None];w=wave.open(sys.argv[2],'wb');w.setnchannels(2);w.setsampwidth(2);w.setframerate(SR);w.writeframes((y*32767).astype('<i2').tobytes())
+    y=np.stack(out,1);y*=TOP/abs(y).max();
+    if len(sys.argv)>3:
+        # the music stays under what happens
+        m=wave.open(sys.argv[3]);m=np.frombuffer(m.readframes(m.getnframes()),'<i2').reshape(-1,2)/32768;m=np.r_[m,np.zeros((max(0,len(y)-len(m)),2))][:len(y)];e=np.sqrt(np.convolve((m**2).mean(1),np.ones(4800)/4800,'same'));y=y*.86+m*(.125/np.percentile(e[e>.01],80));y=np.tanh(y*1.40)*.93;y[-3000:]*=np.linspace(1,0,3000)[:,None]
+    y[-240:]*=np.linspace(1,0,240)[:,None];w=wave.open(sys.argv[2],'wb');w.setnchannels(2);w.setsampwidth(2);w.setframerate(SR);w.writeframes((y*32767).astype('<i2').tobytes())

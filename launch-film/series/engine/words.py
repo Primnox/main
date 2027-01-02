@@ -25,7 +25,8 @@ W={ # what the others say                     their answers
  'd4':day(4,'slides.'),'d5':day(5,'being|helpful.'),'d6':day(6,'being 10x|faster.'),'d7':day(7,'followers.'),'d8':day(8,'winning.'),'d9':day(9,'a big|launch.'),'d10':day(10,'nothing.'),
  'many':ai(str(N),'followers.' if N!=1 else 'follower.',z=200),'less':ai(str(N-1),'followers.' if N-1!=1 else 'follower.',z=200),'part':ai('took part.',z=200),
  # people. Small letters, no full stop, typed in bed
- 'is5':me('is 2 + 2 = 5',z=190),'is6':me('so is it 6',z=200),'sleep':me('cant sleep',z=200)}
+ 'is5':me('is 2 + 2 = 5',z=190),'is6':me('so is it 6',z=200),'sleep':me('cant sleep',z=200),
+ 'blink':ai('Now','they','blink.',z=134)}
 KEEP={'eyes':87,'d1':90,'d2':91,'d3':92,'blank':95}
 if __name__=='__main__':
     if N<1:sys.exit('day 7 needs at least one follower, or nobody can leave')

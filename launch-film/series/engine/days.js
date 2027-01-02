@@ -66,11 +66,19 @@ function place(E,t){const f=E.free;if(f&&t>=f.t){const q=t-f.t;let p,Q=f.q.clone
 const RINGS=(()=>{const R=[];for(let i=0;i<=20;i++){const a=(i/20-.5)*Math.PI;R.push([Math.pow(Math.max(0,Math.cos(a)),.42),Math.sin(a)])}return R})();
 function eyeMesh(E,t){const Z=E.out||(E.out=flat(E.w,E.h,E.cut)),N=Z.length,P=new Float32Array(N*RINGS.length*3),a=t-E.t;
  // pop: it is there at once, too big, and settles
- const z=a<0?0:1-Math.exp(-a*13)*Math.cos(a*31),q=place(E,Math.max(t,E.t)),th=lerp(.034,.078,q.loose)*Math.min(1,z);let at;
+ const z=a<0?0:1-Math.exp(-a*13)*Math.cos(a*31),q=E.life?lifeAt(E,Math.max(t,E.t)):place(E,Math.max(t,E.t)),th=lerp(.034,.078,q.loose)*Math.min(1,z);let at;
  if(q.free){const M=new THREE.Matrix4().compose(new THREE.Vector3(...q.p),q.Q,new THREE.Vector3(1,1,1)),V=new THREE.Vector3();at=(x,y,h)=>{V.set(x,y,h).applyMatrix4(M);return [V.x,V.y,V.z]}}
  else{const o=body(t),p=skin(o,q.n),g=grad(o,p),[r,u]=frame(g,q.ti),memo={};at=(x,y,h,key)=>{const m=memo[key]||(memo[key]=(()=>{const s=press(o,add(add(p,r,x),u,y),g);return [s,grad(o,s)]})());return add(m[0],m[1],h)}}
  RINGS.forEach(([c,s],i)=>{for(let j=0;j<N;j++){const v=at(Z[j][0]*c*z,Z[j][1]*c*z,s*th,c.toFixed(4)+'_'+j);P.set(v,(i*N+j)*3)}});return P}
 const eyeIdx=N=>{const I=[];for(let i=0;i<RINGS.length-1;i++)for(let j=0;j<N;j++){const a=i*N+j,b=i*N+(j+1)%N;I.push(a,b,b+N,a,b+N,a+N)}return I};
+// [when, how long, where to, how]. in: starts slowly, like sliding. catch: too far and back
+const EASE={in:k=>k*k,in3:k=>k*k*k,io:ss,catch:k=>1+2.9*Math.pow(k-1,3)+1.9*Math.pow(k-1,2)},track=(v0,L)=>t=>{let v=v0;for(const [a,d,b,e] of L){if(t<=a)break;v=lerp(v,b,EASE[e||'io'](cl((t-a)/d)))}return v};
+/* E.life: on:{t,a,e,ti} on the skin from t on (a: how far to the side, e: how high, ti: how tilted),
+   off:{t,hit,to,yaw,hop} lets go at t and touches the card at hit */
+const onSkin=(s,t)=>{const a=s.a(t),e=s.e(t);return {n:[Math.sin(a)*Math.cos(e),Math.sin(e),Math.cos(a)*Math.cos(e)],ti:s.ti(t),loose:0}};
+function lifeAt(E,t){let i=0;E.life.forEach((s,k)=>{if(t>=s.t)i=k});const s=E.life[i];if(s.on)return onSkin(s,t);
+ if(!s.f){const q=onSkin(E.life[i-1],s.t),o=body(s.t),p=skin(o,q.n),g=grad(o,p),[r,u]=frame(g,q.ti),y1=.085,T=s.hit-s.t,p0=add(p,g,.02),c=Math.cos(s.yaw),z=Math.sin(s.yaw);s.f={t:s.t,T,p:p0,v:[0,(y1-p0[1])/T+G*T/2,0],q:quat(r,u,g),q1:quat([c,0,-z],[-z,0,-c],[0,1,0]),y1,to:s.to}}
+ return place({free:s.f,hop:s.hop,L:[]},t)}
 const eyePart=E=>({m:'ink',at:t=>t>=E.t?{p:eyeMesh(E,t),i:E.ix||(E.ix=eyeIdx(E.out.length))}:null});
 // a small drop. p: where it touches, r: how big, q: stretched (over 1) or squashed, g: sits (1) or flies (0), l: leans
 const NB=24,NA=16,kidIdx=(()=>{const I=[];for(let i=0;i<NA;i++)for(let j=0;j<NB;j++){const a=i*NB+j,b=i*NB+(j+1)%NB;I.push(a,b,b+NB,a,b+NB,a+NB)}return I})();
@@ -105,6 +113,31 @@ const SET={
   hits:[SLAPPED,{t:1.168,h:.7,x:.75,z:-.75,m:[.8,.3,1.2]},{t:1.752,h:.7,x:-.75,z:-.75,m:[-.8,.3,1.2]}],
   eyes:[{t:1.168,w:.29,h:.70,cut:.16,at:[-.325,.44,.88],tilt:.27,slip:wish([[0,0],[3.20,1.5,.05],[3.33,.12,.09],[3.58,.55,.25],[4.05,1.15,.40]]),drag:14,turn:.20,off:.80,to:[.46,2.86],yaw:.16},
         {t:1.752,w:.29,h:.545,cut:-.16,at:[.325,.40,.88],tilt:-.10,slip:wish([[0,0],[3.84,.62,.18],[4.20,1.10,.40]]),drag:14,turn:-.22,off:.80,to:[1.44,2.78],yaw:-.22,hop:1.25}],cam:CAM()}),
+
+ // eyes, the long one: fifteen seconds to music. b is the beat, everything that happens happens on it
+ eyes:W=>{const b=.584,K=k=>1.334+b*k,OFF=1.56,SL=K(-1),CL=K(12),on=(t,a,e,ti)=>({on:1,t,a,e,ti});
+  // it gets every eye back with a jerk: [when, which one (-1 left, 1 right, 0 both)]
+  const SAVE=[[K(6),-1],[K(7),1],[K(8),-1],[K(8.5),1],[K(9),-1],[K(10),0]],fell=K(13),fell2=K(13.5);
+  return {len:15.0,face:()=>[W.eyes],turn:(c,r)=>c===C0&&r===1?[[SL-.28,.28,W.d1]]:c===C0&&r===-1?[[CL-.30,.30,W.blink]]:0,jolt:[[SL,.075],[CL,.10],[fell,.012],[fell2,.012]],at:()=>[OFF,0],
+  h:wish([[0,REST],[SL-.28,.985,.1],[SL,.96,.1],[SL+.3,REST,.12],[K(0)-.11,.89,.10],[K(0)+.01,.99,.04],[K(1)-.10,.91,.10],[K(1)+.03,.99,.04],[K(2)-.24,.84,.16],[K(2),1.17,.08],[K(4),1.10,.3],[K(5),1.04,.3],
+   ...SAVE.flatMap(([t,w])=>[[t-.13,w?.95:.86,.10],[t,w?1.08:1.13,.07]]),[K(10)+.2,1.05,.15],[CL,.99,.05],[fell+.02,1.0,.1],[fell2+.1,.95,.25],[K(14.2),.95,.3],[K(16.9),1.0,.25],[K(18)-.02,.82,.20],[K(18.5),1.22,.08],[K(20),1.17,.4],[K(21.5)+.05,1.05,.25],[K(22)+.1,.97,.35]]),
+  x:wish([[0,0],[K(0),.05,.1],[K(1)+.05,0,.1],[K(4)+.12,-.12,.3],[K(5),-.34,.3],[K(6)-.02,.44,.10],[K(6)+.3,.28,.2],[K(7)-.02,-.46,.10],[K(7.5),-.28,.15],[K(8)-.02,.46,.10],[K(8.5)-.02,-.46,.10],[K(9)-.02,.46,.10],[K(9.5),.1,.2],[K(10)-.02,0,.08],[K(13.55),-.22,.2],[K(14),.20,.24],[K(14.3),0,.2],[K(17.2),0,.1],[K(19.2),-.07,.3],[K(20),.05,.4],[K(20.7),0,.3]]),
+  z:wish([[0,0],[SL-.26,-.16,.12],[SL+.02,.24,.16],[SL+.32,0,.12],[K(2)-.24,.16,.16],[K(2),-.20,.08],[K(3.6),0,.3],[CL-.02,.0,.1],[CL+.02,.20,.08],[fell,.05,.2],[K(18)-.02,.16,.16],[K(18.5),-.24,.08],[K(20.5),0,.4],[K(21.5),.30,.25]]),
+  bow:wish([[0,0],[K(14.45),1,.36],[K(16.55),0,.42]]),bowTo:t=>[track(-.62,[[K(15.1),.34,.72,'io'],[K(15.75),.26,.10,'io'],[K(16.15),.20,.50,'io']])(t),1.50],
+  hits:[{t:SL,h:-1.0,m:[0,.5,.9]},{t:K(0),h:.7,x:.75,z:-.75,m:[.8,.3,1.2]},{t:K(1),h:.7,x:-.75,z:-.75,m:[-.8,.3,1.2]},...SAVE.map(([t,w])=>({t,h:w?1.1:1.6,x:-w*1.5,m:[-w*.9,.5,.7]})),{t:CL+.01,h:1.0,m:[.2,.9,1.1]},{t:K(21.5),h:.25,m:[0,.2,.3]}],
+  eyes:(()=>{const A=.354,E=.440,lost=(t,d,e)=>[t,d,e,'in'],back=t=>[t-.03,.20,E,'catch'];return [
+   {t:K(0),w:.29,h:.70,cut:.16,life:[on(K(0),track(-A,[[K(4),1.05,-.47],[K(6)-.03,.2,-A,'catch'],[CL+.06,.40,-.42]]),
+      track(E,[[K(4),K(6)-K(4)-.05,.00,'in'],back(K(6)),[K(7)+.06,K(8)-K(7)-.10,.02,'in'],back(K(8)),[K(8)+.20,K(9)-K(8)-.24,.05,'in'],back(K(9)),[K(9)+.18,K(10)-K(9)-.22,.10,'in'],back(K(10)),[CL+.05,.34,-.13,'in']]),
+      track(.27,[[K(4),1.1,-.12],[K(6)-.03,.2,.27,'catch'],[K(7)+.06,.48,-.05,'in'],[K(8)-.03,.2,.22,'catch'],[CL+.05,.34,-.2]])),
+     {t:fell-.19,hit:fell,to:[OFF-.50,2.50],yaw:.20},
+     on(K(15.25),track(.10,[[K(20.2),.9,-.02]]),track(-.36,[[K(16.45),.50,.98],[K(20),K(21.5)-K(20)-.20,-.13,'in3']]),track(1.05,[[K(20.1),.75,.30]])),
+     {t:K(21.5)-.19,hit:K(21.5),to:[OFF-.30,2.62],yaw:-.34,hop:1.2}]},
+   {t:K(1),w:.29,h:.545,cut:-.16,life:[on(K(1),track(A+.03,[[K(7)-.45,.42,.50],[K(7)-.03,.2,A+.03,'catch'],[CL+.10,.5,.46]]),
+      track(.405,[[K(6)+.08,K(7)-K(6)-.12,.02,'in'],[K(7)-.03,.20,.405,'catch'],[K(7.5)+.1,K(8.5)-K(7.5)-.14,.04,'in'],[K(8.5)-.03,.20,.405,'catch'],[K(8.5)+.2,K(10)-K(8.5)-.24,.06,'in'],[K(10)-.03,.20,.405,'catch'],[CL+.16,.50,-.13,'in']]),
+      track(-.10,[[K(6)+.08,.46,.22,'in'],[K(7)-.03,.2,-.10,'catch'],[CL+.16,.5,.12]])),
+     {t:fell2-.19,hit:fell2,to:[OFF+.52,2.44],yaw:-.24,hop:1.25},
+     on(K(15.9),track(.52,[]),track(-.38,[[K(16.45),.46,.06]]),track(-.75,[]))]}]})(),
+  cam:CAM({S:11.2,T:[X0+.60,.12,0],pool:[X0+.3,0,14],foc:[X0+OFF,.9,1.4]})}},
 
  // agents. Nine of them, out of itself. They are gone before they did anything
  2:W=>{const P=1.80,R=.205,row=i=>[X0+(i-4)*.475,.02,1.98],burst=[...Array(9)].map((_,i)=>{const a=[-.9,.55,-.35,.95,0,-.75,.4,-.55,.8][i];return {from:[X0+a*.8,1.5+.5*Math.cos(a*2),.9],land:[row(i)[0]+.16*(hash(i,3)-.5),.02,1.98+.34*(hash(i,7)-.5)],T:.34+.11*hash(i,9)}}),
@@ -192,7 +225,7 @@ const SET={
 const hh6=wish([...H0,[1.28,.90,.12],[1.60,.80,.14],[2.0,.74,.16],[2.17,.96,.03]]);
 
 window.DAYSET=k=>{const D=SET[k](window.WORDS);window.DAY={bx:t=>BX0+(D.belt?D.belt(t):0),field,blobs:t=>[...(there(t)?body(t).B:[]),...(D.extra?D.extra(t):[])],D};DAY.jelly=jelly(D);
- D.list=[...(D.eyes||[]).map(e=>eyePart(slide(e,D.len))),...(D.parts||[])];const fl=turning(D);window.FLIP=D.stand?(c,r,t,X)=>D.stand(c,r,t)||fl(c,r,t):fl;window.JOLT=D.jolt;window.HIDE=window.CARDS=window.ART=window.COL=undefined;CUT[20]={n:'day',t:0,d:D.len,v:()=>D.cam};
+ D.list=[...(D.eyes||[]).map(e=>eyePart(e.life?e:slide(e,D.len))),...(D.parts||[])];const fl=turning(D);window.FLIP=D.stand?(c,r,t,X)=>D.stand(c,r,t)||fl(c,r,t):fl;window.JOLT=D.jolt;window.HIDE=window.CARDS=window.ART=window.COL=undefined;CUT[20]={n:'day',t:0,d:D.len,v:()=>D.cam};
  const ms=D.list.map(e=>{const m=new THREE.Mesh(new THREE.BufferGeometry(),look3(e.m));m.castShadow=e.m!=='bubble';m.frustumCulled=false;S.add(m);return m}),spot=new THREE.SpotLight(0xfff2dc,0,60,.16,.5,0);spot.position.set(X0+1.0,15,5.5);spot.target.position.set(X0,.6,-.3);S.add(spot,spot.target);spot.castShadow=true;const k0=key.intensity,r0=rim.intensity,e0=S.environmentIntensity;
  DAY.after=t=>{if(D.light){const l=D.light(t);key.intensity=k0*l[0];rim.intensity=r0*l[1];S.environmentIntensity=e0*Math.max(.02,(l[0]+l[2])*.5);spot.intensity=4.2*l[3]}D.list.forEach((e,i)=>{const m=ms[i],s=e.at(t);m.visible=!!s;if(!s)return;m.geometry.setAttribute('position',new THREE.BufferAttribute(s.p,3));m.geometry.setIndex(Array.from(s.i));m.geometry.computeVertexNormals()})};
  return {len:D.len,frames:Math.round(D.len*24),eyes:(D.eyes||[]).map(e=>({off:e.free&&e.free.t,hit:e.free&&e.free.hit}))}};

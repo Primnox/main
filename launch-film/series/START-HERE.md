@@ -11,7 +11,7 @@ A violet drop sits on a conveyor belt full of grey cards. The cards are all the 
 - Vertical 1080 x 1920, 24 pictures a second, 6 to 8 seconds.
 - The drop never talks and has no face. Only day 1 has eyes, and they fall off.
 - Only the cards talk. **Grey cards are AI:** neat, full stops, very sure of themselves. **Coloured cards are people:** small letters, no punctuation, typed in bed. No icons.
-- No song. Only small sounds: pop, squeak, plop, clack.
+- No song. Only small sounds: pop, squeak, plop, clack. The long eyes film has music, and the music does what the drop does.
 - No Primnox name or logo in the clips, no app screens, no slogans. Never mention privacy.
 - No AI video. It is all rendered in 3D.
 - **The camera stands still.** Nothing glides, melts or floats. Cards flip up, turn over and slap down. The drop is heavy jelly: it swings too far, wobbles, settles.
@@ -111,6 +111,7 @@ One a day, always at the same time. The text is always just the title, for examp
 | `exD.js` | writes a day's pictures as shapes for `robov.py`, with their speed for the motion blur |
 | `sound.py` | the small sounds, made from nothing, and when each one comes (`DAYS`) |
 | `words.py` | writes the words of all ten days onto the lettering picture, and the follower number of day 7 |
+| `music.py` | the music of the long eyes film, played by recorded instruments (`apt install fluidsynth musescore-general-soundfont`, `pip install mido`) |
 | `join.py` | the colours, the pictures and the sound, put together |
 
 Blender as a Python module: `pip install bpy==5.3.1`. Check that it all works with this, from inside `engine/`:
@@ -137,6 +138,12 @@ All ten move and have their sounds. Each is one entry in `SET` in `days.js` and 
 
 ```bash
 python3 words.py 23
+```
+
+**eyes, fifteen seconds** is `eyes` instead of a day's number. Picture, sounds and music count the same beat (.584 s, `K` in all three files), so whatever moves in one has to move in the others. It needs its music first:
+
+```bash
+python3 music.py eyes music.wav && python3 sound.py eyes eyes.wav music.wav
 ```
 
 From inside `engine/`, day 1 from nothing to film (for another day put its number in place of the 1):
