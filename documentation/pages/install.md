@@ -13,13 +13,13 @@ lead: Get the app, sign in once, and keep it up to date.
 ## Install the app
 
 :::steps
-1. Download [Primnox Setup 2.0.0-alpha.7.3](https://downloads.primnox.workers.dev/releases/v2.0.0-alpha.7.3/Primnox-Setup.exe) and run it. Windows doesn't know it yet: choose **More info**, then **Run anyway**.
-2. Choose the parts you want and press **Install**. Setup downloads the newest Primnox, about 110 MB, and the parts, and checks each. Then press **Open Primnox**.
+1. Download [Primnox 2.0.0-alpha.7.5](https://downloads.primnox.workers.dev/releases/v2.0.0-alpha.7.5/Primnox_2.0.0-alpha.7.5_x64-setup.exe), 125 MB, and run it. Windows doesn't know it yet: choose **More info**, then **Run anyway**.
+2. Follow the installer, and open Primnox. If you have Primnox already, run it over the one you have: your chats and files stay. What else it needs, such as the models that search memory, it downloads when you first use it.
 3. Sign in with your email address or with GitHub. You do this once. If you don't know your password any more, type your email and press **Forgot your password?**: a link comes by mail, and you choose a new one in your browser, for the app and Primnox Web alike.
 4. Go through the [first steps](#the-first-steps), or press **Skip the rest**.
 :::
 
-The installer by itself, without Setup's window, and older versions are on [the releases page](https://github.com/Primnox/public/releases).
+The version before, 2.0.0-alpha.7.3, comes with [a setup](https://downloads.primnox.workers.dev/releases/v2.0.0-alpha.7.3/Primnox-Setup.exe) in which you choose the parts. Older versions are on [the releases page](https://github.com/Primnox/public/releases).
 
 To run it from its source code instead, see [Build from source](build-from-source.html).
 
