@@ -1,0 +1,8 @@
+$k = "$HOME\.tauri\primnox-updater.key"; $f = "$HOME\Downloads\Primnox_2.0.0-alpha.7.5_x64-setup.exe"
+if (!(Test-Path $k)) { "STOP: the signing key isn't on this PC." } elseif (!(Get-Command npx.cmd -ErrorAction SilentlyContinue)) { "STOP: Node isn't on this PC." } else {
+  curl.exe -L -o $f https://downloads.primnox.workers.dev/releases/v2.0.0-alpha.7.5/Primnox_2.0.0-alpha.7.5_x64-setup.exe
+  if ((Get-FileHash $f).Hash -ne "f19cc0486ff9375f7643f0a407b643e7828c89a1fd35a85c1f163a1d5108bd61") { "STOP: the download is damaged. Run this again." } else {
+    npx.cmd --yes "@tauri-apps/cli@2.13.1" signer sign -f $k "--password=" $f | Out-Null
+    Get-Content "$f.sig" | Set-Clipboard; "DONE. Now paste it into the chat with Claude."
+  }
+}
