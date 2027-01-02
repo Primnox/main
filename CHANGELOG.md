@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-## 2.0.0-alpha.7.5 — not out yet
+## 2.0.0-alpha.7.5 — 2027-01-02, for testers by a link
 
 - **Share a chat by a link.** **Share**, in the menu of the chat's name, makes a link that anybody can read the chat at, without an account. It is a copy: it can be
   updated, copied again and stopped, and is over after 30 days unless you say otherwise. The copy is sealed in the app; the key is in the link, after the "#", and in the
